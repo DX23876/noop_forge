@@ -35,11 +35,14 @@ enum MomentumResolver {
         let last = MomentumKind(rawValue: lastKind).map {
             MomentumLastShown(kind: $0, at: Date(timeIntervalSince1970: lastAt))
         }
-        return MomentumFeed.rank(pool,
-                                 hour: Calendar.current.component(.hour, from: now),
-                                 lastShown: last,
-                                 now: now,
-                                 retrospective: retrospective)
+        let ranked = MomentumFeed.rank(pool,
+                                       hour: Calendar.current.component(.hour, from: now),
+                                       lastShown: last,
+                                       now: now,
+                                       retrospective: retrospective)
+        // The coach's words over the rows they were written for, the template everywhere else (`MomentumWords`).
+        // A past day keeps its templates: the words are today's.
+        return retrospective ? ranked : MomentumWords.applying(ranked, day: LogicalDay.key(now))
     }
 
     /// The kinds hidden TODAY. Stored as "yyyy-MM-dd|kind,kind" so it self-clears at the day rollover

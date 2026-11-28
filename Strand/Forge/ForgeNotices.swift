@@ -51,8 +51,11 @@ enum ForgeNotices {
         kind == .milestone || kind == .weightMilestone || kind == .streak
     }
 
-    static func key(_ message: MomentumMessage) -> String {
-        topic(for: message.kind) == .goals ? "\(message.kind.rawValue)|\(message.headline)" : message.kind.rawValue
+    static func key(_ message: MomentumMessage, day: String = LogicalDay.key(Date())) -> String {
+        // The template's headline, not the coach's words for it (`MomentumWords`): one milestone stays one notice
+        // when the words land after it was first shown.
+        topic(for: message.kind) == .goals
+            ? "\(message.kind.rawValue)|\(MomentumWords.templateHeadline(message, day: day))" : message.kind.rawValue
     }
 
     static func action(_ destination: MomentumDestination?) -> ForgeTimeline.Notice.Action {
@@ -72,8 +75,11 @@ enum ForgeNotices {
     /// `nightPending` carries the READING for a night that is not finished scoring, or nil when there is
     /// none: its wording belongs to `UnsettledNightReadout`, which the classic morning card reads too, so
     /// one state cannot be described two ways.
+    ///
+    /// `coachNoteWaits` is true while the coach is on and today's morning note is held back for this night: the
+    /// notice then says the note follows (`UnsettledNightReadout.coachNoteFollows`).
     static func notices(momentum: [MomentumMessage], nightPending: UnsettledNightReadout.Reading?,
-                        day: String, now: Date,
+                        coachNoteWaits: Bool = false, day: String, now: Date,
                         defaults: UserDefaults = .standard) -> [ForgeTimeline.Notice] {
         var candidates: [TimelineFeed.Candidate] = []
         var byKey: [String: ForgeTimeline.Notice] = [:]
@@ -100,7 +106,8 @@ enum ForgeNotices {
             // classic morning card reports this same state and used to word it differently.
             byKey[nightPendingKey] = ForgeTimeline.Notice(
                 key: nightPendingKey, date: now, topic: TimelineFeed.Topic.device.rawValue, tone: .caution,
-                headline: pending.headline, detail: pending.line,
+                headline: pending.headline,
+                detail: coachNoteWaits ? pending.line + " " + UnsettledNightReadout.coachNoteFollows : pending.line,
                 action: .confirmWake, actionTitle: String(localized: "Wake time is right"),
                 secondaryAction: .sleep, secondaryActionTitle: String(localized: "Fix it"))
         }

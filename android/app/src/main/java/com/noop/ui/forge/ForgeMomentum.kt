@@ -112,6 +112,12 @@ private fun momentumFeed(retry: Int, live: CoreMomentum.Live = CoreMomentum.Live
             CoreMomentum.feed(context, dismissedTrainingWorkouts(context), live)
         }
         state = MomentumFeedState(loaded = true, messages = messages)
+        // Once a day the coach words the rows itself (`MomentumWords`); the feed is read again when it did.
+        if (messages != null && com.noop.ui.BottomBarStyleStore.coachEnabled &&
+            withContext(Dispatchers.IO) { com.noop.core.CoreCoach.wordMomentum(context) }) {
+            val worded = withContext(Dispatchers.IO) { CoreMomentum.feed(context, dismissedTrainingWorkouts(context), live) }
+            if (worded != null) state = MomentumFeedState(loaded = true, messages = worded)
+        }
     }
     LaunchedEffect(state.messages?.firstOrNull()?.kind) {
         state.messages?.firstOrNull()?.let { CoreMomentum.noteShown(context, it.kind) }
@@ -209,6 +215,9 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
 @Composable
 fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
     var retry by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
+    var coachOpen by remember { mutableStateOf(false) }
     val state = momentumFeed(retry)
     val messages = state.messages
     SettingsColumn {
@@ -226,7 +235,23 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                 Text(stringResource(R.string.forge_momentum_empty), style = Forge.type.headline, color = Forge.colors.text)
                 Text(stringResource(R.string.forge_momentum_quiet), style = Forge.type.body, color = Forge.colors.textSecondary)
             }
-            else -> messages.forEach { MomentumMessageCard(it, onDestination = onDestination) }
+            else -> messages.forEach { m ->
+                MomentumMessageCard(m, onDestination = onDestination,
+                    // A question about this row takes its words and figures along, as a metric card's does.
+                    onAskCoach = if (!coachOn) null else ({
+                        scope.launch {
+                            val card = withContext(Dispatchers.IO) { com.noop.core.CoreCoach.momentumContext(m) }
+                            if (card != null) { com.noop.ui.CoachHandoff.pendingCard = card; coachOpen = true }
+                        }
+                    }))
+            }
+        }
+    }
+    if (coachOpen) {
+        ForgeOverlayPage(onDismiss = { coachOpen = false }) {
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                ForgeCoachDestination(stringResource(R.string.nav_coach), onBack = { coachOpen = false }, onOpen = {})
+            }
         }
     }
 }

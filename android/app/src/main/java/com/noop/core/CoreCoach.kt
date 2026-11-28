@@ -54,6 +54,25 @@ object CoreCoach {
         return configure(ctx, settings, com.noop.ui.forge.dismissedTrainingWorkouts(ctx))
     }
 
+    /**
+     * The day's Momentum rows in the coach's own words (`MomentumWords` in the core), written once a day after the
+     * feed was read. True when new words were stored, so the screen reads the feed again. Blocking for one model call.
+     */
+    suspend fun wordMomentum(context: Context): Boolean {
+        if (!SwiftCore.available || !configureFromStores(context)) return false
+        return call("coach.momentumWords", "{}")?.optBoolean("wrote") ?: false
+    }
+
+    /** A Momentum row as the card "Ask coach" hands over (`MomentumCoachContext`): its title and summary. */
+    fun momentumContext(m: CoreMomentum.Message): Pair<String, String>? {
+        val args = JSONObject().put("kind", m.kind).put("tone", m.tone).put("headline", m.headline)
+            .put("detail", m.detail).put("actionLine", m.actionLine).put("deltaText", m.deltaText)
+            .put("progress", m.progress).put("progressLabel", m.progressLabel)
+        val o = call("coach.momentumContext", args.toString()) ?: return null
+        if (o.has("error")) return null
+        return o.optString("title") to o.optString("summary")
+    }
+
     /** The morning brief from the shared coach, or null when the core cannot write one (no store, no key, no consent). */
     suspend fun brief(context: Context): String? {
         if (!SwiftCore.available || !configureFromStores(context)) return null

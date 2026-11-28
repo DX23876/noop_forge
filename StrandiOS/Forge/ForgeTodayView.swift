@@ -1909,7 +1909,9 @@ struct ForgeTodayView: View {
         let nightPending = await coach.unconfirmedWakeNeedingReview(now: now).map {
             UnsettledNightReadout.reading(wakeTs: $0, fetching: model?.live.backfilling ?? false)
         }
-        input.notices = ForgeNotices.notices(momentum: momentum, nightPending: nightPending, day: todayKey, now: now)
+        input.notices = ForgeNotices.notices(momentum: momentum, nightPending: nightPending,
+                                             coachNoteWaits: coachFeatureEnabled && CoachBriefStamp.lastBriefDay() != todayKey,
+                                             day: todayKey, now: now)
         // The evening report, once the evening has begun: two hours before the planned bedtime, from 19:00.
         let bedtime = ForgeToday.plannedBedtime(now: now)
         let eveningStart = ForgeToday.eveningStart(now: now, bedtime: bedtime)
@@ -1944,7 +1946,12 @@ struct ForgeTodayView: View {
         // A due note (after a workout, in the evening) is written now, the same moment the brief uses.
         // When it lands, the transcript changes and `reloadKey` brings it into the timeline.
         if coachFeatureEnabled {
-            Task { await coach.runForgeNotesIfDue(workouts: workouts, now: Self.notesClock(now)) }
+            Task {
+                await coach.runForgeNotesIfDue(workouts: workouts, now: Self.notesClock(now))
+                // Then the day's Momentum rows in the coach's words, after the morning note so they agree with
+                // it (`MomentumWords`); the feed is read again once they are stored.
+                if await coach.wordMomentumIfNeeded(now: Self.notesClock(now)) { await load() }
+            }
         }
     }
 }

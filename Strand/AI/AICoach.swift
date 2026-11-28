@@ -100,10 +100,15 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// What Today showed when an unprompted note was written (its Charge and night), so a later re-score
     /// can be shown as "figures updated since" instead of leaving the words over different numbers.
     let basis: String?
+    /// What the screen showed where a question was asked (a card's or a Momentum row's own figures), kept with
+    /// the question so every later turn of the chat still reads it (owner 2026-11-28, "der Anlass reist mit").
+    /// The reader sees the question; the model sees both. nil for a question typed into the chat.
+    let anchor: String?
 
     init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(),
          toolsUsed: [String] = [], localContextUsed: [LocalContextCategory] = [], origin: Origin = .reply,
-         memoryWrites: [UUID] = [], workoutId: String? = nil, replies: [String] = [], basis: String? = nil) {
+         memoryWrites: [UUID] = [], workoutId: String? = nil, replies: [String] = [], basis: String? = nil,
+         anchor: String? = nil) {
         self.id = id
         self.role = role
         self.text = text
@@ -115,10 +120,11 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         self.workoutId = workoutId
         self.replies = replies
         self.basis = basis
+        self.anchor = anchor
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, role, text, date, toolsUsed, localContextUsed, origin, memoryWrites, workoutId, replies, basis
+        case id, role, text, date, toolsUsed, localContextUsed, origin, memoryWrites, workoutId, replies, basis, anchor
     }
 
     init(from decoder: Decoder) throws {
@@ -134,6 +140,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         workoutId = try c.decodeIfPresent(String.self, forKey: .workoutId)
         replies = try c.decodeIfPresent([String].self, forKey: .replies) ?? []
         basis = try c.decodeIfPresent(String.self, forKey: .basis)
+        anchor = try c.decodeIfPresent(String.self, forKey: .anchor)
     }
 
     /// The same message with different text, every other field carried over.
@@ -146,7 +153,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     func replacingText(_ newText: String) -> ChatMessage {
         ChatMessage(id: id, role: role, text: newText, date: date, toolsUsed: toolsUsed,
                     localContextUsed: localContextUsed, origin: origin, memoryWrites: memoryWrites,
-                    workoutId: workoutId, replies: replies, basis: basis)
+                    workoutId: workoutId, replies: replies, basis: basis, anchor: anchor)
     }
 
     /// The same message with the evidence chain attached — what a finished turn knows and a streaming
@@ -154,7 +161,7 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     func attaching(toolsUsed newTools: [String], memoryWrites newWrites: [UUID]) -> ChatMessage {
         ChatMessage(id: id, role: role, text: text, date: date, toolsUsed: newTools,
                     localContextUsed: localContextUsed, origin: origin, memoryWrites: newWrites,
-                    workoutId: workoutId, replies: replies, basis: basis)
+                    workoutId: workoutId, replies: replies, basis: basis, anchor: anchor)
     }
 
     /// Pure: unique tool names from `toolsUsed`, in FIRST-call order — a tool called twice across rounds
@@ -3081,6 +3088,10 @@ final class AICoachEngine: ObservableObject {
         var spoken: String?
         guard isConfigured, dataConsent, !sending else { return spoken }
         guard let key = resolvedKey else { return spoken }
+        // The scheduled brief went past the unsettled-night gate `startBriefIfNeeded` keeps: in November 2026
+        // six of its morning notes were about a wake time that "might be wrong" instead of the day. Silent and
+        // unstamped here too, so the brief is written for real once the night has landed or the wake is confirmed.
+        if await unconfirmedWakeNeedingReview() != nil { return spoken }
         clearError()
         memoryWrites = []
         noteSources = []
@@ -3109,7 +3120,11 @@ final class AICoachEngine: ObservableObject {
             if !clean.isEmpty {
                 var note = shortNote ? ForgeCoachNotes.splitReplies(clean) : (text: clean, replies: [])
                 if shortNote {
-                    note.text = ForgeNoteFigures.guarded(note.text, sources: noteSources + [context])
+                    // The placeholders first, from the device's own values; the guard then still strikes any
+                    // number the model typed itself that it never read.
+                    let values = briefFigureValues()
+                    note.text = ForgeNoteFigures.fill(note.text, values: values).text
+                    note.text = ForgeNoteFigures.guarded(note.text, sources: noteSources + [context] + Array(values.values))
                 }
                 guard !note.text.isEmpty else {
                     // Every sentence named a figure the coach never read: the device's own morning card
@@ -3138,11 +3153,12 @@ final class AICoachEngine: ObservableObject {
         return spoken
     }
 
-    /// Whether unprompted notes are written for the iOS new design's Today timeline: short, figure-free
-    /// and guarded. The Android core has no such design and keeps the classic brief and nudges.
+    /// Whether unprompted notes are written for the new design's Today timeline: short, with device figures
+    /// and guarded. Android's Today is that timeline (`ForgeTodayTimeline`, notes through `coach.notes`) since
+    /// the Forge port, so the core writes them too; it kept the classic three-part brief until 2026-11-28.
     static var writesTimelineNotes: Bool {
         #if NOOP_CORE
-        return false
+        return true
         #else
         return ForgeDesignPrefs.isEnabled()
         #endif
@@ -3545,8 +3561,36 @@ final class AICoachEngine: ObservableObject {
         return spoke
     }
 
+    /// The values the morning note's placeholders are filled with (`ForgeNoteFigures.Placeholder`). Charge and
+    /// the night come from what Today itself showed (`ForgeNoteBasis.current`) when it loaded today, so the words
+    /// and the ring above them cannot differ; otherwise, and for HRV and resting heart rate, from today's stored
+    /// row the coach's tools read. The usual is the median of the 28 days before.
+    func briefFigureValues(now: Date = Date()) -> [ForgeNoteFigures.Placeholder: String] {
+        let todayKey = LogicalDay.key(now)
+        let today = repo.days.last { $0.day == todayKey }
+        var charge = today?.recovery
+        var asleep = today?.totalSleepMin
+        if let basis = ForgeNoteBasis.current?.split(separator: "|", omittingEmptySubsequences: false),
+           basis.count == 3, basis[0] == Substring(todayKey) {
+            charge = Double(basis[1]) ?? charge
+            asleep = Double(basis[2]) ?? asleep
+        }
+        let before = repo.days.filter { $0.day < todayKey }.suffix(28)
+        func median(_ values: [Double]) -> Double? {
+            guard !values.isEmpty else { return nil }
+            let sorted = values.sorted()
+            let mid = sorted.count / 2
+            return sorted.count % 2 == 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
+        }
+        let hrvUsual = before.count >= 7 ? median(before.compactMap(\.avgHrv)) : nil
+        let rhrUsual = before.count >= 7 ? median(before.compactMap { $0.restingHr.map(Double.init) }) : nil
+        return ForgeNoteFigures.values(charge: charge, asleepMinutes: asleep, hrv: today?.avgHrv, hrvUsual: hrvUsual,
+                                       rhr: today?.restingHr.map(Double.init), rhrUsual: rhrUsual,
+                                       locale: AppLanguage.activeLocale)
+    }
+
     /// The first sentence of each note the coach wrote on its own today.
-    private func headlinesToday(now: Date = Date()) -> [String] {
+    func headlinesToday(now: Date = Date()) -> [String] {
         let today = LogicalDay.key(now)
         return conversations.flatMap(\.messages)
             .filter { $0.role == .assistant && $0.origin.isCoachInitiated && LogicalDay.key($0.date) == today }
@@ -3631,14 +3675,26 @@ final class AICoachEngine: ObservableObject {
 
         let system = Self.cardAnalysisSystem(persona: persona)
         let user = Self.cardAnalysisUserTurn(for: context)
+        // The question shows in the chat as the reader's own turn, with the card's figures kept on it
+        // (`ChatMessage.anchor`): until 2026-11-28 only the read was stored, so the next question in the same
+        // chat reached a coach that no longer saw what the card had shown.
+        let question = Self.cardQuestion(for: context)
+        messages.append(question)
         guard let reply = await cheapComplete(system: system, user: user, role: .cardAnalysis) else {
             errorText = AICoachError.network("The card read didn't come through.").errorDescription
             return
         }
         let clean = reply.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
-        messages.append(ChatMessage(role: .assistant, text: context.title + "\n\n" + clean))
-        cardSuggestions = context.suggestions
+        messages.append(ChatMessage(role: .assistant, text: clean))
+        // A chip that would only ask the question already asked is left out.
+        cardSuggestions = context.suggestions.filter { !question.text.hasSuffix($0) }
+    }
+
+    /// The reader's turn for a card read: the card's title and the question, with its figures as the anchor.
+    nonisolated static func cardQuestion(for context: CoachCardContext) -> ChatMessage {
+        ChatMessage(role: .user, text: context.title + "\n" + String(localized: "What does this mean for me?"),
+                    anchor: context.title + ": " + context.summary)
     }
 
     /// Pure: append a trailing user turn to already-wired history, keeping roles ALTERNATING. The
@@ -5128,6 +5184,13 @@ final class AICoachEngine: ObservableObject {
         return Self.wirePairs(from: windowedMessages(), context: fullContext)
     }
 
+    /// A message as the model reads it: a question asked from a screen carries what that screen showed.
+    nonisolated static func wireText(_ m: ChatMessage) -> String {
+        guard m.role == .user, let anchor = m.anchor?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !anchor.isEmpty else { return m.text }
+        return "I asked this from my screen, which showed:\n\(anchor)\n\n\(m.text)"
+    }
+
     /// Pure: fold the windowed transcript into wire pairs. Split from `wireMessages` so the
     /// empty-turn filter is unit-testable without an engine instance.
     ///
@@ -5142,10 +5205,11 @@ final class AICoachEngine: ObservableObject {
         var out: [(role: ChatMessage.Role, content: String)] = []
         for (i, m) in windowed.enumerated() {
             if m.text.isEmpty { continue }
+            let text = Self.wireText(m)
             if i == anchorIndex && !ctx.isEmpty {
-                out.append((.user, context + "\n\n---\n\nQuestion: " + m.text))
+                out.append((.user, context + "\n\n---\n\nQuestion: " + text))
             } else {
-                out.append((m.role, m.text))
+                out.append((m.role, text))
             }
         }
         return out

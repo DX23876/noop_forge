@@ -59,6 +59,20 @@ enum CoreCoach {
             let coach = await engine(reader: reader, settings: CoreGoalEnergy.settings(args), fresh: true)
             return CoreRead.json(await CorePlan.compare(coach, args: args))
         }
+        // "Ask coach" on a Momentum row: the row's own words and figures as the card the chat starts from
+        // (`MomentumCoachContext`), handed back to Kotlin for `coach.card`.
+        if op == "coach.momentumContext" {
+            guard let kind = MomentumKind(rawValue: args["kind"] as? String ?? "") else { return #"{"error":"kind"}"# }
+            let progress = (args["progress"] as? NSNumber).map {
+                MomentumProgress(fraction: $0.doubleValue, label: args["progressLabel"] as? String ?? "")
+            }
+            let message = MomentumMessage(kind: kind, tone: MomentumTone(rawValue: args["tone"] as? String ?? "") ?? .neutral,
+                                          headline: args["headline"] as? String ?? "", detail: args["detail"] as? String ?? "",
+                                          actionLine: args["actionLine"] as? String, progress: progress,
+                                          deltaText: args["deltaText"] as? String)
+            let card = MomentumCoachContext.card(message)
+            return CoreRead.json(["title": card.title, "summary": card.summary])
+        }
         // The plan book needs no engine: it is the shared store the coach's tools write into.
         if op.hasPrefix("coach.plan") { return CorePlan.run(op, args: args) }
         // The daily check-in needs no engine either: the learned wake time and its words.
@@ -143,6 +157,10 @@ enum CoreCoach {
             }
             struct Out: Encodable { var notes: [Note] }
             return CoreRead.json(Out(notes: notes.sorted { $0.date > $1.date }))
+        case "coach.momentumWords":
+            // The day's Momentum rows in the coach's words (`MomentumWords`), as Today does on iOS after its notes.
+            // Blocking for the length of one cheap call; the screen reads the feed again when this wrote.
+            return CoreRead.json(["wrote": await coach.wordMomentumIfNeeded()])
         case "coach.unseen":
             // The dot on the floating button (`hasUnseenCoachMessage`): a message the coach started, not yet seen.
             return CoreRead.json(["unseen": coach.hasUnseenCoachMessage])
@@ -938,7 +956,10 @@ extension CoreCoach {
             generate = true
         }
         let on = defaults.bool(forKey: morningKey)
-        if generate, on, coach.isConfigured, coach.dataConsent, !coach.sending {
+        // The morning note is the timeline's own (`ForgeCoachNotes.Kind.morning`, on unless switched off), as iOS
+        // writes it when Today opens; the suggestion switch only decides whether this card shows the proposal.
+        // Until 2026-11-28 a wearer with the suggestion off got no morning note on Android at all.
+        if generate, on || ForgeCoachNotes.isEnabled(.morning), coach.isConfigured, coach.dataConsent, !coach.sending {
             await coach.startBriefIfNeeded()
         }
         // Outside every coach gate (2026-11-18): whether the strap has finished handing last night over is
@@ -973,6 +994,9 @@ extension CoreCoach {
             "wakeFetching": "Data up to %@, still coming in.",
             "wakeIdle": "Data up to %@. The strap hasn't handed over the rest yet.",
             "confirm": "That's right", "fix": "Fix it",
+            // Shown with the card while the coach is on and today's note waits for this night
+            // (`UnsettledNightReadout.coachNoteFollows`, the same catalogue key).
+            "wakeCoach": "Your coach's morning note follows once the night is in.",
         ].mapValues(\.localizedCatalogValue)
         var out = MorningSuggestion(on: on, kind: "hidden", labels: labels)
         switch state {

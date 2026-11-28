@@ -51,6 +51,9 @@ extension AICoachEngine {
                                    initiatedToday: used),
            !lessOftenHolds(.morning, origin: .brief, now: now),
            CoachBriefStamp.lastBriefDay() != LogicalDay.key(now) {
+            // The morning note is the day's main text and runs once: it gets the chat model, not the cheap
+            // note model the shorter notes below use.
+            noteTurn = false
             return await startBriefIfNeeded()
         }
 

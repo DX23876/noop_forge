@@ -50,7 +50,7 @@ internal val MOMENTUM_DESTINATIONS = setOf("goalJourney", "plan", "liveSession",
 @Composable
 internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean = false,
                                  onOpen: (() -> Unit)? = null, onHide: (() -> Unit)? = null,
-                                 onDestination: ((String) -> Unit)? = null) {
+                                 onDestination: ((String) -> Unit)? = null, onAskCoach: (() -> Unit)? = null) {
     val colors = Forge.colors
     val tint = when (message.tone) {
         "positive" -> colors.charge
@@ -89,6 +89,11 @@ internal fun MomentumMessageCard(message: CoreMomentum.Message, compact: Boolean
                 if (destination in MOMENTUM_DESTINATIONS && message.actionTitle != null && onDestination != null) {
                     TextButton(onClick = { onDestination(destination!!) }, modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)) {
                         Text(message.actionTitle, style = Forge.type.headline, color = tint)
+                    }
+                }
+                if (onAskCoach != null) {
+                    TextButton(onClick = onAskCoach, modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget)) {
+                        Text(stringResource(R.string.forge_ask_coach), style = Forge.type.subhead, color = colors.accent)
                     }
                 }
             }

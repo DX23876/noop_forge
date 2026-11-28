@@ -272,13 +272,17 @@ final class ForgeTimelineTests: XCTestCase {
         }
     }
 
-    func testTheMorningNoteIsShortCarriesNoFiguresAndProposesOnlyWithTools() {
+    /// Since 2026-11-28 the morning note names figures only through the device's placeholders
+    /// (`ForgeNoteFigures.fill`); the shorter notes still carry none.
+    func testTheMorningNoteIsShortNamesFiguresOnlyByPlaceholderAndProposesOnlyWithTools() {
         let withTools = ForgeCoachNotes.morningInstruction(toolsActive: true)
         let without = ForgeCoachNotes.morningInstruction(toolsActive: false)
         for text in [withTools, without] {
-            XCTAssertTrue(text.contains(ForgeCoachNotes.noFiguresClause))
+            XCTAssertTrue(text.contains(ForgeCoachNotes.placeholderClause))
+            XCTAssertFalse(text.contains(ForgeCoachNotes.noFiguresClause))
             XCTAssertTrue(text.contains(ForgeCoachNotes.voiceClause))
-            XCTAssertTrue(text.contains("under 40 words"))
+            XCTAssertTrue(text.contains(ForgeCoachNotes.languageClause))
+            XCTAssertTrue(text.contains("under 50 words"))
         }
         XCTAssertTrue(withTools.contains("propose_plan"))
         XCTAssertTrue(withTools.contains("get_plan_adherence"))

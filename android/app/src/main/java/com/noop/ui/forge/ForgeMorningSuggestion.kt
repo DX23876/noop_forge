@@ -91,7 +91,9 @@ internal fun ForgeMorningSuggestion(fetching: Boolean = false) {
     LaunchedEffect(resumes) {
         withContext(Dispatchers.IO) { CoreRead.open(context); CoreCoach.configureFromStores(context) }
         refresh()
-        if (coachOn && card?.on == true) refresh(generate = true)
+        // The day's morning note is written whenever the coach is on, as on iOS; the suggestion switch only
+        // decides whether this card shows the proposal (the core holds both gates).
+        if (coachOn) refresh(generate = true)
     }
 
     val c = card ?: return
@@ -133,6 +135,8 @@ internal fun ForgeMorningSuggestion(fetching: Boolean = false) {
                 val time = c.wake?.let { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it * 1000)) }.orEmpty()
                 val line = (if (fetching) c.labels["wakeFetching"] else c.labels["wakeIdle"]) ?: c.wakeText
                 Text(line.orEmpty().replace("%@", time), style = Forge.type.body, color = colors.text)
+                // Why the coach's morning note is not there yet (`UnsettledNightReadout.coachNoteFollows`).
+                if (coachOn) Text(c.labels["wakeCoach"].orEmpty(), style = Forge.type.footnote, color = colors.textSecondary)
                 Text(c.labels["wakeHint"].orEmpty(), style = Forge.type.footnote, color = colors.textSecondary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MorningAction(Icons.Rounded.Check, c.labels["confirm"].orEmpty(), prominent = true) {

@@ -48,6 +48,14 @@ enum UnsettledNightReadout {
                        wakeTs: wakeTs, fetching: fetching)
     }
 
+    /// Said beside the reading while the coach is on and today's morning note has not been written: the note
+    /// waits for this night on purpose, and without the line its absence read as the coach not working
+    /// (owner 2026-11-28, "Satz statt Stille"). The note follows on its own once the night is in or the wake
+    /// time is confirmed.
+    static var coachNoteFollows: String {
+        String(localized: "Your coach's morning note follows once the night is in.")
+    }
+
     /// The wake as a short local time. One formatter for both surfaces: the classic card built its own
     /// and Forge printed none, which is how a screen and a log end up naming different minutes.
     static func timeString(_ ts: Int, locale: Locale = .current, timeZone: TimeZone = .current) -> String {

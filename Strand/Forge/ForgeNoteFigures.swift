@@ -60,6 +60,90 @@ enum ForgeNoteFigures {
         return result.text
     }
 
+    // MARK: Placeholders
+
+    /// The figures a morning note may name (owner 2026-11-28, "Zahlen vom Gerät"): the coach writes the
+    /// placeholder, the device writes the number from the values it holds. A number the model types itself can
+    /// be wrong; a placeholder cannot.
+    enum Placeholder: String, CaseIterable {
+        case charge, sleep, hrv, rhr
+        case hrvUsual = "hrv_usual"
+        case rhrUsual = "rhr_usual"
+
+        /// How the instruction names it to the model.
+        var meaning: String {
+            switch self {
+            case .charge: return "today's Charge"
+            case .sleep: return "last night's time asleep"
+            case .hrv: return "last night's HRV"
+            case .hrvUsual: return "the usual HRV of the last weeks"
+            case .rhr: return "last night's resting heart rate"
+            case .rhrUsual: return "the usual resting heart rate of the last weeks"
+            }
+        }
+    }
+
+    /// `text` with every `{placeholder}` replaced from `values`. A sentence naming a placeholder without a value,
+    /// or one the device does not know, is struck whole: half a sentence about a missing number reads worse than
+    /// none.
+    static func fill(_ text: String, values: [Placeholder: String]) -> Result {
+        guard text.contains("{") else { return Result(text: text, struck: 0) }
+        var struck = 0
+        var kept: [String] = []
+        for paragraph in text.components(separatedBy: "\n") {
+            var keptHere: [String] = []
+            for sentence in sentences(paragraph) {
+                var filled = sentence
+                var ok = true
+                for name in placeholders(in: sentence) {
+                    guard let key = Placeholder(rawValue: name), let value = values[key] else { ok = false; break }
+                    filled = filled.replacingOccurrences(of: "{\(name)}", with: value)
+                }
+                if ok { keptHere.append(filled) } else { struck += 1 }
+            }
+            kept.append(keptHere.joined(separator: " "))
+        }
+        let joined = kept.joined(separator: "\n")
+            .replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return Result(text: joined, struck: struck)
+    }
+
+    /// The placeholder names a sentence carries, in order.
+    static func placeholders(in sentence: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: #"\{([a-z_]+)\}"#) else { return [] }
+        let range = NSRange(sentence.startIndex..., in: sentence)
+        return regex.matches(in: sentence, range: range).compactMap {
+            Range($0.range(at: 1), in: sentence).map { String(sentence[$0]) }
+        }
+    }
+
+    /// The device's values for the placeholders, worded for the reader: a percentage for Charge, hours and
+    /// minutes for sleep, plain whole numbers for HRV and resting heart rate (the everyday reading, without the
+    /// technical unit). Missing inputs leave their placeholder without a value.
+    static func values(charge: Double?, asleepMinutes: Double?, hrv: Double?, hrvUsual: Double?,
+                       rhr: Double?, rhrUsual: Double?, locale: Locale) -> [Placeholder: String] {
+        var out: [Placeholder: String] = [:]
+        if let charge {
+            let f = NumberFormatter()
+            f.numberStyle = .percent
+            f.maximumFractionDigits = 0
+            f.locale = locale
+            out[.charge] = f.string(from: NSNumber(value: charge.rounded() / 100))
+        }
+        if let asleepMinutes, asleepMinutes > 0 {
+            let total = Int(asleepMinutes.rounded())
+            let h = total / 60, m = total % 60
+            out[.sleep] = m == 0 ? "\(h) h" : (h == 0 ? "\(m) min" : "\(h) h \(m) min")
+        }
+        func whole(_ value: Double?) -> String? { value.map { String(Int($0.rounded())) } }
+        out[.hrv] = whole(hrv)
+        out[.hrvUsual] = whole(hrvUsual)
+        out[.rhr] = whole(rhr)
+        out[.rhrUsual] = whole(rhrUsual)
+        return out
+    }
+
     // MARK: Pieces
 
     private static func passes(_ sentence: String, known: [Double], effortOutOf100: Bool) -> Bool {

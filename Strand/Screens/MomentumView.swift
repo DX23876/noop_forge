@@ -135,6 +135,9 @@ struct MomentumView: View {
                         Button(action.title) { onAction(action.destination) }
                             .buttonStyle(.noopSecondary)
                     }
+                    // A question about this row takes the row's own words and figures along
+                    // (`MomentumCoachContext`), so the coach answers about what the reader just opened.
+                    CoachCardButton(context: MomentumCoachContext.card(m))
                 }
                 .padding(.leading, 52)
                 .padding(.bottom, NoopMetrics.space2)
