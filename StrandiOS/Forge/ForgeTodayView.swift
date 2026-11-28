@@ -767,6 +767,11 @@ struct ForgeTodayView: View {
         // Red only for the raised body-signal warning; anything else that needs care is amber.
         case .critical: notice.key == MomentumKind.healthAlert.rawValue ? StrandPalette.statusCritical : ForgeColor.effort
         }
+        // A notice made from a Momentum row wears that row's own symbol (`MomentumSymbol`), the same as on the
+        // Momentum page; only the night still on the strap and other non-Momentum notices fall back to the topic.
+        if let kind = MomentumSymbol.kind(forNoticeKey: notice.key) {
+            return (MomentumSymbol.name(for: kind), tint)
+        }
         let symbol: String = switch TimelineFeed.Topic(rawValue: notice.topic) {
         case .sleep: "moon.zzz.fill"
         case .load: "flame.fill"

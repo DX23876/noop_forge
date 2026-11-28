@@ -216,6 +216,7 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
 fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
     var retry by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
     var coachOpen by remember { mutableStateOf(false) }
     val state = momentumFeed(retry)
@@ -236,7 +237,13 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                 Text(stringResource(R.string.forge_momentum_quiet), style = Forge.type.body, color = Forge.colors.textSecondary)
             }
             else -> messages.forEach { m ->
-                MomentumMessageCard(m, onDestination = onDestination,
+                // Put away for today by swiping it aside or with its cross, as iOS's row slides out
+                // (`MomentumSwipeToHide`); the same snooze as Today's compact card.
+                val hide: () -> Unit = {
+                    scope.launch { if (withContext(Dispatchers.IO) { CoreMomentum.snooze(context, m.kind) }) retry++ }
+                }
+                MomentumSwipeToHide(m.kind, hide) {
+                MomentumMessageCard(m, onDestination = onDestination, onHide = hide,
                     // A question about this row takes its words and figures along, as a metric card's does.
                     onAskCoach = if (!coachOn) null else ({
                         scope.launch {
@@ -244,6 +251,7 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                             if (card != null) { com.noop.ui.CoachHandoff.pendingCard = card; coachOpen = true }
                         }
                     }))
+                }
             }
         }
     }
@@ -253,5 +261,24 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                 ForgeCoachDestination(stringResource(R.string.nav_coach), onBack = { coachOpen = false }, onOpen = {})
             }
         }
+    }
+}
+
+/** A Momentum card swiped to the left is put away for today; the card itself is not removed here, the
+ *  feed leaves it out once the snooze is stored. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun MomentumSwipeToHide(kind: String, onHide: () -> Unit, content: @Composable () -> Unit) {
+    // Keyed by the kind, so a reloaded feed with one row fewer does not hand this row's swiped state to the next.
+    androidx.compose.runtime.key(kind) {
+        val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
+            confirmValueChange = { value ->
+                if (value != androidx.compose.material3.SwipeToDismissBoxValue.Settled) onHide()
+                value != androidx.compose.material3.SwipeToDismissBoxValue.Settled
+            },
+        )
+        // To the left only, as on iOS.
+        androidx.compose.material3.SwipeToDismissBox(state = state, enableDismissFromStartToEnd = false,
+                                                     backgroundContent = {}) { content() }
     }
 }

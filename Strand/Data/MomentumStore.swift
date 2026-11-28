@@ -34,4 +34,10 @@ final class MomentumStore: ObservableObject {
         self.recentDays = recentDays
         self.updatedAt = Date()
     }
+
+    /// A row put away for today on the Momentum page: gone at once here; Today's next feed leaves it out too,
+    /// through the snooze the page wrote.
+    func hide(_ kind: MomentumKind) {
+        messages.removeAll { $0.kind == kind }
+    }
 }
