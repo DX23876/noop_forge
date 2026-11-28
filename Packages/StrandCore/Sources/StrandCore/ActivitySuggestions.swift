@@ -114,7 +114,8 @@ public enum ActivitySuggestions {
                   savedWalks.contains(where: { isWalkEdge(s, of: $0) })
             else { return s }
             return Suggestion(track: s.track, start: s.start, end: s.end, avgBpm: s.avgBpm, load: s.load, kinds: s.kinds,
-                              ruleVersion: s.ruleVersion, state: .logged, asks: s.asks, dataThrough: s.dataThrough)
+                              ruleVersion: s.ruleVersion, state: .logged, asks: s.asks, dataThrough: s.dataThrough,
+                              strapStepsMissing: s.strapStepsMissing)
         }
     }
 
