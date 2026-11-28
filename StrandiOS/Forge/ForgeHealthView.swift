@@ -163,27 +163,29 @@ struct ForgeHealthView: View {
                         ForgeSectionTitle(title: "Long term and patterns", action: nil)
                         if healthspanEnabled { agelessCard }
                         weekInRings
+                        // The symbols alone in their colours, as the focus tiles above (owner, 2026-11-28); All metrics
+                        // shares More's grid and its neutral colour.
                         ForgeGroup {
                             NavigationLink(value: ForgeRoute.weeklyReport) {
                                 ForgeRow(systemImage: "calendar", tint: ForgeColor.accent,
                                          title: String(localized: "Weekly report"),
-                                         subtitle: String(localized: "Your week read back"))
+                                         subtitle: String(localized: "Your week read back"), plainMark: true)
                             }
-                            ForgeRowDivider()
+                            ForgeRowDivider(inset: 56)
                             NavigationLink(value: TabRoute.trends) {
                                 ForgeRow(systemImage: "chart.line.uptrend.xyaxis", tint: ForgeColor.charge,
                                          title: String(localized: "Trends"),
-                                         subtitle: String(localized: "Charge, Effort and Rest over months"))
+                                         subtitle: String(localized: "Charge, Effort and Rest over months"), plainMark: true)
                             }
-                            ForgeRowDivider()
+                            ForgeRowDivider(inset: 56)
                             NavigationLink(value: MoreDestination.insightsHub) {
                                 ForgeRow(systemImage: "lightbulb.fill", tint: .yellow, title: String(localized: "What works"),
-                                         subtitle: String(localized: "What helps you, what hurts you"))
+                                         subtitle: String(localized: "What helps you, what hurts you"), plainMark: true)
                             }
-                            ForgeRowDivider()
+                            ForgeRowDivider(inset: 56)
                             NavigationLink(value: TabRoute.metricExplorer) {
-                                ForgeRow(systemImage: "square.grid.2x2.fill", tint: .blue, title: String(localized: "All metrics"),
-                                         subtitle: String(localized: "Every metric, compare freely"))
+                                ForgeRow(systemImage: "square.grid.2x2.fill", tint: ForgeColor.secondary, title: String(localized: "All metrics"),
+                                         subtitle: String(localized: "Every metric, compare freely"), plainMark: true)
                             }
                         }
                         .buttonStyle(.plain)
@@ -213,12 +215,13 @@ struct ForgeHealthView: View {
         }
     }
 
-    /// "Your week in rings": the last seven days' Charge, Effort and Rest as small stacked rings.
+    /// The last seven days' Charge, Effort and Rest as small stacked rings, titled "Last 7 days": "Your week" read
+    /// as the calendar week Training means by it (design critique 2026-11-28).
     private var weekInRings: some View {
         let days = Array(repo.days.suffix(7))
         return NavigationLink(value: TabRoute.trends) {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Your week in rings").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                Text("Last 7 days").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
                 HStack(spacing: 0) {
                     ForEach(days, id: \.day) { d in
                         VStack(spacing: 4) {

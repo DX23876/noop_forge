@@ -2156,31 +2156,45 @@ private struct SleepPerformanceNightScene: View {
 struct SleepMarkCard: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var live: LiveState
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The most recent sleep-mark the user tapped, shown as a transient confirmation line under the
     /// two buttons. Drives the SwiftUI haptic landing too. LOGGING-ONLY: a mark never feeds the sleep
     /// detector — it's persisted to the metric series + strap log. (#461)
     @State private var lastMark: SleepMark?
+    /// How a mark works sits behind the info button beside the title: open above the two buttons it was a
+    /// paragraph read once and scrolled past every night after (design critique 2026-11-28).
+    @State private var showsHow = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Sleep marks", overline: "Tap to log")
+            HStack(alignment: .lastTextBaseline) {
+                SectionHeader("Sleep marks", overline: "Tap to log")
+                Button { withAnimation(.snappy) { showsHow.toggle() } } label: {
+                    Image(systemName: showsHow ? "info.circle.fill" : "info.circle")
+                        .font(.body).foregroundStyle(StrandPalette.textSecondary)
+                        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("What this means"))
+            }
             NoopCard(tint: StrandPalette.restColor) {
                 VStack(alignment: .leading, spacing: NoopMetrics.cardInnerSpacing) {
-                    Text("Tap when you're heading to bed or when you wake. Each tap is logged with the time. It doesn't change tonight's detected sleep.")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: NoopMetrics.gap) {
-                        // Routed through the unified NoopButton system so the two marks sit identically
-                        // (sentence-case label, leading icon at 8pt, controlHeight=48, no glow).
-                        NoopButton("Going to sleep", systemImage: "moon.zzz.fill",
-                                   kind: .secondary, fullWidth: true, multiline: true) { logMark(.bedtime) }
-                            .accessibilityLabel("Log going to sleep")
-
-                        NoopButton("I'm awake", systemImage: "sun.max.fill",
-                                   kind: .secondary, fullWidth: true, multiline: true) { logMark(.wake) }
-                            .accessibilityLabel("Log waking up")
+                    if showsHow {
+                        Text("Tap when you're heading to bed or when you wake. Each tap is logged with the time. It doesn't change tonight's detected sleep.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // Routed through the unified NoopButton system so the two marks sit identically
+                    // (sentence-case label, leading icon at 8pt, controlHeight=48, no glow). Side by side where
+                    // both labels fit on one line, else one above the other: "Schlafen gehen" broke over two
+                    // lines in a half-width button (owner, 2026-11-28).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: NoopMetrics.gap) { markButtons(multiline: false) }
+                        // At an accessibility text size even a full-width label may need its second line.
+                        VStack(spacing: NoopMetrics.space2) { markButtons(multiline: typeSize.isAccessibilitySize) }
                     }
                     if let lastMark {
                         Text(lastMark.confirmation)
@@ -2195,6 +2209,16 @@ struct SleepMarkCard: View {
         // A success haptic lands when a new mark is captured (value-driven, not per-tap), matching the
         // app's sparse tactile vocabulary. No-op on macOS.
         .strandHaptic(.success, trigger: lastMark?.tsMs ?? 0)
+    }
+
+    /// The two marks; `multiline` lets a label take two lines, for the stacked form at an accessibility text size.
+    @ViewBuilder private func markButtons(multiline: Bool) -> some View {
+        NoopButton("Going to sleep", systemImage: "moon.zzz.fill", kind: .secondary, fullWidth: true,
+                   multiline: multiline) { logMark(.bedtime) }
+            .accessibilityLabel("Log going to sleep")
+        NoopButton("I'm awake", systemImage: "sun.max.fill", kind: .secondary, fullWidth: true,
+                   multiline: multiline) { logMark(.wake) }
+            .accessibilityLabel("Log waking up")
     }
 
     /// Persist + log a tapped mark. Optimistically shows the confirmation immediately, fires the

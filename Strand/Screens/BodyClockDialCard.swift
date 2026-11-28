@@ -21,6 +21,9 @@ struct BodyClockDialCard: View {
     /// The night's own bed/wake clock hours (0..<24, fractional), from the scored session.
     let actualBedHour: Double
     let actualWakeHour: Double
+    /// The Forge Sleep tab's form (owner, 2026-11-28): no card of its own inside the page's card, and the verdict
+    /// at headline size rather than as a second page title.
+    var bare = false
 
     // One hue for both arcs, told apart by dash and weight rather than by a second colour. Two blues
     // competed with the background image; a single legible one plus a dashed, lighter reference does not.
@@ -31,6 +34,10 @@ struct BodyClockDialCard: View {
         let d = (actualWakeHour - actualBedHour).truncatingRemainder(dividingBy: 24)
         return d <= 0 ? d + 24 : d
     }
+
+    /// Whether the card draws at all, so a host that frames it can leave the frame out too: an empty `.forgeCard`
+    /// stood in the Sleep tab where a night of no length or a full day gave no ideal window.
+    var drawsDial: Bool { ideal != nil }
 
     private var ideal: (bedHour: Double, wakeHour: Double)? {
         CircadianEngine.idealSleepWindow(tempMinHour: estimate.tempMinHour, durationHours: durationHours)
@@ -47,7 +54,12 @@ struct BodyClockDialCard: View {
         // circle with no ideal arc beside it would state something false about the night, so the card
         // stands down instead. Twin of the Kotlin guard.
         if ideal != nil {
-            NoopCard(tint: hue) {
+            if bare { content.accessibilityElement(children: .contain) }
+            else { NoopCard(tint: hue) { content }.accessibilityElement(children: .contain) }
+        }
+    }
+
+    private var content: some View {
                 VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                     header
                     dial
@@ -58,7 +70,7 @@ struct BodyClockDialCard: View {
                         .accessibilityLabel(Text("Body clock dial"))
                     legend
                     Text(alignmentText)
-                        .font(StrandFont.title2)
+                        .font(bare ? StrandFont.headline : StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let chronotype = CircadianEngine.chronotype(estimate) {
@@ -67,9 +79,6 @@ struct BodyClockDialCard: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
                 }
-            }
-            .accessibilityElement(children: .contain)
-        }
     }
 
     private var header: some View {

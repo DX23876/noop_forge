@@ -17,10 +17,13 @@ struct ForgeFoodView: View {
 
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var coach: AICoachEngine
     @State private var model = ForgeFoodModel()
     /// Set once the arrival sheet has been shown, so coming back from a subpage does not open it again.
     @State private var openedAdd = false
     @State private var scrolledPast = false
+    /// Whether the page has scrolled under the status bar, which then gets the tabs' backdrop.
+    @State private var underClock = false
     /// The calendar day the page last knew as today. As the Nutrition tab the page lives as long as the app, so
     /// past midnight it would still show yesterday; a page left on today moves on with the date (`followToday`).
     @State private var knownToday = Repository.localDayKey(.now)
@@ -60,19 +63,12 @@ struct ForgeFoodView: View {
                         ForgeSearchButton()
                     }
                     .padding(.horizontal, -16)
-                    // The bar's Food data and Add food: a tab hides its bar, so they sit here, as on Android.
-                    HStack(spacing: 4) {
-                        Spacer(minLength: 0)
-                        Button("Food data", systemImage: "gearshape", action: openSettings)
-                            .foregroundStyle(ForgeColor.text)
-                            .frame(width: 44, height: 44)
-                        Button("Add food", systemImage: "plus", action: openAdd)
-                            .foregroundStyle(ForgeColor.accent)
-                            .frame(width: 44, height: 44)
-                    }
-                    .labelStyle(.iconOnly)
-                    .font(.title3.weight(.semibold))
-                    .buttonStyle(.plain)
+                    // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the
+                    // top to itself (design critique 2026-11-28: text ran under the clock here only).
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < 0 } action: { underClock = $0 }
+                    // A tab hides its bar, so Add food is the button under the plate and Food data the row at the
+                    // end of the page. As a second icon row here they made three header rows before the plate
+                    // (design critique 2026-11-28).
                 } else {
                     ForgeDetailHeader(overline: FoodDayPicker.title(model.day), title: String(localized: "Nutrition"),
                                       scrolledPast: $scrolledPast)
@@ -82,6 +78,7 @@ struct ForgeFoodView: View {
                 DietPlanLine(model: model, open: openPlan)
                 DietBurnModelNote(model: model)
                 hero
+                addButton
                 if let other = model.otherIntake {
                     FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
                 }
@@ -90,7 +87,9 @@ struct ForgeFoodView: View {
                                  isToday: model.isToday, streakDays: model.badges?.streakDays ?? 0, open: openScore)
                 }
                 if !model.week.isEmpty {
-                    FoodSectionHeader(title: String(localized: "Week"))
+                    // The strip shows the seven days up to the one shown, not the calendar week Training's
+                    // "This week" means; one word for both read as one thing (design critique 2026-11-28).
+                    FoodSectionHeader(title: String(localized: "Last 7 days"))
                         .padding(.top, 16)
                     FoodWeekStrip(week: model.week, shownDay: model.day, calorieGoal: { model.calories(for: $0)?.kcal },
                                   macroGoals: { model.macroGoals(for: $0) }, select: showDay)
@@ -133,13 +132,25 @@ struct ForgeFoodView: View {
                     } description: {
                         Text("Search for a food, scan a barcode or just enter the calories.")
                     } actions: {
-                        Button("Add food", action: openAdd).buttonStyle(.borderedProminent).tint(ForgeColor.accent)
+                        Button("Add food", action: openAdd).buttonStyle(.borderedProminent).tint(ForgeColor.nutritionAccent)
+                            .foregroundStyle(ForgeColor.onNutritionAccent)
                     }
                     .forgeCard()
                 }
                 if model.catalogFailed {
                     Text("The food list could not be prepared. Your own foods and quick entries still work.")
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+                }
+                if onProfile != nil {
+                    // The bar's Food data, which a tab does not show.
+                    ForgeGroup {
+                        Button(action: openSettings) {
+                            ForgeRow(systemImage: "gearshape", tint: ForgeColor.secondary,
+                                     title: String(localized: "Food data"), plainMark: true)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, 16)
                 }
             }
             .padding(.horizontal, 16)
@@ -150,6 +161,12 @@ struct ForgeFoodView: View {
             .background(alignment: .top) { FoodHeroPicture().padding(.top, -120) }
         }
         .background(ForgeBackground(tab: .nutrition))
+        .overlay {
+            if onProfile != nil && underClock {
+                ForgeStatusBarScrim(tab: .nutrition).transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: underClock)
         .forgeDetailBar(title: String(localized: "Nutrition"), showsTitle: scrolledPast)
         .toolbar {
             // Adding sits in the bar, always in reach, instead of a button floating over the meals.
@@ -174,6 +191,8 @@ struct ForgeFoodView: View {
         .task {
             followToday()
             await model.load(repo: repo, profile: Repository.analyticsProfile(profile))
+            // Foods kept before the coach classified products count once it has (`classifyKeptFoods`).
+            await model.classifyKeptFoods(repo: repo, coach: coach)
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { followToday() } }
         .onChange(of: model.day) { Task { await model.reload(repo: repo) } }
@@ -220,19 +239,12 @@ struct ForgeFoodView: View {
         let plate = FoodPlate(eaten: model.eatenKcal, goal: model.calories?.kcal,
                               totals: model.summary?.totals ?? NutrientAmounts(), macroGoals: model.macroGoals)
         return VStack(spacing: 24) {
-            HStack(spacing: 0) {
-                Button("Previous day", systemImage: "chevron.left", action: previousDay)
-                    .frame(width: 44, height: 44)
-                Spacer(minLength: 0)
-                plate
-                Spacer(minLength: 0)
-                Button("Next day", systemImage: "chevron.right", action: nextDay)
-                    .frame(width: 44, height: 44)
-            }
-            .labelStyle(.iconOnly)
-            .font(.title3.weight(.semibold))
-            .tint(ForgeColor.secondary)
-            .gesture(DragGesture(minimumDistance: 30).onEnded(swipeDay))
+            // The day row above already pages the days; arrows here too made two pagers on one screen
+            // (design critique 2026-11-28). A swipe over the plate still turns the day.
+            plate
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 30).onEnded(swipeDay))
             FoodPlateLegend(macros: plate.macros)
             FoodDayFigures(eaten: model.eatenKcal, calories: model.calories, burned: model.burned, isToday: model.isToday)
             if model.plan != nil, model.phase(for: model.day) != .main {
@@ -265,8 +277,20 @@ struct ForgeFoodView: View {
         .padding(.top, 8)
     }
 
-    private func previousDay() { model.shiftDay(by: -1) }
-    private func nextDay() { model.shiftDay(by: 1) }
+    /// Adding, right under the plate it fills: in reach without scrolling to the meals.
+    private var addButton: some View {
+        Button(action: openAdd) {
+            Label("Add food", systemImage: "plus")
+                .font(.system(.headline))
+                .foregroundStyle(ForgeColor.onNutritionAccent)
+                .padding(.horizontal, 24)
+                .frame(minHeight: 48)
+                .background(Capsule().fill(ForgeColor.nutritionAccent))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+    }
+
     private func swipeDay(_ value: DragGesture.Value) {
         guard abs(value.translation.width) > abs(value.translation.height) else { return }
         model.shiftDay(by: value.translation.width < 0 ? 1 : -1)

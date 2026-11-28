@@ -3808,9 +3808,20 @@
     <string name="forge_goals_protected_week">Защищено, эта неделя не считается</string>
     <string name="forge_goals_protected_month">Защищено, этот месяц не считается</string>
     <string name="forge_goals_too_few_days">Слишком мало дней с данными для оценки</string>
-    <string name="forge_goals_short_new_week">Не хватает %1$s · завтра новая неделя</string>
-    <string name="forge_goals_short_new_month">Не хватает %1$s · завтра новый месяц</string>
-    <string name="forge_goals_short">Не хватает %1$s, осталось слишком мало дней</string>
+    <string name="forge_goals_out_new_week">Завтра новая неделя</string>
+    <string name="forge_goals_out_new_month">Завтра новый месяц</string>
+    <plurals name="forge_goals_out_days_week">
+        <item quantity="one">Ещё %1$d день · потом новая неделя</item>
+        <item quantity="few">Ещё %1$d дня · потом новая неделя</item>
+        <item quantity="many">Ещё %1$d дней · потом новая неделя</item>
+        <item quantity="other">Ещё %1$d дня · потом новая неделя</item>
+    </plurals>
+    <plurals name="forge_goals_out_days_month">
+        <item quantity="one">Ещё %1$d день · потом новый месяц</item>
+        <item quantity="few">Ещё %1$d дня · потом новый месяц</item>
+        <item quantity="many">Ещё %1$d дней · потом новый месяц</item>
+        <item quantity="other">Ещё %1$d дня · потом новый месяц</item>
+    </plurals>
     <string name="forge_goals_needs_nightly">Отсюда нужно %1$s ч за ночь</string>
     <string name="forge_goals_average_so_far">Среднее пока · цель %1$s</string>
     <string name="forge_goals_to_go_last_day">Осталось %1$s · последний день</string>
@@ -5072,8 +5083,6 @@
     <string name="forge_sleep_nav">%1$s · %2$s–%3$s</string>
     <string name="forge_sleep_days">с %1$s по %2$s</string>
     <string name="forge_sleep_duration_tile">Длительность сна</string>
-    <string name="forge_sleep_discuss">Обсудить ночь с коучем</string>
-    <string name="forge_sleep_discuss_prompt">Посмотри на мой сон прошлой ночью и скажи, что выделялось и что изменить сегодня вечером.</string>
     <string name="forge_tw_this_week">На этой неделе</string>
     <string name="forge_tw_none">Тренировок пока нет</string>
     <string name="forge_tw_min">%1$d мин.</string>
@@ -5483,7 +5492,6 @@
     <string name="food_lab">Лаборатория</string>
     <string name="food_score_title">Балл питания</string>
     <string name="food_score_note">Балл за последние семь дней по распространённому индексу здорового питания: овощи, фрукты, цельные злаки, орехи и бобовые, рыба, жиры, соль, сладкие напитки, красное мясо и алкоголь. Нужно пять записанных дней из семи. Он описывает привычки, а не один день.</string>
-    <string name="food_week">Неделя</string>
     <string name="food_nothing_logged">ничего не записано</string>
     <string name="food_score_week">%1$s · последние 7 дней</string>
     <string name="food_score_after">Появится после 5 записанных дней · пока %1$d из 7</string>
@@ -5499,11 +5507,9 @@
     <string name="food_part_vegetables">Овощи</string>
     <string name="food_part_fruit">Фрукты</string>
     <string name="food_part_whole_grains">Цельные злаки</string>
-    <string name="food_part_sweet_drinks">Сладкие напитки и сок</string>
     <string name="food_part_nuts">Орехи и бобовые</string>
-    <string name="food_part_red_meat">Красное и переработанное мясо</string>
+    <string name="food_part_red_meat">Красное мясо</string>
     <string name="food_part_fish">Омега-3</string>
-    <string name="food_part_fats">Жиры из растительных масел и орехов</string>
     <string name="food_part_salt">Соль</string>
     <string name="food_part_alcohol">Алкоголь</string>
     <string name="food_full_vegetables">Полный балл от 5 порций в день</string>
@@ -5512,8 +5518,7 @@
     <string name="food_full_whole_grains_f">Полный балл от 75 г в день</string>
     <string name="food_full_nuts">Полный балл от 1 порции в день</string>
     <string name="food_full_fish">Полный балл примерно от двух рыбных блюд в неделю</string>
-    <string name="food_full_fats">Полный балл от десятой части калорий</string>
-    <string name="food_full_salt">Полный балл до примерно 4 г соли в день</string>
+    <string name="food_full_salt">Без вычета до примерно 4 г соли в день</string>
     <string name="food_full_none">Полный балл, если нет совсем</string>
     <string name="food_amount_portions">%1$s порций в день</string>
     <string name="food_amount_grams">%1$s г в день</string>
@@ -5690,7 +5695,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s г · %3$s ккал</string>
     <string name="forge_sl_tonight">Сегодня ночью</string>
     <string name="forge_sl_full_recovery">для полного восстановления</string>
-    <string name="forge_sl_bedtime_word">отбой</string>
     <string name="forge_sl_need_alarm">Нужно %1$s ч · будильник %2$s</string>
     <string name="forge_sl_bed_counts">Время отхода ко сну рассчитано на %1$s ч, как задано в Будильниках.</string>
     <string name="forge_sl_this_night">Эта ночь</string>
@@ -5715,10 +5719,11 @@
     <string name="forge_sl_month">Месяц</string>
     <string name="forge_sl_year">Год</string>
     <string name="forge_sl_need">Нужно %1$s ч</string>
-    <string name="forge_sl_alarms">Будильники</string>
     <string name="forge_sl_smart_alarm">Умный будильник</string>
     <string name="forge_sl_smart_alarm_sub">Будит в лёгкой фазе, будильник %1$s</string>
     <string name="forge_sl_bedtime">Время отхода ко сну</string>
+    <string name="forge_sl_wind_down">Подготовка ко сну</string>
+    <string name="forge_sl_hours">%1$s ч</string>
     <string name="forge_sl_reminder_at">Напоминание в %1$s</string>
     <string name="forge_sl_off">Выкл.</string>
     <string name="forge_sl_stages">Стадии</string>
@@ -5731,8 +5736,6 @@
     <string name="forge_sl_breathing">Частота дыхания</string>
     <string name="forge_sl_per_min">/мин</string>
     <string name="forge_sl_usual">обычный %1$d</string>
-    <string name="forge_sl_sleep_debt">Недосып</string>
-    <string name="forge_sl_body_clock">Биологические часы</string>
     <string name="forge_sl_hours_night">Часы сна по ночам</string>
     <string name="forge_tr_planned_today">Запланировано на сегодня</string>
     <string name="forge_tr_your_week">Ваша неделя</string>
@@ -5762,7 +5765,6 @@
     <string name="forge_hf_mind_sub">Стресс, дыхание, что работает</string>
     <string name="forge_hf_more">Ещё</string>
     <string name="forge_hf_more_sub">Тренды, все показатели, сравнение</string>
-    <string name="forge_hf_week_rings">Твоя неделя в кольцах</string>
     <string name="forge_hint_show_less">Показать меньше</string>
     <string name="forge_hint_more">ещё %1$d</string>
     <string name="forge_hint_dismiss">Закрыть</string>
@@ -6284,7 +6286,7 @@
     <string name="forge_g_live_wide_sub">Широкий · пульс в виде кривой</string>
     <string name="forge_day_heart_title">Пульс в течение дня</string>
     <string name="forge_g_day_heart_sub">Широкий · весь день со сном и тренировками</string>
-    <string name="forge_day_heart_empty">За сегодня пульс ещё не сохранён</string>
+    <string name="forge_day_heart_empty">Пульса за сегодня пока нет. Он появится после синхронизации браслета.</string>
     <string name="forge_g_add">Добавить виджет</string>
     <string name="forge_g_done">Готово</string>
     <string name="forge_tile_usually">обычно %1$s</string>
@@ -6497,7 +6499,6 @@
     <string name="forge_md_one_day">1 день</string>
     <string name="forge_md_ask_coach_about">Спросить тренера о %1$s</string>
     <string name="forge_sl_need_h">Нужно %1$s ч</string>
-    <string name="forge_sl_running_balance">текущий баланс</string>
     <string name="forge_ex_what_this_means">Что это значит</string>
     <string name="forge_ex_night_title">Как проходит ночь</string>
     <string name="forge_ex_night_text">Сон идёт циклами примерно по 90 минут. Глубокий сон бывает в основном в начале ночи, REM ближе к утру, а короткие пробуждения нормальны. Ваша ночь может выглядеть иначе.</string>
@@ -7413,7 +7414,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_add_again">Снова добавить %1$s г</string>
     <string name="food_badge_days100">100 дней с записями</string>
     <string name="food_badge_days30">30 дней с записями</string>
-    <string name="food_badge_days_detail">Засчитанные дни: записано не меньше половины обычного питания.</string>
+    <string name="food_badge_days_detail">Дни, которые считаются: записана хотя бы треть обычной еды.</string>
     <string name="food_badge_full_week">Полная неделя</string>
     <string name="food_badge_full_week_detail">Записан каждый день недели.</string>
     <string name="food_badge_good_month">Месяц на 8</string>
@@ -7434,7 +7435,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_favourites_hint">Отметь продукт звёздочкой, собери приём пищи или сохрани его через меню на странице питания, чтобы найти здесь.</string>
     <string name="food_foods">Продукты</string>
     <string name="food_full_fibre">Полные баллы от 30 г в день</string>
-    <string name="food_full_red_meat">Полные баллы без колбасы и не больше 350 г красного мяса в неделю</string>
+    <string name="food_full_red_meat">Без вычета до 350 г в неделю</string>
     <string name="food_goal_on">В цели</string>
     <string name="food_goal_over">Выше цели</string>
     <string name="food_goal_too_little">Слишком мало</string>
@@ -7452,7 +7453,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_note_about_day">Еда самого дня; рыба, орехи, бобовые и мясо считаются за последние семь дней, ведь никто не ест их каждый день.</string>
     <string name="food_note_about_span">Количества за все дни складываются и оцениваются один раз, как делают исследования питания для нескольких дней. Это описывает привычку, поэтому может отличаться от дневных оценок.</string>
     <string name="food_note_appears">Оценка дня появится, когда ты запишешь еду.</string>
-    <string name="food_note_counts_from_half">Оценка считается с половины обычного дня: пока %1$s из %2$s ккал.</string>
+    <string name="food_note_counts_from_half">Оценка считается от трети обычного дня: %1$s из %2$s ккал пока.</string>
     <string name="food_note_from_days_28">Из %1$d записанных дней за последние 28</string>
     <string name="food_note_last_weeks">Последние 8 недель</string>
     <string name="food_note_none_day">Для этого дня ещё нет оценки</string>
@@ -8290,4 +8291,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fw_grams_of">%1$s / %2$s g</string>
     <string name="forge_help_title">Краткое руководство</string>
     <string name="forge_help_subtitle">Где что находится и как это работает</string>
+    <string name="food_part_free_sugar">Добавленный сахар и соки</string>
+    <string name="food_part_sat_fat">Насыщенные жиры</string>
+    <string name="food_part_processed_meat">Колбасы и копчёности</string>
+    <string name="food_full_free_sugar">Без вычета до одной двадцатой калорий</string>
+    <string name="food_full_sat_fat">Без вычета до одной десятой калорий</string>
+    <string name="food_full_processed_meat">Без вычета без колбас и копчёностей</string>
 </resources>

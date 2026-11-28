@@ -20,12 +20,23 @@ extension ForgeFoodModel {
                      floorKcal: FoodGoalState.floorKcal(basalKcal: basalKcal, male: male, goalKcal: kcal))
     }
 
+    /// The wearer's kept foods without a classification, classified once (`AICoachEngine.classifyingKeptFoods`), then
+    /// the notes worked out again with what they are made of. Only with the coach switched on.
+    func classifyKeptFoods(repo: Repository, coach: AICoachEngine) async {
+        guard CoachFeaturePrefs.isEnabled, !classifyingKept, let store = await repo.storeHandle() else { return }
+        classifyingKept = true
+        defer { classifyingKept = false }
+        guard await coach.classifyingKeptFoods(store: store) > 0 else { return }
+        factsById = [:]
+        await loadQuality(store: store)
+    }
+
     func loadQuality(store: WhoopStore) async {
         let today = Repository.localDayKey(.now)
         let all = (try? await store.foodLogEntries(from: "2000-01-01", to: today)) ?? []
         allEntries = all
         for id in Set(all.compactMap(\.foodId)) where !id.hasPrefix("bls:") && factsById[id] == nil {
-            if let item = await FoodLibrary.item(store: store, id: id) { factsById[id] = .init(group: item.group, nova: item.nova) }
+            if let item = await FoodLibrary.item(store: store, id: id) { factsById[id] = item.scoreFacts }
         }
         let options = scoreOptions
         let usual = FoodQuality.usualKcal(entries: all, before: day) ?? calories?.kcal

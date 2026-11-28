@@ -2926,7 +2926,7 @@
     <string name="forge_previous_day">Vorheriger Tag</string>
     <string name="forge_next_day">Nächster Tag</string>
     <string name="forge_unit_ms">ms</string>
-    <string name="forge_unit_bpm">S/min</string>
+    <string name="forge_unit_bpm">bpm</string>
     <string name="forge_unit_breaths">/min</string>
     <string name="forge_hours_minutes">%1$d Std. %2$02d Min.</string>
     <string name="forge_last_night">Letzte Nacht</string>
@@ -3926,9 +3926,16 @@
     <string name="forge_goals_protected_week">Geschützt, diese Woche zählt nicht</string>
     <string name="forge_goals_protected_month">Geschützt, dieser Monat zählt nicht</string>
     <string name="forge_goals_too_few_days">Zu wenige Tage mit Daten für ein Urteil</string>
-    <string name="forge_goals_short_new_week">%1$s fehlen · ab morgen neue Woche</string>
-    <string name="forge_goals_short_new_month">%1$s fehlen · ab morgen neuer Monat</string>
-    <string name="forge_goals_short">%1$s fehlen, zu wenige Tage übrig</string>
+    <string name="forge_goals_out_new_week">Ab morgen neue Woche</string>
+    <string name="forge_goals_out_new_month">Ab morgen neuer Monat</string>
+    <plurals name="forge_goals_out_days_week">
+        <item quantity="one">Noch %1$d Tag · dann neue Woche</item>
+        <item quantity="other">Noch %1$d Tage · dann neue Woche</item>
+    </plurals>
+    <plurals name="forge_goals_out_days_month">
+        <item quantity="one">Noch %1$d Tag · dann neuer Monat</item>
+        <item quantity="other">Noch %1$d Tage · dann neuer Monat</item>
+    </plurals>
     <string name="forge_goals_needs_nightly">Ab jetzt %1$s h pro Nacht nötig</string>
     <string name="forge_goals_average_so_far">Bisheriger Schnitt · Ziel %1$s</string>
     <string name="forge_goals_to_go_last_day">Noch %1$s · letzter Tag</string>
@@ -5178,8 +5185,6 @@
     <string name="forge_sleep_nav">%1$s · %2$s bis %3$s</string>
     <string name="forge_sleep_days">%1$s bis %2$s</string>
     <string name="forge_sleep_duration_tile">Schlafdauer</string>
-    <string name="forge_sleep_discuss">Letzte Nacht mit dem Coach besprechen</string>
-    <string name="forge_sleep_discuss_prompt">Schau dir meinen Schlaf letzte Nacht an und sag mir, was auffiel und was ich heute Nacht ändern könnte.</string>
     <string name="forge_tw_this_week">Diese Woche</string>
     <string name="forge_tw_none">Noch keine Workouts</string>
     <string name="forge_tw_min">%1$d Min.</string>
@@ -5519,7 +5524,6 @@
     <string name="food_lab">Labor</string>
     <string name="food_score_title">Ernährungs-Score</string>
     <string name="food_score_note">Ein Score für die letzten sieben Tage nach einem verbreiteten Index für gesunde Ernährung: Gemüse, Obst, Vollkorn, Nüsse und Hülsenfrüchte, Fisch, Fette, Salz, süße Getränke, rotes Fleisch und Alkohol. Er braucht fünf erfasste Tage von sieben. Er beschreibt Gewohnheiten, keinen einzelnen Tag.</string>
-    <string name="food_week">Woche</string>
     <string name="food_nothing_logged">nichts erfasst</string>
     <string name="food_score_week">%1$s · letzte 7 Tage</string>
     <string name="food_score_after">Erscheint ab 5 erfassten Tagen · bisher %1$d von 7</string>
@@ -5535,11 +5539,9 @@
     <string name="food_part_vegetables">Gemüse</string>
     <string name="food_part_fruit">Obst</string>
     <string name="food_part_whole_grains">Vollkorn</string>
-    <string name="food_part_sweet_drinks">Süße Getränke und Saft</string>
     <string name="food_part_nuts">Nüsse und Hülsenfrüchte</string>
-    <string name="food_part_red_meat">Rotes und verarbeitetes Fleisch</string>
+    <string name="food_part_red_meat">Rotes Fleisch</string>
     <string name="food_part_fish">Omega-3</string>
-    <string name="food_part_fats">Fette aus Pflanzenölen und Nüssen</string>
     <string name="food_part_salt">Salz</string>
     <string name="food_part_alcohol">Alkohol</string>
     <string name="food_full_vegetables">Volle Punkte ab 5 Portionen am Tag</string>
@@ -5548,8 +5550,7 @@
     <string name="food_full_whole_grains_f">Volle Punkte ab 75 g am Tag</string>
     <string name="food_full_nuts">Volle Punkte ab 1 Portion am Tag</string>
     <string name="food_full_fish">Volle Punkte ab etwa zwei Fischmahlzeiten pro Woche</string>
-    <string name="food_full_fats">Volle Punkte ab einem Zehntel deiner Kalorien</string>
-    <string name="food_full_salt">Volle Punkte bis etwa 4 g Salz am Tag</string>
+    <string name="food_full_salt">Kein Abzug bis etwa 4 g Salz am Tag</string>
     <string name="food_full_none">Volle Punkte ohne</string>
     <string name="food_amount_portions">%1$s Portionen am Tag</string>
     <string name="food_amount_grams">%1$s g am Tag</string>
@@ -5727,7 +5728,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Heute Nacht</string>
     <string name="forge_sl_full_recovery">für volle Erholung</string>
-    <string name="forge_sl_bedtime_word">Schlafenszeit</string>
     <string name="forge_sl_need_alarm">Bedarf %1$s h · Wecker %2$s</string>
     <string name="forge_sl_bed_counts">Die Bettzeit rechnet mit %1$s h, wie unter Wecker eingestellt.</string>
     <string name="forge_sl_this_night">Diese Nacht</string>
@@ -5752,10 +5752,11 @@
     <string name="forge_sl_month">Monat</string>
     <string name="forge_sl_year">Jahr</string>
     <string name="forge_sl_need">Bedarf %1$s h</string>
-    <string name="forge_sl_alarms">Wecker</string>
     <string name="forge_sl_smart_alarm">Smart-Wecker</string>
     <string name="forge_sl_smart_alarm_sub">Weckt dich in einer leichten Phase, Wecker %1$s</string>
     <string name="forge_sl_bedtime">Schlafenszeit</string>
+    <string name="forge_sl_wind_down">Runterkommen</string>
+    <string name="forge_sl_hours">%1$s h</string>
     <string name="forge_sl_reminder_at">Erinnerung um %1$s</string>
     <string name="forge_sl_off">Aus</string>
     <string name="forge_sl_stages">Phasen</string>
@@ -5768,8 +5769,6 @@
     <string name="forge_sl_breathing">Atemfrequenz</string>
     <string name="forge_sl_per_min">/min</string>
     <string name="forge_sl_usual">üblich %1$d</string>
-    <string name="forge_sl_sleep_debt">Schlafschuld</string>
-    <string name="forge_sl_body_clock">Innere Uhr</string>
     <string name="forge_sl_hours_night">Schlafstunden Nacht für Nacht</string>
     <string name="forge_tr_planned_today">Heute geplant</string>
     <string name="forge_tr_your_week">Deine Woche</string>
@@ -5799,7 +5798,6 @@
     <string name="forge_hf_mind_sub">Stress, Atmen, was wirkt</string>
     <string name="forge_hf_more">Mehr</string>
     <string name="forge_hf_more_sub">Trends, alle Messwerte, vergleichen</string>
-    <string name="forge_hf_week_rings">Deine Woche in Ringen</string>
     <string name="forge_hint_show_less">Weniger zeigen</string>
     <string name="forge_hint_more">%1$d weitere</string>
     <string name="forge_hint_dismiss">Schließen</string>
@@ -6321,7 +6319,7 @@
     <string name="forge_g_live_wide_sub">Breit · dein Puls als Verlauf</string>
     <string name="forge_day_heart_title">Herzfrequenz im Tagesverlauf</string>
     <string name="forge_g_day_heart_sub">Breit · der ganze Tag mit Schlaf und Training</string>
-    <string name="forge_day_heart_empty">Für heute sind noch keine Herzfrequenzdaten gespeichert</string>
+    <string name="forge_day_heart_empty">Noch kein Puls von heute. Er erscheint, sobald dein Strap synchronisiert.</string>
     <string name="forge_g_add">Widget hinzufügen</string>
     <string name="forge_g_done">Fertig</string>
     <string name="forge_tile_usually">üblich %1$s</string>
@@ -6535,7 +6533,6 @@
     <string name="forge_md_one_day">1 Tag</string>
     <string name="forge_md_ask_coach_about">Coach zu %1$s fragen</string>
     <string name="forge_sl_need_h">Bedarf %1$s h</string>
-    <string name="forge_sl_running_balance">laufende Bilanz</string>
     <string name="forge_ex_what_this_means">Was das bedeutet</string>
     <string name="forge_ex_night_title">So verläuft eine Nacht</string>
     <string name="forge_ex_night_text">Schlaf verläuft in Zyklen von etwa 90 Minuten. Tiefschlaf kommt meist früh in der Nacht, REM meist gegen Morgen, und kurzes Aufwachen ist normal. Deine eigene Nacht kann anders aussehen.</string>
@@ -7424,7 +7421,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_add_again">%1$s g erneut hinzufügen</string>
     <string name="food_badge_days100">100 Tage geloggt</string>
     <string name="food_badge_days30">30 Tage geloggt</string>
-    <string name="food_badge_days_detail">Tage, die zählen: mit mindestens der Hälfte deines üblichen Essens geloggt.</string>
+    <string name="food_badge_days_detail">Tage, die zählen, mit mindestens einem Drittel deines üblichen Essens geloggt.</string>
     <string name="food_badge_full_week">Eine volle Woche</string>
     <string name="food_badge_full_week_detail">Jeden Tag einer Woche geloggt.</string>
     <string name="food_badge_good_month">Ein Monat mit 8</string>
@@ -7445,7 +7442,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_favourites_hint">Markiere ein Lebensmittel mit dem Stern, stell eine Mahlzeit zusammen oder merke dir eine über ihr Menü auf der Ernährungsseite. Dann findest du sie hier.</string>
     <string name="food_foods">Lebensmittel</string>
     <string name="food_full_fibre">Volle Punkte ab 30 g am Tag</string>
-    <string name="food_full_red_meat">Volle Punkte ohne Wurst und mit bis zu 350 g rotem Fleisch pro Woche</string>
+    <string name="food_full_red_meat">Kein Abzug bis 350 g in der Woche</string>
     <string name="food_goal_on">Im Ziel</string>
     <string name="food_goal_over">Über Ziel</string>
     <string name="food_goal_too_little">Zu wenig</string>
@@ -7463,7 +7460,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_note_about_day">Das Essen des Tages selbst. Fisch, Nüsse, Hülsenfrüchte und Fleisch zählen über die letzten sieben Tage, weil niemand sie jeden Tag isst.</string>
     <string name="food_note_about_span">Die Mengen aller Tage zusammengezählt und dann einmal bewertet, wie es die Ernährungsforschung für mehrere Tage macht. Sie beschreibt deine Gewohnheit und kann deshalb von den Tagesnoten abweichen.</string>
     <string name="food_note_appears">Die Tagesnote erscheint, sobald du Essen loggst.</string>
-    <string name="food_note_counts_from_half">Die Note zählt ab der Hälfte deines üblichen Tages: bisher %1$s von %2$s kcal.</string>
+    <string name="food_note_counts_from_half">Die Note zählt ab einem Drittel deines üblichen Tages: %1$s von %2$s kcal bisher.</string>
     <string name="food_note_from_days_28">Aus %1$d geloggten Tagen der letzten 28</string>
     <string name="food_note_last_weeks">Letzte 8 Wochen</string>
     <string name="food_note_none_day">Für diesen Tag noch keine Note</string>
@@ -8289,4 +8286,10 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fw_grams_of">%1$s / %2$s g</string>
     <string name="forge_help_title">So geht\'s</string>
     <string name="forge_help_subtitle">Wo du was findest und wie es geht</string>
+    <string name="food_part_free_sugar">Zugesetzter Zucker und Saft</string>
+    <string name="food_part_sat_fat">Gesättigte Fette</string>
+    <string name="food_part_processed_meat">Wurst und Geräuchertes</string>
+    <string name="food_full_free_sugar">Kein Abzug bis zu einem Zwanzigstel deiner Kalorien</string>
+    <string name="food_full_sat_fat">Kein Abzug bis zu einem Zehntel deiner Kalorien</string>
+    <string name="food_full_processed_meat">Kein Abzug ohne Wurst und Geräuchertes</string>
 </resources>

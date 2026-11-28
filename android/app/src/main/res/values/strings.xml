@@ -3951,9 +3951,16 @@
     <string name="forge_goals_protected_week">Protected, this week does not count</string>
     <string name="forge_goals_protected_month">Protected, this month does not count</string>
     <string name="forge_goals_too_few_days">Too few days with data to judge</string>
-    <string name="forge_goals_short_new_week">%1$s short · new week tomorrow</string>
-    <string name="forge_goals_short_new_month">%1$s short · new month tomorrow</string>
-    <string name="forge_goals_short">%1$s short, too few days left</string>
+    <string name="forge_goals_out_new_week">New week tomorrow</string>
+    <string name="forge_goals_out_new_month">New month tomorrow</string>
+    <plurals name="forge_goals_out_days_week">
+        <item quantity="one">%1$d day left · then a new week</item>
+        <item quantity="other">%1$d days left · then a new week</item>
+    </plurals>
+    <plurals name="forge_goals_out_days_month">
+        <item quantity="one">%1$d day left · then a new month</item>
+        <item quantity="other">%1$d days left · then a new month</item>
+    </plurals>
     <string name="forge_goals_needs_nightly">Needs %1$s h a night from here</string>
     <string name="forge_goals_average_so_far">Average so far · target %1$s</string>
     <string name="forge_goals_to_go_last_day">%1$s to go · last day</string>
@@ -5225,8 +5232,6 @@
     <string name="forge_sleep_nav">%1$s · %2$s to %3$s</string>
     <string name="forge_sleep_days">%1$s to %2$s</string>
     <string name="forge_sleep_duration_tile">Sleep duration</string>
-    <string name="forge_sleep_discuss">Discuss last night with the coach</string>
-    <string name="forge_sleep_discuss_prompt">Look at my last night\'s sleep and tell me what stood out and what I could change tonight.</string>
     <string name="forge_tw_this_week">This week</string>
     <string name="forge_tw_none">No workouts yet</string>
     <string name="forge_tw_min">%1$d min</string>
@@ -5566,7 +5571,6 @@
     <string name="food_lab">Lab</string>
     <string name="food_score_title">Nutrition score</string>
     <string name="food_score_note">A score for the last seven days from a widely used healthy eating index: vegetables, fruit, whole grains, nuts and pulses, fish, fats, salt, sweet drinks, red meat and alcohol. It needs five logged days of seven. It describes habits, not a single day.</string>
-    <string name="food_week">Week</string>
     <string name="food_nothing_logged">nothing logged</string>
     <string name="food_score_week">%1$s · last 7 days</string>
     <string name="food_score_after">Shows after 5 logged days · %1$d of 7 so far</string>
@@ -5582,11 +5586,13 @@
     <string name="food_part_vegetables">Vegetables</string>
     <string name="food_part_fruit">Fruit</string>
     <string name="food_part_whole_grains">Whole grains</string>
-    <string name="food_part_sweet_drinks">Sweet drinks and juice</string>
+    <string name="food_part_free_sugar">Added sugar and juice</string>
+    <string name="food_part_sat_fat">Saturated fat</string>
+    <string name="food_part_processed_meat">Sausage and cured meat</string>
     <string name="food_part_nuts">Nuts and pulses</string>
-    <string name="food_part_red_meat">Red and processed meat</string>
+    <string name="food_part_red_meat">Red meat</string>
     <string name="food_part_fish">Omega-3</string>
-    <string name="food_part_fats">Fats from plant oils and nuts</string>
+    
     <string name="food_part_salt">Salt</string>
     <string name="food_part_alcohol">Alcohol</string>
     <string name="food_full_vegetables">Full points from 5 portions a day</string>
@@ -5595,8 +5601,10 @@
     <string name="food_full_whole_grains_f">Full points from 75 g a day</string>
     <string name="food_full_nuts">Full points from 1 portion a day</string>
     <string name="food_full_fish">Full points from about two fish meals a week</string>
-    <string name="food_full_fats">Full points from a tenth of your calories</string>
-    <string name="food_full_salt">Full points up to about 4 g salt a day</string>
+    <string name="food_full_free_sugar">Nothing off up to a twentieth of your calories</string>
+    <string name="food_full_sat_fat">Nothing off up to a tenth of your calories</string>
+    <string name="food_full_processed_meat">Nothing off without sausage and cured meat</string>
+    <string name="food_full_salt">Nothing off up to about 4 g salt a day</string>
     <string name="food_full_none">Full points with none</string>
     <string name="food_amount_portions">%1$s portions a day</string>
     <string name="food_amount_grams">%1$s g a day</string>
@@ -5775,7 +5783,6 @@
     <string name="food_off_name" translatable="false">Open Food Facts</string>
     <string name="forge_sl_tonight">Tonight</string>
     <string name="forge_sl_full_recovery">for full recovery</string>
-    <string name="forge_sl_bedtime_word">bedtime</string>
     <string name="forge_sl_need_alarm">Need %1$s h · alarm %2$s</string>
     <string name="forge_sl_bed_counts">Bedtime counts %1$s h, as set in Alarms.</string>
     <string name="forge_sl_this_night">This night</string>
@@ -5800,10 +5807,11 @@
     <string name="forge_sl_month">Month</string>
     <string name="forge_sl_year">Year</string>
     <string name="forge_sl_need">Need %1$s h</string>
-    <string name="forge_sl_alarms">Alarms</string>
     <string name="forge_sl_smart_alarm">Smart alarm</string>
     <string name="forge_sl_smart_alarm_sub">Wakes you in a light phase, alarm %1$s</string>
     <string name="forge_sl_bedtime">Bedtime</string>
+    <string name="forge_sl_wind_down">Wind down</string>
+    <string name="forge_sl_hours">%1$s h</string>
     <string name="forge_sl_reminder_at">Reminder at %1$s</string>
     <string name="forge_sl_off">Off</string>
     <string name="forge_sl_stages">Stages</string>
@@ -5816,8 +5824,6 @@
     <string name="forge_sl_breathing">Breathing rate</string>
     <string name="forge_sl_per_min">/min</string>
     <string name="forge_sl_usual">usual %1$d</string>
-    <string name="forge_sl_sleep_debt">Sleep debt</string>
-    <string name="forge_sl_body_clock">Body clock</string>
     <string name="forge_sl_hours_night">Hours asleep night by night</string>
     <string name="forge_tr_planned_today">Planned today</string>
     <string name="forge_tr_your_week">Your week</string>
@@ -5847,7 +5853,6 @@
     <string name="forge_hf_mind_sub">Stress, breathing, what works</string>
     <string name="forge_hf_more">More</string>
     <string name="forge_hf_more_sub">Trends, all metrics, compare</string>
-    <string name="forge_hf_week_rings">Your week in rings</string>
     <string name="forge_hint_show_less">Show less</string>
     <string name="forge_hint_more">%1$d more</string>
     <string name="forge_hint_dismiss">Dismiss</string>
@@ -6369,7 +6374,7 @@
     <string name="forge_g_live_wide_sub">Wide · your heart rate as a curve</string>
     <string name="forge_day_heart_title">Heart rate through the day</string>
     <string name="forge_g_day_heart_sub">Wide · the whole day, with sleep and workouts</string>
-    <string name="forge_day_heart_empty">No heart rate stored for today yet</string>
+    <string name="forge_day_heart_empty">No heart rate from today yet. It appears once your strap syncs.</string>
     <string name="forge_g_add">Add a widget</string>
     <string name="forge_g_done">Done</string>
     <string name="forge_tile_usually">usually %1$s</string>
@@ -6583,7 +6588,6 @@
     <string name="forge_md_one_day">1 day</string>
     <string name="forge_md_ask_coach_about">Ask coach about %1$s</string>
     <string name="forge_sl_need_h">Need %1$s h</string>
-    <string name="forge_sl_running_balance">running balance</string>
     <string name="forge_ex_what_this_means">What this means</string>
     <string name="forge_ex_night_title">How a night runs</string>
     <string name="forge_ex_night_text">Sleep moves through cycles of about 90 minutes. Deep sleep comes mostly early in the night, REM mostly towards morning, and short wakings are normal. Your own night can look different.</string>
@@ -7450,7 +7454,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_add_again">Add %1$s g again</string>
     <string name="food_badge_days100">100 days logged</string>
     <string name="food_badge_days30">30 days logged</string>
-    <string name="food_badge_days_detail">Days that count, logged with at least half your usual food.</string>
+    <string name="food_badge_days_detail">Days that count, logged with at least a third of your usual food.</string>
     <string name="food_badge_full_week">A full week</string>
     <string name="food_badge_full_week_detail">Every day of a week logged.</string>
     <string name="food_badge_good_month">A month of 8</string>
@@ -7471,7 +7475,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_favourites_hint">Star a food, build a meal, or keep one from its menu on the Food page, to find it here.</string>
     <string name="food_foods">Foods</string>
     <string name="food_full_fibre">Full points from 30 g a day</string>
-    <string name="food_full_red_meat">Full points without sausage and with up to 350 g red meat a week</string>
+    <string name="food_full_red_meat">Nothing off up to 350 g a week</string>
     <string name="food_goal_on">On goal</string>
     <string name="food_goal_over">Over goal</string>
     <string name="food_goal_too_little">Too little</string>
@@ -7489,7 +7493,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="food_note_about_day">The day\'s own food, with fish, nuts and pulses and meat read over the last seven days, since nobody eats them every day.</string>
     <string name="food_note_about_span">The amounts of all the days added up, then scored once, as nutrition research does for more than one day. It describes your habit, so it can differ from the day notes.</string>
     <string name="food_note_appears">The day\'s note appears once you log food.</string>
-    <string name="food_note_counts_from_half">The note counts from half your usual day: %1$s of %2$s kcal so far.</string>
+    <string name="food_note_counts_from_half">The note counts from a third of your usual day: %1$s of %2$s kcal so far.</string>
     <string name="food_note_from_days_28">From %1$d logged days of the last 28</string>
     <string name="food_note_last_weeks">Last 8 weeks</string>
     <string name="food_note_none_day">No note for this day yet</string>

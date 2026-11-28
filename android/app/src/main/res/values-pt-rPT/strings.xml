@@ -3905,9 +3905,18 @@
     <string name="forge_goals_protected_week">Protegido, esta semana não conta</string>
     <string name="forge_goals_protected_month">Protegido, este mês não conta</string>
     <string name="forge_goals_too_few_days">Poucos dias com dados para avaliar</string>
-    <string name="forge_goals_short_new_week">Faltam %1$s · amanhã começa nova semana</string>
-    <string name="forge_goals_short_new_month">Faltam %1$s · amanhã começa novo mês</string>
-    <string name="forge_goals_short">Faltam %1$s, restam poucos dias</string>
+    <string name="forge_goals_out_new_week">Amanhã começa nova semana</string>
+    <string name="forge_goals_out_new_month">Amanhã começa novo mês</string>
+    <plurals name="forge_goals_out_days_week">
+        <item quantity="one">Resta %1$d dia · depois nova semana</item>
+        <item quantity="many">Restam %1$d dias · depois nova semana</item>
+        <item quantity="other">Restam %1$d dias · depois nova semana</item>
+    </plurals>
+    <plurals name="forge_goals_out_days_month">
+        <item quantity="one">Resta %1$d dia · depois novo mês</item>
+        <item quantity="many">Restam %1$d dias · depois novo mês</item>
+        <item quantity="other">Restam %1$d dias · depois novo mês</item>
+    </plurals>
     <string name="forge_goals_needs_nightly">São precisas %1$s h por noite a partir daqui</string>
     <string name="forge_goals_average_so_far">Média até agora · objetivo %1$s</string>
     <string name="forge_goals_to_go_last_day">Faltam %1$s · último dia</string>
@@ -5157,8 +5166,6 @@
     <string name="forge_sleep_nav">%1$s · %2$s às %3$s</string>
     <string name="forge_sleep_days">de %1$s a %2$s</string>
     <string name="forge_sleep_duration_tile">Duração do sono</string>
-    <string name="forge_sleep_discuss">Falar da última noite com o coach</string>
-    <string name="forge_sleep_discuss_prompt">Olha para o meu sono da última noite e diz-me o que se destacou e o que posso mudar esta noite.</string>
     <string name="forge_tw_this_week">Esta semana</string>
     <string name="forge_tw_none">Ainda não há treinos</string>
     <string name="forge_tw_min">%1$d min</string>
@@ -5496,7 +5503,6 @@
     <string name="food_lab">Laboratório</string>
     <string name="food_score_title">Pontuação nutricional</string>
     <string name="food_score_note">Uma pontuação dos últimos sete dias segundo um índice de alimentação saudável muito usado: legumes, fruta, cereais integrais, frutos secos e leguminosas, peixe, gorduras, sal, bebidas açucaradas, carne vermelha e álcool. Precisa de cinco dias registados em sete. Descreve hábitos, não um único dia.</string>
-    <string name="food_week">Semana</string>
     <string name="food_nothing_logged">nada registado</string>
     <string name="food_score_week">%1$s · últimos 7 dias</string>
     <string name="food_score_after">Aparece após 5 dias registados · %1$d de 7 até agora</string>
@@ -5512,11 +5518,9 @@
     <string name="food_part_vegetables">Legumes</string>
     <string name="food_part_fruit">Fruta</string>
     <string name="food_part_whole_grains">Cereais integrais</string>
-    <string name="food_part_sweet_drinks">Bebidas açucaradas e sumo</string>
     <string name="food_part_nuts">Frutos secos e leguminosas</string>
-    <string name="food_part_red_meat">Carne vermelha e processada</string>
+    <string name="food_part_red_meat">Carne vermelha</string>
     <string name="food_part_fish">Ómega-3</string>
-    <string name="food_part_fats">Gorduras de óleos vegetais e frutos secos</string>
     <string name="food_part_salt">Sal</string>
     <string name="food_part_alcohol">Álcool</string>
     <string name="food_full_vegetables">Pontuação máxima a partir de 5 porções por dia</string>
@@ -5525,8 +5529,7 @@
     <string name="food_full_whole_grains_f">Pontuação máxima a partir de 75 g por dia</string>
     <string name="food_full_nuts">Pontuação máxima a partir de 1 porção por dia</string>
     <string name="food_full_fish">Pontuação máxima a partir de cerca de duas refeições de peixe por semana</string>
-    <string name="food_full_fats">Pontuação máxima a partir de um décimo das tuas calorias</string>
-    <string name="food_full_salt">Pontuação máxima até cerca de 4 g de sal por dia</string>
+    <string name="food_full_salt">Nada descontado até cerca de 4 g de sal por dia</string>
     <string name="food_full_none">Pontuação máxima com nada</string>
     <string name="food_amount_portions">%1$s porções por dia</string>
     <string name="food_amount_grams">%1$s g por dia</string>
@@ -5703,7 +5706,6 @@
     <string name="food_item_grams_kcal">%1$s · %2$s g · %3$s kcal</string>
     <string name="forge_sl_tonight">Esta noite</string>
     <string name="forge_sl_full_recovery">para recuperação completa</string>
-    <string name="forge_sl_bedtime_word">hora de deitar</string>
     <string name="forge_sl_need_alarm">Necessidade %1$s h · alarme %2$s</string>
     <string name="forge_sl_bed_counts">A hora de deitar conta %1$s h, como definido em Alarmes.</string>
     <string name="forge_sl_this_night">Esta noite</string>
@@ -5728,10 +5730,11 @@
     <string name="forge_sl_month">Mês</string>
     <string name="forge_sl_year">Ano</string>
     <string name="forge_sl_need">Necessidade %1$s h</string>
-    <string name="forge_sl_alarms">Alarmes</string>
     <string name="forge_sl_smart_alarm">Alarme inteligente</string>
     <string name="forge_sl_smart_alarm_sub">Acorda-te numa fase leve, alarme %1$s</string>
     <string name="forge_sl_bedtime">Hora de dormir</string>
+    <string name="forge_sl_wind_down">Relaxe</string>
+    <string name="forge_sl_hours">%1$s h</string>
     <string name="forge_sl_reminder_at">Lembrete às %1$s</string>
     <string name="forge_sl_off">Desligado</string>
     <string name="forge_sl_stages">Estágios</string>
@@ -5744,8 +5747,6 @@
     <string name="forge_sl_breathing">Frequência respiratória</string>
     <string name="forge_sl_per_min">/min</string>
     <string name="forge_sl_usual">habitual %1$d</string>
-    <string name="forge_sl_sleep_debt">Dívida de sono</string>
-    <string name="forge_sl_body_clock">Relógio biológico</string>
     <string name="forge_sl_hours_night">Horas de sono noite a noite</string>
     <string name="forge_tr_planned_today">Planeado para hoje</string>
     <string name="forge_tr_your_week">A tua semana</string>
@@ -5775,7 +5776,6 @@
     <string name="forge_hf_mind_sub">Stress, respiração, o que resulta</string>
     <string name="forge_hf_more">Mais</string>
     <string name="forge_hf_more_sub">Tendências, todas as métricas, comparar</string>
-    <string name="forge_hf_week_rings">A tua semana em anéis</string>
     <string name="forge_hint_show_less">Mostrar menos</string>
     <string name="forge_hint_more">mais %1$d</string>
     <string name="forge_hint_dismiss">Dispensar</string>
@@ -6297,7 +6297,7 @@
     <string name="forge_g_live_wide_sub">Largo · o teu pulso como curva</string>
     <string name="forge_day_heart_title">Frequência cardíaca ao longo do dia</string>
     <string name="forge_g_day_heart_sub">Largo · o dia inteiro, com sono e treinos</string>
-    <string name="forge_day_heart_empty">Ainda sem frequência cardíaca guardada para hoje</string>
+    <string name="forge_day_heart_empty">Ainda sem pulsação de hoje. Aparece quando a tua alça sincronizar.</string>
     <string name="forge_g_add">Adicionar um widget</string>
     <string name="forge_g_done">Concluído</string>
     <string name="forge_tile_usually">normalmente %1$s</string>
@@ -6511,7 +6511,6 @@
     <string name="forge_md_one_day">1 dia</string>
     <string name="forge_md_ask_coach_about">Pergunte ao treinador sobre %1$s</string>
     <string name="forge_sl_need_h">Necessidade %1$s h</string>
-    <string name="forge_sl_running_balance">equilíbrio em execução</string>
     <string name="forge_ex_what_this_means">O que isto significa</string>
     <string name="forge_ex_night_title">Como decorre uma noite</string>
     <string name="forge_ex_night_text">O sono decorre em ciclos de cerca de 90 minutos. O sono profundo surge sobretudo no início da noite, o REM mais perto da manhã, e os despertares breves são normais. A sua noite pode ser diferente.</string>
@@ -7400,7 +7399,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_add_again">Adicionar %1$s g de novo</string>
     <string name="food_badge_days100">100 dias registados</string>
     <string name="food_badge_days30">30 dias registados</string>
-    <string name="food_badge_days_detail">Dias que contam, registados com pelo menos metade da tua comida habitual.</string>
+    <string name="food_badge_days_detail">Dias que contam, registados com pelo menos um terço da tua comida habitual.</string>
     <string name="food_badge_full_week">Uma semana completa</string>
     <string name="food_badge_full_week_detail">Todos os dias de uma semana registados.</string>
     <string name="food_badge_good_month">Um mês de 8</string>
@@ -7421,7 +7420,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_favourites_hint">Marca um alimento com a estrela, monta uma refeição ou guarda uma no seu menu na página Nutrição para a encontrares aqui.</string>
     <string name="food_foods">Alimentos</string>
     <string name="food_full_fibre">Pontos totais a partir de 30 g por dia</string>
-    <string name="food_full_red_meat">Pontos totais sem enchidos e com até 350 g de carne vermelha por semana</string>
+    <string name="food_full_red_meat">Nada descontado até 350 g por semana</string>
     <string name="food_goal_on">No objetivo</string>
     <string name="food_goal_over">Meta superada</string>
     <string name="food_goal_too_little">Muito pouco</string>
@@ -7439,7 +7438,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="food_note_about_day">A comida do próprio dia; peixe, frutos secos, leguminosas e carne contam nos últimos sete dias, porque ninguém os come todos os dias.</string>
     <string name="food_note_about_span">As quantidades de todos os dias somadas e avaliadas uma vez, como faz a investigação em nutrição para mais de um dia. Descreve o teu hábito, por isso pode diferir das notas diárias.</string>
     <string name="food_note_appears">A nota do dia aparece quando registas comida.</string>
-    <string name="food_note_counts_from_half">A nota conta a partir de metade do teu dia habitual: até agora %1$s de %2$s kcal.</string>
+    <string name="food_note_counts_from_half">A nota conta a partir de um terço do teu dia habitual: %1$s de %2$s kcal até agora.</string>
     <string name="food_note_from_days_28">De %1$d dias registados dos últimos 28</string>
     <string name="food_note_last_weeks">Últimas 8 semanas</string>
     <string name="food_note_none_day">Ainda sem nota para este dia</string>
@@ -8265,4 +8264,10 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fw_grams_of">%1$s / %2$s g</string>
     <string name="forge_help_title">Guia rápido</string>
     <string name="forge_help_subtitle">Onde está cada coisa e como funciona</string>
+    <string name="food_part_free_sugar">Açúcar adicionado e sumo</string>
+    <string name="food_part_sat_fat">Gorduras saturadas</string>
+    <string name="food_part_processed_meat">Salsichas e carnes curadas</string>
+    <string name="food_full_free_sugar">Nada descontado até um vigésimo das tuas calorias</string>
+    <string name="food_full_sat_fat">Nada descontado até um décimo das tuas calorias</string>
+    <string name="food_full_processed_meat">Nada descontado sem salsichas nem carnes curadas</string>
 </resources>
