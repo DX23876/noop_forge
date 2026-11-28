@@ -2284,3 +2284,470 @@ Kotlin twin decides anything. The acceptance week (Q30) is still owed before a r
 
 Analysis migration required: yes (AI-39: the full rebuild writes the four active-minute series for the whole
 history; every other part is read-time)
+
+## 2026-11-27 — Coloured score rings, a third ring style beside Living and Classic
+
+The owner wanted to swap Today's rings for rings in the style of WHOOP's: flat, in clear colours. The app
+already offered Living and Classic rings, through one funnel (`ScoreRing` on Apple, `OrganicRing` on
+Android), so the new look is a third value of the same setting (`ScoreRingStyle.colored`) and holds wherever a
+score ring is drawn: Today, the Charge, Effort and Rest pages, Sleep and the weekly report. Widgets and the
+watch draw their own rings and are not part of it.
+
+Decided with the owner:
+
+- **Colours are fixed.** Charge is red to green by its band, from the classic readiness swatches, under every
+  chart style; Effort is blue, Rest light blue, on a neutral grey track. The two blues are the fork's own
+  tokens (`StrandPalette.coloredRing*`), shared with Android through `Tools/design_tokens.py`. One resolver
+  (`coloredRingTint`) gives the colour, so the pinned score bar on Today shows the same colours as the rings.
+- **The menu names no brand.** The style is called "Colored" ("Farbig"), beside "Bunt" for the colour profile.
+- **The ring choice moves to Style, directly under the colour profile.** With three looks it is a look choice
+  rather than a motion one; Motion keeps reduce motion, the motion effect and the coach animation. A line
+  under the menu says what the chosen style looks like.
+- Like Classic, the coloured rings stand still: no frame clock, no motion sensor, and the motion-effect switch
+  is greyed out (`ScoreRingStyle.isStill`).
+
+Analysis migration required: no (display only).
+
+## 2026-11-20 — A walk is the walking in it, and a stop is not part of it
+
+The owner asked for walks to be captured properly, after a span that held a tram ride was offered as
+one walk. Measured on the database pulled the same day (`quick_check` ok, data to 18:40), over the
+window `activityCandidate` actually keeps, 2026-10-22 to 2026-11-20: 76 candidates, 33 of them with an
+answer that still resolves to a span, 2538 walked minutes, median 89 a day.
+
+Three findings decided it.
+
+**The second share was the defect.** `locomotionShare` counted classified SECONDS, so a weak continuous
+signal of ten to twenty-five walking seconds a minute summed to 0.3 to 0.7 with no walked minute in it.
+That is how a ride got the walk label. Counted in minutes the same spans read 0.13 and 0.15.
+
+**The gates, not the data, were losing walks.** Long walks were already found (90 % of the bouts with
+at least fifteen walked minutes, 94 % from twenty). What fell through were walks of ten to twenty-one
+walked minutes, 13 of 67 bouts, because a walk had to be 80 steps a minute, fifteen minutes long and
+80 % dense. The missed ones were strolls: 10-22 08:54 with 21 walked minutes in 32, 10-27 18:50 with
+20 in 26, 10-31 13:46 with 18 in 22.
+
+**Shortening a span would have made the card contradict itself** ("walk 15:21 to 16:12, 24 minutes"),
+which the readout rule forbids. The stops are contiguous, so splitting is available instead: still
+block from five minutes, each piece from ten walked minutes, and 26 of 29 confirmed walks keep a
+proposal. Of the three that do not, two are the 11-09 strap gap and one is errands with the walking
+scattered over 58 minutes (10-23 08:42), which is a real loss and accepted. A density floor of 0.6
+costs nothing further (63 pieces instead of 66, no additional confirmed walk lost) and stops a run of
+"three minutes on, four off" from becoming a two-hour span.
+
+So, rule `activity-v3`: a walked minute is 30 classified seconds, 30 of them walking or running, and
+40 steps. A walk is a run of walked minutes cut wherever more than `walkStopMinutes` of standing lie
+between two of them, offered from `minimumWalkMinutes` 10 with `walkDensity` 0.6, and a thinner run is
+cut at its longest stop and judged again. Start and end are its first and last walked minute, so the
+duration is the walking. Gone with no replacement: `walkCadence` 80, `walkSlowSteps`, `boutShare` for
+walks, `minimumMinutes` as a walk gate, `walkEdgeMinutes` and the edge growing, `mostlyWalkingShare`
+and the mixed way. `likelyKinds` counts walked minutes out of classified minutes at
+`walkingKindShare` 0.5. A heart-rate span is asked about on its load alone.
+
+`activitybench` on the same data, 30 worn awake days: the walk track offers 2.00 spans a day without a
+logged entry against the published detector's 5.17, hits 3 of 4 logged walks against 2, and the mean
+end error falls from 47.2 to 10.3 minutes. Only five entries exist in the window, so those hit counts
+carry no rate; the answer-based measurement above is the stronger evidence.
+
+Not built in this step, and built in the next one after the owner asked for it the same evening (see
+below): nothing here reads the phone. Strap coverage is a median 1399 of 1440 minutes a day
+over 129 days, but 2026-11-09 has 283, and in such a gap every per-second stream is missing at once
+while the heart rate keeps arriving (2354 rows against zero between 15:04 and 15:45). The gap is
+permanent, so waiting for it is pointless: eleven days later the day is unchanged. Apple's hourly steps
+would prove walking there (4501 against the strap's 913), but they can only ever prove walking, never
+stillness, because in 530 fully covered hours with movement the strap counts a median 3.17 times the
+phone's steps, upper quartile 13.9. A phone-gap track is therefore its own piece of work, not a clause
+in this rule. Also not built: a vehicle signal. `gravitySample.dynAccel` separates a desk (median
+0.024, n=60656) from being out (0.135, n=324), but "out" holds standing, queueing and talking as well
+as riding, and for a duration it changes nothing, since a ride and a stand are both not walking.
+
+Measurements and scripts: `backlog/plans/walk-detection-2026-11-20.md`.
+
+Analysis migration required: no
+
+## 2026-11-20 — The phone may speak for a walk the strap never delivered, and only for walking
+
+The same evening, the owner asked for the gap the entry above left open, and asked the question that
+decides where it lives: if the rule reads the phone's steps, does Android not need that too?
+
+It does, and it did not have it. The rule belongs in the core, so `ActivityCandidates.gapWalks` owns it
+once and reads an hour of phone steps from whichever source the platform filled: `appleStepHour` under
+`apple-health` (iOS, `HealthKitBridge`) or under `health-connect` (Android), the LARGER of the two for an
+hour rather than their sum, since a phone and a watch writing the same hour are the same steps twice
+(#589). Android read Health Connect steps already but folded them into day totals only, so the rule
+would have arrived empty there and never fired, silently. `HealthConnectImporter` now buckets the same
+records by LOCAL hour as well, splitting a record proportionally over the hours it touches rather than
+dropping it into the hour it started in, and a record longer than six hours is left out because no
+honest hour can be named for it. Hour keys come from the zone, never from arithmetic on the epoch: in a
+half-hour zone a local hour does not begin on a unix hour, and that key is what the rule looks an hour
+up by. Kotlin supplies the data, the core keeps the rule; six tests pin the split.
+
+The rule itself is asymmetric on purpose, because the evidence is: the phone can prove walking and can
+never prove stillness. In 530 fully covered hours with movement the strap counted a median 3.17 times
+the phone's steps, upper quartile 13.9 (the phone on a desk). So a gap is offered only when the steps
+the phone counted BEYOND what the strap's own minutes in those hours account for, divided by the
+wearer's own measured pace that day, reach `minimumWalkMinutes` and fill `walkDensity` of the gap. Then
+the whole gap is the walk, because nothing in the data can place the walking inside it more precisely.
+Otherwise the gap stays silent: 2026-11-09 06:00 is seven walked minutes somewhere in fifty-two, which
+is not a walk anyone can name. Only an hour the gap takes at least `minimumGapMinutes` out of may speak
+for it, so two gaps in one hour cannot both claim the same steps. A minute spent asleep ends a gap, and
+a strap with no step stream at all (WHOOP 4.0) has absence rather than gaps, so neither is claimed.
+
+`activitybench` on 2026-10-22 to 2026-11-20 with the phone's hours fed in: the walk track goes from 2.00
+to 2.03 spans a day, so the rule fires ONCE in thirty days, and that once is 2026-11-09 15:04 to 15:45,
+the 41 minutes the strap missed and the owner had answered as a walk. A rule that rare is still worth
+its code because the alternative loses a 40-minute walk outright, but it is not a rule anyone should
+expect to see work often.
+
+Open: the card says nothing about the strap data being incomplete. Such a proposal carries coarse times
+by construction, and a word on it needs a new catalogue key, which only an Xcode build can add. Until
+then the card shows the window as the duration like any other walk, which is honest but silent about
+why the times are rounder than usual.
+
+Analysis migration required: no
+
+## 2026-11-20 — Three corrections to the gap rule, from reviewing it
+
+A review of the two commits above found three things, all fixed in one commit.
+
+**A surplus that cannot fit the gap is now refused, not taken as proof.** The density test divided the
+estimated walking by the gap's length, so an estimate of half an hour inside a ten-minute gap read as
+3.2 and passed most easily of all. The strap counts a median 3.17 times the phone's steps, but the tenth
+percentile is 1.07, so hours where the phone leads do exist, and in one of those any ten-minute gap
+would have become a walk. The estimate must now also stay within `surplusFit` (1.5) of the gap: some
+overshoot is expected, since the pace it is divided by is a median and the two devices count
+differently, but twice the gap is not the gap. On the owner's data this costs nothing, 2026-11-09 still
+reads 15:04 to 15:45 and the walk track stays at 2.03 spans a day.
+
+**Android wrote hourly rows for the whole decade.** The hourly accumulation inherited `WINDOW_YEARS`,
+so a full import built ~87,600 per-hour maps and wrote that many rows one statement at a time, on a path
+the file already flags as expensive, for a rule that reads the last few days. Held to
+`HOURLY_STEPS_DAYS` (90) now, which is what iOS bounds the same table to.
+
+**`refreshTodaySteps` left today's hours empty.** Only `import()` wrote hourly rows, while the screen's
+live top-up rewrote the daily row alone, so a gap today had no phone steps until the next import and the
+rule simply never fired for the day the wearer is looking at: the silent failure this work exists to
+avoid. It now spreads the same records it already reads over today's hours and writes them beside the
+daily row. All sixteen Health Connect suites pass (110 tests).
+
+Analysis migration required: no
+
+## 2026-11-20 — The gap's own fit test asks what the gap could hold, not how fast the day was
+
+Reviewing the corrections above found that the first of them traded a false card for a silent miss.
+`surplusFit` bounded the surplus at 1.5 times an estimate derived from the day's MEDIAN walked-minute
+pace, so a gap walked faster than the strolls that set that median was refused for producing too many
+steps: a twenty-minute gap walked at 140 to 170 steps a minute reads as 31 to 38 minutes against a
+median of 90, and 30 was the ceiling.
+
+The bound now asks the one question it can answer: could these steps have been made inside the gap at
+all. `surplus <= gap.count * fastestCadence` with `fastestCadence` 200, which is a run, not a stroll.
+4000 steps credited to a ten-minute hole still fall (2000 is the most ten minutes can hold), 1800 pass,
+and the median pace keeps its old job of deciding whether there were ENOUGH steps, never whether there
+were too many. 2026-11-09 still reads 15:04 to 15:45 and the walk track stays at 2.03 spans a day.
+
+The review's second finding was the hourly write replacing a complete hour with a partial one after a
+read that died on a later page — the shape the daily path already guards as "a swallowed error must not
+be mistaken for an authoritative zero". `readAll` and `readSelected` both report whether they finished
+and both call sites discarded it; the hourly rows in `refreshTodaySteps` AND in `import` are now written
+only from a read that completed. The day aggregates keep their existing behaviour, where a partial read
+only ever reads low.
+
+Analysis migration required: no
+
+## 2026-11-20 — A card showing a gap's bounds says so, in one fact resolved once
+
+The gap rule's one open end: a suggestion the phone's steps spoke for carries the bounds of the stretch
+the strap missed, not of the walking inside it, and the card showed them like any measured span.
+
+The fact has one home, `ActivityCandidates.Candidate.strapStepsMissing`: a walk-track span with no step
+reading at all. A walk is found FROM step minutes, so that can only be a `gapWalks` span, and no screen
+has to guess it (the Alarms lesson: resolve a fact once, pass it in). It claims nothing about any other
+track, since a heart-rate span is free to have no steps in it. `ActivitySuggestions.Suggestion` carries
+it through, and the JNI `Item` too, so the iPhone card and the Forge card on Android both show one
+caption and both take the wording from the same catalogue entry.
+
+The catalogue key had to be added by hand. `xcodebuild` treats `Localizable.xcstrings` as an input and
+never writes it back, which a successful macOS build proved by leaving the file untouched, and
+`Tools/fill-missing-translations.py` deliberately refuses to invent catalogue keys. The entry was
+inserted as text at its place in the file rather than through a JSON round trip, which would have
+reformatted all 135,000 lines, and it carries all nine languages. The strap's name per language follows
+what the catalogue already uses (Strap, pulsera, bracelet, fascia, opaska, bracelete, браслет, 手环).
+
+The label key is `times.rough`, not `roughTimes`, and that is not cosmetic: `Tools/i18n_audit.py` reads a
+lower-case literal with no space as an identifier and anything else inside a `Text(` as copy, so the
+camel-case key failed the Android hardcoded-literal gate. Renaming it keeps the gate's rule intact
+instead of adding a new finding to its baseline.
+
+Analysis migration required: no
+
+## 2026-11-21 — The live page is the old console rebuilt, and three of its faults are closed
+
+The owner asked for the new live page to be rebuilt FROM the old console rather than replaced by a
+lighter one, and for the result to be checked, not assumed. Comparing the two found three faults, two
+of them old.
+
+**Two connect affordances could never appear.** `offlineConnectCallout` and `ringConnectCallout` sat in
+the branch for a LIVE link, each gated on exactly the condition `needsConnection` had already excluded
+(`!live.connected` for a strap, the ring's phase for a ring). A comment claimed the opposite. Both now
+sit where there is no link, which is where someone needs them. The fault was in the old page too, so
+both skins are fixed.
+
+**RMSSD was computed in three places and shown twice on one screen.** `LiveConsoleReadout.rollingRMSSD`
+owns it now, over `HRVAnalyzer.rmssdRaw`, and the signal rail states currency rather than a second copy
+of a figure stated elsewhere. `isLiveLink` and `isWorn` moved there too, after a fourth reader of "is
+the link live" appeared in the new tiles. Five tests pin all three.
+
+**An empty trace drew nothing**, leaving a hole that reads as broken; it now shows the calm tube the R-R
+strip already used.
+
+What the page carries now, in reading order: the beat with its trace and the link, a running session if
+one is being recorded, the R-R thread with the rolling HRV and the raw readouts, the HRV reading that is
+taken FROM that stream, the signal rail, and Disconnect. Starting a workout left the page (it belongs
+with the workouts), as did buzzing the strap, refreshing its battery and opening Devices — device
+housekeeping that says nothing about the body and already has a home (owner, 2026-11-21).
+
+On design, four rounds with the owner, all of them things only a screenshot shows: the heart-rate ZONE
+was never on the old page and is not on this one; a figure in the vessel's own colour disappeared into
+the rising fill, so it sits beside the vessel now; the facts read as lines rather than columns, because
+a long German label wrapped in a column and pushed its own value out of the row; and the card lost its
+divider and its label-and-value rows, which is what made it look generated. The signal tiles went to two
+columns (150, not 168, is what fits a phone) with titles in sentence case, since uppercase plus tracking
+hyphenated "Herzfrequenz" mid-word and truncated "Verlaufssynchronisierung" anyway.
+
+One crash was introduced and caught in the simulator: a computed property on a view VALUE read
+`@EnvironmentObject` before SwiftUI had installed it, so opening the page died on
+`No ObservableObject of type LiveState found`. It is a flag read inside `body` now. It is also the
+reason the checking rule here is a screenshot of the WHOLE page after every build, not of its top.
+
+Still open, found by looking at the bottom of the page: `BLEManager` assigns six user-facing error
+messages as raw Swift strings, so a German phone reads "This device can't use Bluetooth Low Energy."
+in English. `Tools/i18n_audit.py` does not scan `Strand/BLE`, which is why no gate says so.
+
+Analysis migration required: no
+
+## 2026-11-17 — A night is staged from the heart rate when THAT night has no motion, not when the window has none
+
+Reported at ryanbr/noop#2890. Nights with heart rate right through scored as nothing at all. The
+heart-rate-only fallback (`SleepStager.hrOnlySessions`, #1801) is gated on the day having no motion,
+and the gate counted gravity across the whole **read window** — `dayStart − 30 h` through the night,
+54 hours (`StreamReadCap`). Gravity reaches the store only through the history offload, never from
+the live stream, so a strap whose offload stalls keeps the rows it delivered earlier in that window
+while every night after it has none: the gate saw motion, the fallback stayed shut, and the night
+was lost. The reporter arrived there through a firmware that stopped serving history; the defect is
+ours and is not particular to any firmware.
+
+The gate now counts the rows in the night the day owns, noon before the day through noon on it
+(`SleepStager.nightMotionRows`, `nightSpanSeconds`). A night with motion of its own is untouched, a
+device that streams none (an Oura ring, #804) answers as before, and someone who sleeps through an
+afternoon falls outside the span and is read as a day without a night, which is the answer the
+engine gave before this existed.
+
+Half-covered nights were considered and deliberately left alone: `isGravitySparse` already detects
+motion that covers only part of the night and frees the heart-rate-vouched bridge in `buildRuns`. A
+second coverage rule in the gate would be a second opinion about one fact.
+
+The trace line carries both numbers now (`grav=<night> windowGrav=<window>`), because after this
+change the window count no longer explains the verdict beside it. The Kotlin `IntelligenceEngine`
+keeps its own window-counting gate: on this fork the shared core scores every day (`coreOwnsScores`)
+and that path is reached only by its own JVM tests.
+
+Analysis migration required: yes (AI-35). It rides on AI-35 rather than taking a number of its own,
+which is the one-bump-per-release rule: AI-35 is in no release and no testing build.
+
+## 2026-11-17 — A strap that answers "I have no alarm stored" is refusing, and is counted as refusing
+
+Reported at ryanbr/noop#2893, with logs: `Alarm: armed for Wed 07:28` and immediately under it
+`Alarm: strap reports NO alarm currently stored (epoch 0)`. Two faults, one layer apart.
+
+The Alarms screen already warns about a strap that will not keep an alarm, after two refusals in a
+row (`alarm.rejectStreak`, `SmartAlarmView`). Refusals were counted only where a reported time could
+be compared with the sent one (`AlarmReadback.verdict`). The strap's "nothing stored" sentinel took a
+different branch and only logged, so the plainest refusal a strap can give counted for nothing and
+the warning never reached the people whose straps say so outright. It has its own verdict now
+(`reportsNoAlarm`), passes the same three guards as every other readback — attribution, same strap,
+not older than the arm — and counts. Unattributed, it stays log-only and says so, because a
+diagnosis may only assert what it can attribute. It is not folded into `mismatch`: routing the
+sentinel through the timed comparison would read as "the strap stored 1970" rather than "the strap
+stored nothing".
+
+The arm line itself said `armed` the instant the frame went out, which proves only that NOOP
+transmitted it. Both platforms now say `sent` and point at the readback, which is the thing that
+knows. The countdown on the screen is deliberately not gated on the readback: the WHOOP 4.0 response
+layout is undocumented and that path never steers behaviour. The warning card sits above the
+countdown.
+
+The alarm protocol itself is untouched — that needs a strap on a wrist.
+
+Analysis migration required: no.
+
+## 2026-11-17 — A backup is made from a snapshot, and the database inside it is checked
+
+Reported at ryanbr/noop#2885, with evidence: two daily backups in a row restored to a database failing
+`PRAGMA quick_check`, while the live store on the phone was healthy. The ZIPs were complete and passed
+the container check.
+
+The exporter streamed the LIVE `whoop.sqlite` into the archive with the app's GRDB pool still open. A WAL
+checkpoint landing during that read rewrites pages in the main file under the reader, so the archive can
+hold a mix of pages from before and after it. The reporter reproduced the mechanism off-device six times
+out of six with a plain byte copy under a committing writer, and zero times out of six through SQLite's
+online backup API. Nothing ever looked at the database INSIDE the archive: `verifyWritten` checks that
+the container is complete, which is a different question, and the only `quick_check` ran on the live file
+BEFORE the copy.
+
+`BackupArchive.writeVerified` now takes a consistent snapshot first (`LiveDatabaseCopy`, SQLite's own
+backup API, which writers do not disturb), checks THAT file, and archives it. The snapshot is removed
+afterwards.
+
+Android's guard (#1014) holds Room's write transaction for the length of the copy. That is equally
+correct and needs no extra room, but it blocks every strap write until the archive is written — minutes
+on a large store — so Apple takes the snapshot instead.
+
+The cost is honest and stated: a snapshot needs free space of about the size of the store. When it cannot
+be taken the backup FAILS, with a message that says so, rather than writing a file that will not restore.
+The owner's own store is 4.9 GB, so this is a real limit, not a theoretical one.
+
+Analysis migration required: no.
+
+## 2026-11-17 — A nap the wearer enters is suggested where a nap can exist, and the sheet says what the window will become
+
+The ryanbr/noop fork issue #49 asked for automatic detection of short naps. Measured against the
+reporter's own archive it does not work: inside a window they named as a false positive the strap's own
+band state read 60 % "asleep" and 17.5 % "up", and the only signal that separated it from a real nap was
+heart rate against the sleep level, by about one beat per minute. So the answer is the wearer's: a nap can
+be entered, edited and deleted by hand, on both platforms, and the detector stays an opt-in review queue
+that proposes and never writes.
+
+Entering one by hand turned out to need three fixes, each of them a rule stated twice.
+
+**The display rule hid the entry.** `SleepNight.naps` dropped any block off the main night with under ten
+staged asleep minutes. A hand-entered window is stored honestly as one awake block until the stager
+re-stages it, so the app took the entry, moved the day's figures with it, and then told the wearer the day
+had no nap. A block the wearer entered is now kept whatever its stages say. The same floor was hiding
+blocks the stager has not reached at all (no stages, not zero sleep): for one of those the floor is read
+against the window's span instead, because "not staged yet" is not "no sleep".
+
+**The suggested window could not become a nap.** The sheet opened an hour after the wake, which is inside
+the selector's night-tail bridge for the whole morning ([20:00, 11:00), gaps under 90 minutes), so the
+entry was folded into the night and was never a nap at all. Reproduced in the simulator: woken 07:25,
+suggested 08:25, stored, figures moved, card empty. The suggestion now comes from the shared core
+(`SleepStageTotals.napEntrySeed`): half an hour in the early afternoon, never less than two hours after
+the wake, which clears both bridge windows whatever the hour, and never ahead of the clock while a past
+slot exists.
+
+**The wearer could still pick such a window, and nothing said so.** The sheet now resolves what the
+chosen window will become through one shared rule (`napEntryVerdict`) and says it in a line: a nap, a
+correction of that night, or a stretch counted as part of the night. It is not a refusal, because all
+three are legitimate writes. Both the line and the write read the same picker value, so they cannot
+describe different windows.
+
+Three second opinions were removed with it, in the spirit of the "two readouts of one fact" rule: the
+bridge test itself (two copies per platform, now one function each, called by the grouping passes), the
+Coach's own nap list (no floor at all, under a doc comment claiming it agreed with the card — it calls
+`SleepNight.naps` now), and the timeline's nap row, which printed "0:00 h asleep" for a window nobody had
+measured and now prints no figure at all.
+
+Not done: the daytime guard that rejected the reporter's false positive stays at its present threshold.
+Moving it needs a counter-example from a real nap, and the archive has none; the one candidate signal
+separates the two cases by about a beat per minute, which is not a threshold worth moving on.
+
+Analysis migration required: no. The nap rule, the suggestion and the verdict are read-side only; nothing
+derives or stores a score from them.
+
+## 2026-11-17 — Today's Effort is taken over one window, the one the stored row was scored over
+
+Fork issue #41: "Effort shows 4.9 on liquid dashboard but 6.5 on classic dashboard, and it also takes too
+much time to show updated Effort." Two Today screens, two numbers, one day.
+
+The stored `strain` only moves when the daily pass runs, so every Today screen re-scores today's raw heart
+rate and floors the result at the stored row (`StrainScorer.effectiveEffort`). The part that has to match
+is not the arithmetic but the parameters, and three of them differed.
+
+**The window.** `LiveEffortScore.window` took the logical day's midnight. The pass does not: when the
+wearer's day starts at sleep onset — which is the DEFAULT (`DayCycleMode.persisted(nil) == .sleepOnset`) —
+`DayCycleIntelligenceIntegration` re-scores the day's Effort over the CYCLE, onset to now. So the live
+figure and the stored figure it is floored against covered different hours, and `effectiveEffort` returned
+the larger of two numbers over two spans, which is a number over no span at all. It also explains the
+reporter's second sentence: the live figure misses the pre-midnight hours, so on an active evening it sits
+below the stale stored one and nothing visibly moves until the pass runs. The live window now comes from
+the pass's own onset markers through the pass's own resolver (`DayCycleResolver.activeWindow`, including
+its cap past which an open cycle becomes a synthetic midnight). The markers exist only in sleep-onset mode
+— the pass clears them in midnight mode — so their presence is the mode, and no preference has to be read
+in a second place and kept in step.
+
+**The HR-max yardstick and the workout spans.** The Android classic dashboard computed its live Effort in
+Kotlin: the age formula where an override or a measured maximum existed, and `CoreMath.strain` without
+workout spans, which drops every minute below 50 % of heart-rate reserve. The Forge screen read the core.
+Both Android Today screens now call `CoreLiveEffort`, so the Kotlin copy of the window rule
+(`activeDayCycleStart`) is gone with its test rather than left as a second opinion.
+
+Named, not fixed: the live read passes no dismissed detected bouts, so a bout the wearer dismissed still
+counts its low-intensity minutes in the live figure but not in the stored one. The dismissal list is a
+host preference the shared read has no access to; closing that needs it threaded through, and it moves
+figures only on a day with a dismissed auto-detected session.
+
+Analysis migration required: no. Nothing stored changes; this is the live read's window.
+
+## 2026-11-18 — The stress tile reaches Android's Today, and the release notes stop printing their own markup
+
+Two findings from putting the two Today screens side by side (iOS in the simulator, Android in the
+emulator), after the night's own work was done.
+
+**The release notes printed `**`.** Every changelog item is written `**Lead.** rest`. iOS hands the string
+to `LocalizedStringKey`, which renders the markup and looks the entry up in the String Catalog; the comment
+there records that a plain `Text(String)` had printed the asterisks on the card. The Kotlin twin was never
+brought along, so Android showed `**Effort, recalibrated.** One curve, fitted on 3,760 workouts…` on the
+first screen a wearer sees after an update. It now renders through `parseInline`, the inline Markdown the
+Coach bubbles already use, for the item and for the release title. The entries are translated before they
+get there (`uiString`), so only the markup was missing.
+
+**Stress was not offered on Today.** iOS seeds a new install with six measure tiles (hrv, rhr, steps, sleep,
+stress, weight). Android seeded five and carried a comment saying it had no stress tile. It has the data
+(the banked `stress` series both the Stress screen and the Health tile read), the colour (`colors.effort`),
+the icon and the word, so the tile is a tile, not a feature: the word rather than the figure, no unit
+("/3" beside "Medium" says nothing — iOS made the same call), the last 30 days as the trend, the usual
+range over 60 when it is two columns wide.
+
+Two things were deliberate. The word comes from `StressBand.forScore`, the Stress screen's own band, not
+from a second copy of the 1.0 / 2.0 thresholds; the Health tile had such a copy and now reads the same
+helper, so no two surfaces can put one score in different bands. That is narrower than it sounds, and the
+first draft of this entry claimed more: the two tiles read the banked series, while the Stress screen's own
+headline takes today's stored row, else derives one, else 1.5 (`StressModel.build`). On a day with nothing
+banked yet the tile can read Low and the page behind it Medium. iOS is arranged the same way — the widget
+reads the series, the screen builds the model — and the tile is the one that only reports what was banked,
+so the behaviour stays; what was wrong was the claim beside it.
+
+And the tile opens the Stress screen rather than iOS's generic metric page, as Android's Health tile already
+does: it is the page that explains the day's hours, and one measure opens one page on this platform.
+
+Both gates read the two sources, because neither call shape is reachable from the other platform's suite:
+`test_release_notes_render_their_markup` and `test_today_first_widget_set` in
+`Tools/test_android_ios_parity.py`, which runs unfiltered on every push. The seeded list is compared through
+a translation table, since Android stores a `KeyMetric` raw where iOS stores the catalog key.
+
+Analysis migration required: no. Both are display: one renders markup that was already stored, the other
+draws a series that is already banked.
+
+## 2026-11-28 — The 2026-11-17 sleep and sync branch reaches main, where main had moved past it
+
+`fix/sync-pulse-honesty` was finished on 2026-11-18 and never merged. In the ten days after, main solved two of
+its problems again, more thoroughly, and the merge keeps main's answer for those and takes the rest of the
+branch as written.
+
+**Kept from main.** Today's Effort window is `CycleDayWindow` (2026-11-19, Refs #2438), which reads the stored
+onsets AND the nights already in the store, where the branch read the onsets alone; the branch's
+`LiveEffortScore.cycleStart` and its two onset readers are dropped. Adding a sleep is main's "Add a sleep"
+(2026-11-20), on both phones, with the core's seed (`ManualSleepPlan.seed`), its preflight and the jump to a
+sleep that is in the way; the branch's separate "Add a nap" button, its seed and its verdict line are dropped
+rather than shown as a second way to do one thing. The verdict ("this counts as part of the night, not a nap")
+is a good idea for main's sheet and is left as a follow-up there, not carried as code nobody calls. Main's
+stress tile and its gallery replace the branch's.
+
+**Taken from the branch.** A night with no motion of its own is staged from heart rate (#2890, riding on
+AI-39, which has not shipped); the bridge rule is one function the main-night grouping and the daily total
+both call; a block the wearer entered counts as a nap whatever its stages say (`SleepNight.isNap`) and stays
+visible on a day an import covers; the alarm refusal, the snapshot backup, the clock-driven sync pulse and
+caret, the sleep mark that says when the store refused it, the metric page's shape, the opt-in nap review, the
+Classic Today's Effort through the core, Android's first Today set with stress as on iOS, and the translations.
+A stored onset marker that is not a finite positive time is now ignored by `CycleDayWindow` instead of trapping
+in `Int(_:)`, the branch's guard moved onto main's reader.
