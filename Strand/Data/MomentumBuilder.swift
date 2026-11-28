@@ -25,6 +25,10 @@ enum MomentumBuilder {
     /// Everything the builder needs, as plain values. Anything the caller cannot supply stays nil and
     /// simply produces no candidate of that kind.
     struct Inputs {
+        /// True while the morning advice decides training (`MorningAdviceReading`, Training Load phase 2): the feed
+        /// then makes no training call of its own (no suggestion, no rest-day call, no action under the recovery
+        /// read), so it can never say "push" under advice to take it easy (owner 2026-11-28).
+        var adviceDecides = false
         /// The day being shown (today, or a navigated past day).
         var day: DailyMetric?
         /// Recent daily rows, oldest→newest, for baselines / streaks / consecutive-day reads.
@@ -214,7 +218,7 @@ enum MomentumBuilder {
                 tone: score.map(tone(forCharge:)) ?? .neutral,
                 headline: r.headline,
                 detail: r.detail,
-                actionLine: score.flatMap(recoveryActionLine),
+                actionLine: i.adviceDecides ? nil : score.flatMap(recoveryActionLine),
                 progress: score.map {
                     MomentumProgress(fraction: $0 / 100, label: "\(Int($0.rounded())) / 100",
                                      chipText: "Charge \(Int($0.rounded()))")
@@ -278,7 +282,7 @@ enum MomentumBuilder {
         // tell someone to push in the middle of an already-heavy week, which is how a training app talks
         // people into digging a hole. It also stays quiet when a rest day is being urged, so the screen
         // cannot advise two opposite things at once.
-        if i.isToday, let score = i.day?.recovery, ChargeBand.of(score: score) == .primed || ChargeBand.of(score: score) == .peak,
+        if !i.adviceDecides, i.isToday, let score = i.day?.recovery, ChargeBand.of(score: score) == .primed || ChargeBand.of(score: score) == .peak,
            let load = i.weekLoadRatio, load <= 1.0, (i.strainingDaysInARow ?? 0) < 3 {
             out.append(MomentumMessage(
                 kind: .trainingSuggestion, tone: .positive,
@@ -291,7 +295,7 @@ enum MomentumBuilder {
 
         // Several straining days in a row is the one read here that says something is WRONG, so it
         // carries the critical tone that lets it interrupt (see `MomentumFeed.criticalBonus`).
-        if let run = i.strainingDaysInARow, run >= 3 {
+        if !i.adviceDecides, let run = i.strainingDaysInARow, run >= 3 {
             out.append(MomentumMessage(
                 kind: .restDayNeeded, tone: .critical,
                 headline: String(localized: "\(run) straining days in a row"),
@@ -497,6 +501,9 @@ extension MomentumBuilder {
         var strapHoursRemaining: Double?
         var cyclePhaseTitle: String?
         var cycleDayRange: String?
+        /// True when the screen holds today's morning advice (`Repository.trainingGuidance` on Apple, the core's
+        /// guidance on Android): training is then the advice's to call (`Inputs.adviceDecides`).
+        var adviceDecides = false
     }
 
     /// Everything the builder needs, assembled once for either Today screen.
@@ -519,8 +526,9 @@ extension MomentumBuilder {
         i.recoveryRead = (
             headline: MomentumCopy.headline(row: subject, hrvBaseline: c.hrvBaseline),
             detail: MomentumCopy.detail(row: subject, hrvBaseline: c.hrvBaseline,
-                                        carriedCaption: c.carriedCaption)
+                                        carriedCaption: c.carriedCaption, bodyOnly: c.adviceDecides)
         )
+        i.adviceDecides = c.adviceDecides
         i.hrvBaseline = c.hrvBaseline
         i.hrvDeltaPct = MomentumCopy.baselineDeltaPct(row: subject, hrvBaseline: c.hrvBaseline)
 

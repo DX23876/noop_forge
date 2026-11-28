@@ -423,12 +423,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                  // chamber reads as the page's head rather than as the first of a list.
                  modifier = Modifier.padding(bottom = ForgeMetrics.heroGap - ForgeMetrics.sectionGap))
             if (shown == today) ForgeActivityPrompt()
-            // Training Load plan, phase 2: today's advice beside the rings (Q5).
-            if (shown == today) rememberTrainingGuidance()?.let { ForgeAdviceCard(it, showOffers = false) }
-            // The day's one hint under the rings, as iOS's `hintCard`.
+            // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
+            // against the goal, the suggestion waiting for an answer and every hint, open.
             if (shown == today) {
                 var hintCharge by remember { mutableStateOf(false) }
-                TodayHintCard(viewModel, today.toString(), onCharge = { hintCharge = true },
+                ForgeTodayCard(viewModel, today.toString(), onCharge = { hintCharge = true },
                               onGoals = { more.push(MoreRoute.Dest(MoreDest.Goals)) },
                               onPlan = { selectTab(ForgeTab.Coach) },
                               onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) })

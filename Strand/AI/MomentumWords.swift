@@ -51,8 +51,10 @@ enum MomentumWords {
     /// The kinds the coach rewords.
     static let wordedKinds: Set<MomentumKind> = [
         .planDeviation, .weeklyTrainingGoal, .milestone, .weightMilestone, .restDayNeeded, .recoveryRead,
-        .trainingSuggestion, .sleepCatchUp, .streak, .hrvTrend, .bedtimeTarget, .cyclePhase, .goalCheckIn,
+        .trainingSuggestion, .sleepCatchUp, .streak, .hrvTrend, .bedtimeTarget, .cyclePhase,
     ]
+    // Not `goalCheckIn`: it often asks or suggests ("A sleep goal?"), and on 2026-11-28 the coach turned that offer
+    // into "Your sleep goal is going well", a goal that did not exist.
 
     static func fingerprint(headline: String, detail: String) -> String { headline + "\n" + detail }
 

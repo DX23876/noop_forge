@@ -24,6 +24,12 @@ enum CoreTrainingGuidance {
         var band21Low: Int?
         var band21High: Int?
         var ateTooLittle: Bool
+        /// The advice in words, from the one wording both apps use (`TrainingGuidanceText`, 2026-11-28): what to do
+        /// today, and why. Kotlin shows these instead of keeping its own sentences.
+        var headline: String
+        var reasonText: String
+        /// Which advice the words belong to, so the coach's own wording is shown only while it still holds.
+        var key: String
     }
 
     struct Offer: Encodable {
@@ -142,7 +148,9 @@ enum CoreTrainingGuidance {
         Advice(stance: a.stance.rawValue, reason: a.reason.rawValue, state: a.state.rawValue,
                limitedLane: a.limitedLane?.rawValue, effortLow: a.effortTarget?.lowerBound,
                effortHigh: a.effortTarget?.upperBound, band21Low: a.effortBand21?.lowerBound,
-               band21High: a.effortBand21?.upperBound, ateTooLittle: a.ateTooLittle)
+               band21High: a.effortBand21?.upperBound, ateTooLittle: a.ateTooLittle,
+               headline: TrainingGuidanceText.headline(a), reasonText: TrainingGuidanceText.reason(a),
+               key: TrainingGuidanceText.adviceKey(a))
     }
 
     static func output(_ s: TrainingGuidanceReader.Snapshot) -> Output {

@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Hotel
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.Accessibility
@@ -53,6 +55,7 @@ import com.noop.core.SwiftCore
 import com.noop.ui.AppViewModel
 import com.noop.ui.NoopPrefs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -228,7 +231,8 @@ private fun hintLook(source: TodayHints.Source): Pair<ImageVector, Color> {
                 "critical" -> if (n.key == "healthAlert") ForgeTokens.Color.systemRed.resolve() else colors.effort
                 else -> colors.accent
             }
-            val icon = when (n.topic) {
+            // The row's own symbol (`momentumIcon`, as iOS's `MomentumSymbol`); the topic only for anything else.
+            val icon = momentumIconOrNull(n.key.substringBefore("|")) ?: when (n.topic) {
                 "sleep" -> Icons.Rounded.Bedtime
                 "load" -> Icons.Rounded.LocalFireDepartment
                 "bodySignals" -> Icons.Rounded.MonitorHeart
@@ -242,45 +246,46 @@ private fun hintLook(source: TodayHints.Source): Pair<ImageVector, Color> {
     }
 }
 
-@Composable
-private fun HintMark(source: TodayHints.Source) {
-    val (icon, tint) = hintLook(source)
-    Box(Modifier.size(40.dp).background(tint, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-    }
-}
 
 /**
- * The day's one hint under the rings, as Apple's `hintCard`. A notice opens where its Momentum action leads (the
- * Charge page, the goals, the plan); the weigh-in opens the body page.
+ * One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice as a sentence and why (the
+ * coach's words while they belong to this advice, the core's fixed reason otherwise), the week against the goal, the
+ * coach's suggestion waiting for an answer and every hint of the day, open. It replaces the advice card and the hint
+ * card that said the same day twice. Every sentence comes from the core, so both apps say the same in every language.
  */
 @Composable
-internal fun TodayHintCard(viewModel: AppViewModel, day: String, onCharge: () -> Unit, onGoals: () -> Unit,
-                           onPlan: () -> Unit, onWeight: () -> Unit) {
+internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -> Unit, onGoals: () -> Unit,
+                            onPlan: () -> Unit, onWeight: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val guidance = rememberTrainingGuidance()
     val live = rememberMomentumLive(viewModel)
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    var dismissedRaw by remember { mutableStateOf(NoopPrefs.of(context).getString(TodayHints.DISMISSED_KEY, "") ?: "") }
-    var open by remember { mutableStateOf(false) }
-    val weighTitle = stringResource(R.string.forge_hint_weigh_title)
-    val weighDetail = stringResource(R.string.forge_hint_weigh_detail)
+    var planRevision by remember { mutableIntStateOf(0) }
+    val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
     val loaded by produceState<Pair<List<TodayNotices.Notice>, Boolean>>(emptyList<TodayNotices.Notice>() to false, revision, live, day) {
         value = withContext(Dispatchers.IO) { TodayHints.load(context, live, day) }
     }
-    val proposalTitle = stringResource(R.string.forge_hint_proposal)
-    val hints = TodayHints.candidates(loaded.first, loaded.second, weighTitle, weighDetail,
-                                      TodayHints.dismissed(dismissedRaw, day), TodayHints.lastProposal, proposalTitle,
-                                      TodayHints.lastCoachNote)
-    TodayHints.lastCoachHintId = (hints.firstOrNull()?.source as? TodayHints.Source.Coach)?.note?.id
-    var noteOpen by remember { mutableStateOf(false) }
-    val top = hints.firstOrNull() ?: return
+    val adviceKey = guidance?.advice?.key.orEmpty()
+    val words by produceState<Pair<String, String>?>(null, adviceKey, revision) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreCoach.adviceWords(adviceKey) }
+    }
+    // The note under the advice is not repeated in the timeline.
+    TodayHints.lastCoachHintId = words?.second
+    val scale = com.noop.ui.UnitPrefs.effortScale(context).raw
+    val proposal by produceState<com.noop.core.CoreCoach.PlanRow?>(null, revision, planRevision, coachOn) {
+        value = if (!coachOn) null else withContext(Dispatchers.IO) {
+            runCatching { com.noop.core.CoreCoach.plan(scale)?.pending?.firstOrNull { it.day == day } }.getOrNull()
+        }
+    }
+    val hints = TodayHints.candidates(loaded.first, loaded.second, stringResource(R.string.forge_hint_weigh_title),
+                                      stringResource(R.string.forge_hint_weigh_detail), emptySet())
+    if (guidance == null && proposal == null && hints.isEmpty()) return
     fun act(h: TodayHints.Hint) {
         when (val s = h.source) {
             TodayHints.Source.WeighIn -> onWeight()
-            // A coach note opens in place, as iOS's hint shows the whole note; a plan opens where it is answered.
-            is TodayHints.Source.Coach -> noteOpen = !noteOpen
-            TodayHints.Source.Proposal -> onPlan()
+            is TodayHints.Source.Coach, TodayHints.Source.Proposal -> onPlan()
             is TodayHints.Source.Notice -> when (s.notice.destination) {
                 "chargeBreakdown" -> onCharge()
                 "goalJourney" -> onGoals()
@@ -290,38 +295,106 @@ internal fun TodayHintCard(viewModel: AppViewModel, day: String, onCharge: () ->
         }
     }
     ForgeCard(Modifier.fillMaxWidth().animateContentSize()) {
-        Row(verticalAlignment = Alignment.Top) {
-            HintMark(top.source)
-            Spacer(Modifier.width(ForgeMetrics.space3))
-            Column(Modifier.weight(1f).clickable(role = Role.Button) { act(top) }) {
-                Text(top.title, style = Forge.type.headline, color = colors.text)
-                top.detail?.let { Text(it.replace("**", ""), style = Forge.type.subhead, color = colors.textSecondary,
-                                       maxLines = if (noteOpen) Int.MAX_VALUE else 2,
-                                       modifier = Modifier.padding(top = 4.dp)) }
-            }
-            IconButton(onClick = {
-                dismissedRaw = TodayHints.dismissing(top.id, day, dismissedRaw)
-                NoopPrefs.of(context).edit().putString(TodayHints.DISMISSED_KEY, dismissedRaw).apply()
-            }, modifier = Modifier.padding(top = 0.dp).size(36.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.forge_hint_dismiss), tint = colors.textTertiary,
-                     modifier = Modifier.size(16.dp))
-            }
-        }
-        if (hints.size > 1) {
-            if (open) hints.drop(1).forEach { h ->
-                Box(Modifier.padding(start = 52.dp, top = ForgeMetrics.space2).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { act(h) }.padding(top = ForgeMetrics.space2),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    HintMark(h.source)
-                    Spacer(Modifier.width(ForgeMetrics.space3))
-                    Text(h.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, maxLines = 2,
-                         modifier = Modifier.weight(1f))
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            guidance?.let { g -> AdviceSection(g, words?.first, onCoach = onPlan) }
+            proposal?.let { p ->
+                Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(12.dp),
+                       verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(32.dp).background(colors.accent, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Flag, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(ForgeMetrics.space3))
+                        Column {
+                            Text(p.sport.ifEmpty { p.summary }, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                            Text(stringResource(R.string.forge_hint_proposal), style = Forge.type.caption, color = colors.textSecondary)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.TextButton(onClick = {
+                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreCoach.plan(scale, op = "accept", id = p.id) }; planRevision++ }
+                        }) { Text(stringResource(R.string.forge_cp_accept), color = colors.accent) }
+                        androidx.compose.material3.TextButton(onClick = onPlan) { Text(stringResource(R.string.forge_cp_change), color = colors.text) }
+                        androidx.compose.material3.TextButton(onClick = {
+                            scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreCoach.plan(scale, op = "decline", id = p.id) }; planRevision++ }
+                        }) { Text(stringResource(R.string.forge_cp_not_this), color = colors.textSecondary) }
+                    }
                 }
             }
-            Text(if (open) stringResource(R.string.forge_hint_show_less) else stringResource(R.string.forge_hint_more, hints.size - 1),
-                 style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.accent,
-                 modifier = Modifier.padding(start = 52.dp, top = ForgeMetrics.space3).clickable(role = Role.Button) { open = !open })
+            if (hints.isNotEmpty()) {
+                if (guidance != null || proposal != null) {
+                    Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    hints.forEach { h ->
+                        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { act(h) }, verticalAlignment = Alignment.CenterVertically) {
+                            val (icon, tint) = hintLook(h.source)
+                            Box(Modifier.size(32.dp).background(tint, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.width(ForgeMetrics.space3))
+                            Text(h.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, maxLines = 2,
+                                 modifier = Modifier.weight(1f))
+                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+/** The advice part of the Today card: symbol and sentence, why, and the week against the goal. */
+@Composable
+private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachWords: String?, onCoach: () -> Unit) {
+    val colors = Forge.colors
+    val a = g.advice
+    val (icon, tint) = when (a.stance) {
+        "push" -> Icons.Rounded.LocalFireDepartment to colors.charge
+        "easy" -> Icons.Rounded.Spa to colors.effort
+        "rest" -> Icons.Rounded.Hotel to colors.rest
+        else -> Icons.Rounded.DirectionsWalk to colors.accent
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).background(tint, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(ForgeMetrics.space3))
+        Column {
+            Text(stringResource(R.string.forge_tg_overline), style = Forge.type.caption, color = colors.textSecondary)
+            Text(a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.headline, color = colors.text)
+        }
+    }
+    if (coachWords != null) {
+        Text(coachWords.replace("**", ""), style = Forge.type.subhead, color = colors.textSecondary,
+             modifier = Modifier.clickable(role = Role.Button, onClick = onCoach))
+    } else {
+        Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.subhead, color = colors.textSecondary)
+    }
+    if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
+    if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)
+    g.thisWeek?.let { w ->
+        Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(12.dp),
+               verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(TRAINING_FOCUS_OPTIONS.firstOrNull { it.first == g.cardioFocus }?.second
+                                    ?: R.string.forge_tg_focus_health), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                WeekGauge(stringResource(R.string.forge_tg_minutes, w.minutes, w.targetLow),
+                          w.minutes.toFloat() / maxOf(1, w.targetLow), colors.effort, Modifier.weight(1f))
+                WeekGauge(stringResource(R.string.forge_tg_strength_days, w.strengthDays, w.strengthDaysLow),
+                          w.strengthDays.toFloat() / maxOf(1, w.strengthDaysLow), colors.accent, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeekGauge(label: String, fraction: Float, tint: Color, modifier: Modifier) {
+    val colors = Forge.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.fillMaxWidth().height(6.dp).background(colors.divider, RoundedCornerShape(3.dp))) {
+            Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(6.dp).background(tint, RoundedCornerShape(3.dp)))
+        }
+        Text(label, style = Forge.type.caption, color = colors.text)
     }
 }

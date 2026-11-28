@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 import StrandAnalytics
+import WhoopStore
 @testable import NoopCore
 
 /// The coach round of 2026-11-28 (Tagesbild): the REPLIES line wherever it stands, the morning note's placeholders,
@@ -159,5 +160,71 @@ final class CoachTagesbildTests: XCTestCase {
         _ = MomentumWords.applying([row], day: day, defaults: d)
         for _ in 0..<MomentumWords.maxAttemptsPerDay { MomentumWords.noteAttempt(day: day, defaults: d) }
         XCTAssertTrue(MomentumWords.pending(day: day, defaults: d).isEmpty)
+    }
+
+    // MARK: One card for today
+
+    private func metric(_ key: String, recovery: Double) -> DailyMetric {
+        DailyMetric(day: key, totalSleepMin: 460, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil,
+                    restingHr: nil, avgHrv: nil, recovery: recovery, strain: nil, exerciseCount: nil, spo2Pct: nil,
+                    skinTempDevC: nil, respRateBpm: nil, steps: nil, activeKcalEst: nil)
+    }
+
+    /// While the morning advice decides, Momentum makes no training call of its own: on 2026-11-28 its recovery read
+    /// said "primed to push" under advice to take it easy.
+    func testMomentumLeavesTrainingToTheAdvice() {
+        var i = MomentumBuilder.Inputs()
+        i.day = metric("2026-11-28", recovery: 92)
+        i.recoveryRead = (headline: "Strong", detail: "Charge is strong.")
+        i.weekLoadRatio = 0.7
+        i.strainingDaysInARow = 3
+        let own = MomentumBuilder.candidates(i)
+        XCTAssertTrue(own.contains { $0.kind == .restDayNeeded })
+        XCTAssertNotNil(own.first { $0.kind == .recoveryRead }?.actionLine)
+
+        i.adviceDecides = true
+        let deferred = MomentumBuilder.candidates(i)
+        XCTAssertFalse(deferred.contains { $0.kind == .trainingSuggestion })
+        XCTAssertFalse(deferred.contains { $0.kind == .restDayNeeded })
+        XCTAssertNil(deferred.first { $0.kind == .recoveryRead }?.actionLine)
+    }
+
+    func testEveryAdviceHasAHeadlineAndAReasonAndAStableKey() {
+        let reasons: [AdviceReason] = [.illness, .strainedRecovery, .lowCharge, .strengthWellAbove, .cardioWellAbove,
+                                       .bothWellAbove, .planned, .plannedShorter, .behindGoal, .steady, .noNight]
+        var keys = Set<String>()
+        for reason in reasons {
+            let advice = MorningAdviceReading(stance: .easy, reason: reason, state: .ready, limitedLane: nil,
+                                              effortBand21: nil, ateTooLittle: false)
+            XCTAssertFalse(TrainingGuidanceText.headline(advice).isEmpty)
+            XCTAssertFalse(TrainingGuidanceText.reason(advice).isEmpty)
+            keys.insert(TrainingGuidanceText.adviceKey(advice))
+        }
+        XCTAssertEqual(keys.count, reasons.count, "each advice its own key")
+        let cardio = MorningAdviceReading(stance: .easy, reason: .cardioWellAbove, state: .ready, limitedLane: nil,
+                                          effortBand21: nil, ateTooLittle: false)
+        XCTAssertEqual(TrainingGuidanceText.headline(cardio), "Strength rather than cardio today",
+                       "the headline names the lane the reason is about")
+    }
+
+    /// The coach's words stand under the advice they were written for and nowhere else.
+    func testAdviceWordsBelongToTheirAdvice() {
+        let d = defaults()
+        TodayAdviceWords.store(text: "Your week was cardio heavy.", messageId: "m1", adviceKey: "easy|cardioWellAbove|ready",
+                               day: "2026-11-28", defaults: d)
+        XCTAssertEqual(TodayAdviceWords.load(day: "2026-11-28", adviceKey: "easy|cardioWellAbove|ready", defaults: d)?.messageId, "m1")
+        XCTAssertNil(TodayAdviceWords.load(day: "2026-11-28", adviceKey: "push|behindGoal|ready", defaults: d),
+                     "advice changed in the day: the fixed reason again")
+        XCTAssertNil(TodayAdviceWords.load(day: "2026-11-29", adviceKey: "easy|cardioWellAbove|ready", defaults: d))
+    }
+
+    func testTheMorningNoteIsToldToExplainTheAdviceNotRepeatIt() {
+        let text = ForgeCoachNotes.morningInstruction(toolsActive: true)
+        XCTAssertTrue(text.contains("TODAY'S ADVICE"))
+        XCTAssertTrue(text.contains("Never contradict it"))
+    }
+
+    func testGoalCheckInIsNotReworded() {
+        XCTAssertFalse(MomentumWords.wordedKinds.contains(.goalCheckIn))
     }
 }

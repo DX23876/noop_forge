@@ -23,28 +23,63 @@ enum TrainingGuidanceText {
         }
     }
 
+    /// The advice as one sentence saying what to do today (owner 2026-11-28: one word such as "Easy" said too little).
+    /// Where the reason names the lane, the headline does too, so "Easy" on a cardio-heavy week reads "Strength rather
+    /// than cardio today". Shared with the Android core, so both apps say the same in every language.
+    static func headline(_ advice: MorningAdviceReading) -> String {
+        if advice.state == .waitingForNight { return String(localized: "Last night isn't in yet") }
+        switch advice.reason {
+        case .illness, .strainedRecovery: return String(localized: "Recover today")
+        case .lowCharge, .bothWellAbove: return String(localized: "Take it easy today")
+        case .cardioWellAbove: return String(localized: "Strength rather than cardio today")
+        case .strengthWellAbove: return String(localized: "Cardio rather than strength today")
+        case .planned: return String(localized: "Your plan fits today")
+        case .plannedShorter: return String(localized: "Your plan fits, a little shorter")
+        case .behindGoal: return String(localized: "A longer session fits today")
+        case .steady: return String(localized: "A normal training day")
+        case .noNight:
+            switch advice.stance {
+            case .push: return String(localized: "A longer session fits today")
+            case .steady: return String(localized: "A normal training day")
+            case .easy: return String(localized: "Take it easy today")
+            case .rest: return String(localized: "Recover today")
+            }
+        }
+    }
+
+    /// Why, in everyday words: what the body or the week shows, and what today's choice does about it. Written the
+    /// way a coach would say it (owner 2026-11-28), no method names, no figures.
     static func reason(_ advice: MorningAdviceReading) -> String {
         switch advice.state {
-        case .waitingForNight: return String(localized: "Waiting for last night. The advice follows once your Charge is in.")
+        case .waitingForNight: return String(localized: "Your advice follows as soon as your night and your Charge are in.")
         case .done, .ready: break
         }
         switch advice.reason {
-        case .illness: return String(localized: "You're unwell or a health signal is up. Rest and recover today.")
+        case .illness:
+            return String(localized: "Your body is showing that it is fighting something. Rest helps you more right now than any training.")
         case .strainedRecovery:
-            return String(localized: "Your recovery is strained and your training is well above usual. Rest today.")
-        case .lowCharge: return String(localized: "Your Charge is low. Keep today easy.")
+            return String(localized: "You trained a lot more than usual and your body hasn't caught up. A rest day gives it the time.")
+        case .lowCharge:
+            return String(localized: "Your body hasn't fully recovered yet. A walk does you good, the hard session can wait until tomorrow.")
         case .strengthWellAbove:
-            return String(localized: "Strength is well above your usual. Keep it easy there, cardio is free.")
+            return String(localized: "Your muscles have already had a lot to do this week. An easy round of cardio keeps you moving and gives them time.")
         case .cardioWellAbove:
-            return String(localized: "Cardio is well above your usual. Keep it easy there, strength is free.")
-        case .bothWellAbove: return String(localized: "Your training is well above your usual. Keep today easy.")
-        case .planned: return String(localized: "Your planned session fits today.")
-        case .plannedShorter: return String(localized: "Your planned session fits, a little shorter or lighter today.")
+            return String(localized: "You have already done a lot more cardio than usual this week. Strength works well today without overloading you.")
+        case .bothWellAbove:
+            return String(localized: "You trained a lot more than usual this week. A quiet day now keeps you in balance.")
+        case .planned: return String(localized: "You are recovered enough for what you set out to do.")
+        case .plannedShorter:
+            return String(localized: "You are only partly recovered. Do your session, just a little shorter or lighter.")
         case .behindGoal:
-            return String(localized: "Your week is behind your goal and you're well recovered. A longer session fits today.")
-        case .steady: return String(localized: "A normal day. Train as usual.")
-        case .noNight: return String(localized: "No night was measured, so this reads your week only.")
+            return String(localized: "You are well recovered and behind your goal this week. Today is the easiest day to catch up.")
+        case .steady: return String(localized: "Nothing speaks against training as planned.")
+        case .noNight: return String(localized: "No night was measured last night, so this advice reads your week only.")
         }
+    }
+
+    /// The key of one piece of advice, so words written for it (the coach's) are shown only while it still holds.
+    static func adviceKey(_ advice: MorningAdviceReading) -> String {
+        "\(advice.stance.rawValue)|\(advice.reason.rawValue)|\(advice.state == .waitingForNight ? "waiting" : "ready")"
     }
 
     static func easierFits(_ title: String) -> String {

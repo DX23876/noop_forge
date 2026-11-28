@@ -3132,10 +3132,18 @@ final class AICoachEngine: ObservableObject {
                     CoachBriefStamp.stamp(day: LogicalDay.key(Date()))
                     return nil
                 }
-                appendMessage(ChatMessage(role: .assistant, text: String(localized: "Today's brief") + "\n\n" + note.text,
+                let message = ChatMessage(role: .assistant, text: String(localized: "Today's brief") + "\n\n" + note.text,
                                           toolsUsed: reply.toolsUsed, origin: .brief,
                                           memoryWrites: takeMemoryWrites(), replies: note.replies,
-                                          basis: shortNote ? ForgeNoteBasis.current : nil))
+                                          basis: shortNote ? ForgeNoteBasis.current : nil)
+                appendMessage(message)
+                // The note explains the advice the app decided; Today shows it under that advice for as long as the
+                // advice holds (`TodayAdviceWords`).
+                if shortNote, let advice = repo.trainingGuidance?.advice, advice.state != .waitingForNight {
+                    TodayAdviceWords.store(text: note.text, messageId: message.id.uuidString,
+                                           adviceKey: TrainingGuidanceText.adviceKey(advice),
+                                           day: StoreReader.localDayKey(Date()))
+                }
                 // Stamp only on genuine success, so a network failure doesn't burn the day's slot — a
                 // retry (reopening the conversation after a day boundary) can still land one.
                 CoachBriefStamp.stamp(day: LogicalDay.key(Date()))

@@ -135,7 +135,7 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "stepsBelowUsual" -> Icons.Rounded.Hiking
     "sleepCatchUp" -> Icons.Rounded.Hotel
     "streak" -> Icons.Rounded.LocalFireDepartment
-    "hrvTrend" -> Icons.Rounded.MonitorHeart
+    "hrvTrend" -> Icons.Rounded.ShowChart
     "healthAlert" -> Icons.Rounded.Warning
     "bedtimeTarget" -> Icons.Rounded.Bedtime
     "strapBattery" -> Icons.Rounded.Battery2Bar
@@ -143,6 +143,16 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "goalCheckIn" -> Icons.Rounded.TrackChanges
     else -> Icons.Rounded.FavoriteBorder
 }
+
+/** The kind's symbol, or null for a key that is not a Momentum kind. */
+internal fun momentumIconOrNull(kind: String): androidx.compose.ui.graphics.vector.ImageVector? =
+    if (kind in MOMENTUM_KINDS) momentumIcon(kind) else null
+
+private val MOMENTUM_KINDS = setOf(
+    "statusOverride", "calibrating", "planDeviation", "weeklyTrainingGoal", "milestone", "weightMilestone", "restDayNeeded",
+    "recoveryRead", "trainingSuggestion", "stepGoal", "stepsBelowUsual", "sleepCatchUp", "streak", "hrvTrend", "healthAlert",
+    "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn",
+)
 
 /**
  * Today's compact Momentum card as iOS draws it (`MomentumCard.compactBody`): the kind's symbol, MOMENTUM, "All" with

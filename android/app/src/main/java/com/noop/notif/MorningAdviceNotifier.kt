@@ -56,13 +56,14 @@ object MorningAdviceNotifier {
     private fun post(context: Context, a: CoreTrainingGuidance.Advice) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         ensureChannel(context)
-        val stance = context.getString(when (a.stance) {
+        // The core's sentences where it gave them (the same as iOS and the Today card), the old resources otherwise.
+        val stance = a.headline.ifEmpty { null } ?: context.getString(when (a.stance) {
             "push" -> R.string.forge_tg_push
             "easy" -> R.string.forge_tg_easy
             "rest" -> R.string.forge_tg_rest
             else -> R.string.forge_tg_steady
         })
-        val body = context.getString(when (a.reason) {
+        val body = a.reasonText.ifEmpty { null } ?: context.getString(when (a.reason) {
             "illness" -> R.string.forge_tg_reason_illness
             "strainedRecovery" -> R.string.forge_tg_reason_strained
             "lowCharge" -> R.string.forge_tg_reason_low_charge

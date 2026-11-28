@@ -18,7 +18,7 @@ enum MorningAdviceNotifier {
         guard hour >= 5, hour < 12 else { return }
         defaults.set(guidance.today, forKey: TrainingGuidancePrefs.morningAdviceDayKey)
         let content = UNMutableNotificationContent()
-        content.title = TrainingGuidanceText.title(guidance.advice.stance)
+        content.title = TrainingGuidanceText.headline(guidance.advice)
         content.body = TrainingGuidanceText.reason(guidance.advice)
         content.sound = nil
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content,

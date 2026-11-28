@@ -27,7 +27,7 @@ struct TrainingAdviceCard: View {
                         .font(.system(.title3, weight: .semibold))
                         .foregroundStyle(color(advice.stance))
                         .accessibilityHidden(true)
-                    Text(TrainingGuidanceText.title(advice.stance))
+                    Text(TrainingGuidanceText.headline(advice))
                         .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 }
                 Text(TrainingGuidanceText.reason(advice))

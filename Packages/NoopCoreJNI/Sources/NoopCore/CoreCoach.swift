@@ -73,6 +73,12 @@ enum CoreCoach {
             let card = MomentumCoachContext.card(message)
             return CoreRead.json(["title": card.title, "summary": card.summary])
         }
+        // The coach's words under today's advice, while they still belong to it (`TodayAdviceWords`).
+        if op == "coach.adviceWords" {
+            guard let words = TodayAdviceWords.load(day: StoreReader.localDayKey(Date()), adviceKey: args["key"] as? String ?? "")
+            else { return "{}" }
+            return CoreRead.json(["text": words.text, "messageId": words.messageId])
+        }
         // The plan book needs no engine: it is the shared store the coach's tools write into.
         if op.hasPrefix("coach.plan") { return CorePlan.run(op, args: args) }
         // The daily check-in needs no engine either: the learned wake time and its words.

@@ -27,7 +27,9 @@ object TrainingGuidancePrefs {
 object CoreTrainingGuidance {
     data class Advice(val stance: String, val reason: String, val state: String, val limitedLane: String?,
                       val effortLow: Double?, val effortHigh: Double?, val ateTooLittle: Boolean,
-                      val band21Low: Int? = null, val band21High: Int? = null)
+                      val band21Low: Int? = null, val band21High: Int? = null,
+                      /** The advice in words from the core (`TrainingGuidanceText`), the same sentences iOS shows. */
+                      val headline: String = "", val reasonText: String = "", val key: String = "")
     data class Offer(val kind: String, val title: String?, val sport: String?, val minutes: Int?, val group: String?,
                      val sets: Int?)
     data class Week(val start: String, val minutes: Int, val everydayMinutes: Int, val ratedMinutes: Int,
@@ -114,7 +116,8 @@ object CoreTrainingGuidance {
     private fun advice(a: JSONObject) = Advice(a.optString("stance"), a.optString("reason"), a.optString("state"),
         optString(a, "limitedLane"), optDouble(a, "effortLow"), optDouble(a, "effortHigh"), a.optBoolean("ateTooLittle"),
         if (a.has("band21Low") && !a.isNull("band21Low")) a.optInt("band21Low") else null,
-        if (a.has("band21High") && !a.isNull("band21High")) a.optInt("band21High") else null)
+        if (a.has("band21High") && !a.isNull("band21High")) a.optInt("band21High") else null,
+        a.optString("headline"), a.optString("reasonText"), a.optString("key"))
 
     private fun optDouble(o: JSONObject, key: String): Double? = if (o.has(key) && !o.isNull(key)) o.optDouble(key) else null
     private fun optString(o: JSONObject, key: String): String? = if (o.has(key) && !o.isNull(key)) o.optString(key) else null

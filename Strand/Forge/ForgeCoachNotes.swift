@@ -126,12 +126,13 @@ enum ForgeCoachNotes {
                 + "proposal, accepting, confirming or the app."
             : "You cannot record a session; the note may name the kind of session that fits today in a few words."
         return """
-        \(read) Then write my morning note for the Today screen, as a coach who knows me would say it to me \
-        over coffee:
-        1. A headline sentence: how my body is today and the main reason, taken from what you read (the \
-        night, the drivers, the last days).
-        2. One sentence with the one thing that helps most today, concrete enough to do: what, how hard or \
-        how long, and when in the day.
+        \(read) The app has already decided today's training advice: you read it as TODAY'S ADVICE in \
+        get_readiness (or in the data above), and the Today screen shows its headline right above your note. \
+        Never contradict it and do not repeat its headline. Then write my morning note, as a coach who knows me \
+        would say it to me over coffee:
+        1. One sentence on why that advice fits today, from what you read: the night, the drivers, the week.
+        2. One sentence on what today's choice does for my goal (my diet plan, my weekly training, my own \
+        goals), concrete enough to act on: what, how hard or how long, when in the day.
         3. Only if yesterday's planned session is still open or was skipped: one short question about it, \
         reading a skip as information and never as laziness.
         At most three sentences and under 50 words in all. No greeting, no list, no headings, no dashes, no \

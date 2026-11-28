@@ -38,8 +38,13 @@ enum MomentumCopy {
 
     /// The detail line. When the read is CARRIED from an earlier day it appends that day's provenance,
     /// so a prior read is never quietly passed off as today's.
-    static func detail(row: DailyMetric?, hrvBaseline: BaselineState?, carriedCaption: String?) -> String {
-        let body = detailBody(row: row, hrvBaseline: hrvBaseline)
+    ///
+    /// `bodyOnly` is true while the morning advice decides training (`TrainingGuidanceText`): the line then says how the
+    /// body is and leaves what to do to the advice, so the two can never disagree (owner 2026-11-28: the read said
+    /// "primed to push" under advice to take it easy).
+    static func detail(row: DailyMetric?, hrvBaseline: BaselineState?, carriedCaption: String?,
+                       bodyOnly: Bool = false) -> String {
+        let body = detailBody(row: row, hrvBaseline: hrvBaseline, bodyOnly: bodyOnly)
         guard let carriedCaption, !carriedCaption.isEmpty else { return body }
         // The caption is a formatted date and frequently already ends in a period — an abbreviated
         // month ("Latest sleep · 15 Aug.") is the common case. Appending one unconditionally is what
@@ -48,11 +53,17 @@ enum MomentumCopy {
         return body + " " + tail
     }
 
-    private static func detailBody(row: DailyMetric?, hrvBaseline: BaselineState?) -> String {
+    private static func detailBody(row: DailyMetric?, hrvBaseline: BaselineState?, bodyOnly: Bool) -> String {
         guard let pct = baselineDeltaPct(row: row, hrvBaseline: hrvBaseline) else {
             return stateDetail(row)
         }
         let lead: String
+        if bodyOnly {
+            if pct >= 8 { lead = String(localized: "Your nervous system is well recovered") }
+            else if pct >= -8 { lead = String(localized: "Your body is at its usual level") }
+            else { lead = String(localized: "You are less recovered than usual") }
+            return lead + ". " + stateDetail(row)
+        }
         if pct >= 8 { lead = String(localized: "Your nervous system is well-recovered, so you're primed to push") }
         else if pct >= -8 { lead = String(localized: "You're in balance with your baseline, so moderate strain is well-judged") }
         else { lead = String(localized: "HRV is below your baseline, so ease into the day") }

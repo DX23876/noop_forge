@@ -63,6 +63,14 @@ object CoreCoach {
         return call("coach.momentumWords", "{}")?.optBoolean("wrote") ?: false
     }
 
+    /** The coach's words under today's advice [key] and the note they are, or null when there are none for it. */
+    fun adviceWords(key: String): Pair<String, String>? {
+        if (key.isEmpty()) return null
+        val o = call("coach.adviceWords", JSONObject().put("key", key).toString()) ?: return null
+        val text = o.optString("text"); val id = o.optString("messageId")
+        return if (text.isEmpty() || id.isEmpty()) null else text to id
+    }
+
     /** A Momentum row as the card "Ask coach" hands over (`MomentumCoachContext`): its title and summary. */
     fun momentumContext(m: CoreMomentum.Message): Pair<String, String>? {
         val args = JSONObject().put("kind", m.kind).put("tone", m.tone).put("headline", m.headline)

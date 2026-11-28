@@ -500,7 +500,8 @@ enum MomentumSymbol {
         case .stepsBelowUsual:    return "shoeprints.fill"
         case .sleepCatchUp:       return "bed.double.fill"
         case .streak:             return "flame.fill"
-        case .hrvTrend:           return "waveform.path.ecg"
+        // Not the waveform: that is the coach's own mark, and an HRV row wearing it read as a coach message.
+        case .hrvTrend:           return "chart.line.uptrend.xyaxis"
         case .healthAlert:        return "exclamationmark.triangle.fill"
         case .bedtimeTarget:      return "moon.zzz.fill"
         case .strapBattery:       return "battery.25"

@@ -32,6 +32,11 @@ import kotlinx.coroutines.launch
 // Training Load phase 2 on Android (docs/fork/TRAINING_LOAD_PLAN.md §8): the same advice card, "enough?" card, Lab
 // card and settings the iPhone shows, drawn from the core's `training.guidance` snapshot. Nothing is decided here.
 
+/** The training focus choices with their names, for the settings and the Today card's week row. */
+internal val TRAINING_FOCUS_OPTIONS = listOf("" to R.string.forge_tg_focus_auto, "loseWeight" to R.string.forge_tg_focus_lose,
+                              "fitness" to R.string.forge_tg_focus_fitness, "strength" to R.string.forge_tg_focus_strength,
+                              "health" to R.string.forge_tg_focus_health)
+
 @Composable
 internal fun stanceTitle(stance: String): String = when (stance) {
     "push" -> stringResource(R.string.forge_tg_push)
@@ -76,8 +81,9 @@ internal fun ForgeAdviceCard(guidance: CoreTrainingGuidance.Snapshot, showOffers
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.forge_tg_overline), style = Forge.type.footnote, color = colors.textSecondary)
-            Text(stanceTitle(a.stance), style = Forge.type.subhead, color = colors.text)
-            Text(adviceReason(a), style = Forge.type.body, color = colors.text)
+            // The core's words when it gave them (the same sentences iOS shows), the old resources otherwise.
+            Text(a.headline.ifEmpty { stanceTitle(a.stance) }, style = Forge.type.subhead, color = colors.text)
+            Text(a.reasonText.ifEmpty { adviceReason(a) }, style = Forge.type.body, color = colors.text)
             if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.footnote, color = colors.textSecondary)
             if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.footnote, color = colors.textSecondary)
             if (showOffers) guidance.offers.filter { showPlanned || it.kind != "planned" }.forEach { o ->
@@ -212,9 +218,7 @@ internal fun ForgeGuidanceSettings(onChanged: () -> Unit) {
     var pulse by remember { mutableStateOf(prefs.getBoolean(TrainingGuidancePrefs.PULSE_UNRELIABLE, false)) }
     var morning by remember { mutableStateOf(prefs.getBoolean(TrainingGuidancePrefs.MORNING_ADVICE, false)) }
     var lab by remember { mutableStateOf(prefs.getBoolean(TrainingGuidancePrefs.LAB_INSTRUMENTS, false)) }
-    val focusOptions = listOf("" to R.string.forge_tg_focus_auto, "loseWeight" to R.string.forge_tg_focus_lose,
-                              "fitness" to R.string.forge_tg_focus_fitness, "strength" to R.string.forge_tg_focus_strength,
-                              "health" to R.string.forge_tg_focus_health)
+    val focusOptions = TRAINING_FOCUS_OPTIONS
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.forge_tg_focus_title), style = Forge.type.subhead, color = colors.text)

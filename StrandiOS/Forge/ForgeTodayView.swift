@@ -78,7 +78,6 @@ struct ForgeTodayView: View {
     /// Hints put away for the day, as "day|id" lines of today only.
     @AppStorage("forge.today.hintDismissed") private var hintDismissedRaw = ""
     /// The other candidates under the hint are open.
-    @State private var hintsOpen = false
     /// The why sheet asked for the coach settings: they open when the sheet has closed.
     @State private var openCoachSettingsAfterWhy = false
     /// The hint's coach note is shown whole.
@@ -177,16 +176,12 @@ struct ForgeTodayView: View {
                             // Room between the rings and what follows, so the card reads as the page's head.
                             // The measure is `NoopMetrics.heroGap`, which Android keeps in one piece.
                             .padding(.bottom, NoopMetrics.heroGapUnderCard)
-                            // Training Load plan, phase 2: today's advice beside the rings (Q5).
-                            if let guidance = repo.trainingGuidance {
-                                TrainingAdviceCard(guidance: guidance, showOffers: false).padding(.top, 4)
-                            }
-                            // A detected activity waiting for an answer, then the day's one hint. Each brings
-                            // its own room rather than taking the stack's: on a day with neither, the two
-                            // empty slots still took their spacing, and the rings then sat about twenty
-                            // points further from the tiles than on Android (owner, 2026-11-18).
+                            // One card for today (owner 2026-11-28): the advice and why, the week against the
+                            // goal, the suggestion waiting for an answer and every hint of the day, open. It
+                            // replaces the advice card and the hint card that stood here and said the same day
+                            // twice. A detected activity waiting for an answer follows with its own room.
+                            todayCard
                             ActivitySuggestionPrompt(compact: true).padding(.top, 10)
-                            hintCard
                         }
                         .padding(.horizontal, 16)
                     }
@@ -1152,6 +1147,199 @@ struct ForgeTodayView: View {
             && (snapshot.lastWeighDay.map { $0 < Repository.localDayKey(Date().addingTimeInterval(-7 * 86_400)) } ?? true)
     }
 
+    // MARK: Today card
+
+    /// Today's suggestion from the coach still waiting for an answer, the card's own row: it cannot be put away, only
+    /// answered (until 2026-11-28 a cross on the hint card hid it for the day, often without meaning to).
+    private var todaysProposal: PlanProposal? {
+        planStore.pending.first { $0.day == Repository.localDayKey(Date()) }
+    }
+
+    /// The coach's words for the advice that holds now (`TodayAdviceWords`), nil without them.
+    private var adviceWords: TodayAdviceWords.Stored? {
+        guard let advice = repo.trainingGuidance?.advice else { return nil }
+        return TodayAdviceWords.load(day: Repository.localDayKey(Date()), adviceKey: TrainingGuidanceText.adviceKey(advice))
+    }
+
+    @ViewBuilder private var todayCard: some View {
+        let guidance = repo.trainingGuidance
+        // The suggestion has its own row and the coach speaks under the advice and in the timeline, so neither is
+        // listed again among the hints.
+        let hints = currentHints.filter { hint in
+            switch hint.source {
+            case .proposal, .coach: return false
+            case .notice, .weighIn: return true
+            }
+        }
+        let proposal = todaysProposal
+        if guidance != nil || proposal != nil || !hints.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                if let guidance { adviceSection(guidance) }
+                if let proposal { proposalRow(proposal) }
+                if let guidance { advicePlanRows(guidance) }
+                if !hints.isEmpty {
+                    if guidance != nil || proposal != nil {
+                        Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(hints) { hint in todayHintRow(hint) }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .padding(.top, 4)
+        }
+    }
+
+    /// The advice: its symbol, what to do today as a sentence, why (the coach's words when they belong to this
+    /// advice, the fixed reason otherwise) and the week against the goal.
+    @ViewBuilder private func adviceSection(_ guidance: TrainingGuidanceReader.Snapshot) -> some View {
+        let advice = guidance.advice
+        let words = adviceWords
+        HStack(alignment: .center, spacing: 12) {
+            TrendsChangeSummary.categoryMark(TrainingGuidanceText.symbol(advice.stance), tint: adviceTint(advice.stance), size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TrainingGuidanceText.overline).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                Text(TrainingGuidanceText.headline(advice)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Group {
+            if let words {
+                // The coach's explanation opens its note in the chat, where it can be answered.
+                Button {
+                    if let id = UUID(uuidString: words.messageId) { coach.focusConversation(containing: id) }
+                    onCoach()
+                } label: {
+                    Text(Self.markdown(words.text)).multilineTextAlignment(.leading)
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text(TrainingGuidanceText.reason(advice))
+            }
+        }
+        .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        if advice.state == .done {
+            Text(TrainingGuidanceText.doneLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+        if advice.ateTooLittle {
+            Text(TrainingGuidanceText.ateTooLittle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let week = guidance.thisWeek { weekRow(week, focus: guidance.cardioFocus.focus) }
+    }
+
+    /// The running week against the goal's target: active minutes and strength days, each as a short bar, under
+    /// the goal they count for.
+    private func weekRow(_ week: EnoughWeek, focus: TrainingFocus) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(TrainingGuidanceText.focus(focus)).font(ForgeFont.caption.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+            HStack(alignment: .top, spacing: 16) {
+                weekGauge(TrainingGuidanceText.minutesLine(week),
+                          fraction: Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)),
+                          tint: ForgeColor.effort)
+                weekGauge(TrainingGuidanceText.strengthLine(week),
+                          fraction: Double(week.strengthDays) / Double(max(1, week.target.strengthDaysLow)),
+                          tint: ForgeColor.accent)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
+    }
+
+    private func weekGauge(_ label: String, fraction: Double, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(ForgeColor.separator)
+                    Capsule().fill(tint).frame(width: proxy.size.width * min(1, max(0, fraction)))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+            Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The coach's suggestion for today, answered right here or changed in the plan.
+    private func proposalRow(_ p: PlanProposal) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                TrendsChangeSummary.categoryMark("calendar.badge.plus", tint: ForgeColor.accent, size: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.sport).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text("A suggestion waits for your answer").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 8) {
+                ForgeChip(title: String(localized: "Accept"), prominent: true) { planStore.accept(p.id) }
+                ForgeChip(title: String(localized: "Change")) { showPlan = true }
+                ForgeChip(title: String(localized: "Not this one")) { planStore.decline(p.id) }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
+    }
+
+    /// A planned session against the advice, moved only on a tap, and the session waiting for a rating (Q12, Q17).
+    @ViewBuilder private func advicePlanRows(_ guidance: TrainingGuidanceReader.Snapshot) -> some View {
+        if let move = guidance.movablePlan {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(TrainingGuidanceText.easierFits(move.title)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForgeChip(title: TrainingGuidanceText.moveToTomorrow) {
+                    CoachPlanStore.shared.reschedule(move.id, toDay: move.tomorrow)
+                    Task { await repo.refreshTrainingGuidance() }
+                }
+            }
+        }
+        if let ask = guidance.askRating {
+            SessionRPECard(startTs: ask.startTs, sport: WorkoutSource.localizedDisplaySport(ask.sport),
+                           durationS: Double(ask.endTs - ask.startTs))
+        }
+    }
+
+    /// One hint of the day, open: its own symbol, its headline, and the answers a notice carries.
+    @ViewBuilder private func todayHintRow(_ hint: ForgeTodayHint) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            hintAction(hint) {
+                HStack(spacing: 12) {
+                    hintIcon(hint, size: 32)
+                    Text(hint.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text)
+                        .lineLimit(2).multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
+                        .foregroundStyle(ForgeColor.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            if case .notice(let notice) = hint.source, let title = notice.actionTitle,
+               notice.action != .none, notice.action != .charge {
+                HStack(spacing: 8) {
+                    ForgeChip(title: title, prominent: true) { perform(notice.action) }
+                    if let second = notice.secondaryActionTitle, notice.secondaryAction != .none {
+                        ForgeChip(title: second) { perform(notice.secondaryAction) }
+                    }
+                }
+                .padding(.leading, 44)
+            }
+        }
+    }
+
+    private func adviceTint(_ stance: AdviceStance) -> Color {
+        switch stance {
+        case .push: return ForgeColor.charge
+        case .steady: return ForgeColor.accent
+        case .easy: return ForgeColor.effort
+        case .rest: return ForgeColor.rest
+        }
+    }
+
     /// Today's hint candidates, most pressing first, from the one place that chooses them.
     private var currentHints: [ForgeTodayHint] {
         guard snapshot.loaded else { return [] }
@@ -1160,84 +1348,6 @@ struct ForgeTodayView: View {
         let entries = snapshot.timeline.first { $0.id == todayKey }?.entries.filter { !hidden.contains($0.id) } ?? []
         return ForgeTodayHint.candidates(today: entries, proposal: hasTodaysProposal, weighIn: weighInDue,
                                          dismissed: ForgeTodayHint.dismissed(hintDismissedRaw, day: todayKey))
-    }
-
-    /// The day's one hint under the rings, as Liquid Today's Momentum line: the most pressing thing, put
-    /// away with a cross for today; the other candidates open under it.
-    @ViewBuilder private var hintCard: some View {
-        let hints = currentHints
-        if let top = hints.first {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    hintIcon(top, size: 40)
-                    hintAction(top) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(top.title).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let detail = top.detail {
-                                Text(Self.markdown(detail)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
-                                    .lineLimit(hintNoteOpen ? nil : 2)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    Button { dismissHint(top) } label: {
-                        Image(systemName: "xmark").font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(ForgeColor.tertiary)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    // The full 44-point target, drawn where the small cross sits: in the corner.
-                    .padding(.top, -10).padding(.trailing, -12)
-                    .accessibilityLabel(Text("Dismiss"))
-                }
-                // A notice's answers travel with it. Until 2026-11-18 this card showed only the headline
-                // and the line, so the one notice that offers two of them — the night still being scored —
-                // arrived here with neither, and the only way to answer it was a tap that said nothing.
-                // `.charge` is left out: that one opens the Charge page, and the card body is already the
-                // link to it, so a chip beside it would be a second control for the same move.
-                if case .notice(let notice) = top.source, let title = notice.actionTitle,
-                   notice.action != .none, notice.action != .charge {
-                    HStack(spacing: 8) {
-                        ForgeChip(title: title, prominent: true) { perform(notice.action) }
-                        if let second = notice.secondaryActionTitle, notice.secondaryAction != .none {
-                            ForgeChip(title: second) { perform(notice.secondaryAction) }
-                        }
-                    }
-                    .padding(.leading, 52)
-                }
-                if hints.count > 1 {
-                    if hintsOpen {
-                        ForEach(hints.dropFirst()) { hint in
-                            Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 52)
-                            hintAction(hint) {
-                                HStack(spacing: 12) {
-                                    hintIcon(hint, size: 40)
-                                    Text(hint.title).font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text)
-                                        .lineLimit(2)
-                                    Spacer(minLength: 8)
-                                    Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
-                                        .foregroundStyle(ForgeColor.tertiary)
-                                }
-                                .contentShape(Rectangle())
-                            }
-                        }
-                    }
-                    Button { withAnimation(.snappy) { hintsOpen.toggle() } } label: {
-                        Text(hintsOpen ? String(localized: "Show less") : String(localized: "\(hints.count - 1) more"))
-                            .font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.accent)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.leading, 52)
-                }
-            }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
-            // Its own room above, so an absent hint costs none (see the stack's spacing of 0).
-            .padding(.top, 10)
-        }
     }
 
     private func hintIcon(_ hint: ForgeTodayHint, size: CGFloat) -> some View {
@@ -1272,12 +1382,6 @@ struct ForgeTodayView: View {
         }
     }
 
-    private func dismissHint(_ hint: ForgeTodayHint) {
-        withAnimation(.snappy) {
-            hintDismissedRaw = ForgeTodayHint.dismissing(hint.id, day: Repository.logicalDayKey(Date()), in: hintDismissedRaw)
-            hintNoteOpen = false
-        }
-    }
 
     /// True when today has no notice and every night figure with a range lies inside it.
     private func calmSoFar(_ day: ForgeTimeline.Day) -> Bool {
@@ -1442,7 +1546,11 @@ struct ForgeTodayView: View {
                               prominent: true) { showPlan = true }
                 } else if snapshot.charge.carriedCaption == nil, let charge = chargeScore,
                           let line = MomentumBuilder.recoveryActionLine(charge) {
-                    Text(line).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    // Once the morning advice is given, the Today card says what the day is for; the night card
+                    // then keeps only the way into it, so it can neither repeat nor contradict the advice.
+                    if repo.trainingGuidance == nil {
+                        Text(line).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    }
                     // The line leads somewhere: a calm breath on a low day, a session on a good one.
                     if [ChargeBand.depleted, .low].contains(ChargeBand.of(score: charge)) {
                         ForgeChip(title: String(localized: "Breathe for two minutes"), systemImage: "wind", prominent: true) {
@@ -1884,6 +1992,9 @@ struct ForgeTodayView: View {
                             j += 1
                         }
                     }
+                    // Today's morning note stands in the Today card under the advice it explains; the timeline
+                    // does not repeat it while it does.
+                    if m.id.uuidString == adviceWords?.messageId { continue }
                     input.coach.append(.init(id: m.id.uuidString, date: m.date, text: m.text, origin: origin,
                                              workoutId: m.workoutId, replies: m.replies, basis: m.basis,
                                              followUps: followUps))

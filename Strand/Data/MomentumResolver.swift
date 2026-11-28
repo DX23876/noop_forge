@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 
 /// Turns a screen's `Context` into the ranked feed, and owns the small persisted bookkeeping around it.
@@ -29,6 +30,12 @@ enum MomentumResolver {
                      longTerm: [GoalTrackingSnapshot],
                      now: Date = Date()) -> [MomentumMessage] {
         let snoozed = snoozedKinds(snoozedRaw, now: now)
+        // Today's morning advice, once given, decides training for every surface (`MomentumBuilder.Inputs.adviceDecides`).
+        // Read here, the one funnel both apps and every screen pass through, so no screen can forget it.
+        var context = context
+        if !retrospective, TrainingGuidanceAdviceStore.load(day: StoreReader.localDayKey(now)) != nil {
+            context.adviceDecides = true
+        }
         let pool = MomentumBuilder.candidates(MomentumBuilder.inputs(context, periodSnapshots: periodSnapshots,
                                                                      longTerm: longTerm))
             .filter { !snoozed.contains($0.kind.rawValue) }
