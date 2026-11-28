@@ -3604,8 +3604,11 @@ final class AICoachEngine: ObservableObject {
             let mid = sorted.count / 2
             return sorted.count % 2 == 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid]
         }
-        let hrvUsual = before.count >= 7 ? median(before.compactMap(\.avgHrv)) : nil
-        let rhrUsual = before.count >= 7 ? median(before.compactMap { $0.restingHr.map(Double.init) }) : nil
+        // "Usual" needs a week of actual readings, not a week of day rows that may hold one value.
+        let hrvValues = before.compactMap(\.avgHrv)
+        let rhrValues = before.compactMap { $0.restingHr.map(Double.init) }
+        let hrvUsual = hrvValues.count >= 7 ? median(hrvValues) : nil
+        let rhrUsual = rhrValues.count >= 7 ? median(rhrValues) : nil
         return ForgeNoteFigures.values(charge: charge, asleepMinutes: asleep, hrv: today?.avgHrv, hrvUsual: hrvUsual,
                                        rhr: today?.restingHr.map(Double.init), rhrUsual: rhrUsual,
                                        locale: AppLanguage.activeLocale)

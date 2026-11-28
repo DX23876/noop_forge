@@ -217,7 +217,10 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 scope.launch {
                     val tiles = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.tiles(keep, save = true) }
                         .filter { it.id !in drop }
-                    com.noop.ui.forge.TodayWidgets.save(context, com.noop.ui.forge.TodayWidgets.fromOnboarding(tiles))
+                    // Nothing to place (the core unavailable, or every tile dropped) leaves Today as it is rather
+                    // than empty.
+                    val widgets = com.noop.ui.forge.TodayWidgets.fromOnboarding(tiles)
+                    if (widgets.isNotEmpty()) com.noop.ui.forge.TodayWidgets.save(context, widgets)
                 }
             }
             else -> {}

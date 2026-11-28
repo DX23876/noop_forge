@@ -336,7 +336,9 @@ public struct OnboardingWizard: View {
         OnboardingPriorities.save(picked)
         #if os(iOS)
         let kept = OnboardingPackage.tiles(for: picked).filter { !droppedTiles.contains($0) }
-        ForgeTodayWidgetStore.shared.replace(with: kept.compactMap(ForgeTodayWidget.init(onboarding:)))
+        // Every tile dropped leaves Today's default layout rather than an empty page.
+        let widgets = kept.compactMap(ForgeTodayWidget.init(onboarding:))
+        if !widgets.isEmpty { ForgeTodayWidgetStore.shared.replace(with: widgets) }
         #endif
     }
 
