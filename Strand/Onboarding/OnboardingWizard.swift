@@ -354,14 +354,28 @@ private struct BondWatcher: View {
 
 private struct WelcomeStep: View {
     @State private var appear = false
+    @ViewBuilder private var welcomeMark: some View {
+        #if os(iOS)
+        Image("forge-welcome-icon")
+            .resizable()
+            .interpolation(.high)
+            .frame(width: 120, height: 120)
+            .clipShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 27, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+            .shadow(color: StrandPalette.forgeEmber.opacity(0.35), radius: 16, y: 6)
+            .accessibilityHidden(true)
+        #else
+        ForgeMark(size: 96)
+        #endif
+    }
+
     var body: some View {
         StepShell {
             VStack(spacing: 24) {
                 Spacer()
-                // The hero mark — the Engraved titanium BrandMark (open gold ring +
-                // core dot on a brushed-titanium tile). Clean and flat; it draws in
-                // with a calm scale + fade, no glow.
-                BrandMark(size: 120)
+                // The NOOP Forge mark (owner 2026-11-28): the app icon itself, as it sits on the home screen, in its
+                // light or dark form. It draws in with a calm scale and fade.
+                welcomeMark
                     .scaleEffect(appear ? 1 : 0.92)
                     .opacity(appear ? 1 : 0)
                 Text("all your data, none of the cloud")

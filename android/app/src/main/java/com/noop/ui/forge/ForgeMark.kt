@@ -56,5 +56,5 @@ fun ForgeWordmark(modifier: Modifier = Modifier) {
 }
 
 /** The brand name is not translated. */
-private const val BRAND = "NOOP Forge"
+internal const val BRAND = "NOOP Forge"
 private const val BRAND_LETTERS = "NOOP"

@@ -442,18 +442,14 @@ private fun WelcomeStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // The NOOP mark centred on a flat brushed-titanium hero tile (the metallic titanium ramp, a
-            // reset token — no gold). Clean and flat: a hairline rim, no bloom.
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(150.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(150.dp)
-                        .clip(CircleShape)
-                        .background(Brush.linearGradient(*Palette.titaniumGradient.toTypedArray()))
-                        .border(1.dp, Palette.hairline, CircleShape),
-                )
-                BrandMark(size = 104.dp)
-            }
+            // The NOOP Forge mark (owner 2026-11-28), as on iOS: the app icon itself, in its light or dark form.
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.forge_welcome_icon),
+                contentDescription = com.noop.ui.forge.BRAND,
+                modifier = Modifier.size(120.dp)
+                    .shadow(16.dp, RoundedCornerShape(27.dp), ambientColor = Palette.accent, spotColor = Palette.accent)
+                    .clip(RoundedCornerShape(27.dp)),
+            )
             Spacer(Modifier.height(18.dp))
             Text(
                 uiString(R.string.l10n_onboarding_screen_all_your_data_none_of_the_6fc6f26d),
