@@ -1,7 +1,6 @@
 package com.noop.ui.forge
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.ui.draw.shadow
 import androidx.compose.animation.core.animateFloat
@@ -103,8 +102,9 @@ internal fun HeaderCircle(prominent: Boolean = false, glowing: Boolean = false, 
     Box(Modifier.size(36.dp)
             .then(if (glowing) Modifier.shadow(10.dp, CircleShape, ambientColor = glow.copy(alpha = pulse),
                                                 spotColor = glow.copy(alpha = pulse)) else Modifier)
-            .background(if (prominent) colors.accent else colors.heroFill, CircleShape)
-            .border(1.5.dp, if (glowing) glow.copy(alpha = pulse) else if (prominent) Color.Transparent else colors.heroBorder, CircleShape),
+            // The whole circle in the warm glow while something new waits, the accent for the coach, glass otherwise.
+            .background(if (glowing) glow.copy(alpha = 0.75f + pulse * 0.25f) else if (prominent) colors.accent else colors.heroFill, CircleShape)
+            .border(1.dp, if (glowing || prominent) Color.Transparent else colors.heroBorder, CircleShape),
         contentAlignment = Alignment.Center) { content() }
 }
 
@@ -115,9 +115,9 @@ internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
     Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
         contentAlignment = Alignment.Center) {
         HeaderCircle(glowing = unread > 0) {
-            Icon(if (unread > 0) Icons.Rounded.NotificationsActive else Icons.Rounded.Notifications, contentDescription = label,
-                 tint = if (unread > 0) ForgeTokens.StrandPalette.metricAmber.resolve() else Forge.sceneInk.text,
-                 modifier = Modifier.size(18.dp))
+            // White on its ground, glass or glow alike (owner 2026-11-28).
+            Icon(Icons.Rounded.Notifications, contentDescription = label,
+                 tint = if (unread > 0) Color.White else Forge.sceneInk.text, modifier = Modifier.size(18.dp))
         }
     }
 }

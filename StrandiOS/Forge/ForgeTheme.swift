@@ -402,23 +402,41 @@ struct ForgeHeaderIcon: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(prominent ? ForgeColor.onAccent : (glowing ? Self.glow : ForgeColor.text))
-            .symbolEffect(.pulse, options: .repeating, isActive: glowing)
+            // White on its ground, whichever ground it is (owner 2026-11-28): glass at rest, the accent for the coach,
+            // the whole circle in the warm glow while something new waits.
+            .foregroundStyle(prominent || glowing ? ForgeColor.onAccent : ForgeColor.text)
             .frame(width: 36, height: 36)
             .background {
-                if prominent { Circle().fill(ForgeColor.accent) }
+                if glowing { Circle().fill(Self.glow) } else if prominent { Circle().fill(ForgeColor.accent) }
             }
-            .modifier(ForgeHeaderGlass(enabled: !prominent))
-            .overlay {
-                if glowing { Circle().strokeBorder(Self.glow.opacity(0.8), lineWidth: 1.5) }
-            }
-            .shadow(color: glowing ? Self.glow.opacity(0.85) : .clear, radius: glowing ? 9 : 0)
+            .modifier(ForgeHeaderGlass(enabled: !prominent && !glowing))
+            .shadow(color: glowing ? Self.glow.opacity(0.9) : .clear, radius: glowing ? 10 : 0)
+            .modifier(ForgeHeaderPulse(active: glowing))
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
 
     /// A warm glow: the accent is blue and vanished against the sky the header sits on.
     static let glow = StrandPalette.metricAmber
+}
+
+/// The glow breathing slowly while it holds; still under Reduce Motion.
+private struct ForgeHeaderPulse: ViewModifier {
+    let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var bright = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(active && !reduceMotion && bright ? 0.82 : 1)
+            .onAppear { start() }
+            .onChange(of: active) { _, _ in start() }
+    }
+
+    private func start() {
+        guard active, !reduceMotion else { bright = false; return }
+        withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { bright = true }
+    }
 }
 
 private struct ForgeHeaderGlass: ViewModifier {
