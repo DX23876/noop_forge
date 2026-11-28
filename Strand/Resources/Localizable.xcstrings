@@ -59,6 +59,122 @@
         }
       }
     },
+    "Before we connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor wir verbinden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de conectar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de connecter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di collegare"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zanim się połączymy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de ligar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перед подключением"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接之前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接之前"
+          }
+        }
+      }
+    },
+    "Charge, Effort and Rest show how ready you are, how much you did and how well you slept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort und Rest zeigen, wie bereit du bist, wie viel du getan hast und wie gut du geschlafen hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort y Rest muestran lo preparado que estás, cuánto has hecho y qué tal has dormido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort et Rest montrent ta forme du jour, ce que tu as fait et la qualité de ton sommeil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort e Rest mostrano quanto sei pronto, quanto hai fatto e come hai dormito."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort i Rest pokazują, jak bardzo jesteś gotowy, ile zrobiłeś i jak spałeś."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort e Rest mostram quão pronto estás, quanto fizeste e como dormiste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, Effort и Rest показывают, насколько ты готов, сколько сделал и как спал."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge、Effort 和 Rest 告诉你状态如何、做了多少、睡得怎样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge、Effort 和 Rest 告訴你狀態如何、做了多少、睡得怎樣。"
+          }
+        }
+      }
+    },
     "Clearly against it" : {
       "localizations" : {
         "de" : {
@@ -171,6 +287,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "明顯同向"
+          }
+        }
+      }
+    },
+    "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta un WHOOP, una banda de pecho o una máquina del gimnasio y ve cada latido al momento. Tu historial de WHOOP, Apple Health, Oura, Fitbit o Garmin viene contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecte un WHOOP, une ceinture cardio ou une machine de salle et vois chaque battement en direct. Ton historique WHOOP, Apple Health, Oura, Fitbit ou Garmin te suit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega un WHOOP, una fascia cardio o una macchina della palestra e vedi ogni battito all'istante. Il tuo storico da WHOOP, Apple Health, Oura, Fitbit o Garmin viene con te."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz WHOOP, pas na klatkę lub sprzęt na siłowni i zobacz każde uderzenie na bieżąco. Twoja historia z WHOOP, Apple Health, Oura, Fitbit lub Garmin idzie z tobą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liga um WHOOP, uma banda de peito ou uma máquina do ginásio e vê cada batimento no momento. O teu histórico do WHOOP, Apple Health, Oura, Fitbit ou Garmin vem contigo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключи WHOOP, нагрудный датчик или тренажёр и смотри каждый удар сразу. История из WHOOP, Apple Health, Oura, Fitbit или Garmin переедет с тобой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接 WHOOP、胸带或健身器材，实时看到每一次心跳。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接 WHOOP、胸帶或健身器材，即時看到每一次心跳。來自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的歷史資料一併帶上。"
+          }
+        }
+      }
+    },
+    "Connected. Let's go." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden. Es kann losgehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado. Empecemos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecté. C’est parti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegato. Si parte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączono. Zaczynamy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligado. Vamos a isso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключено. Поехали."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接，开始吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已連接，開始吧。"
           }
         }
       }
@@ -291,6 +523,180 @@
         }
       }
     },
+    "Everything is stored on %@. No account, no cloud, nobody reading along." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles liegt auf %@. Kein Konto, keine Cloud, niemand liest mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo se guarda en %@. Sin cuenta, sin nube, nadie más lo lee."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est enregistré sur %@. Pas de compte, pas de cloud, personne ne lit par-dessus ton épaule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto è salvato su %@. Nessun account, nessun cloud, nessuno legge con te."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko jest zapisane na %@. Bez konta, bez chmury, nikt nie podgląda."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo fica guardado em %@. Sem conta, sem nuvem, ninguém a espreitar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё хранится на %@. Ни аккаунта, ни облака, никто не подглядывает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有数据都保存在%@。无需账号，没有云端，也没人偷看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有資料都保存在%@。無需帳號，沒有雲端，也沒人偷看。"
+          }
+        }
+      }
+    },
+    "Forge your form, day by day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schmiede deine Form, Tag für Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forja tu forma, día a día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ta forme, jour après jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forgia la tua forma, giorno dopo giorno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykuwaj swoją formę dzień po dniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forja a tua forma, dia após dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куй свою форму день за днём."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日复一日，锻造你的状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日復一日，鍛造你的狀態。"
+          }
+        }
+      }
+    },
+    "From now on NOOP Forge learns what is normal for you. Your first week builds the baseline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab jetzt lernt NOOP Forge, was bei dir normal ist. In der ersten Woche entsteht deine Grundlage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora NOOP Forge aprende qué es normal para ti. Tu primera semana crea la base."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dès maintenant, NOOP Forge apprend ce qui est normal pour toi. Ta première semaine pose les bases."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da adesso NOOP Forge impara cosa è normale per te. La prima settimana crea la base."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od teraz NOOP Forge uczy się, co jest dla ciebie normalne. Pierwszy tydzień buduje punkt odniesienia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora o NOOP Forge aprende o que é normal para ti. A primeira semana cria a base."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этого момента NOOP Forge узнаёт, что для тебя норма. Первая неделя задаёт основу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从现在起，NOOP Forge 会了解你的常态。第一周会建立你的基准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從現在起，NOOP Forge 會了解你的常態。第一週會建立你的基準。"
+          }
+        }
+      }
+    },
     "NOOP Forge" : {
       "localizations" : {
         "de" : {
@@ -345,6 +751,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP Forge"
+          }
+        }
+      }
+    },
+    "NOOP talks to your strap directly over Bluetooth. No server in between: every reading stays on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP spricht direkt per Bluetooth mit deinem Strap. Kein Server dazwischen: Jeder Messwert bleibt auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP habla con tu correa directamente por Bluetooth. Sin servidor en medio: cada lectura se queda en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP parle directement à ton bracelet en Bluetooth. Aucun serveur entre les deux : chaque mesure reste sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP parla con il bracciale direttamente via Bluetooth. Nessun server in mezzo: ogni misura resta su questo dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP rozmawia z opaską bezpośrednio przez Bluetooth. Bez serwera pośrodku: każdy pomiar zostaje na tym urządzeniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP fala com a pulseira diretamente por Bluetooth. Sem servidor pelo meio: cada medição fica neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP общается с браслетом напрямую по Bluetooth. Никакого сервера посередине: каждое измерение остаётся на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 通过蓝牙直接连接你的腕带。中间没有服务器：每个读数都留在这台设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 透過藍牙直接連接你的腕帶。中間沒有伺服器：每個讀數都留在這台裝置上。"
+          }
+        }
+      }
+    },
+    "Pick up to three, the most important first. Today is set up around them, and everything can be changed later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle bis zu drei, das Wichtigste zuerst. Heute richtet sich danach. Ändern kannst du alles später."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige hasta tres, lo más importante primero. Hoy se organiza en torno a ellos y puedes cambiarlo todo después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis-en jusqu’à trois, le plus important d’abord. Aujourd’hui s’organise autour, et tout reste modifiable."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegline fino a tre, il più importante per primo. Oggi si organizza intorno a loro e puoi cambiare tutto dopo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz do trzech, najważniejsze najpierw. Dziś ułoży się pod nie, a wszystko zmienisz później."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe até três, o mais importante primeiro. Hoje organiza-se à volta deles e podes mudar tudo depois."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбери до трёх, самое важное первым. «Сегодня» настроится под них, а поменять всё можно позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多选三项，最重要的放前面。“今天”会据此布置，之后都能再改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多選三項，最重要的放前面。「今天」會據此安排，之後都能再改。"
           }
         }
       }
@@ -577,6 +1099,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "略微同向"
+          }
+        }
+      }
+    },
+    "So nothing surprises you later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit dich später nichts überrascht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que nada te sorprenda después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour que rien ne te surprenne ensuite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così dopo niente ti sorprende."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żeby później nic cię nie zaskoczyło."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que nada te surpreenda depois."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы потом ничего не удивляло."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免得之后有意外。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免得之後有意外。"
+          }
+        }
+      }
+    },
+    "So zones, calories and your usual values fit you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit Zonen, Kalorien und deine üblichen Werte zu dir passen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que las zonas, las calorías y tus valores habituales encajen contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour que les zones, les calories et tes valeurs habituelles te correspondent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così zone, calorie e i tuoi valori abituali sono su misura per te."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żeby strefy, kalorie i twoje zwykłe wartości do ciebie pasowały."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que as zonas, as calorias e os teus valores habituais se ajustem a ti."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы зоны, калории и твои обычные значения подходили именно тебе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让心率区间、热量和你的常态数值更贴合你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓心率區間、熱量和你的常態數值更貼合你。"
           }
         }
       }
@@ -947,6 +1585,64 @@
         }
       }
     },
+    "Three things up front." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drei Dinge vorweg."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres cosas antes de empezar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois choses pour commencer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tre cose prima di iniziare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzy rzeczy na start."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Três coisas para começar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Три вещи для начала."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先说三件事。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先說三件事。"
+          }
+        }
+      }
+    },
     "Today's advice is hidden until something changes." : {
       "localizations" : {
         "de" : {
@@ -1266,7 +1962,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunt, mit dem Bergsee-Himmel, der sich über den Tag hinter leichten Karten wandelt."
+            "value" : "Bunt, vor einem Bergsee, dessen Himmel sich mit der Tageszeit ändert."
           }
         },
         "es" : {
@@ -1565,6 +2261,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的回答會記入日誌。"
+          }
+        }
+      }
+    },
+    "Your data stays with you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten bleiben bei dir"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos se quedan contigo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données restent chez toi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati restano con te"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane zostają u ciebie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados ficam contigo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные остаются у тебя"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据只属于你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料只屬於你"
+          }
+        }
+      }
+    },
+    "Your day in three numbers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Tag in drei Zahlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu día en tres números"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta journée en trois chiffres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua giornata in tre numeri"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój dzień w trzech liczbach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu dia em três números"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой день в трёх числах"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三个数字看懂你的一天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三個數字看懂你的一天"
           }
         }
       }
@@ -2589,6 +3401,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "高強度分鐘、最大攝氧量，以及逐步增加的負荷。"
+          }
+        }
+      }
+    },
+    "Your history shows up right away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Verlauf ist sofort da"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu historial aparece al instante"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton historique s’affiche tout de suite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo storico compare subito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja historia pojawia się od razu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu histórico aparece logo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История появится сразу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史数据立刻可见"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歷史資料立刻可見"
+          }
+        }
+      }
+    },
+    "Your pulse, live" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Puls, live"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulso, en directo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton pouls, en direct"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo battito, dal vivo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój puls na żywo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu pulso, ao vivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой пульс вживую"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即時心率"
+          }
+        }
+      }
+    },
+    "Your strap measures, NOOP Forge shows what to do with it. Everything stays on %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap misst, NOOP Forge zeigt dir, was du daraus machst. Alles bleibt auf %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correa mide, NOOP Forge te muestra qué hacer con ello. Todo se queda en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet mesure, NOOP Forge te montre quoi en faire. Tout reste sur %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il bracciale misura, NOOP Forge ti mostra cosa farne. Tutto resta su %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska mierzy, NOOP Forge pokazuje, co z tym zrobić. Wszystko zostaje na %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira mede, o NOOP Forge mostra o que fazer com isso. Tudo fica em %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет измеряет, NOOP Forge показывает, что с этим делать. Всё остаётся на %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腕带负责测量，NOOP Forge 告诉你怎么用。所有数据都留在%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腕帶負責測量，NOOP Forge 告訴你怎麼用。所有資料都留在%@。"
           }
         }
       }
@@ -4396,7 +5382,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Kacheln passen zu deiner Wahl. Behalte die, die du willst. Später hältst du eine Kachel auf Heute gedrückt, um sie zu verschieben, zu vergrößern oder zu entfernen."
+            "value" : "Diese Kacheln passen zu deiner Wahl. Behalte, was du willst. Später hältst du eine Kachel auf Heute gedrückt, um sie zu verschieben, zu vergrößern oder zu entfernen."
           }
         },
         "es" : {
@@ -4524,7 +5510,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP speichert alles auf diesem Handy und nirgends sonst. Ein Sicherungsordner sorgt dafür, dass ein verlorenes oder neues Handy keine verlorenen Daten bedeutet."
+            "value" : "NOOP speichert alles nur auf diesem Handy. Mit einem Sicherungsordner bleiben deine Daten erhalten, auch wenn du das Handy verlierst oder wechselst."
           }
         },
         "es" : {
@@ -94368,7 +95354,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Vibrieren, kein Banner"
+            "value" : "Vibrieren statt Banner"
           }
         },
         "es" : {
@@ -122031,7 +123017,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Und stelle sicher, dass er geladen ist."
+            "value" : "Und lade ihn, falls nötig."
           }
         },
         "es" : {
@@ -165833,7 +166819,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle, wie NOOP aussieht. Die ganze App aktualisiert sich beim Tippen. Du kannst das jederzeit unter Einstellungen → Erscheinungsbild ändern."
+            "value" : "Wähle einen Look. Die App ändert sich sofort mit. Später findest du das unter Einstellungen → Erscheinungsbild."
           }
         },
         "es" : {
@@ -272942,7 +273928,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unabhängig und experimentell"
+            "value" : "Unabhängig und noch im Werden"
           }
         },
         "es" : {
@@ -275948,7 +276934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er wird nicht von der WHOOP-App gehalten. Nur ein Host zur Zeit: Schließe die App oder schalte ihr Bluetooth aus."
+            "value" : "Keine andere App hält ihn fest. Er verbindet sich immer nur mit einer: Schließ die andere App oder schalte dort Bluetooth aus."
           }
         },
         "es" : {
@@ -276571,7 +277557,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er ist geladen und wird getragen. Der Sensor braucht Hautkontakt zum Aufwachen."
+            "value" : "Er ist geladen und sitzt am Arm. Der Sensor wacht erst mit Hautkontakt auf."
           }
         },
         "es" : {
@@ -276885,7 +277871,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er ist etwa einen Meter von %@ entfernt."
+            "value" : "Er liegt höchstens einen Meter von %@ entfernt."
           }
         },
         "es" : {
@@ -278826,7 +279812,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halte ihn nah bei %@ (etwa ein Meter)."
+            "value" : "Halte ihn höchstens einen Meter von %@ entfernt."
           }
         },
         "es" : {
@@ -292249,7 +293235,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live-Herzfrequenz gibt es sofort. Erholung, Belastung und Schlaf werden genauer, während NOOP über deine ersten Nächte deine Basislinie lernt. Willst du deinen Verlauf sofort? Importiere deinen WHOOP-Export unter „Datenquellen“, und er füllt sich in etwa einer Minute rückwirkend."
+            "value" : "Der Live-Puls ist sofort da. Erholung, Belastung und Schlaf werden in den ersten Nächten genauer, während NOOP lernt, was bei dir normal ist. Deinen früheren Verlauf holst du über einen WHOOP-Export unter „Datenquellen“, das dauert etwa eine Minute."
           }
         },
         "es" : {
@@ -335020,7 +336006,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach es zu deinem"
+            "value" : "Wie soll es aussehen?"
           }
         },
         "es" : {
@@ -359677,7 +360663,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kein Konto, keine Cloud, kein Sync. NOOP spricht nur mit deinem Strap und behält alles lokal. Deine Daten gehören dir allein."
+            "value" : "Kein Konto, keine Cloud. NOOP spricht nur mit deinem Strap und speichert alles bei dir."
           }
         },
         "es" : {
@@ -373213,7 +374199,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP kann dein Handgelenk antippen, wenn dein %@ dich braucht. Kein Blick auf den Bildschirm nötig."
+            "value" : "NOOP kann dir ans Handgelenk tippen, wenn dein %@ etwas von dir will. Ganz ohne Blick aufs Display."
           }
         },
         "es" : {
@@ -374608,7 +375594,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP ist ein persönliches, offenes Projekt: nicht die WHOOP-App und nicht mit WHOOP verbunden. Es liest einen Strap, der dir gehört, auf deinem eigenen Gerät. Betrachte es als fähiges Work-in-Progress, nicht als fertiges Produkt."
+            "value" : "NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap, der dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist."
           }
         },
         "es" : {
@@ -376719,7 +377705,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP tippt deinen Strap an, damit ein Hinweis auf deinem Handgelenk landet statt auf deinem Bildschirm. Kein Griff zum Telefon nötig. Alles bleibt auf %@."
+            "value" : "NOOP lässt deinen Strap vibrieren, statt dir ein Banner zu zeigen. Du musst nicht zum Handy greifen. Alles bleibt auf %@."
           }
         },
         "es" : {
@@ -401048,7 +402034,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional: Importiere jetzt, oder fahre fort und kehre später zu „Datenquellen“ zurück."
+            "value" : "Freiwillig: jetzt importieren oder später unter „Datenquellen“."
           }
         },
         "es" : {
@@ -411797,7 +412783,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle unten deinen Strap und tippe auf „Scannen“. NOOP findet ihn."
+            "value" : "Wähle unten deinen Strap und tippe auf „Scannen“."
           }
         },
         "es" : {
@@ -455860,7 +456846,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sichern & fortfahren"
+            "value" : "Speichern und weiter"
           }
         },
         "es" : {
@@ -498236,7 +499222,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belastungs-Anstöße und dein Smart-Wecker tippen dein Handgelenk an, sobald sie auslösen."
+            "value" : "Belastungshinweise und dein Smart-Wecker melden sich sofort am Handgelenk."
           }
         },
         "es" : {
@@ -577612,7 +578598,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHOOP 4.0 ist getestet und funktioniert durchgehend. WHOOP 5.0/MG ist neuer: Live-Herzfrequenz funktioniert heute, aber tiefere Metriken (Erholung, Belastung, Schlaf) für 5/MG werden noch entschlüsselt. NOOP sagt dir immer, was live ist und was noch im Aufbau."
+            "value" : "WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. NOOP sagt dir immer, was schon geht."
           }
         },
         "es" : {
@@ -577670,7 +578656,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WHOOP 4.0 ist der unterstützte Weg"
+            "value" : "Mit WHOOP 4.0 läuft alles"
           }
         },
         "es" : {
@@ -598872,7 +599858,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Werte bauen sich über ein paar Nächte auf"
+            "value" : "Deine Werte werden mit jeder Nacht genauer"
           }
         },
         "es" : {
@@ -599524,7 +600510,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Strap ist gekoppelt und bereit zum Streamen."
+            "value" : "Dein Strap ist verbunden und sendet."
           }
         },
         "es" : {

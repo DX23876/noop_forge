@@ -11,7 +11,7 @@ import UserNotifications
 // that fills as you advance, Back always available, and a forward CTA per step.
 //
 // Steps:
-//  1 Welcome           — NOOP + "all your data, none of the cloud"
+//  1 Welcome           — NOOP + "Forge your form, day by day."
 //  2 What it does      — 3 calm value slides
 //  3 Bluetooth priming — explain BEFORE the OS prompt
 //  4 Wear & wake       — put your strap on, make sure it's charged
@@ -395,12 +395,14 @@ private struct WelcomeStep: View {
                 welcomeMark
                     .scaleEffect(appear ? 1 : 0.92)
                     .opacity(appear ? 1 : 0)
-                Text("all your data, none of the cloud")
-                    .font(StrandFont.title2)
-                    .foregroundStyle(StrandPalette.textSecondary)
+                // The Forge line (owner 2026-11-28: "einen motivierenden Satz"): the promise of the name, said once
+                // and big, with the privacy promise in the sentence under it.
+                Text("Forge your form, day by day.")
+                    .font(StrandFont.title1)
+                    .foregroundStyle(StrandPalette.textPrimary)
                     .multilineTextAlignment(.center)
                     .opacity(appear ? 1 : 0)
-                Text("A private window into your recovery, sleep and strain. Read straight from your strap, kept only on \(Platform.deviceNounPhrase).")
+                Text("Your strap measures, NOOP Forge shows what to do with it. Everything stays on \(Platform.deviceNounPhrase).")
                     .font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
@@ -431,20 +433,20 @@ private struct WhatItDoesStep: View {
     private let slides: [Slide] = [
         .init(icon: "circle.dashed.inset.filled",
               role: "green",
-              title: String(localized: "See recovery, beautifully"),
-              body: String(localized: "A signature ring distils HRV, resting heart rate and sleep into one calm read on whether to push or rest.")),
+              title: String(localized: "Your day in three numbers"),
+              body: String(localized: "Charge, Effort and Rest show how ready you are, how much you did and how well you slept.")),
         .init(icon: "waveform.path.ecg",
               role: "red",
-              title: String(localized: "Watch your heart, live"),
-              body: String(localized: "Connect a WHOOP, a heart-rate strap or a gym machine and watch each beat in real time: heart rate, variability and zones as they happen. Already have history elsewhere? Import it from WHOOP, Apple Health, Oura, Fitbit or Garmin.")),
+              title: String(localized: "Your pulse, live"),
+              body: String(localized: "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along.")),
         .init(icon: "lock.shield",
               role: "blue",
-              title: String(localized: "Own your data, offline"),
-              body: String(localized: "Everything lives on \(Platform.deviceNounPhrase). No account, no sync, no cloud. Your thread is yours alone.")),
+              title: String(localized: "Your data stays with you"),
+              body: String(localized: "Everything is stored on \(Platform.deviceNounPhrase). No account, no cloud, nobody reading along.")),
     ]
 
     var body: some View {
-        StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three quiet promises.")) {
+        StepShell(title: String(localized: "What NOOP does"), subtitle: String(localized: "Three things up front.")) {
             VStack(spacing: 14) {
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
@@ -490,7 +492,7 @@ private struct ExpectationsStep: View {
     static let roles = ["purple", "blue", "orange", "teal", "pink"]
     var body: some View {
         StepShell(title: String(localized: "What to expect"),
-                  subtitle: String(localized: "A few honest words, so nothing's a surprise.")) {
+                  subtitle: String(localized: "So nothing surprises you later.")) {
             VStack(spacing: 12) {
                 ForEach(Array(AppChangelog.expectations.enumerated()), id: \.element.id) { index, e in
                     HStack(alignment: .top, spacing: 14) {
@@ -559,7 +561,7 @@ private struct BluetoothStep: View {
     @ObservedObject private var motion = NoopMotionState.shared
     private var poseStill: Bool { motion.poseStill(reduceMotion) }
     var body: some View {
-        StepShell(title: String(localized: "A quick word before we connect"),
+        StepShell(title: String(localized: "Before we connect"),
                   subtitle: String(localized: "\(Platform.deviceNoun) will ask for Bluetooth in a moment.")) {
             VStack(spacing: 24) {
                 ZStack {
@@ -581,7 +583,7 @@ private struct BluetoothStep: View {
                     icon: "lock.fill",
                     role: "green",
                     title: String(localized: "Nothing leaves your \(Platform.deviceNoun)"),
-                    message: String(localized: "NOOP talks to your strap directly over Bluetooth Low Energy. There's no server in the middle. The connection is local, and so is every reading it pulls in.")
+                    message: String(localized: "NOOP talks to your strap directly over Bluetooth. No server in between: every reading stays on this device.")
                 )
 
                 Text("When the system prompt appears, choose Allow so NOOP can find your strap.")
@@ -640,7 +642,7 @@ private struct ScanStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "Find your strap"),
-                  subtitle: live.bonded ? String(localized: "Bonded. You're set.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
+                  subtitle: live.bonded ? String(localized: "Connected. Let's go.") : String(localized: "Pick your strap below, then tap Scan. NOOP will find it.")) {
             VStack(spacing: 24) {
                 RadarSweep(active: scanning && !live.bonded, bonded: live.bonded)
                     .frame(width: 220, height: 220)
@@ -858,7 +860,7 @@ private struct ProfileStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "About you"),
-                  subtitle: String(localized: "So your zones, calories and baselines are accurate.")) {
+                  subtitle: String(localized: "So zones, calories and your usual values fit you.")) {
             VStack(spacing: 16) {
                 StrandCard {
                     VStack(spacing: 18) {
@@ -964,7 +966,7 @@ private struct ImportStep: View {
                 InfoCard(
                     icon: "clock.arrow.circlepath",
                     role: "blue",
-                    title: String(localized: "History fills the dashboard immediately"),
+                    title: String(localized: "Your history shows up right away"),
                     message: String(localized: "A WHOOP export backfills recovery, strain, sleep and workouts. Apple Health can add HR, HRV, sleep, SpO₂, steps, workouts and weight.")
                 )
 
@@ -1155,7 +1157,7 @@ private struct DoneStep: View {
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .multilineTextAlignment(.center)
-                    Text("Every beat, every night, every day, woven into one quiet picture of you.")
+                    Text("From now on NOOP Forge learns what is normal for you. Your first week builds the baseline.")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.center)
@@ -1581,7 +1583,7 @@ private struct PrioritiesStep: View {
 
     var body: some View {
         StepShell(title: String(localized: "What matters to you?"),
-                  subtitle: String(localized: "Pick up to three, the most important first. I set up Today for them. You can change everything later.")) {
+                  subtitle: String(localized: "Pick up to three, the most important first. Today is set up around them, and everything can be changed later.")) {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(OnboardingPackage.allCases, id: \.self) { package in
                     PackageTile(package: package, rank: picked.firstIndex(of: package).map { $0 + 1 }) {

@@ -473,9 +473,10 @@ private fun WelcomeStep() {
             ForgeWelcomeMark(120.dp)
             Spacer(Modifier.height(18.dp))
             Text(
+                // The Forge line, said once and big (iOS `WelcomeStep`, owner 2026-11-28).
                 uiString(R.string.l10n_onboarding_screen_all_your_data_none_of_the_6fc6f26d),
-                style = NoopType.title2,
-                color = Palette.textSecondary,
+                style = NoopType.title1,
+                color = Palette.textPrimary,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
