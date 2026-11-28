@@ -853,6 +853,10 @@ public enum CoreCall {
                                      log: encoded))
         case "momentum.snooze":
             return CoreRead.json(["snoozed": await CoreMomentum.snooze(kind: string("kind"), snoozedRaw: string("snoozed"))])
+        case "momentum.tileHidden":
+            // The kinds put away from Today's Momentum tile for today (`MomentumResolver.tileHiddenKey`, the snooze's
+            // format, hiding nothing on the page).
+            return CoreRead.json(["kinds": await MainActor.run { MomentumResolver.snoozedKinds(string("raw")).sorted() }])
         case "goals.toggleAction":
             return CoreRead.json(await CoreGoals.toggleAction(store: store, actionId: string("actionId"), day: string("day")))
         case "training.snapshot":

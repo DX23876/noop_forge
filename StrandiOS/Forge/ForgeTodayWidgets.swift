@@ -1004,38 +1004,33 @@ struct ForgeCoachNoteWidget: View {
     }
 }
 
-/// What matters most right now, from the Momentum feed. Opens the Momentum page.
+/// What matters right now, from the Momentum feed: every current row, each with its own symbol and its headline, so the
+/// tile says at a glance what there is (owner 2026-11-28; until then it showed the first row and "N more"). A row
+/// swiped to the left leaves the tile for today; the Momentum page, which the tile opens, keeps every row in full.
 struct ForgeMomentumWidget: View {
     @ObservedObject private var store = MomentumStore.shared
+    @AppStorage(MomentumResolver.tileHiddenKey) private var tileHiddenRaw = ""
 
     var body: some View {
-        // Momentum's own colour; a neutral message's grey tone made the picture look switched off.
-        let tint = StrandPalette.metricAmber
+        let hidden = MomentumResolver.snoozedKinds(tileHiddenRaw)
+        let rows = store.messages.filter { !hidden.contains($0.kind.rawValue) }
         ForgeWidgetCard(title: String(localized: "Momentum"), route: MoreDestination.momentum) {
-            if let first = store.messages.first {
-                HStack(alignment: .top, spacing: 12) {
-                    TrendsChangeSummary.categoryMark("bolt.horizontal.fill", tint: tint, size: 40)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(first.headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        if !first.detail.isEmpty {
-                            Text(first.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            if !rows.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(rows, id: \.kind) { m in
+                        MomentumSwipeToHide(onHide: {
+                            withAnimation(.snappy) {
+                                tileHiddenRaw = MomentumResolver.snoozing(m.kind, into: tileHiddenRaw)
+                            }
+                        }) {
+                            row(m)
                         }
                     }
-                    Spacer(minLength: 0)
                 }
-                // The card shows one message; say that there are more behind it, so the page is worth opening.
-                if store.messages.count > 1 {
-                    Text("\(store.messages.count - 1) more").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                }
-                // A goal-type message carries its progress: draw it.
-                if let progress = first.progress {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ProgressView(value: min(1, max(0, progress.fraction))).tint(tint)
-                        Text(verbatim: progress.label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    }
-                }
+            } else if !store.messages.isEmpty {
+                // Every row put away from the tile today: they are still on the page.
+                Text("All seen for today. The Momentum page keeps them.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             } else {
                 // "Nothing stands out" is a finding; it is only said once the feed was read with days behind it.
                 // Before that, or with no days at all, the card says which it is (owner, 2026-11-25).
@@ -1043,6 +1038,26 @@ struct ForgeMomentumWidget: View {
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
         }
+    }
+
+    /// One row: the kind's symbol on its tone (`MomentumSymbol`, the page's own), the headline, the figure beside it.
+    private func row(_ m: MomentumMessage) -> some View {
+        // Momentum's own colour for a row without a verdict; a neutral grey made the symbol look switched off.
+        let tint = m.tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: m.tone)
+        return HStack(alignment: .center, spacing: 12) {
+            TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 32)
+            Text(m.headline)
+                .font(.system(.subheadline, weight: .medium))
+                .foregroundStyle(ForgeColor.text)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let delta = m.deltaText {
+                Text(delta).font(ForgeFont.caption.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 

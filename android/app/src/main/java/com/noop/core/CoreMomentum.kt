@@ -21,6 +21,7 @@ object CoreMomentum {
     )
 
     private const val SNOOZED = "momentum.snoozed"
+    private const val TILE_HIDDEN = "noop.momentum.tileHidden"
     private const val LAST_KIND = "momentum.lastKind"
     private const val LAST_AT = "momentum.lastAt"
     private const val LAST_AT_MILLIS = "momentum.lastAtMillis"
@@ -77,6 +78,26 @@ object CoreMomentum {
         val snoozed = runCatching { JSONObject(json).getString("snoozed") }.getOrNull() ?: return false
         prefs.edit().putString(SNOOZED, snoozed).apply()
         CoreShadow.noteDataChanged()
+        return true
+    }
+
+    /** Today's Momentum tile: the kinds put away from it for today (`MomentumResolver.tileHiddenKey` on iOS). */
+    fun tileHidden(context: Context): Set<String> {
+        if (!SwiftCore.available) return emptySet()
+        val raw = NoopPrefs.of(context).getString(TILE_HIDDEN, "") ?: ""
+        val json = SwiftCore.call("momentum.tileHidden", JSONObject().put("raw", raw).toString()) ?: return emptySet()
+        val a = runCatching { JSONObject(json).getJSONArray("kinds") }.getOrNull() ?: return emptySet()
+        return (0 until a.length()).map { a.getString(it) }.toSet()
+    }
+
+    /** Puts a row away from Today's Momentum tile for today; the Momentum page keeps it (the snooze's format). */
+    fun hideOnTile(context: Context, kind: String): Boolean {
+        if (!SwiftCore.available) return false
+        val prefs = NoopPrefs.of(context)
+        val json = SwiftCore.call("momentum.snooze", JSONObject().put("kind", kind)
+            .put("snoozed", prefs.getString(TILE_HIDDEN, "") ?: "").toString()) ?: return false
+        val raw = runCatching { JSONObject(json).getString("snoozed") }.getOrNull() ?: return false
+        prefs.edit().putString(TILE_HIDDEN, raw).apply()
         return true
     }
 

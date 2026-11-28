@@ -31,9 +31,6 @@ struct MomentumView: View {
     var availableDestinations: Set<MomentumDestination> = [
         .chargeBreakdown, .goalJourney, .plan, .liveSession,
     ]
-    /// Hides a row for the rest of the day (the feed's snooze). nil on a host that cannot, which then offers neither
-    /// the swipe nor the button.
-    var onHide: ((MomentumKind) -> Void)? = nil
     /// The new design's open row.
     @State private var openMessage: String?
 
@@ -81,11 +78,7 @@ struct MomentumView: View {
             VStack(spacing: 0) {
                 ForEach(Array(group.enumerated()), id: \.offset) { index, message in
                     if index > 0 { Divider().overlay(StrandPalette.hairline).padding(.leading, 52) }
-                    if let onHide {
-                        MomentumSwipeToHide(onHide: { onHide(message.kind) }) { forgeRow(message) }
-                    } else {
-                        forgeRow(message)
-                    }
+                    forgeRow(message)
                 }
             }
         }
@@ -149,14 +142,6 @@ struct MomentumView: View {
                     // A question about this row takes the row's own words and figures along
                     // (`MomentumCoachContext`), so the coach answers about what the reader just opened.
                     CoachCardButton(context: MomentumCoachContext.card(m))
-                    // The swipe's visible twin, for whoever does not know the gesture.
-                    if let onHide {
-                        Button("Hide this message for today") { onHide(m.kind) }
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .buttonStyle(.plain)
-                            .frame(minHeight: 44, alignment: .leading)
-                    }
                 }
                 .padding(.leading, 52)
                 .padding(.bottom, NoopMetrics.space2)
@@ -399,7 +384,8 @@ struct MomentumView: View {
 
 // MARK: - Swipe to hide
 
-/// A Momentum row that is put away for today by swiping it to the left, as a notification is. Past a third of the
+/// A row of the Momentum tile on Today that is put away for today by swiping it to the left, as a notification is.
+/// The Momentum page keeps every row (owner 2026-11-28: the page is where they are kept, the tile is what is new). Past a third of the
 /// row's width it slides out and `onHide` runs; short of that it springs back. Only horizontal drags count, so the
 /// page still scrolls under a finger moving up or down.
 struct MomentumSwipeToHide<Content: View>: View {
@@ -539,7 +525,6 @@ struct MomentumScreen: View {
     @ObservedObject private var store = MomentumStore.shared
     @EnvironmentObject private var repo: Repository
     @State private var showGoalJourney = false
-    @AppStorage(DashboardMomentum.Keys.snoozed) private var snoozedRaw = ""
 
     /// What this surface can honour on its own. Charge-breakdown and live-session are Today's sheets and
     /// its state; offering them here would draw buttons that do nothing, so they are simply not drawn.
@@ -550,13 +535,7 @@ struct MomentumScreen: View {
                      isResolved: store.updatedAt != nil,
                      recentDays: store.recentDays.isEmpty ? repo.days : store.recentDays,
                      onAction: { if $0 == .goalJourney { showGoalJourney = true } },
-                     availableDestinations: Self.servable,
-                     onHide: { kind in
-                         // The same snooze Today's cross writes (`MomentumResolver.snoozing`), so the row stays away
-                         // on every surface until the day ends.
-                         snoozedRaw = MomentumResolver.snoozing(kind, into: snoozedRaw)
-                         store.hide(kind)
-                     })
+                     availableDestinations: Self.servable)
             .sheet(isPresented: $showGoalJourney) {
                 NavigationStack {
                     CoachGoalJourneyScreen()

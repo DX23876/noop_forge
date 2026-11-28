@@ -5199,6 +5199,7 @@
     <string name="forge_ew_active">Aktiv</string>
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Heute sticht nichts heraus.</string>
+    <string name="forge_mw_all_seen">Für heute alles gesehen. Die Momentum-Seite behält alle.</string>
     <string name="forge_momentum_more">%1$d weitere</string>
     <string name="forge_health_what_works">Was wirkt</string>
     <string name="forge_health_what_works_sub">Was dir hilft, was dir schadet</string>

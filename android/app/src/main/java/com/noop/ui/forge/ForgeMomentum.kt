@@ -134,6 +134,8 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
     var hideFailed by remember { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf<String?>(null) }
     val top = state.messages?.firstOrNull()
+    var tileHidden by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(state.messages) { tileHidden = withContext(Dispatchers.IO) { CoreMomentum.tileHidden(context) } }
     if (ForgeDesign.preview) {
         // The new design's card, as iOS's ForgeMomentumWidget: the name with its arrow, the first message beside the
         // bolt in Momentum's amber, its progress drawn when it is a goal, or one quiet line when nothing stands out.
@@ -145,6 +147,7 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
             }
             Spacer(Modifier.height(ForgeMetrics.space3))
+            val rows = state.messages.orEmpty().filter { it.kind !in tileHidden }
             if (top == null) {
                 // "Nothing stands out" only for a feed that was read; not yet read or not readable says so.
                 val line = when {
@@ -153,29 +156,19 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
                     else -> R.string.forge_mw_none
                 }
                 Text(stringResource(line), style = Forge.type.caption, color = Forge.colors.textSecondary)
+            } else if (rows.isEmpty()) {
+                // Every row put away from the tile today: the Momentum page still keeps them.
+                Text(stringResource(R.string.forge_mw_all_seen), style = Forge.type.caption, color = Forge.colors.textSecondary)
             } else {
-                Row(verticalAlignment = Alignment.Top) {
-                    Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.15f), RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Bolt, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+                // Every current row with its own symbol and its headline, as iOS's ForgeMomentumWidget (2026-11-28); a row
+                // swiped to the left leaves the tile for today, the page keeps it.
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rows.forEach { m ->
+                        MomentumTileRow(m, tint, onHide = {
+                            tileHidden = tileHidden + m.kind
+                            scope.launch { withContext(Dispatchers.IO) { CoreMomentum.hideOnTile(context, m.kind) } }
+                        })
                     }
-                    Spacer(Modifier.width(ForgeMetrics.space3))
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(top.headline, style = Forge.type.headline, color = Forge.colors.text)
-                        if (top.detail.isNotEmpty()) Text(top.detail, style = Forge.type.caption, color = Forge.colors.textSecondary,
-                                                          maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    }
-                }
-                val more = (state.messages?.size ?: 0) - 1
-                if (more > 0) Text(stringResource(R.string.forge_momentum_more, more), style = Forge.type.caption,
-                                   color = Forge.colors.textTertiary, modifier = Modifier.padding(top = 4.dp))
-                top.progress?.let { p ->
-                    Spacer(Modifier.height(ForgeMetrics.space3))
-                    Box(Modifier.fillMaxWidth().height(4.dp).background(Forge.colors.inset, RoundedCornerShape(2.dp))) {
-                        Box(Modifier.fillMaxWidth(p.toFloat().coerceIn(0f, 1f)).height(4.dp).background(tint, RoundedCornerShape(2.dp)))
-                    }
-                    top.progressLabel?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary,
-                                                  modifier = Modifier.padding(top = 4.dp)) }
                 }
             }
         }
@@ -216,7 +209,6 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
 fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
     var retry by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
     var coachOpen by remember { mutableStateOf(false) }
     val state = momentumFeed(retry)
@@ -236,14 +228,9 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                 Text(stringResource(R.string.forge_momentum_empty), style = Forge.type.headline, color = Forge.colors.text)
                 Text(stringResource(R.string.forge_momentum_quiet), style = Forge.type.body, color = Forge.colors.textSecondary)
             }
+            // The page keeps every row in full (owner 2026-11-28); putting one away happens on Today's tile.
             else -> messages.forEach { m ->
-                // Put away for today by swiping it aside or with its cross, as iOS's row slides out
-                // (`MomentumSwipeToHide`); the same snooze as Today's compact card.
-                val hide: () -> Unit = {
-                    scope.launch { if (withContext(Dispatchers.IO) { CoreMomentum.snooze(context, m.kind) }) retry++ }
-                }
-                MomentumSwipeToHide(m.kind, hide) {
-                MomentumMessageCard(m, onDestination = onDestination, onHide = hide,
+                MomentumMessageCard(m, onDestination = onDestination,
                     // A question about this row takes its words and figures along, as a metric card's does.
                     onAskCoach = if (!coachOn) null else ({
                         scope.launch {
@@ -251,7 +238,6 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                             if (card != null) { com.noop.ui.CoachHandoff.pendingCard = card; coachOpen = true }
                         }
                     }))
-                }
             }
         }
     }
@@ -264,21 +250,38 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
     }
 }
 
-/** A Momentum card swiped to the left is put away for today; the card itself is not removed here, the
- *  feed leaves it out once the snooze is stored. */
+/** One row of Today's Momentum tile: the kind's symbol on its tone, the headline, the figure beside it. Swiped to the left
+ *  it leaves the tile for today. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun MomentumSwipeToHide(kind: String, onHide: () -> Unit, content: @Composable () -> Unit) {
-    // Keyed by the kind, so a reloaded feed with one row fewer does not hand this row's swiped state to the next.
-    androidx.compose.runtime.key(kind) {
+private fun MomentumTileRow(m: CoreMomentum.Message, amber: androidx.compose.ui.graphics.Color, onHide: () -> Unit) {
+    val colors = Forge.colors
+    val tint = when (m.tone) {
+        "positive" -> colors.charge
+        "caution" -> colors.effort
+        "critical" -> colors.heart
+        else -> amber
+    }
+    androidx.compose.runtime.key(m.kind) {
         val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
             confirmValueChange = { value ->
-                if (value != androidx.compose.material3.SwipeToDismissBoxValue.Settled) onHide()
-                value != androidx.compose.material3.SwipeToDismissBoxValue.Settled
+                if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) onHide()
+                value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
             },
         )
-        // To the left only, as on iOS.
-        androidx.compose.material3.SwipeToDismissBox(state = state, enableDismissFromStartToEnd = false,
-                                                     backgroundContent = {}) { content() }
+        androidx.compose.material3.SwipeToDismissBox(state = state, enableDismissFromStartToEnd = false, backgroundContent = {}) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Box(Modifier.size(32.dp).background(tint, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                    Icon(momentumIcon(m.kind), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
+                }
+                Spacer(Modifier.width(ForgeMetrics.space3))
+                Text(m.headline, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text,
+                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                m.deltaText?.let {
+                    Spacer(Modifier.width(ForgeMetrics.space2))
+                    Text(it, style = Forge.type.caption, color = colors.textSecondary)
+                }
+            }
+        }
     }
 }

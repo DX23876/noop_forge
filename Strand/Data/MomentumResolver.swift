@@ -45,6 +45,10 @@ enum MomentumResolver {
         return retrospective ? ranked : MomentumWords.applying(ranked, day: LogicalDay.key(now))
     }
 
+    /// The kinds put away from the Momentum tile on Today for today, in the snooze's own format (`snoozedKinds`,
+    /// `snoozing`). Unlike the snooze it hides nothing anywhere else: the Momentum page keeps every row.
+    static let tileHiddenKey = "noop.momentum.tileHidden"
+
     /// The kinds hidden TODAY. Stored as "yyyy-MM-dd|kind,kind" so it self-clears at the day rollover
     /// rather than needing a cleanup pass, and so one stored value covers every kind — a dozen separate
     /// `@AppStorage` booleans would not scale.
