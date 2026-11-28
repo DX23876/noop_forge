@@ -1,6 +1,180 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Against a typical session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Vergleich zu einer üblichen Einheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frente a una sesión típica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par rapport à une séance habituelle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispetto a una sessione tipica"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W porównaniu z typowym treningiem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face a uma sessão típica"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По сравнению с обычной тренировкой"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相对一次常规训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相對一次常規訓練"
+          }
+        }
+      }
+    },
+    "Clearly against it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutlich gegenläufig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claramente en contra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettement à l’opposé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiaramente opposto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyraźnie przeciwnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claramente em sentido oposto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметно противоположно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明显反向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明顯反向"
+          }
+        }
+      }
+    },
+    "Clearly with it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutlich gleichlaufend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claramente a la par"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettement dans le même sens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiaramente insieme"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyraźnie razem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claramente em conjunto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметно вместе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明显同向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "明顯同向"
+          }
+        }
+      }
+    },
     "Enter NOOP Forge" : {
       "localizations" : {
         "de" : {
@@ -113,6 +287,296 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每一次心跳、每一個夜晚、每一天，都織成一幅關於你的安靜畫面。"
+          }
+        }
+      }
+    },
+    "NOOP Forge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Forge"
+          }
+        }
+      }
+    },
+    "Sets not yet linked to a muscle: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sätze ohne Muskelzuordnung: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series aún sin músculo asignado: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séries sans muscle attribué : %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie senza muscolo assegnato: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie bez przypisanego mięśnia: %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séries sem músculo atribuído: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходов без мышцы: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未关联肌肉的组数：%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未關聯肌肉的組數：%lld"
+          }
+        }
+      }
+    },
+    "Share of your recent work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteil an deiner jüngsten Arbeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de tu trabajo reciente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part de ton travail récent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota del tuo lavoro recente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udział w twojej ostatniej pracy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte do teu trabalho recente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля твоей недавней работы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你近期训练中的占比"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你近期訓練中的佔比"
+          }
+        }
+      }
+    },
+    "Slightly against it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht gegenläufig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligeramente en contra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Légèrement à l’opposé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggermente opposto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekko przeciwnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligeiramente em sentido oposto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слабо противоположно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略微反向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略微反向"
+          }
+        }
+      }
+    },
+    "Slightly with it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht gleichlaufend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligeramente a la par"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Légèrement dans le même sens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggermente insieme"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekko razem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligeiramente em conjunto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слабо вместе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略微同向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略微同向"
           }
         }
       }
@@ -305,6 +769,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "舒緩聲音已開啟"
+          }
+        }
+      }
+    },
+    "Strongly against it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark gegenläufig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy en contra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortement à l’opposé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortemente opposto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silnie przeciwnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortemente em sentido oposto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильно противоположно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强烈反向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強烈反向"
+          }
+        }
+      }
+    },
+    "Strongly with it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark gleichlaufend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy a la par"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortement dans le même sens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortemente insieme"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silnie razem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortemente em conjunto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильно вместе"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强烈同向"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強烈同向"
+          }
+        }
+      }
+    },
+    "Test centre, error reports and strap logs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testzentrum, Fehlerberichte und Strap-Logs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centro de pruebas, informes de errores y registros de la correa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centre de test, rapports d’erreur et journaux du bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centro test, segnalazioni di errori e log del bracciale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrum testów, raporty błędów i logi opaski"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centro de testes, relatórios de erros e registos da pulseira"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тестовый центр, отчёты об ошибках и журналы браслета"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试中心、错误报告和腕带日志"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測試中心、錯誤報告和腕帶日誌"
           }
         }
       }
@@ -869,6 +1507,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在純色背景上的多彩配色，卡片後什麼也沒有。"
+          }
+        }
+      }
+    },
+    "Your answer is saved in your journal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Antwort wird im Journal vermerkt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu respuesta se guarda en tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta réponse est notée dans ton journal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua risposta viene salvata nel diario."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja odpowiedź trafia do dziennika."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua resposta fica registada no diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой ответ сохранится в дневнике."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的回答会记入日志。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的回答會記入日誌。"
           }
         }
       }
@@ -171389,7 +172085,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kohärenz 5.5"
+            "value" : "Kohärenz 5,5"
           }
         },
         "en" : {
@@ -171401,7 +172097,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coherencia 5.5"
+            "value" : "Coherencia 5,5"
           }
         },
         "fr" : {
@@ -171413,19 +172109,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coerenza 5.5"
+            "value" : "Coerenza 5,5"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spójność 5.5"
+            "value" : "Spójność 5,5"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coerência 5.5"
+            "value" : "Coerência 5,5"
           }
         },
         "ru" : {
@@ -242519,25 +243215,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "Ziel braucht eine Entscheidung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "El objetivo necesita una decisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "L’objectif demande une décision"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "L’obiettivo richiede una decisione"
           }
         },
         "pl" : {
@@ -242549,25 +243245,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "O objetivo precisa de uma decisão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "По цели нужно решение"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "目标需要你做决定"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a decision"
+            "value" : "目標需要你做決定"
           }
         }
       }
@@ -242577,25 +243273,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "Ziel braucht einen Blick"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "El objetivo necesita revisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "L’objectif doit être revu"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "L’obiettivo va rivisto"
           }
         },
         "pl" : {
@@ -242607,25 +243303,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "O objetivo precisa de revisão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "Цель нужно пересмотреть"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "目标需要复查"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal needs a review"
+            "value" : "目標需要複查"
           }
         }
       }
@@ -547113,55 +547809,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am %lld Minuten früher heute Nacht einstellen"
+            "value" : "Heute %lld Minuten früher ins Bett"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regresar %lld minutos antes esta noche."
+            "value" : "Acuéstate %lld minutos antes esta noche"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réserver %lld minutes plus tôt cette nuit."
+            "value" : "Couche-toi %lld minutes plus tôt ce soir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consegnare %lld minuti prima stasera."
+            "value" : "Vai a letto %lld minuti prima stasera"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydarzenie %lld minut wcześniej dziś wieczorem."
+            "value" : "Połóż się dziś %lld minut wcześniej"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre %lld minutos mais cedo esta noite."
+            "value" : "Deita-te %lld minutos mais cedo esta noite"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправьте %lld минут раньше ночью."
+            "value" : "Ложись сегодня на %lld минут раньше"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今晚提前%lld分钟提交"
+            "value" : "今晚提前 %lld 分钟上床"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今晚將 %lld 分鐘提前完成。"
+            "value" : "今晚提前 %lld 分鐘上床"
           }
         }
       }
@@ -548254,55 +548950,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am %lld Minuten früher heute Nacht einstellen würde das Einstellen beginnen."
+            "value" : "Heute %lld Minuten früher ins Bett, dann wird sie kleiner."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regresar %lld minutos antes esta noche iniciaría el cierre."
+            "value" : "Acostarte %lld min antes esta noche empezaría a reducirla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réserver %lld minutes plus tôt cette nuit commencerait à clôturer cette session."
+            "value" : "Te coucher %lld min plus tôt ce soir commencerait à le réduire."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consegnare %lld minuti prima stasera avviarebbe la chiusura."
+            "value" : "Andare a letto %lld min prima stasera inizierebbe a ridurlo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydarzenie %lld min wcześniej dziś wieczorem rozpocznie proces zamknięcia."
+            "value" : "Położenie się dziś %lld min wcześniej zacznie go zmniejszać."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre %lld minutos mais cedo esta noite iniciaria o fechamento."
+            "value" : "Deitares-te %lld min mais cedo esta noite começaria a reduzi-la."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправление %lld минут раньше ночью начнет закрыть это."
+            "value" : "Если лечь сегодня на %lld мин раньше, он начнёт сокращаться."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提前%lld分钟今晚提交将开始关闭。"
+            "value" : "今晚提前 %lld 分钟上床，就能开始补回来。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將 %lld 分鐘提前今晚完成，將開始關閉。"
+            "value" : "今晚提前 %lld 分鐘上床，就能開始補回來。"
           }
         }
       }

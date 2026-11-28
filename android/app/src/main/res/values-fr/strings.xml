@@ -8279,4 +8279,10 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="onboarding_done_picture">Chaque battement, chaque nuit, chaque jour, tissés en une image paisible de toi.</string>
     <string name="onboarding_cta_enter_forge">Ouvrir NOOP Forge</string>
     <string name="forge_today_hidden_line">Le conseil du jour est masqué jusqu’à ce que quelque chose change.</string>
+    <string name="corr_strong_with">Fortement dans le même sens</string>
+    <string name="corr_strong_against">Fortement à l’opposé</string>
+    <string name="corr_clear_with">Nettement dans le même sens</string>
+    <string name="corr_clear_against">Nettement à l’opposé</string>
+    <string name="corr_slight_with">Légèrement dans le même sens</string>
+    <string name="corr_slight_against">Légèrement à l’opposé</string>
 </resources>

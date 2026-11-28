@@ -695,12 +695,12 @@ private fun InProgressCard(subtitle: String?, onResume: () -> Unit) {
         Text(stringResource(R.string.forge_th_in_progress), style = Forge.type.headline, color = Forge.colors.text)
         if (subtitle != null) Text(subtitle, style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Row(Modifier.fillMaxWidth().background(Forge.colors.accent, RoundedCornerShape(12.dp)).clickable(onClick = onResume)
+        Row(Modifier.fillMaxWidth().background(ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), RoundedCornerShape(12.dp)).clickable(onClick = onResume)
                 .padding(vertical = ForgeMetrics.space3),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onAccent)
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
             Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(stringResource(R.string.forge_th_resume), style = Forge.type.headline, color = Forge.colors.onAccent)
+            Text(stringResource(R.string.forge_th_resume), style = Forge.type.headline, color = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
         }
     }
 }

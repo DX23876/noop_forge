@@ -232,11 +232,12 @@ struct ForgeTrainingView: View {
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(ForgeColor.trainingAccent)
                 HStack(spacing: 12) {
+                    // The list rows' one mark: the symbol alone in its colour (design review 2026-11-28).
                     Image(systemName: "dumbbell.fill")
-                        .font(.system(.subheadline, weight: .semibold))
+                        .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(ForgeColor.effort)
-                        .frame(width: 38, height: 38)
-                        .background(Circle().fill(ForgeColor.effort.opacity(ForgeOpacity.wash)))
+                        .frame(width: 28, height: 28)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(routine.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
                         Text("\(routine.exercises.count) exercises").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -403,9 +404,9 @@ struct ForgeTrainingView: View {
     private func workoutRow(_ row: WorkoutRow) -> some View {
         let tint = AppleInspiredColors.role(forSport: row.sport).color
         return HStack(spacing: 12) {
-            WorkoutTypeIcon(workoutType: row.sport, size: 16, weight: .semibold, color: tint)
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
+            // The list rows' one mark: the sport's symbol alone in its colour (design review 2026-11-28).
+            WorkoutTypeIcon(workoutType: row.sport, size: 20, weight: .semibold, color: tint)
+                .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
                 // Two lines each, so a long name or a distance is not cut ("Funktionelles Krafttraini…",
                 // "10,1…"), design critique 2026-11-28.

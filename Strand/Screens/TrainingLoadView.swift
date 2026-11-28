@@ -353,7 +353,8 @@ struct TrainingLoadView: View {
 
     /// Where the week stands first, what is left of it, how it got here and what it builds toward.
     @ViewBuilder private var forgeBody: some View {
-        if let guidance = repo.trainingGuidance { TrainingAdviceCard(guidance: guidance) }
+        // Today's advice is on Today and on the Training tab, the page this one opens from; a third copy here
+        // said the same day again (design review 2026-11-28). The load itself leads.
         forgeStandingCard.id("hero")
         if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
         if labInstruments { TrainingInstrumentsCard() }

@@ -2366,18 +2366,31 @@ struct MetricDetailView: View {
                 LiquidTube(frac: min(abs(row.r), 1.0), tint: color, height: 8, animated: false)
                     .frame(width: 64)
                     .accessibilityHidden(true)
-                Text("\(row.r >= 0 ? "+" : "−")\(String(format: "%.2f", abs(row.r)))")
-                    .font(StrandFont.number(15))
+                // In words, not a coefficient (plain-language rule, design review 2026-11-28): how strongly and
+                // which way, the bar already showing the size.
+                Text(Self.correlationWords(row.r))
+                    .font(StrandFont.footnote.weight(.semibold))
                     .foregroundStyle(color)
-                    .frame(width: 52, alignment: .trailing)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 96, alignment: .trailing)
             }
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.metric.title), correlation \(String(format: "%.2f", row.r)), \(row.n) days")
+        .accessibilityLabel(Text(verbatim: "\(row.metric.title), \(Self.correlationWords(row.r))"))
     }
 
     // MARK: Helpers
+
+    /// How two measures moved together, said in words: strongly, clearly or slightly, and with or against each
+    /// other. The thresholds are the usual reading of a correlation's size.
+    nonisolated static func correlationWords(_ r: Double) -> String {
+        let size = abs(r)
+        let together = r >= 0
+        if size >= 0.5 { return together ? String(localized: "Strongly with it") : String(localized: "Strongly against it") }
+        if size >= 0.3 { return together ? String(localized: "Clearly with it") : String(localized: "Clearly against it") }
+        return together ? String(localized: "Slightly with it") : String(localized: "Slightly against it")
+    }
 
     private func signed(_ delta: Double) -> String {
         // A difference between two readings: route through the delta formatter so a temperature Δ

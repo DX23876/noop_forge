@@ -96,13 +96,12 @@ struct MissedGoalsBlock: View {
         return String(localized: "Done on \(weekday)?")
     }
 
-    /// What Yes and No write to the journal, said before either is tapped (§17j Q10).
+    /// That the answer also lands in the journal, said before either button is tapped (§17j Q10). It no longer
+    /// spells out the journal question and its inverted Yes/No: the question is the import's own English text,
+    /// and "Yes logs No for 'Did you drink any alcohol?'" read as a contradiction (design review 2026-11-28).
     private func journalNote(_ occurrence: GoalActionOccurrence) -> String? {
-        guard let yes = GoalMissedQuestions.journalAnswer(occurrence.action.requirement, yes: true),
-              let no = GoalMissedQuestions.journalAnswer(occurrence.action.requirement, yes: false) else { return nil }
-        let habit = JournalLabel.display(yes.question)
-        let word = { (value: Bool) in value ? String(localized: "Yes") : String(localized: "No") }
-        return String(localized: "Yes logs “\(word(yes.answeredYes))” for “\(habit)” in the journal, No logs “\(word(no.answeredYes))”.")
+        guard GoalMissedQuestions.journalAnswer(occurrence.action.requirement, yes: true) != nil else { return nil }
+        return String(localized: "Your answer is saved in your journal.")
     }
 
     private func answer(_ occurrence: GoalActionOccurrence, yes: Bool) {

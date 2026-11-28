@@ -441,7 +441,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                         tourScope.launch(Dispatchers.IO) { com.noop.core.CoreHelp.dismissFirstWeek() }
                     }) else null)
                 }
-                ForgeTourAndTip(coachOn, tourRevision, onChanged = { tourRevision++ })
+                // The tour keeps the top; today's tip follows the day's card (iOS, design review 2026-11-28).
+                ForgeTourAndTip(coachOn, tourRevision, onChanged = { tourRevision++ }, showTip = false)
             }
             // A status the wearer set themselves (ill, injured, on a break) suppresses the training
             // suggestions, so the page says it holds rather than going quiet. Today only: a status is about
@@ -501,6 +502,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                               onPlan = { selectTab(ForgeTab.Coach) },
                               onWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) })
                 if (hintCharge) ChargeBreakdownHost(viewModel, onDismiss = { hintCharge = false })
+                ForgeTourAndTip(coachOn, tourRevision, onChanged = { tourRevision++ }, showTour = false)
             }
             if (shown == today) ForgeMorningSuggestion(fetching = viewModel.live.collectAsState().value.backfilling)
             // iOS's layout choices: the timeline can be hidden, and the tiles can follow it instead of the rings.

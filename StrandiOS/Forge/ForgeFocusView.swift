@@ -104,6 +104,30 @@ struct ForgeFocusView: View {
         var id: String { metric.id }
     }
 
+    private enum Cell: Identifiable {
+        case metric(Tile)
+        case energy
+        var id: String { if case .metric(let t) = self { return t.id } else { return "energy" } }
+    }
+
+    @ViewBuilder private func cell(_ c: Cell) -> some View {
+        switch c {
+        case .metric(let t):
+            NavigationLink(value: TabRoute.metricSourced(key: t.metric.key, source: t.metric.source)) {
+                ForgeMetricTile(label: t.metric.title, value: Self.format(t.values.last, t.metric),
+                                unit: Self.unit(t.metric), trend: Array(t.values.suffix(30)), tint: area.tint)
+            }
+            .buttonStyle(LiquidPressStyle())
+        case .energy:
+            NavigationLink(value: TabRoute.energy) {
+                ForgeMetricTile(label: String(localized: "Energy"),
+                                value: energyTotals.last.map { Int($0.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) },
+                                unit: "kcal", trend: Array(energyTotals.suffix(30)), tint: StrandPalette.forgeEnergyActive)
+            }
+            .buttonStyle(LiquidPressStyle())
+        }
+    }
+
     private var tiles: [Tile] {
         var seenKeys = Set<String>()
         return area.metrics.compactMap { m in
@@ -120,21 +144,15 @@ struct ForgeFocusView: View {
                 ForgeDetailHeader(overline: nil, title: area.title, scrolledPast: $scrolledPast, picture: PagePicture(symbol: area.symbol, accent: "", tint: area.tint))
                 let tiles = self.tiles
                 if !tiles.isEmpty || !energyTotals.isEmpty {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        ForEach(tiles) { t in
-                            NavigationLink(value: TabRoute.metricSourced(key: t.metric.key, source: t.metric.source)) {
-                                ForgeMetricTile(label: t.metric.title, value: Self.format(t.values.last, t.metric),
-                                                unit: Self.unit(t.metric), trend: Array(t.values.suffix(30)), tint: area.tint)
+                    // Two to a row; an odd last tile takes the whole row instead of standing half-width beside a
+                    // gap (design review 2026-11-28: Mind's single stress tile, Body's lone Energy tile).
+                    let cells: [Cell] = tiles.map(Cell.metric) + (energyTotals.isEmpty ? [] : [.energy])
+                    VStack(spacing: 12) {
+                        ForEach(Array(stride(from: 0, to: cells.count, by: 2)), id: \.self) { i in
+                            HStack(spacing: 12) {
+                                cell(cells[i])
+                                if i + 1 < cells.count { cell(cells[i + 1]) }
                             }
-                            .buttonStyle(LiquidPressStyle())
-                        }
-                        if !energyTotals.isEmpty {
-                            NavigationLink(value: TabRoute.energy) {
-                                ForgeMetricTile(label: String(localized: "Energy"),
-                                                value: energyTotals.last.map { Int($0.rounded()).formatted(.number.locale(AppLanguage.activeLocale)) },
-                                                unit: "kcal", trend: Array(energyTotals.suffix(30)), tint: StrandPalette.forgeEnergyActive)
-                            }
-                            .buttonStyle(LiquidPressStyle())
                         }
                     }
                 } else if loaded, !area.metrics.isEmpty {

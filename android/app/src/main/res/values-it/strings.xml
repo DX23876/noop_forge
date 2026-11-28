@@ -2188,7 +2188,7 @@
     <string name="breath_proto_relax_4_6_subtitle">Espirazione lunga · rallenta verso il riposo</string>
     <string name="breath_proto_relax_4_6_edu">Un ritmo calmante semplice: inspira 4 secondi, espira 6. L’espirazione più lunga tende a favorire una sensazione di riposo e digestione. Usalo per decelerare senza trattenute.</string>
     <string name="breath_proto_relax_4_6_session_hint">Prova 5–10 minuti.</string>
-    <string name="breath_proto_coherence_5_5_title">Coerenza 5.5</string>
+    <string name="breath_proto_coherence_5_5_title">Coerenza 5,5</string>
     <string name="breath_proto_coherence_5_5_subtitle">Respiro uguale · coerenza ~5,5 resp/min</string>
     <string name="breath_proto_coherence_5_5_edu">Inspirazione ed espirazione uguali a circa 5,5 respiri al minuto — un punto di partenza comune di coerenza / risonanza. Ritmo stabile ed equilibrato per assestare la variabilità della frequenza cardiaca nella sessione.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Prova circa 10 minuti.</string>
@@ -8249,4 +8249,10 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="onboarding_done_picture">Ogni battito, ogni notte, ogni giorno, intrecciati in un\'immagine calma di te.</string>
     <string name="onboarding_cta_enter_forge">Entra in NOOP Forge</string>
     <string name="forge_today_hidden_line">Il consiglio di oggi è nascosto finché qualcosa non cambia.</string>
+    <string name="corr_strong_with">Fortemente insieme</string>
+    <string name="corr_strong_against">Fortemente opposto</string>
+    <string name="corr_clear_with">Chiaramente insieme</string>
+    <string name="corr_clear_against">Chiaramente opposto</string>
+    <string name="corr_slight_with">Leggermente insieme</string>
+    <string name="corr_slight_against">Leggermente opposto</string>
 </resources>

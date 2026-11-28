@@ -8216,4 +8216,10 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="onboarding_done_picture">每一次心跳、每一个夜晚、每一天，都织成一幅关于你的安静画面。</string>
     <string name="onboarding_cta_enter_forge">进入 NOOP Forge</string>
     <string name="forge_today_hidden_line">今天的建议已隐藏，直到情况有变化。</string>
+    <string name="corr_strong_with">强烈同向</string>
+    <string name="corr_strong_against">强烈反向</string>
+    <string name="corr_clear_with">明显同向</string>
+    <string name="corr_clear_against">明显反向</string>
+    <string name="corr_slight_with">略微同向</string>
+    <string name="corr_slight_against">略微反向</string>
 </resources>

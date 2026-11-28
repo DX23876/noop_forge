@@ -3502,7 +3502,8 @@ private struct SettingsPageContent: View, Equatable {
         ) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 10) {
-                    Text("NOOP")
+                    // The app's own name, as the onboarding and the home screen give it (design review 2026-11-28).
+                    Text("NOOP Forge")
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
                     StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)

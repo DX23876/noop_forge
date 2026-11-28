@@ -15,6 +15,7 @@ struct MuscleAnalyticsView: View {
                 Link("Body geometry: MuscleMap · MIT License",
                      destination: URL(string: "https://github.com/melihcolpan/MuscleMap")!)
                     .font(StrandFont.caption)
+                    .tint(StrandPalette.textTertiary)
             }
             .padding(NoopMetrics.screenPadding)
         }
@@ -65,24 +66,6 @@ struct MuscleAnalyticsSurface: View {
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
 
-            HStack(spacing: NoopMetrics.space2) {
-                Picker("Body side", selection: $side) {
-                    Text("Front").tag(BodySide.front)
-                    Text(String(localized: "body.side.back", defaultValue: "Back")).tag(BodySide.back)
-                }
-                .pickerStyle(.segmented)
-                Menu {
-                    Button("Male figure") { figureRaw = BodyGender.male.rawValue }
-                    Button("Female figure") { figureRaw = BodyGender.female.rawValue }
-                } label: {
-                    Image(systemName: "figure.stand").frame(width: 34, height: 30)
-                }
-                .buttonStyle(.bordered)
-                .accessibilityLabel(Text(BodyGender(rawValue: figureRaw) == .female ? "Female figure" : "Male figure"))
-                // A control in the new design's Training area wears its one green, as the buttons around it.
-                .tint(NoopVisualStyle.skin == .forge ? Color(light: "#248A3D", dark: "#30D158") : StrandPalette.accent)
-            }
-
             MuscleMap.BodyView(
                 gender: BodyGender(rawValue: figureRaw) ?? .male,
                 side: side,
@@ -93,6 +76,9 @@ struct MuscleAnalyticsSurface: View {
                 .onMuscleSelected { muscle, _ in select(muscle) }
                 .frame(height: compact ? 250 : 330)
                 .accessibilityLabel(accessibilityLabel)
+                // Turning the figure and choosing it sit on the picture itself, so only one control stands above
+                // it (design review 2026-11-28: three controls were stacked over the map).
+                .overlay(alignment: .topTrailing) { figureControls }
 
             if model.loading {
                 ProgressView().frame(maxWidth: .infinity)
@@ -170,12 +156,13 @@ struct MuscleAnalyticsSurface: View {
         }
     }
 
+    /// Only what the wearer can act on (plain-language rule, design review 2026-11-28): sets still without a
+    /// muscle, not the bookkeeping of how many were mapped and rated.
     private var coverageRow: some View {
         HStack(spacing: NoopMetrics.space3) {
-            if let coverage {
-                Label("\(coverage.mappedSetCount) of \(coverage.workingSetCount) sets mapped",
+            if let coverage, coverage.mappedSetCount < coverage.workingSetCount {
+                Label("Sets not yet linked to a muscle: \(coverage.workingSetCount - coverage.mappedSetCount)",
                       systemImage: "figure.strengthtraining.traditional")
-                Label("\(coverage.ratedSetCount) rated", systemImage: "dial.medium")
             }
             if mode == .balance, model.balance?.hasPersonalBaseline == false {
                 Text("Baseline growing")
@@ -185,8 +172,54 @@ struct MuscleAnalyticsSurface: View {
         .foregroundStyle(StrandPalette.textSecondary)
     }
 
+    /// Turn the figure (front or back) and choose it, as two small round buttons in the map's corner.
+    private var figureControls: some View {
+        let tint = NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent
+        return VStack(spacing: NoopMetrics.space2) {
+            Button {
+                side = side == .front ? .back : .front
+            } label: {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(tint)
+            .background(Circle().fill(StrandPalette.surfaceRaised))
+            .accessibilityLabel(side == .front ? Text(String(localized: "body.side.back", defaultValue: "Back"))
+                                               : Text("Front"))
+            Menu {
+                Button("Male figure") { figureRaw = BodyGender.male.rawValue }
+                Button("Female figure") { figureRaw = BodyGender.female.rawValue }
+            } label: {
+                Image(systemName: "figure.stand")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
+            }
+            .foregroundStyle(tint)
+            .background(Circle().fill(StrandPalette.surfaceRaised))
+            .accessibilityLabel(Text(BodyGender(rawValue: figureRaw) == .female ? "Female figure" : "Male figure"))
+        }
+    }
+
+    /// What the figures in the list measure, said once above it instead of after every muscle.
+    private var listHeading: String? {
+        switch mode {
+        case .balance: return String(localized: "Share of your recent work")
+        case .fatigue: return String(localized: "Against a typical session")
+        case .strength: return nil
+        }
+    }
+
     @ViewBuilder private var readingList: some View {
         VStack(spacing: 0) {
+            if let listHeading {
+                Text(listHeading)
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.bottom, NoopMetrics.space1)
+            }
             ForEach(Array(currentMuscleIds.prefix(12)), id: \.self) { id in
                 Button { selection = .init(id: id) } label: {
                     HStack {
@@ -267,12 +300,10 @@ struct MuscleAnalyticsSurface: View {
         switch mode {
         case .balance:
             guard let reading = balance(id) else { return "—" }
-            return String(format: String(localized: "%1$.0f%% of recent work"),
-                          reading.distributionShare * 100)
+            return (reading.distributionShare).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
         case .fatigue:
             guard let reading = fatigue(id) else { return "—" }
-            return String(format: String(localized: "%1$.0f%% of a typical session"),
-                          reading.relativeToTypicalSession * 100)
+            return (reading.relativeToTypicalSession).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))
         case .strength:
             guard let reading = strength(id) else {
                 return String(localized: "Not assessable")

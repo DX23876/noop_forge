@@ -319,9 +319,16 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
         ScoreHero(rest, colors.rest, OrganicMetric.Rest, rest?.let { stringResource(RestWord.of(it)) },
                   stringResource(R.string.forge_rest), sentence)
         model?.let { m ->
+            // Last night's efficiency as the Sleep tab reads it for the same night (`SleepShaped`), so the two
+            // pages cannot disagree; the day rows only give the usual. Steadiness carries the Sleep tab's name.
+            val nightEfficiency = night?.let { n ->
+                val s = SleepSummary.of(n)
+                if (s.inBedMin > 0 && hasStageMinutes(n)) s.asleepMin.toDouble() / s.inBedMin * 100 else null
+            }
+            val efficiency = nightEfficiency?.let { m.efficiency.copy(latest = it) } ?: m.efficiency
             val factors = listOf(stringResource(R.string.forge_sp_hours_need) to m.hoursVsNeeded,
-                                 stringResource(R.string.forge_sl_efficiency) to m.efficiency,
-                                 stringResource(R.string.forge_sp_consistency) to m.consistency,
+                                 stringResource(R.string.forge_sl_efficiency) to efficiency,
+                                 stringResource(R.string.forge_sl_steadiness) to m.consistency,
                                  stringResource(R.string.forge_sl_restorative) to m.restorative)
                 .filter { !((it.second.latest ?: 0.0) == 0.0 && (it.second.typical ?: 0.0) == 0.0) }
             if (factors.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

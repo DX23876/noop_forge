@@ -526,8 +526,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 }
             }
             val s = summary
-            FoodSectionHeader(stringResource(R.string.food_nutrients)) { showNutrients = true }
-            FoodNutrientCard(dayNutrients, pinned) { showNutrients = true }
+            // A day with nothing logged has no nutrients to show (iOS, design review 2026-11-28): no column of zeros.
+            if (s != null && s.meals.isNotEmpty()) {
+                FoodSectionHeader(stringResource(R.string.food_nutrients)) { showNutrients = true }
+                FoodNutrientCard(dayNutrients, pinned) { showNutrients = true }
+            }
             if (keptMeals.isNotEmpty() || favouriteFoods.isNotEmpty()) {
                 FoodSectionHeader(stringResource(R.string.food_favourites))
                 FoodFavouritesBar(keptMeals, favouriteFoods, favouriteMotifs, onLogMeal = { kept ->

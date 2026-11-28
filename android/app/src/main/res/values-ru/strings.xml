@@ -8301,4 +8301,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="onboarding_done_picture">Каждый удар, каждая ночь, каждый день сплетаются в одну спокойную картину тебя.</string>
     <string name="onboarding_cta_enter_forge">Открыть NOOP Forge</string>
     <string name="forge_today_hidden_line">Совет на сегодня скрыт, пока что-то не изменится.</string>
+    <string name="corr_strong_with">Сильно вместе</string>
+    <string name="corr_strong_against">Сильно противоположно</string>
+    <string name="corr_clear_with">Заметно вместе</string>
+    <string name="corr_clear_against">Заметно противоположно</string>
+    <string name="corr_slight_with">Слабо вместе</string>
+    <string name="corr_slight_against">Слабо противоположно</string>
 </resources>

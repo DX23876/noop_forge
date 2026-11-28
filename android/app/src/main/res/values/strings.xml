@@ -8323,4 +8323,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="onboarding_done_picture">Every beat, every night, every day, woven into one quiet picture of you.</string>
     <string name="onboarding_cta_enter_forge">Enter NOOP Forge</string>
     <string name="forge_today_hidden_line">Today\'s advice is hidden until something changes.</string>
+    <string name="corr_strong_with">Strongly with it</string>
+    <string name="corr_strong_against">Strongly against it</string>
+    <string name="corr_clear_with">Clearly with it</string>
+    <string name="corr_clear_against">Clearly against it</string>
+    <string name="corr_slight_with">Slightly with it</string>
+    <string name="corr_slight_against">Slightly against it</string>
 </resources>

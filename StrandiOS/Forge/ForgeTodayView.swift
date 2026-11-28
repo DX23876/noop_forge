@@ -175,12 +175,6 @@ struct ForgeTodayView: View {
                                     .id(tourDone)
                                     .transition(.opacity)
                             }
-                            if let tip, !tourActive {
-                                ForgeTipCard(topic: tip, onClose: {
-                                    HelpTips.dismiss(tip)
-                                    withAnimation(.snappy) { self.tip = nil }
-                                }, onShow: tip.target.map { target in { router.open(help: target) } })
-                            }
                             if snapshot.loaded && repo.days.isEmpty {
                                 // First run: nothing recorded or imported yet. The same calm state Health and
                                 // Live show, with the one next step. The card reads the link itself (in its
@@ -215,6 +209,15 @@ struct ForgeTodayView: View {
                             // twice. A detected activity waiting for an answer follows with its own room.
                             todayCard
                             ActivitySuggestionPrompt(compact: true).padding(.top, 10)
+                            // Today's tip under the day's own cards, not above the rings: on top it pushed the scores
+                            // down on every visit until closed (design review 2026-11-28). The tour keeps the top.
+                            if let tip, !tourActive {
+                                ForgeTipCard(topic: tip, onClose: {
+                                    HelpTips.dismiss(tip)
+                                    withAnimation(.snappy) { self.tip = nil }
+                                }, onShow: tip.target.map { target in { router.open(help: target) } })
+                                .padding(.top, 10)
+                            }
                         }
                         .padding(.horizontal, 16)
                     }
@@ -2225,7 +2228,9 @@ private struct ForgeTodayEdges: View {
                                    ? [.init(color: .black, location: 0.6), .init(color: .clear, location: 1)]
                                    : [.init(color: .clear, location: 0), .init(color: .clear, location: 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 112)
+                        // Deep enough that the pinned score bar sits on the page's own background, not over a
+                        // card's title (design review 2026-11-28: it covered "…Einheit sein").
+                        .frame(height: 150)
                     Color.clear
                     LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.6)],
                                    startPoint: .top, endPoint: .bottom)

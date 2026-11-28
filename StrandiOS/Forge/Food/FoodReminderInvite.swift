@@ -16,9 +16,11 @@ struct FoodReminderInvite: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button(action: accept) {
-                    Text("Turn on").font(.headline).foregroundStyle(ForgeColor.onAccent)
+                    // The Nutrition tab's own colour, as its other main buttons (one colour per place, review
+                    // 2026-11-28), not the look's blue.
+                    Text("Turn on").font(.headline).foregroundStyle(ForgeColor.onNutritionAccent)
                         .padding(.horizontal, 20).frame(minHeight: 44)
-                        .background(ForgeColor.accent, in: .capsule)
+                        .background(ForgeColor.nutritionAccent, in: .capsule)
                 }
                 .buttonStyle(.plain)
                 Button("Not now", action: decline)

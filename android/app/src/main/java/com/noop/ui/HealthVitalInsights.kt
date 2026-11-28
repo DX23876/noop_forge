@@ -148,7 +148,13 @@ private fun CorrelationRow(row: CoreMetricDetail.Correlation) {
     val base = if (row.r >= 0) Palette.statusPositive else Palette.statusCritical
     val color = base.copy(alpha = (0.55 + 0.45 * minOf(abs(row.r), 1.0)).toFloat())
     val title = catalogTitle(row.title)
-    val strength = (if (row.r >= 0) "+" else "−") + String.format(Locale.getDefault(), "%.2f", abs(row.r))
+    // In words, not a coefficient (plain-language rule, iOS `MetricExplorerView.correlationWords`).
+    val size = abs(row.r)
+    val strength = stringResource(when {
+        size >= 0.5 -> if (row.r >= 0) R.string.corr_strong_with else R.string.corr_strong_against
+        size >= 0.3 -> if (row.r >= 0) R.string.corr_clear_with else R.string.corr_clear_against
+        else -> if (row.r >= 0) R.string.corr_slight_with else R.string.corr_slight_against
+    })
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -157,7 +163,7 @@ private fun CorrelationRow(row: CoreMetricDetail.Correlation) {
                  style = NoopType.footnote, color = Palette.textTertiary)
         }
         LiquidTube(frac = minOf(abs(row.r), 1.0), tint = color, height = 8.dp, animated = false, modifier = Modifier.width(64.dp))
-        Text(strength, style = NoopType.bodyNumber, color = color, textAlign = TextAlign.End, modifier = Modifier.width(56.dp))
+        Text(strength, style = NoopType.footnote, color = color, textAlign = TextAlign.End, modifier = Modifier.width(96.dp))
     }
 }
 

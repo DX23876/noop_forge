@@ -2121,7 +2121,7 @@
     <string name="breath_proto_relax_4_6_subtitle">Exhalación larga · baja el ritmo hacia el descanso</string>
     <string name="breath_proto_relax_4_6_edu">Un ritmo calmante simple: inhala 4 segundos, exhala 6. La exhalación más larga suele favorecer una sensación de descanso y digestión. Úsalo cuando quieras bajar marchas sin retenções.</string>
     <string name="breath_proto_relax_4_6_session_hint">Prueba 5–10 minutos.</string>
-    <string name="breath_proto_coherence_5_5_title">Coherencia 5.5</string>
+    <string name="breath_proto_coherence_5_5_title">Coherencia 5,5</string>
     <string name="breath_proto_coherence_5_5_subtitle">Respiración igualada · coherencia de ~5.5 resp/min</string>
     <string name="breath_proto_coherence_5_5_edu">Inhalación y exhalación iguales a unas 5,5 respiraciones por minuto — un punto de partida habitual de coherencia / resonancia. Ritmo estable y equilibrado para asentar la variabilidad de la frecuencia cardíaca en la sesión.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Prueba unos 10 minutos.</string>
@@ -8282,4 +8282,10 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="onboarding_done_picture">Cada latido, cada noche, cada día, tejidos en una imagen tranquila de ti.</string>
     <string name="onboarding_cta_enter_forge">Entrar en NOOP Forge</string>
     <string name="forge_today_hidden_line">El consejo de hoy está oculto hasta que algo cambie.</string>
+    <string name="corr_strong_with">Muy a la par</string>
+    <string name="corr_strong_against">Muy en contra</string>
+    <string name="corr_clear_with">Claramente a la par</string>
+    <string name="corr_clear_against">Claramente en contra</string>
+    <string name="corr_slight_with">Ligeramente a la par</string>
+    <string name="corr_slight_against">Ligeramente en contra</string>
 </resources>

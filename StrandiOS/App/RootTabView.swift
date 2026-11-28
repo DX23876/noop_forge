@@ -1634,6 +1634,9 @@ private struct MoreDeviceRow: View {
                 HStack(spacing: 14) {
                     Image(systemName: live.connected ? "sensor.tag.radiowaves.forward.fill" : "sensor.tag.radiowaves.forward")
                         .appleInspiredMenuIcon("deviceSetup", size: 42)
+                        // Grey while the strap is away: a green tile beside "Not connected" said two things at once
+                        // (design review 2026-11-28).
+                        .saturation(live.connected ? 1 : 0)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(activeDevice?.displayName ?? String(localized: "Devices"))
                             .font(StrandFont.headline)

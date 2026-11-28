@@ -206,6 +206,8 @@ object ForgeTokens {
         val forgeEnergyResting = ForgeColor(light = 0xFFE5533D, dark = 0xFFFF6B4A)
         val forgeEnergyTraining = ForgeColor(light = 0xFFEB6A00, dark = 0xFFFF9433)
         val forgeOnEmber = ForgeColor(light = 0xFFFFFFFF, dark = 0xFF16181D)
+        val forgeOnTrainingAccent = ForgeColor(light = 0xFFFFFFFF, dark = 0xFF000000)
+        val forgeTrainingAccent = ForgeColor(light = 0xFF248A3D, dark = 0xFF30D158)
         val gold = ForgeColor(light = 0xFF3A78C8, dark = 0xFF60A0E0)
         val goldDeep = ForgeColor(light = 0xFF2A5C9E, dark = 0xFF3A78C8)
         val goldDeepText = ForgeColor(light = 0xFFFFFFFF, dark = 0xFFFFFFFF)

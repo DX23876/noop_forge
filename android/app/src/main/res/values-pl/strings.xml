@@ -2119,7 +2119,7 @@
     <string name="breath_proto_relax_4_6_subtitle">Długi wydech · Redukcja biegu, aby odpocząć</string>
     <string name="breath_proto_relax_4_6_edu">Prosty uspokajający rytm: wdech 4 sekundy, wydech 6. Dłuższy wydech często sprzyja uczuciu odpoczynku i trawienia. Używaj, gdy chcesz zejść na luz bez wstrzymań.</string>
     <string name="breath_proto_relax_4_6_session_hint">Spróbuj 5–10 minut.</string>
-    <string name="breath_proto_coherence_5_5_title">Spójność 5.5</string>
+    <string name="breath_proto_coherence_5_5_title">Spójność 5,5</string>
     <string name="breath_proto_coherence_5_5_subtitle">Równy oddech · Spójność ~5,5 br/min</string>
     <string name="breath_proto_coherence_5_5_edu">Równy wdech i wydech przy około 5,5 oddechach na minutę — typowy punkt startu spójności / rezonansu. Stabilne, zrównoważone tempo do uspokojenia zmienności rytmu serca w sesji.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Spróbuj około 10 minut.</string>
@@ -8341,4 +8341,10 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="onboarding_done_picture">Każde uderzenie, każda noc, każdy dzień splecione w jeden spokojny obraz ciebie.</string>
     <string name="onboarding_cta_enter_forge">Otwórz NOOP Forge</string>
     <string name="forge_today_hidden_line">Dzisiejsza rada jest ukryta, dopóki coś się nie zmieni.</string>
+    <string name="corr_strong_with">Silnie razem</string>
+    <string name="corr_strong_against">Silnie przeciwnie</string>
+    <string name="corr_clear_with">Wyraźnie razem</string>
+    <string name="corr_clear_against">Wyraźnie przeciwnie</string>
+    <string name="corr_slight_with">Lekko razem</string>
+    <string name="corr_slight_against">Lekko przeciwnie</string>
 </resources>

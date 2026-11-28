@@ -27,6 +27,35 @@ struct ForgeRowDivider: View {
     }
 }
 
+/// The iOS Settings tile: a glyph on a rounded square of its colour, for Settings rows and page badges. The glyph
+/// is white, or ink on a colour too bright for white to reach 3:1 (mint, yellow, cyan and the like), decided from
+/// the colour itself in the current appearance.
+struct ForgeSymbolTile: View {
+    let symbol: String
+    let tint: Color
+    var size: CGFloat = 34
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .foregroundStyle(Self.glyph(on: tint, dark: scheme == .dark))
+            .frame(width: size, height: size)
+            .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(tint.gradient))
+            .accessibilityHidden(true)
+    }
+
+    /// White on a colour dark enough for it, ink otherwise (relative luminance above 0.45 needs ink).
+    static func glyph(on tint: Color, dark: Bool) -> Color {
+        let resolved = UIColor(tint).resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard resolved.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
+        func lin(_ c: CGFloat) -> CGFloat { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+        let luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        return luminance > 0.45 ? StrandPalette.inkOnBright : .white
+    }
+}
+
 /// One row: coloured icon tile, title with an optional subtitle, an optional value and a chevron.
 struct ForgeRow: View {
     let systemImage: String
@@ -47,29 +76,21 @@ struct ForgeRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Settings rows keep the iOS Settings tile (white glyph on a coloured square); list rows use the
-            // prototype's tinted circle with a coloured glyph, or the symbol alone where `plainMark` asks.
+            // One mark for list rows (design review 2026-11-28, "ein Symbol-Stil"): the symbol alone in its colour,
+            // as the Health tab's focus tiles and Apple Health (owner 2026-11-28: white glyphs on coloured squares
+            // in every row read as generated art). Settings rows keep the iOS Settings tile. The tinted circle is
+            // gone; `plainMark` is now every list row's look and stays only so callers need not change.
             Group {
-                if plainMark {
+                if compact {
+                    ForgeSymbolTile(symbol: systemImage, tint: tint, size: 28)
+                } else {
                     Image(systemName: systemImage)
                         .font(.system(size: plainMarkSize, weight: .semibold))
                         .foregroundStyle(tint)
                         .frame(width: plainMarkFrame, height: plainMarkFrame)
-                } else if compact {
-                    Image(systemName: systemImage)
-                        .font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(tint))
-                } else {
-                    Image(systemName: systemImage)
-                        .font(.system(.callout, weight: .semibold))
-                        .foregroundStyle(tint)
-                        .frame(width: 38, height: 38)
-                        .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
+                        .accessibilityHidden(true)
                 }
             }
-            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.system(.callout, weight: compact ? .regular : .semibold))
                     .foregroundStyle(ForgeColor.text)
@@ -143,7 +164,10 @@ struct ForgeMetricTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+            // Two lines before an ellipsis: a long German name ("Herzfrequenzvariabilität") read cut in a half-width
+            // tile (design review 2026-11-28).
+            Text(label).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value ?? "–").font(ForgeFont.figure(28)).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.6)

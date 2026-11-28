@@ -210,11 +210,11 @@ private struct UpdateRow: View {
                         .padding(.top, 1)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(item.title)
+                        Text(UpdatesInboxText.shown(item.title))
                             .font(StrandFont.headline.weight(.semibold))
                             .foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(item.message)
+                        Text(UpdatesInboxText.shown(item.message))
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .lineLimit(2)
@@ -240,8 +240,8 @@ private struct UpdateRow: View {
         .strandPressable()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(item.read ? "\(item.title). \(item.message)"
-                                       : "Unread. \(item.title). \(item.message)")
+        .accessibilityLabel(item.read ? "\(UpdatesInboxText.shown(item.title)). \(UpdatesInboxText.shown(item.message))"
+                                       : "Unread. \(UpdatesInboxText.shown(item.title)). \(UpdatesInboxText.shown(item.message))")
     }
 
     /// Per-category actions — the behavioural fix: an informative hint gets no Accept/Change/Decline,
@@ -368,5 +368,14 @@ private struct UpdatesInboxBackdrop: View {
             }
         }
         .ignoresSafeArea()
+    }
+}
+
+/// An inbox entry stores its words as written, in the language of that moment (an entry from before a translation
+/// existed, or from before the wearer switched language, kept its English). When the stored text is itself a
+/// catalogue key, it is shown in the current language; any other text, a coach's own words, stays as it is.
+enum UpdatesInboxText {
+    static func shown(_ stored: String) -> String {
+        Bundle.main.localizedString(forKey: stored, value: stored, table: nil)
     }
 }

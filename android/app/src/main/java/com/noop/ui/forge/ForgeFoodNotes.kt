@@ -342,8 +342,9 @@ internal fun FoodReminderInvite(onAccept: () -> Unit, onDecline: () -> Unit) {
         }
         Text(stringResource(R.string.food_reminder_invite_body), style = Forge.type.body, color = Forge.colors.textSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            TextButton(onClick = onAccept, modifier = Modifier.background(Forge.colors.accent, RoundedCornerShape(50))) {
-                Text(stringResource(R.string.food_reminder_turn_on), color = Forge.colors.onAccent)
+            // Nutrition's own colour, as its other main buttons (one colour per place, as on iOS).
+            TextButton(onClick = onAccept, modifier = Modifier.background(Forge.colors.nutritionAccent, RoundedCornerShape(50))) {
+                Text(stringResource(R.string.food_reminder_turn_on), color = Forge.colors.onNutritionAccent)
             }
             TextButton(onClick = onDecline) { Text(stringResource(R.string.food_not_now), color = Forge.colors.textSecondary) }
         }

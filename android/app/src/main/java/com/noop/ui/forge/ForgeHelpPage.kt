@@ -201,7 +201,8 @@ internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
  * under the first-week line. [revision] moves on when a step was done here.
  */
 @Composable
-internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> Unit) {
+internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> Unit,
+                             showTour: Boolean = true, showTip: Boolean = true) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val step by produceState<com.noop.core.CoreHelpTour.Step?>(null, revision, coachOn) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.current(coachOn) }
@@ -217,6 +218,7 @@ internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> U
     val colors = Forge.colors
     val current = step
     if (current != null) {
+        if (!showTour) return
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -234,6 +236,7 @@ internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> U
         return
     }
     val t = tip ?: return
+    if (!showTip) return
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
             Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))

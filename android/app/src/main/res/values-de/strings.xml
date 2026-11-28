@@ -648,7 +648,7 @@
     <string name="l10n_intervals_screen_interval_timer_1d703deb">Intervall-Timer</string>
     <string name="l10n_intervals_screen_pause_to_change_work_rest_or_f54f9cc5">Pause, um Arbeit, Ruhe oder Runden zu wechseln.</string>
     <string name="l10n_intervals_screen_reset_44c57abd">Zurücksetzen</string>
-    <string name="l10n_intervals_screen_rest_b79e5f48">Rest</string>
+    <string name="l10n_intervals_screen_rest_b79e5f48">Pause</string>
     <string name="l10n_intervals_screen_rounds_1c13358c">/ %1$s</string>
     <string name="l10n_intervals_screen_rounds_ceeac4ac">Runden</string>
     <string name="l10n_intervals_screen_timestring_elapsed_timestring_totalplanned_7b68f8d7">%1$s / %2$s</string>
@@ -2134,7 +2134,7 @@
     <string name="breath_proto_relax_4_6_subtitle">Lange Ausatmung · runterschalten</string>
     <string name="breath_proto_relax_4_6_edu">Ein einfaches beruhigendes Tempo: 4 Sekunden ein, 6 Sekunden aus. Der längere Ausatem begünstigt oft ein „Rest-and-Digest“-Gefühl. Gut, wenn du ohne Halten sanft runterschalten willst.</string>
     <string name="breath_proto_relax_4_6_session_hint">Versuch 5–10 Minuten.</string>
-    <string name="breath_proto_coherence_5_5_title">Kohärenz 5.5</string>
+    <string name="breath_proto_coherence_5_5_title">Kohärenz 5,5</string>
     <string name="breath_proto_coherence_5_5_subtitle">Gleichmäßig · ~5,5 Atmungen/Min</string>
     <string name="breath_proto_coherence_5_5_edu">Gleich langes Ein- und Ausatmen bei etwa 5,5 Atemzügen pro Minute — ein üblicher Kohärenz-/Resonanz-Startpunkt. Ruhiges, ausgewogenes Tempo, um die Herzratenvariabilität in der Sitzung zu beruhigen.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Etwa 10 Minuten versuchen.</string>
@@ -8296,4 +8296,10 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="onboarding_done_picture">Jeder Schlag, jede Nacht, jeder Tag, verwoben zu einem ruhigen Bild von dir.</string>
     <string name="onboarding_cta_enter_forge">NOOP Forge starten</string>
     <string name="forge_today_hidden_line">Der Rat für heute ist ausgeblendet, bis sich etwas ändert.</string>
+    <string name="corr_strong_with">Stark gleichlaufend</string>
+    <string name="corr_strong_against">Stark gegenläufig</string>
+    <string name="corr_clear_with">Deutlich gleichlaufend</string>
+    <string name="corr_clear_against">Deutlich gegenläufig</string>
+    <string name="corr_slight_with">Leicht gleichlaufend</string>
+    <string name="corr_slight_against">Leicht gegenläufig</string>
 </resources>

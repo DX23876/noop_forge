@@ -140,7 +140,9 @@ struct TrainingHubView: View {
                         routinesCard
                         recentCard
                         TrainingActivityHeatmap(days: model.activityDays)
-                        TrainingMuscleMapCard(history: model.resolvedHistory)
+                        // Under the new design the muscle map lives on its own page (Strength › Muscles), reached
+                        // from the rows below; a second full map here repeated it (design review 2026-11-28).
+                        if !forgeHubSkin { TrainingMuscleMapCard(history: model.resolvedHistory) }
                         analysisCard
                     }
                     DemoScrollBottomAnchor()
@@ -159,6 +161,11 @@ struct TrainingHubView: View {
         }
         // The new design's head names the page itself, so the bar stays empty.
         .navigationTitle(NoopVisualStyle.skin == .forge ? Text(verbatim: "") : Text("Training"))
+        #if os(iOS)
+        // A bar behind the back button once the page scrolls, as the other detail pages have: without it the
+        // button floated over the week's dates (design review 2026-11-28).
+        .toolbarBackground(NoopVisualStyle.skin == .forge ? .visible : .automatic, for: .navigationBar)
+        #endif
         .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") {
             await model.load(repo: repo, session: session, weekStartsOn: weekStart)
         }
@@ -527,11 +534,12 @@ struct TrainingHubView: View {
             .buttonStyle(.plain)
             .accessibilityHint(Text("Routine options"))
             Button { start([routine]) } label: {
+                // The Training tab's own colour, as its other start buttons (one colour per place).
                 Image(systemName: "play.fill")
                     .font(StrandFont.subhead)
-                    .foregroundStyle(StrandPalette.forgeOnAccent)
+                    .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
                     .frame(width: 44, height: 44)
-                    .background(StrandPalette.forgeAccent, in: Circle())
+                    .background(StrandPalette.forgeTrainingAccent, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Start \(routine.title)"))

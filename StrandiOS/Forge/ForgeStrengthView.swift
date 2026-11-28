@@ -207,9 +207,11 @@ struct ForgeMusclesView: View {
                                   picture: PagePicture(symbol: "figure.strengthtraining.traditional", accent: "bolt.fill", tint: ForgeColor.trainingData))
                 MuscleAnalyticsSurface(history: model.resolvedHistory, compact: false)
                     .forgeCard(radius: ForgeRadius.card, padding: 16)
+                // The licence asks for the notice; it stays, quiet, not in the page's accent (design review 2026-11-28).
                 Link("Body geometry: MuscleMap · MIT License",
                      destination: URL(string: "https://github.com/melihcolpan/MuscleMap")!)
                     .font(ForgeFont.caption)
+                    .tint(ForgeColor.tertiary)
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, 16)

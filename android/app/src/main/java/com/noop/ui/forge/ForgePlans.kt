@@ -196,14 +196,14 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                     scope.launch { core(context) { CorePlans.deactivate(planId) }; reload++ }
                 }
             } else {
-                Row(Modifier.fillMaxWidth().background(Forge.colors.accent, RoundedCornerShape(12.dp))
+                Row(Modifier.fillMaxWidth().background(ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), RoundedCornerShape(12.dp))
                         .clickable { scope.launch { core(context) { CorePlans.activate(planId) }; reload++ } }
                         .padding(vertical = ForgeMetrics.space3),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Forge.colors.onAccent)
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.forge_plan_follow), style = Forge.type.headline,
-                         color = Forge.colors.onAccent)
+                         color = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve())
                 }
                 replaced?.let {
                     Spacer(Modifier.height(ForgeMetrics.space2))

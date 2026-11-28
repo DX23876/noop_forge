@@ -101,10 +101,15 @@ struct ForgeFoodView: View {
                             .transition(.opacity)
                     }
                 }
-                FoodSectionHeader(title: String(localized: "Nutrients"), action: openNutrients)
-                    .padding(.top, 16)
-                FoodNutrientCard(day: model.dayNutrients, pinned: model.pinned, open: openNutrients)
-                    .id(model.pinRevision)
+                // A day with nothing logged has no nutrients to show: the card was a column of zeros against
+                // every limit (design review 2026-11-28). The plate above already says what the day allows,
+                // and the empty meals card below says how to start.
+                if !(model.summary?.entries.isEmpty ?? true) {
+                    FoodSectionHeader(title: String(localized: "Nutrients"), action: openNutrients)
+                        .padding(.top, 16)
+                    FoodNutrientCard(day: model.dayNutrients, pinned: model.pinned, open: openNutrients)
+                        .id(model.pinRevision)
+                }
                 if !model.savedMeals.isEmpty || !model.favouriteFoods.isEmpty {
                     FoodSectionHeader(title: String(localized: "Favourites"))
                         .padding(.top, 16)

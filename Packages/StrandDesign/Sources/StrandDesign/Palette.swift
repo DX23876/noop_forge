@@ -173,6 +173,10 @@ public enum StrandPalette {
     // and a session's figure in. It lives here because Android draws the same figure from the generated
     // token (`Tools/design_tokens.py`): a copy of the hex on either side is two colours that can drift.
     public static let trainingData = Color(light: "#0E8AA3", dark: "#40C8E0")
+    /// The Training tab's content colour (its main buttons, its tab mark), here so a screen shared with macOS can
+    /// use it too; `ForgeColor.trainingAccent` on iOS is the same pair. With its text colour.
+    public static let forgeTrainingAccent = Color(light: "#248A3D", dark: "#30D158")
+    public static let forgeOnTrainingAccent = Color(light: "#FFFFFF", dark: "#000000")
 
     // MARK: Glow — neutral Apple-blue bloom behind heroes / charts. Mint remains an optional user accent,
     // never a default cast over otherwise neutral surfaces.

@@ -263,8 +263,9 @@ private fun SessionRow(viewModel: AppViewModel, row: WorkoutRow, name: String, o
                 .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp).semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically) {
             val tint = forgeSportTint(row.sport)
-            Box(Modifier.size(38.dp).background(tint.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(com.noop.ui.sportIcon(row.sport), contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            // The list rows' one mark: the sport's symbol alone in its colour (iOS, design review 2026-11-28).
+            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                Icon(com.noop.ui.sportIcon(row.sport), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(Modifier.weight(1f)) {

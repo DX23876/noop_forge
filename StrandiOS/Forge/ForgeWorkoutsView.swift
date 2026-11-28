@@ -179,9 +179,9 @@ struct ForgeWorkoutsView: View {
                      String(localized: "\(Int(secs / 60)) min")]
         if let dm = row.distanceM, dm > 0 { parts.append(UnitFormatter.distanceFromMeters(dm, system: distanceSystem)) }
         return HStack(spacing: 12) {
-            WorkoutTypeIcon(workoutType: row.sport, size: 16, weight: .semibold, color: tint)
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
+            // The list rows' one mark: the sport's symbol alone in its colour (design review 2026-11-28).
+            WorkoutTypeIcon(workoutType: row.sport, size: 20, weight: .semibold, color: tint)
+                .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(Repository.sessionName(row, titles: repo.sessionTitles))
                     .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)

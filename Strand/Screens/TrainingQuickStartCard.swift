@@ -174,11 +174,13 @@ private struct QuickStartRow<Icon: View>: View {
             }
 
             Button(action: onStart) {
+                // Under the new design the Training tab's own colour (one colour per place); the classic look keeps
+                // its accent.
                 Image(systemName: "play.fill")
                     .font(StrandFont.footnote.weight(.bold))
-                    .foregroundStyle(StrandPalette.goldDeepText)
+                    .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.forgeOnTrainingAccent : StrandPalette.goldDeepText)
                     .frame(width: 32, height: 32)
-                    .background(StrandPalette.accent, in: Circle())
+                    .background(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent, in: Circle())
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
