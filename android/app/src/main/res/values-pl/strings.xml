@@ -1917,7 +1917,7 @@
     <string name="onboarding_recovery_body">Charge, Effort i Rest pokazują, jak bardzo jesteś gotowy, ile zrobiłeś i jak spałeś.</string>
     <string name="onboarding_live_hr_body">Połącz WHOOP, pas na klatkę lub sprzęt na siłowni i zobacz każde uderzenie na bieżąco. Twoja historia z WHOOP, Apple Health, Oura, Fitbit lub Garmin idzie z tobą.</string>
     <string name="onboarding_local_data_body">Wszystko jest zapisane na tym telefonie. Bez konta, bez chmury, nikt nie podgląda.</string>
-    <string name="onboarding_expectations_subtitle">Kilka szczerych słów, żeby nic nie było niespodzianką.</string>
+    <string name="onboarding_expectations_subtitle">Żeby później nic cię nie zaskoczyło.</string>
     <string name="onboarding_expectation_independent_body">NOOP to osobisty, otwarty projekt - nie aplikacja WHOOP i niezwiązany z WHOOP. Odczytuje posiadany pasek na Twoim urządzeniu. Traktuj to jako wydajną pracę w toku, a nie gotowy produkt.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 został przetestowany i działa kompleksowo. WHOOP 5.0/MG jest nowszy: tętno na żywo działa już dzisiaj, ale głębsze wskaźniki (regeneracja, wysiłek, sen) dla 5/MG wciąż są opracowywane. NOOP zawsze informuje Cię, co jest na żywo, a co jeszcze w budowie.</string>
     <string name="onboarding_expectation_scores_body">Tętno na żywo jest natychmiastowe. Regeneracja, wytężaj siły i wyostrzaj sen, gdy NOOP uczy się Twojego poziomu bazowego podczas pierwszych nocy noszenia. Chcesz teraz swoją historię? Zaimportuj eksport WHOOP do źródeł danych, a jego uzupełnienie zajmie około minuty.</string>
@@ -1942,7 +1942,7 @@
     <string name="onboarding_connect_background_body">Jeśli pasek znajduje się w pobliżu, NOOP utrzyma łącze BLE w tle. Możesz kontynuować przeglądanie profilu i importować go w trakcie łączenia.</string>
     <string name="onboarding_strap_bonded_battery">Twój pasek jest podłączony · Bateria %1$d%%.</string>
     <string name="onboarding_strap_bonded_ready">Twój pasek jest połączony i gotowy do transmisji strumieniowej.</string>
-    <string name="onboarding_profile_subtitle">Zatem Twoje strefy, kalorie i punktacja na urządzeniu zaczynają się od właściwych liczb.</string>
+    <string name="onboarding_profile_subtitle">Żeby strefy, kalorie i twoje zwykłe wartości do ciebie pasowały.</string>
     <string name="onboarding_years">lata</string>
     <string name="onboarding_age_accessibility">Wiek, %1$d lat</string>
     <string name="onboarding_sex">Płeć</string>

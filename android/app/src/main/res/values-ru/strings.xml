@@ -1920,7 +1920,7 @@
     <string name="onboarding_recovery_body">Charge, Effort и Rest показывают, насколько ты готов, сколько сделал и как спал.</string>
     <string name="onboarding_live_hr_body">Подключи WHOOP, нагрудный датчик или тренажёр и смотри каждый удар сразу. История из WHOOP, Apple Health, Oura, Fitbit или Garmin переедет с тобой.</string>
     <string name="onboarding_local_data_body">Всё хранится на этом телефоне. Ни аккаунта, ни облака, никто не подглядывает.</string>
-    <string name="onboarding_expectations_subtitle">Несколько честных слов, чтобы ничто не стало сюрпризом.</string>
+    <string name="onboarding_expectations_subtitle">Чтобы потом ничего не удивляло.</string>
     <string name="onboarding_expectation_independent_body">NOOP — личный открытый проект, а не приложение WHOOP, и он не связан с WHOOP. Он читает браслет, которым вы владеете, на вашем собственном устройстве. Относитесь к нему как к работающей, но незавершённой разработке, а не к готовому продукту.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 протестирован и работает полностью. WHOOP 5.0/MG новее: живой пульс работает уже сегодня, но более глубокие метрики (восстановление, нагрузка, сон) для 5/MG всё ещё разбираются. NOOP всегда сообщает, что работает, а что ещё в разработке.</string>
     <string name="onboarding_expectation_scores_body">Пульс в реальном времени доступен сразу. Восстановление, нагрузка и сон становятся точнее по мере того, как NOOP изучает вашу норму за первые ночи ношения. Хотите получить историю прямо сейчас? Импортируйте экспорт WHOOP в разделе «Источники данных» — она подгрузится примерно за минуту.</string>
@@ -1945,7 +1945,7 @@
     <string name="onboarding_connect_background_body">Если браслет рядом, NOOP будет поддерживать BLE-соединение в фоне. Вы можете продолжать с профилем и импортом, пока идёт сопряжение.</string>
     <string name="onboarding_strap_bonded_battery">Ваш браслет сопряжён · заряд %1$d%%.</string>
     <string name="onboarding_strap_bonded_ready">Ваш браслет сопряжён и готов передавать данные.</string>
-    <string name="onboarding_profile_subtitle">Чтобы ваши зоны, калории и оценки на устройстве считались от правильных чисел.</string>
+    <string name="onboarding_profile_subtitle">Чтобы зоны, калории и твои обычные значения подходили именно тебе.</string>
     <string name="onboarding_years">лет</string>
     <string name="onboarding_age_accessibility">Возраст, %1$d лет</string>
     <string name="onboarding_sex">Пол</string>

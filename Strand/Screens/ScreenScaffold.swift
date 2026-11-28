@@ -545,13 +545,15 @@ extension EnvironmentValues {
 /// to edge.
 struct StatusBarContentFade: ViewModifier {
     var active = true
+    /// More clear room under the status bar, for a page whose floating back button sits there without a bar.
+    var extraTop: CGFloat = 0
 
     func body(content: Content) -> some View {
         if active {
             content.mask {
                 GeometryReader { proxy in
                     VStack(spacing: 0) {
-                        Color.clear.frame(height: proxy.safeAreaInsets.top)
+                        Color.clear.frame(height: proxy.safeAreaInsets.top + extraTop)
                         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                             .frame(height: 18)
                         Color.black

@@ -1850,7 +1850,7 @@
     <string name="onboarding_recovery_body">Charge、Effort 和 Rest 告诉你状态如何、做了多少、睡得怎样。</string>
     <string name="onboarding_live_hr_body">连接 WHOOP、胸带或健身器材，实时看到每一次心跳。来自 WHOOP、Apple Health、Oura、Fitbit 或 Garmin 的历史数据一并带上。</string>
     <string name="onboarding_local_data_body">所有数据都保存在这部手机。无需账号，没有云端，也没人偷看。</string>
-    <string name="onboarding_expectations_subtitle">几句实话，免得让你意外。</string>
+    <string name="onboarding_expectations_subtitle">免得之后有意外。</string>
     <string name="onboarding_expectation_independent_body">NOOP 是一个个人开放项目：它不是 WHOOP 应用，也与 WHOOP 无关。它只在你自己的设备上读取你拥有的手环。请将它视为一个功能强大但仍在开发中的项目，而不是成品。</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 已经过测试，端到端可用。WHOOP 5.0/MG 较新：实时心率现已可用，但 5/MG 的深层指标（恢复、强度和睡眠）仍在研究中。NOOP 始终会告诉你哪些功能已可用、哪些仍在开发。</string>
     <string name="onboarding_expectation_scores_body">实时心率可立即查看。随着 NOOP 在最初几晚的佩戴中了解你的基线，恢复、强度和睡眠数据会越来越准确。想立即查看历史数据？请在“数据来源”中导入 WHOOP 导出文件，大约一分钟即可回填。</string>
@@ -1875,7 +1875,7 @@
     <string name="onboarding_connect_background_body">如果手环在附近，NOOP 会在后台保持 Bluetooth 连接。配对期间，你可以继续设置个人资料和导入数据。</string>
     <string name="onboarding_strap_bonded_battery">你的手环已配对 · 电量 %1$d%%。</string>
     <string name="onboarding_strap_bonded_ready">你的手环已配对，可以开始传输数据。</string>
-    <string name="onboarding_profile_subtitle">确保心率区间、卡路里和设备端评分从正确的数据开始计算。</string>
+    <string name="onboarding_profile_subtitle">让心率区间、热量和你的常态数值更贴合你。</string>
     <string name="onboarding_years">岁</string>
     <string name="onboarding_age_accessibility">年龄，%1$d 岁</string>
     <string name="onboarding_sex">性别</string>

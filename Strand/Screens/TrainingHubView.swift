@@ -17,6 +17,8 @@ struct TrainingHubView: View {
     @EnvironmentObject private var repo: Repository
     @StateObject private var model = TrainingHubModel()
     @State private var showingStarterPlans = false
+    /// The page's own title has scrolled up under the floating back button (new design, iOS).
+    @State private var headerUnderBar = false
     @State private var showingStart = false
     @State private var showingSchedule = false
     @State private var showingLibrary = false
@@ -128,6 +130,9 @@ struct TrainingHubView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                     header
+                        #if os(iOS)
+                        .onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY < 100 } action: { headerUnderBar = $0 }
+                        #endif
                     if !model.loaded {
                         GoalsContextCard(context: .training)
                         ProgressView().frame(maxWidth: .infinity).padding(.top, 80)
@@ -147,11 +152,15 @@ struct TrainingHubView: View {
                     }
                     DemoScrollBottomAnchor()
                 }
-        #if os(iOS)
-        .modifier(StatusBarContentFade())
-        #endif
                 .padding(NoopMetrics.screenPadding)
             }
+            #if os(iOS)
+            // On the scroll view, not on its content: on the content the fade scrolled away with it and the page ran
+            // under the clock and the back button. Under the new design it reaches below the floating back button,
+            // which has no bar of its own, once the title has scrolled up there; at rest the title keeps its place
+            // (design review 2026-11-28).
+            .modifier(StatusBarContentFade(extraTop: NoopVisualStyle.skin == .forge && headerUnderBar ? 52 : 0))
+            #endif
             .forgeScreenBackground()
             #if DEBUG
             // Analysis migration required: no. This only lets screenshot QA reach the existing end
@@ -161,11 +170,6 @@ struct TrainingHubView: View {
         }
         // The new design's head names the page itself, so the bar stays empty.
         .navigationTitle(NoopVisualStyle.skin == .forge ? Text(verbatim: "") : Text("Training"))
-        #if os(iOS)
-        // A bar behind the back button once the page scrolls, as the other detail pages have: without it the
-        // button floated over the week's dates (design review 2026-11-28).
-        .toolbarBackground(NoopVisualStyle.skin == .forge ? .visible : .automatic, for: .navigationBar)
-        #endif
         .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") {
             await model.load(repo: repo, session: session, weekStartsOn: weekStart)
         }

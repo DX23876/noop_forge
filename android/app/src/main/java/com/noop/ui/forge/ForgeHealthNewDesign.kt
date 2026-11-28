@@ -272,7 +272,7 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
                                    },
                                    below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v, tint) } })
                     }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    // A lone last tile takes the whole row (iOS `ForgeFocusView`, design review 2026-11-28).
                 }
             }
         } else if (area.measures().isNotEmpty()) {

@@ -584,11 +584,6 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
                      else date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) },
                      style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, shadow = sceneShadow), color = Forge.sceneInk.text,
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
-                         style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
-                    if (isToday) ForgeStatusChip()
-                }
             }
             // As iOS's `addMenu`: start (or return to) a workout, add an entry, customise Today behind one plus. The
             // coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
@@ -601,6 +596,13 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
                 HorizontalDivider(color = Forge.colors.divider)
                 ForgeMenuItem(stringResource(R.string.forge_lay_customize_today), Icons.Rounded.GridView) { close(); onCustomize() }
             }
+        }
+        // The date with the wearer's status on its own line under the title row: beside the header's buttons the
+        // chip was cut to "Ak" on a phone (design review 2026-11-28).
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
+                 style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
+            if (isToday) ForgeStatusChip()
         }
         ForgeSyncLine(backfilling)
     }

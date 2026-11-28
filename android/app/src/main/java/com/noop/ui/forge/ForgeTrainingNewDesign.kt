@@ -124,8 +124,8 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine, onStart: () -> 
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().background(colors.inset.copy(alpha = 0.6f), RoundedCornerShape(12.dp)).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(38.dp).background(colors.effort.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.effort, modifier = Modifier.size(18.dp))
+            Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { // the list rows' one mark (iOS, review 2026-11-28)
+                Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.effort, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(ForgeMetrics.space3))
             Column(Modifier.weight(1f)) {
@@ -168,8 +168,8 @@ internal fun TrainingRoutineRow(routines: List<CoreTraining.Routine>, onStart: (
             Column(Modifier.width(150.dp).height(140.dp).background(colors.surface, RoundedCornerShape(12.dp))
                        .combinedClickable(role = Role.Button, onClick = { onStart(routine) }, onLongClick = { onEdit(routine) })
                        .semantics { contentDescription = label }.padding(14.dp)) {
-                Box(Modifier.size(40.dp).background(colors.effort.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.effort, modifier = Modifier.size(20.dp))
+                Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { // the list rows' one mark (iOS, review 2026-11-28)
+                    Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.effort, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Text(routine.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
@@ -183,8 +183,8 @@ internal fun TrainingRoutineRow(routines: List<CoreTraining.Routine>, onStart: (
             val prompt = stringResource(R.string.forge_tr_coach_create_prompt)
             Column(Modifier.width(150.dp).height(140.dp).background(colors.surface, RoundedCornerShape(12.dp))
                        .clickable(role = Role.Button) { onAsk(prompt) }.padding(14.dp)) {
-                Box(Modifier.size(40.dp).background(colors.effort.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = colors.effort, modifier = Modifier.size(20.dp))
+                Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { // the list rows' one mark (iOS, review 2026-11-28)
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = colors.effort, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.weight(1f))
                 Text(stringResource(R.string.forge_tr_coach_create), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
@@ -226,8 +226,8 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
                     .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 12.dp)
                     .semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
                 val tint = forgeSportTint(row.sport)
-                Box(Modifier.size(38.dp).background(tint.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(com.noop.ui.sportIcon(row.sport), contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+                Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { // the list rows' one mark (iOS, review 2026-11-28)
+                    Icon(com.noop.ui.sportIcon(row.sport), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
                 }
                 Spacer(Modifier.width(ForgeMetrics.space3))
                 Column(Modifier.weight(1f)) {

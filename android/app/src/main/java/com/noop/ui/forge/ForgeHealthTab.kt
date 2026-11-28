@@ -231,7 +231,9 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                     }
                     }
                 }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                // Outside the editor a last tile takes the rest of its row, as on iOS (design review 2026-11-28);
+                // while editing the grid keeps its columns so a tile can be carried into the gap.
+                if (editingTiles) repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         if (editingTiles && placed.size < VitalTilePrefs.MAX) {

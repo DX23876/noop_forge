@@ -3501,15 +3501,29 @@ private struct SettingsPageContent: View, Equatable {
             blurb: "NOOP: all your data, none of the cloud."
         ) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 10) {
-                    // The app's own name, as the onboarding and the home screen give it (design review 2026-11-28).
+                // The app's own name, as the onboarding and the home screen give it (design review 2026-11-28).
+                // Name and version on one line, What's new beside them when it fits, under them when not: the
+                // longer name cut the button to "Was i…" on a phone.
+                let name = HStack(spacing: 10) {
                     Text("NOOP Forge")
                         .font(StrandFont.title2)
                         .foregroundStyle(StrandPalette.textPrimary)
+                        .lineLimit(1)
+                        .fixedSize()
                     StatePill("v\(bundleVersionString)", tone: .neutral, showsDot: false)
-                    Spacer()
-                    NoopButton("What's new", systemImage: "sparkles", kind: .secondary) {
-                        presentedSheet = .whatsNew
+                }
+                let whatsNew = NoopButton("What's new", systemImage: "sparkles", kind: .secondary) {
+                    presentedSheet = .whatsNew
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        name
+                        Spacer(minLength: 8)
+                        whatsNew.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        name
+                        whatsNew
                     }
                 }
 

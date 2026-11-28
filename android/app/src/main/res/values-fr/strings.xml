@@ -1946,7 +1946,7 @@
     <string name="onboarding_recovery_body">Charge, Effort et Rest montrent ta forme du jour, ce que tu as fait et la qualité de ton sommeil.</string>
     <string name="onboarding_live_hr_body">Connecte un WHOOP, une ceinture cardio ou une machine de salle et vois chaque battement en direct. Ton historique WHOOP, Apple Health, Oura, Fitbit ou Garmin te suit.</string>
     <string name="onboarding_local_data_body">Tout est enregistré sur ce téléphone. Pas de compte, pas de cloud, personne ne lit par-dessus ton épaule.</string>
-    <string name="onboarding_expectations_subtitle">Quelques mots honnêtes, pour éviter toute surprise.</string>
+    <string name="onboarding_expectations_subtitle">Pour que rien ne te surprenne ensuite.</string>
     <string name="onboarding_expectation_independent_body">NOOP est un projet personnel et ouvert : ce n\'est pas l\'application WHOOP et il n\'est pas affilié à WHOOP. Il lit un bracelet qui vous appartient sur votre propre appareil. Considérez-le comme un projet performant encore en développement, et non comme un produit fini.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 est testé et fonctionne de bout en bout. WHOOP 5.0/MG est plus récent : la fréquence cardiaque en direct fonctionne déjà, mais les métriques plus avancées (récupération, effort et sommeil) pour 5/MG sont encore en développement. NOOP vous indique toujours ce qui est disponible et ce qui est encore en cours de développement.</string>
     <string name="onboarding_expectation_scores_body">La fréquence cardiaque en direct est disponible instantanément. La récupération, l\'effort et le sommeil gagnent en précision à mesure que NOOP apprend votre référence pendant les premières nuits de port. Vous voulez voir votre historique maintenant ? Importez votre export WHOOP dans Sources de données : il sera ajouté en une minute environ.</string>
@@ -1971,7 +1971,7 @@
     <string name="onboarding_connect_background_body">Si le bracelet est à proximité, NOOP maintient la connexion Bluetooth active en arrière-plan. Vous pouvez poursuivre la configuration du profil et l\'importation pendant l\'association.</string>
     <string name="onboarding_strap_bonded_battery">Votre bracelet est associé · batterie à %1$d%%.</string>
     <string name="onboarding_strap_bonded_ready">Votre bracelet est associé et prêt à transmettre des données.</string>
-    <string name="onboarding_profile_subtitle">Pour que vos zones, vos calories et les scores calculés sur l\'appareil partent des bonnes valeurs.</string>
+    <string name="onboarding_profile_subtitle">Pour que les zones, les calories et tes valeurs habituelles te correspondent.</string>
     <string name="onboarding_years">ans</string>
     <string name="onboarding_age_accessibility">Âge, %1$d ans</string>
     <string name="onboarding_sex">Sexe</string>

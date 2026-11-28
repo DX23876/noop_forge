@@ -24,7 +24,7 @@ enum CoreOnboarding {
     /// The onboarding pages' words, from the iOS catalogue, so the Android steps write no copy of their own.
     static var labels: [String: String] {
         ["prioritiesTitle": String(localized: "What matters to you?"),
-         "prioritiesSubtitle": String(localized: "Pick up to three, the most important first. I set up Today for them. You can change everything later."),
+         "prioritiesSubtitle": String(localized: "Pick up to three, the most important first. Today is set up around them, and everything can be changed later."),
          "tilesTitle": String(localized: "Your Today"),
          "tilesSubtitle": String(localized: "These tiles fit what you picked. Keep the ones you want. Later you hold any tile on Today to move, resize or remove it."),
          "backupTitle": String(localized: "Keep a backup"),

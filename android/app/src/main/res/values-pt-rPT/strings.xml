@@ -1921,7 +1921,7 @@
     <string name="onboarding_recovery_body">Charge, Effort e Rest mostram quão pronto estás, quanto fizeste e como dormiste.</string>
     <string name="onboarding_live_hr_body">Liga um WHOOP, uma banda de peito ou uma máquina do ginásio e vê cada batimento no momento. O teu histórico do WHOOP, Apple Health, Oura, Fitbit ou Garmin vem contigo.</string>
     <string name="onboarding_local_data_body">Tudo fica guardado em este telemóvel. Sem conta, sem nuvem, ninguém a espreitar.</string>
-    <string name="onboarding_expectations_subtitle">Algumas palavras honestas, para que não haja surpresas.</string>
+    <string name="onboarding_expectations_subtitle">Para que nada te surpreenda depois.</string>
     <string name="onboarding_expectation_independent_body">O NOOP é um projeto pessoal e aberto: não é a aplicação WHOOP nem está afiliado à WHOOP. Lê uma bracelete que te pertence no teu próprio dispositivo. Considera-o um projeto capaz, mas ainda em desenvolvimento, e não um produto acabado.</string>
     <string name="onboarding_expectation_whoop_support_body">O WHOOP 4.0 foi testado e funciona de ponta a ponta. O WHOOP 5.0/MG é mais recente: a frequência cardíaca em direto já funciona, mas as métricas mais avançadas (recuperação, esforço e sono) para 5/MG ainda estão em desenvolvimento. O NOOP indica-te sempre o que está disponível e o que continua em desenvolvimento.</string>
     <string name="onboarding_expectation_scores_body">A frequência cardíaca em direto fica disponível de imediato. A recuperação, o esforço e o sono tornam-se mais precisos à medida que o NOOP aprende a tua linha de base nas primeiras noites de utilização. Queres ver já o teu histórico? Importa a tua exportação WHOOP em Fontes de dados e esta será adicionada em cerca de um minuto.</string>
@@ -1946,7 +1946,7 @@
     <string name="onboarding_connect_background_body">Se a bracelete estiver por perto, o NOOP mantém a ligação Bluetooth ativa em segundo plano. Podes continuar com o perfil e a importação enquanto é emparelhada.</string>
     <string name="onboarding_strap_bonded_battery">A tua bracelete está emparelhada · %1$d%% de bateria.</string>
     <string name="onboarding_strap_bonded_ready">A tua bracelete está emparelhada e pronta para transmitir dados.</string>
-    <string name="onboarding_profile_subtitle">Para que as tuas zonas, calorias e pontuações no dispositivo partam dos valores corretos.</string>
+    <string name="onboarding_profile_subtitle">Para que as zonas, as calorias e os teus valores habituais se ajustem a ti.</string>
     <string name="onboarding_years">anos</string>
     <string name="onboarding_age_accessibility">Idade, %1$d anos</string>
     <string name="onboarding_sex">Sexo</string>

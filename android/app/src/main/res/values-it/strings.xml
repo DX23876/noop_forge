@@ -2015,7 +2015,7 @@
     <string name="onboarding_recovery_body">Charge, Effort e Rest mostrano quanto sei pronto, quanto hai fatto e come hai dormito.</string>
     <string name="onboarding_live_hr_body">Collega un WHOOP, una fascia cardio o una macchina della palestra e vedi ogni battito all\'istante. Il tuo storico da WHOOP, Apple Health, Oura, Fitbit o Garmin viene con te.</string>
     <string name="onboarding_local_data_body">Tutto è salvato su questo telefono. Nessun account, nessun cloud, nessuno legge con te.</string>
-    <string name="onboarding_expectations_subtitle">Qualche parola sincera, così niente sarà una sorpresa.</string>
+    <string name="onboarding_expectations_subtitle">Così dopo niente ti sorprende.</string>
     <string name="onboarding_expectation_independent_body">NOOP è un progetto personale e aperto - non è l\'app WHOOP e non è affiliato a WHOOP. Legge una fascia di tua proprietà, sul tuo dispositivo. Consideralo un lavoro in corso già capace, piuttosto che un prodotto finito.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 è testato e funziona da cima a fondo. WHOOP 5.0/MG è più recente: la frequenza cardiaca dal vivo funziona già, ma le metriche più profonde (recupero, carico, sonno) per 5/MG sono ancora in fase di studio. NOOP ti dice sempre cosa è attivo e cosa è ancora in costruzione.</string>
     <string name="onboarding_expectation_scores_body">La frequenza cardiaca in diretta è immediata. Recupero, carico e sonno si affinano man mano che NOOP impara la tua linea di base nelle prime notti in cui la indossi. Vuoi subito la tua cronologia? Importa la tua esportazione WHOOP in Sorgenti dati e viene recuperata in circa un minuto.</string>
@@ -2040,7 +2040,7 @@
     <string name="onboarding_connect_background_body">Se la fascia è vicina, NOOP manterrà attivo il collegamento BLE in background. Puoi proseguire con profilo e importazione mentre si abbina.</string>
     <string name="onboarding_strap_bonded_battery">La tua fascia è abbinata · batteria al %1$d%%.</string>
     <string name="onboarding_strap_bonded_ready">La tua fascia è abbinata e pronta a trasmettere.</string>
-    <string name="onboarding_profile_subtitle">Così zone, calorie e punteggi sul dispositivo partono dai numeri giusti.</string>
+    <string name="onboarding_profile_subtitle">Così zone, calorie e i tuoi valori abituali sono su misura per te.</string>
     <string name="onboarding_years">anni</string>
     <string name="onboarding_age_accessibility">Età, %1$d anni</string>
     <string name="onboarding_sex">Sesso</string>

@@ -335,7 +335,8 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Overline("NOOP", color = Palette.accent)
+            // The brand in its own ember, as the mark the flow opens with (iOS shows no word here).
+            Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
             Spacer(Modifier.weight(1f))
             // The calm sound, always one tap away (onboarding round 7, iOS's speaker button).
             val context = LocalContext.current
@@ -500,10 +501,12 @@ private fun WelcomeStep() {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val on = OnboardingAmbience.enabled
+                // The ember, as the speaker in the top bar and iOS's invite.
+                val ember = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
                 Icon(if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeDown, contentDescription = null,
-                     tint = if (on) Palette.accent else Palette.textSecondary, modifier = Modifier.size(18.dp))
+                     tint = if (on) ember else Palette.textSecondary, modifier = Modifier.size(18.dp))
                 Text((if (on) labels["soundIsOn"] else labels["withSound"]).orEmpty(), style = NoopType.subhead,
-                     color = if (on) Palette.accent else Palette.textSecondary)
+                     color = if (on) ember else Palette.textSecondary)
             }
         }
     }

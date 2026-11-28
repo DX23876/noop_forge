@@ -2067,7 +2067,7 @@
     <string name="onboarding_recovery_body">Charge, Effort and Rest show how ready you are, how much you did and how well you slept.</string>
     <string name="onboarding_live_hr_body">Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along.</string>
     <string name="onboarding_local_data_body">Everything is stored on this phone. No account, no cloud, nobody reading along.</string>
-    <string name="onboarding_expectations_subtitle">A few honest words, so nothing is a surprise.</string>
+    <string name="onboarding_expectations_subtitle">So nothing surprises you later.</string>
     <string name="onboarding_expectation_independent_body">NOOP is a personal, open project - not the WHOOP app, and not affiliated with WHOOP. It reads a strap you own, on your own device. Treat it as a capable work-in-progress rather than a finished product.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. NOOP always tells you what\'s live versus still building.</string>
     <string name="onboarding_expectation_scores_body">Live heart rate is instant. Recovery, strain and sleep sharpen as NOOP learns your baseline over your first nights of wear. Want your history now? Import your WHOOP export in Data Sources and it backfills in about a minute.</string>
@@ -2092,7 +2092,7 @@
     <string name="onboarding_connect_background_body">If the strap is nearby, NOOP will keep the BLE link alive in the background. You can continue through profile and import while it bonds.</string>
     <string name="onboarding_strap_bonded_battery">Your strap is bonded · %1$d%% battery.</string>
     <string name="onboarding_strap_bonded_ready">Your strap is bonded and ready to stream.</string>
-    <string name="onboarding_profile_subtitle">So your zones, calories and on-device scoring start from the right numbers.</string>
+    <string name="onboarding_profile_subtitle">So zones, calories and your usual values fit you.</string>
     <string name="onboarding_years">yrs</string>
     <string name="onboarding_age_accessibility">Age, %1$d years</string>
     <string name="onboarding_sex">Sex</string>
@@ -2112,7 +2112,7 @@
     <string name="onboarding_notifications_status_body">NOOP holds the Bluetooth link open in the background so your data stays current. One low-priority notification shows it\'s connected. Nothing noisy.</string>
     <string name="onboarding_notifications_alerts">Wrist alerts (strain nudges and your smart alarm) arrive as notifications too.</string>
     <string name="onboarding_notifications_permission">When Android asks, allow notifications so NOOP can keep you informed.</string>
-    <string name="onboarding_appearance_subtitle">NOOP follows your system by default, or pick Light or Dark. You can change this any time in Settings → Appearance.</string>
+    <string name="onboarding_appearance_subtitle">Pick a look, and light or dark. The app changes as you tap. You find all of it later under Settings → Appearance.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_theme_follow_system">Following your phone\'s light/dark setting.</string>
     <string name="onboarding_theme_light_description">Deep blue accent on warm paper.</string>

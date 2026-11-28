@@ -1960,7 +1960,7 @@
     <string name="onboarding_recovery_body">Charge, Effort und Rest zeigen, wie bereit du bist, wie viel du getan hast und wie gut du geschlafen hast.</string>
     <string name="onboarding_live_hr_body">Verbinde einen WHOOP, einen Brustgurt oder ein Fitnessgerät und sieh jeden Schlag sofort. Deinen Verlauf aus WHOOP, Apple Health, Oura, Fitbit oder Garmin nimmst du mit.</string>
     <string name="onboarding_local_data_body">Alles liegt auf diesem Handy. Kein Konto, keine Cloud, niemand liest mit.</string>
-    <string name="onboarding_expectations_subtitle">Ein paar ehrliche Worte vorab – damit es keine Überraschungen gibt.</string>
+    <string name="onboarding_expectations_subtitle">Damit dich später nichts überrascht.</string>
     <string name="onboarding_expectation_independent_body">NOOP ist ein privates, offenes Projekt. Es ist nicht die WHOOP-App und gehört nicht zu WHOOP. Es liest einen Strap, der dir gehört, auf deinem eigenen Gerät. Rechne damit, dass noch nicht alles fertig ist.</string>
     <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. NOOP sagt dir immer, was schon geht.</string>
     <string name="onboarding_expectation_scores_body">Der Live-Puls ist sofort da. Erholung, Belastung und Schlaf werden in den ersten Nächten genauer, während NOOP lernt, was bei dir normal ist. Deinen früheren Verlauf holst du über einen WHOOP-Export unter „Datenquellen“, das dauert etwa eine Minute.</string>
@@ -1985,7 +1985,7 @@
     <string name="onboarding_connect_background_body">Wenn dein Strap in der Nähe ist, hält NOOP die Bluetooth-Verbindung im Hintergrund aufrecht. Während die Kopplung läuft, kannst du bereits dein Profil einrichten und Daten importieren.</string>
     <string name="onboarding_strap_bonded_battery">Dein Strap ist gekoppelt · %1$d %% Akku</string>
     <string name="onboarding_strap_bonded_ready">Dein Strap ist verbunden und sendet.</string>
-    <string name="onboarding_profile_subtitle">Damit deine Herzfrequenzzonen, dein Kalorienverbrauch und die Auswertungen auf deinem Gerät von Anfang an stimmen.</string>
+    <string name="onboarding_profile_subtitle">Damit Zonen, Kalorien und deine üblichen Werte zu dir passen.</string>
     <string name="onboarding_years">Jahre</string>
     <string name="onboarding_age_accessibility">Alter, %1$d Jahre</string>
     <string name="onboarding_sex">Geschlecht</string>
@@ -2005,7 +2005,7 @@
     <string name="onboarding_notifications_status_body">NOOP hält die Bluetooth-Verbindung im Hintergrund aufrecht, damit deine Daten aktuell bleiben. Eine einzelne, lautlose Statusbenachrichtigung zeigt dir, dass dein Strap verbunden ist – ohne dich zu stören.</string>
     <string name="onboarding_notifications_alerts">Auch Hinweise zu deinem Strap und deinen Daten – etwa zu deiner Belastung oder vom smarten Wecker – werden als Benachrichtigungen auf deinem Smartphone angezeigt.</string>
     <string name="onboarding_notifications_permission">Erlaube Benachrichtigungen, wenn Android danach fragt, damit NOOP dich auf dem Laufenden halten kann.</string>
-    <string name="onboarding_appearance_subtitle">Standardmäßig übernimmt NOOP die Hell-/Dunkel-Einstellung deines Smartphones. Du kannst aber auch selbst „Hell“ oder „Dunkel“ wählen. Das lässt sich jederzeit unter „Einstellungen → Erscheinungsbild“ ändern.</string>
+    <string name="onboarding_appearance_subtitle">Wähle einen Look und hell oder dunkel. Die App ändert sich sofort mit. Später findest du das unter Einstellungen → Erscheinungsbild.</string>
     <string name="onboarding_system">System</string>
     <string name="onboarding_theme_follow_system">Die Hell-/Dunkel-Einstellung deines Smartphones wird übernommen.</string>
     <string name="onboarding_theme_light_description">Tiefblaue Akzente auf einem warmen, hellen Hintergrund.</string>
