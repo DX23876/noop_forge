@@ -950,6 +950,12 @@ final class AICoachEngine: ObservableObject {
         return prompt
     }
 
+    /// A tool that only reads: no proposal, no log entry, no memory write. The morning note gets these alone.
+    static func isReadOnlyTool(_ tool: CoachTool) -> Bool {
+        let name = tool.rawValue
+        return !(name.hasPrefix("propose_") || name.hasPrefix("log_") || name == "remember_fact" || name == "update_fact")
+    }
+
     /// The default prompt used by app-driven requests that are not narrowed by a user question.
     var systemPrompt: String { systemPrompt(toolsActive: toolCallingActive) }
 
@@ -3118,7 +3124,12 @@ final class AICoachEngine: ObservableObject {
             : context + "\n\n---\n\n" + instruction
         let wire: [(role: ChatMessage.Role, content: String)] = [(.user, briefContent)]
         do {
-            let reply = try await callProvider(key: key, messages: wire)
+            // The morning note explains the advice the app already decided and shows its proposal beside it, so it
+            // reads the data but proposes and writes nothing: with `propose_plan` offered, the coach proposed a
+            // session and left one sentence about it ("Ich habe ein moderates Krafttraining vorgeschlagen, warte
+            // deine Bestätigung ab", real data 2026-11-28) instead of the note.
+            let readOnly = shortNote ? coachTools.filter(Self.isReadOnlyTool) : nil
+            let reply = try await callProvider(key: key, messages: wire, tools: readOnly)
             let clean = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
             if !clean.isEmpty {
                 var note = shortNote ? ForgeCoachNotes.splitReplies(clean) : (text: clean, replies: [])
