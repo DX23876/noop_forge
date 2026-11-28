@@ -126,6 +126,43 @@ internal fun ForgeActivityStatusLine() {
 }
 
 /**
+ * The wearer's status under Today's title (owner 2026-11-28), the twin of iOS `ForgeStatusChip`: always there so it can
+ * be found, a quiet "Active" or the status in its colour with how long it holds. A tap opens the status sheet.
+ */
+@Composable
+internal fun ForgeStatusChip() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val revision by ActivityStatusRevision.flow.collectAsState()
+    var status by remember { mutableStateOf<CoreTodayStatus.Activity?>(null) }
+    var editing by remember { mutableStateOf(false) }
+    LaunchedEffect(revision) {
+        status = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTodayStatus.activity() }
+    }
+    val s = status
+    val choice = ACTIVITY_CHOICES.firstOrNull { it.raw == s?.state } ?: ACTIVITY_CHOICES.first()
+    val active = s == null || s.isActive
+    val text = if (active) stringResource(choice.title) else stringResource(choice.title) + " · " + holdsUntilText(s!!)
+    Row(Modifier.background(if (active) Forge.colors.inset else choice.color.resolve(), RoundedCornerShape(11.dp))
+            .clickable(role = Role.Button) { editing = true }
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(choice.icon, null, tint = if (active) Forge.colors.textSecondary else Color.White, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(text, style = Forge.type.caption, color = if (active) Forge.colors.textSecondary else Color.White, maxLines = 1)
+    }
+    if (editing) {
+        ActivityStatusSheet(s?.state ?: "active", onDismiss = { editing = false }) { state, duration ->
+            scope.launch {
+                withContext(Dispatchers.IO) { CoreTodayStatus.setActivity(state, duration) }
+                editing = false
+                ActivityStatusRevision.bump()
+            }
+        }
+    }
+}
+
+/**
  * The Log sheet's "Status" entry: the same sheet, opened from anywhere.
  */
 @Composable

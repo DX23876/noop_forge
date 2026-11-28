@@ -1,5 +1,10 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.ui.draw.shadow
+import androidx.compose.animation.core.animateFloat
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,7 +76,8 @@ internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
     Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label) { open(CoachPage(kind, day)) },
         contentAlignment = Alignment.Center) {
         // A round button like its neighbours (the strap, the plus, the search), as iOS's glass circle.
-        HeaderCircle { Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = Forge.sceneInk.text, modifier = Modifier.size(18.dp)) }
+        // The one control that leads, on the accent (owner 2026-11-28), as iOS's coach button.
+        HeaderCircle(prominent = true) { Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = Forge.colors.onAccent, modifier = Modifier.size(18.dp)) }
         if (unseen) {
             Box(Modifier.align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp).size(9.dp)
                     .background(Forge.colors.accent, CircleShape))
@@ -81,10 +87,39 @@ internal fun ForgeHeaderCoachButton(kind: String, day: String?) {
 
 /** The 36 dp round ground of a header button, the same as Today's plus: iOS draws these as glass circles. */
 @Composable
-internal fun HeaderCircle(content: @Composable () -> Unit) {
+internal fun HeaderCircle(prominent: Boolean = false, glowing: Boolean = false, content: @Composable () -> Unit) {
     val colors = Forge.colors
-    Box(Modifier.size(36.dp).background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape),
+    // A warm glow, as iOS's `ForgeHeaderIcon.glow`: the accent is blue and vanished against the sky behind the header.
+    val glow = ForgeTokens.StrandPalette.metricAmber.resolve()
+    // One style for every header control (owner 2026-11-28): the glass circle, the accent for the one that leads (the
+    // coach), and a pulsing accent glow while something new waits behind it (the bell), as iOS's `ForgeHeaderIcon`.
+    // Posed still under battery saver and "Remove animations" (#909): the glow then holds, it does not pulse.
+    val still = com.noop.ui.rememberPoseStill()
+    val pulse = if (!glowing) 0f else if (still) 0.8f else {
+        val t = androidx.compose.animation.core.rememberInfiniteTransition()
+        t.animateFloat(0.35f, 0.9f, androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(1100), androidx.compose.animation.core.RepeatMode.Reverse)).value
+    }
+    Box(Modifier.size(36.dp)
+            .then(if (glowing) Modifier.shadow(10.dp, CircleShape, ambientColor = glow.copy(alpha = pulse),
+                                                spotColor = glow.copy(alpha = pulse)) else Modifier)
+            .background(if (prominent) colors.accent else colors.heroFill, CircleShape)
+            .border(1.5.dp, if (glowing) glow.copy(alpha = pulse) else if (prominent) Color.Transparent else colors.heroBorder, CircleShape),
         contentAlignment = Alignment.Center) { content() }
+}
+
+/** The bell of Today's header (owner 2026-11-28): the notifications, glowing while something is unread. */
+@Composable
+internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
+    val label = stringResource(R.string.forge_db_updates)
+    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
+        contentAlignment = Alignment.Center) {
+        HeaderCircle(glowing = unread > 0) {
+            Icon(if (unread > 0) Icons.Rounded.NotificationsActive else Icons.Rounded.Notifications, contentDescription = label,
+                 tint = if (unread > 0) ForgeTokens.StrandPalette.metricAmber.resolve() else Forge.sceneInk.text,
+                 modifier = Modifier.size(18.dp))
+        }
+    }
 }
 
 /**

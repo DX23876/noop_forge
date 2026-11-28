@@ -85,6 +85,7 @@ enum class QuickAction { Battery, Live, Workout, Journal, Food, Breathe, Goals, 
 internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Unit, modifier: Modifier = Modifier,
                                 viewModel: AppViewModel? = null, onBattery: (() -> Unit)? = null,
                                 coach: (@Composable () -> Unit)? = null,
+                                bell: (@Composable () -> Unit)? = null,
                                 menu: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null) {
     val colors = Forge.colors
     val profileLabel = stringResource(R.string.forge_qa_profile_settings)
@@ -92,15 +93,14 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
     var menuOpen by remember { mutableStateOf(false) }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
         if (viewModel != null && onBattery != null) TodayHeaderBattery(viewModel, onBattery)
-        // The coach after the strap, as iOS's header orders them.
-        coach?.invoke()
+        // Bell, add, coach, then the profile, as iOS's header orders them (owner 2026-11-28).
+        bell?.invoke()
         Box {
             Box(Modifier.size(HEADER_BUTTON).background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape)
                     .clickable(role = Role.Button) { if (menu != null) menuOpen = true else onQuickActions() }
                     .semantics { contentDescription = quickLabel },
                 contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Add, contentDescription = null, tint = if (menu != null) colors.accent else colors.text,
-                     modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
             }
             if (menu != null) {
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.background(colors.surfaceTop)) {
@@ -108,6 +108,7 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
                 }
             }
         }
+        coach?.invoke()
         ProfileAvatar(size = HEADER_BUTTON, contentDescription = profileLabel,
                       modifier = Modifier.clickable(role = Role.Button, onClick = onProfile))
     }
@@ -131,6 +132,10 @@ internal fun TodayHeaderBattery(viewModel: AppViewModel, onBattery: () -> Unit) 
                                 syncing = live.backfilling, charging = live.charging, batteryPct = live.batteryPct)
     if (row == StrapRow.None) return
     val charging = live.charging == true
+    // Only while it needs attention (owner 2026-11-28), as iOS's `needsAttention`: not connected, or low and not
+    // charging. Android has no runtime estimate, so the level alone decides there.
+    val low = live.batteryPct?.let { it <= 20.0 } == true && !charging
+    if (row != StrapRow.Disconnected && !low) return
     val pct = if (row == StrapRow.Disconnected) null else live.batteryPct
     // Spoken with the words the sheet's own battery row uses, so nothing new has to be translated for a
     // control that says what that row says. A charging strap with a reading is announced by its reading:

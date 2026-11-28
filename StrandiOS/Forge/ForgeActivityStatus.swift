@@ -20,57 +20,36 @@ struct ActivityStatusQuickSheet: View {
     }
 }
 
-/// The line at the head of Today while the status is not `active`.
+/// The wearer's status under Today's title (owner 2026-11-28), always there so it can be found: a quiet "Active", or
+/// the status in the effort colour with how long it holds ("Sick · Until Mon 1 Dec"). A tap opens the status sheet,
+/// where it is set or ended. Replaces the line that stood at the head of Today only while a status held.
 ///
-/// A status nobody can see is a status nobody remembers setting, and it quietly suppresses the training
-/// suggestions. So it says itself, with how long it holds.
-///
-/// Tapping the line OPENS the sheet; only the labelled button ends the status. That split is the rule the
-/// hint card was written under: a tap on a card body must not commit anything the card does not say it
-/// commits.
-struct ForgeActivityStatusLine: View {
-    /// Observed, not read once: the sheet and the "Unwell" chip both write this key, and a line that read
-    /// it on appear alone would keep showing a status the reader had just ended.
+/// A status nobody can see is a status nobody remembers setting, and it quietly suppresses the training suggestions.
+struct ForgeStatusChip: View {
+    /// Observed, not read once: the sheet and the "Unwell" chip both write this key.
     @AppStorage(ActivityStatusStore.key) private var stored: Data?
     @State private var editing = false
     private var status: ActivityStatus { ActivityStatusStore.decode(stored) }
 
     var body: some View {
-        Group {
-            if status.state != .active {
-                HStack(spacing: 12) {
-                    Image(systemName: status.state.symbolName)
-                        .font(.system(.body, weight: .semibold))
-                        .foregroundStyle(ForgeColor.effort)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(ForgeColor.effort.opacity(ForgeOpacity.wash)))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(status.state.displayName)
-                            .font(.system(.subheadline, weight: .semibold))
-                            .foregroundStyle(ForgeColor.text)
-                        Text(Self.holdsUntil(status))
-                            .font(ForgeFont.caption)
-                            .foregroundStyle(ForgeColor.secondaryOnPicture)
-                    }
-                    Spacer(minLength: 8)
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { ActivityStatusStore.save(.active) }
-                    } label: {
-                        Text("End")
-                            .font(.system(.subheadline, weight: .medium))
-                            .foregroundStyle(ForgeColor.accent)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 34)
-                            .background(Capsule().fill(ForgeColor.fill))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(12)
-                .forgeCard(radius: ForgeRadius.card, padding: 0)
-                .contentShape(Rectangle())
-                .onTapGesture { editing = true }
+        let active = status.state == .active
+        Button { editing = true } label: {
+            HStack(spacing: 4) {
+                Image(systemName: status.state.symbolName).font(.system(size: 11, weight: .semibold))
+                Text(active ? status.state.displayName : status.state.displayName + " · " + Self.holdsUntil(status))
+                    .lineLimit(1)
             }
+            .font(.system(.caption, design: .rounded, weight: .semibold))
+            .foregroundStyle(active ? ForgeColor.text.opacity(0.75) : ForgeColor.onAccent)
+            .padding(.horizontal, 8)
+            .frame(minHeight: 22)
+            .background(Capsule().fill(active ? ForgeColor.fill : ForgeColor.effort))
+            .frame(minHeight: 32)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(status.state.displayName))
+        .accessibilityHint(Text("Change your status"))
         .sheet(isPresented: $editing) {
             ActivityStatusQuickSheet()
                 .presentationDetents([.medium, .large])
@@ -85,6 +64,26 @@ struct ForgeActivityStatusLine: View {
         let endOfToday = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
         if let endOfToday, until <= endOfToday { return String(localized: "For today") }
         return String(localized: "Until \(until.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))")
+    }
+}
+#endif
+
+#if os(iOS)
+/// The bell in Today's header (owner 2026-11-28): the notifications page (`UpdatesInboxView`) had no way in from the new
+/// design at all. It glows while something is unread.
+struct ForgeBellButton: View {
+    @EnvironmentObject private var updates: UpdateStore
+    @State private var open = false
+
+    var body: some View {
+        let unread = updates.unreadCount
+        Button { open = true } label: {
+            ForgeHeaderIcon(symbol: unread > 0 ? "bell.badge.fill" : "bell", glowing: unread > 0)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Updates"))
+        .accessibilityValue(unread > 0 ? Text("\(unread) unread") : Text(""))
+        .sheet(isPresented: $open) { UpdatesInboxView(onClose: { open = false }) }
     }
 }
 #endif

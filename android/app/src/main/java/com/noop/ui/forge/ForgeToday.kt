@@ -98,6 +98,8 @@ private const val WEEKDAY_PATTERN = "EEEE"
 /** The disclosure mark after a score label; a symbol, not text. */
 private const val CHEVRON = " ›"
 internal const val DAY_MONTH_SKELETON = "EEEdMMM"
+/** The date under the new design's Today title: weekday, day and month. */
+private const val WEEKDAY_DAY_MONTH_SKELETON = "EEEMMMd"
 
 /** One day's values as the Today screen shows them; [CoreRead.Day] or nothing. */
 data class TodayModel(val date: LocalDate, val day: CoreRead.Day?, val baselines: Map<CoreRead.Metric, Double> = emptyMap())
@@ -161,6 +163,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var liveSession by remember { mutableStateOf(false) }
     var arranging by remember { mutableStateOf<String?>(null) }
     var updatesOpen by remember { mutableStateOf(false) }
+    // The bell's count, read again whenever the inbox closes and once a minute (`UpdateStore` is not observable).
+    val unreadUpdates by produceState(0, updatesOpen) {
+        while (true) {
+            value = com.noop.ui.UpdateStore.from(context).unreadCount
+            kotlinx.coroutines.delay(60_000)
+        }
+    }
     var dayPicker by remember { mutableStateOf(false) }
     var editingWidgets by remember { mutableStateOf(false) }
     val more = rememberMoreNavigator()
@@ -366,7 +375,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                             onWorkout = { if (viewModel.activeWorkout.value != null) liveWorkout = true else startWorkout = true },
                             workoutRunning = viewModel.activeWorkout.collectAsState().value != null,
                             onCustomize = { editingWidgets = true }, viewModel = viewModel,
-                            onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) })
+                            onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
+                            unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true })
             // The running-import banner moved to `ForgePullToRefresh`, which wraps all four tabs a source
             // feeds: it used to hang on Today alone, and the page an import was started from is not the
             // page the wearer waits on.
@@ -377,7 +387,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // A status the wearer set themselves (ill, injured, on a break) suppresses the training
             // suggestions, so the page says it holds rather than going quiet. Today only: a status is about
             // now, not about the day being looked at.
-            if (shown == today) ForgeActivityStatusLine()
+            // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
             // First run, as iOS's `WearableConnectionStateCard` on Today: nothing recorded or imported yet, and
             // the one next step. The question is the core's (`read.hasAnyDay`), which is iOS's own
             // `repo.days.isEmpty` over the same merge — asking instead whether a Rest or Charge SCORE existed
@@ -501,29 +511,29 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
 @Composable
 private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
                             onQuickActions: () -> Unit, onWorkout: () -> Unit, workoutRunning: Boolean, onCustomize: () -> Unit,
-                            viewModel: AppViewModel, onBattery: () -> Unit) {
+                            viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
+                            onUpdates: () -> Unit = {}) {
     val locale = Locale.getDefault()
     val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                androidx.compose.ui.text.buildAnnotatedString {
-                    withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(if (isToday) stringResource(R.string.nav_today)
-                               else date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) })
-                    }
-                    withStyle(Forge.type.subhead.toSpanStyle().copy(color = Forge.sceneInk.secondary)) {
-                        append("  ")
-                        append(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale)))
-                    }
-                },
-                style = Forge.type.title2.copy(shadow = sceneShadow), color = Forge.sceneInk.text, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-            )
+            // The title, and under it the date with the wearer's status (owner 2026-11-28), as iOS's `showsStatus`.
+            Column(Modifier.weight(1f)) {
+                Text(if (isToday) stringResource(R.string.nav_today)
+                     else date.format(DateTimeFormatter.ofPattern(WEEKDAY_PATTERN, locale)).replaceFirstChar { it.titlecase(locale) },
+                     style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, shadow = sceneShadow), color = Forge.sceneInk.text,
+                     maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
+                         style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
+                    if (isToday) ForgeStatusChip()
+                }
+            }
             // As iOS's `addMenu`: start (or return to) a workout, add an entry, customise Today behind one plus. The
             // coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
             TodayHeaderButtons(onProfile, onQuickActions, viewModel = viewModel, onBattery = onBattery,
-                               coach = { ForgeHeaderCoachButton("today", date.toString()) }) { close ->
+                               coach = { ForgeHeaderCoachButton("today", date.toString()) },
+                               bell = { ForgeHeaderBellButton(unreadUpdates, onUpdates) }) { close ->
                 ForgeMenuItem(stringResource(if (workoutRunning) R.string.forge_log_back_to_workout else R.string.forge_qa_start_workout),
                               Icons.AutoMirrored.Rounded.DirectionsRun) { close(); onWorkout() }
                 ForgeMenuItem(stringResource(R.string.forge_log_add_entry), Icons.Rounded.EditNote) { close(); onQuickActions() }

@@ -376,34 +376,94 @@ extension View {
 
 // MARK: - Header
 
+/// The strap's ring in a page header, on the same glass as its neighbours, and only while it needs attention (owner
+/// 2026-11-28: `StrapBatteryDisplayState.needsAttention`). Otherwise it takes no room at all.
+struct ForgeHeaderBattery: View {
+    @EnvironmentObject private var live: LiveState
+
+    var body: some View {
+        if DashboardBatteryButton.state(live).needsAttention(hoursRemaining: live.batteryEstimate?.hoursRemaining) {
+            DashboardBatteryButton(size: 36, plainGround: true, showsPercent: false, percentInside: true)
+                .forgeGlassCapsule()
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
+/// The round control of a page header (owner 2026-11-28: one style for all of them): a symbol on the glass circle the
+/// other controls use, or on the accent for the one control that leads (the coach). 36 points inside a 44-point target.
+struct ForgeHeaderIcon: View {
+    let symbol: String
+    var prominent = false
+    /// Glows while there is something new behind it (the bell with unread notifications).
+    var glowing = false
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(prominent ? ForgeColor.onAccent : (glowing ? Self.glow : ForgeColor.text))
+            .symbolEffect(.pulse, options: .repeating, isActive: glowing)
+            .frame(width: 36, height: 36)
+            .background {
+                if prominent { Circle().fill(ForgeColor.accent) }
+            }
+            .modifier(ForgeHeaderGlass(enabled: !prominent))
+            .overlay {
+                if glowing { Circle().strokeBorder(Self.glow.opacity(0.8), lineWidth: 1.5) }
+            }
+            .shadow(color: glowing ? Self.glow.opacity(0.85) : .clear, radius: glowing ? 9 : 0)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
+    /// A warm glow: the accent is blue and vanished against the sky the header sits on.
+    static let glow = StrandPalette.metricAmber
+}
+
+private struct ForgeHeaderGlass: ViewModifier {
+    let enabled: Bool
+    func body(content: Content) -> some View {
+        if enabled { content.forgeGlassCapsule() } else { content }
+    }
+}
+
 /// A tab's header in one row: the title with the date beside it, the strap's ring, optional extra buttons and
 /// the profile. One row leaves the height to the page. The date gives way first when space runs out.
 struct ForgeLargeHeader<Trailing: View>: View {
     let title: LocalizedStringKey
     var subtitle: String? = nil
+    /// Today's header (owner 2026-11-28): the date and the wearer's status on a line of their own under the title,
+    /// the status tappable (`ForgeStatusChip`).
+    var showsStatus = false
     let onProfile: () -> Void
     @ViewBuilder var trailing: () -> Trailing
     @EnvironmentObject private var profile: ProfileStore
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    titleText
-                    Text(subtitle ?? Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
-                        .font(.system(.footnote, design: .rounded, weight: .medium))
-                        .foregroundStyle(ForgeColor.text.opacity(0.75))
-                        .lineLimit(1)
+            if showsStatus {
+                VStack(alignment: .leading, spacing: 2) {
+                    titleText.legibleOnPhoto()
+                    HStack(spacing: 6) {
+                        dateText.legibleOnPhoto()
+                        ForgeStatusChip()
+                    }
                 }
-                titleText
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        titleText
+                        dateText
+                    }
+                    titleText
+                }
+                .legibleOnPhoto()
             }
-            .legibleOnPhoto()
             Spacer(minLength: 8)
-            // The level INSIDE the ring (owner, 2026-11-19), so the strap and the profile are the same
-            // size and the header reads as two round controls rather than a pill and a photo.
-            DashboardBatteryButton(size: 32, showsPercent: false, percentInside: true)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+            // Only while it needs attention (owner 2026-11-28): a strap that is not connected or will not last the
+            // night. The level inside the ring, the size of the other controls.
+            ForgeHeaderBattery()
             trailing()
             Button(action: onProfile) {
                 ProfileAvatarView(imageData: profile.avatarImageData, size: 32, fallbackTint: ForgeColor.accent)
@@ -414,6 +474,13 @@ struct ForgeLargeHeader<Trailing: View>: View {
         }
         .padding(.leading, 20)
         .padding(.trailing, 12)
+    }
+
+    private var dateText: some View {
+        Text(subtitle ?? Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
+            .font(.system(.footnote, design: .rounded, weight: .medium))
+            .foregroundStyle(ForgeColor.text.opacity(0.75))
+            .lineLimit(1)
     }
 
     private var titleText: some View {
@@ -427,7 +494,7 @@ struct ForgeLargeHeader<Trailing: View>: View {
 
 extension ForgeLargeHeader where Trailing == EmptyView {
     init(title: LocalizedStringKey, subtitle: String? = nil, onProfile: @escaping () -> Void) {
-        self.init(title: title, subtitle: subtitle, onProfile: onProfile, trailing: { EmptyView() })
+        self.init(title: title, subtitle: subtitle, showsStatus: false, onProfile: onProfile, trailing: { EmptyView() })
     }
 }
 

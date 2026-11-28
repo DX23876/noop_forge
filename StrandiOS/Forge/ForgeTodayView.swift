@@ -137,16 +137,16 @@ struct ForgeTodayView: View {
                         ForgeLargeHeader(title: "Today",
                                          subtitle: Repository.logicalDay(Date()).formatted(
                                              .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)),
-                                         onProfile: onProfile) {
-                            ForgeCoachButton(page: .today, day: Repository.logicalDayKey(Date()))
+                                         showsStatus: true, onProfile: onProfile) {
+                            // Bell, add, coach, then the profile (owner 2026-11-28).
+                            ForgeBellButton()
                             addMenu
+                            ForgeCoachButton(page: .today, day: Repository.logicalDayKey(Date()))
                         }
                             .id("forge-today-top")
                         VStack(alignment: .leading, spacing: 14) {
                             HealthAlertBanner()
-                            // A status the wearer set themselves (ill, injured, on a break) suppresses the
-                            // training suggestions, so the page says it holds rather than going quiet.
-                            ForgeActivityStatusLine()
+                            // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
                             if snapshot.loaded && repo.days.isEmpty {
                                 // First run: nothing recorded or imported yet. The same calm state Health and
@@ -288,13 +288,7 @@ struct ForgeTodayView: View {
             Divider()
             Button { startEditingWidgets() } label: { Label("Customize Today", systemImage: "square.grid.2x2") }
         } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(ForgeColor.accent)
-                .frame(width: 34, height: 34)
-                .modifier(ForgeTodayActionSurface())
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            ForgeHeaderIcon(symbol: "plus")
         }
         .menuOrder(.fixed)
         .accessibilityLabel(Text("Add"))
@@ -2072,16 +2066,6 @@ struct ForgeTodayView: View {
     }
 }
 
-/// The plus in the header on a solid surface, standing out from the picture behind it.
-private struct ForgeTodayActionSurface: ViewModifier {
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content
-            .background(Capsule().fill(ForgeColor.card))
-            .shadow(color: .black.opacity(colorScheme == .light ? 0.06 : 0), radius: 10, y: 3)
-    }
-}
 
 private extension View {
     /// An event in its entry, which carries the surface.
