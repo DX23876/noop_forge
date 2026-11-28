@@ -84,7 +84,8 @@ final class SettingsSearchCatalogTests: XCTestCase {
         XCTAssertTrue(SettingsSearchCatalog.section(.batteryRecording, matches: "battery"))
         XCTAssertTrue(SettingsSearchCatalog.section(.heartRateSharing, matches: "zwift"))
         XCTAssertTrue(SettingsSearchCatalog.section(.calculation, matches: "day start"))
-        XCTAssertTrue(SettingsSearchCatalog.section(.lab, matches: "ageless"))
+        // AgeLess left Lab on 2026-11-28 and is always on, so Lab no longer answers "ageless".
+        XCTAssertFalse(SettingsSearchCatalog.section(.lab, matches: "ageless"))
         XCTAssertTrue(SettingsSearchCatalog.section(.coach, matches: "api key"))
     }
 
