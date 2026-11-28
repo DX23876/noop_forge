@@ -49,6 +49,9 @@ final class OnboardingAmbience: ObservableObject {
         voices.setTargets(Self.chords[index])
     }
 
+    /// Quiet while the onboarding is not on screen (the app went to the background); `resumeIfWanted` brings it back.
+    func pause() { stop(fade: 0.6) }
+
     /// The end: the warm evening chord, then a slow fade.
     func finish() {
         guard running else { return }
@@ -117,11 +120,20 @@ final class OnboardingAmbience: ObservableObject {
 }
 
 /// The four voices, read on the audio thread. Each glides to its target, and the whole bed swells slowly, so the
-/// sound breathes rather than hums. Plain stored values: a frame that reads a half-written target is inaudible.
+/// sound breathes rather than hums.
+///
+/// The main thread only writes single Doubles into storage allocated once (`targets`, the level fields), never
+/// replaces a Swift array the render thread reads: swapping an array under a reader can free the buffer it is
+/// reading. A frame that reads one voice's old target and another's new one is inaudible. `frequencies` and
+/// `phases` are touched by the render thread alone.
 private final class Voices: @unchecked Sendable {
     var sampleRate: Double = 44_100
     private var frequencies: [Double] = [220.00, 329.63, 440.00, 554.37]
-    private var targets: [Double] = [220.00, 329.63, 440.00, 554.37]
+    private let targets: UnsafeMutablePointer<Double> = {
+        let p = UnsafeMutablePointer<Double>.allocate(capacity: 4)
+        p.initialize(from: [220.00, 329.63, 440.00, 554.37], count: 4)
+        return p
+    }()
     private var phases: [Double] = [0, 0, 0, 0]
     private var swell: Double = 0
     private var level: Double = 0
@@ -132,7 +144,12 @@ private final class Voices: @unchecked Sendable {
 
     var isSilent: Bool { level <= 0.0001 && levelTarget == 0 }
 
-    func setTargets(_ list: [Double]) { if list.count == targets.count { targets = list } }
+    deinit { targets.deallocate() }
+
+    func setTargets(_ list: [Double]) {
+        guard list.count == 4 else { return }
+        for i in 0..<4 { targets[i] = list[i] }
+    }
 
     func fade(to target: Double, seconds: Double) {
         levelTarget = target

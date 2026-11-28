@@ -40,8 +40,12 @@ object OnboardingAmbience {
     @Volatile private var targets = chords[0].copyOf()
     @Volatile private var levelTarget = 0.0
     @Volatile private var fadeSeconds = 3.0
-    private var thread: Thread? = null
-    @Volatile private var running = false
+
+    /** One player thread's own flag. Each thread clears only its own, so an old thread winding down never stops
+     *  the one a quick "on" just started; [lock] makes "faded out, so stop" and "start again" one decision. */
+    private class Player { @Volatile var alive = true }
+    private val lock = Any()
+    private var player: Player? = null
 
     fun load(context: Context) { enabled = NoopPrefs.of(context).getBoolean(KEY, true) }
 
@@ -67,19 +71,25 @@ object OnboardingAmbience {
         fade(0.0, 4.0)
     }
 
+    /** Quiet while the onboarding is not on screen (the app went to the background); [resumeIfWanted] brings it back. */
+    fun pause() = fade(0.0, 0.6)
+
     private fun fade(target: Double, seconds: Double) { fadeSeconds = seconds; levelTarget = target }
 
     private fun start(context: Context) {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         // Silent or vibrate keeps it silent; music already playing keeps its music.
         if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.isMusicActive) return
-        fade(1.0, 3.0)
-        if (running) return
-        running = true
-        thread = Thread({ play() }, "onboarding-ambience").apply { isDaemon = true; start() }
+        synchronized(lock) {
+            fade(1.0, 3.0)
+            if (player?.alive == true) return
+            val next = Player()
+            player = next
+            Thread({ play(next) }, "onboarding-ambience").apply { isDaemon = true; start() }
+        }
     }
 
-    private fun play() {
+    private fun play(me: Player) {
         val frames = 1024
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
@@ -96,7 +106,7 @@ object OnboardingAmbience {
         val buffer = FloatArray(frames)
         runCatching { track.play() }
         try {
-            while (running) {
+            while (me.alive) {
                 val goal = levelTarget
                 val step = 1.0 / max(1.0, fadeSeconds * RATE)
                 val t = targets
@@ -115,12 +125,15 @@ object OnboardingAmbience {
                     buffer[n] = (sum * 0.05 * level).toFloat()
                 }
                 track.write(buffer, 0, frames, AudioTrack.WRITE_BLOCKING)
-                if (goal == 0.0 && abs(level) < 0.0001) running = false
+                if (goal == 0.0 && abs(level) < 0.0001) {
+                    // Faded out: stop, unless a start asked for sound again meanwhile.
+                    synchronized(lock) { if (levelTarget == 0.0) me.alive = false }
+                }
             }
         } finally {
+            me.alive = false
             runCatching { track.stop() }
             track.release()
-            running = false
         }
     }
 }

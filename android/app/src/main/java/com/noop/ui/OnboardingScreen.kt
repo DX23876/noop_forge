@@ -147,6 +147,22 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
 
     // The sound walks through the day with the steps, if the wearer wants it.
     LaunchedEffect(Unit) { OnboardingAmbience.resumeIfWanted(context) }
+    // The sound belongs to the onboarding on screen: quiet in the background, gone once the screen is.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> OnboardingAmbience.pause()
+                androidx.lifecycle.Lifecycle.Event.ON_START -> OnboardingAmbience.resumeIfWanted(context)
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            OnboardingAmbience.finish()
+        }
+    }
     LaunchedEffect(pageIndex) { OnboardingAmbience.follow(pageIndex.toFloat() / (pages.size - 1).coerceAtLeast(1)) }
 
     fun complete() {

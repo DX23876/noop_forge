@@ -64,6 +64,7 @@ public struct OnboardingWizard: View {
 
     @State private var step: Step = Self.initialStep
     @ObservedObject private var ambience = OnboardingAmbience.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     /// `--onboarding-step <name>` in a DEBUG build opens the wizard on that step, for simulator checks.
     private static var initialStep: Step {
@@ -140,6 +141,11 @@ public struct OnboardingWizard: View {
         }
         // The sound walks through the day with the steps.
         .onChangeCompat(of: step) { _ in ambience.follow(progress: progress) }
+        // The sound belongs to the onboarding on screen: quiet in the background, gone once the wizard is.
+        .onChangeCompat(of: scenePhase) { phase in
+            if phase == .active { ambience.resumeIfWanted() } else { ambience.pause() }
+        }
+        .onDisappear { ambience.finish() }
         // Isolated live observation — a hidden watcher slides Scan → celebration on bond
         // without subscribing the whole wizard to per-tick updates.
         .background(BondWatcher(onBonded: handleBond))
@@ -312,7 +318,7 @@ public struct OnboardingWizard: View {
     private func advanceStep() {
         if step == .tiles { applyTiles() }
         let flow = Step.flow
-        guard step.index + 1 < flow.count else { onFinished(); return }
+        guard step.index + 1 < flow.count else { ambience.finish(); onFinished(); return }
         withAnimation(StrandMotion.gentle) { step = flow[step.index + 1] }
     }
 

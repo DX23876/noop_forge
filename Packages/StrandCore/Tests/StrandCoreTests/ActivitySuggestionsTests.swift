@@ -147,6 +147,22 @@ final class ActivitySuggestionsTests: XCTestCase {
                                   .walk, sport: nil, origin: .today, shownAt: nil, now: 50_000, workout: nil)
         let all = S.resolve(candidates: [walk, edge, far], answers: [walkAnswer], workouts: [], settings: .init())
         XCTAssertEqual(all.map(\.state), [.answered(.walk), .logged, .open])
+        // A run straight after the walk is its own activity, not the walk's edge.
+        let run = candidate(20_000 + 30 * 60 + 300, minutes: 40)
+        XCTAssertEqual(S.resolve(candidates: [walk, run], answers: [walkAnswer], workouts: [], settings: .init())
+                        .map(\.state), [.answered(.walk), .open])
+        // A walk answered as everyday saved no workout, so its edge is not "already in your workouts".
+        let everyday = S.answer(S.resolve(candidates: [walk], answers: [], workouts: [], settings: .init())[0],
+                                .everyday, sport: nil, origin: .today, shownAt: nil, now: 50_000, workout: nil)
+        XCTAssertEqual(S.resolve(candidates: [walk, edge], answers: [everyday], workouts: [], settings: .init())
+                        .map(\.state), [.answered(.everyday), .open])
+    }
+
+    func testTheTodayPromptAsksOnlyWhatTheInboxShows() {
+        let day = 86_400
+        let all = S.resolve(candidates: [candidate(0), candidate(5 * day)], answers: [], workouts: [], settings: .init())
+        XCTAssertEqual(S.toAsk(all, now: 6 * day).map(\.start), [5 * day])
+        XCTAssertEqual(S.toAsk(all, now: 6 * day).map(\.id), S.inbox(all, now: 6 * day).filter { $0.state == .open }.map(\.id))
     }
 
     func testAnOpenSpanLeavesTheInboxAfterThreeDays() {

@@ -3702,12 +3702,18 @@ final class AICoachEngine: ObservableObject {
         // chat reached a coach that no longer saw what the card had shown.
         let question = Self.cardQuestion(for: context)
         messages.append(question)
+        // A read that does not come through takes its question back, so the chat never holds a question nobody
+        // answered and the next turn is not wired as two questions in a row.
         guard let reply = await cheapComplete(system: system, user: user, role: .cardAnalysis) else {
+            messages.removeAll { $0.id == question.id }
             errorText = AICoachError.network("The card read didn't come through.").errorDescription
             return
         }
         let clean = reply.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { return }
+        guard !clean.isEmpty else {
+            messages.removeAll { $0.id == question.id }
+            return
+        }
         messages.append(ChatMessage(role: .assistant, text: clean))
         // A chip that would only ask the question already asked is left out.
         cardSuggestions = context.suggestions.filter { !question.text.hasSuffix($0) }

@@ -21,6 +21,9 @@ public enum ActivitySuggestions {
     /// A heart-rate span this close to a walk the wearer already settled (answered or logged) belongs to that
     /// walk: the stretch before or after it the step track did not reach (real data 2026-11-28).
     public static let besideWalkSeconds = 10 * 60
+    /// The most of such a span that may lie outside the walk for it still to be the walk's edge. A longer one, a
+    /// run straight after a walk for instance, is its own activity and is asked about.
+    public static let walkEdgeSeconds = 20 * 60
     /// How long an open suggestion stays in the inbox. Nobody remembers last week's unlabelled twenty minutes;
     /// asking about them only fills the inbox (owner 2026-11-28: "ganz viele alte Aktivitätenerkennung").
     public static let inboxOpenDays = 3
@@ -94,14 +97,36 @@ public enum ActivitySuggestions {
         }
         // A heart-rate span right beside a walk the wearer already settled is that walk's edge, not a second
         // activity: it follows the walk instead of asking again.
-        let settledWalks = first.filter { $0.track == .walk && $0.state != .open }
+        // Only a walk that is in the workouts (logged, or answered as a walk or sport, which saves one) counts, so
+        // "Already in your workouts" stays true; a walk answered as everyday or housework saved nothing.
+        let savedWalks = first.filter { s in
+            guard s.track == .walk else { return false }
+            switch s.state {
+            case .logged, .answered(.walk), .answered(.sport): return true
+            default: return false
+            }
+        }
         return first.map { s in
             guard s.track == .heartRate, s.state == .open,
-                  settledWalks.contains(where: { $0.start - besideWalkSeconds < s.end && s.start < $0.end + besideWalkSeconds })
+                  savedWalks.contains(where: { isWalkEdge(s, of: $0) })
             else { return s }
             return Suggestion(track: s.track, start: s.start, end: s.end, avgBpm: s.avgBpm, load: s.load, kinds: s.kinds,
                               ruleVersion: s.ruleVersion, state: .logged, asks: s.asks, dataThrough: s.dataThrough)
         }
+    }
+
+    /// Whether heart-rate span `s` is the edge of `walk`: it starts or ends within `besideWalkSeconds` of the walk,
+    /// and at most `walkEdgeSeconds` of it lies outside the walk.
+    static func isWalkEdge(_ s: Suggestion, of walk: Suggestion) -> Bool {
+        guard walk.start - besideWalkSeconds < s.end, s.start < walk.end + besideWalkSeconds else { return false }
+        let overlap = max(0, min(s.end, walk.end) - max(s.start, walk.start))
+        return (s.end - s.start) - overlap <= walkEdgeSeconds
+    }
+
+    /// Whether an open suggestion is still worth asking about: settled, above the wearer's level and from the last
+    /// `inboxOpenDays` days. The inbox, the Today prompt and the notification all ask through this one test.
+    static func isAskable(_ s: Suggestion, now: Int) -> Bool {
+        s.state == .open && s.asks && s.isSettled(now: now) && s.end > now - inboxOpenDays * 86_400
     }
 
     /// The answers a span resolves to: those of its track over the same stretch, not only those with its exact
@@ -111,10 +136,10 @@ public enum ActivitySuggestions {
         all.filter { $0.track == track && $0.candidateStartTs < end && $0.candidateEndTs > start }
     }
 
-    /// What the Today prompt and a notification ask about: open suggestions above the level that are settled,
+    /// What the Today prompt and a notification ask about: the askable ones (`isAskable`, the inbox's own test),
     /// newest first. `snoozed` are ids the wearer put off with "Later" in this launch.
     public static func toAsk(_ all: [Suggestion], now: Int, snoozed: Set<String> = []) -> [Suggestion] {
-        all.filter { $0.state == .open && $0.asks && $0.isSettled(now: now) && !snoozed.contains($0.id) }
+        all.filter { isAskable($0, now: now) && !snoozed.contains($0.id) }
             .sorted { $0.start > $1.start }
     }
 
@@ -122,7 +147,7 @@ public enum ActivitySuggestions {
     public static func inbox(_ all: [Suggestion], now: Int) -> [Suggestion] {
         let recent = all.filter { $0.end > now - listDays * 86_400 && $0.isSettled(now: now) }
         // Open ones only while they are worth asking: above the wearer's level and from the last few days.
-        let open = recent.filter { $0.state == .open && $0.asks && $0.end > now - inboxOpenDays * 86_400 }
+        let open = recent.filter { isAskable($0, now: now) }
             .sorted { $0.start > $1.start }
         let rest = recent.filter { $0.state != .open }.sorted { $0.start > $1.start }
         return open + rest
