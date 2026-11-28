@@ -3049,8 +3049,6 @@
     <string name="forge_settings_card_transparency">Trasparenza delle schede</string>
     <string name="forge_settings_card_transparency_detail">Quanto sono trasparenti le schede (Frequenza cardiaca, Metriche chiave, Dati di recupero, …). Sinistra = opaco, destra = trasparente.</string>
     <string name="forge_sp_on">Attivo</string>
-    <string name="forge_lab_ageless">AgeLess</string>
-    <string name="forge_lab_ageless_detail">Beta. Un’età da nove misure di sonno, attività e forma fisica su sei mesi, con i passi che aiuterebbero di più. Servono 30 notti. Uno strumento motivazionale, non un’età medica.</string>
     <string name="forge_lab_rhythm">Ritmo giornaliero</string>
     <string name="forge_lab_rhythm_detail">WHOOP 5.0 e MG. Come si muove la tua giornata in una settimana, confrontata con un grande studio, come età del ritmo. Servono tre giorni indossato giorno e notte. Beta, non un’età medica.</string>
     <string name="forge_more_analysis">Analisi</string>

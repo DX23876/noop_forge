@@ -1692,7 +1692,7 @@ private struct MoreCategoryRow: View {
 struct MoreCategoryView: View {
     let category: MoreCategory
     // Observed so a Lab switch flipped elsewhere adds or removes its row here.
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
+    private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     var body: some View {

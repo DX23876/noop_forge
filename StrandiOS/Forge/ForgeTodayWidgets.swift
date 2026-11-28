@@ -320,7 +320,7 @@ struct ForgeTodayWidgetArea: View {
     @AppStorage(KeyMetricPrefs.columnsKey) private var columnsRaw = 0
     @AppStorage(ForgeTodayWidgetStore.belowTimelineKey) private var belowTimeline = false
     @AppStorage(ForgeTodayWidgetStore.showsTimelineKey) private var showsTimeline = true
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
+    private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -1871,7 +1871,7 @@ struct ForgeWidgetGallery: View {
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
+    private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @EnvironmentObject private var repo: Repository
     /// Whether anything has been eaten at all, which decides if the Nutrition tile is offered.
     @State private var foodLogged = false

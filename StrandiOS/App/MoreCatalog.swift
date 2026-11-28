@@ -152,10 +152,9 @@ enum MoreCatalog {
                                  "planning", "kcal", "diet", "surplus"]),
             MoreEntry("Health", "heart.text.square.fill", .health,
                       keywords: ["biometrics", "fitness age", "vitality", "skin temperature"]),
-            // Fork Lab features, listed only while their switch is on.
+            // AgeLess, for everyone since 2026-11-28; the Lab feature below is listed only while its switch is on.
             MoreEntry("AgeLess", "hourglass", .ageless,
-                      keywords: ["healthspan", "biological age", "age", "levers"],
-                      featureKey: HealthspanFeature.defaultsKey),
+                      keywords: ["healthspan", "biological age", "age", "levers"]),
             MoreEntry("Daily rhythm", "sun.and.horizon", .rhythmAge,
                       keywords: ["rhythm age", "CosinorAge", "circadian", "movement", "day and night"],
                       featureKey: RhythmAgeFeature.defaultsKey),

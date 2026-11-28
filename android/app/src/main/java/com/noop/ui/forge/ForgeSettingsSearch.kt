@@ -81,7 +81,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(ForgeSettingsPage.Help, R.string.l10n_settings_screen_diagnostics_3af2279f,
         listOf("export raw sensor data", "CSV", "decoded streams", "device info")),
     SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.forge_settings_lab,
-        listOf("experimental", "beta", "stress baseline", "training-based VO2max", "AgeLess", "healthspan", "daily rhythm",
+        listOf("experimental", "beta", "stress baseline", "training-based VO2max", "daily rhythm",
                "rhythm age", "CosinorAge", "Oura")),
     SettingsSearchEntry(ForgeSettingsPage.Lab, R.string.fsp6_ss_whoop5,
         listOf("deep-data unlock", "R22", "ECG", "MG", "WHOOP 5", "protocol probes", "frame capture")),

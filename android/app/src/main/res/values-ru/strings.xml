@@ -2976,8 +2976,6 @@
     <string name="forge_settings_card_transparency">Прозрачность карточек</string>
     <string name="forge_settings_card_transparency_detail">Насколько прозрачны карточки (Пульс, Ключевые показатели, Показатели восстановления и др.). Слева = непрозрачно, справа = прозрачно.</string>
     <string name="forge_sp_on">Вкл.</string>
-    <string name="forge_lab_ageless">AgeLess</string>
-    <string name="forge_lab_ageless_detail">Бета. Возраст по девяти показателям сна, активности и формы за шесть месяцев, с шагами, которые помогут больше всего. Нужно 30 ночей. Инструмент мотивации, а не медицинский возраст.</string>
     <string name="forge_lab_rhythm">Суточный ритм</string>
     <string name="forge_lab_rhythm_detail">WHOOP 5.0 и MG. Как меняется ваш день в течение недели по сравнению с большим исследованием, в виде возраста ритма. Нужно три дня ношения днём и ночью. Бета, не медицинский возраст.</string>
     <string name="forge_more_analysis">Анализ</string>

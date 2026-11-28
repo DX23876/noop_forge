@@ -347,6 +347,8 @@ final class UpdateStore: ObservableObject {
     func seedFeatureIntrosIfNeeded(isEnabled: (FeatureIntro) -> Bool = {
         UserDefaults.standard.bool(forKey: $0.featureKey)
     }) {
+        // AgeLess left Lab on 2026-11-28 and is always on: its old introduction pointed at a switch that is gone.
+        items.filter { $0.deepLink == "lab.ageless" }.forEach { remove($0.id) }
         for intro in FeatureIntro.allCases where !d.bool(forKey: intro.seededKey) {
             d.set(true, forKey: intro.seededKey)
             guard !isEnabled(intro) else { continue }
@@ -367,13 +369,11 @@ final class UpdateStore: ObservableObject {
 
 /// A Lab feature the bell introduces once after an update: what it is, and a link to its switch.
 enum FeatureIntro: String, CaseIterable {
-    case ageless
     case rhythmAge
 
     /// The Lab switch's UserDefaults key.
     var featureKey: String {
         switch self {
-        case .ageless: return HealthspanFeature.defaultsKey
         case .rhythmAge: return RhythmAgeFeature.defaultsKey
         }
     }
@@ -383,15 +383,12 @@ enum FeatureIntro: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .ageless: return String(localized: "New in Lab: AgeLess")
         case .rhythmAge: return String(localized: "New in Lab: Daily rhythm")
         }
     }
 
     var message: String {
         switch self {
-        case .ageless:
-            return String(localized: "How young your everyday life keeps you, and which habit helps most.")
         case .rhythmAge:
             return String(localized: "How young your daily rhythm keeps you. For WHOOP 5.0 and MG.")
         }

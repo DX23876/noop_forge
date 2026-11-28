@@ -20,7 +20,7 @@ struct ForgeHealthView: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     @AppStorage(UnitPrefs.skinTempDisplayKey) private var skinTempDisplayRaw = ""
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
+    private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @State private var healthspan: HealthspanWeek?
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
 

@@ -406,8 +406,8 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .lab,
             title: "Lab",
-            keywords: ["experimental", "beta", "stress baseline", "training-based VO2max", "AgeLess",
-                       "healthspan", "daily rhythm", "rhythm age", "CosinorAge", "blood oxygen", "SpO₂ estimate", "Oura"]
+            keywords: ["experimental", "beta", "stress baseline", "training-based VO2max",
+                       "daily rhythm", "rhythm age", "CosinorAge", "blood oxygen", "SpO₂ estimate", "Oura"]
         ),
         SettingsSearchEntry(
             id: .labWhoop5,

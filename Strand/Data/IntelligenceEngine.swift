@@ -55,8 +55,11 @@ extension DailyAnalysis.DaySource {
 
 /// Experimental and off by default until the Healthspan card ships (spec S6).
 enum HealthspanFeature {
+    /// The former Lab switch's key, kept so older backups and settings still name it; nothing reads it any more.
     static let defaultsKey = "noopHealthspanAge"
-    static var isEnabled: Bool { UserDefaults.standard.bool(forKey: defaultsKey) }
+    /// AgeLess is part of the app for everyone since 2026-11-28 (owner: out of Lab, always on). The daily pass scores
+    /// it and Health shows it; there is no switch.
+    static var isEnabled: Bool { true }
 }
 
 extension Repository: AnalysisDataServices {}

@@ -3080,8 +3080,6 @@
     <string name="forge_settings_card_transparency">Transparence des cartes</string>
     <string name="forge_settings_card_transparency_detail">À quel point les cartes (Fréquence cardiaque, Métriques clés, Données de récupération, …) sont transparentes. Gauche = opaque, droite = transparent.</string>
     <string name="forge_sp_on">Activé</string>
-    <string name="forge_lab_ageless">AgeLess</string>
-    <string name="forge_lab_ageless_detail">Bêta. Un âge tiré de neuf mesures du sommeil, de l’activité et de la forme sur six mois, avec les actions les plus utiles. Il faut 30 nuits. Un outil de motivation, pas un âge médical.</string>
     <string name="forge_lab_rhythm">Rythme quotidien</string>
     <string name="forge_lab_rhythm_detail">WHOOP 5.0 et MG. Comment votre journée bouge sur une semaine, comparée à une grande étude, sous forme d’âge du rythme. Il faut trois jours portés jour et nuit. Bêta, pas un âge médical.</string>
     <string name="forge_more_analysis">Analyse</string>

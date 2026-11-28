@@ -123,7 +123,7 @@ struct HealthView: View {
 /// history-present path and the first-run live path so the stack is defined once.
 private struct HealthSectionsStack: View {
     // Fork: the Healthspan card replaces Body Age while its experiment is on, so Health states one age.
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
+    private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     var body: some View {

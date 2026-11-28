@@ -141,7 +141,6 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(PuffinExperiment.exerciseVO2maxKey) private var exerciseVO2maxEnabled = false
     /// [PuffinExperiment.effortStrengthBonusKey].
     @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var effortStrengthBonusEnabled = false
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     /// Opt-in WHOOP 5/MG protocol experiments (off by default). See [PuffinExperiment].
@@ -4416,12 +4415,6 @@ private struct SettingsPageContent: View, Equatable {
                 sleepStagingRecipeExplanation
             }
             .environment(\.settingsSectionHeaderHidden, true)
-            labToggle("AgeLess", isOn: $healthspanEnabled,
-                      blurb: "Beta. An age from nine measures of sleep, activity and fitness over six months, with the steps that would help most. Replaces Body Age on Health. Needs 30 nights. A motivation tool, not a medical age.")
-                .onChangeCompat(of: healthspanEnabled) { on in
-                    // Compute right away instead of at the next analysis loop, so the card fills on the flip.
-                    if on { Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() } }
-                }
             labToggle("Daily rhythm", isOn: $rhythmAgeEnabled,
                       blurb: "WHOOP 5.0 and MG. How your day moves over a week, compared with a large study, as a rhythm age. Shown on Health. Needs three days worn day and night. Beta, not a medical age.")
                 .onChangeCompat(of: rhythmAgeEnabled) { on in
@@ -4523,23 +4516,6 @@ private struct SettingsPageContent: View, Equatable {
                 FormRow(label: "Sleep stages (test)") { sleepStagingRecipePicker }
                 sleepStagingRecipeExplanation
                 Text("Which method sorts your night into light, deep, REM and awake. Switching recalculates all nights; your recorded data and your sleep corrections stay.")
-                    .settingsCaption()
-
-                // MARK: Fork — AgeLess, a healthspan age from published mortality studies. Off by default; replaces Body Age.
-                Divider().overlay(StrandPalette.hairline)
-
-                Toggle(isOn: $healthspanEnabled) {
-                    Text("AgeLess")
-                        .font(SettingsRowFont.value)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .tint(StrandPalette.accent)
-                .onChangeCompat(of: healthspanEnabled) { on in
-                    // Compute right away instead of at the next analysis loop, so the card fills on the flip.
-                    if on { Task { await model.intelligence.analyzeRecent(); await model.repo.refresh() } }
-                }
-                Text("Beta. An age from nine measures of sleep, activity and fitness over six months, with the steps that would help most. Replaces Body Age on Health. Needs 30 nights. A motivation tool, not a medical age.")
                     .settingsCaption()
 
                 // MARK: Fork — daily rhythm (CosinorAge beta), WHOOP 5.0 and MG. Off by default.

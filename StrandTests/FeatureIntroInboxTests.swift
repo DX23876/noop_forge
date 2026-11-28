@@ -20,9 +20,15 @@ final class FeatureIntroInboxTests: XCTestCase {
 
     private var intros: [UpdateItem] { UpdateStore.shared.items.filter { $0.deepLink?.hasPrefix("lab.") == true } }
 
-    func testBothIntroductionsArePostedAsSeparateRows() {
+    func testTheLabIntroductionIsPostedAndAgeLessNoLonger() {
         UpdateStore.shared.seedFeatureIntrosIfNeeded(isEnabled: { _ in false })
-        XCTAssertEqual(Set(intros.compactMap(\.deepLink)), ["lab.ageless", "lab.rhythmAge"])
+        XCTAssertEqual(Set(intros.compactMap(\.deepLink)), ["lab.rhythmAge"])
+    }
+
+    func testAnOldAgeLessIntroductionIsTakenOut() {
+        UpdateStore.shared.post(UpdateItem(kind: .whatsNew, title: "AgeLess", message: "", deepLink: "lab.ageless"))
+        UpdateStore.shared.seedFeatureIntrosIfNeeded(isEnabled: { _ in true })
+        XCTAssertFalse(UpdateStore.shared.items.contains { $0.deepLink == "lab.ageless" })
     }
 
     func testEveryIntroductionLinksToTheLabSwitches() {
@@ -41,7 +47,7 @@ final class FeatureIntroInboxTests: XCTestCase {
     }
 
     func testAFeatureAlreadySwitchedOnIsNotIntroduced() {
-        UpdateStore.shared.seedFeatureIntrosIfNeeded(isEnabled: { $0 == .ageless })
-        XCTAssertEqual(intros.compactMap(\.deepLink), ["lab.rhythmAge"])
+        UpdateStore.shared.seedFeatureIntrosIfNeeded(isEnabled: { $0 == .rhythmAge })
+        XCTAssertTrue(intros.isEmpty)
     }
 }

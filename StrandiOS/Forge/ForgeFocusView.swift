@@ -84,7 +84,7 @@ private struct FocusLink: Identifiable {
 struct ForgeFocusView: View {
     let area: ForgeFocusArea
     @EnvironmentObject private var repo: Repository
-    @AppStorage(HealthspanFeature.defaultsKey) private var healthspanEnabled = false
+    private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
     @EnvironmentObject private var profile: ProfileStore

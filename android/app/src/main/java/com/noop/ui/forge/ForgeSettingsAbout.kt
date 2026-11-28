@@ -287,14 +287,8 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
         Text(explanations.getValue(sleepRecipe), style = Forge.type.footnote, color = Forge.colors.textSecondary,
              modifier = Modifier.padding(bottom = ForgeMetrics.space2))
     }
-    // The two Lab passes of the shared core, as on iOS: off by default, scored at the next analysis.
-    var ageless by remember { mutableStateOf(com.noop.core.CoreFeatures.healthspan(context)) }
-    SettingsCard(title = null, blurb = stringResource(R.string.forge_lab_ageless_detail)) {
-        ToggleRow(stringResource(R.string.forge_lab_ageless), null, ageless) {
-            ageless = it
-            com.noop.core.CoreFeatures.setHealthspan(context, it)
-        }
-    }
+    // The Lab pass of the shared core, as on iOS: off by default, scored at the next analysis. AgeLess left Lab on
+    // 2026-11-28 and is always on.
     var rhythm by remember { mutableStateOf(com.noop.core.CoreFeatures.rhythmAge(context)) }
     SettingsCard(title = null, blurb = stringResource(R.string.forge_lab_rhythm_detail)) {
         ToggleRow(stringResource(R.string.forge_lab_rhythm), null, rhythm) {
