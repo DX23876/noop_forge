@@ -124,9 +124,37 @@ final class ActivitySuggestionsTests: XCTestCase {
         let a = S.answer(S.resolve(candidates: [rows[0]], answers: [], workouts: [], settings: .init())[0],
                          .sport, sport: "Strength Training", origin: .today, shownAt: nil, now: 50_000, workout: nil)
         let all = S.resolve(candidates: rows, answers: [a], workouts: [], settings: .init())
-        XCTAssertEqual(S.inbox(all, now: 60_000).map(\.start), [30_000, 20_000, 10_000])
+        XCTAssertEqual(S.inbox(all, now: 60_000).map(\.start), [20_000, 10_000],
+                       "an open span below the wearer's level is not asked about, so the inbox leaves it out")
         XCTAssertEqual(S.forSheet(all, dayStart: 0, dayEnd: 86_400).map(\.start), [20_000, 30_000],
                        "the sheet offers spans below the level too, never answered ones")
+    }
+
+    // Real data 2026-11-28: strength sessions logged in NOOP's own logger sat open in the inbox for days, heart-rate
+    // edges of confirmed walks asked a second time, and week-old open spans filled the inbox.
+
+    func testASessionLoggedInTheTrainingLoggerCountsAsLogged() {
+        let all = S.resolve(candidates: [candidate(10_000, minutes: 60)], answers: [], workouts: [],
+                            sessions: [10_500..<13_000], settings: .init())
+        XCTAssertEqual(all.first?.state, .logged)
+    }
+
+    func testAHeartRateSpanBesideASettledWalkFollowsTheWalk() {
+        let walk = candidate(20_000, minutes: 30, track: "walk", kinds: ["walk"])
+        let edge = candidate(20_000 + 30 * 60 + 120, minutes: 20)
+        let far = candidate(40_000, minutes: 20)
+        let walkAnswer = S.answer(S.resolve(candidates: [walk], answers: [], workouts: [], settings: .init())[0],
+                                  .walk, sport: nil, origin: .today, shownAt: nil, now: 50_000, workout: nil)
+        let all = S.resolve(candidates: [walk, edge, far], answers: [walkAnswer], workouts: [], settings: .init())
+        XCTAssertEqual(all.map(\.state), [.answered(.walk), .logged, .open])
+    }
+
+    func testAnOpenSpanLeavesTheInboxAfterThreeDays() {
+        let day = 86_400
+        let old = candidate(0)
+        let recent = candidate(5 * day)
+        let all = S.resolve(candidates: [old, recent], answers: [], workouts: [], settings: .init())
+        XCTAssertEqual(S.inbox(all, now: 6 * day).map(\.start), [5 * day])
     }
 
     /// Two weeks back from 2026-10-31 cross the end of summer time in Berlin: the refresh must still reach today.

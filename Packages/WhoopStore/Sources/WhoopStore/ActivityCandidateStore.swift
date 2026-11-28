@@ -97,4 +97,25 @@ extension WhoopStore {
                 """, arguments: [deviceId, to, from]).map(ActivityCandidateRow.decode)
         }
     }
+
+    /// The training sessions the wearer logged outside the workout table, as spans: NOOP's own strength logger
+    /// (`trainingWorkoutNative`) and Hevy (`hevyWorkout`). Activity detection counts them as logged, so a
+    /// strength session recorded in the app is never asked about again as "strength, cycling or other"
+    /// (real data 2026-11-28: two sessions sat open in the inbox for days).
+    public nonisolated func loggedSessionSpans(from: Int, to: Int) async throws -> [Range<Int>] {
+        try await asyncRead { db in
+            let native = try Row.fetchAll(db, sql: """
+                SELECT startedAtTs AS s, endedAtTs AS e FROM trainingWorkoutNative
+                WHERE startedAtTs < ? AND endedAtTs > ?
+                """, arguments: [to, from])
+            let hevy = try Row.fetchAll(db, sql: """
+                SELECT startTs AS s, endTs AS e FROM hevyWorkout WHERE startTs < ? AND endTs > ?
+                """, arguments: [to, from])
+            return (native + hevy).compactMap { row -> Range<Int>? in
+                let s: Int = row["s"], e: Int = row["e"]
+                return e > s ? s..<e : nil
+            }
+        }
+    }
 }
+

@@ -18,9 +18,10 @@ extension Repository {
         let answers = (try? await store.activitySuggestionAnswers(from: from, to: now + 1)) ?? []
         let workouts = await workoutRows(days: ActivitySuggestions.listDays + 2)
         let dataThrough = await ActivitySuggestions.dataThrough(store: store, deviceId: deviceId)
+        let sessions = (try? await store.loggedSessionSpans(from: from, to: now + 1)) ?? []
         return ActivitySuggestions.resolve(candidates: candidates, answers: answers, workouts: workouts,
-                                           legacyDismissed: legacyAutoDetectDismissedWindows, settings: settings,
-                                           dataThrough: dataThrough)
+                                           sessions: sessions, legacyDismissed: legacyAutoDetectDismissedWindows,
+                                           settings: settings, dataThrough: dataThrough)
     }
 
     /// One day's suggestions for the logging sheet: the stored ones when there are any, else computed on
@@ -41,8 +42,9 @@ extension Repository {
         }
         let answers = (try? await store.activitySuggestionAnswers(from: dayStart, to: dayEnd)) ?? []
         let workouts = await workoutRows(days: max(2, Int(Date().timeIntervalSince(day) / 86_400) + 2))
+        let sessions = (try? await store.loggedSessionSpans(from: dayStart, to: dayEnd)) ?? []
         let all = ActivitySuggestions.resolve(candidates: rows, answers: answers, workouts: workouts,
-                                              settings: .init(level: .more, walks: true))
+                                              sessions: sessions, settings: .init(level: .more, walks: true))
         return ActivitySuggestions.forSheet(all, dayStart: dayStart, dayEnd: dayEnd)
     }
 

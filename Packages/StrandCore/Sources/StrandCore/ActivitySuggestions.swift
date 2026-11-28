@@ -18,6 +18,12 @@ public enum ActivitySuggestions {
     static func dataThroughCursor(_ deviceId: String) -> String { "activityCandidates.dataThrough:" + deviceId }
     /// Share of a suggestion a logged workout must cover for the suggestion to count as logged.
     public static let loggedCoverage = 0.5
+    /// A heart-rate span this close to a walk the wearer already settled (answered or logged) belongs to that
+    /// walk: the stretch before or after it the step track did not reach (real data 2026-11-28).
+    public static let besideWalkSeconds = 10 * 60
+    /// How long an open suggestion stays in the inbox. Nobody remembers last week's unlabelled twenty minutes;
+    /// asking about them only fills the inbox (owner 2026-11-28: "ganz viele alte Aktivitätenerkennung").
+    public static let inboxOpenDays = 3
 
     public enum State: Equatable, Sendable {
         case open
@@ -59,16 +65,17 @@ public enum ActivitySuggestions {
     /// Every stored suggestion with its state. `legacyDismissed` are the spans the old Today card was told
     /// to forget; they stay forgotten. Walk suggestions are left out when walks are switched off.
     public static func resolve(candidates: [ActivityCandidateRow], answers: [ActivitySuggestionAnswer],
-                               workouts: [WorkoutRow], legacyDismissed: [Range<Int>] = [],
+                               workouts: [WorkoutRow], sessions: [Range<Int>] = [], legacyDismissed: [Range<Int>] = [],
                                settings: Settings, dataThrough: Int? = nil) -> [Suggestion] {
         let logged = workouts.filter { WorkoutSource.classify($0.source) != .detected && $0.endTs > $0.startTs }
-        return candidates.compactMap { row in
+            .map { $0.startTs..<$0.endTs } + sessions
+        let first = candidates.compactMap { row -> Suggestion? in
             guard let track = ActivityCandidates.Track(rawValue: row.track), row.endTs > row.startTs else { return nil }
             if track == .walk, !settings.walks { return nil }
             if legacyDismissed.contains(where: { $0.lowerBound < row.endTs && row.startTs < $0.upperBound }) { return nil }
             let length = Double(row.endTs - row.startTs)
             let covered = logged.contains { w in
-                Double(max(0, min(w.endTs, row.endTs) - max(w.startTs, row.startTs))) / length >= loggedCoverage
+                Double(max(0, min(w.upperBound, row.endTs) - max(w.lowerBound, row.startTs))) / length >= loggedCoverage
             }
             let state: State
             let own = self.answers(answers, track: track == .walk ? .walk : .heartRate, start: row.startTs, end: row.endTs)
@@ -84,6 +91,16 @@ public enum ActivitySuggestions {
                               kinds: row.kinds.compactMap(ActivityDetectionScore.Kind.init(rawValue:)),
                               ruleVersion: row.ruleVersion, state: state, asks: candidate.asks(at: settings.level),
                               dataThrough: dataThrough)
+        }
+        // A heart-rate span right beside a walk the wearer already settled is that walk's edge, not a second
+        // activity: it follows the walk instead of asking again.
+        let settledWalks = first.filter { $0.track == .walk && $0.state != .open }
+        return first.map { s in
+            guard s.track == .heartRate, s.state == .open,
+                  settledWalks.contains(where: { $0.start - besideWalkSeconds < s.end && s.start < $0.end + besideWalkSeconds })
+            else { return s }
+            return Suggestion(track: s.track, start: s.start, end: s.end, avgBpm: s.avgBpm, load: s.load, kinds: s.kinds,
+                              ruleVersion: s.ruleVersion, state: .logged, asks: s.asks, dataThrough: s.dataThrough)
         }
     }
 
@@ -104,7 +121,9 @@ public enum ActivitySuggestions {
     /// The inbox rows: the last `listDays` days, open first (newest first), then answered and logged ones.
     public static func inbox(_ all: [Suggestion], now: Int) -> [Suggestion] {
         let recent = all.filter { $0.end > now - listDays * 86_400 && $0.isSettled(now: now) }
-        let open = recent.filter { $0.state == .open }.sorted { $0.start > $1.start }
+        // Open ones only while they are worth asking: above the wearer's level and from the last few days.
+        let open = recent.filter { $0.state == .open && $0.asks && $0.end > now - inboxOpenDays * 86_400 }
+            .sorted { $0.start > $1.start }
         let rest = recent.filter { $0.state != .open }.sorted { $0.start > $1.start }
         return open + rest
     }
