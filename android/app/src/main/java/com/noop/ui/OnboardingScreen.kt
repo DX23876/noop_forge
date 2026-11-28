@@ -463,7 +463,7 @@ private fun WelcomeStep() {
                 color = Palette.textTertiary,
                 textAlign = TextAlign.Center,
             )
-            // The invitation to the calm sound: off by default, one tap to hear it.
+            // The calm sound plays from the start; this says so and turns it off with one tap.
             val context = LocalContext.current
             val labels by produceState(emptyMap<String, String>()) {
                 value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }

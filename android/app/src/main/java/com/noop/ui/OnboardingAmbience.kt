@@ -17,15 +17,15 @@ import kotlin.math.sin
 
 /**
  * Fork (DX23876), onboarding round 7: the calm sound bed of the onboarding, as iOS's `OnboardingAmbience`. A soft
- * chord made on the device, breathing slowly and moving with the day the steps tell, ending on a warm chord. Off
- * until switched on and remembered under iOS's key; quiet when the phone is on silent or vibrate, or when music is
- * already playing.
+ * chord made on the device, breathing slowly and moving with the day the steps tell, ending on a warm chord. On
+ * from the start, switching it off is remembered under iOS's key; quiet when the phone is on silent or vibrate, or
+ * when music is already playing.
  */
 object OnboardingAmbience {
     private const val KEY = "onboarding.sound"
     private const val RATE = 44_100
 
-    var enabled by mutableStateOf(false)
+    var enabled by mutableStateOf(true)
         private set
 
     private val chords = listOf(
@@ -43,7 +43,7 @@ object OnboardingAmbience {
     private var thread: Thread? = null
     @Volatile private var running = false
 
-    fun load(context: Context) { enabled = NoopPrefs.of(context).getBoolean(KEY, false) }
+    fun load(context: Context) { enabled = NoopPrefs.of(context).getBoolean(KEY, true) }
 
     fun toggle(context: Context) = setEnabled(context, !enabled)
 

@@ -5,8 +5,9 @@ import AVFoundation
 /// as the breathing tones are, so there is no file, no licence and nothing to download. It breathes slowly and
 /// moves with the day the pictures tell, from a light morning chord to a warm evening one, and ends on a warm chord.
 ///
-/// Off unless the wearer switches it on; the choice is remembered (`enabledKey`). It plays as ambient audio, so the
-/// silent switch mutes it, and it stays quiet while other audio is already playing.
+/// On from the start (owner 2026-11-28: "standardmäßig aktiviert, man kann ihn ausschalten"); switching it off is
+/// remembered (`enabledKey`). It plays as ambient audio, so the silent switch mutes it, and it stays quiet while
+/// other audio is already playing.
 ///
 /// Analysis migration required: no. Sound only.
 @MainActor
@@ -14,7 +15,7 @@ final class OnboardingAmbience: ObservableObject {
     static let shared = OnboardingAmbience()
     static let enabledKey = "onboarding.sound"
 
-    @Published private(set) var enabled = UserDefaults.standard.bool(forKey: OnboardingAmbience.enabledKey)
+    @Published private(set) var enabled = UserDefaults.standard.object(forKey: OnboardingAmbience.enabledKey) as? Bool ?? true
 
     private let engine = AVAudioEngine()
     private var source: AVAudioSourceNode?

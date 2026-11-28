@@ -370,7 +370,7 @@ private struct WelcomeStep: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
                     .opacity(appear ? 1 : 0)
-                // The invitation to the calm sound: off by default, one tap to hear it.
+                // The calm sound plays from the start; this says so and turns it off with one tap.
                 WelcomeSoundInvite()
                     .opacity(appear ? 1 : 0)
                 Spacer()
@@ -1780,7 +1780,7 @@ private extension View {
     }
 }
 
-/// "With a calm sound" on the first page: the invitation the concept asked for, rather than sound that starts by itself.
+/// The calm sound on the first page: it plays from the start (owner 2026-11-28), and this turns it off or on again.
 private struct WelcomeSoundInvite: View {
     @ObservedObject private var ambience = OnboardingAmbience.shared
 
