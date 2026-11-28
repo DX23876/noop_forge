@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.border
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -254,6 +255,7 @@ private fun hintLook(source: TodayHints.Source): Pair<ImageVector, Color> {
  * card that said the same day twice. Every sentence comes from the core, so both apps say the same in every language.
  */
 @Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -> Unit, onGoals: () -> Unit,
                             onPlan: () -> Unit, onWeight: () -> Unit) {
     val context = LocalContext.current
@@ -282,6 +284,17 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     val hints = TodayHints.candidates(loaded.first, loaded.second, stringResource(R.string.forge_hint_weigh_title),
                                       stringResource(R.string.forge_hint_weigh_detail), emptySet())
     if (guidance == null && proposal == null && hints.isEmpty()) return
+    // Swiped away for today (owner 2026-11-28, iOS `TodayCardHidden`): away until the advice, the suggestion or a
+    // hint is new. The Training tab keeps the advice in its own card.
+    val fingerprint = (listOf(guidance?.advice?.key ?: "-", proposal?.id ?: "-") + hints.map { it.id }).joinToString("|")
+    var hiddenRaw by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(TODAY_CARD_HIDDEN, "") ?: "") }
+    if (hiddenRaw == day + "\n" + fingerprint) return
+    val tint = when (guidance?.advice?.stance) {
+        "push" -> colors.charge
+        "easy" -> colors.effort
+        "rest" -> colors.rest
+        else -> colors.accent
+    }
     fun act(h: TodayHints.Hint) {
         when (val s = h.source) {
             TodayHints.Source.WeighIn -> onWeight()
@@ -294,7 +307,21 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
             }
         }
     }
-    ForgeCard(Modifier.fillMaxWidth().animateContentSize()) {
+    val swipe = androidx.compose.material3.rememberSwipeToDismissBoxState(
+        confirmValueChange = { value ->
+            if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) {
+                val raw = day + "\n" + fingerprint
+                com.noop.ui.NoopPrefs.of(context).edit().putString(TODAY_CARD_HIDDEN, raw).apply()
+                hiddenRaw = raw
+            }
+            value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
+        },
+    )
+    androidx.compose.material3.SwipeToDismissBox(state = swipe, enableDismissFromStartToEnd = false, backgroundContent = {}) {
+    // A wash of the advice's own colour from the top, as on iOS, so the card speaks in the rings' colours.
+    ForgeCard(Modifier.fillMaxWidth().animateContentSize()
+                  .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                      0f to tint.copy(alpha = 0.22f), 0.5f to tint.copy(alpha = 0f)), RoundedCornerShape(ForgeMetrics.cardRadius))) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             guidance?.let { g -> AdviceSection(g, words?.first, onCoach = onPlan) }
             proposal?.let { p ->
@@ -342,7 +369,11 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
             }
         }
     }
+    }
 }
+
+/** Today's card swiped away for the day: the day and what the card said (iOS `TodayCardHidden.key`). */
+private const val TODAY_CARD_HIDDEN = "forge.today.cardHidden"
 
 /** The advice part of the Today card: symbol and sentence, why, and the week against the goal. */
 @Composable
@@ -374,7 +405,8 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
     if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)
     g.thisWeek?.let { w ->
-        Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(12.dp),
+        Column(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
+                   .border(0.5.dp, tint.copy(alpha = 0.18f), RoundedCornerShape(10.dp)).padding(12.dp),
                verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(TRAINING_FOCUS_OPTIONS.firstOrNull { it.first == g.cardioFocus }?.second
                                     ?: R.string.forge_tg_focus_health), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)

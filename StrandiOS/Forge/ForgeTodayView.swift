@@ -82,6 +82,7 @@ struct ForgeTodayView: View {
     @AppStorage("forge.timeline.hidden") private var hiddenRaw = ""
     /// Hints put away for the day, as "day|id" lines of today only.
     @AppStorage("forge.today.hintDismissed") private var hintDismissedRaw = ""
+    @AppStorage(TodayCardHidden.key) private var todayCardHiddenRaw = ""
     /// The other candidates under the hint are open.
     /// The why sheet asked for the coach settings: they open when the sheet has closed.
     @State private var openCoachSettingsAfterWhy = false
@@ -1210,7 +1211,20 @@ struct ForgeTodayView: View {
             }
         }
         let proposal = todaysProposal
-        if guidance != nil || proposal != nil || !hints.isEmpty {
+        // Swiped away for today (owner 2026-11-28): the card stays away until something in it changes, a new
+        // advice, suggestion or hint. The Training tab keeps the advice in its own card.
+        let fingerprint = TodayCardHidden.fingerprint(
+            advice: guidance.map { TrainingGuidanceText.adviceKey($0.advice) },
+            proposal: proposal?.id.uuidString, hints: hints.map(\.id))
+        let hiddenToday = TodayCardHidden.isHidden(raw: todayCardHiddenRaw, day: Repository.logicalDayKey(Date()),
+                                                   fingerprint: fingerprint)
+        if (guidance != nil || proposal != nil || !hints.isEmpty) && !hiddenToday {
+            let tint = guidance.map { adviceTint($0.advice.stance) } ?? ForgeColor.accent
+            MomentumSwipeToHide(onHide: {
+                withAnimation(.snappy) {
+                    todayCardHiddenRaw = TodayCardHidden.raw(day: Repository.logicalDayKey(Date()), fingerprint: fingerprint)
+                }
+            }) {
             VStack(alignment: .leading, spacing: 14) {
                 if let guidance { adviceSection(guidance) }
                 if let proposal { proposalRow(proposal) }
@@ -1225,8 +1239,17 @@ struct ForgeTodayView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // A wash of the advice's own colour from the top, so the card speaks in the same colours as the rings
+            // above it instead of standing as a grey block (owner 2026-11-28).
+            .background(alignment: .top) {
+                LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 180)
+                    .allowsHitTesting(false)
+            }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
             .padding(.top, 4)
+            .environment(\.forgeAdviceTint, tint)
+            }
         }
     }
 
@@ -1271,6 +1294,8 @@ struct ForgeTodayView: View {
 
     /// The running week against the goal's target: active minutes and strength days, each as a short bar, under
     /// the goal they count for.
+    @Environment(\.forgeAdviceTint) private var adviceWash
+
     private func weekRow(_ week: EnoughWeek, focus: TrainingFocus) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(TrainingGuidanceText.focus(focus)).font(ForgeFont.caption.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
@@ -1284,7 +1309,8 @@ struct ForgeTodayView: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(adviceWash.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(adviceWash.opacity(0.18), lineWidth: 0.5))
     }
 
     private func weekGauge(_ label: String, fraction: Double, tint: Color) -> some View {
@@ -2322,6 +2348,28 @@ private struct ForgeTipCard: View {
         .padding(12)
         .forgeCard(radius: ForgeRadius.card, padding: 0)
     }
+}
+/// The colour of today's advice, for the parts of the card drawn inside it.
+private struct ForgeAdviceTintKey: EnvironmentKey { static let defaultValue: Color = .gray }
+extension EnvironmentValues {
+    var forgeAdviceTint: Color {
+        get { self[ForgeAdviceTintKey.self] }
+        set { self[ForgeAdviceTintKey.self] = newValue }
+    }
+}
+
+/// Today's card swiped away for the day (owner 2026-11-28), kept with what it said: it comes back the moment the
+/// advice, the suggestion or a hint is new.
+enum TodayCardHidden {
+    static let key = "forge.today.cardHidden"
+
+    static func fingerprint(advice: String?, proposal: String?, hints: [String]) -> String {
+        ([advice ?? "-", proposal ?? "-"] + hints).joined(separator: "|")
+    }
+
+    static func raw(day: String, fingerprint: String) -> String { day + "\n" + fingerprint }
+
+    static func isHidden(raw: String, day: String, fingerprint: String) -> Bool { raw == Self.raw(day: day, fingerprint: fingerprint) }
 }
 #endif
 
