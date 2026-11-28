@@ -8211,4 +8211,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fw_fat">脂肪</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">快速指南</string>
+    <string name="forge_help_subtitle">各功能在哪里、怎么用</string>
 </resources>

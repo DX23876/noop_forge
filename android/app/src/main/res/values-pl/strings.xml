@@ -8330,4 +8330,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fw_fat">Tłuszcz</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">Krótki przewodnik</string>
+    <string name="forge_help_subtitle">Gdzie co jest i jak to działa</string>
 </resources>

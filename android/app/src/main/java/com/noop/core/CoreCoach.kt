@@ -452,7 +452,9 @@ object CoreCoach {
                 ChatMsg.Saved(f.getString("id"), f.getString("line"), f.optString("text"), f.optBoolean("confirmed")) } }
             ChatMsg(id = m.getString("id"), role = m.getString("role"), text = m.getString("text"), saved = saved,
                     date = m.optDouble("date", 0.0), gotInTouch = opt(m, "gotInTouch"), evidenceHeader = opt(m, "evidenceHeader"),
-                    evidence = (0 until (ev?.length() ?: 0)).map { ev!!.getString(it) }, chart = chart, card = card)
+                    evidence = (0 until (ev?.length() ?: 0)).map { ev!!.getString(it) }, chart = chart, card = card,
+                    showMeTarget = m.optJSONObject("showMe")?.optString("target")?.takeIf { it.isNotEmpty() },
+                    showMeLabel = o.optString("showMeLabel"))
         }
         val error = if (o.isNull("error")) null else o.optString("error").takeIf { it.isNotEmpty() }
         return State(messages, o.optBoolean("sending"), error, o.optBoolean("configured"), o.optString("name"),

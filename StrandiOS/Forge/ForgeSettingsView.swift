@@ -60,7 +60,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 section(nil) {
                     NavigationLink(value: MoreDestination.howItWorks) {
                         ForgeRow(systemImage: "questionmark.circle.fill", tint: ForgeColor.accent,
-                                 title: String(localized: "How it works"),
+                                 title: String(localized: "Quick guide"),
                                  subtitle: String(localized: "Where things are and how they work"), compact: true)
                     }
                     ForgeRowDivider()

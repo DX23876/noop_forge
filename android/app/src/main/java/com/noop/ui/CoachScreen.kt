@@ -841,6 +841,13 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
                     menu()
                 }
             }
+            // "Show me" (onboarding round 7): the place the reply named, through the one help funnel.
+            if (msg.showMeTarget != null && !(sending && isLastAssistant)) {
+                androidx.compose.material3.TextButton(onClick = { com.noop.ui.forge.ForgeHelpRequest.target = msg.showMeTarget },
+                                                      modifier = Modifier.padding(start = 26.dp)) {
+                    Text(msg.showMeLabel, style = NoopType.caption, color = Palette.accent)
+                }
+            }
             if (msg.evidence.isNotEmpty()) EvidenceChain(msg, Modifier.padding(start = 34.dp))
             if (msg.saved.isNotEmpty()) MemoryReceipt(msg, vm, receiptLabels, Modifier.padding(start = 34.dp))
         }

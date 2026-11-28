@@ -232,6 +232,7 @@ enum class ForgeSettingsSub(val titleRes: Int, val cards: Set<ClassicSettingsCar
     HowNoopWorks(R.string.l10n_settings_screen_how_noop_works_3396b27a, closes = true),
     ScoringGuide(R.string.l10n_settings_screen_how_your_scores_work_21a0e2be, closes = true),
     HowScores(R.string.forge_set_how_scores),
+    HowItWorks(R.string.forge_help_title),
     ModelComparison(R.string.l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a, closes = true),
     Limitations(R.string.nav_noop_limitations),
     TestCentre(R.string.nav_test_centre),
@@ -313,16 +314,18 @@ internal fun ForgeColor.resolve(): Color = Color(if (Forge.colors.dark) dark els
  */
 @Composable
 fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: ForgeSettingsPage? = null,
-                  onSearch: (() -> Unit)? = null) {
+                  onSearch: (() -> Unit)? = null, initialSub: ForgeSettingsSub? = null) {
     // Opened on one page (More's profile row, as iOS opens `SettingsView(initialPage: .profile)`), Back from it closes.
-    var stackRaw by rememberSaveable { mutableStateOf(initialPage?.let { listOf<Route>(Route.Page(it)).encode() } ?: "") }
+    // A help topic's "Show me" opens a subpage the same way (Backup & Sync, Data Sources).
+    val opened: Route? = initialSub?.let { Route.Sub(it) } ?: initialPage?.let { Route.Page(it) }
+    var stackRaw by rememberSaveable { mutableStateOf(opened?.let { listOf(it).encode() } ?: "") }
     val stack = decodeRoutes(stackRaw)
     // Each page on the stack keeps its own saved state, its scroll position above all, while a page above it is
     // shown, so Back returns to where the wearer left it, as a navigation stack does. A popped page's state goes.
     val pageStates = rememberSaveableStateHolder()
     fun push(route: Route) { stackRaw = (stack + route).encode() }
     fun pop() {
-        if (initialPage != null && stack.size == 1) onClose()
+        if (opened != null && stack.size == 1) onClose()
         else { pageStates.removeState(stack.encode()); stackRaw = stack.dropLast(1).encode() }
     }
     BackHandler(enabled = stack.isNotEmpty()) { pop() }
@@ -431,7 +434,10 @@ private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Uni
         }
         // One card above the groups, without a heading: one tap from the top, and quiet enough that
         // someone who does not care never notices it.
-        group(null, listOf(page(ForgeSettingsPage.Roadmap)))
+        group(null, listOf(
+            { HubRow(Icons.AutoMirrored.Rounded.Help, colors.accent, stringResource(R.string.forge_help_title),
+                     stringResource(R.string.forge_help_subtitle)) { onSub(ForgeSettingsSub.HowItWorks) } },
+            page(ForgeSettingsPage.Roadmap)))
         group(R.string.forge_settings_group_you, listOf(page(ForgeSettingsPage.Goals)))
         // As iOS `ForgeSettingsView`: the Strap page (which holds the connection, recording and battery and double-tap
         // pages) and Devices and data sources.
@@ -691,6 +697,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.HowNoopWorks -> Hosted(stringResource(sub.titleRes), onBack) { HowNoopWorksScreen(onClose = onBack) }
         ForgeSettingsSub.ScoringGuide -> Hosted(stringResource(sub.titleRes), onBack) { ScoringGuideScreen(onClose = onBack) }
         ForgeSettingsSub.HowScores -> HowScoresPage(viewModel, onBack, stringResource(sub.titleRes))
+        ForgeSettingsSub.HowItWorks -> ForgeHelpPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.ModelComparison -> Hosted(stringResource(sub.titleRes), onBack) { WhoopModelComparisonScreen(onClose = onBack) }
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(onBack)

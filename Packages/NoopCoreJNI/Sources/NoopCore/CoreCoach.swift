@@ -393,6 +393,8 @@ enum CoreCoach {
             /// The memory receipt (`memoryReceipt`): what this reply saved, looked up by id so a forgotten
             /// fact drops out and an edited one shows its new text.
             var saved: [Saved] = []
+            /// "Show me": the help topic the reply's marker names (`HelpCatalog.split`), whose target the chat opens.
+            var showMe: CoreHelp.Row?
         }
         struct Saved: Encodable { var id: String, line: String, text: String, confirmed: Bool }
         /// The receipt's controls, worded by the iOS catalogue: confirm, edit, forget and the edit dialog's title.
@@ -422,10 +424,14 @@ enum CoreCoach {
         /// The action row under the last reply (`actionRow`).
         var actionLabels = ["breathe": "Breathe".localizedCatalogValue, "live": "Live Session".localizedCatalogValue,
                             "schedule": "Schedule a session".localizedCatalogValue]
+        var showMeLabel = String(localized: "Show me")
 
         @MainActor init(_ coach: AICoachEngine) {
             messages = coach.messages.map { m in
-                var out = Message(id: m.id.uuidString, role: m.role.rawValue, text: m.text)
+                // The marker never reaches the screen; the topic it names becomes the reply's "Show me".
+                let shown = m.role == .assistant ? HelpCatalog.split(m.text) : (text: m.text, topic: nil)
+                var out = Message(id: m.id.uuidString, role: m.role.rawValue, text: shown.text)
+                out.showMe = shown.topic.flatMap { $0.target == nil ? nil : CoreHelp.row($0) }
                 out.date = m.date.timeIntervalSince1970
                 out.gotInTouch = m.origin.gotInTouchLine?.localizedCatalogValue
                 let tools = ChatMessage.uniqueTools(from: m.toolsUsed)

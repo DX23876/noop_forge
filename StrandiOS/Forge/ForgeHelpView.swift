@@ -56,7 +56,7 @@ struct ForgeHelpView: View {
             .padding(.bottom, 32)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(Text("How it works"))
+        .navigationTitle(Text("Quick guide"))
         .navigationBarTitleDisplayMode(.large)
     }
 

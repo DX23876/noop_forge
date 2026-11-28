@@ -82,6 +82,15 @@ fun ForgeRoot(viewModel: AppViewModel) {
             androidx.compose.runtime.LaunchedEffect(openWeight, tab) {
                 if (openWeight && tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
             }
+            // A help topic's "Show me" (guide page, coach, tips): what covers Today closes and Today opens the place.
+            val helpTarget = ForgeHelpRequest.target
+            androidx.compose.runtime.LaunchedEffect(helpTarget) {
+                if (helpTarget == null) return@LaunchedEffect
+                moreOpen = false
+                settingsOpen = false
+                coachOpen = false
+                if (tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
+            }
             when (tab) {
                 // The new design has one Today whatever the dashboard style, as iOS; the classic page jumps to tabs
                 // the new design does not have.

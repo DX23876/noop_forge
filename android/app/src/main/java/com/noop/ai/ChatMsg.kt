@@ -26,6 +26,9 @@ data class ChatMsg(
     val card: Card? = null,
     /** The memory receipt: what this reply saved (`memoryReceipt`). */
     val saved: List<Saved> = emptyList(),
+    /** "Show me": the place the reply's help marker names (`HelpTarget` key) and the button's label. */
+    val showMeTarget: String? = null,
+    val showMeLabel: String = "",
 ) {
     data class Saved(val id: String, val line: String, val text: String, val confirmed: Boolean)
     data class Chart(val title: String, val kind: String, val points: List<Pair<Double, Double>>, val lo: Double, val hi: Double)

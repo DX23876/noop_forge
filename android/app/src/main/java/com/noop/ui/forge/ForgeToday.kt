@@ -184,6 +184,30 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     val selectTab = LocalForgeTabSelect.current
     val openMore = LocalForgeOpenMore.current
     val openSettings = LocalForgeOpenSettings.current
+    // A help topic's "Show me" lands here (`ForgeHelpRequest`, iOS `RootTabView`'s help funnel): each place it can name.
+    var helpSettingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
+    var helpSettingsPage by remember { mutableStateOf<ForgeSettingsPage?>(null) }
+    val helpTarget = ForgeHelpRequest.target
+    LaunchedEffect(helpTarget) {
+        val target = helpTarget ?: return@LaunchedEffect
+        ForgeHelpRequest.target = null
+        when (target) {
+            "todayEdit" -> editingWidgets = true
+            "updates" -> updatesOpen = true
+            "status" -> settingStatus = true
+            "add" -> logOpen = true
+            "devices" -> devicesOpen = true
+            "momentum" -> more.push(MoreRoute.Dest(MoreDest.Momentum))
+            "goals" -> more.push(MoreRoute.Dest(MoreDest.Goals))
+            "sleep" -> selectTab(ForgeTab.Sleep)
+            "metricHRV" -> selectTab(ForgeTab.Health)
+            "dataSources" -> helpSettingsSub = ForgeSettingsSub.DataSources
+            "backupSync" -> helpSettingsSub = ForgeSettingsSub.BackupSync
+            "coachSettings" -> helpSettingsPage = ForgeSettingsPage.Coach
+            "settingsHelp" -> helpSettingsPage = ForgeSettingsPage.Help
+            else -> Unit
+        }
+    }
     if (quickActions) {
         ForgeQuickActionSheet(viewModel, onDismiss = { quickActions = false }) { action ->
             quickActions = false
@@ -249,6 +273,12 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         }
     }
     ForgeMetricDetail(cardMetric, viewModel) { cardMetric = null }
+    if (helpSettingsSub != null || helpSettingsPage != null) {
+        val close = { helpSettingsSub = null; helpSettingsPage = null }
+        ForgeOverlayPage(onDismiss = close) {
+            ForgeSettings(viewModel, onClose = close, initialPage = helpSettingsPage, initialSub = helpSettingsSub)
+        }
+    }
     if (settingsOpen) {
         ForgeOverlayPage(onDismiss = { settingsOpen = false }) { ForgeSettings(viewModel, onClose = { settingsOpen = false }) }
     }

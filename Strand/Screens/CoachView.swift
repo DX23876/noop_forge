@@ -795,6 +795,8 @@ struct CoachView: View {
                     Spacer(minLength: 0)
                 }
             } else if !message.text.isEmpty {
+                // The coach's "Show me" marker (`HelpCatalog`) never shows as text; it becomes a button below.
+                let shown = HelpCatalog.split(message.text)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .top, spacing: 8) {
                         assistantGutter(groupStart: groupStart)
@@ -805,11 +807,11 @@ struct CoachView: View {
                             // swap isn't visible. See CoachStreamingText.swift.
                             if isStreaming(message) {
                                 HStack(alignment: .bottom, spacing: 3) {
-                                    CoachStreamingText(text: message.text, animated: !reduceMotion)
+                                    CoachStreamingText(text: shown.text, animated: !reduceMotion)
                                     CoachStreamCaret(animated: !reduceMotion)
                                 }
                             } else {
-                                Markdown(message.text)
+                                Markdown(shown.text)
                                     .markdownTheme(.strand)
                                     .textSelection(.enabled)
                             }
@@ -827,8 +829,8 @@ struct CoachView: View {
                             .padding(.vertical, 4)
                             .frame(maxWidth: Self.readingWidth, alignment: .leading)
                             .contextMenu {
-                                copyButton(message.text)
-                                shareButton(message.text)
+                                copyButton(shown.text)
+                                shareButton(shown.text)
                                 if isLastAssistant(message) {
                                     Button { coach.regenerate() } label: {
                                         Label("Regenerate", systemImage: "arrow.clockwise")
@@ -846,7 +848,19 @@ struct CoachView: View {
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Coach said: \(message.text)")
+                    .accessibilityLabel("Coach said: \(shown.text)")
+
+                    #if os(iOS)
+                    if let topic = shown.topic, let target = topic.target, !isStreaming(message) {
+                        Button { navRouter.open(help: target) } label: {
+                            Label("Show me", systemImage: "arrow.right.circle.fill")
+                                .font(StrandFont.footnote.weight(.semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .padding(.leading, Self.assistantAvatarSize + 8)
+                        .accessibilityHint(Text(topic.title))
+                    }
+                    #endif
 
                     // "The coach got in touch" — a brief, a nudge or the weekly review looks exactly like
                     // an answer otherwise, so an unprompted message reads as a reply to a question the

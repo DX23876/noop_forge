@@ -8289,4 +8289,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fw_fat">Fett</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">So geht\'s</string>
+    <string name="forge_help_subtitle">Wo du was findest und wie es geht</string>
 </resources>

@@ -8265,4 +8265,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fw_fat">Gordura</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">Guia rápido</string>
+    <string name="forge_help_subtitle">Onde está cada coisa e como funciona</string>
 </resources>

@@ -941,6 +941,9 @@ final class AICoachEngine: ObservableObject {
         // Verbosity: a user-set dial on reply length. `normal` has no clause at all — it's the coach's
         // existing register, unchanged from before this setting existed.
         if let clause = verbosity.promptClause { prompt += "\n\n" + clause }
+        // The app guide (onboarding round 7): where things are, from the one help source, so an answer about the
+        // app names real places and can end with the marker the chat turns into "Show me".
+        prompt += "\n\n" + HelpCatalog.coachClause
         // Language is deliberately LAST, after user-editable and behavioural clauses, so neither a
         // custom prompt nor old conversation history can override the active app language.
         prompt += "\n\n" + languageClause

@@ -8290,4 +8290,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fw_fat">Жиры</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">Краткое руководство</string>
+    <string name="forge_help_subtitle">Где что находится и как это работает</string>
 </resources>

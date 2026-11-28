@@ -1,6 +1,3014 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Your strap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strap"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pasek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua alça"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш браслет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的手環"
+          }
+        }
+      }
+    },
+    "Your values" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your values"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Werte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus valores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes valeurs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi valori"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje wartości"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus valores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши показатели"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的數值"
+          }
+        }
+      }
+    },
+    "Your data and help" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data and help"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten und Hilfe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos y ayuda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données et l'aide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati e aiuto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane i pomoc"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados e ajuda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши данные и помощь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据与帮助"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料與說明"
+          }
+        }
+      }
+    },
+    "Change your Today tiles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change your Today tiles"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Kacheln auf Heute ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia los widgets de Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les widgets d'Aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia i widget di Oggi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień widżety na ekranie Dzisiaj"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar os widgets de Hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измените виджеты на «Сегодня»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改“今天”的小组件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改「今天」的小工具"
+          }
+        }
+      }
+    },
+    "What Charge, Rest and Effort tell you" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Charge, Rest and Effort tell you"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dir Charge, Rest und Effort sagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que te dicen Carga, Descanso y Esfuerzo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que te disent Charge, Repos et Effort"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa ti dicono Carica, Riposo e Sforzo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co mówią ci Energia, Odpoczynek i Wysiłek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que te dizem Carga, Descanso e Esforço"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что говорят Заряд, Отдых и Усилие"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能量、休息和消耗告诉你什么"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能量、休息和消耗告訴你什麼"
+          }
+        }
+      }
+    },
+    "The advice for today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The advice for today"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Rat für heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El consejo de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le conseil du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il consiglio di oggi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rada na dziś"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O conselho de hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совет на сегодня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日建議"
+          }
+        }
+      }
+    },
+    "What Momentum shows" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Momentum shows"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Momentum zeigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que muestra Momentum"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que montre Momentum"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa mostra Momentum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co pokazuje Momentum"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o Momentum mostra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что показывает Momentum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum 显示什么"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum 顯示什麼"
+          }
+        }
+      }
+    },
+    "The bell and your notifications" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bell and your notifications"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Glocke und deine Mitteilungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La campana y tus notificaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cloche et tes notifications"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La campanella e le tue notifiche"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzwonek i twoje powiadomienia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sino e as tuas notificações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колокольчик и ваши уведомления"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "铃铛和你的通知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鈴鐺和你的通知"
+          }
+        }
+      }
+    },
+    "Sick, injured or taking a break" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sick, injured or taking a break"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krank, verletzt oder in der Pause"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfermo, lesionado o en pausa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Malade, blessé ou en pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Malato, infortunato o in pausa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chory, kontuzjowany lub na przerwie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doente, lesionado ou em pausa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Болезнь, травма или перерыв"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生病、受伤或休息中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生病、受傷或休息中"
+          }
+        }
+      }
+    },
+    "Add an entry" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an entry"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas eintragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un registro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une saisie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungere una voce"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wpis"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar um registo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить запись"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增記錄"
+          }
+        }
+      }
+    },
+    "Wear, charge and sync your strap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear, charge and sync your strap"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap tragen, laden und synchronisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevar, cargar y sincronizar tu pulsera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porter, charger et synchroniser ton bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indossare, ricaricare e sincronizzare la fascia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noś, ładuj i synchronizuj pasek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar, carregar e sincronizar a alça"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Носите, заряжайте и синхронизируйте браслет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佩戴、充电和同步手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佩戴、充電和同步手環"
+          }
+        }
+      }
+    },
+    "When your strap does not connect" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your strap does not connect"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn sich dein Strap nicht verbindet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu pulsera no se conecta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ton bracelet ne se connecte pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la fascia non si collega"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy pasek się nie łączy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a alça não liga"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если браслет не подключается"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环连接不上时"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環連不上時"
+          }
+        }
+      }
+    },
+    "Why not the official WHOOP app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why not the official WHOOP app"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum nicht die offizielle WHOOP-App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por qué no la app oficial de WHOOP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi pas l'app officielle WHOOP"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché non l'app ufficiale WHOOP"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlaczego nie oficjalna aplikacja WHOOP"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porque não a app oficial da WHOOP"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почему не официальное приложение WHOOP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么不用 WHOOP 官方应用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為什麼不用 WHOOP 官方 App"
+          }
+        }
+      }
+    },
+    "Why the first days are not exact yet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why the first days are not exact yet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum die ersten Tage noch nicht genau sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por qué los primeros días aún no son exactos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi les premiers jours ne sont pas encore précis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché i primi giorni non sono ancora precisi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlaczego pierwsze dni nie są jeszcze dokładne"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porque os primeiros dias ainda não são exatos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почему первые дни ещё не точны"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么头几天还不够准确"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為什麼頭幾天還不夠準確"
+          }
+        }
+      }
+    },
+    "Correct a night" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct a night"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Nacht korrigieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir una noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger une nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correggere una notte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popraw noc"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigir uma noite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить ночь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修正某一晚"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修正某一晚的資料"
+          }
+        }
+      }
+    },
+    "HRV and resting heart rate, simply put" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV and resting heart rate, simply put"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV und Ruhepuls einfach erklärt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC y pulso en reposo, en pocas palabras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC et fréquence cardiaque au repos, simplement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV e frequenza a riposo, in parole semplici"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV i tętno spoczynkowe w prostych słowach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV e frequência cardíaca em repouso, de forma simples"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВСР и пульс в покое простыми словами"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简单说说 HRV 和静息心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡單說說 HRV 和靜息心率"
+          }
+        }
+      }
+    },
+    "Start and record a workout" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start and record a workout"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Training starten und aufzeichnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar y registrar un entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer et enregistrer un entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avviare e registrare un allenamento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij i zapisz trening"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar e registar um treino"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать и записать тренировку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始并记录锻炼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始並記錄鍛鍊"
+          }
+        }
+      }
+    },
+    "Bring in workouts from Apple Health or Hevy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring in workouts from Apple Health or Hevy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainings aus Apple Health oder Hevy holen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traer entrenamientos de Apple Health o Hevy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer des entraînements depuis Apple Santé ou Hevy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importare allenamenti da Apple Health o Hevy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobierz treningi z Apple Health lub Hevy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trazer treinos do Apple Health ou do Hevy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить тренировки из Apple Здоровье или Hevy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 健康或 Hevy 导入锻炼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Apple 健康或 Hevy 匯入鍛鍊"
+          }
+        }
+      }
+    },
+    "Connect the coach and ask it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect the coach and ask it"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Coach verbinden und fragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta el entrenador y pregúntale"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter le coach et lui poser des questions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collegare il coach e chiedergli"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz trenera i zadawaj mu pytania"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar o treinador e fazer-lhe perguntas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить ИИ-тренера и задать вопрос"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接教练并提问"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接教練並提問"
+          }
+        }
+      }
+    },
+    "Set up a backup and restore it" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up a backup and restore it"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Sicherung einrichten und zurückholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar una copia y restaurarla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer une sauvegarde et la restaurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostare un backup e ripristinarlo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw kopię zapasową i ją przywróć"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar uma cópia de segurança e restaurá-la"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить резервную копию и восстановить её"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置备份并恢复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定備份並還原"
+          }
+        }
+      }
+    },
+    "Import your history" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import your history"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deinen Verlauf importieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa tu historial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer ton historique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importa la tua cronologia"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importuj swoją historię"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar o teu histórico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать историю"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入你的历史数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入你的歷史資料"
+          }
+        }
+      }
+    },
+    "Hold any tile on Today until the page switches to editing. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold any tile on Today until the page switches to editing. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte eine beliebige Kachel auf Heute gedrückt, bis die Seite in den Bearbeitungsmodus wechselt. Zieh Kacheln an einen neuen Platz, ändere mit den Knöpfen in der Ecke ihre Größe oder entferne sie. Mit „Widget hinzufügen“ kommen neue dazu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado cualquier widget de Hoy hasta que la página pase a edición. Arrastra los widgets para moverlos, usa los botones de la esquina para cambiar su tamaño o quitarlos y añade más con Añadir un widget."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens un widget d'Aujourd'hui jusqu'à ce que la page passe en mode édition. Fais glisser les widgets pour les déplacer, utilise les boutons dans le coin pour changer leur taille ou en retirer un, et ajoutes-en avec Ajouter un widget."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto un widget di Oggi finché la pagina passa alla modifica. Trascina i widget per spostarli, usa i pulsanti nell'angolo per ridimensionarli o rimuoverli e aggiungine altri con Aggiungi un widget."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj dowolny widżet na ekranie Dzisiaj, aż strona przejdzie w tryb edycji. Przeciągaj widżety, aby je przenieść, przyciskami w rogu zmieniaj ich rozmiar lub je usuwaj, a nowe dodasz przyciskiem Dodaj widżet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém premido qualquer widget de Hoje até a página passar para edição. Arrasta os widgets para os mover, usa os botões no canto para mudar o tamanho ou remover e adiciona mais com Adicionar um widget."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте любой виджет на экране «Сегодня», пока страница не перейдёт в режим правки. Перетаскивайте виджеты, кнопками в углу меняйте размер или удаляйте их, а новые добавляйте кнопкой «Добавить виджет»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“今天”页面长按任意小组件，直到页面进入编辑状态。拖动小组件可移动位置，用角上的按钮调整大小或移除，点“添加小组件”可添加更多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「今天」頁面長按任一小工具，直到頁面進入編輯狀態。拖動小工具可移動位置，用角落的按鈕調整大小或移除，點「加入小工具」可加入更多。"
+          }
+        }
+      }
+    },
+    "Charge says how ready your body is today, Rest how well you slept and Effort how much you have done so far. Tap a ring to see what shaped it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge says how ready your body is today, Rest how well you slept and Effort how much you have done so far. Tap a ring to see what shaped it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge zeigt, wie bereit dein Körper heute ist. Rest zeigt, wie gut du geschlafen hast, Effort, wie viel du bisher getan hast. Tippe auf einen Ring, um zu sehen, was ihn geprägt hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga indica lo preparado que está tu cuerpo hoy, Descanso lo bien que has dormido y Esfuerzo cuánto has hecho hasta ahora. Toca un anillo para ver qué lo ha influido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge indique à quel point ton corps est prêt aujourd'hui, Repos la qualité de ton sommeil et Effort ce que tu as fait jusqu'ici. Touche un anneau pour voir ce qui l'a influencé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carica dice quanto è pronto il tuo corpo oggi, Riposo quanto hai dormito bene e Sforzo quanto hai fatto finora. Tocca un anello per vedere cosa lo ha determinato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia mówi, na ile twoje ciało jest dziś gotowe, Odpoczynek, jak dobrze spałeś, a Wysiłek, ile już dziś zrobiłeś. Dotknij pierścienia, aby zobaczyć, co na niego wpłynęło."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Carga diz quão preparado está o teu corpo hoje, o Descanso quão bem dormiste e o Esforço quanto já fizeste. Toca num anel para ver o que o influenciou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заряд показывает, насколько тело готово сегодня, Отдых показывает качество сна, а Усилие показывает, сколько вы уже сделали. Коснитесь кольца, чтобы увидеть, что на него повлияло."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能量表示你今天身体的准备程度，休息表示你睡得如何，消耗表示你目前完成了多少。点一个圆环，看看是什么影响了它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能量表示你今天身體的準備程度，休息表示你睡得如何，消耗表示你目前完成了多少。點一個圓環，看看是什麼影響了它。"
+          }
+        }
+      }
+    },
+    "The card under the rings says what suits today and why, measured against your week and your goal. When it suggests a session you can accept it, change it or pick another." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The card under the rings says what suits today and why, measured against your week and your goal. When it suggests a session you can accept it, change it or pick another."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte unter den Ringen sagt, was heute passt und warum, gemessen an deiner Woche und deinem Ziel. Schlägt sie ein Training vor, kannst du es annehmen, ändern oder ein anderes wählen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarjeta bajo los anillos dice qué encaja hoy y por qué, según tu semana y tu objetivo. Si propone una sesión, puedes aceptarla, cambiarla o elegir otra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carte sous les anneaux dit ce qui convient aujourd'hui et pourquoi, au regard de ta semaine et de ton objectif. Si elle propose une séance, tu peux l'accepter, la modifier ou en choisir une autre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scheda sotto gli anelli dice cosa è adatto oggi e perché, rispetto alla tua settimana e al tuo obiettivo. Se propone una sessione, puoi accettarla, cambiarla o sceglierne un'altra."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta pod pierścieniami mówi, co pasuje dziś i dlaczego, w odniesieniu do twojego tygodnia i celu. Gdy proponuje trening, możesz go przyjąć, zmienić albo wybrać inny."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O cartão por baixo dos anéis diz o que se adequa hoje e porquê, face à tua semana e ao teu objetivo. Quando sugere uma sessão, podes aceitá-la, alterá-la ou escolher outra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карточка под кольцами говорит, что подходит сегодня и почему, с учётом вашей недели и цели. Если она предлагает тренировку, её можно принять, изменить или выбрать другую."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圆环下方的卡片会结合你这一周和你的目标，说明今天适合做什么以及原因。它建议训练时，你可以接受、修改或换一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圓環下方的卡片會結合你這一週和你的目標，說明今天適合做什麼以及原因。它建議訓練時，你可以接受、修改或換一個。"
+          }
+        }
+      }
+    },
+    "Momentum gathers what stands out about you right now, such as a better night or a goal coming closer. Swipe a row on the tile to put it away for today; the Momentum page keeps everything." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum gathers what stands out about you right now, such as a better night or a goal coming closer. Swipe a row on the tile to put it away for today; the Momentum page keeps everything."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum sammelt, was gerade bei dir auffällt, etwa eine bessere Nacht oder ein Ziel, das näher rückt. Wisch eine Zeile auf der Kachel weg, um sie für heute auszublenden. Die Momentum-Seite behält alles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum reúne lo que destaca de ti ahora mismo, como una noche mejor o un objetivo más cerca. Desliza una fila del widget para apartarla hoy; la página de Momentum lo guarda todo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum rassemble ce qui ressort chez toi en ce moment, comme une meilleure nuit ou un objectif qui se rapproche. Fais glisser une ligne du widget pour la ranger aujourd'hui ; la page Momentum garde tout."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum raccoglie ciò che spicca in questo momento, come una notte migliore o un obiettivo più vicino. Scorri una riga del widget per metterla da parte oggi; la pagina Momentum conserva tutto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum zbiera to, co się teraz u ciebie wyróżnia, na przykład lepszą noc albo zbliżający się cel. Przesuń wiersz na widżecie, aby schować go na dziś; strona Momentum zachowuje wszystko."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Momentum reúne o que se destaca em ti agora, como uma noite melhor ou um objetivo mais perto. Desliza uma linha do widget para a pôr de lado hoje; a página Momentum guarda tudo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum собирает то, что сейчас выделяется, например лучшую ночь или приближающуюся цель. Смахните строку на виджете, чтобы убрать её на сегодня; на странице Momentum остаётся всё."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum 汇总你此刻值得注意的变化，比如睡得更好或目标更近。在小组件上滑动某一行可把它今天收起，Momentum 页面会保留全部内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentum 彙整你此刻值得注意的變化，例如睡得更好或目標更近。在小工具上滑動某一行可把它今天收起，Momentum 頁面會保留全部內容。"
+          }
+        }
+      }
+    },
+    "The bell at the top of Today glows orange when something new is waiting. Tap it to read your notifications." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The bell at the top of Today glows orange when something new is waiting. Tap it to read your notifications."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Glocke oben auf Heute leuchtet orange, wenn etwas Neues wartet. Tippe darauf, um deine Mitteilungen zu lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La campana de la parte superior de Hoy se ilumina en naranja cuando hay algo nuevo. Tócala para leer tus notificaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cloche en haut d'Aujourd'hui s'allume en orange quand quelque chose de nouveau t'attend. Touche-la pour lire tes notifications."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La campanella in alto in Oggi si illumina di arancione quando c'è qualcosa di nuovo. Toccala per leggere le notifiche."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzwonek u góry ekranu Dzisiaj świeci na pomarańczowo, gdy czeka coś nowego. Dotknij go, aby przeczytać powiadomienia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sino no topo de Hoje fica laranja quando há algo novo à tua espera. Toca nele para ler as notificações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колокольчик вверху экрана «Сегодня» светится оранжевым, когда есть что-то новое. Коснитесь его, чтобы прочитать уведомления."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有新内容时，“今天”顶部的铃铛会亮起橙色。点它即可查看通知。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有新內容時，「今天」頂部的鈴鐺會亮起橙色。點它即可查看通知。"
+          }
+        }
+      }
+    },
+    "Tap the status under the date on Today to say you are sick, injured or on a break. NOOP then stops pushing you to train and reads your values with that in mind." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the status under the date on Today to say you are sick, injured or on a break. NOOP then stops pushing you to train and reads your values with that in mind."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf Heute auf den Status unter dem Datum, um zu sagen, dass du krank, verletzt oder in der Pause bist. NOOP drängt dich dann nicht zum Training und liest deine Werte mit diesem Wissen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el estado bajo la fecha en Hoy para indicar que estás enfermo, lesionado o en pausa. NOOP deja de animarte a entrenar y lee tus valores teniéndolo en cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche le statut sous la date dans Aujourd'hui pour dire que tu es malade, blessé ou en pause. NOOP cesse alors de te pousser à t'entraîner et lit tes valeurs en conséquence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca lo stato sotto la data in Oggi per dire che sei malato, infortunato o in pausa. NOOP smette di spingerti ad allenarti e legge i tuoi valori tenendone conto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknij stanu pod datą na ekranie Dzisiaj, aby zaznaczyć, że jesteś chory, kontuzjowany lub na przerwie. NOOP przestaje wtedy namawiać do treningu i odczytuje twoje wartości z tym na uwadze."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca no estado por baixo da data em Hoje para dizeres que estás doente, lesionado ou em pausa. O NOOP deixa de te incentivar a treinar e lê os teus valores tendo isso em conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь статуса под датой на экране «Сегодня», чтобы отметить болезнь, травму или перерыв. Тогда NOOP перестаёт подталкивать к тренировкам и учитывает это при чтении ваших показателей."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“今天”点日期下方的状态，告诉 NOOP 你生病、受伤或在休息。NOOP 就不再催你训练，并据此解读你的数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「今天」點日期下方的狀態，告訴 NOOP 你生病、受傷或在休息。NOOP 就不再催你訓練，並據此解讀你的數值。"
+          }
+        }
+      }
+    },
+    "Tap the plus at the top of Today and choose Add entry for weight, food, water, a nap or anything else you want to note." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the plus at the top of Today and choose Add entry for weight, food, water, a nap or anything else you want to note."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe oben auf Heute auf das Plus und wähle „Eintragen“ für Gewicht, Essen, Wasser, ein Nickerchen oder alles andere, was du festhalten willst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el más en la parte superior de Hoy y elige Añadir para peso, comida, agua, una siesta o cualquier otra cosa que quieras anotar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche le plus en haut d'Aujourd'hui et choisis Ajouter pour le poids, les repas, l'eau, une sieste ou tout ce que tu veux noter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il più in alto in Oggi e scegli Aggiungi per peso, cibo, acqua, un pisolino o qualsiasi altra cosa vuoi annotare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknij plusa u góry ekranu Dzisiaj i wybierz Dodaj, aby zapisać wagę, jedzenie, wodę, drzemkę lub cokolwiek innego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca no mais no topo de Hoje e escolhe Adicionar para peso, comida, água, uma sesta ou outra coisa que queiras registar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь плюса вверху экрана «Сегодня» и выберите «Добавить», чтобы записать вес, еду, воду, дневной сон или что-то ещё."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点“今天”顶部的加号，选择“记录”，即可记下体重、饮食、饮水、小睡或其他内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點「今天」頂部的加號，選擇「記錄」，即可記下體重、飲食、飲水、小睡或其他內容。"
+          }
+        }
+      }
+    },
+    "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning. Keep NOOP nearby so it can collect what the strap stored." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning. Keep NOOP nearby so it can collect what the strap stored."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag den Strap eng anliegend über dem Handgelenkknochen, Tag und Nacht. Lade ihn, sobald der Akku knapp wird, am besten morgens. Halte NOOP in der Nähe, damit es abholen kann, was der Strap gespeichert hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva la pulsera ajustada por encima del hueso de la muñeca, de día y de noche. Cárgala cuando le quede poca batería, mejor por la mañana, y ten NOOP cerca para que recoja lo que la pulsera guardó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porte le bracelet bien ajusté au-dessus de l'os du poignet, jour et nuit. Recharge-le quand la batterie baisse, de préférence le matin, et garde NOOP à proximité pour qu'il récupère ce que le bracelet a enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indossa la fascia aderente sopra l'osso del polso, giorno e notte. Ricaricala quando la batteria è bassa, meglio al mattino, e tieni NOOP vicino perché raccolga ciò che la fascia ha registrato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noś pasek ciasno nad kością nadgarstka, w dzień i w nocy. Ładuj go, gdy bateria się kończy, najlepiej rano, i trzymaj NOOP w pobliżu, aby mógł pobrać to, co pasek zapisał."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa a alça justa acima do osso do pulso, de dia e de noite. Carrega-a quando a bateria estiver baixa, de preferência de manhã, e mantém o NOOP por perto para recolher o que a alça guardou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Носите браслет плотно над косточкой запястья днём и ночью. Заряжайте его, когда заряд заканчивается, лучше утром, и держите NOOP рядом, чтобы он забирал сохранённые браслетом данные."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白天黑夜都把手环贴合佩戴在腕骨上方。电量低时就充电，最好在早上，并让 NOOP 留在附近，以便读取手环存下的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白天黑夜都把手環貼合佩戴在腕骨上方。電量低時就充電，最好在早上，並讓 NOOP 留在附近，以便讀取手環存下的資料。"
+          }
+        }
+      }
+    },
+    "Make sure Bluetooth is on and the strap has charge, then open Devices and tap Connect. If no other app is holding the strap, it usually connects within a minute." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure Bluetooth is on and the strap has charge, then open Devices and tap Connect. If no other app is holding the strap, it usually connects within a minute."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe, ob Bluetooth an ist und der Strap Akku hat. Öffne dann Geräte und tippe auf Verbinden. Hält keine andere App den Strap fest, verbindet er sich meist innerhalb einer Minute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba que el Bluetooth está activado y que la pulsera tiene batería; luego abre Dispositivos y toca Conectar. Si ninguna otra app la está usando, suele conectarse en menos de un minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie que le Bluetooth est activé et que le bracelet est chargé, puis ouvre Appareils et touche Connecter. Si aucune autre app ne le retient, il se connecte en général en moins d'une minute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla che il Bluetooth sia attivo e la fascia carica, poi apri Dispositivi e tocca Collega. Se nessun'altra app la sta usando, di solito si collega entro un minuto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź, czy Bluetooth jest włączony, a pasek naładowany, potem otwórz Urządzenia i dotknij Łączyć. Jeśli żadna inna aplikacja go nie trzyma, zwykle łączy się w ciągu minuty."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que o Bluetooth está ligado e que a alça tem bateria; depois abre Dispositivos e toca em Ligar. Se nenhuma outra app a estiver a usar, costuma ligar-se em menos de um minuto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убедитесь, что Bluetooth включён, а браслет заряжен, затем откройте «Устройства» и нажмите «Подключить». Если браслет не занят другим приложением, он обычно подключается за минуту."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认蓝牙已打开且手环有电，然后打开“设备”并点“连接”。只要没有其他应用占用手环，通常一分钟内就能连上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認藍牙已開啟且手環有電，然後打開「裝置」並點「連接」。只要沒有其他 App 占用手環，通常一分鐘內就能連上。"
+          }
+        }
+      }
+    },
+    "Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for NOOP. That cannot be undone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for NOOP. That cannot be undone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte deinen Strap von der offiziellen WHOOP-App fern. Sie kann neue Firmware aufspielen, die den Strap für NOOP sperrt. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén tu pulsera lejos de la app oficial de WHOOP. Puede instalar un firmware nuevo que bloquea la pulsera para NOOP, y eso no se puede deshacer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiens ton bracelet à l'écart de l'app officielle WHOOP. Elle peut installer un nouveau firmware qui bloque le bracelet pour NOOP, et cela ne peut pas être annulé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni la fascia lontana dall'app ufficiale WHOOP. Può installare un nuovo firmware che blocca la fascia per NOOP, e non si può tornare indietro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trzymaj pasek z dala od oficjalnej aplikacji WHOOP. Może ona zainstalować nowe oprogramowanie, które zablokuje pasek dla NOOP, a tego nie da się cofnąć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém a alça longe da app oficial da WHOOP. Ela pode instalar firmware novo que bloqueia a alça para o NOOP, e isso não se pode desfazer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подключайте браслет к официальному приложению WHOOP. Оно может установить новую прошивку, которая заблокирует браслет для NOOP, и это нельзя отменить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要让手环连接 WHOOP 官方应用。它可能安装新固件，让手环无法再用于 NOOP，而且无法撤销。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要讓手環連接 WHOOP 官方 App。它可能安裝新韌體，讓手環無法再用於 NOOP，而且無法復原。"
+          }
+        }
+      }
+    },
+    "NOOP learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lernt deine üblichen Werte aus deinen eigenen Nächten. Nach vier Nächten hat Charge eine erste Grundlinie, nach zwei Wochen ist sie ganz eingespielt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP aprende tus valores habituales a partir de tus propias noches. Tras cuatro noches, Carga tiene una primera referencia; tras dos semanas, está asentada del todo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP apprend tes valeurs habituelles à partir de tes propres nuits. Après quatre nuits, Charge a une première référence ; après deux semaines, elle est bien établie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP impara i tuoi valori abituali dalle tue notti. Dopo quattro notti Carica ha un primo riferimento, dopo due settimane è del tutto stabile."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP uczy się twoich zwykłych wartości z twoich własnych nocy. Po czterech nocach Energia ma pierwszą linię bazową, po dwóch tygodniach jest w pełni ustalona."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP aprende os teus valores habituais a partir das tuas próprias noites. Após quatro noites, a Carga tem uma primeira referência; após duas semanas, fica totalmente estável."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP узнаёт ваши обычные показатели по вашим собственным ночам. После четырёх ночей у Заряда появляется первая база, через две недели она полностью устанавливается."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 会根据你自己的夜间数据学习你的常态。四晚后能量有了初步基线，两周后就完全稳定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 會根據你自己的夜間資料學習你的常態。四晚後能量有了初步基線，兩週後就完全穩定。"
+          }
+        }
+      }
+    },
+    "Open Sleep, pick the night and change when you went to bed or woke up. NOOP then scores that night again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Sleep, pick the night and change when you went to bed or woke up. NOOP then scores that night again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Schlaf, wähle die Nacht und ändere, wann du ins Bett gegangen oder aufgewacht bist. NOOP bewertet diese Nacht dann neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Sueño, elige la noche y cambia cuándo te acostaste o te despertaste. NOOP vuelve a puntuar esa noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Sommeil, choisis la nuit et modifie l'heure du coucher ou du réveil. NOOP note alors cette nuit à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Sonno, scegli la notte e cambia quando sei andato a letto o ti sei svegliato. NOOP rivaluta poi quella notte."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Sen, wybierz noc i zmień, kiedy poszedłeś spać lub się obudziłeś. NOOP oceni wtedy tę noc ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Sono, escolhe a noite e altera quando te deitaste ou acordaste. O NOOP volta a avaliar essa noite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Сон», выберите ночь и измените время отхода ко сну или пробуждения. NOOP заново оценит эту ночь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“睡眠”，选择那一晚，修改入睡或醒来的时间。NOOP 会重新为那晚评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「睡眠」，選擇那一晚，修改入睡或醒來的時間。NOOP 會重新為那晚評分。"
+          }
+        }
+      }
+    },
+    "HRV is how much your heartbeat varies at rest; higher than your usual means you are well recovered. Resting heart rate is your lowest calm pulse at night; lower than usual is a good sign." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV is how much your heartbeat varies at rest; higher than your usual means you are well recovered. Resting heart rate is your lowest calm pulse at night; lower than usual is a good sign."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV zeigt, wie sehr dein Herzschlag in Ruhe schwankt. Liegt sie über deinem Üblichen, bist du gut erholt. Der Ruhepuls ist dein niedrigster ruhiger Puls in der Nacht. Liegt er unter dem Üblichen, ist das ein gutes Zeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VFC indica cuánto varía tu latido en reposo; por encima de lo habitual significa que estás bien recuperado. El pulso en reposo es tu pulso tranquilo más bajo por la noche; más bajo de lo habitual es buena señal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VFC indique à quel point ton rythme cardiaque varie au repos ; au-dessus de ton habitude, tu es bien récupéré. La fréquence cardiaque au repos est ton pouls calme le plus bas la nuit ; plus basse que d'habitude, c'est bon signe."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'HRV indica quanto varia il battito a riposo; sopra il tuo solito significa che sei ben recuperato. La frequenza a riposo è il tuo battito calmo più basso di notte; più bassa del solito è un buon segno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV pokazuje, jak bardzo zmienia się twoje bicie serca w spoczynku; powyżej zwykłego poziomu oznacza dobrą regenerację. Tętno spoczynkowe to twoje najniższe spokojne tętno w nocy; niższe niż zwykle to dobry znak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A HRV mostra quanto varia o teu batimento em repouso; acima do habitual significa que estás bem recuperado. A frequência cardíaca em repouso é o teu pulso calmo mais baixo à noite; abaixo do habitual é bom sinal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ВСР показывает, насколько меняется сердцебиение в покое; выше обычного значит, что вы хорошо восстановились. Пульс в покое означает ваш самый низкий спокойный пульс ночью; ниже обычного хороший знак."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV 表示静息时心跳间隔的变化幅度，高于你的常态说明恢复得好。静息心率是你夜间最低的平稳心率，低于常态是好迹象。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV 表示靜息時心跳間隔的變化幅度，高於你的常態說明恢復得好。靜息心率是你夜間最低的平穩心率，低於常態是好跡象。"
+          }
+        }
+      }
+    },
+    "Tap the plus at the top of Today and choose Start workout. Your strap records heart rate and effort while you train." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the plus at the top of Today and choose Start workout. Your strap records heart rate and effort while you train."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe oben auf Heute auf das Plus und wähle „Workout starten“. Dein Strap zeichnet Puls und Belastung auf, während du trainierst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el más en la parte superior de Hoy y elige Iniciar entrenamiento. Tu pulsera registra el pulso y el esfuerzo mientras entrenas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche le plus en haut d'Aujourd'hui et choisis Démarrer l'entraînement. Ton bracelet enregistre le pouls et l'effort pendant que tu t'entraînes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il più in alto in Oggi e scegli Avvia allenamento. La fascia registra battito e sforzo mentre ti alleni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dotknij plusa u góry ekranu Dzisiaj i wybierz Rozpocznij trening. Pasek zapisuje tętno i wysiłek podczas treningu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca no mais no topo de Hoje e escolhe Iniciar treino. A alça regista o pulso e o esforço enquanto treinas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь плюса вверху экрана «Сегодня» и выберите «Начать тренировку». Браслет записывает пульс и нагрузку во время занятия."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点“今天”顶部的加号，选择“开始锻炼”。训练时手环会记录心率和强度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點「今天」頂部的加號，選擇「開始鍛鍊」。訓練時手環會記錄心率和強度。"
+          }
+        }
+      }
+    },
+    "Open Data Sources and connect Apple Health or Hevy. Workouts recorded there then show up in NOOP by themselves." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Data Sources and connect Apple Health or Hevy. Workouts recorded there then show up in NOOP by themselves."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Datenquellen und verbinde Apple Health oder Hevy. Trainings, die dort aufgezeichnet werden, erscheinen dann von selbst in NOOP."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Fuentes de datos y conecta Apple Health o Hevy. Los entrenamientos registrados allí aparecerán solos en NOOP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Sources de données et connecte Apple Santé ou Hevy. Les entraînements enregistrés là-bas apparaissent alors d'eux-mêmes dans NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Sorgenti dati e collega Apple Health o Hevy. Gli allenamenti registrati lì compariranno da soli in NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Źródła danych i połącz Apple Health lub Hevy. Zapisane tam treningi pojawią się w NOOP same."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Fontes de dados e liga o Apple Health ou o Hevy. Os treinos aí registados passam a aparecer sozinhos no NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Источники данных» и подключите Apple Здоровье или Hevy. Записанные там тренировки будут сами появляться в NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“数据来源”，连接 Apple 健康或 Hevy。在那里记录的锻炼会自动出现在 NOOP 中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「資料來源」，連接 Apple 健康或 Hevy。在那裡記錄的鍛鍊會自動出現在 NOOP 中。"
+          }
+        }
+      }
+    },
+    "Open Goals and choose what you want to reach, such as a weight, more strength days or better sleep. NOOP shows each day how close you are." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Goals and choose what you want to reach, such as a weight, more strength days or better sleep. NOOP shows each day how close you are."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Ziele und wähle, was du erreichen willst, etwa ein Gewicht, mehr Krafttage oder besseren Schlaf. NOOP zeigt dir jeden Tag, wie nah du dran bist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Objetivos y elige qué quieres conseguir, como un peso, más días de fuerza o dormir mejor. NOOP te muestra cada día lo cerca que estás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Objectifs et choisis ce que tu veux atteindre, comme un poids, plus de jours de force ou un meilleur sommeil. NOOP te montre chaque jour où tu en es."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Obiettivi e scegli cosa vuoi raggiungere, come un peso, più giorni di forza o un sonno migliore. NOOP ti mostra ogni giorno quanto sei vicino."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Cele i wybierz, co chcesz osiągnąć, na przykład wagę, więcej dni siłowych lub lepszy sen. NOOP codziennie pokazuje, jak blisko jesteś."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Objetivos e escolhe o que queres alcançar, como um peso, mais dias de força ou dormir melhor. O NOOP mostra-te todos os dias quão perto estás."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Цели» и выберите, чего хотите достичь, например веса, большего числа силовых дней или лучшего сна. NOOP каждый день показывает, насколько вы близки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“目标”，选择你想达成的事，比如某个体重、更多力量训练日或更好的睡眠。NOOP 每天都会显示你离目标有多近。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「目標」，選擇你想達成的事，例如某個體重、更多力量訓練日或更好的睡眠。NOOP 每天都會顯示你離目標有多近。"
+          }
+        }
+      }
+    },
+    "The coach needs a key from an AI provider. Add it in the coach settings, then tap the coach button at the top of any page and ask what you like." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The coach needs a key from an AI provider. Add it in the coach settings, then tap the coach button at the top of any page and ask what you like."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Coach braucht einen Schlüssel von einem KI-Anbieter. Trag ihn in den Coach-Einstellungen ein, tippe dann oben auf einer beliebigen Seite auf den Coach-Knopf und frag, was du willst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenador necesita una clave de un proveedor de IA. Añádela en los ajustes del entrenador, luego toca su botón en la parte superior de cualquier página y pregunta lo que quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le coach a besoin d'une clé d'un fournisseur d'IA. Ajoute-la dans les réglages du coach, puis touche le bouton du coach en haut de n'importe quelle page et pose ta question."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il coach ha bisogno di una chiave di un fornitore di IA. Aggiungila nelle impostazioni del coach, poi tocca il pulsante del coach in alto in qualsiasi pagina e chiedi ciò che vuoi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trener potrzebuje klucza od dostawcy AI. Dodaj go w ustawieniach trenera, a potem dotknij przycisku trenera u góry dowolnej strony i pytaj, o co chcesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treinador precisa de uma chave de um fornecedor de IA. Adiciona-a nas definições do treinador, depois toca no botão dele no topo de qualquer página e pergunta o que quiseres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИИ-тренеру нужен ключ от поставщика ИИ. Добавьте его в настройках тренера, затем нажмите кнопку тренера вверху любой страницы и спросите, что хотите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教练需要一个 AI 服务商的密钥。在教练设置中添加后，点任意页面顶部的教练按钮，想问什么都可以。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教練需要一個 AI 服務商的金鑰。在教練設定中加入後，點任一頁面頂部的教練按鈕，想問什麼都可以。"
+          }
+        }
+      }
+    },
+    "Everything NOOP stores stays on this phone. Choose a backup folder under Backup & Sync so a lost or new phone does not mean lost data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything NOOP stores stays on this phone. Choose a backup folder under Backup & Sync so a lost or new phone does not mean lost data."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was NOOP speichert, bleibt auf diesem Handy. Wähle unter „Sicherung & Sync“ einen Sicherungsordner, damit ein verlorenes oder neues Handy keine verlorenen Daten bedeutet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que guarda NOOP se queda en este teléfono. Elige una carpeta de copia en Copia y sincronización para que un teléfono perdido o nuevo no suponga perder datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que NOOP enregistre reste sur ce téléphone. Choisis un dossier de sauvegarde dans Sauvegarde et synchronisation pour qu'un téléphone perdu ou neuf ne fasse pas perdre tes données."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che NOOP salva resta su questo telefono. Scegli una cartella in Backup e sincronizzazione, così un telefono perso o nuovo non significa dati persi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko, co zapisuje NOOP, zostaje na tym telefonie. Wybierz folder w sekcji Kopia zapasowa i synchronizacja, aby zgubiony lub nowy telefon nie oznaczał utraty danych."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que o NOOP guarda fica neste telemóvel. Escolhe uma pasta em Cópia de segurança e sincronização para que um telemóvel perdido ou novo não signifique dados perdidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё, что хранит NOOP, остаётся на этом телефоне. Выберите папку в разделе «Резервное копирование и синхронизация», чтобы потеря или смена телефона не стоили вам данных."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 保存的一切都只留在这部手机上。在“备份与同步”中选择一个备份文件夹，这样手机丢了或换新也不会丢数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 儲存的一切都只留在這支手機上。在「備份與同步」中選擇一個備份資料夾，這樣手機遺失或換新也不會遺失資料。"
+          }
+        }
+      }
+    },
+    "Open Data Sources to bring in your past from a WHOOP export, Apple Health and other apps. NOOP then has your history from the first day." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Data Sources to bring in your past from a WHOOP export, Apple Health and other apps. NOOP then has your history from the first day."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Datenquellen, um deine Vergangenheit aus einem WHOOP-Export, Apple Health und anderen Apps zu holen. NOOP hat dann deinen Verlauf vom ersten Tag an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Fuentes de datos para traer tu pasado desde una exportación de WHOOP, Apple Health y otras apps. Así NOOP tiene tu historial desde el primer día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Sources de données pour importer ton passé depuis un export WHOOP, Apple Santé et d'autres apps. NOOP a alors ton historique dès le premier jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Sorgenti dati per importare il tuo passato da un'esportazione WHOOP, Apple Health e altre app. Così NOOP ha la tua cronologia dal primo giorno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Źródła danych, aby zaimportować przeszłość z eksportu WHOOP, Apple Health i innych aplikacji. NOOP będzie wtedy miał twoją historię od pierwszego dnia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Fontes de dados para trazer o teu passado de uma exportação da WHOOP, do Apple Health e de outras apps. Assim o NOOP tem o teu histórico desde o primeiro dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте «Источники данных», чтобы загрузить прошлые данные из экспорта WHOOP, Apple Здоровье и других приложений. Тогда у NOOP будет ваша история с первого дня."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“数据来源”，从 WHOOP 导出文件、Apple 健康和其他应用导入过去的数据。这样 NOOP 从第一天起就有你的历史。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「資料來源」，從 WHOOP 匯出檔案、Apple 健康和其他 App 匯入過去的資料。這樣 NOOP 從第一天起就有你的歷史。"
+          }
+        }
+      }
+    },
+    "Under Settings and Help you can share the strap log and report what went wrong. The log helps find the cause quickly." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Settings and Help you can share the strap log and report what went wrong. The log helps find the cause quickly."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter Einstellungen und Hilfe kannst du das Strap-Protokoll teilen und melden, was schiefgelaufen ist. Das Protokoll hilft, die Ursache schnell zu finden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ajustes y Ayuda puedes compartir el registro de la pulsera y contar qué falló. El registro ayuda a encontrar la causa rápido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Paramètres puis Aide, tu peux partager le journal du bracelet et signaler ce qui n'a pas marché. Le journal aide à trouver vite la cause."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Impostazioni e Aiuto puoi condividere il registro della fascia e segnalare cosa non ha funzionato. Il registro aiuta a trovare in fretta la causa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Ustawieniach i Pomocy możesz udostępnić dziennik paska i zgłosić, co poszło nie tak. Dziennik pomaga szybko znaleźć przyczynę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em Definições e Ajuda podes partilhar o registo da alça e indicar o que correu mal. O registo ajuda a encontrar a causa depressa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В разделах «Настройки» и «Помощь» можно поделиться журналом браслета и сообщить, что пошло не так. Журнал помогает быстро найти причину."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“设置”的“帮助”中，你可以分享手环日志并报告出了什么问题。日志有助于快速找到原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「設定」的「說明」中，你可以分享手環日誌並回報出了什麼問題。日誌有助於快速找到原因。"
+          }
+        }
+      }
+    },
+    "Search the guide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search the guide"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anleitung durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en la guía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans le guide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca nella guida"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj w przewodniku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar no guia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск по руководству"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索指南"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋指南"
+          }
+        }
+      }
+    },
+    "Show me" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeig es mir"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muéstramelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre-moi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrami"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż mi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra-me"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "带我去看"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帶我去看"
+          }
+        }
+      }
+    },
+    "Nothing found. Try another word or ask the coach." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing found. Try another word or ask the coach."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts gefunden. Versuch ein anderes Wort oder frag den Coach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada encontrado. Prueba otra palabra o pregunta al entrenador."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien trouvé. Essaie un autre mot ou demande au coach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun risultato. Prova un'altra parola o chiedi al coach."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie znaleziono. Spróbuj innego słowa lub zapytaj trenera."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada encontrado. Experimenta outra palavra ou pergunta ao treinador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не найдено. Попробуйте другое слово или спросите ИИ-тренера."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有找到。换个词试试，或问问教练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有找到。換個詞試試，或問問教練。"
+          }
+        }
+      }
+    },
+    "Short answers to where things are and how they work. Show me takes you there." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short answers to where things are and how they work. Show me takes you there."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurze Antworten darauf, wo du was findest und wie es geht. „Zeig es mir“ bringt dich hin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuestas cortas sobre dónde está cada cosa y cómo funciona. Muéstramelo te lleva allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des réponses courtes pour savoir où trouver chaque chose et comment elle marche. Montre-moi t'y emmène."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risposte brevi su dove trovare le cose e come funzionano. Mostrami ti porta lì."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótkie odpowiedzi, gdzie co jest i jak działa. Pokaż mi zabierze cię na miejsce."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respostas curtas sobre onde está cada coisa e como funciona. Mostra-me leva-te lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткие ответы о том, где что находится и как работает. Кнопка «Показать» перенесёт вас туда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简短说明各功能在哪里、怎么用。点“带我去看”即可直达。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡短說明各功能在哪裡、怎麼用。點「帶我去看」即可直達。"
+          }
+        }
+      }
+    },
+    "Where things are and how they work" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where things are and how they work"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo du was findest und wie es geht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde está cada cosa y cómo funciona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où trouver chaque chose et comment elle marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove trovare ogni cosa e come funziona"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie co jest i jak to działa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde está cada coisa e como funciona"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где что находится и как это работает"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各功能在哪里、怎么用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各功能在哪裡、怎麼用"
+          }
+        }
+      }
+    },
+    "Quick guide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick guide"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So geht's"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía rápida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide rapide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guida rapida"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krótki przewodnik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia rápido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краткое руководство"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速指南"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速指南"
+          }
+        }
+      }
+    },
     "Change your status" : {
       "localizations" : {
         "en" : {

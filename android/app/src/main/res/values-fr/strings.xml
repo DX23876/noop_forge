@@ -8270,4 +8270,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fw_fat">Lipides</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">Guide rapide</string>
+    <string name="forge_help_subtitle">Où trouver chaque chose et comment elle marche</string>
 </resources>

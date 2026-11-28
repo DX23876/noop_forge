@@ -78,7 +78,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var body: String {
         switch self {
         case .editTiles:
-            return String(localized: "Hold any tile on Today until the page switches to editing. Drag tiles to move them, use the corner buttons to resize or remove one, and add more with Add a widget.")
+            return String(localized: "Hold any tile on Today until the page switches to editing. Drag tiles to move them, use the corner buttons to resize or remove one. Add more with Add a widget.")
         case .rings:
             return String(localized: "Charge says how ready your body is today, Rest how well you slept and Effort how much you have done so far. Tap a ring to see what shaped it.")
         case .todayAdvice:
@@ -92,11 +92,11 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .logEntry:
             return String(localized: "Tap the plus at the top of Today and choose Add entry for weight, food, water, a nap or anything else you want to note.")
         case .strapWearCharge:
-            return String(localized: "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning, and keep NOOP nearby so it can collect what the strap stored.")
+            return String(localized: "Wear the strap snug above the wrist bone, day and night. Charge it once it runs low, ideally in the morning. Keep NOOP nearby so it can collect what the strap stored.")
         case .strapNotConnecting:
             return String(localized: "Make sure Bluetooth is on and the strap has charge, then open Devices and tap Connect. If no other app is holding the strap, it usually connects within a minute.")
         case .whoopApp:
-            return String(localized: "Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for NOOP, and that cannot be undone.")
+            return String(localized: "Keep your strap away from the official WHOOP app. It can install new firmware that locks the strap for NOOP. That cannot be undone.")
         case .firstDays:
             return String(localized: "NOOP learns your usual values from your own nights. After four nights Charge has a first baseline, after two weeks it is fully settled.")
         case .fixNight:

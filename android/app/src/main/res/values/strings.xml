@@ -8315,4 +8315,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fw_fat">Fat</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">Quick guide</string>
+    <string name="forge_help_subtitle">Where things are and how they work</string>
 </resources>

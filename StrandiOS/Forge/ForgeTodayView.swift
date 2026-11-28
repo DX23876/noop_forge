@@ -241,6 +241,12 @@ struct ForgeTodayView: View {
         }
         .onAppear { seenBefore = seenAt }
         .onDisappear { seenAt = Date().timeIntervalSince1970 }
+        // "Change your Today tiles" from the guide, the coach or the tour: the same editing a held tile starts.
+        .onChange(of: router.presentTodayCustomization, initial: true) { _, asked in
+            guard asked else { return }
+            router.presentTodayCustomization = false
+            startEditingWidgets()
+        }
         .coachDashboardPresentations(showCoach: $showCoachSheet, showPlan: $showPlan)
         // Coach settings open once the sheet has gone, from its dismissal rather than a guessed delay.
         .sheet(item: $whyEntry, onDismiss: {

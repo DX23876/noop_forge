@@ -43,7 +43,7 @@ enum CoreHelp {
     }
 
     static var labels: [String: String] {
-        ["title": String(localized: "How it works"),
+        ["title": String(localized: "Quick guide"),
          "search": String(localized: "Search the guide"),
          "showMe": String(localized: "Show me"),
          "empty": String(localized: "Nothing found. Try another word or ask the coach.")]

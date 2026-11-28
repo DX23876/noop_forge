@@ -8240,4 +8240,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fw_fat">Grassi</string>
     <string name="fw_grams">%1$s g</string>
     <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="forge_help_title">Guida rapida</string>
+    <string name="forge_help_subtitle">Dove trovare ogni cosa e come funziona</string>
 </resources>
