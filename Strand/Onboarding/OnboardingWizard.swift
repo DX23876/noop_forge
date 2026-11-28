@@ -62,7 +62,19 @@ public struct OnboardingWizard: View {
     /// Tiles the wearer took off the proposal on the tiles step.
     @State private var droppedTiles: Set<OnboardingTile> = []
 
-    @State private var step: Step = .welcome
+    @State private var step: Step = Self.initialStep
+
+    /// `--onboarding-step <name>` in a DEBUG build opens the wizard on that step, for simulator checks.
+    private static var initialStep: Step {
+        #if DEBUG
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--onboarding-step"), i + 1 < args.count,
+           let match = Step.allCases.first(where: { "\($0)" == args[i + 1] }) {
+            return match
+        }
+        #endif
+        return .welcome
+    }
     @State private var glow = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
