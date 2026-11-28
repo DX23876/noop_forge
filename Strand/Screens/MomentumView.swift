@@ -423,7 +423,9 @@ struct MomentumSwipeToHide<Content: View>: View {
             .background(GeometryReader { proxy in
                 Color.clear.onAppear { width = proxy.size.width }
             })
-            .gesture(
+            // Beside the row's own tap, not under it: as a plain `.gesture` the row's button took the drag and a
+            // swipe opened the row instead (seen in the simulator, 2026-11-28).
+            .simultaneousGesture(
                 DragGesture(minimumDistance: 24)
                     .onChanged { value in
                         guard abs(value.translation.width) > abs(value.translation.height) else { return }
