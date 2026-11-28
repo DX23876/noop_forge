@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -215,6 +216,10 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
         // hero behind the steps (mirrors the iOS onboarding's clean surfaceBase background). Each
         // step's read-outs live on flat opaque NoopCards over this canvas, not floating on a scene.
         Box(modifier = Modifier.fillMaxSize()) {
+        // The day the steps walk through (onboarding round 7, iOS `OnboardingDayPicture`): first light on the first
+        // page, the summit at the end, under a veil that keeps the content legible.
+        OnboardingDayPicture(progress = pageIndex.toFloat() / (pages.size - 1).coerceAtLeast(1),
+                             hero = page == OnboardingPage.Welcome || page == OnboardingPage.Done)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1662,4 +1667,28 @@ private fun onboardingSymbol(symbol: String): androidx.compose.ui.graphics.vecto
     "water.waves" -> Icons.Rounded.Waves
     "circle.lefthalf.filled" -> Icons.Rounded.Contrast
     else -> Icons.Rounded.Star
+}
+
+private val DAY_PICTURES = listOf(R.drawable.onboarding_day1, R.drawable.onboarding_day2, R.drawable.onboarding_day3,
+                                  R.drawable.onboarding_day4, R.drawable.onboarding_day5, R.drawable.onboarding_day6)
+
+/** One landscape at six times of day (`Tools/paint_onboarding_day.py`), crossfading as the wearer goes on. */
+@Composable
+private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
+    val index = (progress * 5).roundToInt().coerceIn(0, 5)
+    val base = Palette.surfaceBase
+    val stops = if (hero) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
+                                  0.55f to base.copy(alpha = 0.55f), 0.82f to base.copy(alpha = 0.8f), 1f to base.copy(alpha = 0.9f))
+                else arrayOf(0f to base.copy(alpha = 0.1f), 0.22f to base.copy(alpha = 0.35f),
+                             0.42f to base.copy(alpha = 0.86f), 1f to base.copy(alpha = 0.96f))
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.animation.Crossfade(targetState = index, animationSpec = tween(900), label = "") { i ->
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(DAY_PICTURES[i]), contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops = stops)))
+    }
 }

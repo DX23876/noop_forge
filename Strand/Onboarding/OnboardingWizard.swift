@@ -86,6 +86,10 @@ public struct OnboardingWizard: View {
     public var body: some View {
         ZStack {
             background
+            #if os(iOS)
+            // The day the steps walk through (onboarding round 7): first light on the first page, the summit at the end.
+            OnboardingDayPicture(progress: progress, still: poseStill, hero: step == .welcome || step == .done)
+            #endif
 
             VStack(spacing: 0) {
                 // Top chrome: a small back affordance + a step counter.
@@ -1798,3 +1802,53 @@ private struct WelcomeSoundInvite: View {
         .padding(.top, 8)
     }
 }
+
+#if os(iOS)
+/// The picture behind the onboarding: one landscape at six times of day (`Tools/paint_onboarding_day.py`), chosen by
+/// how far the wearer has come, crossfading from step to step and drifting very slowly unless motion is reduced. A
+/// veil keeps the content legible: the sky shows behind the title, the rest sits on the app's own background.
+private struct OnboardingDayPicture: View {
+    let progress: Double
+    let still: Bool
+    /// The first and the last page show the landscape; the pages with content veil it more.
+    let hero: Bool
+    @State private var drift = false
+
+    private var stops: [Gradient.Stop] {
+        let base = StrandPalette.surfaceBase
+        return hero
+            ? [.init(color: base.opacity(0.0), location: 0), .init(color: base.opacity(0.38), location: 0.32),
+               .init(color: base.opacity(0.55), location: 0.55), .init(color: base.opacity(0.8), location: 0.82),
+               .init(color: base.opacity(0.9), location: 1)]
+            : [.init(color: base.opacity(0.1), location: 0), .init(color: base.opacity(0.35), location: 0.22),
+               .init(color: base.opacity(0.86), location: 0.42), .init(color: base.opacity(0.96), location: 1)]
+    }
+
+    private var index: Int { min(6, max(1, Int((progress * 5).rounded()) + 1)) }
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Image("onboarding-day\(index)")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                    .scaleEffect(drift ? 1.05 : 1.0, anchor: .top)
+                    .clipped()
+                    .id(index)
+                    .transition(.opacity)
+                LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+            }
+            .animation(.easeInOut(duration: 0.9), value: index)
+            .animation(.easeInOut(duration: 0.6), value: hero)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !still else { return }
+            withAnimation(.easeInOut(duration: 30).repeatForever(autoreverses: true)) { drift = true }
+        }
+    }
+}
+#endif
