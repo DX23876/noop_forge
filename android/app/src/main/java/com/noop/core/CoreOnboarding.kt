@@ -9,8 +9,9 @@ import org.json.JSONObject
  * pages' own words. Blocking; call off the main thread.
  */
 object CoreOnboarding {
-    data class Package(val id: String, val title: String, val blurb: String, val symbol: String)
-    data class Tile(val id: String, val title: String, val sentence: String, val kind: String, val key: String?)
+    data class Package(val id: String, val title: String, val blurb: String, val symbol: String, val color: String)
+    data class Tile(val id: String, val title: String, val sentence: String, val kind: String, val key: String?,
+                    val symbol: String = "", val color: String = "")
     data class Packages(val packages: List<Package>, val maxPicked: Int, val labels: Map<String, String>)
 
     fun packages(): Packages {
@@ -20,7 +21,7 @@ object CoreOnboarding {
         val a = o.optJSONArray("packages") ?: JSONArray()
         val labels = o.optJSONObject("labels")?.let { l -> l.keys().asSequence().associateWith { l.getString(it) } } ?: emptyMap()
         return Packages((0 until a.length()).map { a.getJSONObject(it).let { p ->
-            Package(p.getString("id"), p.getString("title"), p.getString("blurb"), p.optString("symbol")) } },
+            Package(p.getString("id"), p.getString("title"), p.getString("blurb"), p.optString("symbol"), p.optString("color")) } },
             o.optInt("maxPicked", 3), labels)
     }
 
@@ -32,7 +33,8 @@ object CoreOnboarding {
         val a = o.optJSONArray("tiles") ?: return emptyList()
         return (0 until a.length()).map { a.getJSONObject(it).let { t ->
             Tile(t.getString("id"), t.getString("title"), t.getString("sentence"), t.getString("kind"),
-                 if (t.isNull("key")) null else t.optString("key").takeIf { k -> k.isNotEmpty() }) } }
+                 if (t.isNull("key")) null else t.optString("key").takeIf { k -> k.isNotEmpty() },
+                 t.optString("symbol"), t.optString("color")) } }
     }
 
     fun heartLine(bpm: Int): String =
@@ -46,7 +48,8 @@ object CoreOnboarding {
  */
 object CoreLooks {
     data class Setting(val key: String, val string: String?, val bool: Boolean?, val int: Int?)
-    data class Look(val id: String, val title: String, val blurb: String, val settings: List<Setting>)
+    data class Look(val id: String, val title: String, val blurb: String, val settings: List<Setting>,
+                    val symbol: String = "", val color: String = "")
 
     fun list(): List<Look> {
         if (!SwiftCore.available) return emptyList()
@@ -59,7 +62,7 @@ object CoreLooks {
                 val x = s.getJSONObject(j)
                 Setting(x.getString("key"), if (x.has("string")) x.getString("string") else null,
                         if (x.has("bool")) x.getBoolean("bool") else null, if (x.has("int")) x.getInt("int") else null)
-            })
+            }, l.optString("symbol"), l.optString("color"))
         }
     }
 

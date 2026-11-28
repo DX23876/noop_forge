@@ -41,7 +41,16 @@ enum ForgeLook: String, CaseIterable, Codable, Sendable {
         case .daylight: return "sun.max.fill"
         case .coast: return "water.waves"
         case .calm: return "leaf.fill"
-        case .clear: return "square.fill"
+        case .clear: return "circle.lefthalf.filled"
+        }
+    }
+
+    var colorRole: String {
+        switch self {
+        case .daylight: return "orange"
+        case .coast: return "teal"
+        case .calm: return "brown"
+        case .clear: return "blue"
         }
     }
 

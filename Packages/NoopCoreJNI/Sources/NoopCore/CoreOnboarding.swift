@@ -6,17 +6,18 @@ import Foundation
 ///
 /// Analysis migration required: no. Which tiles are placed, nothing derived.
 enum CoreOnboarding {
-    struct Package: Encodable { let id: String, title: String, blurb: String, symbol: String }
+    struct Package: Encodable { let id: String, title: String, blurb: String, symbol: String, color: String }
     struct Tile: Encodable {
         let id: String, title: String, sentence: String, kind: String
         let key: String?, source: String?
+        let symbol: String, color: String
     }
     struct Packages: Encodable { let packages: [Package]; let maxPicked: Int; let labels: [String: String] }
     struct Tiles: Encodable { let tiles: [Tile] }
 
     static func packages() -> Packages {
         Packages(packages: OnboardingPackage.allCases.map {
-            Package(id: $0.rawValue, title: $0.title, blurb: $0.blurb, symbol: $0.symbol)
+            Package(id: $0.rawValue, title: $0.title, blurb: $0.blurb, symbol: $0.symbol, color: $0.colorRole)
         }, maxPicked: OnboardingPackage.maxPicked, labels: labels)
     }
 
@@ -44,15 +45,15 @@ enum CoreOnboarding {
         if save { OnboardingPriorities.save(picked) }
         return Tiles(tiles: OnboardingPackage.tiles(for: picked).map {
             Tile(id: $0.rawValue, title: $0.title, sentence: $0.sentence, kind: $0.widgetKind,
-                 key: $0.measureKey, source: $0.measureSource)
+                 key: $0.measureKey, source: $0.measureSource, symbol: $0.symbol, color: $0.colorRole)
         })
     }
 
-    struct Look: Encodable { let id: String, title: String, blurb: String, symbol: String; let settings: [ForgeLook.Setting] }
+    struct Look: Encodable { let id: String, title: String, blurb: String, symbol: String, color: String; let settings: [ForgeLook.Setting] }
 
     /// The four looks and the settings each writes (`looks.list`); Android writes them into its own settings.
     static func looks() -> [String: [Look]] {
-        ["looks": ForgeLook.allCases.map { Look(id: $0.rawValue, title: $0.title, blurb: $0.blurb, symbol: $0.symbol,
+        ["looks": ForgeLook.allCases.map { Look(id: $0.rawValue, title: $0.title, blurb: $0.blurb, symbol: $0.symbol, color: $0.colorRole,
                                                 settings: $0.settings) }]
     }
 }

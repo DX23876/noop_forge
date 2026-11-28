@@ -1165,23 +1165,21 @@ private struct AppearanceStep: View {
                             withAnimation(StrandMotion.gentle) { look = option }
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: option.symbol)
-                                    .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(look == option ? StrandPalette.forgeOnAccent : StrandPalette.forgeAccent)
-                                    .frame(width: 38, height: 38)
-                                    .background(Circle().fill(look == option ? StrandPalette.forgeAccent : StrandPalette.accentMuted.opacity(0.5)))
+                                OnboardingIcon(symbol: option.symbol, role: option.colorRole, size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(option.title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                                     Text(option.blurb).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                 Spacer(minLength: 0)
-                                if look == option {
-                                    Image(systemName: "checkmark").foregroundStyle(StrandPalette.forgeAccent)
-                                }
+                                OnboardingCheck(on: look == option, color: OnboardingIcon.color(option.colorRole))
                             }
                             .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceRaised))
+                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceRaised))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(look == option ? OnboardingIcon.color(option.colorRole) : .clear, lineWidth: 2)
+                            }
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(look == option ? .isSelected : [])
@@ -1580,44 +1578,95 @@ private struct PackageTile: View {
     let rank: Int?
     let action: () -> Void
 
+    private var color: Color { OnboardingIcon.color(package.colorRole) }
+
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: package.symbol)
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(rank == nil ? StrandPalette.forgeAccent : StrandPalette.forgeOnAccent)
-                        .frame(width: 40, height: 40)
-                        .background(Circle().fill(rank == nil ? StrandPalette.accentMuted.opacity(0.5) : StrandPalette.forgeAccent))
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    OnboardingIcon(symbol: package.symbol, role: package.colorRole, size: 44)
                     Spacer()
                     if let rank {
                         Text("\(rank)")
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.forgeOnAccent)
-                            .frame(width: 26, height: 26)
-                            .background(Circle().fill(StrandPalette.forgeAccent))
+                            .font(.system(.subheadline, design: .rounded, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(color.gradient))
+                            .transition(.scale.combined(with: .opacity))
                     }
                 }
-                Text(package.title)
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Text(package.blurb)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(package.title)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text(package.blurb)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer(minLength: 0)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceRaised))
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: 156, alignment: .topLeading)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(StrandPalette.surfaceRaised)
+                    .overlay {
+                        // A wash of the package's own colour once it is picked.
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(color.opacity(rank == nil ? 0 : 0.12))
+                    }
+            }
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(rank == nil ? Color.clear : StrandPalette.forgeAccent, lineWidth: 2)
+                    .strokeBorder(rank == nil ? Color.clear : color, lineWidth: 2)
             }
         }
         .buttonStyle(.plain)
+        .onboardingSelectionFeedback(trigger: rank)
         .accessibilityAddTraits(rank == nil ? [] : .isSelected)
         .accessibilityValue(rank.map { Text("Priority \($0)") } ?? Text(verbatim: ""))
+    }
+}
+
+/// The round check beside a choice: a white tick on a solid colour when chosen, an empty ring when not.
+struct OnboardingCheck: View {
+    let on: Bool
+    let color: Color
+
+    var body: some View {
+        Image(systemName: on ? "checkmark.circle.fill" : "circle")
+            .font(.system(size: 24))
+            .symbolRenderingMode(on ? .palette : .monochrome)
+            .foregroundStyle(on ? Color.white : StrandPalette.textTertiary, color)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A coloured symbol tile for the onboarding's choices (owner 2026-11-28): the system colour of the choice as a
+/// soft gradient, a white symbol drawn in hierarchical layers, a hairline and a shadow in the same colour, so each
+/// choice reads by its colour before its words.
+struct OnboardingIcon: View {
+    let symbol: String
+    let role: String
+    var size: CGFloat = 40
+
+    static func color(_ role: String) -> Color {
+        AppleInspiredColorRole(rawValue: role)?.color ?? StrandPalette.accent
+    }
+
+    var body: some View {
+        let color = Self.color(role)
+        let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+        Image(systemName: symbol)
+            .symbolRenderingMode(.hierarchical)
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(shape.fill(color.gradient))
+            .overlay(shape.strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
+            .shadow(color: color.opacity(0.35), radius: 6, y: 3)
+            .accessibilityHidden(true)
     }
 }
 
@@ -1631,14 +1680,12 @@ private struct TilesStep: View {
                   subtitle: String(localized: "These tiles fit what you picked. Keep the ones you want. Later you hold any tile on Today to move, resize or remove it.")) {
             VStack(spacing: 0) {
                 ForEach(Array(tiles.enumerated()), id: \.element) { index, tile in
-                    if index > 0 { Divider().padding(.leading, 52) }
+                    if index > 0 { Divider().padding(.leading, 60) }
                     Button { toggle(tile) } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: dropped.contains(tile) ? "circle" : "checkmark.circle.fill")
-                                .font(.system(size: 22))
-                                .foregroundStyle(dropped.contains(tile) ? StrandPalette.textTertiary : StrandPalette.accent)
-                                .frame(width: 28)
-                            VStack(alignment: .leading, spacing: 3) {
+                        HStack(alignment: .center, spacing: 12) {
+                            OnboardingIcon(symbol: tile.symbol, role: tile.colorRole, size: 36)
+                                .opacity(dropped.contains(tile) ? 0.4 : 1)
+                            VStack(alignment: .leading, spacing: 4) {
                                 Text(tile.title)
                                     .font(StrandFont.headline)
                                     .foregroundStyle(StrandPalette.textPrimary)
@@ -1647,13 +1694,15 @@ private struct TilesStep: View {
                                     .foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            Spacer(minLength: 0)
+                            Spacer(minLength: 8)
+                            OnboardingCheck(on: !dropped.contains(tile), color: StrandPalette.forgeAccent)
                         }
                         .padding(.vertical, 12)
                         .padding(.horizontal, 12)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .onboardingSelectionFeedback(trigger: dropped.contains(tile))
                     .accessibilityAddTraits(dropped.contains(tile) ? [] : .isSelected)
                 }
             }
@@ -1694,6 +1743,17 @@ private struct BackupStep: View {
                 BackupSyncView()
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { open = false } } }
             }
+        }
+    }
+}
+
+private extension View {
+    /// A light tick when a choice changes, where the system has it (iOS 17, macOS 14).
+    @ViewBuilder func onboardingSelectionFeedback<T: Equatable>(trigger: T) -> some View {
+        if #available(iOS 17, macOS 14, *) {
+            sensoryFeedback(.selection, trigger: trigger)
+        } else {
+            self
         }
     }
 }

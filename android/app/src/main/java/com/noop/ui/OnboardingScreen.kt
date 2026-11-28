@@ -1,5 +1,31 @@
 package com.noop.ui
 
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.MonitorWeight
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Hotel
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Whatshot
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.filled.Folder
@@ -1074,18 +1100,21 @@ private fun AppearanceStep() {
                 val on = chosen == look.id
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.surfaceRaised)
-                        .border(2.dp, if (on) Palette.accent else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(14.dp))
+                        .border(2.dp, if (on) onboardingColor(look.color) else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(14.dp))
                         .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
                             com.noop.core.CoreLooks.apply(context, look); chosen = look.id
                         }
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    OnboardingIcon(look.symbol, look.color, 40.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(look.title, style = NoopType.headline, color = Palette.textPrimary)
                         Text(look.blurb, style = NoopType.footnote, color = Palette.textSecondary)
                     }
-                    if (on) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Palette.accent)
+                    Icon(if (on) Icons.Filled.CheckCircle else Icons.Outlined.Circle, contentDescription = null,
+                         tint = if (on) onboardingColor(look.color) else Palette.textTertiary)
                 }
             }
             // Two mini look-swatches so the choice is concrete, in the Forge colours the app actually
@@ -1437,25 +1466,31 @@ private fun PrioritiesStep(picked: List<String>, onChange: (List<String>) -> Uni
 @Composable
 private fun PackageCard(p: com.noop.core.CoreOnboarding.Package, rank: Int?, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
+    val color = onboardingColor(p.color)
     Column(
         modifier
-            .heightIn(min = 140.dp)
+            .heightIn(min = 156.dp)
             .clip(shape)
             .background(Palette.surfaceRaised)
-            .border(2.dp, if (rank != null) Palette.accent else androidx.compose.ui.graphics.Color.Transparent, shape)
+            .background(color.copy(alpha = if (rank != null) 0.12f else 0f))
+            .border(2.dp, if (rank != null) color else androidx.compose.ui.graphics.Color.Transparent, shape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(p.title, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            OnboardingIcon(p.symbol, p.color, 44.dp)
+            Spacer(Modifier.weight(1f))
             if (rank != null) {
-                Box(Modifier.size(26.dp).clip(CircleShape).background(Palette.accent), contentAlignment = Alignment.Center) {
-                    Text(rank.toString(), style = NoopType.headline, color = Palette.surfaceBase)
+                Box(Modifier.size(28.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                    Text(rank.toString(), style = NoopType.headline, color = androidx.compose.ui.graphics.Color.White)
                 }
             }
         }
-        Text(p.blurb, style = NoopType.footnote, color = Palette.textSecondary)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(p.title, style = NoopType.headline, color = Palette.textPrimary)
+            Text(p.blurb, style = NoopType.footnote, color = Palette.textSecondary)
+        }
     }
 }
 
@@ -1472,7 +1507,7 @@ private fun TilesStep(picked: List<String>, dropped: List<String>, onChange: (Li
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.surfaceRaised)) {
             tiles.forEachIndexed { i, t ->
                 val kept = t.id !in dropped
-                if (i > 0) androidx.compose.material3.HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 52.dp))
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 60.dp))
                 Row(
                     Modifier.fillMaxWidth()
                         .clickable(role = androidx.compose.ui.semantics.Role.Checkbox) {
@@ -1480,13 +1515,15 @@ private fun TilesStep(picked: List<String>, dropped: List<String>, onChange: (Li
                         }
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(if (kept) Icons.Filled.CheckCircle else Icons.Outlined.Circle, contentDescription = null,
-                         tint = if (kept) Palette.accent else Palette.textTertiary, modifier = Modifier.size(24.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Box(Modifier.graphicsLayer { alpha = if (kept) 1f else 0.4f }) { OnboardingIcon(t.symbol, t.color, 36.dp) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(t.title, style = NoopType.headline, color = Palette.textPrimary)
                         Text(t.sentence, style = NoopType.footnote, color = Palette.textSecondary)
                     }
+                    Icon(if (kept) Icons.Filled.CheckCircle else Icons.Outlined.Circle, contentDescription = null,
+                         tint = if (kept) Palette.accent else Palette.textTertiary, modifier = Modifier.size(24.dp))
                 }
             }
         }
@@ -1524,4 +1561,66 @@ private fun BackupStep() {
             Text(labels["backupLater"].orEmpty(), style = NoopType.footnote, color = Palette.textTertiary, textAlign = TextAlign.Center)
         }
     }
+}
+
+/**
+ * A coloured symbol tile for the onboarding's choices, as iOS's `OnboardingIcon`: the choice's system colour as a soft
+ * gradient, a white symbol, a shadow in the same colour, so each choice reads by its colour before its words.
+ */
+@Composable
+private fun OnboardingIcon(symbol: String, role: String, size: androidx.compose.ui.unit.Dp) {
+    val color = onboardingColor(role)
+    val shape = RoundedCornerShape(size * 0.28f)
+    Box(
+        Modifier.size(size)
+            .shadow(6.dp, shape, ambientColor = color, spotColor = color)
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(androidx.compose.ui.graphics.lerp(color, androidx.compose.ui.graphics.Color.White, 0.18f), color))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(onboardingSymbol(symbol), contentDescription = null, tint = androidx.compose.ui.graphics.Color.White,
+             modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+/** The colour role the core names (`AppleInspiredColorRole` on iOS) from the system palette both apps share. */
+@Composable
+private fun onboardingColor(role: String): androidx.compose.ui.graphics.Color {
+    val t = com.noop.ui.forge.ForgeTokens.Color
+    val c = when (role) {
+        "blue" -> t.systemBlue; "teal" -> t.systemTeal; "cyan" -> t.systemCyan; "indigo" -> t.systemIndigo
+        "purple" -> t.systemPurple; "pink" -> t.systemPink; "red" -> t.systemRed; "orange" -> t.systemOrange
+        "yellow" -> t.systemYellow; "green" -> t.systemGreen; "mint" -> t.systemMint; "brown" -> t.systemBrown
+        else -> t.systemGray
+    }
+    return androidx.compose.ui.graphics.Color(if (androidx.compose.foundation.isSystemInDarkTheme()) c.dark else c.light)
+}
+
+/** The SF Symbol the core names, as the nearest Material icon. */
+private fun onboardingSymbol(symbol: String): androidx.compose.ui.graphics.vector.ImageVector = when (symbol) {
+    "moon.stars.fill", "moon.zzz.fill" -> Icons.Rounded.Bedtime
+    "leaf.fill" -> Icons.Rounded.Spa
+    "dumbbell.fill" -> Icons.Rounded.FitnessCenter
+    "figure.run" -> Icons.Rounded.DirectionsRun
+    "scalemass.fill" -> Icons.Rounded.MonitorWeight
+    "heart.fill", "bolt.heart.fill" -> Icons.Rounded.Favorite
+    "waveform.path.ecg" -> Icons.Rounded.MonitorHeart
+    "bolt.fill" -> Icons.Rounded.Bolt
+    "bed.double.fill" -> Icons.Rounded.Hotel
+    "chart.bar.fill" -> Icons.Rounded.BarChart
+    "calendar.badge.clock" -> Icons.Rounded.EventAvailable
+    "flame.fill" -> Icons.Rounded.LocalFireDepartment
+    "flame.circle.fill" -> Icons.Rounded.Whatshot
+    "fork.knife" -> Icons.Rounded.Restaurant
+    "wind", "lungs.fill" -> Icons.Rounded.Air
+    "moon.fill" -> Icons.Rounded.DarkMode
+    "hourglass" -> Icons.Rounded.HourglassBottom
+    "gauge.with.dots.needle.33percent" -> Icons.Rounded.Speed
+    "figure.walk" -> Icons.Rounded.DirectionsWalk
+    "figure.stand" -> Icons.Rounded.Accessibility
+    "sun.max.fill" -> Icons.Rounded.WbSunny
+    "water.waves" -> Icons.Rounded.Waves
+    "circle.lefthalf.filled" -> Icons.Rounded.Contrast
+    else -> Icons.Rounded.Star
 }

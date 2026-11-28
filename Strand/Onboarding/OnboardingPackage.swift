@@ -38,13 +38,27 @@ enum OnboardingPackage: String, CaseIterable, Codable, Sendable {
 
     var symbol: String {
         switch self {
-        case .sleep: return "moon.zzz.fill"
+        case .sleep: return "moon.stars.fill"
         case .stress: return "leaf.fill"
         case .strength: return "dumbbell.fill"
         case .endurance: return "figure.run"
         case .weightLoss: return "scalemass.fill"
-        case .healthyAging: return "tree.fill"
+        case .healthyAging: return "heart.fill"
         case .justMeasure: return "waveform.path.ecg"
+        }
+    }
+
+    /// Its own colour (owner 2026-11-28: "Icons in unterschiedlichen Farben"), named as an
+    /// `AppleInspiredColorRole` so both apps resolve it from their own system palette.
+    var colorRole: String {
+        switch self {
+        case .sleep: return "indigo"
+        case .stress: return "mint"
+        case .strength: return "orange"
+        case .endurance: return "green"
+        case .weightLoss: return "teal"
+        case .healthyAging: return "pink"
+        case .justMeasure: return "blue"
         }
     }
 
@@ -89,6 +103,52 @@ enum OnboardingTile: String, CaseIterable, Codable, Sendable {
         case .momentum, .lastNight, .tonight, .trainingLoad, .lastWorkout, .nextSession, .energy, .nutrition, .breathe:
             return rawValue
         default: return "measure"
+        }
+    }
+
+    /// The tile's symbol and colour in the onboarding list, close to how Today draws the tile.
+    var symbol: String {
+        switch self {
+        case .momentum: return "bolt.fill"
+        case .lastNight: return "moon.zzz.fill"
+        case .tonight: return "bed.double.fill"
+        case .trainingLoad: return "chart.bar.fill"
+        case .lastWorkout: return "figure.run"
+        case .nextSession: return "calendar.badge.clock"
+        case .energy: return "flame.fill"
+        case .nutrition: return "fork.knife"
+        case .breathe: return "wind"
+        case .sleepTotal: return "moon.fill"
+        case .sleepDebt: return "hourglass"
+        case .hrv: return "waveform.path.ecg"
+        case .rhr: return "heart.fill"
+        case .stress: return "gauge.with.dots.needle.33percent"
+        case .respRate: return "lungs.fill"
+        case .steps: return "figure.walk"
+        case .vo2max: return "bolt.heart.fill"
+        case .hardMinutes: return "flame.circle.fill"
+        case .weight: return "scalemass.fill"
+        case .fitnessAge: return "figure.stand"
+        }
+    }
+
+    var colorRole: String {
+        switch self {
+        case .momentum: return "orange"
+        case .lastNight, .sleepTotal: return "indigo"
+        case .tonight, .sleepDebt: return "purple"
+        case .trainingLoad, .energy: return "orange"
+        case .lastWorkout, .steps: return "green"
+        case .nextSession: return "blue"
+        case .nutrition: return "green"
+        case .breathe: return "mint"
+        case .hrv: return "teal"
+        case .rhr, .hardMinutes: return "red"
+        case .stress: return "yellow"
+        case .respRate: return "cyan"
+        case .vo2max: return "pink"
+        case .weight: return "teal"
+        case .fitnessAge: return "mint"
         }
     }
 
