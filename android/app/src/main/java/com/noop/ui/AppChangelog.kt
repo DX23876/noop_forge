@@ -40,7 +40,7 @@ object AppChangelog {
         Release(
             version = "13.0.0",
             title = uiString(R.string.l10n_app_changelog_effort_recalibrated_2e0ebab7),
-            date = "October 2026",
+            date = "November 2026",
             items = listOf(
                 "**Effort, recalibrated.** One curve, fitted on 3,760 workouts that 15 people shared. A quiet day no longer adds up to a moderate one, and hard training counts for more.",
                 "**Your own maximum heart rate.** NOOP learns it from the peaks you hold in workouts. Settings shows where the value comes from, and a value you enter always wins.",

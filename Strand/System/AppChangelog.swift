@@ -31,7 +31,7 @@ enum AppChangelog {
         Release(
             version: "13.0.0",
             title: "Effort, recalibrated",
-            date: "October 2026",
+            date: "November 2026",
             items: [
                 "**Effort, recalibrated.** One curve, fitted on 3,760 workouts that 15 people shared. A quiet day no longer adds up to a moderate one, and hard training counts for more.",
                 "**Your own maximum heart rate.** NOOP learns it from the peaks you hold in workouts. Settings shows where the value comes from, and a value you enter always wins.",
