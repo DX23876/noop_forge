@@ -63,6 +63,7 @@ public struct OnboardingWizard: View {
     @State private var droppedTiles: Set<OnboardingTile> = []
 
     @State private var step: Step = Self.initialStep
+    @ObservedObject private var ambience = OnboardingAmbience.shared
 
     /// `--onboarding-step <name>` in a DEBUG build opens the wizard on that step, for simulator checks.
     private static var initialStep: Step {
@@ -128,7 +129,13 @@ public struct OnboardingWizard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StrandPalette.surfaceBase.ignoresSafeArea())
         // Reduce Motion: leave the ambient bloom at its resting frame (no breathing).
-        .onAppear { if !poseStill { glow = true } }
+        .onAppear {
+            if !poseStill { glow = true }
+            ambience.follow(progress: progress)
+            ambience.resumeIfWanted()
+        }
+        // The sound walks through the day with the steps.
+        .onChangeCompat(of: step) { _ in ambience.follow(progress: progress) }
         // Isolated live observation — a hidden watcher slides Scan → celebration on bond
         // without subscribing the whole wizard to per-tick updates.
         .background(BondWatcher(onBonded: handleBond))
@@ -186,6 +193,17 @@ public struct OnboardingWizard: View {
             }
 
             Spacer()
+
+            // The calm sound, always one tap away (onboarding round 7); off until switched on, remembered.
+            Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
+                Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(ambience.enabled ? StrandPalette.accent : StrandPalette.textTertiary)
+                    .frame(width: 32, height: 28)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(ambience.enabled ? "Sound off" : "Calm sound"))
+            .padding(.trailing, 8)
 
             Text("\(step.index + 1) / \(Step.flow.count)")
                 .font(StrandFont.captionNumber)
@@ -245,6 +263,7 @@ public struct OnboardingWizard: View {
 
     private func primaryAction() {
         if step.isLast {
+            ambience.finish()
             #if os(iOS)
             // The tour on Today starts as the onboarding ends (round 7): four things to do once, by hand.
             HelpTour.start()
@@ -350,6 +369,9 @@ private struct WelcomeStep: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
+                    .opacity(appear ? 1 : 0)
+                // The invitation to the calm sound: off by default, one tap to hear it.
+                WelcomeSoundInvite()
                     .opacity(appear ? 1 : 0)
                 Spacer()
             }
@@ -1755,5 +1777,24 @@ private extension View {
         } else {
             self
         }
+    }
+}
+
+/// "With a calm sound" on the first page: the invitation the concept asked for, rather than sound that starts by itself.
+private struct WelcomeSoundInvite: View {
+    @ObservedObject private var ambience = OnboardingAmbience.shared
+
+    var body: some View {
+        Button { ambience.toggle() } label: {
+            Label(ambience.enabled ? String(localized: "Calm sound is on") : String(localized: "With a calm sound"),
+                  systemImage: ambience.enabled ? "speaker.wave.2.fill" : "speaker.wave.2")
+                .font(StrandFont.subhead)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(StrandPalette.surfaceRaised))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(ambience.enabled ? StrandPalette.accent : StrandPalette.textSecondary)
+        .padding(.top, 8)
     }
 }

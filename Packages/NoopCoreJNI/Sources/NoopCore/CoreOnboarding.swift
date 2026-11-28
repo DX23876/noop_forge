@@ -33,7 +33,11 @@ enum CoreOnboarding {
          "backupCardMessage": String(localized: "A cloud folder or one on this phone. NOOP writes a backup there each day and keeps the last few."),
          "backupChoose": String(localized: "Choose a backup folder"),
          "backupLater": String(localized: "You can also do this later in Settings under Data & Backup."),
-         "whoopWarning": String(localized: "Keep the strap away from the official WHOOP app. It can install firmware that locks the strap for NOOP.")]
+         "whoopWarning": String(localized: "Keep the strap away from the official WHOOP app. It can install firmware that locks the strap for NOOP."),
+         "soundOff": String(localized: "Sound off"),
+         "sound": String(localized: "Calm sound"),
+         "soundIsOn": String(localized: "Calm sound is on"),
+         "withSound": String(localized: "With a calm sound")]
     }
 
     /// "Your heart right now: … beats a minute." for the bonded step.

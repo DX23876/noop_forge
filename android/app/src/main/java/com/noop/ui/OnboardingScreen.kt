@@ -1,5 +1,8 @@
 package com.noop.ui
 
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.FitnessCenter
@@ -141,7 +144,12 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
         if (live.bonded && page == OnboardingPage.Connect) pageIndex++
     }
 
+    // The sound walks through the day with the steps, if the wearer wants it.
+    LaunchedEffect(Unit) { OnboardingAmbience.resumeIfWanted(context) }
+    LaunchedEffect(pageIndex) { OnboardingAmbience.follow(pageIndex.toFloat() / (pages.size - 1).coerceAtLeast(1)) }
+
     fun complete() {
+        OnboardingAmbience.finish()
         // Onboarding deferred the foreground promotion; do it now if a strap is live.
         viewModel.promoteBackgroundConnectionIfActive()
         // The tour on Today starts as the onboarding ends (round 7), as on iOS.
@@ -307,6 +315,18 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
         ) {
             Overline("NOOP", color = Palette.accent)
             Spacer(Modifier.weight(1f))
+            // The calm sound, always one tap away (onboarding round 7, iOS's speaker button).
+            val context = LocalContext.current
+            val labels by produceState(emptyMap<String, String>()) {
+                value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+            }
+            Icon(if (OnboardingAmbience.enabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                 contentDescription = if (OnboardingAmbience.enabled) labels["soundOff"] else labels["sound"],
+                 tint = if (OnboardingAmbience.enabled) Palette.accent else Palette.textTertiary,
+                 modifier = Modifier.size(32.dp).clip(CircleShape)
+                     .clickable(role = androidx.compose.ui.semantics.Role.Switch) { OnboardingAmbience.toggle(context) }
+                     .padding(6.dp))
+            Spacer(Modifier.width(8.dp))
             Text(uiString(R.string.l10n_onboarding_screen_page_total_50b38f9a, page, total), style = NoopType.captionNumber, color = Palette.textTertiary)
         }
         Box(
@@ -443,6 +463,25 @@ private fun WelcomeStep() {
                 color = Palette.textTertiary,
                 textAlign = TextAlign.Center,
             )
+            // The invitation to the calm sound: off by default, one tap to hear it.
+            val context = LocalContext.current
+            val labels by produceState(emptyMap<String, String>()) {
+                value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+            }
+            Spacer(Modifier.height(20.dp))
+            Row(
+                Modifier.clip(CircleShape).background(Palette.surfaceRaised)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Switch) { OnboardingAmbience.toggle(context) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val on = OnboardingAmbience.enabled
+                Icon(if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeDown, contentDescription = null,
+                     tint = if (on) Palette.accent else Palette.textSecondary, modifier = Modifier.size(18.dp))
+                Text((if (on) labels["soundIsOn"] else labels["withSound"]).orEmpty(), style = NoopType.subhead,
+                     color = if (on) Palette.accent else Palette.textSecondary)
+            }
         }
     }
 }
