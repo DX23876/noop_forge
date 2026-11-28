@@ -60,6 +60,11 @@ struct ForgeTodayView: View {
     @AppStorage(ForgeDesignPrefs.todaySurfaceKey) private var surfacePercent = ForgeDesignPrefs.todaySurfaceDefault
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var editingWidgets = false
+    // The tour (`HelpTour`) and today's tip (`HelpTips`), onboarding round 7. Observed through the stored keys so a
+    // step done in the bell or the coach button moves the card on at once.
+    @AppStorage(HelpTour.activeKey) private var tourActive = false
+    @AppStorage(HelpTour.doneKey) private var tourDone = ""
+    @State private var tip: HelpTopic?
     @ObservedObject private var widgetStore = ForgeTodayWidgetStore.shared
     /// Today's session the morning note proposed, opened from the note itself.
     @ObservedObject private var planStore = CoachPlanStore.shared
@@ -102,6 +107,10 @@ struct ForgeTodayView: View {
     struct Snapshot: Equatable {
         var loaded = false
         var charge: ChargeDisplay = .noData
+        /// The first-week line (`FirstWeekLine`), or nil after the first seven days.
+        var firstWeek: String?
+        /// The week's look back, which the wearer can put away.
+        var firstWeekDismissible = false
         var rest: Double?
         var effortStored: Double?
         var effortDay = ""
@@ -148,6 +157,27 @@ struct ForgeTodayView: View {
                             HealthAlertBanner()
                             // The wearer's status stands under the title (`ForgeStatusChip`), not again here.
                             ActiveWorkoutIndicatorSection()
+                            // What NOOP is doing in the first week, so a new wearer knows why Charge is still empty.
+                            if let line = snapshot.firstWeek {
+                                ForgeFirstWeekLine(text: line, onClose: snapshot.firstWeekDismissible ? {
+                                    FirstWeekLine.dismissRecap()
+                                    withAnimation(.snappy) { snapshot.firstWeek = nil }
+                                } : nil)
+                            }
+                            // The tour, while it runs, at the top where the next step is easy to see.
+                            if tourActive, let step = HelpTour.current(coachAvailable: CoachFeaturePrefs.isEnabled) {
+                                ForgeTourCard(topic: step,
+                                              progress: HelpTour.progress(of: step, coachAvailable: CoachFeaturePrefs.isEnabled),
+                                              onSkip: { HelpTour.skip() })
+                                    .id(tourDone)
+                                    .transition(.opacity)
+                            }
+                            if let tip, !tourActive {
+                                ForgeTipCard(topic: tip, onClose: {
+                                    HelpTips.dismiss(tip)
+                                    withAnimation(.snappy) { self.tip = nil }
+                                }, onShow: tip.target.map { target in { router.open(help: target) } })
+                            }
                             if snapshot.loaded && repo.days.isEmpty {
                                 // First run: nothing recorded or imported yet. The same calm state Health and
                                 // Live show, with the one next step. The card reads the link itself (in its
@@ -241,6 +271,11 @@ struct ForgeTodayView: View {
         }
         .onAppear { seenBefore = seenAt }
         .onDisappear { seenAt = Date().timeIntervalSince1970 }
+        // Today's tip, about something on this page: at most one a day (`HelpTips`).
+        .task(id: tourActive) {
+            tip = HelpTips.next(visible: [.rings, .todayAdvice, .momentum, .status, .whoopApp],
+                                dayKey: Repository.logicalDayKey(Date()))
+        }
         // "Change your Today tiles" from the guide, the coach or the tour: the same editing a held tile starts.
         .onChange(of: router.presentTodayCustomization, initial: true) { _, asked in
             guard asked else { return }
@@ -275,6 +310,7 @@ struct ForgeTodayView: View {
     private var surfaceOpacity: Double { reduceTransparency ? 1 : Double(surfacePercent) / 100 }
 
     private func startEditingWidgets() {
+        HelpTour.mark(.editTiles, coachAvailable: CoachFeaturePrefs.isEnabled)
         withAnimation(.snappy) { editingWidgets = true }
         backToTop += 1
     }
@@ -283,14 +319,16 @@ struct ForgeTodayView: View {
     /// Customize Today sits there too, for a page with no tile to hold.
     private var addMenu: some View {
         Menu {
-            Button(action: onWorkout) {
+            Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onWorkout() }) {
                 if model?.activeWorkout != nil {
                     Label("Back to workout", systemImage: "figure.run")
                 } else {
                     Label("Start workout", systemImage: "figure.run")
                 }
             }
-            Button(action: onLog) { Label("Add entry", systemImage: "square.and.pencil") }
+            Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() }) {
+                Label("Add entry", systemImage: "square.and.pencil")
+            }
             Divider()
             Button { startEditingWidgets() } label: { Label("Customize Today", systemImage: "square.grid.2x2") }
         } label: {
@@ -1879,6 +1917,9 @@ struct ForgeTodayView: View {
         let displayDay = repo.today ?? allDays.last(where: { $0.day == todayKey })
         var next = Snapshot()
         next.charge = ChargeDisplay.resolve(days: allDays, displayDay: displayDay, selectedDayKey: todayKey, isToday: true)
+        let firstWeek = FirstWeekLine.line(days: allDays, todayKey: todayKey)
+        next.firstWeek = firstWeek?.text
+        next.firstWeekDismissible = firstWeek?.dismissible ?? false
         let restSeries = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 30)
         let restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         next.rest = DashboardRestScore.value(day: todayKey, days: allDays, importedSleep: repo.importedSleep, restTraits: repo.restTraits)
@@ -2188,4 +2229,99 @@ private struct ForgeHeroChamber: ViewModifier {
     }
 }
 
+/// The first-week line under Today's header: a quiet row with a calendar symbol, no card of its own.
+private struct ForgeFirstWeekLine: View {
+    let text: String
+    var onClose: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "calendar.badge.clock")
+                .font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.accent)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(ForgeFont.caption)
+                .foregroundStyle(ForgeColor.secondaryOnPicture)
+                .fixedSize(horizontal: false, vertical: true)
+            if let onClose {
+                Spacer(minLength: 0)
+                Button(action: onClose) { Image(systemName: "xmark") }
+                    .font(.system(.caption, weight: .semibold))
+                    .foregroundStyle(ForgeColor.tertiary)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Hide tip"))
+            }
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+/// One step of the tour (`HelpTour`): what to do, in the guide's words, and a way out. It moves on by itself once the
+/// wearer has done the step.
+private struct ForgeTourCard: View {
+    let topic: HelpTopic
+    let progress: String
+    let onSkip: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(progress)
+                    .font(.system(.caption, weight: .semibold))
+                    .foregroundStyle(ForgeColor.accent)
+                Spacer()
+                Button(action: onSkip) { Text("Skip the tour") }
+                    .font(.system(.caption, weight: .semibold))
+                    .foregroundStyle(ForgeColor.secondary)
+            }
+            Text(topic.title)
+                .font(.system(.headline))
+                .foregroundStyle(ForgeColor.text)
+            Text(topic.body)
+                .font(ForgeFont.caption)
+                .foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .forgeCard(radius: ForgeRadius.card, padding: 0)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// Today's tip (`HelpTips`): a topic about something on this page, with "Show me" and a way to put it away.
+private struct ForgeTipCard: View {
+    let topic: HelpTopic
+    let onClose: () -> Void
+    let onShow: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "lightbulb.fill")
+                .font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.accent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(topic.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text(topic.body).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let onShow {
+                    Button(action: onShow) { Label("Show me", systemImage: "arrow.right.circle.fill") }
+                        .font(.system(.caption, weight: .semibold))
+                        .foregroundStyle(ForgeColor.accent)
+                        .buttonStyle(.plain)
+                }
+            }
+            Spacer(minLength: 0)
+            Button(action: onClose) { Image(systemName: "xmark") }
+                .font(.system(.caption, weight: .semibold))
+                .foregroundStyle(ForgeColor.tertiary)
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Hide tip"))
+        }
+        .padding(12)
+        .forgeCard(radius: ForgeRadius.card, padding: 0)
+    }
+}
 #endif
+

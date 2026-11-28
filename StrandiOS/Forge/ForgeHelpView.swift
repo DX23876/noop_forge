@@ -10,6 +10,7 @@ import StrandDesign
 struct ForgeHelpView: View {
     @EnvironmentObject private var router: NavRouter
     @State private var query = ""
+    @State private var tipsOn = HelpTips.isEnabled()
 
     private var found: [HelpTopic] { HelpCatalog.search(query) }
 
@@ -22,6 +23,17 @@ struct ForgeHelpView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
                 searchField
+                HStack(spacing: 12) {
+                    Button { HelpTour.start(); router.open(help: .today) } label: {
+                        Label("Start the tour", systemImage: "hand.tap.fill")
+                            .font(.system(.subheadline, weight: .semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    Spacer()
+                    Toggle(isOn: $tipsOn) { Text("Tips").font(.system(.subheadline)) }
+                        .fixedSize()
+                        .onChange(of: tipsOn) { _, on in HelpTips.setEnabled(on) }
+                }
                 if found.isEmpty {
                     Text("Nothing found. Try another word or ask the coach.")
                         .font(ForgeFont.body)

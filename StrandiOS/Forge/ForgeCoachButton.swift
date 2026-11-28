@@ -13,7 +13,10 @@ struct ForgeCoachButton: View {
 
     var body: some View {
         if let openCoach {
-            Button(action: { openCoach(CoachEntryPage(kind: page, day: day, suggestions: Self.suggestions(for: page))) }) {
+            Button(action: {
+                HelpTour.mark(.coach)
+                openCoach(CoachEntryPage(kind: page, day: day, suggestions: Self.suggestions(for: page)))
+            }) {
                 // The one control in the header's row that leads, on the accent (owner 2026-11-28).
                 ForgeHeaderIcon(symbol: "sparkles", prominent: true)
                     .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().padding(4) }

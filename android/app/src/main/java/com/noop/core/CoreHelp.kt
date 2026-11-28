@@ -30,4 +30,54 @@ object CoreHelp {
 
     fun topic(o: JSONObject) = Topic(o.getString("id"), o.getString("title"), o.getString("body"),
                                      o.optString("symbol"), o.optString("target"))
+
+    /** The first-week line for Today (`today.firstWeek`) and whether it can be put away (the look back), or null. */
+    fun firstWeek(): Pair<String, Boolean>? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("today.firstWeek", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val line = o.optString("line").takeIf { it.isNotEmpty() } ?: return null
+        return line to o.optString("dismissible").isNotEmpty()
+    }
+
+    fun dismissFirstWeek() { if (SwiftCore.available) SwiftCore.call("today.firstWeekDismiss", "{}") }
+}
+
+/**
+ * The tour on Today and the tips with a brake, from the shared core (`HelpTour`, `HelpTips`; ops `tour.*`, `tips.*`),
+ * so both apps walk the same steps and give the same one tip a day. Blocking; call off the main thread.
+ */
+object CoreHelpTour {
+    data class Step(val topic: CoreHelp.Topic, val progress: String, val skip: String)
+
+    fun current(coach: Boolean): Step? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("tour.current", JSONObject().put("coach", coach).toString())
+            ?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val s = o.optJSONObject("step") ?: return null
+        return Step(CoreHelp.topic(s.getJSONObject("topic")), s.optString("progress"), s.optString("skip"))
+    }
+
+    fun mark(topic: String, coach: Boolean) {
+        if (SwiftCore.available) SwiftCore.call("tour.mark", JSONObject().put("topic", topic).put("coach", coach).toString())
+    }
+
+    fun start() { if (SwiftCore.available) SwiftCore.call("tour.start", "{}") }
+    fun skip() { if (SwiftCore.available) SwiftCore.call("tour.skip", "{}") }
+
+    fun tip(visible: List<String>): CoreHelp.Topic? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("tips.next", JSONObject().put("visible", org.json.JSONArray(visible)).toString())
+            ?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        return o.optJSONObject("tip")?.let { CoreHelp.topic(it) }
+    }
+
+    fun dismissTip(topic: String) {
+        if (SwiftCore.available) SwiftCore.call("tips.dismiss", JSONObject().put("topic", topic).toString())
+    }
+
+    fun tipsEnabled(set: Boolean? = null): Boolean {
+        if (!SwiftCore.available) return true
+        val args = JSONObject().apply { if (set != null) put("set", set) }.toString()
+        return SwiftCore.call("tips.enabled", args)?.let { runCatching { JSONObject(it).optBoolean("enabled", true) }.getOrNull() } ?: true
+    }
 }

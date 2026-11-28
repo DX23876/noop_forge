@@ -854,6 +854,40 @@ public enum CoreCall {
         case "help.topics":
             // The How it works page: the shared help source, filtered by the search field (`HelpCatalog`).
             return CoreRead.json(CoreHelp.topics(query: string("query")))
+        case "today.firstWeek":
+            // The line at the top of Today in the first week (`FirstWeekLine`).
+            return CoreRead.json(await CoreHelp.firstWeek(reader: reader))
+        case "onboarding.packages":
+            return CoreRead.json(CoreOnboarding.packages())
+        case "onboarding.tiles":
+            // The tiles the ranked picks propose (`OnboardingPackage.tiles`); `save` keeps the picks.
+            return CoreRead.json(CoreOnboarding.tiles(picked: args["picked"] as? [String] ?? [],
+                                                      save: args["save"] as? Bool ?? false))
+        case "onboarding.heartLine":
+            return CoreRead.json(["text": CoreOnboarding.heartLine(int("bpm", 0))])
+        case "tour.current":
+            // The tour step to show on Today (`HelpTour`), or null.
+            return CoreRead.json(["step": CoreHelp.tourCurrent(coachAvailable: args["coach"] as? Bool ?? false)])
+        case "tour.mark":
+            HelpTopic(rawValue: string("topic")).map { HelpTour.mark($0, coachAvailable: args["coach"] as? Bool ?? false) }
+            return ok(true)
+        case "tour.start":
+            HelpTour.start(); return ok(true)
+        case "tour.skip":
+            HelpTour.skip(); return ok(true)
+        case "tips.next":
+            // One tip a day about a place on screen (`HelpTips`), or null.
+            return CoreRead.json(["tip": CoreHelp.tip(visible: args["visible"] as? [String] ?? [], dayKey: LogicalDay.key(Date()))])
+        case "tips.dismiss":
+            HelpTopic(rawValue: string("topic")).map { HelpTips.dismiss($0) }
+            return ok(true)
+        case "tips.enabled":
+            if let on = args["set"] as? Bool { HelpTips.setEnabled(on) }
+            return CoreRead.json(["enabled": HelpTips.isEnabled()])
+        case "today.firstWeekDismiss":
+            FirstWeekLine.dismissRecap(); return ok(true)
+        case "looks.list":
+            return CoreRead.json(CoreOnboarding.looks())
         case "help.split":
             // A coach reply without its "Show me" marker, and the topic that marker names.
             return CoreRead.json(CoreHelp.split(string("text")))

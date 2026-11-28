@@ -117,6 +117,19 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
     }
 }
 
+extension ForgeTodayWidget {
+    /// The widget an onboarding tile places (`OnboardingTile`), or nil for a kind this build cannot draw.
+    init?(onboarding tile: OnboardingTile) {
+        guard let kind = Kind(rawValue: tile.widgetKind) else { return nil }
+        if kind == .measure {
+            guard let key = tile.measureKey, let source = tile.measureSource else { return nil }
+            self.init(kind: .measure, key: key, source: source)
+        } else {
+            self.init(kind: kind)
+        }
+    }
+}
+
 /// The wearer's widgets, oldest first, kept as JSON in UserDefaults.
 @MainActor
 final class ForgeTodayWidgetStore: ObservableObject {
@@ -171,6 +184,8 @@ final class ForgeTodayWidgetStore: ObservableObject {
     }
 
     func add(_ w: ForgeTodayWidget) { widgets.append(w); save() }
+    /// The onboarding's proposal, kept by the wearer, in place of whatever was placed before (round 7).
+    func replace(with list: [ForgeTodayWidget]) { widgets = list; save() }
     func remove(_ id: UUID) { widgets.removeAll { $0.id == id }; save() }
 
     /// A resizable widget to its next size: small, two columns, the whole row.

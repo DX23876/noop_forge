@@ -12,7 +12,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = [ROOT / "Strand/Help/HelpCatalog.swift", ROOT / "Packages/NoopCoreJNI/Sources/NoopCore/CoreHelp.swift"]
+SOURCES = [ROOT / "Strand/Help/HelpCatalog.swift", ROOT / "Packages/NoopCoreJNI/Sources/NoopCore/CoreHelp.swift",
+           ROOT / "Strand/Data/FirstWeekLine.swift", ROOT / "Strand/Onboarding/OnboardingPackage.swift",
+           ROOT / "Packages/NoopCoreJNI/Sources/NoopCore/CoreOnboarding.swift", ROOT / "Strand/Forge/ForgeLook.swift",
+           ROOT / "Strand/Help/HelpTour.swift"]
 CATALOG = ROOT / "Strand/Resources/Localizable.xcstrings"
 LANGUAGES = ["de", "es", "fr", "it", "pl", "pt-PT", "ru", "zh-Hans", "zh-Hant"]
 # Short words the app already translated elsewhere, where a language may keep the English word.
@@ -22,7 +25,9 @@ SHARED = {"Today", "Training"}
 def help_sentences() -> list[str]:
     keys: list[str] = []
     for source in SOURCES:
-        keys += re.findall(r'String\(localized: "((?:[^"\\]|\\.)*)"\)', source.read_text(encoding="utf-8"))
+        found = re.findall(r'String\(localized: "((?:[^"\\]|\\.)*)"\)', source.read_text(encoding="utf-8"))
+        # An interpolated count is stored under its catalogue format.
+        keys += [re.sub(r"\\\([^)]*\)", "%lld", k) for k in found]
     return sorted(set(keys))
 
 

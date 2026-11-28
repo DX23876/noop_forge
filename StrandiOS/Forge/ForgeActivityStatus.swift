@@ -78,7 +78,7 @@ struct ForgeBellButton: View {
 
     var body: some View {
         let unread = updates.unreadCount
-        Button { open = true } label: {
+        Button { HelpTour.mark(.bell, coachAvailable: CoachFeaturePrefs.isEnabled); open = true } label: {
             ForgeHeaderIcon(symbol: unread > 0 ? "bell.fill" : "bell", glowing: unread > 0)
         }
         .buttonStyle(.plain)

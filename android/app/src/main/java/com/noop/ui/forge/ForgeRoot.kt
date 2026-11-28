@@ -66,6 +66,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 val suggestions = coachPageSuggestions(context, page.kind)
                 coachScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreCoach.page(page.kind, page.day, suggestions) }
             }
+            // The tour's coach step (`HelpTour`) is done once the coach has been opened.
+            coachScope.launch(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreHelpTour.mark("coach", true) }
             coachOpen = true
         } else null
     ForgeOverlayHost {

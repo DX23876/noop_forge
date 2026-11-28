@@ -1,5 +1,8 @@
 package com.noop.ui
 
+import androidx.compose.runtime.produceState
+import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.filled.Folder
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -99,6 +102,10 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     // multi-window) doesn't recreate the Activity and throw the user back to page 1.
     var pageIndex by rememberSaveable { mutableIntStateOf(0) }
     val page = pages[pageIndex]
+    // What matters to the wearer, in tap order, and the proposed tiles they took off (onboarding round 7).
+    var picked by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var dropped by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val live by viewModel.live.collectAsState()
 
     // The bonded celebration only makes sense once a strap is actually bonded. Auto-advance to it
@@ -111,6 +118,13 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     fun complete() {
         // Onboarding deferred the foreground promotion; do it now if a strap is live.
         viewModel.promoteBackgroundConnectionIfActive()
+        // The tour on Today starts as the onboarding ends (round 7), as on iOS.
+        com.noop.core.CoreHelpTour.start()
+        // Someone who chose no look gets Daylight, as on iOS.
+        if (!context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
+                .contains(com.noop.ui.forge.ForgeColorProfile.KEY)) {
+            com.noop.core.CoreLooks.list().firstOrNull { it.id == "daylight" }?.let { com.noop.core.CoreLooks.apply(context, it) }
+        }
         onFinished()
     }
 
@@ -143,6 +157,16 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
                     PackageManager.PERMISSION_GRANTED
                 if (needsNotif) { notifAdvanceLauncher.launch(Manifest.permission.POST_NOTIFICATIONS); return }
+            }
+            OnboardingPage.Tiles -> {
+                // Leaving the tiles sets Today up: the kept tiles in their proposed order, as iOS's `applyTiles`.
+                val keep = picked
+                val drop = dropped.toSet()
+                scope.launch {
+                    val tiles = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.tiles(keep, save = true) }
+                        .filter { it.id !in drop }
+                    com.noop.ui.forge.TodayWidgets.save(context, com.noop.ui.forge.TodayWidgets.fromOnboarding(tiles))
+                }
             }
             else -> {}
         }
@@ -190,7 +214,10 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     OnboardingPage.Connect -> ConnectStep(viewModel)
                     OnboardingPage.Bonded -> BondedStep(viewModel)
                     OnboardingPage.Profile -> ProfileStep()
+                    OnboardingPage.Priorities -> PrioritiesStep(picked) { picked = it }
+                    OnboardingPage.Tiles -> TilesStep(picked, dropped) { dropped = it }
                     OnboardingPage.Import -> ImportStep(viewModel)
+                    OnboardingPage.Backup -> BackupStep()
                     OnboardingPage.Notifications -> NotificationsStep()
                     OnboardingPage.Appearance -> AppearanceStep()
                     OnboardingPage.Done -> DoneStep()
@@ -228,7 +255,10 @@ private enum class OnboardingPage(val ctaRes: Int) {
     Connect(R.string.onboarding_cta_continue),
     Bonded(R.string.onboarding_cta_continue),
     Profile(R.string.onboarding_cta_save_continue),
+    Priorities(R.string.onboarding_cta_continue),
+    Tiles(R.string.onboarding_cta_continue),
     Import(R.string.onboarding_cta_continue),
+    Backup(R.string.onboarding_cta_continue),
     Notifications(R.string.onboarding_cta_continue),
     Appearance(R.string.onboarding_cta_continue),
     Done(R.string.onboarding_cta_enter);
@@ -454,6 +484,11 @@ private fun BluetoothStep() {
             )
             Checkline(uiString(R.string.onboarding_bluetooth_permission))
             Checkline(uiString(R.string.onboarding_whoop_pairing_mode))
+            // Onboarding round 7: warn before anyone opens the official app, which can lock the strap for good.
+            val warning by produceState("") {
+                value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels["whoopWarning"].orEmpty() }
+            }
+            if (warning.isNotEmpty()) Checkline(warning)
         }
     }
 }
@@ -656,6 +691,14 @@ private fun BondedStep(viewModel: AppViewModel) {
                 color = Palette.textSecondary,
                 textAlign = TextAlign.Center,
             )
+            // The first real moment (onboarding round 7): the wearer's own heart, live, before anything else.
+            live.heartRate?.let { bpm ->
+                val line by produceState("", bpm) { value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.heartLine(bpm) } }
+                if (line.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(line, style = NoopType.headline, color = Palette.statusPositive, textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }
@@ -1021,6 +1064,30 @@ private fun AppearanceStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
+            // Four ready looks (onboarding round 7, iOS `ForgeLook`); light or dark below, every detail later in Settings.
+            val looks by produceState(emptyList<com.noop.core.CoreLooks.Look>()) {
+                value = withContext(Dispatchers.IO) { com.noop.core.CoreLooks.list() }
+            }
+            var chosen by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(looks) { if (looks.isNotEmpty()) chosen = com.noop.core.CoreLooks.current(context, looks) }
+            looks.forEach { look ->
+                val on = chosen == look.id
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.surfaceRaised)
+                        .border(2.dp, if (on) Palette.accent else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(14.dp))
+                        .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
+                            com.noop.core.CoreLooks.apply(context, look); chosen = look.id
+                        }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(look.title, style = NoopType.headline, color = Palette.textPrimary)
+                        Text(look.blurb, style = NoopType.footnote, color = Palette.textSecondary)
+                    }
+                    if (on) Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Palette.accent)
+                }
+            }
             // Two mini look-swatches so the choice is concrete, in the Forge colours the app actually
             // wears (the classic warm-paper tokens are not shown anywhere any more). The one matching the
             // live theme carries an accent rim; System shows whichever the phone is currently on.
@@ -1337,3 +1404,124 @@ private val ONBOARDING_SEX_OPTIONS = listOf(
     OnboardingSexOption("female", R.string.onboarding_female),
     OnboardingSexOption("nonbinary", R.string.onboarding_other),
 )
+
+// MARK: - What matters to you (onboarding round 7)
+
+/** Up to three packages, ranked by tap order, as iOS's `PrioritiesStep`. Words and packages come from the core. */
+@Composable
+private fun PrioritiesStep(picked: List<String>, onChange: (List<String>) -> Unit) {
+    val data by produceState(com.noop.core.CoreOnboarding.Packages(emptyList(), 3, emptyMap())) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages() }
+    }
+    StepShell(title = data.labels["prioritiesTitle"].orEmpty(), subtitle = data.labels["prioritiesSubtitle"].orEmpty()) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            data.packages.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { p ->
+                        val rank = picked.indexOf(p.id).takeIf { it >= 0 }?.plus(1)
+                        PackageCard(p, rank, Modifier.weight(1f)) {
+                            onChange(when {
+                                rank != null -> picked - p.id
+                                picked.size < data.maxPicked -> picked + p.id
+                                else -> picked
+                            })
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PackageCard(p: com.noop.core.CoreOnboarding.Package, rank: Int?, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        modifier
+            .heightIn(min = 140.dp)
+            .clip(shape)
+            .background(Palette.surfaceRaised)
+            .border(2.dp, if (rank != null) Palette.accent else androidx.compose.ui.graphics.Color.Transparent, shape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(p.title, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+            if (rank != null) {
+                Box(Modifier.size(26.dp).clip(CircleShape).background(Palette.accent), contentAlignment = Alignment.Center) {
+                    Text(rank.toString(), style = NoopType.headline, color = Palette.surfaceBase)
+                }
+            }
+        }
+        Text(p.blurb, style = NoopType.footnote, color = Palette.textSecondary)
+    }
+}
+
+/** The tiles the picks propose, each with what it tells you, as iOS's `TilesStep`. Tapping one keeps or drops it. */
+@Composable
+private fun TilesStep(picked: List<String>, dropped: List<String>, onChange: (List<String>) -> Unit) {
+    val labels by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+    }
+    val tiles by produceState(emptyList<com.noop.core.CoreOnboarding.Tile>(), picked) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.tiles(picked, save = false) }
+    }
+    StepShell(title = labels["tilesTitle"].orEmpty(), subtitle = labels["tilesSubtitle"].orEmpty()) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.surfaceRaised)) {
+            tiles.forEachIndexed { i, t ->
+                val kept = t.id !in dropped
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = Palette.hairline, modifier = Modifier.padding(start = 52.dp))
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable(role = androidx.compose.ui.semantics.Role.Checkbox) {
+                            onChange(if (kept) dropped + t.id else dropped - t.id)
+                        }
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(if (kept) Icons.Filled.CheckCircle else Icons.Outlined.Circle, contentDescription = null,
+                         tint = if (kept) Palette.accent else Palette.textTertiary, modifier = Modifier.size(24.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(t.title, style = NoopType.headline, color = Palette.textPrimary)
+                        Text(t.sentence, style = NoopType.footnote, color = Palette.textSecondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Everything stays on this phone, so a backup folder early keeps a lost phone from losing the data. */
+@Composable
+private fun BackupStep() {
+    val context = LocalContext.current
+    val labels by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+    }
+    var chosen by remember { mutableStateOf(BackupSyncPrefs.treeUri(context) != null) }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(
+                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+        BackupSyncPrefs.setTreeUri(context, uri)
+        runCatching { BackupSync.reschedule(context) }
+        chosen = true
+    }
+    StepShell(title = labels["backupTitle"].orEmpty(), subtitle = labels["backupSubtitle"].orEmpty()) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+               verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            InfoCard(icon = Icons.Filled.Folder, tint = Palette.accent,
+                     title = labels["backupCardTitle"].orEmpty(), message = labels["backupCardMessage"].orEmpty())
+            androidx.compose.material3.OutlinedButton(onClick = { pickFolder.launch(null) }) {
+                Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Filled.Folder, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(labels["backupChoose"].orEmpty())
+            }
+            Text(labels["backupLater"].orEmpty(), style = NoopType.footnote, color = Palette.textTertiary, textAlign = TextAlign.Center)
+        }
+    }
+}

@@ -417,6 +417,21 @@ internal object TodayWidgets {
         context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit().putBoolean(BELOW_TIMELINE_KEY, below).apply()
     }
 
+    /**
+     * The widgets an onboarding proposal places (`OnboardingTile`, read through the core): a measure by its catalogue
+     * key turned into this store's spelling (a Key Metric where one exists), a card by its kind. Kinds this build
+     * has no card for are left out.
+     */
+    internal fun fromOnboarding(tiles: List<com.noop.core.CoreOnboarding.Tile>): List<TodayWidget> = tiles.mapNotNull { t ->
+        val kind = TodayWidget.Kind.entries.firstOrNull { it.raw == t.kind } ?: return@mapNotNull null
+        if (kind == TodayWidget.Kind.Measure) {
+            val catalog = t.key ?: return@mapNotNull null
+            val key = if (catalog == TodayWidget.SLEEP_KEY) catalog
+                      else KeyMetric.entries.firstOrNull { it.catalogKey() == catalog }?.raw ?: catalog
+            TodayWidget(kind = kind, key = key)
+        } else TodayWidget(kind = kind)
+    }
+
     internal fun save(context: Context, list: List<TodayWidget>) {
         context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE).edit().putString(KEY, encode(list)).apply()
     }

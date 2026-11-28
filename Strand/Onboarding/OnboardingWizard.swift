@@ -38,11 +38,29 @@ public struct OnboardingWizard: View {
     // handles the bond→celebration transition without re-rendering the root.
 
     private enum Step: Int, CaseIterable {
-        case welcome, what, expectations, bluetooth, wear, scan, bonded, profile, importData, notifications, appearance, done
+        case welcome, what, expectations, bluetooth, wear, scan, bonded, profile, priorities, tiles, importData, backup,
+             notifications, appearance, done
 
         var isFirst: Bool { self == .welcome }
         var isLast: Bool { self == .done }
+
+        /// The steps this platform walks. What matters to the wearer, the tiles it proposes and the backup are the
+        /// phone's (onboarding round 7): the Mac has no Forge Today and keeps its backup in its own pane.
+        static var flow: [Step] {
+            #if os(iOS)
+            return allCases
+            #else
+            return allCases.filter { ![.priorities, .tiles, .backup].contains($0) }
+            #endif
+        }
+
+        var index: Int { Self.flow.firstIndex(of: self) ?? 0 }
     }
+
+    /// The packages picked on the priorities step, in the order they were tapped (onboarding round 7).
+    @State private var picked: [OnboardingPackage] = []
+    /// Tiles the wearer took off the proposal on the tiles step.
+    @State private var droppedTiles: Set<OnboardingTile> = []
 
     @State private var step: Step = .welcome
     @State private var glow = false
@@ -73,7 +91,10 @@ public struct OnboardingWizard: View {
                     case .scan:       ScanStep(advance: advance)
                     case .bonded:     BondedStep()
                     case .profile:    ProfileStep()
+                    case .priorities: PrioritiesStep(picked: $picked)
+                    case .tiles:      TilesStep(tiles: OnboardingPackage.tiles(for: picked), dropped: $droppedTiles)
                     case .importData: ImportStep()
+                    case .backup:     BackupStep()
                     case .notifications: NotificationsStep()
                     case .appearance: AppearanceStep()
                     case .done:       DoneStep()
@@ -154,7 +175,7 @@ public struct OnboardingWizard: View {
 
             Spacer()
 
-            Text("\(step.rawValue + 1) / \(Step.allCases.count)")
+            Text("\(step.index + 1) / \(Step.flow.count)")
                 .font(StrandFont.captionNumber)
                 .foregroundStyle(StrandPalette.textTertiary)
         }
@@ -178,8 +199,8 @@ public struct OnboardingWizard: View {
     }
 
     private var progress: Double {
-        guard Step.allCases.count > 1 else { return 1 }
-        return Double(step.rawValue) / Double(Step.allCases.count - 1)
+        guard Step.flow.count > 1 else { return 1 }
+        return Double(step.index) / Double(Step.flow.count - 1)
     }
 
     private var ctaTitle: String {
@@ -192,7 +213,10 @@ public struct OnboardingWizard: View {
         case .scan:       return String(localized: "Continue")
         case .bonded:     return String(localized: "Continue")
         case .profile:    return String(localized: "Save & Continue")
+        case .priorities: return picked.isEmpty ? String(localized: "Skip for now") : String(localized: "Continue")
+        case .tiles:      return String(localized: "Set up my Today")
         case .importData: return String(localized: "Continue")
+        case .backup:     return String(localized: "Continue")
         case .notifications: return String(localized: "Continue")
         case .appearance: return String(localized: "Continue")
         case .done:       return String(localized: "Enter NOOP")
@@ -209,6 +233,15 @@ public struct OnboardingWizard: View {
 
     private func primaryAction() {
         if step.isLast {
+            #if os(iOS)
+            // The tour on Today starts as the onboarding ends (round 7): four things to do once, by hand.
+            HelpTour.start()
+            // Someone who chose no look gets Daylight, the one the concept settled on for a first start.
+            if UserDefaults.standard.object(forKey: NoopVisualStyle.ForgeColorProfile.storageKey) == nil {
+                ForgeLook.daylight.apply()
+                ForgeDesignPrefs.applyStoredProfile()
+            }
+            #endif
             onFinished()
         } else {
             advance()
@@ -242,13 +275,25 @@ public struct OnboardingWizard: View {
     }
 
     private func advanceStep() {
-        guard let next = Step(rawValue: step.rawValue + 1) else { onFinished(); return }
-        withAnimation(StrandMotion.gentle) { step = next }
+        if step == .tiles { applyTiles() }
+        let flow = Step.flow
+        guard step.index + 1 < flow.count else { onFinished(); return }
+        withAnimation(StrandMotion.gentle) { step = flow[step.index + 1] }
     }
 
     private func back() {
-        guard let prev = Step(rawValue: step.rawValue - 1) else { return }
-        withAnimation(StrandMotion.gentle) { step = prev }
+        guard step.index > 0 else { return }
+        withAnimation(StrandMotion.gentle) { step = Step.flow[step.index - 1] }
+    }
+
+    /// Leaving the tiles step sets Today up: the kept tiles in their proposed order replace the first set, and
+    /// the picks are kept so the app knows what matters to the wearer.
+    private func applyTiles() {
+        OnboardingPriorities.save(picked)
+        #if os(iOS)
+        let kept = OnboardingPackage.tiles(for: picked).filter { !droppedTiles.contains($0) }
+        ForgeTodayWidgetStore.shared.replace(with: kept.compactMap(ForgeTodayWidget.init(onboarding:)))
+        #endif
     }
 
     private var stepTransition: AnyTransition {
@@ -561,7 +606,7 @@ private struct ScanStep: View {
                     // Proactive 5/MG guidance (#130): the strap bonds to one host at a time, so a scan
                     // here finds nothing while it's still paired in the official WHOOP app.
                     if selectedModel == .whoop5mg {
-                        Text("WHOOP 5.0/MG pairs with one app at a time. If nothing's found, unpair it in the official WHOOP app and fully close that app, then Scan.")
+                        Text("WHOOP 5.0/MG pairs with one app at a time. If nothing is found, make sure no other phone or app is connected to it, then Scan. Keep the strap away from the official WHOOP app: it can install firmware that locks the strap for NOOP.")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .multilineTextAlignment(.center)
@@ -706,6 +751,14 @@ private struct BondedStep: View {
                     Text(batteryLine)
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
+                    // The first real moment (onboarding round 7): the wearer's own heart, live, before anything else.
+                    if let bpm = live.heartRate {
+                        Label(String(localized: "Your heart right now: \(bpm) beats a minute."), systemImage: "heart.fill")
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.statusPositive)
+                            .contentTransition(.numericText())
+                            .padding(.top, 6)
+                    }
                 }
                 .opacity(bloom ? 1 : 0)
                 Spacer()
@@ -1081,14 +1134,54 @@ private struct AppearanceStep: View {
         Binding(get: { AppearanceMode(rawValue: appearanceRaw) ?? .system },
                 set: { appearanceRaw = $0.rawValue })
     }
+    /// The colour profile, observed so a look's new colours redraw this page at once.
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = ""
+    @State private var look = ForgeLook.current()
+
     var body: some View {
         StepShell(title: String(localized: "Make it yours"),
                   subtitle: String(localized: "Choose how NOOP looks. The whole app updates as you tap. You can change this any time in Settings → Appearance.")) {
             VStack(spacing: 28) {
+                #if os(iOS)
+                // Four ready looks (onboarding round 7); light or dark below, every detail later in Settings.
+                VStack(spacing: 10) {
+                    ForEach(ForgeLook.allCases, id: \.self) { option in
+                        Button {
+                            option.apply()
+                            ForgeDesignPrefs.applyStoredProfile()
+                            profileRaw = UserDefaults.standard.string(forKey: NoopVisualStyle.ForgeColorProfile.storageKey) ?? ""
+                            withAnimation(StrandMotion.gentle) { look = option }
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: option.symbol)
+                                    .font(.system(size: 18, weight: .semibold))
+                                    .foregroundStyle(look == option ? StrandPalette.forgeOnAccent : StrandPalette.forgeAccent)
+                                    .frame(width: 38, height: 38)
+                                    .background(Circle().fill(look == option ? StrandPalette.forgeAccent : StrandPalette.accentMuted.opacity(0.5)))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(option.title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                                    Text(option.blurb).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                                if look == option {
+                                    Image(systemName: "checkmark").foregroundStyle(StrandPalette.forgeAccent)
+                                }
+                            }
+                            .padding(12)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceRaised))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(look == option ? .isSelected : [])
+                    }
+                }
+                .frame(maxWidth: 460)
+                #else
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 56, weight: .light))
                     .foregroundStyle(StrandPalette.accent)
                     .frame(height: 96)
+                #endif
                 SegmentedPillControl(AppearanceMode.allCases, selection: binding) { $0.label }
                     .frame(maxWidth: 320)
                 Text("System follows your \(Platform.deviceNoun)'s light or dark setting.")
@@ -1437,3 +1530,158 @@ private struct OnboardingPreview: View {
 
 #Preview("Onboarding") { OnboardingPreview() }
 #endif
+
+// MARK: - What matters to you (onboarding round 7)
+
+/// Up to three packages, ranked by the order they are tapped. Each proposes the tiles the next step lists.
+private struct PrioritiesStep: View {
+    @Binding var picked: [OnboardingPackage]
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    var body: some View {
+        StepShell(title: String(localized: "What matters to you?"),
+                  subtitle: String(localized: "Pick up to three, the most important first. I set up Today for them. You can change everything later.")) {
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(OnboardingPackage.allCases, id: \.self) { package in
+                    PackageTile(package: package, rank: picked.firstIndex(of: package).map { $0 + 1 }) {
+                        toggle(package)
+                    }
+                }
+            }
+            .frame(maxWidth: 520)
+        }
+    }
+
+    private func toggle(_ package: OnboardingPackage) {
+        withAnimation(StrandMotion.gentle) {
+            if let i = picked.firstIndex(of: package) {
+                picked.remove(at: i)
+            } else if picked.count < OnboardingPackage.maxPicked {
+                picked.append(package)
+            }
+        }
+    }
+}
+
+private struct PackageTile: View {
+    let package: OnboardingPackage
+    let rank: Int?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: package.symbol)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(rank == nil ? StrandPalette.forgeAccent : StrandPalette.forgeOnAccent)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(rank == nil ? StrandPalette.accentMuted.opacity(0.5) : StrandPalette.forgeAccent))
+                    Spacer()
+                    if let rank {
+                        Text("\(rank)")
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.forgeOnAccent)
+                            .frame(width: 26, height: 26)
+                            .background(Circle().fill(StrandPalette.forgeAccent))
+                    }
+                }
+                Text(package.title)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(package.blurb)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceRaised))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(rank == nil ? Color.clear : StrandPalette.forgeAccent, lineWidth: 2)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(rank == nil ? [] : .isSelected)
+        .accessibilityValue(rank.map { Text("Priority \($0)") } ?? Text(verbatim: ""))
+    }
+}
+
+/// The tiles the picks propose, each with what it tells you. Tapping one keeps or drops it.
+private struct TilesStep: View {
+    let tiles: [OnboardingTile]
+    @Binding var dropped: Set<OnboardingTile>
+
+    var body: some View {
+        StepShell(title: String(localized: "Your Today"),
+                  subtitle: String(localized: "These tiles fit what you picked. Keep the ones you want. Later you hold any tile on Today to move, resize or remove it.")) {
+            VStack(spacing: 0) {
+                ForEach(Array(tiles.enumerated()), id: \.element) { index, tile in
+                    if index > 0 { Divider().padding(.leading, 52) }
+                    Button { toggle(tile) } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: dropped.contains(tile) ? "circle" : "checkmark.circle.fill")
+                                .font(.system(size: 22))
+                                .foregroundStyle(dropped.contains(tile) ? StrandPalette.textTertiary : StrandPalette.accent)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(tile.title)
+                                    .font(StrandFont.headline)
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                                Text(tile.sentence)
+                                    .font(StrandFont.footnote)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(dropped.contains(tile) ? [] : .isSelected)
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceRaised))
+            .frame(maxWidth: 520)
+        }
+    }
+
+    private func toggle(_ tile: OnboardingTile) {
+        if dropped.contains(tile) { dropped.remove(tile) } else { dropped.insert(tile) }
+    }
+}
+
+/// Everything stays on this phone, so a backup folder early is what keeps a lost phone from losing the data.
+private struct BackupStep: View {
+    @State private var open = false
+
+    var body: some View {
+        StepShell(title: String(localized: "Keep a backup"),
+                  subtitle: String(localized: "NOOP keeps everything on this phone and nowhere else. A backup folder makes sure a lost or new phone does not mean lost data.")) {
+            VStack(spacing: 18) {
+                InfoCard(icon: "externaldrive.fill.badge.icloud", tint: StrandPalette.accent,
+                         title: String(localized: "A folder you choose"),
+                         message: String(localized: "iCloud Drive, a cloud folder or one on this phone. NOOP writes a backup there each day and keeps the last few."))
+                Button { open = true } label: {
+                    Label(String(localized: "Choose a backup folder"), systemImage: "folder.badge.plus")
+                        .font(StrandFont.headline)
+                }
+                .buttonStyle(.bordered)
+                Text("You can also do this later in Settings under Data & Backup.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .sheet(isPresented: $open) {
+            NavigationStack {
+                BackupSyncView()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { open = false } } }
+            }
+        }
+    }
+}

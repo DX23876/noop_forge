@@ -188,6 +188,19 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var helpSettingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
     var helpSettingsPage by remember { mutableStateOf<ForgeSettingsPage?>(null) }
     val helpTarget = ForgeHelpRequest.target
+    // The tour on Today (`HelpTour` in the core): a step is done when the wearer does it, so each of these marks one.
+    val coachOn = com.noop.ui.BottomBarStyleStore.coachEnabled
+    var tourRevision by remember { mutableIntStateOf(0) }
+    val tourScope = rememberCoroutineScope()
+    fun markTour(topic: String) {
+        tourScope.launch {
+            withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.mark(topic, coachOn) }
+            tourRevision++
+        }
+    }
+    LaunchedEffect(editingWidgets) { if (editingWidgets) markTour("editTiles") }
+    LaunchedEffect(updatesOpen) { if (updatesOpen) markTour("bell") }
+    LaunchedEffect(logOpen, startWorkout) { if (logOpen || startWorkout) markTour("logEntry") }
     LaunchedEffect(helpTarget) {
         val target = helpTarget ?: return@LaunchedEffect
         ForgeHelpRequest.target = null
@@ -414,6 +427,22 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // today, so a past day does not repeat it.
             val healthAlert by viewModel.healthAlert.collectAsState()
             if (shown == today) healthAlert?.let { com.noop.ui.IllnessBanner(it) }
+            // What NOOP is doing in the first week (`FirstWeekLine` in the core), so a new wearer knows why Charge is
+            // still empty. Read again after each analysis pass.
+            if (shown == today) {
+                val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+                var firstWeekGone by remember { mutableStateOf(false) }
+                val firstWeek by produceState<Pair<String, Boolean>?>(null, revision) {
+                    value = withContext(Dispatchers.IO) { com.noop.core.CoreHelp.firstWeek() }
+                }
+                firstWeek?.takeIf { !firstWeekGone }?.let { (line, dismissible) ->
+                    ForgeFirstWeekLine(line, onClose = if (dismissible) ({
+                        firstWeekGone = true
+                        tourScope.launch(Dispatchers.IO) { com.noop.core.CoreHelp.dismissFirstWeek() }
+                    }) else null)
+                }
+                ForgeTourAndTip(coachOn, tourRevision, onChanged = { tourRevision++ })
+            }
             // A status the wearer set themselves (ill, injured, on a break) suppresses the training
             // suggestions, so the page says it holds rather than going quiet. Today only: a status is about
             // now, not about the day being looked at.

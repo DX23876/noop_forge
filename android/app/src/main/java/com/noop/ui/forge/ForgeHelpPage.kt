@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.SettingsInputAntenna
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreHelp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 /**
  * Where a help topic's "Show me" asked to go (`HelpTarget` on iOS, the same keys). The shell closes what covers Today
@@ -89,6 +91,21 @@ internal fun ForgeHelpPage(title: String, onBack: () -> Unit) {
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+        var tipsOn by rememberSaveable { mutableStateOf(true) }
+        val pageScope = androidx.compose.runtime.rememberCoroutineScope()
+        androidx.compose.runtime.LaunchedEffect(Unit) { tipsOn = withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.tipsEnabled() } }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.OutlinedButton(onClick = {
+                pageScope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.start() }; ForgeHelpRequest.target = "today" }
+            }) { Text(page.labels["startTour"].orEmpty()) }
+            Spacer(Modifier.weight(1f))
+            Text(page.labels["tips"].orEmpty(), style = Forge.type.body, color = colors.text)
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            androidx.compose.material3.Switch(checked = tipsOn, onCheckedChange = { on ->
+                tipsOn = on
+                pageScope.launch(Dispatchers.IO) { com.noop.core.CoreHelpTour.tipsEnabled(on) }
+            })
+        }
         if (page.sections.isEmpty() && query.isNotBlank()) {
             Text(page.labels["empty"].orEmpty(), style = Forge.type.body, color = colors.textSecondary)
         }
@@ -163,4 +180,75 @@ private fun helpIcon(symbol: String): ImageVector = when (symbol) {
     "externaldrive" -> Icons.Rounded.Storage
     "clock.arrow.circlepath" -> Icons.Rounded.History
     else -> Icons.Rounded.BugReport
+}
+
+/** The first-week line under Today's header (iOS `ForgeFirstWeekLine`): a quiet row, no card of its own. */
+@Composable
+internal fun ForgeFirstWeekLine(text: String, onClose: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+        verticalAlignment = Alignment.Top) {
+        Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
+        Text(text, style = Forge.type.caption, color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
+        if (onClose != null) {
+            Icon(Icons.Rounded.Close, contentDescription = null, tint = Forge.colors.textTertiary,
+                 modifier = Modifier.size(16.dp).clickable(role = Role.Button, onClick = onClose))
+        }
+    }
+}
+
+/**
+ * The tour step while the tour runs, else today's tip (`HelpTips`): as iOS's `ForgeTourCard` and `ForgeTipCard`,
+ * under the first-week line. [revision] moves on when a step was done here.
+ */
+@Composable
+internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> Unit) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val step by produceState<com.noop.core.CoreHelpTour.Step?>(null, revision, coachOn) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.current(coachOn) }
+    }
+    val labels by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { CoreHelp.topics("").labels }
+    }
+    val tip by produceState<CoreHelp.Topic?>(null, revision, step == null) {
+        value = if (step != null) null else withContext(Dispatchers.IO) {
+            com.noop.core.CoreHelpTour.tip(listOf("rings", "todayAdvice", "momentum", "status", "whoopApp"))
+        }
+    }
+    val colors = Forge.colors
+    val current = step
+    if (current != null) {
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(current.progress, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                         modifier = Modifier.weight(1f))
+                    Text(current.skip, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary,
+                         modifier = Modifier.clickable(role = Role.Button) {
+                             scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.skip() }; onChanged() }
+                         })
+                }
+                Text(current.topic.title, style = Forge.type.headline, color = colors.text)
+                Text(current.topic.body, style = Forge.type.caption, color = colors.textSecondary)
+            }
+        }
+        return
+    }
+    val t = tip ?: return
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
+            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Text(t.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                Text(t.body, style = Forge.type.caption, color = colors.textSecondary)
+                if (t.target.isNotEmpty()) {
+                    Text(labels["showMe"].orEmpty(), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                         color = colors.accent, modifier = Modifier.clickable(role = Role.Button) { ForgeHelpRequest.target = t.target })
+                }
+            }
+            Icon(Icons.Rounded.Close, contentDescription = labels["hideTip"], tint = colors.textTertiary,
+                 modifier = Modifier.size(18.dp).clickable(role = Role.Button) {
+                     scope.launch { withContext(Dispatchers.IO) { com.noop.core.CoreHelpTour.dismissTip(t.id) }; onChanged() }
+                 })
+        }
+    }
 }
