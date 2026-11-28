@@ -163,6 +163,11 @@ public enum StrandPalette {
     // MARK: Forge brand ember — the orange face of the NOOP Forge "F" (app icon, Today mark). Brand only,
     // never a data colour, so it does not follow the chart style.
     public static let forgeEmber = Color(light: "#D94A0A", dark: "#FF6A16")
+    /// Text and symbols on a `forgeEmber` fill: white on the deep light ember, ink on the bright dark one, where
+    /// white would fall under 3:1 (onboarding button, owner 2026-11-28).
+    public static let forgeOnEmber = Color(light: "#FFFFFF", dark: "#16181D")
+    /// A symbol or number on a bright system colour (mint, yellow, cyan), where white does not reach 3:1.
+    public static let inkOnBright = Color(light: "#16181D", dark: "#16181D")
 
     // MARK: Training's data teal — the colour the redesign lights worked muscles, a plan's training days
     // and a session's figure in. It lives here because Android draws the same figure from the generated

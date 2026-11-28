@@ -47,6 +47,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
@@ -288,7 +291,26 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     // hint is new. The Training tab keeps the advice in its own card.
     val fingerprint = (listOf(guidance?.advice?.key ?: "-", proposal?.id ?: "-") + hints.map { it.id }).joinToString("|")
     var hiddenRaw by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(TODAY_CARD_HIDDEN, "") ?: "") }
-    if (hiddenRaw == day + "\n" + fingerprint) return
+    var justHidden by remember { mutableStateOf(false) }
+    if (hiddenRaw == day + "\n" + fingerprint) {
+        // Right after a swipe: one line to take it back (iOS `todayCard`). It leaves on its own.
+        if (justHidden) {
+            LaunchedEffect(Unit) { kotlinx.coroutines.delay(8_000); justHidden = false }
+            ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space3) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.forge_today_hidden_line), style = Forge.type.caption,
+                         color = colors.textSecondary, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(ForgeMetrics.space2))
+                    androidx.compose.material3.TextButton(onClick = {
+                        com.noop.ui.NoopPrefs.of(context).edit().remove(TODAY_CARD_HIDDEN).apply()
+                        hiddenRaw = ""
+                        justHidden = false
+                    }) { Text(stringResource(R.string.forge_se_undo), color = colors.accent) }
+                }
+            }
+        }
+        return
+    }
     val tint = when (guidance?.advice?.stance) {
         "push" -> colors.charge
         "easy" -> colors.effort
@@ -313,15 +335,26 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                 val raw = day + "\n" + fingerprint
                 com.noop.ui.NoopPrefs.of(context).edit().putString(TODAY_CARD_HIDDEN, raw).apply()
                 hiddenRaw = raw
+                justHidden = true
             }
             value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
         },
     )
     androidx.compose.material3.SwipeToDismissBox(state = swipe, enableDismissFromStartToEnd = false, backgroundContent = {}) {
     // A wash of the advice's own colour from the top, as on iOS, so the card speaks in the rings' colours.
+    val hideLabel = stringResource(R.string.forge_momentum_hide)
     ForgeCard(Modifier.fillMaxWidth().animateContentSize()
-                  .background(androidx.compose.ui.graphics.Brush.verticalGradient(
-                      0f to tint.copy(alpha = 0.22f), 0.5f to tint.copy(alpha = 0f)), RoundedCornerShape(ForgeMetrics.cardRadius))) {
+                  // The swipe has a twin TalkBack offers, as iOS's long press does.
+                  .semantics {
+                      customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction(hideLabel) {
+                          val raw = day + "\n" + fingerprint
+                          com.noop.ui.NoopPrefs.of(context).edit().putString(TODAY_CARD_HIDDEN, raw).apply()
+                          hiddenRaw = raw
+                          justHidden = true
+                          true
+                      })
+                  },
+              wash = tint) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             guidance?.let { g -> AdviceSection(g, words?.first, onCoach = onPlan) }
             proposal?.let { p ->

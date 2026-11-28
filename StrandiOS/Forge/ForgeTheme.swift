@@ -330,6 +330,9 @@ struct ForgeCardSurface: View {
 struct ForgeCardModifier: ViewModifier {
     var radius: CGFloat = 26
     var padding: CGFloat = 16
+    /// A wash of this colour from the top edge, drawn in the card's own shape so it reaches every edge and follows
+    /// the corners (the Today card's advice colour, owner 2026-11-28).
+    var wash: Color? = nil
     /// The redesign's glass when no Card transparency was ever chosen.
     static let defaultGlassPercent = 78
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
@@ -348,6 +351,10 @@ struct ForgeCardModifier: ViewModifier {
             .background {
                 ZStack {
                     shape.fill(ForgeColor.card.opacity(opacity))
+                    if let wash {
+                        shape.fill(LinearGradient(colors: [wash.opacity(0.22), wash.opacity(0)],
+                                                  startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6)))
+                    }
                 }
                 .shadow(color: .black.opacity(light ? 0.07 : 0), radius: 14, x: 0, y: 5)
             }
@@ -371,8 +378,8 @@ enum ForgeOpacity {
 }
 
 extension View {
-    func forgeCard(radius: CGFloat = ForgeRadius.card, padding: CGFloat = 16) -> some View {
-        modifier(ForgeCardModifier(radius: radius, padding: padding))
+    func forgeCard(radius: CGFloat = ForgeRadius.card, padding: CGFloat = 16, wash: Color? = nil) -> some View {
+        modifier(ForgeCardModifier(radius: radius, padding: padding, wash: wash))
     }
 
     /// Small round or capsule glass control (header buttons, chips over a sky).

@@ -83,6 +83,8 @@ struct ForgeTodayView: View {
     /// Hints put away for the day, as "day|id" lines of today only.
     @AppStorage("forge.today.hintDismissed") private var hintDismissedRaw = ""
     @AppStorage(TodayCardHidden.key) private var todayCardHiddenRaw = ""
+    /// The card was swiped away in this visit: the undo line shows for a few seconds.
+    @State private var todayCardJustHidden = false
     /// The other candidates under the hint are open.
     /// The why sheet asked for the coach settings: they open when the sheet has closed.
     @State private var openCoachSettingsAfterWhy = false
@@ -1218,13 +1220,35 @@ struct ForgeTodayView: View {
             proposal: proposal?.id.uuidString, hints: hints.map(\.id))
         let hiddenToday = TodayCardHidden.isHidden(raw: todayCardHiddenRaw, day: Repository.logicalDayKey(Date()),
                                                    fingerprint: fingerprint)
+        let hide = {
+            withAnimation(.snappy) {
+                todayCardHiddenRaw = TodayCardHidden.raw(day: Repository.logicalDayKey(Date()), fingerprint: fingerprint)
+                todayCardJustHidden = true
+            }
+        }
+        if (guidance != nil || proposal != nil || !hints.isEmpty) && hiddenToday && todayCardJustHidden {
+            // Right after a swipe: one line to take it back, as a removed row offers its undo. It leaves on its own.
+            HStack(spacing: 10) {
+                Image(systemName: "eye.slash").foregroundStyle(ForgeColor.secondary)
+                Text("Today's advice is hidden until something changes.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                ForgeChip(title: String(localized: "Undo"), prominent: true) {
+                    withAnimation(.snappy) { todayCardHiddenRaw = ""; todayCardJustHidden = false }
+                }
+            }
+            .forgeCard(radius: ForgeRadius.card, padding: 12)
+            .padding(.top, 4)
+            .transition(.opacity)
+            .task {
+                try? await Task.sleep(for: .seconds(8))
+                withAnimation(.easeOut) { todayCardJustHidden = false }
+            }
+        }
         if (guidance != nil || proposal != nil || !hints.isEmpty) && !hiddenToday {
             let tint = guidance.map { adviceTint($0.advice.stance) } ?? ForgeColor.accent
-            MomentumSwipeToHide(onHide: {
-                withAnimation(.snappy) {
-                    todayCardHiddenRaw = TodayCardHidden.raw(day: Repository.logicalDayKey(Date()), fingerprint: fingerprint)
-                }
-            }) {
+            MomentumSwipeToHide(onHide: hide) {
             VStack(alignment: .leading, spacing: 14) {
                 if let guidance { adviceSection(guidance) }
                 if let proposal { proposalRow(proposal) }
@@ -1240,15 +1264,14 @@ struct ForgeTodayView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // A wash of the advice's own colour from the top, so the card speaks in the same colours as the rings
-            // above it instead of standing as a grey block (owner 2026-11-28).
-            .background(alignment: .top) {
-                LinearGradient(colors: [tint.opacity(0.22), tint.opacity(0.0)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 180)
-                    .allowsHitTesting(false)
-            }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            // above it instead of standing as a grey block (owner 2026-11-28). Drawn in the card's shape.
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: tint)
             .padding(.top, 4)
             .environment(\.forgeAdviceTint, tint)
+            // The swipe has a visible twin: a long press offers the same, so it can be found without knowing it.
+            .contextMenu {
+                Button { hide() } label: { Label("Hide this message for today", systemImage: "eye.slash") }
+            }
             }
         }
     }

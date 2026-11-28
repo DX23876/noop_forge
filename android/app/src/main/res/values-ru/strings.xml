@@ -8297,4 +8297,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="food_full_free_sugar">Без вычета до одной двадцатой калорий</string>
     <string name="food_full_sat_fat">Без вычета до одной десятой калорий</string>
     <string name="food_full_processed_meat">Без вычета без колбас и копчёностей</string>
+    <string name="onboarding_welcome_forge">Добро пожаловать в NOOP Forge</string>
+    <string name="onboarding_done_picture">Каждый удар, каждая ночь, каждый день сплетаются в одну спокойную картину тебя.</string>
+    <string name="onboarding_cta_enter_forge">Открыть NOOP Forge</string>
+    <string name="forge_today_hidden_line">Совет на сегодня скрыт, пока что-то не изменится.</string>
 </resources>

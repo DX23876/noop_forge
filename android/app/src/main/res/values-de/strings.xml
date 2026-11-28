@@ -8292,4 +8292,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="food_full_free_sugar">Kein Abzug bis zu einem Zwanzigstel deiner Kalorien</string>
     <string name="food_full_sat_fat">Kein Abzug bis zu einem Zehntel deiner Kalorien</string>
     <string name="food_full_processed_meat">Kein Abzug ohne Wurst und Geräuchertes</string>
+    <string name="onboarding_welcome_forge">Willkommen bei NOOP Forge</string>
+    <string name="onboarding_done_picture">Jeder Schlag, jede Nacht, jeder Tag, verwoben zu einem ruhigen Bild von dir.</string>
+    <string name="onboarding_cta_enter_forge">NOOP Forge starten</string>
+    <string name="forge_today_hidden_line">Der Rat für heute ist ausgeblendet, bis sich etwas ändert.</string>
 </resources>

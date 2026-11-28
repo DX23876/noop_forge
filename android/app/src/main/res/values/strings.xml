@@ -8319,4 +8319,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fw_grams_of">%1$s / %2$s g</string>
     <string name="forge_help_title">Quick guide</string>
     <string name="forge_help_subtitle">Where things are and how they work</string>
+    <string name="onboarding_welcome_forge">Welcome to NOOP Forge</string>
+    <string name="onboarding_done_picture">Every beat, every night, every day, woven into one quiet picture of you.</string>
+    <string name="onboarding_cta_enter_forge">Enter NOOP Forge</string>
+    <string name="forge_today_hidden_line">Today\'s advice is hidden until something changes.</string>
 </resources>

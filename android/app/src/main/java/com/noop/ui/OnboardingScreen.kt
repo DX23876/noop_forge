@@ -103,6 +103,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -316,7 +317,7 @@ private enum class OnboardingPage(val ctaRes: Int) {
     Backup(R.string.onboarding_cta_continue),
     Notifications(R.string.onboarding_cta_continue),
     Appearance(R.string.onboarding_cta_continue),
-    Done(R.string.onboarding_cta_enter);
+    Done(R.string.onboarding_cta_enter_forge);
 }
 
 // MARK: - Shell
@@ -341,12 +342,20 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
             val labels by produceState(emptyMap<String, String>()) {
                 value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
             }
-            Icon(if (OnboardingAmbience.enabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
-                 contentDescription = if (OnboardingAmbience.enabled) labels["soundOff"] else labels["sound"],
-                 tint = if (OnboardingAmbience.enabled) Palette.accent else Palette.textTertiary,
-                 modifier = Modifier.size(32.dp).clip(CircleShape)
-                     .clickable(role = androidx.compose.ui.semantics.Role.Switch) { OnboardingAmbience.toggle(context) }
-                     .padding(6.dp))
+            // A full 48 dp target that says whether the sound is on (a switch with its state, not a flipping label).
+            Box(
+                Modifier.size(48.dp).clip(CircleShape)
+                    .toggleable(value = OnboardingAmbience.enabled, role = androidx.compose.ui.semantics.Role.Switch,
+                                onValueChange = { OnboardingAmbience.toggle(context) })
+                    .semantics { contentDescription = labels["sound"].orEmpty() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (OnboardingAmbience.enabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+                     contentDescription = null,
+                     tint = if (OnboardingAmbience.enabled) com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
+                            else Palette.textTertiary,
+                     modifier = Modifier.size(20.dp))
+            }
             Spacer(Modifier.width(8.dp))
             Text(uiString(R.string.l10n_onboarding_screen_page_total_50b38f9a, page, total), style = NoopType.captionNumber, color = Palette.textTertiary)
         }
@@ -362,7 +371,8 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
                     .fillMaxWidth(animated)
                     .height(3.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Palette.accent),
+                    // The Forge ember of the mark the flow opens with (owner 2026-11-28), as on iOS.
+                    .background(com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()),
             )
         }
     }
@@ -395,9 +405,10 @@ private fun OnboardingFooter(
         }
         Button(
             onClick = onNext,
+            // The Forge ember with its own text colour, so the label holds 3:1 in both looks (iOS `PrimaryButtonStyle`).
             colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.accent,
-                contentColor = Palette.surfaceBase,
+                containerColor = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard(),
+                contentColor = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeOnEmber.onboard(),
             ),
             modifier = Modifier.weight(1.4f),
         ) {
@@ -459,13 +470,7 @@ private fun WelcomeStep() {
             verticalArrangement = Arrangement.Center,
         ) {
             // The NOOP Forge mark (owner 2026-11-28), as on iOS: the app icon itself, in its light or dark form.
-            androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(R.drawable.forge_welcome_icon),
-                contentDescription = com.noop.ui.forge.BRAND,
-                modifier = Modifier.size(120.dp)
-                    .shadow(16.dp, RoundedCornerShape(27.dp), ambientColor = Palette.accent, spotColor = Palette.accent)
-                    .clip(RoundedCornerShape(27.dp)),
-            )
+            ForgeWelcomeMark(120.dp)
             Spacer(Modifier.height(18.dp))
             Text(
                 uiString(R.string.l10n_onboarding_screen_all_your_data_none_of_the_6fc6f26d),
@@ -512,19 +517,19 @@ private fun WhatItDoesStep() {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             FeatureRow(
                 icon = Icons.Filled.AutoGraph,
-                tint = Palette.accent,
+                role = "green",
                 title = uiString(R.string.l10n_onboarding_screen_see_recovery_clearly_d8db34a9),
                 body = uiString(R.string.onboarding_recovery_body),
             )
             FeatureRow(
                 icon = Icons.Filled.MonitorHeart,
-                tint = Palette.accent,
+                role = "red",
                 title = uiString(R.string.l10n_onboarding_screen_watch_your_heart_live_8c9c1267),
                 body = uiString(R.string.onboarding_live_hr_body),
             )
             FeatureRow(
                 icon = Icons.Filled.Lock,
-                tint = Palette.statusPositive,
+                role = "blue",
                 title = uiString(R.string.l10n_onboarding_screen_own_your_data_offline_997fe15e),
                 body = uiString(R.string.onboarding_local_data_body),
             )
@@ -539,8 +544,8 @@ private fun ExpectationsStep() {
         subtitle = uiString(R.string.onboarding_expectations_subtitle),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            AppChangelog.expectations.forEach { e ->
-                ExpectationCard(e)
+            AppChangelog.expectations.forEachIndexed { index, e ->
+                ExpectationCard(e, EXPECTATION_ROLES[index % EXPECTATION_ROLES.size])
             }
         }
     }
@@ -560,7 +565,7 @@ private fun BluetoothStep() {
             IconBadge(icon = Icons.Filled.Bluetooth, tint = Palette.accent, size = 86)
             InfoCard(
                 icon = Icons.Filled.Lock,
-                tint = Palette.statusPositive,
+                role = "green",
                 title = uiString(R.string.l10n_onboarding_screen_nothing_leaves_your_phone_502d5d0c),
                 message = uiString(R.string.onboarding_bluetooth_local_body),
             )
@@ -716,7 +721,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
 
             InfoCard(
                 icon = Icons.Filled.Lock,
-                tint = Palette.statusPositive,
+                role = "green",
                 title = uiString(R.string.l10n_onboarding_screen_this_can_run_while_you_finish_cd7ef783),
                 message = uiString(R.string.onboarding_connect_background_body),
             )
@@ -1043,7 +1048,7 @@ private fun ImportStep(viewModel: AppViewModel) {
             IconBadge(icon = Icons.Filled.Storage, tint = Palette.accent, size = 82)
             InfoCard(
                 icon = Icons.Filled.AutoGraph,
-                tint = Palette.accent,
+                role = "blue",
                 title = uiString(R.string.l10n_onboarding_screen_history_fills_the_dashboard_immediately_9728dde5),
                 message = uiString(R.string.onboarding_import_history_body),
             )
@@ -1118,7 +1123,7 @@ private fun NotificationsStep() {
             IconBadge(icon = Icons.Filled.Notifications, tint = Palette.accent, size = 86)
             InfoCard(
                 icon = Icons.Filled.Bluetooth,
-                tint = Palette.statusPositive,
+                role = "green",
                 title = uiString(R.string.l10n_onboarding_screen_a_quiet_ongoing_status_97bf2a44),
                 message = uiString(R.string.onboarding_notifications_status_body),
             )
@@ -1321,17 +1326,18 @@ private fun DoneStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            IconBadge(icon = Icons.Filled.CheckCircle, tint = Palette.statusPositive, size = 100)
+            // The flow closes on the mark it opened with (owner 2026-11-28, iOS `DoneStep`).
+            ForgeWelcomeMark(104.dp)
             Spacer(Modifier.height(22.dp))
             Text(
-                uiString(R.string.l10n_onboarding_screen_your_thread_starts_here_acdccf92),
+                uiString(R.string.onboarding_welcome_forge),
                 style = NoopType.title1,
                 color = Palette.textPrimary,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                uiString(R.string.l10n_onboarding_screen_every_beat_every_night_every_day_ab536123),
+                uiString(R.string.onboarding_done_picture),
                 style = NoopType.body,
                 color = Palette.textSecondary,
                 textAlign = TextAlign.Center,
@@ -1343,13 +1349,13 @@ private fun DoneStep() {
 // MARK: - Pieces
 
 @Composable
-private fun FeatureRow(icon: ImageVector, tint: Color, title: String, body: String) {
+private fun FeatureRow(icon: ImageVector, role: String, title: String, body: String) {
     NoopCard(padding = 16.dp) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            IconSquare(icon = icon, tint = tint)
+            OnboardingIcon(icon, role, 44.dp)
             Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(body, style = NoopType.subhead, color = Palette.textSecondary)
@@ -1359,13 +1365,13 @@ private fun FeatureRow(icon: ImageVector, tint: Color, title: String, body: Stri
 }
 
 @Composable
-private fun ExpectationCard(e: AppChangelog.Expectation) {
+private fun ExpectationCard(e: AppChangelog.Expectation, role: String) {
     NoopCard(padding = 14.dp) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            Icon(e.icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(22.dp))
+            OnboardingIcon(e.icon, role, 32.dp)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1378,13 +1384,13 @@ private fun ExpectationCard(e: AppChangelog.Expectation) {
 }
 
 @Composable
-private fun InfoCard(icon: ImageVector, tint: Color, title: String, message: String) {
+private fun InfoCard(icon: ImageVector, role: String, title: String, message: String) {
     NoopCard(padding = 16.dp) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            IconSquare(icon = icon, tint = tint)
+            OnboardingIcon(icon, role, 40.dp)
             Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
                 Text(title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(message, style = NoopType.subhead, color = Palette.textSecondary)
@@ -1539,7 +1545,7 @@ private fun PackageCard(p: com.noop.core.CoreOnboarding.Package, rank: Int?, mod
             Spacer(Modifier.weight(1f))
             if (rank != null) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                    Text(rank.toString(), style = NoopType.headline, color = androidx.compose.ui.graphics.Color.White)
+                    Text(rank.toString(), style = NoopType.headline, color = onboardingGlyph(p.color))
                 }
             }
         }
@@ -1607,7 +1613,7 @@ private fun BackupStep() {
     StepShell(title = labels["backupTitle"].orEmpty(), subtitle = labels["backupSubtitle"].orEmpty()) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            InfoCard(icon = Icons.Filled.Folder, tint = Palette.accent,
+            InfoCard(icon = Icons.Filled.Folder, role = "blue",
                      title = labels["backupCardTitle"].orEmpty(), message = labels["backupCardMessage"].orEmpty())
             androidx.compose.material3.OutlinedButton(onClick = { pickFolder.launch(null) }) {
                 Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Filled.Folder, contentDescription = null)
@@ -1624,7 +1630,37 @@ private fun BackupStep() {
  * gradient, a white symbol, a shadow in the same colour, so each choice reads by its colour before its words.
  */
 @Composable
-private fun OnboardingIcon(symbol: String, role: String, size: androidx.compose.ui.unit.Dp) {
+private fun OnboardingIcon(symbol: String, role: String, size: androidx.compose.ui.unit.Dp) =
+    OnboardingIcon(onboardingSymbol(symbol), role, size)
+
+/** A Forge token in the look the onboarding shows (the app's Appearance choice, as the Forge screens read it). */
+@Composable
+private fun com.noop.ui.forge.ForgeColor.onboard(): androidx.compose.ui.graphics.Color =
+    androidx.compose.ui.graphics.Color(if (com.noop.ui.forge.forgeDark()) dark else light)
+
+/** The expectation rows' colours in turn, as iOS's `ExpectationsStep.roles`. */
+private val EXPECTATION_ROLES = listOf("purple", "blue", "orange", "teal", "pink")
+
+/** The NOOP Forge mark the onboarding opens and closes with, as iOS's `ForgeWelcomeMark`. */
+@Composable
+private fun ForgeWelcomeMark(size: androidx.compose.ui.unit.Dp) {
+    val ember = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
+    val shape = RoundedCornerShape(size * 0.225f)
+    androidx.compose.foundation.Image(
+        painter = androidx.compose.ui.res.painterResource(R.drawable.forge_welcome_icon),
+        contentDescription = com.noop.ui.forge.BRAND,
+        modifier = Modifier.size(size).shadow(16.dp, shape, ambientColor = ember, spotColor = ember).clip(shape),
+    )
+}
+
+/** The symbol or number on a choice's colour: ink on the bright ones, where white stays under 3:1 (iOS `glyph`). */
+@Composable
+private fun onboardingGlyph(role: String): androidx.compose.ui.graphics.Color =
+    if (role in setOf("mint", "yellow", "cyan")) com.noop.ui.forge.ForgeTokens.StrandPalette.inkOnBright.onboard()
+    else androidx.compose.ui.graphics.Color.White
+
+@Composable
+private fun OnboardingIcon(vector: ImageVector, role: String, size: androidx.compose.ui.unit.Dp) {
     val color = onboardingColor(role)
     val shape = RoundedCornerShape(size * 0.28f)
     Box(
@@ -1635,7 +1671,7 @@ private fun OnboardingIcon(symbol: String, role: String, size: androidx.compose.
                 listOf(androidx.compose.ui.graphics.lerp(color, androidx.compose.ui.graphics.Color.White, 0.18f), color))),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(onboardingSymbol(symbol), contentDescription = null, tint = androidx.compose.ui.graphics.Color.White,
+        Icon(vector, contentDescription = null, tint = onboardingGlyph(role),
              modifier = Modifier.size(size * 0.5f))
     }
 }

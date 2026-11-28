@@ -8245,4 +8245,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="food_full_free_sugar">Niente in meno fino a un ventesimo delle tue calorie</string>
     <string name="food_full_sat_fat">Niente in meno fino a un decimo delle tue calorie</string>
     <string name="food_full_processed_meat">Niente in meno senza salumi e carni affumicate</string>
+    <string name="onboarding_welcome_forge">Benvenuto in NOOP Forge</string>
+    <string name="onboarding_done_picture">Ogni battito, ogni notte, ogni giorno, intrecciati in un\'immagine calma di te.</string>
+    <string name="onboarding_cta_enter_forge">Entra in NOOP Forge</string>
+    <string name="forge_today_hidden_line">Il consiglio di oggi è nascosto finché qualcosa non cambia.</string>
 </resources>

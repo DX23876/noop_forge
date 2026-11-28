@@ -188,7 +188,7 @@ public struct OnboardingWizard: View {
     private var topBar: some View {
         HStack {
             if step.isFirst {
-                Color.clear.frame(width: 64, height: 28)
+                Color.clear.frame(width: 64, height: 44)
             } else {
                 Button(action: back) {
                     HStack(spacing: 6) {
@@ -197,6 +197,8 @@ public struct OnboardingWizard: View {
                     }
                     .font(StrandFont.subhead)
                     .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Back")
@@ -204,16 +206,17 @@ public struct OnboardingWizard: View {
 
             Spacer()
 
-            // The calm sound, always one tap away (onboarding round 7); off until switched on, remembered.
+            // The calm sound, always one tap away (onboarding round 7); on from the start, switching it off is
+            // remembered. A full 44-point target.
             Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
                 Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     .font(StrandFont.subhead)
-                    .foregroundStyle(ambience.enabled ? StrandPalette.accent : StrandPalette.textTertiary)
-                    .frame(width: 32, height: 28)
+                    .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textTertiary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(ambience.enabled ? "Sound off" : "Calm sound"))
-            .padding(.trailing, 8)
 
             Text("\(step.index + 1) / \(Step.flow.count)")
                 .font(StrandFont.captionNumber)
@@ -259,7 +262,7 @@ public struct OnboardingWizard: View {
         case .backup:     return String(localized: "Continue")
         case .notifications: return String(localized: "Continue")
         case .appearance: return String(localized: "Continue")
-        case .done:       return String(localized: "Enter NOOP")
+        case .done:       return String(localized: "Enter NOOP Forge")
         }
     }
 
@@ -358,22 +361,30 @@ private struct BondWatcher: View {
 
 // MARK: - Step 1 · Welcome
 
-private struct WelcomeStep: View {
-    @State private var appear = false
-    @ViewBuilder private var welcomeMark: some View {
+/// The NOOP Forge mark the onboarding opens and closes with (owner 2026-11-28): the app icon itself, as it sits on
+/// the home screen, in its light or dark form.
+private struct ForgeWelcomeMark: View {
+    var size: CGFloat = 120
+    var body: some View {
         #if os(iOS)
+        let shape = RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
         Image("forge-welcome-icon")
             .resizable()
             .interpolation(.high)
-            .frame(width: 120, height: 120)
-            .clipShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 27, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+            .frame(width: size, height: size)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
             .shadow(color: StrandPalette.forgeEmber.opacity(0.35), radius: 16, y: 6)
             .accessibilityHidden(true)
         #else
-        ForgeMark(size: 96)
+        ForgeMark(size: size * 0.8)
         #endif
     }
+}
+
+private struct WelcomeStep: View {
+    @State private var appear = false
+    private var welcomeMark: some View { ForgeWelcomeMark() }
 
     var body: some View {
         StepShell {
@@ -387,6 +398,7 @@ private struct WelcomeStep: View {
                 Text("all your data, none of the cloud")
                     .font(StrandFont.title2)
                     .foregroundStyle(StrandPalette.textSecondary)
+                    .multilineTextAlignment(.center)
                     .opacity(appear ? 1 : 0)
                 Text("A private window into your recovery, sleep and strain. Read straight from your strap, kept only on \(Platform.deviceNounPhrase).")
                     .font(StrandFont.body)
@@ -410,22 +422,23 @@ private struct WhatItDoesStep: View {
     private struct Slide: Identifiable {
         let id = UUID()
         let icon: String
-        let tint: Color
+        /// Its colour as an `AppleInspiredColorRole`, drawn as the onboarding's own symbol tile.
+        let role: String
         let title: String
         let body: String
     }
 
     private let slides: [Slide] = [
         .init(icon: "circle.dashed.inset.filled",
-              tint: StrandPalette.accent,
+              role: "green",
               title: String(localized: "See recovery, beautifully"),
               body: String(localized: "A signature ring distils HRV, resting heart rate and sleep into one calm read on whether to push or rest.")),
         .init(icon: "waveform.path.ecg",
-              tint: StrandPalette.accent,
+              role: "red",
               title: String(localized: "Watch your heart, live"),
               body: String(localized: "Connect a WHOOP, a heart-rate strap or a gym machine and watch each beat in real time: heart rate, variability and zones as they happen. Already have history elsewhere? Import it from WHOOP, Apple Health, Oura, Fitbit or Garmin.")),
         .init(icon: "lock.shield",
-              tint: StrandPalette.statusPositive,
+              role: "blue",
               title: String(localized: "Own your data, offline"),
               body: String(localized: "Everything lives on \(Platform.deviceNounPhrase). No account, no sync, no cloud. Your thread is yours alone.")),
     ]
@@ -447,14 +460,7 @@ private struct WhatItDoesStep: View {
         var body: some View {
             StrandCard {
                 HStack(spacing: 16) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(slide.tint.opacity(0.14))
-                            .frame(width: 46, height: 46)
-                        Image(systemName: slide.icon)
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(slide.tint)
-                    }
+                    OnboardingIcon(symbol: slide.icon, role: slide.role, size: 44)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(slide.title)
                             .font(StrandFont.headline)
@@ -480,17 +486,15 @@ private struct WhatItDoesStep: View {
 
 private struct ExpectationsStep: View {
     @State private var shown = false
+    /// The rows' colours in turn, so each reads as its own point, as the choices later in the flow do.
+    static let roles = ["purple", "blue", "orange", "teal", "pink"]
     var body: some View {
         StepShell(title: String(localized: "What to expect"),
                   subtitle: String(localized: "A few honest words, so nothing's a surprise.")) {
             VStack(spacing: 12) {
                 ForEach(Array(AppChangelog.expectations.enumerated()), id: \.element.id) { index, e in
                     HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: e.icon)
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(StrandPalette.accent)
-                            .frame(width: 26)
-                            .padding(.top, 2)
+                        OnboardingIcon(symbol: e.icon, role: Self.roles[index % Self.roles.count], size: 32)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(e.title).font(StrandFont.headline)
                                 .foregroundStyle(StrandPalette.textPrimary)
@@ -529,11 +533,7 @@ private struct ExpectationsStep: View {
     /// identical to the rest of the list.
     private func expectationRow(icon: String, title: String, body: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(StrandPalette.accent)
-                .frame(width: 26)
-                .padding(.top, 2)
+            OnboardingIcon(symbol: icon, role: "indigo", size: 32)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.textPrimary)
@@ -579,7 +579,7 @@ private struct BluetoothStep: View {
 
                 InfoCard(
                     icon: "lock.fill",
-                    tint: StrandPalette.statusPositive,
+                    role: "green",
                     title: String(localized: "Nothing leaves your \(Platform.deviceNoun)"),
                     message: String(localized: "NOOP talks to your strap directly over Bluetooth Low Energy. There's no server in the middle. The connection is local, and so is every reading it pulls in.")
                 )
@@ -963,7 +963,7 @@ private struct ImportStep: View {
 
                 InfoCard(
                     icon: "clock.arrow.circlepath",
-                    tint: StrandPalette.accent,
+                    role: "blue",
                     title: String(localized: "History fills the dashboard immediately"),
                     message: String(localized: "A WHOOP export backfills recovery, strain, sleep and workouts. Apple Health can add HR, HRV, sleep, SpO₂, steps, workouts and weight.")
                 )
@@ -1106,7 +1106,7 @@ private struct NotificationsStep: View {
                 // directly over BLE.
                 InfoCard(
                     icon: "applewatch.radiowaves.left.and.right",
-                    tint: StrandPalette.statusPositive,
+                    role: "green",
                     title: String(localized: "A buzz, not a banner"),
                     message: String(localized: "NOOP taps your strap so an alert lands on your wrist instead of your screen. No need to reach for it. Everything stays on \(Platform.deviceNounPhrase).")
                 )
@@ -1119,7 +1119,7 @@ private struct NotificationsStep: View {
                 #else
                 InfoCard(
                     icon: "applewatch.radiowaves.left.and.right",
-                    tint: StrandPalette.statusPositive,
+                    role: "green",
                     title: String(localized: "A buzz, not a banner"),
                     message: String(localized: "When the \(Platform.deviceNoun) apps you choose send a notification, NOOP taps your strap: Slack, Calendar, Messages, whatever matters. Everything stays on \(Platform.deviceNounPhrase).")
                 )
@@ -1144,29 +1144,18 @@ private struct DoneStep: View {
         StepShell {
             VStack(spacing: 22) {
                 Spacer()
-                ZStack {
-                    Circle()
-                        .fill(StrandPalette.recovery100)
-                        .frame(width: 120, height: 120)
-                        .blur(radius: 64)
-                        .opacity(appear ? 0.5 : 0)
-                        .blendMode(.plusLighter)
-                    Image(systemName: "point.topleft.down.curvedto.point.bottomright.up")
-                        .font(.system(size: 52, weight: .light))
-                        .foregroundStyle(
-                            LinearGradient(gradient: StrandPalette.recoveryGradient,
-                                           startPoint: .topLeading, endPoint: .bottomTrailing)
-                        )
-                        .scaleEffect(appear ? 1 : 0.8)
-                        .opacity(appear ? 1 : 0)
-                }
-                .frame(height: 130)
+                // The flow closes on the mark it opened with (owner 2026-11-28: "Forge wie der Anfang"), over the
+                // evening picture of the day it walked through.
+                ForgeWelcomeMark(size: 104)
+                    .scaleEffect(appear ? 1 : 0.92)
+                    .opacity(appear ? 1 : 0)
 
                 VStack(spacing: 10) {
-                    Text("Your thread starts here.")
+                    Text("Welcome to NOOP Forge")
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Every beat, every night, every day, woven into one quiet picture of you. Welcome to NOOP.")
+                        .multilineTextAlignment(.center)
+                    Text("Every beat, every night, every day, woven into one quiet picture of you.")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.center)
@@ -1218,7 +1207,8 @@ private struct AppearanceStep: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                 Spacer(minLength: 0)
-                                OnboardingCheck(on: look == option, color: OnboardingIcon.color(option.colorRole))
+                                OnboardingCheck(on: look == option, color: OnboardingIcon.color(option.colorRole),
+                                                tick: OnboardingIcon.glyph(option.colorRole))
                             }
                             .padding(12)
                             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceRaised))
@@ -1396,11 +1386,11 @@ private struct ThreadProgress: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(StrandPalette.hairline)
+                // One colour, the Forge ember of the mark the flow opens with (owner 2026-11-28: no rainbow).
                 Capsule()
-                    .fill(LinearGradient(gradient: StrandPalette.recoveryGradient,
-                                         startPoint: .leading, endPoint: .trailing))
+                    .fill(StrandPalette.forgeEmber)
                     .frame(width: max(6, geo.size.width * progress))
-                    .shadow(color: StrandPalette.recovery078.opacity(0.6), radius: 6)
+                    .shadow(color: StrandPalette.forgeEmber.opacity(0.45), radius: 6)
                     .animation(StrandMotion.gentle, value: progress)
             }
         }
@@ -1411,20 +1401,14 @@ private struct ThreadProgress: View {
 
 private struct InfoCard: View {
     let icon: String
-    let tint: Color
+    /// The symbol tile's colour, an `AppleInspiredColorRole`, as every other choice in the onboarding.
+    let role: String
     let title: String
     let message: String
     var body: some View {
         StrandCard {
             HStack(alignment: .top, spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(tint.opacity(0.14))
-                        .frame(width: 40, height: 40)
-                    Image(systemName: icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(tint)
-                }
+                OnboardingIcon(symbol: icon, role: role, size: 40)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(title)
                         .font(StrandFont.headline)
@@ -1540,14 +1524,15 @@ private struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .frame(maxWidth: .infinity)
-            .foregroundStyle(Color.white)
+            // The Forge ember (owner 2026-11-28), with its own text colour so the label holds 3:1 in both looks.
+            .foregroundStyle(StrandPalette.forgeOnEmber)
             .padding(.vertical, 14)
             .padding(.horizontal, 20)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(configuration.isPressed ? StrandPalette.accentHover : StrandPalette.accent)
+                    .fill(StrandPalette.forgeEmber.opacity(configuration.isPressed ? 0.85 : 1))
             )
-            .shadow(color: StrandPalette.accent.opacity(0.4), radius: 12, y: 4)
+            .shadow(color: StrandPalette.forgeEmber.opacity(0.35), radius: 12, y: 4)
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .animation(StrandMotion.interactive, value: configuration.isPressed)
     }
@@ -1635,7 +1620,7 @@ private struct PackageTile: View {
                     if let rank {
                         Text("\(rank)")
                             .font(.system(.subheadline, design: .rounded, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(OnboardingIcon.glyph(package.colorRole))
                             .frame(width: 28, height: 28)
                             .background(Circle().fill(color.gradient))
                             .transition(.scale.combined(with: .opacity))
@@ -1679,12 +1664,14 @@ private struct PackageTile: View {
 struct OnboardingCheck: View {
     let on: Bool
     let color: Color
+    /// The tick on `color`: white, or ink where the colour is too bright for white.
+    var tick: Color = .white
 
     var body: some View {
         Image(systemName: on ? "checkmark.circle.fill" : "circle")
             .font(.system(size: 24))
             .symbolRenderingMode(on ? .palette : .monochrome)
-            .foregroundStyle(on ? Color.white : StrandPalette.textTertiary, color)
+            .foregroundStyle(on ? tick : StrandPalette.textTertiary, color)
             .accessibilityHidden(true)
     }
 }
@@ -1701,13 +1688,18 @@ struct OnboardingIcon: View {
         AppleInspiredColorRole(rawValue: role)?.color ?? StrandPalette.accent
     }
 
+    /// The symbol or number on that colour: ink on the bright ones (mint, yellow, cyan), where white stays under 3:1.
+    static func glyph(_ role: String) -> Color {
+        ["mint", "yellow", "cyan"].contains(role) ? StrandPalette.inkOnBright : .white
+    }
+
     var body: some View {
         let color = Self.color(role)
         let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
         Image(systemName: symbol)
             .symbolRenderingMode(.hierarchical)
             .font(.system(size: size * 0.46, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Self.glyph(role))
             .frame(width: size, height: size)
             .background(shape.fill(color.gradient))
             .overlay(shape.strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
@@ -1741,7 +1733,7 @@ private struct TilesStep: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 8)
-                            OnboardingCheck(on: !dropped.contains(tile), color: StrandPalette.forgeAccent)
+                            OnboardingCheck(on: !dropped.contains(tile), color: StrandPalette.forgeAccent, tick: StrandPalette.forgeOnAccent)
                         }
                         .padding(.vertical, 12)
                         .padding(.horizontal, 12)
@@ -1770,7 +1762,7 @@ private struct BackupStep: View {
         StepShell(title: String(localized: "Keep a backup"),
                   subtitle: String(localized: "NOOP keeps everything on this phone and nowhere else. A backup folder makes sure a lost or new phone does not mean lost data.")) {
             VStack(spacing: 18) {
-                InfoCard(icon: "externaldrive.fill.badge.icloud", tint: StrandPalette.accent,
+                InfoCard(icon: "externaldrive.fill.badge.icloud", role: "blue",
                          title: String(localized: "A folder you choose"),
                          message: String(localized: "iCloud Drive, a cloud folder or one on this phone. NOOP writes a backup there each day and keeps the last few."))
                 Button { open = true } label: {
@@ -1818,7 +1810,7 @@ private struct WelcomeSoundInvite: View {
                 .background(Capsule().fill(StrandPalette.surfaceRaised))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(ambience.enabled ? StrandPalette.accent : StrandPalette.textSecondary)
+        .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textSecondary)
         .padding(.top, 8)
     }
 }

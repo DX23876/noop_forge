@@ -8337,4 +8337,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="food_full_free_sugar">Bez odjęcia do jednej dwudziestej kalorii</string>
     <string name="food_full_sat_fat">Bez odjęcia do jednej dziesiątej kalorii</string>
     <string name="food_full_processed_meat">Bez odjęcia bez wędlin i kiełbas</string>
+    <string name="onboarding_welcome_forge">Witaj w NOOP Forge</string>
+    <string name="onboarding_done_picture">Każde uderzenie, każda noc, każdy dzień splecione w jeden spokojny obraz ciebie.</string>
+    <string name="onboarding_cta_enter_forge">Otwórz NOOP Forge</string>
+    <string name="forge_today_hidden_line">Dzisiejsza rada jest ukryta, dopóki coś się nie zmieni.</string>
 </resources>

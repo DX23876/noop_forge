@@ -8278,4 +8278,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="food_full_free_sugar">Sin descuento hasta una veinteava parte de tus calorías</string>
     <string name="food_full_sat_fat">Sin descuento hasta una décima parte de tus calorías</string>
     <string name="food_full_processed_meat">Sin descuento si no hay embutidos ni carnes curadas</string>
+    <string name="onboarding_welcome_forge">Te damos la bienvenida a NOOP Forge</string>
+    <string name="onboarding_done_picture">Cada latido, cada noche, cada día, tejidos en una imagen tranquila de ti.</string>
+    <string name="onboarding_cta_enter_forge">Entrar en NOOP Forge</string>
+    <string name="forge_today_hidden_line">El consejo de hoy está oculto hasta que algo cambie.</string>
 </resources>

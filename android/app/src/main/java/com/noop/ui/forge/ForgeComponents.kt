@@ -82,6 +82,7 @@ import com.noop.ui.CardAppearance
 fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadius,
               fill: Color? = null, glass: Boolean = false,
               contentPadding: Dp = ForgeMetrics.cardPadding,
+              wash: Color? = null,
               content: @Composable ColumnScope.() -> Unit) {
     val colors = Forge.colors
     val shape = RoundedCornerShape(radius)
@@ -128,6 +129,11 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         // otherwise ended where its content did, its lower corners cut square under the full-size shadow and clip.
         Box(Modifier.matchParentSize().background(surface)
                 .then(if (rim != null) Modifier.border(BorderStroke(ForgeMetrics.hairline, rim), shape) else Modifier))
+        // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`).
+        if (wash != null) {
+            Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to wash.copy(alpha = 0.22f), 0.6f to wash.copy(alpha = 0f))))
+        }
         Column(
             Modifier.fillMaxWidth().padding(contentPadding),
             content = content,

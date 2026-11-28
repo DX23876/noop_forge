@@ -8212,4 +8212,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="food_full_free_sugar">不超过热量的二十分之一不扣分</string>
     <string name="food_full_sat_fat">不超过热量的十分之一不扣分</string>
     <string name="food_full_processed_meat">没有香肠和腌肉就不扣分</string>
+    <string name="onboarding_welcome_forge">欢迎使用 NOOP Forge</string>
+    <string name="onboarding_done_picture">每一次心跳、每一个夜晚、每一天，都织成一幅关于你的安静画面。</string>
+    <string name="onboarding_cta_enter_forge">进入 NOOP Forge</string>
+    <string name="forge_today_hidden_line">今天的建议已隐藏，直到情况有变化。</string>
 </resources>
