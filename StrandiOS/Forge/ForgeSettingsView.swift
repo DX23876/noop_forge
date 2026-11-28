@@ -58,6 +58,12 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 // Its own card above everything: one tap from the top of Settings, with no heading,
                 // no badge and no count. Someone who does not care never notices it.
                 section(nil) {
+                    NavigationLink(value: MoreDestination.howItWorks) {
+                        ForgeRow(systemImage: "questionmark.circle.fill", tint: ForgeColor.accent,
+                                 title: String(localized: "How it works"),
+                                 subtitle: String(localized: "Where things are and how they work"), compact: true)
+                    }
+                    ForgeRowDivider()
                     pageRow(.roadmap)
                 }
                 group("You", [.goals])

@@ -414,6 +414,8 @@ struct RootView: View {
             // A feature introduction in the bell: the Settings pane, which lists Lab.
             case .lab: selection = .settings
             case .backupSync: selection = .backupSync
+            // The guide page is iOS-only; macOS lands on Settings, which lists Help.
+            case .howItWorks: selection = .settings
             case nil: break
             }
             if dest != nil { router.requestedDestination = nil }

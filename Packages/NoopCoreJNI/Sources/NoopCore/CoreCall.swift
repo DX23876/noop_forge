@@ -851,6 +851,12 @@ public enum CoreCall {
             struct Out: Encodable { let admitted: [Admitted]; let log: String }
             return CoreRead.json(Out(admitted: result.admitted.map { Admitted(key: $0.candidate.key, at: $0.at.timeIntervalSince1970) },
                                      log: encoded))
+        case "help.topics":
+            // The How it works page: the shared help source, filtered by the search field (`HelpCatalog`).
+            return CoreRead.json(CoreHelp.topics(query: string("query")))
+        case "help.split":
+            // A coach reply without its "Show me" marker, and the topic that marker names.
+            return CoreRead.json(CoreHelp.split(string("text")))
         case "momentum.snooze":
             return CoreRead.json(["snoozed": await CoreMomentum.snooze(kind: string("kind"), snoozedRaw: string("snoozed"))])
         case "momentum.tileHidden":

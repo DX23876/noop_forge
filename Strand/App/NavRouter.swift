@@ -59,6 +59,8 @@ final class NavRouter: ObservableObject {
         case lab
         /// Backup & Sync, from the bell's notice that the backups would be deleted with the app.
         case backupSync
+        /// How it works, the guide page (`HelpCatalog`): from the tour, a tip or the coach.
+        case howItWorks
 
         var id: String { rawValue }
 
@@ -81,6 +83,15 @@ final class NavRouter: ObservableObject {
 
     /// Consumed by the active Today design to present its existing draft-based editor.
     @Published var presentTodayCustomization = false
+
+    /// A place a help topic's "Show me" asked for (`HelpTarget`). The iOS shell closes what covers it and
+    /// opens the place, then resets this to nil. One funnel for the guide page, the coach and the tips.
+    @Published var requestedHelpTarget: HelpTarget?
+
+    /// Consumed by Today's bell: open the notifications page, for a help topic's "Show me".
+    @Published var presentUpdatesInbox = false
+
+    func open(help target: HelpTarget) { requestedHelpTarget = target }
 
     /// One-shot: `LiveView` reads this on appear to present the in-exercise screen for an already-running
     /// workout (routing alone only reaches the Live root), then clears it. A normal Live visit is

@@ -73,6 +73,7 @@ struct ForgeStatusChip: View {
 /// design at all. It glows while something is unread.
 struct ForgeBellButton: View {
     @EnvironmentObject private var updates: UpdateStore
+    @EnvironmentObject private var router: NavRouter
     @State private var open = false
 
     var body: some View {
@@ -84,6 +85,12 @@ struct ForgeBellButton: View {
         .accessibilityLabel(Text("Updates"))
         .accessibilityValue(unread > 0 ? Text("\(unread) unread") : Text(""))
         .sheet(isPresented: $open) { UpdatesInboxView(onClose: { open = false }) }
+        // A help topic's "Show me" for the bell.
+        .onChange(of: router.presentUpdatesInbox) { _, asked in
+            guard asked else { return }
+            router.presentUpdatesInbox = false
+            open = true
+        }
     }
 }
 #endif

@@ -462,6 +462,37 @@ struct RootTabView: View {
         }
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.
+        // A help topic's "Show me" (guide page, coach, tips): close what covers the place, then open it. One funnel.
+        .onChange(of: router.requestedHelpTarget) { _, target in
+            guard let target else { return }
+            router.requestedHelpTarget = nil
+            let moreStack: [HelpTarget: MoreDestination] = [
+                .momentum: .momentum, .dataSources: .dataSources, .coachSettings: .coachSettings,
+                .backupSync: .backupSync, .settingsHelp: .settingsPage(.help)]
+            if let destination = moreStack[target] {
+                openMoreArea()
+                tabPaths[4].append(destination)
+                return
+            }
+            let covered = showAllFeatures || quickAction != nil
+            showAllFeatures = false
+            quickAction = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + (covered ? 0.45 : 0)) {
+                switch target {
+                case .today: selectedTab = 0; tabPaths[0] = NavigationPath()
+                case .todayEdit:
+                    selectedTab = 0; tabPaths[0] = NavigationPath(); router.presentTodayCustomization = true
+                case .updates: selectedTab = 0; router.presentUpdatesInbox = true
+                case .status: quickAction = .activityStatus
+                case .add: quickAction = .forgeLog
+                case .devices: showDevices = true
+                case .sleep: router.requestedDestination = .sleep
+                case .metricHRV: router.openTodayDetail(.metric("hrv"))
+                case .goals: router.openGoals()
+                case .momentum, .dataSources, .coachSettings, .backupSync, .settingsHelp: break
+                }
+            }
+        }
         .onChange(of: router.requestedDestination) { _, dest in
             switch dest {
             case .devices:
@@ -516,6 +547,11 @@ struct RootTabView: View {
                 // The bell's backup notice: Backup & Sync on the More stack, appended like Lab.
                 openMoreArea()
                 tabPaths[4].append(MoreDestination.backupSync)
+                router.requestedDestination = nil
+            case .howItWorks:
+                // The guide page, from the tour, a tip or the coach: on the More stack like Backup & Sync.
+                openMoreArea()
+                tabPaths[4].append(MoreDestination.howItWorks)
                 router.requestedDestination = nil
             case .food:
                 // The Nutrition widget: the Nutrition tab under the new design, else the Food page on Today.
@@ -690,6 +726,8 @@ struct RootTabView: View {
                 case .lab: SettingsView(initialPage: .lab)
                 // .backupSync is pushed onto the More tab's own stack (handled above); exhaustive fallback.
                 case .backupSync: BackupSyncView()
+                // .howItWorks is pushed onto the More tab's own stack (handled above); exhaustive fallback.
+                case .howItWorks: ForgeHelpView()
                 }
             }
             // The Trends/Today fallbacks above emit TabRoute value pushes (#198), which need a
@@ -1234,6 +1272,8 @@ enum MoreDestination: Hashable {
     case ageless, rhythmAge
     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
+    /// How it works, the guide page (`ForgeHelpView`).
+    case howItWorks
     /// Settings opened from a search hit, carrying the query so the screen lands already filtered to
     /// the matching section. Distinct from `.settings` (the plain row) so an ordinary tap on the
     /// Settings row still opens the whole screen.
@@ -1287,6 +1327,7 @@ enum MoreDestination: Hashable {
         case .siriShortcuts:   SiriShortcutsSettingsView()
         case .powerSaving:     PowerSavingView()
         case .settings:        SettingsView()
+        case .howItWorks:      ForgeHelpView()
         case .settingsSearch(let query): SettingsView(searchSeed: query)
         case .settingsPage(let page): SettingsPageDestination(page: page)
         }
