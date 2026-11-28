@@ -434,21 +434,26 @@ struct ForgeHeaderIcon: View {
     static let glow = StrandPalette.metricAmber
 }
 
-/// The glow breathing slowly while it holds; still under Reduce Motion.
+/// The glow breathing slowly while it holds; still under Reduce Motion, Low Power Mode and "Reduce motion in
+/// NOOP" (`NoopMotionState`), as every looping animation in the app.
 private struct ForgeHeaderPulse: ViewModifier {
     let active: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     @State private var bright = false
+
+    private var still: Bool { motion.poseStill(reduceMotion) }
 
     func body(content: Content) -> some View {
         content
-            .opacity(active && !reduceMotion && bright ? 0.82 : 1)
+            .opacity(active && !still && bright ? 0.82 : 1)
             .onAppear { start() }
             .onChange(of: active) { _, _ in start() }
+            .onChange(of: still) { _, _ in start() }
     }
 
     private func start() {
-        guard active, !reduceMotion else { bright = false; return }
+        guard active, !still else { bright = false; return }
         withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { bright = true }
     }
 }
