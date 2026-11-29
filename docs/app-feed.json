@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 3,
+    "reported": 4,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Native training sessions show no HR / Effort in workout lists (grey on Today)"
     }
   ],
-  "generated": "2026-11-29T08:24:46Z",
+  "generated": "2026-11-29T08:38:55Z",
   "issues": [
+    {
+      "n": 63,
+      "opened": "2026-11-29",
+      "status": "reported",
+      "title": "Android: Steps tile shows yesterday's count before the first Health Connect sync of a new day"
+    },
     {
       "n": 62,
       "opened": "2026-11-29",
