@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 2,
+    "reported": 3,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Native training sessions show no HR / Effort in workout lists (grey on Today)"
     }
   ],
-  "generated": "2026-11-27T10:33:57Z",
+  "generated": "2026-11-29T08:24:46Z",
   "issues": [
+    {
+      "n": 62,
+      "opened": "2026-11-29",
+      "status": "reported",
+      "title": "Android: Last-workout tile shows raw sport key instead of localized name"
+    },
     {
       "n": 61,
       "opened": "2026-11-27",
