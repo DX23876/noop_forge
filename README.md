@@ -40,7 +40,7 @@
 
 > [!TIP]
 > **Forge is free. A WHOOP membership costs $199 to $359 a year.** Forge is built by one person in spare time:
-> 2,086 changes on 107 different days since July 2026 and 14 releases, for iPhone, Mac, Apple Watch and Android.
+> 2,086 changes on 107 different days since July 2026 and 15 releases, for iPhone, Mac, Apple Watch and Android.
 > If it saves you a membership, the price of one month on [Ko-fi](https://ko-fi.com/dx23876) keeps it moving.
 > [Why it helps](https://dx23876.github.io/forge/support/)
 
