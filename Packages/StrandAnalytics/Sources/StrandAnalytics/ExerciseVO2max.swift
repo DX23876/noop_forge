@@ -222,10 +222,16 @@ public enum ExerciseVO2max {
         let readings = apple.filter { $0.value > 0 }
         var pairs: [(estimate: Double, apple: Double)] = []
         for week in weekly {
-            let nearest = readings
-                .map { ($0, StrengthSession.daysBetween(min($0.day, week.lastDay), and: max($0.day, week.lastDay))) }
+            let paired: [(VO2maxReading, Int)] = readings.map { reading in
+                let early: String = min(reading.day, week.lastDay)
+                let late: String = max(reading.day, week.lastDay)
+                return (reading, StrengthSession.daysBetween(early, and: late))
+            }
+            let nearest: (VO2maxReading, Int)? = paired
                 .filter { $0.1 <= validationPairingDays }
-                .min { $0.1 != $1.1 ? $0.1 < $1.1 : $0.0.day < $1.0.day }
+                .min { (a: (VO2maxReading, Int), b: (VO2maxReading, Int)) -> Bool in
+                    a.1 != b.1 ? a.1 < b.1 : a.0.day < b.0.day
+                }
             if let nearest { pairs.append((week.value, nearest.0.value)) }
         }
         let mae = pairs.isEmpty ? nil : pairs.map { abs($0.estimate - $0.apple) }.reduce(0, +) / Double(pairs.count)

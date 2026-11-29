@@ -69,7 +69,8 @@ final class StrengthEffortTests: XCTestCase {
                         StrengthEffort.Session(sessionId: "b", startTs: day + 86_400 - 60, rpe: 5, minutes: 30)]
         let byDay = DailyAnalysis.strengthLoadByDay(sessions, tzOffset: 0)
         XCTAssertEqual(byDay.count, 1)
-        XCTAssertEqual(byDay[AnalyticsEngine.dayString(day, offsetSec: 0)] ?? 0, 0.11 * (7 * 60 + 5 * 30), accuracy: 1e-9)
+        let dayLoad: Double = 0.11 * Double(7 * 60 + 5 * 30)
+        XCTAssertEqual(byDay[AnalyticsEngine.dayString(day, offsetSec: 0)] ?? 0, dayLoad, accuracy: 1e-9)
         XCTAssertEqual(StrengthEffort.load(sessions, startingIn: day ..< day + 3_600), 0)
         XCTAssertEqual(StrengthEffort.load(sessions, startingIn: day ..< day + 7_200), 0.11 * 7 * 60, accuracy: 1e-9)
     }

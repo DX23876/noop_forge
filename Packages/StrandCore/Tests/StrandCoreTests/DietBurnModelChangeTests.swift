@@ -51,7 +51,9 @@ final class DietBurnModelChangeTests: XCTestCase {
         adopted.lastAdjustedDay = "2026-11-01"
         let person = DietPerson(weightKg: 200, heightCm: 196, age: 35, male: true)
         let result = DietTargets.resolve(adopted, person: person, burnKcal: 4_400)
-        let weighIns = (0..<10).map { (day: String(format: "2026-12-%02d", $0 + 1), kg: 199 - Double($0) * 0.1) }
+        let weighIns: [(day: String, kg: Double)] = (0..<10).map { (i: Int) -> (day: String, kg: Double) in
+            (day: String(format: "2026-12-%02d", i + 1), kg: 199 - Double(i) * 0.1)
+        }
         let inside = DietAdjust.weekly(plan: adopted, result: result, weighIns: weighIns, loggedDays: 7,
                                        today: "2026-12-10")
         XCTAssertEqual(inside.hold, .burnModelChanged)

@@ -116,8 +116,10 @@ final class FoodScoreTests: XCTestCase {
         let result = try XCTUnwrap(FoodScore.week(entries: entries, lastDay: "2026-11-08", male: true))
         // Red meat: free up to 350 g a week (50 g a day), spent at 1,000 g a week, and worth half a part.
         XCTAssertEqual(part(result, .redMeat).amountPerDay, 85, accuracy: 0.001)
-        XCTAssertEqual(part(result, .redMeat).points,
-                       -5 * (85 - 1_000.0 / 7 * 0.35) / (1_000.0 / 7 - 1_000.0 / 7 * 0.35), accuracy: 0.01)
+        let spentPerDay: Double = 1_000.0 / 7
+        let freePerDay: Double = spentPerDay * 0.35
+        let redMeatPoints: Double = -5 * (85 - freePerDay) / (spentPerDay - freePerDay)
+        XCTAssertEqual(part(result, .redMeat).points, redMeatPoints, accuracy: 0.01)
         // Processed meat: half a portion a day of the 1.5 portions that spend the whole part.
         XCTAssertEqual(part(result, .processedMeat).amountPerDay, 0.5, accuracy: 0.001)
         XCTAssertEqual(part(result, .processedMeat).points, -10.0 / 3, accuracy: 0.01)

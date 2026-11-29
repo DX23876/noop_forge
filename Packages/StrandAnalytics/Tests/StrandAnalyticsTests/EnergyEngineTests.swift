@@ -712,7 +712,11 @@ final class EnergyEngineTests: XCTestCase {
     func testDigestionPricesProteinAboveCarbohydrateAboveFat() throws {
         // 150 g protein, 300 g carbohydrate, 100 g fat, 2,900 kcal in all (100 kcal of something else).
         let kcal = try XCTUnwrap(Digestion.kcal(caloriesKcal: 2_900, proteinG: 150, carbsG: 300, fatG: 100))
-        XCTAssertEqual(kcal, 600 * 0.25 + 1_200 * 0.075 + 900 * 0.02 + 200 * 0.10, accuracy: 1e-9)
+        let protein: Double = 600 * 0.25
+        let carbs: Double = 1_200 * 0.075
+        let fat: Double = 900 * 0.02
+        let other: Double = 200 * 0.10
+        XCTAssertEqual(kcal, protein + carbs + fat + other, accuracy: 1e-9)
         XCTAssertEqual(Digestion.kcal(caloriesKcal: 2_000, proteinG: nil, carbsG: nil, fatG: nil) ?? 0, 200,
                        accuracy: 1e-9, "without macros a tenth of the energy")
         XCTAssertEqual(Digestion.kcal(caloriesKcal: 0, proteinG: 0, carbsG: 0, fatG: 0), 0, "water and black coffee")
