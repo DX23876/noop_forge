@@ -1854,6 +1854,10 @@ documents, which were updated with them; `altstore-source.json` carries release 
 signed with the release certificate, which is the opposite of the distinction above. Renaming it touches
 a download name the testing documents and past release notes give out, so it waits for the owner.
 
+**Decided 2026-11-29 (owner):** the release APK no longer says testing. From the release after 13.0.0 it
+is `NOOP-android-v<version>-dx.apk`, the shape of the release's IPA and macOS zip; a testing build keeps
+`NOOP-testing-android-v<version>.apk`.
+
 Analysis migration required: no
 
 ## 2026-11-19 — Three tester reports: a heap death nobody could attribute, Effort counting yesterday's evening, and the night's figures missing from the Sleep page

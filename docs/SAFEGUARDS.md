@@ -31,7 +31,7 @@ Actions is disabled.
 - Dispatch `publish-ios-release.yml` from `main` with a version already present in `project.yml`
   and `docs/fork/releases/v<VERSION>.md`.
 - Verify that both iOS IPAs and the macOS ZIP exist before treating a release as complete. The same
-  workflow's `android` job attaches `NOOP-Forge-android-<VERSION>-testing.apk` through
+  workflow's `android` job attaches `NOOP-android-v<VERSION>-dx.apk` through
   `android-release.yml`; if it fails, the Apple assets stay and the APK can be attached later by running
   `android-release.yml` with the tag.
 - Verify the release is public/latest and that the workflow's manifest-only commit placed the new

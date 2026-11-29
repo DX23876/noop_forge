@@ -356,7 +356,7 @@ Actions tab (`workflow_dispatch`); none runs on an ordinary push.
 | `publish-ios-release.yml` ("Publish unsigned iOS release") | The public release `v<VERSION>-dx`: two IPAs, a universal macOS zip, the Android APK, checksums and attestations | The release path. Input: the numeric version, already committed to `project.yml`. Dispatch from `main`. |
 | `fork-release.yml` ("Release build (fork)") | A non-prerelease `v<VERSION>` release with a macOS zip and IPAs | Inputs: `bump` (patch, minor, major, none) and an optional explicit version. It commits the version bump to the dispatched branch. It does not build the Android APK and does not write checksum files or attestations. |
 | `fork-testing-build.yml` ("Testing build (fork)") | The rolling prerelease `testing-latest` with `NOOP-testing-macos-v<VERSION>.zip`, the two `NOOP-testing-ios-…-v<VERSION>.ipa` files and `NOOP-testing-android-v<VERSION>.apk` | Input: a one or two sentence summary. Recreates the single `testing-latest` release on every run, so a failed leg leaves it without that artifact. |
-| `android-release.yml` ("Android release APK") | The signed APK attached to a release (`NOOP-Forge-android-<VERSION>-testing.apk`, or `NOOP-testing-android-v<VERSION>.apk` for the testing channel) | Called by the two workflows above after the release exists; can be run by hand (`dry_run` builds and checks the signature only, `tag` attaches to an existing release). Needs the release keystore secrets. |
+| `android-release.yml` ("Android release APK") | The signed APK attached to a release (`NOOP-android-v<VERSION>-dx.apk`, or `NOOP-testing-android-v<VERSION>.apk` for the testing channel) | Called by the two workflows above after the release exists; can be run by hand (`dry_run` builds and checks the signature only, `tag` attaches to an existing release). Needs the release keystore secrets. |
 
 ### Publish an unsigned Apple release
 
@@ -449,7 +449,8 @@ DEMO badge so every screen can be explored without a strap.
 
 A release APK is built and signed only by `.github/workflows/android-release.yml` (release key from
 repository secrets), which the Apple release workflow calls after it has created the release; it
-attaches `NOOP-Forge-android-<VERSION>-testing.apk`. No published release carries one yet.
+attaches `NOOP-android-v<VERSION>-dx.apk` (13.0.0, the first release with one, still carried the older
+`NOOP-Forge-android-13.0.0-testing.apk` name).
 
 ---
 

@@ -2,8 +2,8 @@
 #
 # Builds the full flavour's release APK with the shared Swift core, signs it with the release key from the
 # ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets (see android-signing-check.yml), checks that it
-# carries the release certificate, and attaches it to the release `tag` as NOOP-Forge-android-<version>-testing.apk
-# (the Android build is in testing, D9). publish-ios-release.yml calls this after its own job has created the
+# carries the release certificate, and attaches it to the release `tag` as NOOP-android-v<version>-dx.apk, the
+# same shape as the release's IPA and macOS zip. publish-ios-release.yml calls this after its own job has created the
 # release. Run by hand with `dry_run` to prove the build and the signature without uploading anything.
 name: Android release APK
 
@@ -167,10 +167,10 @@ jobs:
             echo "::error::the APK is not signed with the release certificate"; exit 1;
           }
           # The same `channel` that went into the stamp names the file, so the two agree by
-          # construction. The release name keeps its own `-testing` suffix: the Android app itself is
-          # still in testing (plan D9), which is a different statement from the build's channel.
+          # construction. A release APK is named like the release's IPA and macOS zip; only a testing
+          # build says "testing" in its name.
           if [ "${CHANNEL:-release}" = "release" ]; then
-            OUT="NOOP-Forge-android-${VERSION}-testing.apk"
+            OUT="NOOP-android-v${VERSION}-dx.apk"
           else
             OUT="NOOP-${CHANNEL}-android-v${VERSION}.apk"
           fi
