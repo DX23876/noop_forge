@@ -449,8 +449,7 @@ DEMO badge so every screen can be explored without a strap.
 
 A release APK is built and signed only by `.github/workflows/android-release.yml` (release key from
 repository secrets), which the Apple release workflow calls after it has created the release; it
-attaches `NOOP-android-v<VERSION>-dx.apk` (13.0.0, the first release with one, still carried the older
-`NOOP-Forge-android-13.0.0-testing.apk` name).
+attaches `NOOP-android-v<VERSION>-dx.apk`; 13.0.0 was the first release with one.
 
 ---
 
