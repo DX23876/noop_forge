@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import StrandTraining
 import StrandCore
 
@@ -21,17 +20,6 @@ enum TrainingWeightUnit: String, CaseIterable, Identifiable {
     var system: UnitSystem { self == .pounds ? .imperial : .metric }
     var label: String { self == .pounds ? String(localized: "Pounds (lb)") : String(localized: "Kilograms (kg)") }
     var symbol: String { self == .pounds ? "lb" : "kg" }
-}
-
-/// The training weight unit as a view observes it: re-renders when either the Settings › Training choice
-/// or the app's unit system changes, and resolves both through `TrainingPreferences.resolveWeightUnit`.
-struct TrainingWeightUnitSetting: DynamicProperty {
-    @AppStorage(TrainingPreferences.weightUnitKey) var storedRaw = ""
-    @AppStorage(UnitPrefs.systemKey) var systemRaw = UnitSystem.metric.rawValue
-
-    var unit: TrainingWeightUnit {
-        TrainingPreferences.resolveWeightUnit(storedRaw: storedRaw, systemRaw: systemRaw)
-    }
 }
 
 enum TrainingPreferences {
