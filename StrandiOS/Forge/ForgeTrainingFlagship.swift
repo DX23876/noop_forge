@@ -106,22 +106,45 @@ struct ForgeTrainingFlagship: View {
     private var startRows: some View {
         ForgeGroup {
             if walk == nil {
-                Button { setup = .walk } label: {
-                    ForgeRow(systemImage: "figure.walk", tint: ForgeColor.trainingAccent,
-                             title: TrainingFlagshipText.startWalkPlan, subtitle: TrainingFlagshipText.walkPlanPitch,
-                             plainMark: true)
-                }
+                startRow(.walk, symbol: "figure.walk", title: TrainingFlagshipText.startWalkPlan,
+                         subtitle: TrainingFlagshipText.walkPlanPitch)
             }
-            if walk == nil && run == nil { ForgeRowDivider(inset: 56) }
+            if walk == nil && run == nil { ForgeRowDivider(inset: 88) }
             if run == nil {
-                Button { setup = .run } label: {
-                    ForgeRow(systemImage: "figure.run", tint: ForgeColor.trainingAccent,
-                             title: TrainingFlagshipText.startRunPlan, subtitle: TrainingFlagshipText.runPlanPitch,
-                             plainMark: true)
-                }
+                startRow(.run, symbol: "figure.run", title: TrainingFlagshipText.startRunPlan,
+                         subtitle: TrainingFlagshipText.runPlanPitch)
             }
         }
         .buttonStyle(.plain)
+    }
+
+    /// A plan not started yet: its photo small beside what it is for, the symbol while the photo is missing.
+    private func startRow(_ kind: LadderPlan.Kind, symbol: String, title: String, subtitle: String) -> some View {
+        Button { setup = kind } label: {
+            HStack(spacing: 12) {
+                if let photo = UIImage(named: ForgePlanPhoto.name(kind)) {
+                    Color.clear.frame(width: 60, height: 60)
+                        .overlay(alignment: .top) { Image(uiImage: photo).resizable().scaledToFill() }
+                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+                        .accessibilityHidden(true)
+                } else {
+                    Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(ForgeColor.trainingAccent).frame(width: 60, height: 60)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(subtitle).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+        }
     }
 
     // MARK: Your body
@@ -177,7 +200,7 @@ struct ForgePlanTodayCard: View {
         VStack(alignment: .leading, spacing: 14) {
             NavigationLink { ForgeLadderPlanPage(kind: state.plan.kind) } label: {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForgePlanPhoto(kind: state.plan.kind, height: 140)
+                    ForgePlanPhoto(kind: state.plan.kind, height: 168)
                     HStack(alignment: .center, spacing: 14) {
                         if !ForgePlanPhoto.available(state.plan.kind) {
                             CoachPicture(main: symbol, accentA: "star", accentB: "sparkle", tint: ForgeColor.trainingAccent)
@@ -406,20 +429,28 @@ struct ForgeModeOfferLine: View {
 }
 
 /// The plan's photo (owner 2026-11-30: photorealistic pictures made by the owner, no drawn scenes): a walk at
-/// sunrise for the walking plan, an easy forest run for the running plan, from the asset catalogue. Nothing while the
+/// sunrise for the walking plan, an easy forest run for the running plan, from the asset catalogue, with a woman for
+/// a profile set to female. Nothing while the
 /// photo is not in the catalogue yet, so the card keeps its picture until then.
 struct ForgePlanPhoto: View {
     let kind: LadderPlan.Kind
     let height: CGFloat
 
-    static func name(_ kind: LadderPlan.Kind) -> String { kind == .walk ? "trainingPlanWalk" : "trainingPlanRun" }
+    /// The photo's name: a woman's for a profile set to female (owner 2026-11-30) once that photo is in the
+    /// catalogue, otherwise the default.
+    static func name(_ kind: LadderPlan.Kind) -> String {
+        let base = kind == .walk ? "trainingPlanWalk" : "trainingPlanRun"
+        let female = UserDefaults.standard.string(forKey: "profile.sex")?.lowercased() == "female"
+        if female, UIImage(named: base + "Female") != nil { return base + "Female" }
+        return base
+    }
     static func available(_ kind: LadderPlan.Kind) -> Bool { UIImage(named: name(kind)) != nil }
 
     var body: some View {
         if let photo = UIImage(named: Self.name(kind)) {
             // Filled into a fixed frame through an overlay, so a wide photo never widens the card.
             Color.clear.frame(maxWidth: .infinity).frame(height: height)
-                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                .overlay(alignment: .top) { Image(uiImage: photo).resizable().scaledToFill() }
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
                 .accessibilityHidden(true)
         }
