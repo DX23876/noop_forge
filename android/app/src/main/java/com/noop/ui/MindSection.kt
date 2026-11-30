@@ -43,8 +43,8 @@ import kotlin.math.sqrt
 // MoodStore under the shared cross-platform contract (source id "noop-mood", key "mood",
 // value 1.0–5.0, overwrite on edit). Once ≥7 days are checked in, up to three Pearson
 // correlation lines appear — mood vs HRV / recovery / sleep duration — computed over the
-// cached DailyMetric rows with the same CorrelationEngine math as the Compare screen
-// (the StrandAnalytics/CorrelationEngine.swift port). Deliberately NEUTRAL palette:
+// cached DailyMetric rows through the core's one correlation and significance rule (`CoreStats`)
+// as the Compare screen. Deliberately NEUTRAL palette:
 // mood is self-knowledge, not a score, so nothing here is tinted good/bad.
 
 /** One face on the check-in scale. `value` is the stored 1.0–5.0 contract value. */
@@ -93,9 +93,11 @@ fun MindSection(vm: AppViewModel) {
 
     // One row per day by the storage PK, so size == distinct check-in days.
     val checkInDays = moodSeries.size
-    val lines = remember(days, moodSeries) {
-        if (moodSeries.size >= MIND_GATE_DAYS) buildMindCorrelations(days, moodSeries)
-        else emptyList()
+    // Through the core, off the main thread (`CoreStats`).
+    val lines by androidx.compose.runtime.produceState(emptyList<MindLine>(), days, moodSeries) {
+        value = if (moodSeries.size >= MIND_GATE_DAYS) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { buildMindCorrelations(days, moodSeries) }
+        } else emptyList()
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -272,24 +274,23 @@ private fun MindCorrelationRow(line: MindLine) {
 private data class MindLine(val title: String, val r: Double, val n: Int)
 
 /**
- * Up to three mood ↔ body lines over the cached daily metrics: HRV, recovery and
- * total sleep. A line only appears when Pearson r is computable over the day-aligned
- * pairs (≥3 overlapping days with variance) — no fabricated values.
+ * Up to three mood ↔ body lines over the cached daily metrics: HRV, recovery and total sleep, through the core's one
+ * correlation and significance rule (`CoreStats`, Q53), the three as one family. Only a clear link is a line, as on
+ * the iPhone's Mind section.
  */
 private fun buildMindCorrelations(
     days: List<DailyMetric>,
     mood: List<Pair<String, Double>>,
 ): List<MindLine> {
-    fun line(title: String, series: List<Pair<String, Double>>): MindLine? {
-        val c = MindCorrelationEngine.pearson(MindCorrelationEngine.alignByDay(mood, series))
-            ?: return null
-        return MindLine(title, c.r, c.n)
-    }
-    return listOfNotNull(
-        line("Mood ↔ HRV", days.mapNotNull { d -> d.avgHrv?.let { d.day to it } }),
-        line("Mood ↔ Recovery", days.mapNotNull { d -> d.recovery?.let { d.day to it } }),
-        line("Mood ↔ Sleep duration", days.mapNotNull { d -> d.totalSleepMin?.let { d.day to it } }),
+    val specs = listOf(
+        "Mood ↔ HRV" to days.mapNotNull { d -> d.avgHrv?.let { d.day to it } },
+        "Mood ↔ Recovery" to days.mapNotNull { d -> d.recovery?.let { d.day to it } },
+        "Mood ↔ Sleep duration" to days.mapNotNull { d -> d.totalSleepMin?.let { d.day to it } },
     )
+    val results = com.noop.core.CoreStats.correlate(specs.map { com.noop.core.CoreStats.Item.Series(mood, it.second) })
+    return specs.zip(results).mapNotNull { (spec, c) ->
+        c?.takeIf { it.clear && it.n >= MIND_GATE_DAYS }?.let { MindLine(spec.first, it.r, it.n) }
+    }
 }
 
 private fun mindStrengthWord(r: Double): String {
@@ -303,49 +304,3 @@ private fun mindStrengthWord(r: Double): String {
     }
 }
 
-private data class MindCorrelation(val r: Double, val n: Int)
-
-/** Same math as the Compare screen's engine — both are value-for-value ports of
- *  StrandAnalytics/CorrelationEngine.swift (kept private per file; there is no shared
- *  com.noop.analytics CorrelationEngine to import yet). */
-private object MindCorrelationEngine {
-    /** Inner-join two day-keyed series on the day key → (x, y) pairs sorted by day. */
-    fun alignByDay(
-        a: List<Pair<String, Double>>,
-        b: List<Pair<String, Double>>,
-    ): List<Pair<Double, Double>> {
-        val mapA = HashMap<String, Double>()
-        for ((day, v) in a) mapA[day] = v
-        val mapB = HashMap<String, Double>()
-        for ((day, v) in b) mapB[day] = v
-        val common = mapA.keys.filter { mapB.containsKey(it) }.sorted()
-        return common.map { mapA[it]!! to mapB[it]!! }
-    }
-
-    /** Pearson r over the pairs. Null when <3 pairs or either variable has zero variance. */
-    fun pearson(xy: List<Pair<Double, Double>>): MindCorrelation? {
-        val n = xy.size
-        if (n < 3) return null
-        val nD = n.toDouble()
-        var sumX = 0.0
-        var sumY = 0.0
-        for (p in xy) { sumX += p.first; sumY += p.second }
-        val meanX = sumX / nD
-        val meanY = sumY / nD
-        var sxx = 0.0
-        var syy = 0.0
-        var sxy = 0.0
-        for (p in xy) {
-            val dx = p.first - meanX
-            val dy = p.second - meanY
-            sxx += dx * dx
-            syy += dy * dy
-            sxy += dx * dy
-        }
-        if (sxx <= 0.0 || syy <= 0.0) return null
-        var r = sxy / (sqrt(sxx) * sqrt(syy))
-        if (r > 1.0) r = 1.0
-        if (r < -1.0) r = -1.0
-        return MindCorrelation(r = r, n = n)
-    }
-}

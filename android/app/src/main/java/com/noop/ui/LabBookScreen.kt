@@ -389,7 +389,10 @@ private fun MarkerDetailSheet(
         val built = LabBookProjection.pairMarkerToWearable(markerSeries, wearable, window.days)
         pairs = built
         correlation = if (built.size >= LAB_FLOOR) {
-            pearson(LabBookProjection.correlationInput(built))
+            // The core's one correlation and rule (`CoreStats`, Q53), a family of one as on the iPhone.
+            withContext(Dispatchers.IO) {
+                com.noop.core.CoreStats.correlate(listOf(com.noop.core.CoreStats.Item.Pairs(LabBookProjection.correlationInput(built))))
+            }.firstOrNull()?.let { LabCorrelation(it.r, it.n, it.clear) }
         } else {
             null
         }
@@ -511,7 +514,7 @@ private fun CorrelationResult(
                     Spacer(Modifier.width(8.dp))
                     Text(uiString(R.string.l10n_lab_book_screen_r_signedr_r_fb21be90, signedR(r)), style = NoopType.number(18f), color = tint)
                 }
-                Text(insightSentence(markerName, signal.title, r), style = NoopType.subhead, color = Palette.textSecondary)
+                Text(insightSentence(markerName, signal.title, r, correlation.clear), style = NoopType.subhead, color = Palette.textSecondary)
                 Text(
                     uiString(R.string.l10n_lab_book_screen_n_readings_used_strengthword_r_directionword_298baf9e, n, strengthWord(r), directionWord(r)),
                     style = NoopType.footnote,
@@ -718,8 +721,8 @@ private fun strengthWord(r: Double): String = when {
 
 private fun directionWord(r: Double): String = if (abs(r) < 0.1) "" else if (r >= 0) "positive" else "negative"
 
-private fun insightSentence(markerName: String, signalName: String, r: Double): String {
-    if (abs(r) < 0.3) {
+private fun insightSentence(markerName: String, signalName: String, r: Double, clear: Boolean): String {
+    if (!clear) {
         return "Over your readings, $markerName and ${signalName.lowercase()} move largely independently. No clear relationship."
     }
     val verb = if (r < 0) "tends to be lower" else "tends to be higher"
@@ -732,34 +735,8 @@ private fun correlationColor(r: Double): Color {
     return base.copy(alpha = (0.55f + 0.45f * min(abs(r), 1.0)).toFloat())
 }
 
-/** Pearson r over the pairs — value-for-value with CompareScreen's engine (null when <3 or zero variance). */
-private data class LabCorrelation(val r: Double, val n: Int)
-
-private fun pearson(xy: List<Pair<Double, Double>>): LabCorrelation? {
-    val n = xy.size
-    if (n < 3) return null
-    val nD = n.toDouble()
-    var sumX = 0.0
-    var sumY = 0.0
-    for (p in xy) { sumX += p.first; sumY += p.second }
-    val meanX = sumX / nD
-    val meanY = sumY / nD
-    var sxx = 0.0
-    var syy = 0.0
-    var sxy = 0.0
-    for (p in xy) {
-        val dx = p.first - meanX
-        val dy = p.second - meanY
-        sxx += dx * dx
-        syy += dy * dy
-        sxy += dx * dy
-    }
-    if (sxx <= 0.0 || syy <= 0.0) return null
-    var r = sxy / (sqrt(sxx) * sqrt(syy))
-    if (r > 1.0) r = 1.0
-    if (r < -1.0) r = -1.0
-    return LabCorrelation(r, n)
-}
+/** A correlation from the core (`CoreStats`) and whether the app's one rule calls it clear. */
+private data class LabCorrelation(val r: Double, val n: Int, val clear: Boolean)
 
 private val labDayFmt = SimpleDateFormat("d MMM yyyy", Locale.US)
 private fun labDayLabel(epochSeconds: Long): String = labDayFmt.format(Date(epochSeconds * 1000L))
