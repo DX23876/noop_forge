@@ -157,7 +157,7 @@ enum MomentumCopy {
     }
 
     /// The title of the one resolved phase (`CycleCurrentPhase`), in the same vocabulary as above.
-    static func cyclePhaseTitle(_ phase: CyclePagePhase) -> String {
+    static func cyclePhaseTitle(resolved phase: CyclePagePhase) -> String {
         switch phase {
         case .period:     return String(localized: "Period")
         case .follicular: return String(localized: "Follicular")

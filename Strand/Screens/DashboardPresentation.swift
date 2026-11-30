@@ -41,7 +41,7 @@ struct DashboardCycleReadout: View {
     var body: some View {
         HStack {
             // The one resolved phase (`CycleCurrentPhase`), the one Momentum and the cycle page name.
-            Text(model.cycleCurrent.map { MomentumCopy.cyclePhaseTitle($0.phase) }
+            Text(model.cycleCurrent.map { MomentumCopy.cyclePhaseTitle(resolved: $0.phase) }
                  ?? String(localized: "Learning your pattern"))
                 .font(compact ? StrandFont.footnote : StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textPrimary)

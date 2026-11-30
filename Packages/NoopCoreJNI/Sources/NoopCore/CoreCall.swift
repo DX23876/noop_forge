@@ -1048,8 +1048,7 @@ public enum CoreCall {
             return CoreRead.json(library)
         case "training.exerciseDetail":
             return CoreRead.json(await CoreTrainingLibrary.detail(reader: reader, id: string("id"),
-                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
-                context: CycleContext.stored(args["context"] as? String)))
+                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.createExercise":
             let id = await CoreTrainingLibrary.create(store: store, title: string("title"), mode: string("mode"),
                 primary: string("primary"), equipment: string("equipment"), instruction: string("instruction"),
