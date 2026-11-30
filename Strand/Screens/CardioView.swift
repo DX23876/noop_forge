@@ -39,6 +39,10 @@ struct CardioView: View {
     }
 
     @State private var openDetail: DetailTarget?
+    /// The measured VO₂max (`MeasuredVO2`), the running anchor's last resort (Q35).
+    @State private var measuredVO2: MeasuredVO2Point?
+
+    struct MeasuredVO2Point: Equatable { let day: String; let value: Double }
 
     struct DetailTarget: Identifiable, Equatable {
         let startTs: Int
@@ -100,6 +104,7 @@ struct CardioView: View {
         .task(id: repo.refreshSeq) {
             model.zoneSet = profile.hrZoneSet
             await model.load(repo: repo)
+            measuredVO2 = await repo.measuredVO2Series(days: 120).last.map { MeasuredVO2Point(day: $0.day, value: $0.value) }
             await scrollToDemoBottom(proxy)
         }
         // `onChange`, not a second `.task(id:)` — that also fires on first appearance, which would load
@@ -157,6 +162,7 @@ struct CardioView: View {
         activityTiles(proxy)
         sportProgress.id("progress")
         forgeBests
+        forgeRunTimes
         forgeSessions
         TrainingHistoryLink(focus: .cardio) {
             TrainingHistoryRow(subtitle: String(localized: "See how heart-rate load and estimated fitness changed over time"))
@@ -224,6 +230,59 @@ struct CardioView: View {
                                          UnitFormatter.paceFromSecPerKm(best.value, system: units), best.day)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /// "Your running times" (Training Load plan Q35, Q36, Q40): likely race times with their range and the
+    /// wearer's paces, from their own best run of the last eight weeks or else their measured VO₂max
+    /// (`RunAnchor`). Nothing without either: no prediction from heart rate alone.
+    @ViewBuilder private var forgeRunTimes: some View {
+        let today = Repository.localDayKey(Date())
+        let runs = RunAnchor.performances(model.sessions.map {
+            (day: $0.day, sport: $0.sport, meters: $0.distanceM, seconds: $0.durationS)
+        })
+        if let anchor = RunAnchor.resolve(performances: runs, measured: measuredVO2.map { ($0.day, $0.value) },
+                                          today: today) {
+            ForgeSectionHeading("Your running times", note: RunTimesText.source(anchor))
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    ForEach(Array(RunAnchor.predictions(anchor).enumerated()), id: \.offset) { index, p in
+                        if index > 0 { Divider().overlay(StrandPalette.hairline) }
+                        ForgeTileRow(symbol: "flag.checkered", tint: StrandPalette.cardioColor,
+                                     title: RunTimesText.distance(p.distance),
+                                     subtitle: p.needsLongRuns ? RunTimesText.marathonNote : nil) {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                ForgeRowFigure(value: RunTimesText.time(p.seconds))
+                                Text(RunTimesText.range(p)).font(StrandFont.caption)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    if anchor.aged {
+                        Text(RunTimesText.agedNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    Text(RunTimesText.pacesTitle).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    ForEach(RunAnchor.Zone.allCases, id: \.self) { zone in
+                        let pace = RunAnchor.pace(zone, vdot: anchor.vdot)
+                        HStack {
+                            Text(RunTimesText.zone(zone)).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                            Spacer()
+                            Text(RunTimesText.paceRange(fast: UnitFormatter.paceFromSecPerKm(pace.lowerBound, system: units),
+                                                                  slow: UnitFormatter.paceFromSecPerKm(pace.upperBound, system: units)))
+                                .font(StrandFont.body.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    Text(RunTimesText.pacesCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

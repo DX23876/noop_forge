@@ -110,7 +110,8 @@ public enum RunAnchor {
     /// The anchor on `today` from the wearer's performances and measured VO₂max (Q35), nil without either.
     /// Races and tests come before GPS efforts; within a kind, the highest VDOT wins. A measured VO₂max stands in
     /// as the VDOT itself, the way Daniels's tables treat an effective VO₂max.
-    public static func resolve(performances: [Performance], measured: MeasuredVO2.Reading?, today: String) -> Anchor? {
+    public static func resolve(performances: [Performance], measured: (day: String, value: Double)?,
+                               today: String) -> Anchor? {
         func age(_ day: String) -> Int { StrengthSession.daysBetween(day, and: today) }
         let recent = performances.filter { age($0.day) >= 0 && age($0.day) <= windowDays }
         for kinds in [[Source.race, .test], [.gps]] {
@@ -127,6 +128,19 @@ public enum RunAnchor {
                           aged: age(measured.day) > agedAfterDays)
         }
         return nil
+    }
+
+    /// The runs among recorded sessions as GPS performances: a running sport (not walking) with a distance and a
+    /// time. The whole run counts as the effort, which a hard run comes close to and an easy one stays under;
+    /// the best of them anchors (`resolve`).
+    public static func performances(_ runs: [(day: String, sport: String, meters: Double?, seconds: Double?)])
+        -> [Performance] {
+        runs.compactMap { r in
+            let key = r.sport.lowercased().filter(\.isLetter)
+            guard ["run", "jog", "lauf"].contains(where: key.contains), !key.contains("walk"),
+                  let m = r.meters, let t = r.seconds, m > 0, t > 0 else { return nil }
+            return Performance(day: r.day, meters: m, seconds: t, source: .gps)
+        }
     }
 
     // MARK: Predictions (Q40)

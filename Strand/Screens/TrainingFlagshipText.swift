@@ -394,3 +394,59 @@ struct LoadCalendarLayout: Equatable {
         empty = trained ? nil : (allFuture ? T.emptyNextWeek : T.emptyWeek)
     }
 }
+
+/// The words of "Your running times" (Q35, Q36, Q40), shared with the Android core.
+enum RunTimesText {
+    static func source(_ anchor: RunAnchor.Anchor) -> String {
+        let day = TrainingFlagshipText.shortDate(anchor.day)
+        switch anchor.source {
+        case .race: return String(localized: "From your race on \(day)")
+        case .test: return String(localized: "From your test on \(day)")
+        case .gps: return String(localized: "From your run on \(day)")
+        case .measuredVO2: return String(localized: "From your measured fitness")
+        }
+    }
+
+    static func distance(_ d: RunAnchor.RaceDistance) -> String {
+        switch d {
+        case .fiveK: return String(localized: "5 km")
+        case .tenK: return String(localized: "10 km")
+        case .half: return String(localized: "Half marathon")
+        case .marathon: return String(localized: "Marathon")
+        }
+    }
+
+    /// A time as h:mm:ss, or m:ss under an hour.
+    static func time(_ seconds: Double) -> String {
+        let s = Int(seconds.rounded())
+        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
+    }
+
+    static func range(_ p: RunAnchor.Prediction) -> String {
+        String(localized: "\(time(p.fastest)) to \(time(p.slowest))")
+    }
+
+    static var marathonNote: String { String(localized: "Only with regular long runs") }
+    static var agedNote: String {
+        String(localized: "Your last hard run was a while ago, so the range is wider. A new race or a hard run sharpens it.")
+    }
+    static var pacesTitle: String { String(localized: "Your paces") }
+    static var pacesCaption: String {
+        String(localized: "Most of your running belongs in the easy pace. The faster ones are for one or two sessions a week.")
+    }
+
+    static func zone(_ z: RunAnchor.Zone) -> String {
+        switch z {
+        case .easy: return String(localized: "Easy")
+        case .marathon: return String(localized: "Steady")
+        case .threshold: return String(localized: "Comfortably hard")
+        case .interval: return String(localized: "Hard")
+        }
+    }
+
+    /// Two formatted paces as a range ("5:10 to 5:40 /km"); each platform formats its own units.
+    static func paceRange(fast: String, slow: String) -> String {
+        String(localized: "\(fast) to \(slow)")
+    }
+}

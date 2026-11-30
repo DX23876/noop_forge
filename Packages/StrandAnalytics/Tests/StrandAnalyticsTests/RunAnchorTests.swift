@@ -30,7 +30,7 @@ final class RunAnchorTests: XCTestCase {
 
     func testRacesComeBeforeGpsAndGpsBeforeAMeasurement() {
         let gps = RunAnchor.Performance(day: "2026-11-25", meters: 5_000, seconds: 1_100, source: .gps)
-        let measured = MeasuredVO2.Reading(value: 55, source: .lab, day: "2026-11-01", note: nil)
+        let measured = (day: "2026-11-01", value: 55.0)
         let a = RunAnchor.resolve(performances: [fiveK20, gps], measured: measured, today: "2026-11-30")!
         XCTAssertEqual(a.source, .race, "a race wins over a faster GPS effort")
         XCTAssertEqual(RunAnchor.resolve(performances: [gps], measured: measured, today: "2026-11-30")!.source, .gps)
@@ -64,6 +64,14 @@ final class RunAnchorTests: XCTestCase {
         let half = ps.first { $0.distance == .half }!
         XCTAssertLessThanOrEqual(half.fastest, min(RunAnchor.riegelSeconds(from: fiveK20, toMeters: 21_097.5),
                                                    RunAnchor.equivalentSeconds(vdot: a.vdot, meters: 21_097.5)!))
+    }
+
+    func testOnlyRunsWithDistanceAndTimeArePerformances() {
+        let p = RunAnchor.performances([(day: "2026-11-20", sport: "Running", meters: 5_000, seconds: 1_500),
+                                        (day: "2026-11-21", sport: "Walking", meters: 5_000, seconds: 3_000),
+                                        (day: "2026-11-22", sport: "Outdoor Run", meters: nil, seconds: 1_800)])
+        XCTAssertEqual(p.count, 1)
+        XCTAssertEqual(p.first?.source, .gps)
     }
 
     func testPaceZonesAreOrderedFromEasyToInterval() {
