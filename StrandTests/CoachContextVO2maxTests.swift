@@ -38,11 +38,18 @@ final class CoachContextVO2maxTests: XCTestCase {
         XCTAssertFalse(context.contains("52.0"))
     }
 
-    func testAnAppleReadingKeepsItsDateAndItsNote() {
+    /// The date stays; the "watch reads low" note stays out while `MeasuredVO2.watchNoteVerified` is false
+    /// (Training Load plan §9.6: the direction of the deviation is not confirmed by a source).
+    func testAnAppleReadingKeepsItsDateAndClaimsNoUnverifiedNote() {
         let engine = makeEngine()
         engine.vo2maxDisplay = display(appleDay: "2025-11-20")
         let context = engine.buildContext()
-        XCTAssertTrue(context.contains("VO2max: 41.2 ml/kg/min (Apple Watch, measured 2025-11-20; Watch readings tend"))
+        if MeasuredVO2.watchNoteVerified {
+            XCTAssertTrue(context.contains("VO2max: 41.2 ml/kg/min (Apple Watch, measured 2025-11-20; Watch readings tend"))
+        } else {
+            XCTAssertTrue(context.contains("VO2max: 41.2 ml/kg/min (Apple Watch, measured 2025-11-20)"))
+            XCTAssertFalse(context.contains("tend to read"))
+        }
     }
 
     func testAnEnteredValueLeadsWithAppleBesideIt() {
