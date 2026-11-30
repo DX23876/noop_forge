@@ -360,6 +360,10 @@ struct TrainingLoadView: View {
         // Today's advice is on Today and on the Training tab, the page this one opens from; a third copy here
         // said the same day again (design review 2026-11-28). The load itself leads.
         forgeStandingCard.id("hero")
+        #if os(iOS)
+        // "Training load at a glance" (Paket 1): the week as a calendar, both lanes against their usual.
+        ForgeLoadCalendar()
+        #endif
         if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
         if labInstruments { TrainingInstrumentsCard() }
         roomCard

@@ -147,6 +147,34 @@ enum CoreTrainingWeek {
     struct TrainingWeekWire: Encodable {
         var start: String, weekStart: String, days: [TrainingDayWire], strength: UsualWire, cardio: UsualWire
         var enough: EnoughWire?
+        /// The load calendar's words (`TrainingFlagshipText`), as the iPhone shows them.
+        var calendar: CalendarWire
+    }
+
+    struct CalendarEnoughWire: Encodable {
+        var fraction: Double, line: String, source: String
+    }
+
+    struct CalendarWire: Encodable {
+        var title, previous, next, strength, cardio, usual: String
+        var enough: CalendarEnoughWire?
+        var learning: [String]
+    }
+
+    static func calendar(_ w: TrainingWeek) -> CalendarWire {
+        typealias T = TrainingFlagshipText
+        let enough = w.enough.map { e in
+            CalendarEnoughWire(fraction: e.target.minutesLow > 0
+                                   ? min(1, Double(e.equivalentMinutes) / Double(e.target.minutesLow)) : 0,
+                               line: TrainingGuidanceText.minutesLine(e),
+                               source: T.enoughSource(ownGoal: e.target.fromOwnGoal))
+        }
+        let learning = [w.strength, w.cardio].compactMap { u in
+            u.learningDay.map { T.learning(lane: u.lane, day: $0, of: LaneEngine.learningDays) }
+        }
+        return CalendarWire(title: T.loadCalendarTitle, previous: T.previousWeek, next: T.nextWeek,
+                            strength: T.strengthLane, cardio: T.cardioLane, usual: T.usualZone, enough: enough,
+                            learning: learning)
     }
 
     static func wire(_ w: TrainingWeek) -> TrainingWeekWire {
@@ -173,7 +201,7 @@ enum CoreTrainingWeek {
                            minutesLow: e.target.minutesLow, minutesHigh: e.target.minutesHigh,
                            strengthDays: e.strengthDays, strengthDaysLow: e.target.strengthDaysLow,
                            isComplete: e.isComplete, minutesToGo: e.minutesToGo, fromOwnGoal: e.target.fromOwnGoal)
-            })
+            }, calendar: calendar(w))
     }
 
     private static let cache = CardioLoadCache()

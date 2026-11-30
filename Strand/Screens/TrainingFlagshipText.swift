@@ -84,6 +84,26 @@ enum TrainingFlagshipText {
         }
     }
 
+    // MARK: Load at a glance (Paket 1)
+
+    static var loadCalendarTitle: String { String(localized: "This week's load") }
+    static var previousWeek: String { String(localized: "Previous week") }
+    static var nextWeek: String { String(localized: "Next week") }
+    static var strengthLane: String { String(localized: "Strength") }
+    static var cardioLane: String { String(localized: "Cardio") }
+    static var usualZone: String { String(localized: "Your usual") }
+
+    static func learning(lane: TrainingLaneKind, day: Int, of total: Int) -> String {
+        lane == .strength
+            ? String(localized: "Strength: getting to know you, day \(day) of \(total)")
+            : String(localized: "Cardio: getting to know you, day \(day) of \(total)")
+    }
+
+    static func enoughSource(ownGoal: Bool) -> String {
+        ownGoal ? String(localized: "Against your own weekly goal")
+                : String(localized: "Against the WHO guideline for your focus")
+    }
+
     // MARK: Plans (Q37, Q69)
 
     static func planName(_ kind: LadderPlan.Kind) -> String {

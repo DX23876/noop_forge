@@ -151,6 +151,8 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
             instruments = read.second
         }
         guidance?.let { ForgeAdviceCard(it) }
+        // "Training load at a glance" (Paket 1), as iOS: the week as a calendar, both lanes against their usual.
+        ForgeLoadCalendar(reload)
         goals?.let { ForgeGoalNotesCard(it) }
         guidance?.let { ForgeEnoughCard(it) }
         if (lab) ForgeInstrumentsCard(instruments)
