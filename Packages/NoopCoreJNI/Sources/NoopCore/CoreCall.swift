@@ -9,6 +9,7 @@ import WhoopStore
 /// arguments as a JSON object in, a JSON answer out, so a new screen adds an operation here instead of a JNI
 /// function. Runs against the store the shadow session opened; `{"error": …}` when there is none.
 public enum CoreCall {
+
     public static func run(_ op: String, _ argsJSON: String) async -> String {
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
@@ -668,7 +669,8 @@ public enum CoreCall {
             let rows = await CoreRead.dailyRows(from: from, to: to, reader: reader)
             let history = await reader.tileHistory(key: key, from: from, to: to, dailyRows: rows,
                                                    suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? []),
-                                                   skinTempPrefer: prefer)
+                                                   skinTempPrefer: prefer,
+                                                   manualVO2: manualVO2(args))
             struct Wire: Encodable { let days: [String]; let values: [Double]; let skinKind: String? }
             return CoreRead.json(Wire(days: history.days, values: history.values,
                                       skinKind: history.skinKind?.rawValue))
@@ -805,6 +807,17 @@ public enum CoreCall {
                                                     context: CycleContext.stored(args["context"] as? String))
             else { return "null" }
             return CoreRead.json(phase)
+        case "cycle.coachGate":
+            // The inputs of the one cycle gate the shared coach reads from its own defaults
+            // (`CycleAwarenessPrefs.coachMayReadPhase`, phase 3 Q55): sex, body formulas, tracking, the profile
+            // state and the separate consent to share the phase with the coach. Android keeps them in its own
+            // preferences and hands them in before the coach runs, so the phase reaches the coach (its context,
+            // and Momentum rewording through `MomentumWords`) under exactly the gate the iPhone applies.
+            CoreCycle.storeCoachGate(sex: args["sex"] as? String ?? "", bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "",
+                                     trackingOn: args["trackingOn"] as? Bool ?? false,
+                                     context: args["context"] as? String ?? "",
+                                     consent: args["consent"] as? Bool ?? false)
+            return CoreRead.json(["coachMayReadPhase": CycleAwarenessPrefs.coachMayReadPhase()])
         case "cycle.saveLog":
             // Today's notes, and a new period start when flow begins with none in the last ten days.
             let decoder = JSONDecoder()

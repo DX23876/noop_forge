@@ -8441,4 +8441,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_cy_context_hormonal">Contraceção hormonal</string>
     <string name="forge_cy_context_menopause">Menopausa</string>
     <string name="forge_cy_context_irregular">Ciclo irregular</string>
+    <string name="forge_cy_coach_consent">Partilhar a fase do ciclo com o coach</string>
+    <string name="forge_cy_coach_consent_detail">Desligado por omissão. A fase segue com a tua pergunta para o fornecedor de IA do teu coach.</string>
+    <string name="illness_probably_cycle">Provavelmente o teu ciclo. A tua própria subida na segunda metade do ciclo explica parte destes sinais.</string>
+    <string name="forge_vo2_no_measurement">Ainda sem medição</string>
 </resources>

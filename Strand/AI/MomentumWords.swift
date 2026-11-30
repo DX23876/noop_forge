@@ -56,6 +56,14 @@ enum MomentumWords {
     // Not `goalCheckIn`: it often asks or suggests ("A sleep goal?"), and on 2026-11-28 the coach turned that offer
     // into "Your sleep goal is going well", a goal that did not exist.
 
+    /// Whether a row of `kind` may be kept for the coach and sent to its provider. The cycle phase only with the
+    /// separate consent and everything the phase reading itself needs (`CycleAwarenessPrefs.coachMayReadPhase`,
+    /// phase 3 Q55): the cloud coach never reads the phase through its own rewording of a row.
+    static func mayWord(_ kind: MomentumKind, defaults: UserDefaults = .standard) -> Bool {
+        guard wordedKinds.contains(kind) else { return false }
+        return kind != .cyclePhase || CycleAwarenessPrefs.coachMayReadPhase(defaults)
+    }
+
     static func fingerprint(headline: String, detail: String) -> String { headline + "\n" + detail }
 
     // MARK: - The feed's side
@@ -90,7 +98,7 @@ enum MomentumWords {
     static func record(_ messages: [MomentumMessage], day: String, defaults: UserDefaults = .standard) {
         var current = load(Template.self, templatesKey, day: day, defaults: defaults)
         var changed = false
-        for m in messages where wordedKinds.contains(m.kind) {
+        for m in messages where mayWord(m.kind, defaults: defaults) {
             let t = Template(kind: m.kind.rawValue, headline: m.headline, detail: m.detail,
                              actionLine: m.actionLine, deltaText: m.deltaText)
             if let i = current.firstIndex(where: { $0.kind == t.kind }) {
@@ -107,8 +115,10 @@ enum MomentumWords {
         let attempts = load(Int.self, attemptsKey, day: day, defaults: defaults).first ?? 0
         guard attempts < maxAttemptsPerDay else { return [] }
         let words = load(Words.self, wordsKey, day: day, defaults: defaults)
+        // Checked again here: a row kept before the consent was withdrawn is never sent after it.
         return load(Template.self, templatesKey, day: day, defaults: defaults).filter { t in
-            !words.contains { $0.kind == t.kind && $0.source == t.source }
+            MomentumKind(rawValue: t.kind).map { mayWord($0, defaults: defaults) } ?? false
+                && !words.contains { $0.kind == t.kind && $0.source == t.source }
         }
     }
 

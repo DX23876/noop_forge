@@ -30,7 +30,7 @@ enum MeasureTileReading {
         case "resp_rate": return diff < 0.5 ? .good : diff < 1 ? .small : .large
         case "spo2": return diff > -1 ? .good : diff > -3 ? .small : .large
         case "skin_temp": return abs(diff) < 0.3 ? .good : abs(diff) < 0.6 ? .small : .large
-        case "vo2max_est": return diff > -1 ? .good : diff > -3 ? .small : .large
+        case "vo2max", "vo2max_est": return diff > -1 ? .good : diff > -3 ? .small : .large
         case "fitness_age": return diff < 1 ? .good : diff < 3 ? .small : .large
         default: return nil
         }
@@ -61,7 +61,7 @@ enum MeasureTileReading {
             let total = Int(value.rounded())
             return "\(total / 60):\(String(format: "%02d", total % 60))"
         }
-        let decimals = ["vo2max_est", "resp_rate", "skin_temp", "weight"].contains(key) ? 1 : 0
+        let decimals = ["vo2max", "vo2max_est", "resp_rate", "skin_temp", "weight"].contains(key) ? 1 : 0
         let text = value.formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
         return key == "skin_temp" && value >= 0 && value < 20 ? "+" + text : text
     }

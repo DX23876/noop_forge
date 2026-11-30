@@ -2751,7 +2751,16 @@ final class Repository: ObservableObject {
         let to = Self.dayString(now.addingTimeInterval(86_400))
         return await storeReader(store).tileHistory(key: key, from: from, to: to, dailyRows: self.days,
                                                     suppressedSleepWakeDays: suppressedSleepWakeDays,
-                                                    skinTempPrefer: skinTempPrefer)
+                                                    skinTempPrefer: skinTempPrefer,
+                                                    manualVO2: Self.enteredVO2max())
+    }
+
+    /// The one VO₂max every headline shows (`MeasuredVO2`: the entered test while it counts, else Apple Health,
+    /// else Health Connect), over the last `days`, oldest first. NOOP's own estimate never appears here; it is
+    /// the Lab's. Empty when nothing was measured, which a screen words as "no measurement yet".
+    func measuredVO2Series(days: Int = 120) async -> [(day: String, value: Double)] {
+        let h = await tileHistory(key: MeasuredVO2.measuredKey, days: days)
+        return zip(h.days, h.values).map { (day: $0, value: $1) }
     }
 
     /// Product-facing daily series for a metric across every COMPATIBLE source, freshest-wins. Use this

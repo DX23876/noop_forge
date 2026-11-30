@@ -73,12 +73,10 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
         }
     }
     val vo2max by produceState(emptyList<Double>(), coreRevision) {
-        val today = LocalDate.now()
         value = withContext(Dispatchers.IO) {
+            // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
             runCatching {
-                viewModel.repo.resolvedSeries("vo2max_est", "my-whoop", today.minusDays(120).toString(), today.toString(),
-                                              strapDeviceId = viewModel.activeStrapId).points
-                    .sortedBy { it.day }.map { it.value }
+                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values
             }.getOrDefault(emptyList())
         }
     }
@@ -129,7 +127,8 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
                            below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.map { -it }, Forge.colors.accent) } }) }
             }
             add { m -> MetricTile(Icons.Rounded.Air, Forge.colors.charge, stringResource(R.string.forge_th_vo2max),
-                       vo2max.lastOrNull()?.let { decimal.format(it) }, null, noData, m,
+                       vo2max.lastOrNull()?.let { decimal.format(it) }, null,
+                       stringResource(R.string.forge_vo2_no_measurement), m,
                        below = vo2max.takeLast(30).takeIf { it.size > 1 }?.let { values ->
                            @Composable { KeyTileSpark(values, Forge.colors.charge) }
                        }) }

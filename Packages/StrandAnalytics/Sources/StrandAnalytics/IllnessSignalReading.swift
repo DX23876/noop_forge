@@ -11,7 +11,10 @@ import WhoopStore
 //
 // Cycle context (Q70). In the second half of a cycle temperature and resting heart rate rise for reasons that have
 // nothing to do with an infection. When the wearer's OWN rise is known from two or three earlier cycles, it is taken
-// off before the engine reads them, and the result says so. Never when:
+// off before the engine reads them, and the result says so. Only the part of that rise the baseline does not
+// already hold is taken off: the baseline month mixes both halves of the cycle, so a night in the second half sits
+// only `offset × (1 − luteal share of the baseline nights)` above it. Never when:
+//   - no cycle start is logged (the cycle day is unknown, so the phase is only the nights' guess);
 //   - fewer than two earlier cycles show a measured rise (no history, no assumption);
 //   - the cycle has run past its expected length (a late period is not explained by the cycle);
 //   - the rise exceeds the wearer's own offset by more than a margin;
@@ -59,9 +62,13 @@ public enum IllnessSignalReading {
         /// The wearer's usual cycle length (logged gaps or the engine's), nil when unknown.
         public var expectedLength: Int?
         public var offset: LutealOffset?
-        public init(inSecondHalf: Bool, cycleDay: Int?, expectedLength: Int?, offset: LutealOffset?) {
+        /// The days known to lie in a second half ("yyyy-MM-dd"), from the cycles with a measured rise, so the
+        /// share of them in the baseline month is known.
+        public var lutealDays: Set<String>
+        public init(inSecondHalf: Bool, cycleDay: Int?, expectedLength: Int?, offset: LutealOffset?,
+                    lutealDays: Set<String> = []) {
             self.inSecondHalf = inSecondHalf; self.cycleDay = cycleDay
-            self.expectedLength = expectedLength; self.offset = offset
+            self.expectedLength = expectedLength; self.offset = offset; self.lutealDays = lutealDays
         }
     }
 
@@ -87,12 +94,15 @@ public enum IllnessSignalReading {
 
     // MARK: - Prepare
 
+    /// The nights the baseline is folded over: about 28 ending three days before the newest.
+    static func baselineNights(_ days: [DailyMetric]) -> [DailyMetric] { Array(days.suffix(31).dropLast(3)) }
+
     /// The illness-ward signals of the newest day in `days` (oldest first), with `skinTempOffset` (°C) and
     /// `restingHROffset` (bpm) taken off the recent nights first; zero offsets read them as they are.
     public static func prepare(_ days: [DailyMetric], skinTempOffset: Double = 0, restingHROffset: Double = 0) -> Prepared? {
         guard let latest = days.last else { return nil }
         let recent = Array(days.suffix(2))
-        let base = Array(days.suffix(31).dropLast(3))    // ~28 days ending 3 days ago
+        let base = baselineNights(days)
         func mean(_ vals: [Double]) -> Double? { vals.isEmpty ? nil : vals.reduce(0, +) / Double(vals.count) }
         func rm(_ kp: (DailyMetric) -> Double?) -> Double? { mean(recent.compactMap(kp)) }
 
@@ -165,21 +175,51 @@ public enum IllnessSignalReading {
                       cycleAdjusted: true)
     }
 
-    /// The offset to take off, or nil when any rule says the cycle may not explain the signals.
+    /// The share of the baseline nights that lay in a second half (`CycleState.lutealDays`), 0 when none is known.
+    static func baselineLutealShare(days: [DailyMetric], lutealDays: Set<String>) -> Double {
+        let base = baselineNights(days)
+        guard !base.isEmpty else { return 0 }
+        return Double(base.filter { lutealDays.contains($0.day) }.count) / Double(base.count)
+    }
+
+    /// The offset to take off, or nil when any rule says the cycle may not explain the signals. Only the rise
+    /// above the baseline's own mix of both halves is taken off (`baselineLutealShare`).
     static func cycleOffsetToApply(days: [DailyMetric], prepared: Prepared, cycle: CycleState?) -> LutealOffset? {
-        guard let cycle, cycle.inSecondHalf, let offset = cycle.offset,
-              offset.cycles >= minimumOffsetCycles else { return nil }
-        if let day = cycle.cycleDay, let length = cycle.expectedLength, day > length + expectedPeriodGraceDays {
+        // A logged start is the one thing that says where in the cycle today is; without it nothing is downgraded.
+        guard let cycle, cycle.inSecondHalf, let day = cycle.cycleDay, let measured = cycle.offset,
+              measured.cycles >= minimumOffsetCycles else { return nil }
+        if let length = cycle.expectedLength, day > length + expectedPeriodGraceDays {
             return nil
         }
+        let excess = 1 - baselineLutealShare(days: days, lutealDays: cycle.lutealDays)
+        let offset = LutealOffset(skinTempC: max(0, measured.skinTempC) * excess,
+                                  restingHR: max(0, measured.restingHR) * excess, cycles: measured.cycles)
         func fires(_ r: IllnessSignalEngine.SignalReading?) -> Bool {
             guard let r, r.present else { return false }
             return r.zIllnessward > IllnessSignalEngine.signalZThreshold
         }
         if fires(prepared.inputs.hrv) || fires(prepared.inputs.respiration) { return nil }
-        if let up = prepared.deltas.skinTempUp, up > max(0, offset.skinTempC) + skinTempMarginC { return nil }
-        if let up = prepared.deltas.restingHRUp, Double(up) > max(0, offset.restingHR) + restingHRMargin { return nil }
-        return LutealOffset(skinTempC: max(0, offset.skinTempC), restingHR: max(0, offset.restingHR), cycles: offset.cycles)
+        if let up = prepared.deltas.skinTempUp, up > offset.skinTempC + skinTempMarginC { return nil }
+        if let up = prepared.deltas.restingHRUp, Double(up) > offset.restingHR + restingHRMargin { return nil }
+        return offset
+    }
+
+    /// The days of each cycle's second half, from two days after its measured rise to the day before the next
+    /// start, and for the newest cycle up to `today`. Cycles without a rise add none.
+    public static func lutealDays(cycles: [CycleTrainingPattern.Cycle], today: String) -> Set<String> {
+        let sorted = cycles.sorted { $0.start < $1.start }
+        var out: Set<String> = []
+        for (index, cycle) in sorted.enumerated() {
+            guard let shift = cycle.shift, var day = CyclePhaseEngine.shiftDay(shift, by: 2) else { continue }
+            let end = index + 1 < sorted.count ? sorted[index + 1].start : (CyclePhaseEngine.shiftDay(today, by: 1) ?? today)
+            var guardDays = 0
+            while day < end, guardDays < 60 {
+                out.insert(day)
+                guard let next = CyclePhaseEngine.shiftDay(day, by: 1) else { break }
+                day = next; guardDays += 1
+            }
+        }
+        return out
     }
 
     static func rank(_ level: IllnessSignalEngine.Level) -> Int {

@@ -8463,4 +8463,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_cy_context_hormonal">Hormonelle Verhütung</string>
     <string name="forge_cy_context_menopause">Wechseljahre</string>
     <string name="forge_cy_context_irregular">Unregelmäßiger Zyklus</string>
+    <string name="forge_cy_coach_consent">Zyklusphase mit dem Coach teilen</string>
+    <string name="forge_cy_coach_consent_detail">Standardmäßig aus. Die Phase geht mit deiner Frage an den KI-Anbieter deines Coaches.</string>
+    <string name="illness_probably_cycle">Wahrscheinlich dein Zyklus. Dein eigener Anstieg in der zweiten Zyklushälfte erklärt einen Teil dieser Signale.</string>
+    <string name="forge_vo2_no_measurement">Noch keine Messung</string>
 </resources>

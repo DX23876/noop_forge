@@ -4,8 +4,7 @@ import Foundation
 //
 // One fact, one source. Only a measurement heads a screen:
 //   1. a value the wearer entered (a lab test, another device's test), for a year from the day it was measured;
-//   2. otherwise Apple Watch's Cardio Fitness readings from Apple Health, with a plain note that a watch tends to
-//      read lower than a lab test for many people;
+//   2. otherwise Apple Watch's Cardio Fitness readings from Apple Health;
 //   3. otherwise Health Connect's VO₂max readings (Android: another device's measurement).
 // NOOP's own weekly estimate (`vo2max_est`, Nes 2011 / Uth 2004) and the walk and run estimate stay computed, but
 // only for the Lab: they predict fitness from resting heart rate and activity, which other readouts already use.
@@ -25,10 +24,25 @@ public enum MeasuredVO2 {
 
     /// What the reader should know about the number beside it.
     public enum Note: String, Equatable, Sendable, Codable {
-        /// Watch estimates tend to read lower than a lab test for many people (§9.6: the size and direction are
-        /// still to be checked against a source before any figure is shown).
+        /// Watch estimates tend to read lower than a lab test for many people. Not attached to any reading while
+        /// `watchNoteVerified` is false.
         case watchTendsToReadLow
     }
+
+    /// Whether the direction of the watch's deviation from a lab test has been checked against a source
+    /// (docs/fork/TRAINING_LOAD_PLAN.md §9.6 lists it as unconfirmed). Until then no screen and no coach context
+    /// says that a watch reads low, since that would be a claim the app cannot back.
+    public static let watchNoteVerified = false
+
+    /// The catalogue key of the measured VO₂max every headline and tile reads, and the key of NOOP's own
+    /// estimate, which only the Lab shows.
+    public static let measuredKey = "vo2max"
+    public static let estimateKey = "vo2max_est"
+
+    /// The key a saved tile, card or route should read now: the estimate's key becomes the measured one, every
+    /// other key is kept. Saved Today tiles from before the estimate left the headlines are read through this,
+    /// so nobody loses a tile and nobody keeps an estimate on Today.
+    public static func headlineKey(_ key: String) -> String { key == estimateKey ? measuredKey : key }
 
     public struct Reading: Equatable, Sendable {
         public let value: Double
@@ -79,7 +93,8 @@ public enum MeasuredVO2 {
             return Reading(value: entry.value, source: .lab, day: entry.day, note: nil)
         }
         if let latest = latest(appleHealth, through: day) {
-            return Reading(value: latest.value, source: .appleHealth, day: latest.day, note: .watchTendsToReadLow)
+            return Reading(value: latest.value, source: .appleHealth, day: latest.day,
+                           note: watchNoteVerified ? .watchTendsToReadLow : nil)
         }
         if let latest = latest(healthConnect, through: day) {
             return Reading(value: latest.value, source: .healthConnect, day: latest.day, note: nil)

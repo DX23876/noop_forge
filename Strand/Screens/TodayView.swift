@@ -4954,7 +4954,7 @@ struct TodayView: View {
         // `repo.refreshSeq` task key (loadAll's TodayLoadKey) and stay in sync.
         async let stressStoredA      = repo.series(key: "stress", source: "my-whoop", days: 120)
         async let fitnessAgeSeriesA  = repo.exploreSeries(key: "fitness_age", source: "my-whoop", days: 120)
-        async let vo2maxSeriesA      = repo.exploreSeries(key: "vo2max_est", source: "my-whoop", days: 120)
+        async let vo2maxSeriesA      = repo.measuredVO2Series(days: 120)
         async let vitalitySeriesA    = repo.exploreSeries(key: "vitality", source: "my-whoop", days: 120)
 
         // Steps ESTIMATE per day (WHOOP 4.0 motion → calibrated steps). exploreSeries reads the computed

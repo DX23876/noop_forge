@@ -359,7 +359,7 @@ struct OverviewDashboardView: View {
         // full Fitness-Age/Energy engines, which need per-view calibration state this screen doesn't
         // carry. Real numbers, not fabricated: a gap still reads "—" in the list below.
         async let fitnessAgeSeriesA = repo.exploreSeries(key: "fitness_age", source: Repository.whoopSource, days: 120)
-        async let vo2maxSeriesA = repo.exploreSeries(key: "vo2max_est", source: Repository.whoopSource, days: 120)
+        async let vo2maxSeriesA = repo.measuredVO2Series(days: 120)
         async let vitalitySeriesA = repo.exploreSeries(key: "vitality", source: Repository.whoopSource, days: 120)
         async let stressStoredA = repo.series(key: "stress", source: Repository.whoopSource, days: 120)
         // The computed "steps_est" metricSeries the IntelligenceEngine writes — the same series Today

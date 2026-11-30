@@ -8446,4 +8446,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_cy_context_hormonal">Contraception hormonale</string>
     <string name="forge_cy_context_menopause">Ménopause</string>
     <string name="forge_cy_context_irregular">Cycle irrégulier</string>
+    <string name="forge_cy_coach_consent">Partager ma phase du cycle avec le coach</string>
+    <string name="forge_cy_coach_consent_detail">Désactivé par défaut. La phase est envoyée avec ta question au fournisseur d’IA de ton coach.</string>
+    <string name="illness_probably_cycle">Probablement ton cycle. Ta propre hausse dans la seconde moitié du cycle explique une partie de ces signaux.</string>
+    <string name="forge_vo2_no_measurement">Pas encore de mesure</string>
 </resources>

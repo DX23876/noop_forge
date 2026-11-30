@@ -8490,4 +8490,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_cy_context_hormonal">Hormonal contraception</string>
     <string name="forge_cy_context_menopause">Menopause</string>
     <string name="forge_cy_context_irregular">Irregular cycle</string>
+    <string name="forge_cy_coach_consent">Share my cycle phase with the coach</string>
+    <string name="forge_cy_coach_consent_detail">Off by default. The phase goes to your coach\'s AI provider with your question.</string>
+    <string name="illness_probably_cycle">Probably your cycle. Your own rise in the second half of the cycle explains part of these signals.</string>
+    <string name="forge_vo2_no_measurement">No measurement yet</string>
 </resources>

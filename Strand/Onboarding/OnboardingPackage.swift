@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 
 /// What matters to the wearer (owner 2026-11-08 and 2026-11-28, onboarding concept): up to three packages, ranked,
 /// that set Today up for them in one go. Each package proposes tiles; the onboarding lists them with a sentence
@@ -162,7 +163,7 @@ enum OnboardingTile: String, CaseIterable, Codable, Sendable {
         case .stress: return "stress"
         case .respRate: return "resp_rate"
         case .steps: return "steps"
-        case .vo2max: return "vo2max_est"
+        case .vo2max: return MeasuredVO2.measuredKey
         case .hardMinutes: return "hr_zones45_min"
         case .weight: return "weight"
         case .fitnessAge: return "fitness_age"

@@ -30,7 +30,7 @@ enum ForgeVitalTile: String, CaseIterable, Identifiable, Codable {
     /// Catalog key and preferred source for the plain measures.
     var measure: (key: String, source: String)? {
         switch self {
-        case .vo2max: return ("vo2max_est", Repository.whoopSource)
+        case .vo2max: return (MeasuredVO2.measuredKey, MetricResolver.appleHealthSource)
         case .stress: return ("stress", Repository.whoopSource)
         case .steps: return ("steps", Repository.whoopSource)
         // The weigh-in Today's weight tile shows, from the same series.
@@ -129,6 +129,12 @@ struct ForgeHealthMeasureTile: View {
     /// The preferred source first, then any other source of the same measure that has data (the rule
     /// Today's measure tiles follow, so the two never disagree).
     private func load() async {
+        if key == MeasuredVO2.measuredKey {
+            // The measured VO₂max (`MeasuredVO2`: entered, Apple Health or Health Connect), never the estimate.
+            metric = MetricCatalog.metric(key: key, source: source)
+            values = await repo.measuredVO2Series(days: 60).map(\.value)
+            return
+        }
         var candidates: [MetricDescriptor] = []
         if let d = ForgeWidgetMeasures.descriptor(key, source) { candidates.append(d) }
         candidates += MetricCatalog.all.filter { $0.key == key && !candidates.contains($0) }

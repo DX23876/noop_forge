@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandDesign
 import StrandAnalytics
+import StrandCore
 
 /// The Health tab's focus areas (prototype "focus areas", 2026-11): six areas, each a page with its key
 /// measures as tiles (latest value and the last 30 days) and the screens that belong to it. The tiles read
@@ -62,7 +63,7 @@ enum ForgeFocusArea: String, CaseIterable, Hashable, Identifiable {
     var metrics: [(key: String, source: String)] {
         let strap = Repository.whoopSource
         switch self {
-        case .fitness: return [("vo2max_est", strap), ("rhr", strap), ("hr_zones13_min", strap), ("strength_min", strap), ("steps", strap), ("strain", strap)]
+        case .fitness: return [(MeasuredVO2.measuredKey, MetricResolver.appleHealthSource), ("rhr", strap), ("hr_zones13_min", strap), ("strength_min", strap), ("steps", strap), ("strain", strap)]
         case .sleep: return [("sleep_performance", strap), ("sleep_total_min", strap), ("sleep_consistency", strap), ("sleep_debt_min", strap),
                              ("restorative_min", strap), ("sleep_efficiency", strap)]
         case .vitals: return [("hrv", strap), ("rhr", strap), ("spo2", strap), ("resp_rate", strap), ("skin_temp", strap), ("avg_hr", strap)]
@@ -189,7 +190,12 @@ struct ForgeFocusView: View {
                                                      to: Repository.localDayKey(now)).points.map { (day: $0.day, value: $0.value) }
                 continue
             }
-            out[d.id] = await repo.exploreSeries(key: m.key, source: m.source, days: 90)
+            // VO₂max is the measured value (`MeasuredVO2`), whichever source carries it.
+            if m.key == MeasuredVO2.measuredKey {
+                out[d.id] = await repo.measuredVO2Series(days: 90)
+            } else {
+                out[d.id] = await repo.exploreSeries(key: m.key, source: m.source, days: 90)
+            }
         }
         series = out
         if area == .body {

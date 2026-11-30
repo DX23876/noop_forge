@@ -8381,4 +8381,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_cy_context_hormonal">激素避孕</string>
     <string name="forge_cy_context_menopause">更年期</string>
     <string name="forge_cy_context_irregular">周期不规律</string>
+    <string name="forge_cy_coach_consent">与教练分享我的周期阶段</string>
+    <string name="forge_cy_coach_consent_detail">默认关闭。周期阶段会随你的问题发送给教练的 AI 服务商。</string>
+    <string name="illness_probably_cycle">可能是你的周期。你在周期后半段自身的上升解释了这些信号的一部分。</string>
+    <string name="forge_vo2_no_measurement">尚无测量</string>
 </resources>

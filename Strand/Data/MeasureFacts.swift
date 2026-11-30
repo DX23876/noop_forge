@@ -94,7 +94,7 @@ enum MeasureFacts {
 
     static func direction(forKey key: String) -> Direction {
         switch key {
-        case "hrv", "steps", "spo2", "sleep_total_min", "sleep_performance", "recovery", "vo2max_est",
+        case "hrv", "steps", "spo2", "sleep_total_min", "sleep_performance", "recovery", "vo2max", "vo2max_est",
              "water_ml", "protein_g", "mood", "lean_mass", "hr_zones13_min", "hr_zones45_min":
             return .higherIsBetter
         case "rhr", "resp_rate", "fitness_age", "body_age", "vitality", "stress", "sleep_debt_min",
@@ -203,7 +203,7 @@ enum MeasureFacts {
         case "skin_temp":
             [.range, .weekAverage, .daysWithEntry]
         // These move too slowly for a week to show anything, so the strip carries the quarter's move.
-        case "vo2max_est", "fitness_age", "vitality", "body_age":
+        case "vo2max", "vo2max_est", "fitness_age", "vitality", "body_age":
             [.quarterChange, .range, .weekAverage]
         default:
             [.best, .range, .weekAverage]

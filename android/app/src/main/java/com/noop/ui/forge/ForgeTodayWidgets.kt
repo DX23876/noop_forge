@@ -232,7 +232,7 @@ internal object TodayWidgets {
      * Training tab, the fitness age in AgeLess — they simply had no tile, so the two galleries offered
      * different things and "the same customisation on both phones" was not true.
      */
-    val catalogMeasures: List<String> = listOf("vo2max_est", "stress", "calories_in", "fitness_age",
+    val catalogMeasures: List<String> = listOf("vo2max", "stress", "calories_in", "fitness_age",
                                                "sleep_debt_min", "hr_zones13_min", "hr_zones45_min",
                                                "body_fat", "lean_mass", "vitality", "body_age", "mood",
                                                "protein_g",
@@ -267,7 +267,7 @@ internal object TodayWidgets {
         Section.Effort to listOf("strain", KeyMetric.STEPS.raw, KeyMetric.CALORIES.raw,
                                  "hr_zones13_min", "hr_zones45_min"),
         Section.Heart to listOf(KeyMetric.HRV.raw, KeyMetric.RESTING_HR.raw, KeyMetric.BLOOD_OXYGEN.raw,
-                                KeyMetric.RESPIRATORY.raw, "vo2max_est", "stress"),
+                                KeyMetric.RESPIRATORY.raw, "vo2max", "stress"),
         Section.Body to listOf(KeyMetric.WEIGHT.raw, "body_fat", "lean_mass", KeyMetric.SKIN_TEMP.raw,
                                "fitness_age", "vitality", "body_age"),
         Section.Food to listOf("calories_in", "protein_g"),
@@ -522,7 +522,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 // at all while the iPhone's said "Weighed today · ±0,0 kg this week", and how steps were
                 // read here by a different layering than the steps page uses.
                 runCatching {
-                    CoreTile.history(KeyMetric.fromRaw(raw)?.catalogKey() ?: raw, skinTempPreferred.raw)
+                    CoreTile.history(KeyMetric.fromRaw(raw)?.catalogKey() ?: raw, skinTempPreferred.raw,
+                                     manualVO2 = CoreTile.manualVO2(context))
                 }.getOrDefault(CoreTile.History.none)
             }
         }
@@ -1219,7 +1220,7 @@ private fun StressDayWideCard() {
 @Composable
 private fun measureLabel(key: String): String = when (key) {
     TodayWidget.SLEEP_KEY -> stringResource(R.string.forge_sleep)
-    "vo2max_est" -> stringResource(R.string.forge_th_vo2max)
+    "vo2max", "vo2max_est" -> stringResource(R.string.forge_th_vo2max)
     "stress" -> stringResource(R.string.forge_vt_stress)
     "fitness_age" -> stringResource(R.string.today_card_fitness_age)
     "calories_in" -> stringResource(R.string.forge_mc_calories_in)
@@ -1258,7 +1259,7 @@ private fun measureTint(key: String): Color = when (CoreTile.tints[key]) {
 }
 
 private fun measureIcon(key: String): ImageVector = when (key) {
-    "vo2max_est" -> Icons.Rounded.Air
+    "vo2max", "vo2max_est" -> Icons.Rounded.Air
     "stress" -> Icons.Rounded.Bolt
     "fitness_age" -> Icons.Rounded.Favorite
     "calories_in" -> Icons.Rounded.LocalFireDepartment
@@ -1398,7 +1399,7 @@ private fun rememberFactsLine(key: String?, history: CoreTile.History?, today: S
         }
         // Measures a week cannot move: the quarter's change is the only honest fact about their recent
         // past, and it is the one the owner's table asks for (2026-11-19).
-        "vo2max_est", "vitality" -> {
+        "vo2max", "vo2max_est", "vitality" -> {
             val change = f.quarterChange ?: return null
             val text = f.quarterChangeText ?: return null
             val sign = if (change > 0) "+" else if (change < 0) "−" else "±"

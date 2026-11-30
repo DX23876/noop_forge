@@ -252,16 +252,17 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
             listOf("" to R.string.forge_cy_context_regular, "hormonal" to R.string.forge_cy_context_hormonal,
                    "menopause" to R.string.forge_cy_context_menopause, "irregular" to R.string.forge_cy_context_irregular)
                 .forEach { (raw, label) ->
-                    Text((if (cycleContext == raw) "✓  " else "    ") + stringResource(label), style = Forge.type.body,
-                         color = colors.text,
-                         modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                             .clickable(role = Role.Button) {
-                                 cycleContext = raw
-                                 com.noop.ui.NoopPrefs.of(context).edit().putString(com.noop.core.CoreCycle.KEY_CONTEXT, raw).apply()
-                                 viewModel.refreshCycle()
-                             }
-                             .padding(vertical = ForgeMetrics.space2))
+                    ChoiceCheckRow(stringResource(label), cycleContext == raw) {
+                        cycleContext = raw
+                        com.noop.ui.NoopPrefs.of(context).edit().putString(com.noop.core.CoreCycle.KEY_CONTEXT, raw).apply()
+                        viewModel.refreshCycle()
+                    }
                 }
+            // Phase 3 (Q55): the cloud coach gets the phase only with this separate consent, off by default and
+            // never carried in a backup, as on the iPhone. The core applies it with the rest of the cycle gate.
+            var coachConsent by remember { mutableStateOf(com.noop.core.CoreCycle.coachConsent(context)) }
+            ToggleRow(stringResource(R.string.forge_cy_coach_consent), stringResource(R.string.forge_cy_coach_consent_detail),
+                      coachConsent) { on -> coachConsent = on; com.noop.core.CoreCycle.setCoachConsent(context, on) }
             Text(stringResource(R.string.forge_cy_turn_off_cycle_tracking), style = Forge.type.body, color = colors.cyclePeriod,
                  modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
                      .clickable(role = Role.Button) { viewModel.setCycleTrackingEnabled(false) }

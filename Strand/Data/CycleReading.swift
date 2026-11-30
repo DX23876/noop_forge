@@ -203,7 +203,32 @@ enum CycleCurrentPhase {
         let cycles = CycleSnapshot.cycles(starts: starts, log: log, result: result)
         return IllnessSignalReading.CycleState(inSecondHalf: current.phase == .luteal, cycleDay: current.cycleDay,
                                                expectedLength: length,
-                                               offset: IllnessSignalReading.lutealOffset(days: days, cycles: cycles))
+                                               offset: IllnessSignalReading.lutealOffset(days: days, cycles: cycles),
+                                               lutealDays: IllnessSignalReading.lutealDays(
+                                                   cycles: cycles, today: days.map(\.day).max() ?? ""))
+    }
+
+    /// How far back the illness reading's cycle context reads: the baseline month and the earlier cycles the
+    /// wearer's own rise is learned from.
+    static let illnessHistoryDays = 150
+
+    /// The cycle context of the illness reading, the one way both phones get it: nil unless the gate is open
+    /// (`applies`: tracking on, the audience rule, no profile state that switches phases off), else read from the
+    /// store over `illnessHistoryDays` at the moment the illness reading runs, so it never waits on another pass
+    /// having read the phase first. `days` may hand in the merged history already read for the same window.
+    static func illnessContext(reader: StoreReader, applies: Bool, today: String,
+                               days: [DailyMetric]? = nil) async -> IllnessSignalReading.CycleState? {
+        guard applies else { return nil }
+        let history: [DailyMetric]
+        if let days {
+            history = days
+        } else {
+            let from = CycleSnapshot.add(-illnessHistoryDays, to: today) ?? today
+            history = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today),
+                                             computed: await reader.unionComputedDailyMetrics(from: from, to: today))
+                .sorted { $0.day < $1.day }
+        }
+        return await read(store: reader.store, days: history, today: today).illness
     }
 
     /// The day range a reader shows beside the phase: the logged cycle day, else the engine's range.

@@ -138,7 +138,7 @@ private data class FocusLink(val titleRes: Int, val subRes: Int, val icon: andro
                              val tint: Color, val dest: MoreDest? = null, val action: String? = null)
 
 internal fun FocusArea.measures(): List<FocusMeasure> = when (this) {
-    FocusArea.Fitness -> listOf(FocusMeasure("vo2max_est", "my-whoop", R.string.forge_fm_vo2, "", 1),
+    FocusArea.Fitness -> listOf(FocusMeasure("vo2max", "health-connect", R.string.forge_fm_vo2, "", 1),
         FocusMeasure("rhr", "my-whoop", R.string.forge_fm_rhr, "bpm", 0), FocusMeasure("hr_zones13_min", "my-whoop", R.string.forge_fm_zones, "min", 0),
         FocusMeasure("strength_min", "my-whoop", R.string.forge_fm_strength, "min", 0), FocusMeasure("steps", "my-whoop", R.string.forge_fm_steps, "", 0),
         FocusMeasure("strain", "my-whoop", R.string.forge_fm_effort, "/100", 1))
@@ -236,6 +236,10 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
                 // Steps from the core's one steps reader and the wearer's chosen source (`StepsSource`), as Today reads.
                 val points = if (m.key == "steps") runCatching { CoreRead.open(context); CoreRead.series(CoreRead.Metric.Steps, from, to).map { it.value } }
                         .getOrDefault(emptyList())
+                    // VO₂max is the measured value (`MeasuredVO2` in the core), never NOOP's estimate.
+                    else if (m.key == "vo2max") runCatching {
+                        com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values
+                    }.getOrDefault(emptyList())
                     else runCatching { viewModel.repo.resolvedSeries(m.key, m.source, from, to, strapDeviceId = viewModel.activeStrapId).points }
                         .getOrDefault(emptyList()).map { it.value }.filter { it.isFinite() }
                 if (points.isEmpty()) null else { seen += m.key; m to points }

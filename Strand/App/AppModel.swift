@@ -278,8 +278,6 @@ final class AppModel: ObservableObject {
     /// The one phase every reader names (`CycleCurrentPhase`): logged period first, then the measured rise, then
     /// the engine. Momentum, the dashboards and the coach read this, not `cyclePhase`.
     @Published var cycleCurrent: CycleCurrentPhase.Reading?
-    /// The cycle context the illness reading takes (Q70), read beside `cycleCurrent`; nil without a phase.
-    var cycleIllnessState: IllnessSignalReading.CycleState?
     /// True when the heads-up is lower because the wearer's own second-half rise explains it (Q70).
     @Published var illnessCycleAdjusted = false
     /// The nightly fused-index curve (oldest→newest) feeding the cycle card's sparkline.
@@ -3016,9 +3014,19 @@ final class AppModel: ObservableObject {
             let journal = await self.repo.journalEntries(days: 7)
             let causes = JournalCause.present(in: journal.filter { $0.answeredYes && recentDays.contains($0.day) }
                 .map { (question: $0.question, notes: $0.notes) })
+            // The cycle context is read here, with the reading, the way the Android core reads it
+            // (`CycleCurrentPhase.illnessContext`), never taken from a phase pass that may not have run yet: on a
+            // cold start the first evaluation would otherwise read no cycle and raise an unadjusted alert.
+            var cycle: IllnessSignalReading.CycleState?
+            if let store = await self.repo.storeHandle() {
+                cycle = await CycleCurrentPhase.illnessContext(
+                    reader: self.repo.storeReader(store),
+                    applies: self.cycleAwarenessEnabled && CycleAwarenessPrefs.phaseApplies(),
+                    today: latestDay)
+            }
             self.applyIllnessSignal(days, alcohol: causes.contains(.alcohol), stress: causes.contains(.stress),
                                     hardOrLateWorkout: causes.contains(.hardWorkout), travel: causes.contains(.travel),
-                                    alreadyUnwell: causes.contains(.sick))
+                                    alreadyUnwell: causes.contains(.sick), cycle: cycle)
         }
     }
 
@@ -3036,7 +3044,8 @@ final class AppModel: ObservableObject {
     /// Run the `IllnessSignalEngine` from the day history + the journal-derived confounder context, then
     /// publish the result + the semantic `healthAlert` banner payload.
     private func applyIllnessSignal(_ days: [DailyMetric], alcohol: Bool, stress: Bool,
-                                    hardOrLateWorkout: Bool, travel: Bool, alreadyUnwell: Bool) {
+                                    hardOrLateWorkout: Bool, travel: Bool, alreadyUnwell: Bool,
+                                    cycle: IllnessSignalReading.CycleState?) {
         // A newer day can arrive while the journal read is in flight. Never publish the older
         // task's alert over that day's result.
         guard days.last?.day == repo.days.last?.day, days.last?.day == repo.today?.day else { return }
@@ -3061,7 +3070,7 @@ final class AppModel: ObservableObject {
             alcohol: alcohol, stress: stress, hardOrLateWorkout: hardOrLateWorkout, travelPhaseJump: travel,
             alreadyUnwell: alreadyUnwell, baselineTrusted: prepared.baselineTrusted)
         guard let output = IllnessSignalReading.evaluate(days, context: context, labels: labels,
-                                                         cycle: cycleIllnessState) else { return }
+                                                         cycle: cycle) else { return }
         illnessDistance = output.distance
         illnessCycleAdjusted = output.cycleAdjusted
         let result = output.result
@@ -3083,7 +3092,8 @@ final class AppModel: ObservableObject {
         // Every evaluation is reported, raised or clear: the notifier keeps the clear-to-raised edge in
         // persisted state, so a cold start (healthAlert starts nil) can no longer fake a transition.
         // Notifications retain their established copy contract; Home renders the semantic result.
-        IllnessNotifier.report(raised: healthAlert != nil, message: result.copy)
+        IllnessNotifier.report(raised: healthAlert != nil,
+                               message: output.cycleAdjusted ? result.copy + " " + HeadsUpCard.probablyCycle : result.copy)
     }
 
     /// #593: once-a-day "optimal strain reached" nudge. Reads the resolved today-row (the same
@@ -3207,13 +3217,12 @@ final class AppModel: ObservableObject {
         // One gate (phase 3, Q59, Q60): tracking on, the audience rule, and no hormonal contraception, menopause or
         // irregular cycle in the profile.
         guard cycleAwarenessEnabled, CycleAwarenessPrefs.phaseApplies() else {
-            cyclePhase = nil; cycleCurve = []; cycleCurrent = nil; cycleIllnessState = nil; return
+            cyclePhase = nil; cycleCurve = []; cycleCurrent = nil; return
         }
         // The nights, the logged starts and the day log go through the reading the Android core shares
         // (`CycleCurrentPhase`), which also resolves the one phase every reader names.
         guard let store = await repo.storeHandle() else { return }
         let read = await CycleCurrentPhase.read(store: store, days: repo.days, today: Repository.localDayKey(Date()))
-        cycleIllnessState = read.illness
         guard let output = read.output else { cycleCurrent = read.current; return }
         cyclePhase = output.result
         cycleCurve = output.curve

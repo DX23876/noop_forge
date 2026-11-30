@@ -17,7 +17,7 @@ enum CoreIllness {
     }
 
     /// The history a reading needs: the baseline's month and the earlier cycles the wearer's own rise is learned from.
-    static let historyDays = 150
+    static let historyDays = CycleCurrentPhase.illnessHistoryDays
 
     static func run(args: [String: Any], reader: StoreReader, now: Date = Date()) async -> String {
         let today = StoreReader.localDayKey(now)
@@ -26,12 +26,13 @@ enum CoreIllness {
                                           computed: await reader.unionComputedDailyMetrics(from: from, to: today))
             .sorted { $0.day < $1.day }
         func flag(_ k: String) -> Bool { args[k] as? Bool ?? false }
-        // The cycle context only for the audience, with tracking on and no profile state that switches it off.
-        var cycle: IllnessSignalReading.CycleState?
-        if CycleAudience.applies(sex: args["sex"] as? String ?? "", bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "",
-                                 trackingOn: flag("cycleTracking"), context: CycleContext.stored(args["context"] as? String)) {
-            cycle = await CycleCurrentPhase.read(store: reader.store, days: days, today: today).illness
-        }
+        // The cycle context only for the audience, with tracking on and no profile state that switches it off, read
+        // the way the iPhone reads it (`CycleCurrentPhase.illnessContext`).
+        let applies = CycleAudience.applies(sex: args["sex"] as? String ?? "",
+                                            bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "",
+                                            trackingOn: flag("cycleTracking"),
+                                            context: CycleContext.stored(args["context"] as? String))
+        let cycle = await CycleCurrentPhase.illnessContext(reader: reader, applies: applies, today: today, days: days)
         let labels = args["labels"] as? [String: String] ?? [:]
         let context = IllnessSignalEngine.Context(alcohol: flag("alcohol"), stress: flag("stress"), sauna: flag("sauna"),
                                                   hardOrLateWorkout: flag("hardOrLateWorkout"),

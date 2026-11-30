@@ -288,6 +288,9 @@ fun HeadsUpCard(
     // NOT gate this card (the engine's level already did); when the level is raised and a distance is
     // present we append a subtle "Confidence" line so the user can gauge how strong the signal is.
     distance: IllnessDistance.Result? = null,
+    // The level is one lower because the wearer's own second-half rise explains part of the signals (the core's
+    // `IllnessSignalReading`, Q70). The card says so, as on the iPhone.
+    cycleAdjusted: Boolean = false,
 ) {
     val hue = headsUpHue(result.level)
     NoopCard(padding = 14.dp, tint = hue) {
@@ -318,6 +321,9 @@ fun HeadsUpCard(
             }
             // Optional confidence read from the parallel Mahalanobis distance, only when the level is
             // raised. Subtle by design: it augments, never gates (the engine already decided to raise).
+            if (cycleAdjusted) {
+                Text(stringResource(R.string.illness_probably_cycle), style = NoopType.caption, color = Palette.textSecondary)
+            }
             headsUpConfidenceLine(result.level, distance)?.let { line ->
                 Text(line, style = NoopType.caption, color = Palette.textTertiary)
             }

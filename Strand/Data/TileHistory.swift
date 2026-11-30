@@ -41,7 +41,9 @@ enum TileMeasures {
         ("rhr", MetricResolver.whoopSource, .heart),
         ("spo2", MetricResolver.whoopSource, .heart),
         ("resp_rate", MetricResolver.whoopSource, .heart),
-        ("vo2max_est", MetricResolver.whoopSource, .heart),
+        // The measured VO₂max (`MeasuredVO2`), never NOOP's estimate; a tile saved with the estimate's key reads
+        // this one (`MeasuredVO2.headlineKey`).
+        (MeasuredVO2.measuredKey, MetricResolver.appleHealthSource, .heart),
         ("stress", MetricResolver.whoopSource, .heart),
 
         ("weight", "noop-weight", .body),
@@ -79,7 +81,7 @@ enum TileMeasures {
 
     static func tint(forKey key: String) -> Tint {
         switch key {
-        case "recovery", "steps", "vo2max_est": return .charge
+        case "recovery", "steps", "vo2max", "vo2max_est": return .charge
         case "strain", "stress": return .effort
         case "sleep_performance", "sleep_total_min", "sleep_debt_min": return .rest
         case "hrv", "spo2", "mood": return .cyan
@@ -105,7 +107,7 @@ enum TileMeasures {
     /// month to show anything, and their own row-wide form is a year (owner, 2026-11-19). Reading them over
     /// sixty days was why their wider forms could say nothing about a change at all.
     static func windowDays(forKey key: String) -> Int {
-        ["vo2max_est", "fitness_age", "vitality", "body_age"].contains(key) ? 365 : 60
+        ["vo2max", "vo2max_est", "fitness_age", "vitality", "body_age"].contains(key) ? 365 : 60
     }
 }
 
@@ -145,9 +147,32 @@ extension StoreReader {
     ///   plausible.
     /// - Everything else takes its gallery source, then any other catalogue source of the same measure that
     ///   has days, which is how a measure only an import carries still fills its tile.
-    func tileHistory(key: String, from: String, to: String, dailyRows: [DailyMetric],
+    ///
+    /// - **VO₂max** is the measured value only (`MeasuredVO2`: the entered test while it counts, else Apple Health,
+    ///   else Health Connect), as the line of the source that heads it. NOOP's estimate never fills a tile, and a
+    ///   tile saved with the estimate's key reads the measured one. No measurement is an empty history, which the
+    ///   tile words as "no measurement yet".
+    func tileHistory(key requested: String, from: String, to: String, dailyRows: [DailyMetric],
                      suppressedSleepWakeDays: Set<String>,
-                     skinTempPrefer: SkinTempDisplay.Kind = .absolute) async -> TileHistory {
+                     skinTempPrefer: SkinTempDisplay.Kind = .absolute,
+                     manualVO2: (day: String, value: Double)? = nil) async -> TileHistory {
+        let key = MeasuredVO2.headlineKey(requested)
+        if key == MeasuredVO2.measuredKey {
+            func points(_ source: String) async -> [(day: String, value: Double)] {
+                await exploreSeries(key: key, source: source, from: CycleSnapshot.add(-365, to: from) ?? from, to: to,
+                                    dailyRows: [], suppressedSleepWakeDays: [])
+                    .map { (day: $0.day, value: $0.value) }
+            }
+            let apple = await points(MetricResolver.appleHealthSource)
+            let healthConnect = await points(MetricResolver.healthConnectSource)
+            let reading = MeasuredVO2.resolve(manual: manualVO2, appleHealth: apple, healthConnect: healthConnect,
+                                              through: to)
+            let line = MeasuredVO2.line(for: reading, appleHealth: apple, healthConnect: healthConnect, through: to)
+            // The window's readings, and the headline itself even when it was measured before the window opened.
+            let shown = line.filter { $0.day >= from }
+            let kept = shown.isEmpty ? Array(line.suffix(1)) : shown
+            return TileHistory(days: kept.map(\.day), values: kept.map(\.value))
+        }
         if key == "steps" {
             let points = await MetricResolver.resolvedSteps(store: store, actualWhoopSource: activeDeviceId,
                                                             from: from, to: to).points

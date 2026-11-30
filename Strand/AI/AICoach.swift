@@ -4492,7 +4492,9 @@ final class AICoachEngine: ObservableObject {
             cyclePhaseLine = nil
             return
         }
-        let read = await CycleCurrentPhase.read(store: store, days: repo.days, today: LogicalDay.key(Date()))
+        // The calendar day the phase pass reads (`AppModel.computeCyclePhase`), so the coach and the screens
+        // name the same phase after midnight.
+        let read = await CycleCurrentPhase.read(store: store, days: repo.days, today: StoreReader.localDayKey(Date()))
         cyclePhaseLine = read.current.map(Self.cyclePhaseLine)
     }
 

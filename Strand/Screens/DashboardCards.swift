@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import StrandAnalytics
 import StrandDesign
 import WhoopStore
 
@@ -174,7 +175,7 @@ enum DashboardCard: String, CaseIterable, Identifiable {
         case .bloodOxygen: return .metricSourced(key: "spo2", source: Repository.whoopSource)
         case .skinTemp:    return .metricSourced(key: "skin_temp", source: Repository.whoopSource)
         case .fitnessAge:  return .metricSourced(key: "fitness_age", source: Repository.whoopSource)
-        case .vo2max:      return .metricSourced(key: "vo2max_est", source: Repository.whoopSource)
+        case .vo2max:      return .metric(MeasuredVO2.measuredKey)
         case .vitality:    return .metricSourced(key: "vitality", source: Repository.whoopSource)
         case .sleep:       return .sleep
         case .calories:    return .energy

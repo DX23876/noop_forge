@@ -378,7 +378,7 @@ struct TrendsDashboardView: View {
                                                    days: max(30, selectedDayOffset + 30))
         async let energySummariesA = repo.energySummaries(days: max(30, selectedDayOffset + 2), profile: Repository.analyticsProfile(profile))
         async let fitnessAgeSeriesA = repo.exploreSeries(key: "fitness_age", source: Repository.whoopSource, days: 120)
-        async let vo2maxSeriesA = repo.exploreSeries(key: "vo2max_est", source: Repository.whoopSource, days: 120)
+        async let vo2maxSeriesA = repo.measuredVO2Series(days: 120)
         async let vitalitySeriesA = repo.exploreSeries(key: "vitality", source: Repository.whoopSource, days: 120)
         async let stressStoredA = repo.series(key: "stress", source: Repository.whoopSource, days: 120)
         async let hydrationA = repo.hydrationTotal(day: selectedDayKey)

@@ -748,7 +748,12 @@ internal fun ForgeStyledDashboard(
                     strapDeviceId = viewModel.activeStrapId).points
                     .filter { it.day <= date.toString() }.maxByOrNull { it.day }?.value
             }.getOrNull()
-            DashboardDay(day, isToday, date, weight, kcal, banked("fitness_age"), banked("vo2max_est"), banked("vitality"))
+            // VO₂max is the measured value (`MeasuredVO2` in the core), the newest on or before the shown day.
+            val vo2 = runCatching {
+                val h = com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context))
+                h.days.zip(h.values).filter { it.first <= date.toString() }.maxByOrNull { it.first }?.second
+            }.getOrNull()
+            DashboardDay(day, isToday, date, weight, kcal, banked("fitness_age"), vo2, banked("vitality"))
         }
     }
     val history by produceState(emptyList<CoreRead.Day>(), date) {

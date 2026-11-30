@@ -1348,7 +1348,7 @@ struct ForgeMeasureWidget: View {
             return line + " · " + String(localized: "\(sign + text) over 90 days")
         // Measures a week cannot move: the quarter's change is the only honest fact about their recent
         // past, and it is the one the owner's table asks for (2026-11-19).
-        case "vo2max_est", "vitality":
+        case "vo2max", "vo2max_est", "vitality":
             guard let change = facts.quarterChange, let text = figure(abs(change)) else { return nil }
             let sign = change > 0 ? "+" : change < 0 ? "−" : "±"
             return String(localized: "\(sign + text) over 90 days")

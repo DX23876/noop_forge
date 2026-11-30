@@ -868,8 +868,8 @@ private fun CardioDevelopment(o: CoreTrainingLoad.Output) {
             // The headline is always measured (`MeasuredVO2` in the core): entered, Apple Health or Health Connect.
             val source = when (latest.segment) {
                 "manual" -> stringResource(R.string.forge_tl_vo2_manual, shortDate(latest.day))
-                o.appleSource -> stringResource(R.string.forge_tl_vo2_apple) + " " +
-                    stringResource(R.string.forge_tl_vo2_watch_low)
+                // No word on how a watch compares with a lab test until a source backs it (TRAINING_LOAD_PLAN §9.6).
+                o.appleSource -> stringResource(R.string.forge_tl_vo2_apple)
                 else -> stringResource(R.string.forge_tl_vo2_other_device, shortDate(latest.day))
             }
             Text(source, style = Forge.type.caption, color = Forge.colors.textSecondary)

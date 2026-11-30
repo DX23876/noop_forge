@@ -20,8 +20,16 @@ final class MeasuredVO2Tests: XCTestCase {
         XCTAssertEqual(reading?.source, .appleHealth)
         XCTAssertEqual(reading?.value, 42)
         XCTAssertEqual(reading?.day, "2026-11-28")
-        XCTAssertEqual(reading?.note, .watchTendsToReadLow)
-        XCTAssertNotNil(reading?.plainNote)
+        // The "watch reads low" note stays off until its source is checked (§9.6).
+        XCTAssertFalse(MeasuredVO2.watchNoteVerified)
+        XCTAssertNil(reading?.note)
+        XCTAssertNil(reading?.plainNote)
+    }
+
+    func testSavedEstimateTilesReadTheMeasuredValue() {
+        XCTAssertEqual(MeasuredVO2.headlineKey("vo2max_est"), "vo2max")
+        XCTAssertEqual(MeasuredVO2.headlineKey("vo2max"), "vo2max")
+        XCTAssertEqual(MeasuredVO2.headlineKey("hrv"), "hrv")
     }
 
     func testHealthConnectOnlyWithoutAppleAndNothingIsNeverAnEstimate() {

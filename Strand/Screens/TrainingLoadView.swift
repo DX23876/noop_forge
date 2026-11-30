@@ -1562,7 +1562,8 @@ struct TrainingLoadView: View {
         case MeasuredVO2.healthConnectSegment:
             return String(localized: "Measured by another device, on \(StatusHistoryStrip.shortDate(latest.day)).")
         default:
-            return String(localized: "Measured by Apple Watch during outdoor walks and runs, on \(StatusHistoryStrip.shortDate(latest.day)). Watch readings tend to be lower than a lab test for many people.")
+            // No word on how a watch compares with a lab test until a source backs it (`MeasuredVO2.watchNoteVerified`).
+            return String(localized: "Measured by Apple Watch during outdoor walks and runs, on \(StatusHistoryStrip.shortDate(latest.day)).")
         }
     }
 

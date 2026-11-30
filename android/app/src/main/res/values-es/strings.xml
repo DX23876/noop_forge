@@ -8449,4 +8449,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_cy_context_hormonal">Anticoncepción hormonal</string>
     <string name="forge_cy_context_menopause">Menopausia</string>
     <string name="forge_cy_context_irregular">Ciclo irregular</string>
+    <string name="forge_cy_coach_consent">Compartir mi fase del ciclo con el coach</string>
+    <string name="forge_cy_coach_consent_detail">Desactivado por defecto. La fase se envía con tu pregunta al proveedor de IA de tu coach.</string>
+    <string name="illness_probably_cycle">Probablemente tu ciclo. Tu propia subida en la segunda mitad del ciclo explica parte de estas señales.</string>
+    <string name="forge_vo2_no_measurement">Aún sin medición</string>
 </resources>

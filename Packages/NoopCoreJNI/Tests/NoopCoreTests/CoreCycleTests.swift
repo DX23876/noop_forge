@@ -89,6 +89,22 @@ final class CoreCycleTests: XCTestCase {
         XCTAssertEqual(cleared.starts, [today])
     }
 
+    func testTheIllnessReadingReadsItsOwnCycleContextBehindTheGate() async throws {
+        // Both phones ask the same resolver when the illness reading runs, so the iPhone no longer depends on a
+        // phase pass having run first (review finding M3).
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let today = StoreReader.localDayKey(Date())
+        let log = CoreCycle.LogDay(flow: 3, symptoms: [], moods: [], ovulationTest: false)
+        let empty = CoreCycle.LogDay(flow: nil, symptoms: [], moods: [], ovulationTest: false)
+        _ = await CoreCycle.save(store: store, day: today, log: log, previous: empty, starts: [])
+        let closed = await CycleCurrentPhase.illnessContext(reader: reader, applies: false, today: today)
+        XCTAssertNil(closed)
+        let open = await CycleCurrentPhase.illnessContext(reader: reader, applies: true, today: today)
+        XCTAssertEqual(open?.cycleDay, 1)
+        XCTAssertEqual(open?.inSecondHalf, false)
+    }
+
     func testPatternVerdictReadsHarderLuteal() {
         let starts = ["2026-05-01", "2026-05-29", "2026-06-26", "2026-07-24"]
         let shifts = ["2026-05-15", "2026-06-12", "2026-07-10", "2026-08-07"]

@@ -30,6 +30,8 @@ object CoreCoach {
 
     /** Hands the settings and the key to the shared coach; true when it can reach the provider. */
     fun configure(context: Context, settings: Settings, dismissedWorkouts: List<String>): Boolean {
+        // The cycle gate first, so the coach never reads the phase on a gate older than the wearer's last choice.
+        CoreCycle.syncCoachGate(context)
         val args = JSONObject(CoreGoals.settings(context, dismissedWorkouts))
             .put("provider", providerId(settings.provider)).put("model", settings.model).put("key", settings.key)
             .put("consent", settings.consent).put("customBaseUrl", settings.customBaseUrl)

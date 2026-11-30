@@ -457,11 +457,12 @@ struct ForgeTrainingView: View {
                                         unit: "", trend: pace.paces.count > 1 ? pace.paces.map { -$0 } : nil, tint: ForgeColor.trainingData)
                     }
                 }
-                NavigationLink(value: TabRoute.metric("vo2max_est")) {
+                NavigationLink(value: TabRoute.metric(MeasuredVO2.measuredKey)) {
                     // The figure alone: the unit is a lab measure, not an everyday one. One decimal, as the
                     // Fitness focus page and the metric page print it, so the two never read 56 and 55.8.
                     ForgeMetricTile(label: String(localized: "VO₂max"),
-                                    value: vo2max.last.map { $0.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) },
+                                    value: vo2max.last.map { $0.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) }
+                                        ?? String(localized: "No measurement yet"),
                                     unit: "", trend: Array(vo2max.suffix(30)), tint: ForgeColor.charge)
                 }
                 NavigationLink(value: ForgeRoute.workouts) {
@@ -531,7 +532,7 @@ struct ForgeTrainingView: View {
     private func load(force: Bool = false) async {
         await hub.load(repo: repo, session: session, weekStartsOn: weekStart, force: force)
         recent = (await repo.workoutRows(days: 30, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
-        vo2max = (await repo.exploreSeries(key: "vo2max_est", source: Repository.whoopSource, days: 120)).map(\.value)
+        vo2max = (await repo.measuredVO2Series(days: 120)).map(\.value)
         recentLoaded = true
     }
 

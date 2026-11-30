@@ -95,6 +95,17 @@ public enum CoreCycle {
                       snapshot: snapshot(snap), pattern: pattern)
     }
 
+    /// Writes the cycle gate's inputs where the shared coach reads them (`CycleAwarenessPrefs`), under the keys the
+    /// iPhone uses. Consent is never assumed: anything missing reads as off.
+    static func storeCoachGate(sex: String, bodyFormulaSex: String, trackingOn: Bool, context: String, consent: Bool,
+                               defaults d: UserDefaults = .standard) {
+        d.set(sex, forKey: "profile.sex")
+        d.set(bodyFormulaSex, forKey: "profile.bodyFormulaSex")
+        d.set(trackingOn, forKey: CycleAwarenessPrefs.key)
+        d.set(context, forKey: CycleContext.key)
+        d.set(consent, forKey: CycleAwarenessPrefs.coachConsentKey)
+    }
+
     /// Saves today's notes, and a new period start when flow begins with none in the last ten days.
     public static func save(store: WhoopStore, day: String, log: LogDay, previous: LogDay, starts: [String]) async -> Bool {
         await CycleLog.saveLoggingStart(store: store, day: day, cycleDay(log), previous: cycleDay(previous), starts: starts)

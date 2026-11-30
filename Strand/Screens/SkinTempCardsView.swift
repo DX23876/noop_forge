@@ -807,6 +807,9 @@ struct HeadsUpCard: View {
     /// NOT gate this card (the engine's level already did); when the level is raised and a distance is
     /// present we append a subtle "Confidence" line so the user can gauge how strong the signal is.
     var distance: IllnessDistance.Result? = nil
+    /// The level is one lower because the wearer's own rise in the second half of the cycle explains part of the
+    /// signals (`IllnessSignalReading`, Q70). The card says so, so nobody wonders why it went quiet.
+    var cycleAdjusted = false
 
     var body: some View {
         NoopCard(padding: 14, tint: hue) {
@@ -844,6 +847,12 @@ struct HeadsUpCard: View {
                 }
                 // Optional confidence read from the parallel Mahalanobis distance, only when the level is
                 // raised. Subtle by design: it augments, never gates (the engine already decided to raise).
+                if cycleAdjusted {
+                    Text(Self.probablyCycle)
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let confidence = confidenceLine {
                     Text(confidence)
                         .font(StrandFont.caption)
@@ -853,7 +862,13 @@ struct HeadsUpCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title). \(localizedIllnessCopy(result))")
+        .accessibilityLabel(cycleAdjusted ? "\(title). \(localizedIllnessCopy(result)) \(Self.probablyCycle)"
+                                          : "\(title). \(localizedIllnessCopy(result))")
+    }
+
+    /// The note beside a reading the cycle explains, on the card and in the notification.
+    static var probablyCycle: String {
+        String(localized: "Probably your cycle. Your own rise in the second half of the cycle explains part of these signals.")
     }
 
     private func whyRow(label: LocalizedStringKey, values: [String], tint: Color) -> some View {

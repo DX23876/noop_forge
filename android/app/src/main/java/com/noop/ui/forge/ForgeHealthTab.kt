@@ -129,7 +129,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         in VITAL_PAGES -> vitalKey = VITAL_PAGES.getValue(key)
         else -> {
             com.noop.ui.ExploreLaunch.pendingKey = when (key) {
-                "spo2raw" -> "spo2"; "skin" -> "skin_temp"; "vo2max" -> "vo2max_est"; else -> key
+                "spo2raw" -> "spo2"; "skin" -> "skin_temp"; else -> key
             }
             open(MoreDest.Explore)
         }
@@ -538,8 +538,12 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val values by androidx.compose.runtime.produceState(emptyList<Double>(), key, revision) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { it.age } }.getOrNull().orEmpty()
+            // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
+            else if (key == "vo2max") runCatching {
+                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values
+            }.getOrDefault(emptyList())
             else {
-                val (k, src) = when (key) { "vo2max" -> "vo2max_est" to "my-whoop"; "weight" -> "weight" to "noop-weight"
+                val (k, src) = when (key) { "weight" -> "weight" to "noop-weight"
                                             "stress" -> "stress" to "my-whoop"; else -> "steps" to "my-whoop" }
                 val today = LocalDate.now()
                 runCatching { viewModel.repo.resolvedSeries(k, src, today.minusDays(60).toString(), today.toString(), strapDeviceId = viewModel.activeStrapId).points.map { it.value } }
@@ -670,4 +674,4 @@ private fun HealthLinkDivider() {
 
 /** Vital tiles whose measure has a page of its own, by tile key, to the page's key. */
 private val VITAL_PAGES = mapOf("rhr" to "rhr", "hrv" to "hrv", "resp" to "resp", "skin" to "skin",
-                                "spo2" to "spo2", "spo2raw" to "spo2", "vo2max" to "vo2max_est", "steps" to "steps_est")
+                                "spo2" to "spo2", "spo2raw" to "spo2", "steps" to "steps_est")

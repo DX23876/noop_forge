@@ -8512,4 +8512,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_cy_context_hormonal">Antykoncepcja hormonalna</string>
     <string name="forge_cy_context_menopause">Menopauza</string>
     <string name="forge_cy_context_irregular">Nieregularny cykl</string>
+    <string name="forge_cy_coach_consent">Udostępniaj fazę cyklu coachowi</string>
+    <string name="forge_cy_coach_consent_detail">Domyślnie wyłączone. Faza trafia razem z pytaniem do dostawcy AI twojego coacha.</string>
+    <string name="illness_probably_cycle">Prawdopodobnie twój cykl. Twój własny wzrost w drugiej połowie cyklu wyjaśnia część tych sygnałów.</string>
+    <string name="forge_vo2_no_measurement">Brak pomiaru</string>
 </resources>

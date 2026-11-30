@@ -49,6 +49,30 @@ object CoreCycle {
     /** "", "hormonal", "menopause" or "irregular" (`CycleContext`): anything but "" switches phases off. Backed up. */
     const val KEY_CONTEXT = "cycle.context"
 
+    /**
+     * The separate consent to share the cycle phase with the cloud coach (`CycleAwarenessPrefs.coachConsentKey`, the
+     * iPhone's key). Off by default and deliberately not carried in a backup: it is given on the device.
+     */
+    const val KEY_COACH_CONSENT = "coach.cyclePhaseConsent"
+
+    fun coachConsent(context: Context): Boolean = com.noop.ui.NoopPrefs.of(context).getBoolean(KEY_COACH_CONSENT, false)
+
+    /** Stores the consent and hands the gate to the core at once, so a withdrawal reaches the coach immediately. */
+    fun setCoachConsent(context: Context, on: Boolean) {
+        com.noop.ui.NoopPrefs.of(context).edit().putBoolean(KEY_COACH_CONSENT, on).apply()
+        Thread { runCatching { syncCoachGate(context.applicationContext) } }.apply { isDaemon = true }.start()
+    }
+
+    /**
+     * Hands the one cycle gate to the shared coach (`cycle.coachGate`): the same inputs the phase reading takes plus
+     * the consent, so the phase reaches the coach's context and its Momentum rewording (`MomentumWords`) only
+     * under the iPhone's rule (`CycleAwarenessPrefs.coachMayReadPhase`). Blocking; call off the main thread.
+     */
+    fun syncCoachGate(context: Context) {
+        if (!SwiftCore.available) return
+        SwiftCore.call("cycle.coachGate", gate(context, JSONObject().put("consent", coachConsent(context))).toString())
+    }
+
     /** The one gate's inputs (`CycleAudience`, `CycleContext` in the core): sex, body formulas, tracking, context. */
     private fun gate(context: Context, args: JSONObject): JSONObject {
         val profile = com.noop.ui.ProfileStore.from(context)

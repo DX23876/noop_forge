@@ -216,7 +216,7 @@ struct ForgeCycleView: View {
                 Text("Menopause").tag(CycleContext.menopause)
                 Text("Irregular cycle").tag(CycleContext.irregular)
             }
-            .font(.system(.callout))
+            .font(ForgeFont.body)
             .tint(ForgeColor.accent)
             .padding(14)
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)

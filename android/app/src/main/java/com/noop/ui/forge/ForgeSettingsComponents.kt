@@ -353,6 +353,24 @@ internal fun ToggleRow(title: String, detail: String?, checked: Boolean, enabled
 }
 
 /**
+ * One choice of several, the way a SwiftUI picker row reads: the label, and a check where it is the chosen one.
+ * The whole row selects it; the check is drawn, never a text character, so it takes the tint and the type scale.
+ */
+@Composable
+internal fun ChoiceCheckRow(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = ForgeMetrics.space1),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+        if (selected) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Check, contentDescription = null,
+                                            tint = Forge.colors.accent)
+        }
+    }
+}
+
+/**
  * A text field in Forge's own colours: the quiet inset grey iOS uses for fields inside a card, not the classic screens'
  * paper tone. A search field on the page itself passes the card surface as [container], so it stands off the canvas.
  */

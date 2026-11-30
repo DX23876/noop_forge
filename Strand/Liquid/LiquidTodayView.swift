@@ -1714,7 +1714,7 @@ struct LiquidTodayView: View {
                      // No arc: these rows have no 0…max scale, and a fixed half arc read as progress.
                      tint: StrandPalette.chargeColor, frac: nil)
         case .vo2max:
-            cardLink(.metric("vo2max_est"), icon: card.icon, title: card.title, sub: card.subtitle,
+            cardLink(.metric(MeasuredVO2.measuredKey), icon: card.icon, title: card.title, sub: card.subtitle,
                      value: unitText(vo2max, card.unit), tint: StrandPalette.chargeColor, frac: nil)
         case .vitality:
             cardLink(.metric("vitality"), icon: card.icon, title: card.title, sub: card.subtitle,
@@ -2988,7 +2988,7 @@ struct LiquidTodayView: View {
         async let restA = repo.exploreSeries(key: "sleep_performance", source: "my-whoop")
         async let stressA = repo.series(key: "stress", source: "my-whoop")
         async let fitA = repo.exploreSeries(key: "fitness_age", source: "my-whoop")
-        async let vo2A = repo.exploreSeries(key: "vo2max_est", source: "my-whoop")
+        async let vo2A = repo.measuredVO2Series(days: 365)
         async let vitA = repo.exploreSeries(key: "vitality", source: "my-whoop")
         async let stepsA = repo.exploreSeries(key: "steps_est", source: "my-whoop")
         // Queue 11a: SpO₂ candidate fallback (see `next.spo2CandidateByDay`'s declaration).

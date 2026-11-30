@@ -8416,4 +8416,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_cy_context_hormonal">Contraccezione ormonale</string>
     <string name="forge_cy_context_menopause">Menopausa</string>
     <string name="forge_cy_context_irregular">Ciclo irregolare</string>
+    <string name="forge_cy_coach_consent">Condividi la fase del ciclo con il coach</string>
+    <string name="forge_cy_coach_consent_detail">Disattivato di default. La fase viene inviata con la tua domanda al fornitore di IA del coach.</string>
+    <string name="illness_probably_cycle">Probabilmente il tuo ciclo. Il tuo aumento nella seconda metà del ciclo spiega parte di questi segnali.</string>
+    <string name="forge_vo2_no_measurement">Ancora nessuna misurazione</string>
 </resources>
