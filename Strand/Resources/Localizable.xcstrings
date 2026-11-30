@@ -2753,6 +2753,70 @@
         }
       }
     },
+    "If you tick one of these, training advice, step ups and tests pause until a doctor has looked at it or it has gone. If it is severe or does not stop, call emergency services." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you tick one of these, training advice, step ups and tests pause until a doctor has looked at it or it has gone. If it is severe or does not stop, call emergency services."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du etwas davon ankreuzt, pausieren Trainingsrat, Steigerung und Tests, bis eine Ärztin oder ein Arzt es angesehen hat oder es vorbei ist. Wenn es stark ist oder nicht aufhört, ruf den Notruf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si marcas alguno, los consejos, la progresión y las pruebas se pausan hasta que lo vea un médico o desaparezca. Si es intenso o no se detiene, llama a emergencias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu coches l’un de ces signes, les conseils, la progression et les tests sont en pause jusqu’à ce qu’un médecin l’ait examiné ou qu’il ait disparu. S’il est intense ou ne s’arrête pas, appelle les secours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ne spunti uno, consigli, progressione e test vanno in pausa finché un medico non l’ha visto o finché non è passato. Se è forte o non passa, chiama i soccorsi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli zaznaczysz któryś z nich, porady, progres i testy zostaną wstrzymane, aż obejrzy to lekarz albo objaw minie. Jeśli jest silny lub nie ustępuje, dzwoń na numer alarmowy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se marcares algum, conselhos, progressão e testes ficam em pausa até um médico o ver ou até passar. Se for forte ou não parar, liga para a emergência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если отметишь что-то из этого, советы, рост нагрузки и тесты встанут на паузу, пока врач не посмотрит или пока это не пройдёт. Если это сильно или не проходит, звони в скорую."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果勾选其中任何一项，训练建议、进阶和测试会暂停，直到医生看过或症状消失。如果症状严重或持续不止，请拨打急救电话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果勾選其中任何一項，訓練建議、進階和測試會暫停，直到醫生看過或症狀消失。如果症狀嚴重或持續不止，請撥打急救電話。"
+          }
+        }
+      }
+    },
     "Irregular cycle" : {
       "localizations" : {
         "en" : {
@@ -4029,6 +4093,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "規律或未知"
+          }
+        }
+      }
+    },
+    "Rest is the plan for today. The note below says what happens next." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest is the plan for today. The note below says what happens next."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute steht Ruhe auf dem Plan. Der Hinweis unten sagt, wie es weitergeht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy toca descansar. La nota de abajo explica cómo seguir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui, c’est repos. La note ci-dessous explique la suite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi è giorno di riposo. La nota qui sotto spiega come proseguire."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś w planie odpoczynek. Notatka poniżej mówi, co dalej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje o plano é descansar. A nota abaixo diz o que vem a seguir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня по плану отдых. Что дальше, сказано в заметке ниже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的计划是休息。下面的提示说明接下来怎么做。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的計畫是休息。下面的提示說明接下來怎麼做。"
           }
         }
       }
@@ -6305,6 +6433,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "舒緩聲音已開啟"
+          }
+        }
+      }
+    },
+    "Stage %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage %lld of %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stufe %lld von %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel %lld de %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau %lld sur %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello %lld di %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poziom %lld z %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nível %lld de %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ступень %lld из %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 级，共 %lld 级"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 級，共 %lld 級"
           }
         }
       }

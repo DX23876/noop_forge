@@ -34,7 +34,7 @@ object CoreTrainingFlagship {
                      val soreness: List<Pair<String, String>> = emptyList(), val modes: List<Pair<String, String>> = emptyList(),
                      val goEasyOn: String = "", val goEasyCaption: String = "", val oneWeek: String = "",
                      val twoWeeks: String = "", val untilRemoved: String = "", val remove: String = "",
-                     val parts: List<Pair<String, String>> = emptyList())
+                     val parts: List<Pair<String, String>> = emptyList(), val unwellFooter: String = "")
 
     data class Day(val id: String, val day: String, val status: String, val text: String)
     data class Plan(val kind: String, val tier: String, val step: Int, val stepCount: Int, val name: String,
@@ -69,7 +69,7 @@ object CoreTrainingFlagship {
                      s("goEasyOn"), s("goEasyCaption"), s("oneWeek"), s("twoWeeks"), s("untilRemoved"), s("remove"),
                      listOf("knee", "hip", "ankle", "back", "shoulder", "elbow", "wrist", "neck").mapNotNull { k ->
                          o.optJSONObject("parts")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it }
-                     })
+                     }, unwellFooter = s("unwellFooter"))
     }
 
     /** "How was yesterday?": the soreness answer, stored by the core (`yesterday.answer`). */

@@ -17,11 +17,12 @@ public enum TrainingDetailMode: String, Codable, CaseIterable, Sendable {
     /// Days of use after which Simple offers Detailed once.
     public static let offerAfterDays = 28
 
-    /// The mode: the wearer's choice when made, else Simple for someone new or walking, Detailed for someone with a
-    /// training history (an existing wearer keeps what they had).
+    /// The mode: the wearer's choice when made, else Simple for someone new (a beginner or a new walker), Detailed
+    /// for someone with a training history. Starting a plan never changes the mode of someone who already trains:
+    /// nobody is switched without choosing it (§9.3).
     public static func resolve(stored: String?, hasTrainingHistory: Bool, walksByPlan: Bool) -> TrainingDetailMode {
         if let raw = stored, let mode = TrainingDetailMode(rawValue: raw) { return mode }
-        return hasTrainingHistory && !walksByPlan ? .detailed : .simple
+        return hasTrainingHistory ? .detailed : .simple
     }
 
     /// Whether to offer Detailed now: in Simple, never offered before, and the wearer has trained for about four

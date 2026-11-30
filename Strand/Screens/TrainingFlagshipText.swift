@@ -21,6 +21,10 @@ enum TrainingFlagshipText {
     }
 
     static var unwellTitle: String { String(localized: "Not feeling well?") }
+    /// The sheet's footer: what saving a sign does (said before anything is reported).
+    static var unwellFooter: String {
+        String(localized: "If you tick one of these, training advice, step ups and tests pause until a doctor has looked at it or it has gone. If it is severe or does not stop, call emergency services.")
+    }
     static var unwellPrompt: String {
         String(localized: "Did you notice any of these during or after training?")
     }
@@ -182,7 +186,7 @@ enum TrainingFlagshipText {
     }
 
     static func stepOf(_ step: Int, _ count: Int) -> String {
-        String(localized: "Step \(step + 1) of \(count)")
+        String(localized: "Stage \(step + 1) of \(count)")
     }
 
     private static func minutes(_ m: Double) -> String {

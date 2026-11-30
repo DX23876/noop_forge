@@ -57,7 +57,7 @@ enum CoreTrainingSafety {
     }
 
     struct Texts: Encodable {
-        var unwellTitle, unwellPrompt, doctorNoteTitle, doctorNoteBody, clearWarnings: String
+        var unwellTitle, unwellPrompt, unwellFooter, doctorNoteTitle, doctorNoteBody, clearWarnings: String
         var signs: [String: String]
         var pregnancyTitle, postpartumTitle, pregnancyWarningSigns, pregnancyHolds, clearanceNote: String
         var postpartumClearance, professionalNoteTitle, professionalNoteBody: String
@@ -77,7 +77,8 @@ enum CoreTrainingSafety {
     /// `training.texts`: the safety and plan words both apps show (`TrainingFlagshipText`).
     static func texts() -> Texts {
         typealias T = TrainingFlagshipText
-        return Texts(unwellTitle: T.unwellTitle, unwellPrompt: T.unwellPrompt, doctorNoteTitle: T.doctorNoteTitle,
+        return Texts(unwellTitle: T.unwellTitle, unwellPrompt: T.unwellPrompt, unwellFooter: T.unwellFooter,
+                     doctorNoteTitle: T.doctorNoteTitle,
                      doctorNoteBody: T.doctorNoteBody, clearWarnings: T.clearWarnings,
                      signs: Dictionary(uniqueKeysWithValues: TrainingSafety.WarningSign.allCases.map { ($0.rawValue, T.warningSign($0)) }),
                      pregnancyTitle: T.pregnancyTitle, postpartumTitle: T.postpartumTitle,

@@ -40,7 +40,7 @@ struct TrainingUnwellSheet: View {
                 } header: {
                     Text(TrainingFlagshipText.unwellPrompt)
                 } footer: {
-                    Text(TrainingFlagshipText.doctorNoteBody)
+                    Text(TrainingFlagshipText.unwellFooter)
                 }
             }
             .navigationTitle(TrainingFlagshipText.unwellTitle)

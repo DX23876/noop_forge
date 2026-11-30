@@ -275,6 +275,8 @@ public enum TrainingOffers {
     /// most three. A rest day offers easy movement only; a lane held back offers nothing of its own.
     public static func build(advice: MorningAdviceReading, plannedTitle: String?, cardioRoom: Double?,
                              typical: Typical?, strengthGroups: [(group: String, sets: Int)]) -> [TrainingOffer] {
+        // An open warning sign (`TrainingSafety`) offers nothing to do, not even easy movement (Q67).
+        if advice.reason == .safety { return [] }
         var out: [TrainingOffer] = []
         if let plannedTitle { out.append(.planned(title: plannedTitle)) }
         if advice.stance == .rest {

@@ -8,7 +8,9 @@ final class TrainingDetailModeTests: XCTestCase {
         XCTAssertEqual(TrainingDetailMode.resolve(stored: nil, hasTrainingHistory: true, walksByPlan: false), .detailed,
                        "an existing wearer keeps what they had")
         XCTAssertEqual(TrainingDetailMode.resolve(stored: nil, hasTrainingHistory: false, walksByPlan: false), .simple)
-        XCTAssertEqual(TrainingDetailMode.resolve(stored: nil, hasTrainingHistory: true, walksByPlan: true), .simple)
+        XCTAssertEqual(TrainingDetailMode.resolve(stored: nil, hasTrainingHistory: true, walksByPlan: true), .detailed,
+                       "starting a walking plan never switches someone who already trains")
+        XCTAssertEqual(TrainingDetailMode.resolve(stored: nil, hasTrainingHistory: false, walksByPlan: true), .simple)
     }
 
     func testDetailedIsOfferedOnceAfterFourWeeks() {

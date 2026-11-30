@@ -57,7 +57,8 @@ enum TrainingGuidanceText {
         }
         switch advice.reason {
         case .safety:
-            return String(localized: "You reported a warning sign. Training waits until a doctor has looked at it or it has gone.")
+            // The note below says what was reported and what happens next; this only says where (one statement once).
+            return String(localized: "Rest is the plan for today. The note below says what happens next.")
         case .illness:
             return String(localized: "Your body is showing that it is fighting something. Rest helps you more right now than any training.")
         case .strainedRecovery:

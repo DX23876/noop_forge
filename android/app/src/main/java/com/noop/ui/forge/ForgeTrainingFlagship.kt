@@ -307,7 +307,7 @@ private fun UnwellDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, o
                 t.signs.forEach { (key, label) ->
                     ToggleRow(label, null, key in picked) { on -> picked = if (on) picked + key else picked - key }
                 }
-                Text(t.doctorNoteBody, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                Text(t.unwellFooter, style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         },
         confirmButton = { TextButton(enabled = picked.isNotEmpty(), onClick = { onSave(picked.toList()) }) { Text(t.save) } },
