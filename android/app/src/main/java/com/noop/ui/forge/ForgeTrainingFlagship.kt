@@ -1,7 +1,20 @@
 package com.noop.ui.forge
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +40,6 @@ import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.WavingHand
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,9 +72,11 @@ import java.time.format.TextStyle
 
 /**
  * Fork (DX23876), Training Load plan §9.7: the flagship training parts on the Training tab, as iOS's
- * `ForgeTrainingFlagship`: the safety notes, the way back after a break, today's moments, the walking and running
- * plans and "Not feeling well?" always in reach. Every rule and every word comes from the core
- * (`CoreTrainingFlagship`, the guidance snapshot); this only lays it out.
+ * `ForgeTrainingFlagship` after the design critique of 2026-11-30: the safety notes, then "Your plan" (the moments,
+ * the way back after a break and the pain check as lines of one card, today's session of each plan as a card with its
+ * picture and Done, a plan not started as a quiet row) and "Your body" (spared parts, "Go easy on a body part" and
+ * "Not feeling well?" as rows of one group), the one offer of Detailed as a quiet line at the end. Every rule and
+ * every word comes from the core (`CoreTrainingFlagship`, the guidance snapshot); this only lays it out.
  */
 @Composable
 internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onChanged: () -> Unit) {
@@ -81,98 +95,93 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     var unwell by remember { mutableStateOf(false) }
     var caring by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf<String?>(null) }
+    var openPlan by remember { mutableStateOf<String?>(null) }
     val t = texts ?: return
+    val m = t.more
+    val colors = Forge.colors
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val stopped = guidance?.safety?.stop ?: false
     fun changed() { reload++; onChanged() }
+    fun answer(id: String, value: String) {
+        scope.launch {
+            withContext(Dispatchers.IO) { CoreTrainingFlagship.answer(id, value) }
+            changed()
+        }
+    }
+
+    val lines = buildList {
+        guidance?.momentTexts?.forEach { add(Triple(Icons.Rounded.AutoAwesome, colors.charge, it)) }
+        guidance?.comebackText?.let { add(Triple(if (guidance.away) Icons.Rounded.PauseCircle else Icons.Rounded.WavingHand, green, it)) }
+        guidance?.painCheckText?.let { add(Triple(Icons.Rounded.LocalHospital, colors.effort, it)) }
+    }
+    val kinds = plans.map { it.kind }.toSet()
 
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         guidance?.let { g ->
-            // The one offer of Detailed after about four weeks (§9.3), never a switch the wearer did not make.
-            if (g.offerDetailedMode) ForgeCard(modifier = Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(t.offerDetailed, style = Forge.type.body, color = Forge.colors.text)
-                    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        ForgeCapsuleChip(t.showDetailed, prominent = true) { CoreTrainingFlagship.setMode(context, "detailed", true); changed() }
-                        ForgeCapsuleChip(t.keepSimple) { CoreTrainingFlagship.setMode(context, "simple", true); changed() }
-                    }
-                }
-            }
             SafetyNotes(g.safety, t) { args ->
                 scope.launch {
                     withContext(Dispatchers.IO) { CoreTrainingFlagship.updateSafety(context, args) }
                     changed()
                 }
             }
-            g.comebackText?.let { line ->
-                ForgeCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (g.away) Icons.Rounded.PauseCircle else Icons.Rounded.WavingHand, contentDescription = null,
-                             tint = Forge.colors.accent, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(ForgeMetrics.space3))
-                        Text(line, style = Forge.type.body, color = Forge.colors.text)
-                    }
-                }
-            }
-            if (g.momentTexts.isNotEmpty()) {
-                ForgeCard(modifier = Modifier.fillMaxWidth(), wash = Forge.colors.charge) {
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        g.momentTexts.forEach { m ->
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Forge.colors.charge,
-                                     modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(ForgeMetrics.space3))
-                                Text(m, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                            }
+        }
+        if (plans.isNotEmpty() || !stopped || lines.isNotEmpty()) {
+            SectionTitle(m.yourPlan)
+            if (lines.isNotEmpty()) ForgeCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    lines.forEach { (icon, tint, text) ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(text, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
                         }
                     }
                 }
             }
+            plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer) }
+            if (("walk" !in kinds || "run" !in kinds) && !stopped) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                if ("walk" !in kinds) TrainingGroupRow(Icons.Rounded.DirectionsWalk, green, t.startWalkPlan, m.walkPlanPitch,
+                                                       false) { setup = "walk" }
+                if ("run" !in kinds) TrainingGroupRow(Icons.Rounded.DirectionsRun, green, t.startRunPlan, m.runPlanPitch,
+                                                      "walk" !in kinds) { setup = "run" }
+            }
         }
-        // "Go easy on…" (Q73): the spared parts, the note after repeated pain, and the way to add one.
-        guidance?.painCheckText?.let { Note(Icons.Rounded.LocalHospital, Forge.colors.textSecondary, it, null) {} }
-        guidance?.bodyCare?.forEach { (part, text) ->
-            ForgeCard(modifier = Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Healing, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(20.dp))
+        SectionTitle(m.yourBody)
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            guidance?.bodyCare?.forEach { (part, text) ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Healing, contentDescription = null, tint = colors.effort, modifier = Modifier.size(24.dp))
+                    }
                     Spacer(Modifier.width(ForgeMetrics.space3))
-                    Text(text, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                    Text(text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                         modifier = Modifier.weight(1f))
                     TextButton(onClick = {
                         scope.launch {
                             withContext(Dispatchers.IO) { CoreTrainingFlagship.setBodyCare(context, part, null, remove = true) }
                             changed()
                         }
-                    }) { Text(t.remove) }
+                    }) { Text(t.remove, color = green, fontWeight = FontWeight.SemiBold) }
                 }
+                Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+            }
+            TrainingGroupRow(Icons.Rounded.Healing, colors.effort, t.goEasyOn, m.goEasyRowCaption, false) { caring = true }
+            TrainingGroupRow(Icons.Rounded.LocalHospital, colors.cyclePeriod, t.unwellTitle, m.unwellRowCaption, true) {
+                unwell = true
             }
         }
-        ForgeCapsuleChip(t.goEasyOn, Icons.Rounded.Healing) { caring = true }
-        plans.forEach { p ->
-            PlanCard(p, t, onAnswer = { id, answer ->
-                scope.launch {
-                    withContext(Dispatchers.IO) { CoreTrainingFlagship.answer(id, answer) }
-                    changed()
+        // The one offer of Detailed after about four weeks (§9.3), a quiet line, never a switch the wearer did not make.
+        if (guidance?.offerDetailedMode == true) Column(Modifier.padding(horizontal = ForgeMetrics.space1, vertical = ForgeMetrics.space2)) {
+            Text(t.offerDetailed, style = Forge.type.footnote, color = colors.textSecondary)
+            Row {
+                TextButton(onClick = { CoreTrainingFlagship.setMode(context, "detailed", true); changed() }) {
+                    Text(t.showDetailed, color = green, fontWeight = FontWeight.SemiBold)
                 }
-            }, onEnd = {
-                scope.launch {
-                    withContext(Dispatchers.IO) { CoreTrainingFlagship.end(context, p.kind) }
-                    changed()
+                TextButton(onClick = { CoreTrainingFlagship.setMode(context, "simple", true); changed() }) {
+                    Text(t.keepSimple, color = colors.textSecondary, fontWeight = FontWeight.SemiBold)
                 }
-            })
-        }
-        val kinds = plans.map { it.kind }.toSet()
-        if ("walk" !in kinds || "run" !in kinds) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                if ("walk" !in kinds) ForgeCapsuleChip(t.startWalkPlan, Icons.Rounded.DirectionsWalk) { setup = "walk" }
-                if ("run" !in kinds) ForgeCapsuleChip(t.startRunPlan, Icons.Rounded.DirectionsRun) { setup = "run" }
             }
-        }
-        Row(Modifier.heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button) { unwell = true }
-                .padding(horizontal = ForgeMetrics.space1),
-            verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Healing, contentDescription = null, tint = Forge.colors.textSecondary,
-                 modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(ForgeMetrics.space2))
-            Text(t.unwellTitle, style = Forge.type.subhead, color = Forge.colors.textSecondary)
         }
     }
 
@@ -201,6 +210,28 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             }
         }
     }
+    openPlan?.let { kind ->
+        val close = { openPlan = null; changed() }
+        ForgeOverlayPage(onDismiss = close) {
+            ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
+                androidx.activity.compose.BackHandler { close() }
+                PlanPage(plans.firstOrNull { it.kind == kind }, t, onBack = close, onEnd = {
+                    scope.launch {
+                        withContext(Dispatchers.IO) { CoreTrainingFlagship.end(context, kind) }
+                        close()
+                    }
+                })
+            }
+        }
+    }
+}
+
+/** A section title, as iOS's Training tab heads its sections (`ForgeFont.section`). */
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, style = Forge.type.title2, color = Forge.sceneInk.text,
+         modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space1).padding(top = ForgeMetrics.space3)
+             .semantics { heading() })
 }
 
 @Composable
@@ -242,53 +273,157 @@ private fun Note(icon: ImageVector, tint: Color, title: String, body: String?, a
     }
 }
 
+/**
+ * Today's session of one plan, as iOS's `ForgePlanTodayCard`: its picture, the session in words, the plan and stage,
+ * and Done as the one strong button; "it hurt" and "skipped" wait in a quieter menu. The card opens the plan's page.
+ */
 @Composable
-private fun PlanCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.Texts, onAnswer: (String, String) -> Unit,
-                     onEnd: () -> Unit) {
+private fun PlanTodayCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.Texts, onOpen: () -> Unit,
+                          onAnswer: (String, String) -> Unit) {
     val colors = Forge.colors
+    val m = t.more
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val onGreen = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
     val today = LocalDate.now().toString()
+    val entry = p.days.firstOrNull { it.day == today }
+    val next = p.days.firstOrNull { it.day > today && (it.status == "planned" || it.status == "moved") }
+    val overline = when {
+        entry != null -> t.today
+        next != null -> dayName(next.day)
+        else -> p.name
+    }
+    val headline = entry?.text ?: next?.text ?: m.noSessionThisWeek
+    var menu by remember { mutableStateOf(false) }
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(if (p.kind == "walk") Icons.Rounded.DirectionsWalk else Icons.Rounded.DirectionsRun,
-                     contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(p.name, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-                     modifier = Modifier.weight(1f))
-                Text(p.stepText, style = Forge.type.footnote, color = colors.textSecondary)
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen),
+                verticalAlignment = Alignment.CenterVertically) {
+                ForgeCoachPicture(if (p.kind == "walk") Icons.Rounded.DirectionsWalk else Icons.Rounded.DirectionsRun,
+                                  Icons.Rounded.Star, green, Modifier.size(64.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(overline, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = green)
+                    Text(headline, style = Forge.type.headline, color = colors.text)
+                    Text(p.stageLine, style = Forge.type.footnote, color = colors.textSecondary)
+                }
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary,
+                     modifier = Modifier.size(18.dp))
             }
-            LinearProgressIndicator(progress = { (p.step + 1f) / p.stepCount.coerceAtLeast(1) },
-                                    modifier = Modifier.fillMaxWidth(), color = colors.accent, trackColor = colors.inset)
-            p.days.firstOrNull { it.day == today }?.let { d ->
-                Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1),
-                       verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                    Text(t.today, style = Forge.type.footnote, color = colors.textSecondary)
-                    Text(d.text, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-                    if (d.status == "planned" || d.status == "moved") {
-                        Row(Modifier.horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                            ForgeCapsuleChip(t.markDone, Icons.Rounded.Check, prominent = true) { onAnswer(d.id, "done") }
-                            ForgeCapsuleChip(t.markPainful) { onAnswer(d.id, "painful") }
-                            ForgeCapsuleChip(t.markSkipped) { onAnswer(d.id, "skipped") }
+            if (entry != null && (entry.status == "planned" || entry.status == "moved")) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(Modifier.heightIn(min = ForgeMetrics.minHitTarget).background(green, CircleShape)
+                            .clickable(role = Role.Button) { onAnswer(entry.id, "done") }.padding(horizontal = 20.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Check, contentDescription = null, tint = onGreen, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(t.markDone, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = onGreen)
+                    }
+                    Box {
+                        TextButton(onClick = { menu = true }) {
+                            Text(m.otherAnswer, color = green, fontWeight = FontWeight.SemiBold)
                         }
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (d.status == "done") t.markDone else t.markSkipped, style = Forge.type.body,
-                                 color = colors.textSecondary, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { onAnswer(d.id, "undo") }) { Text(t.undo) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text(t.markPainful) }, onClick = { menu = false; onAnswer(entry.id, "painful") })
+                            DropdownMenuItem(text = { Text(t.markSkipped) }, onClick = { menu = false; onAnswer(entry.id, "skipped") })
                         }
                     }
                 }
-            }
-            p.days.filter { it.day > today }.take(2).forEach { d ->
-                Column {
-                    Text(dayName(d.day), style = Forge.type.footnote, color = colors.textSecondary)
-                    Text(d.text, style = Forge.type.body, color = colors.text)
+            } else if (entry != null && (entry.status == "done" || entry.status == "skipped")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (entry.status == "done") Icons.Rounded.CheckCircle else Icons.Rounded.RemoveCircleOutline,
+                         contentDescription = null, tint = if (entry.status == "done") green else colors.textSecondary,
+                         modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (entry.status == "done") m.doneToday else m.skippedToday,
+                         style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                         color = if (entry.status == "done") green else colors.textSecondary, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onAnswer(entry.id, "undo") }) {
+                        Text(t.undo, color = green, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
-            TextButton(onClick = onEnd) { Text(t.endPlan, color = colors.textSecondary) }
         }
     }
+}
+
+/**
+ * A walking or running plan on its own page, as iOS's `ForgeLadderPlanPage`: the stage as a ring, the coming days,
+ * how the plan grows, and ending it behind a confirmation.
+ */
+@Composable
+private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Texts, onBack: () -> Unit, onEnd: () -> Unit) {
+    val colors = Forge.colors
+    val m = t.more
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    var confirm by remember { mutableStateOf(false) }
+    val today = LocalDate.now().toString()
+    SettingsColumn {
+        PageTitle(p?.name, onBack)
+        if (p == null) return@SettingsColumn
+        ForgeCard(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val track = colors.inset
+                Box(Modifier.size(84.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Canvas(Modifier.size(84.dp)) {
+                        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 8.dp.toPx(),
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                        val inset = 4.dp.toPx()
+                        val arc = androidx.compose.ui.geometry.Size(size.width - 2 * inset, size.height - 2 * inset)
+                        val at = androidx.compose.ui.geometry.Offset(inset, inset)
+                        drawArc(track, 0f, 360f, false, topLeft = at, size = arc, style = stroke)
+                        drawArc(green, -90f, 360f * (p.step + 1f) / p.stepCount.coerceAtLeast(1), false,
+                                topLeft = at, size = arc, style = stroke)
+                    }
+                    Icon(if (p.kind == "walk") Icons.Rounded.DirectionsWalk else Icons.Rounded.DirectionsRun,
+                         contentDescription = null, tint = green, modifier = Modifier.size(28.dp))
+                }
+                Spacer(Modifier.width(ForgeMetrics.space4))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(p.stepText, style = Forge.type.title2, color = colors.text)
+                    p.texts.getOrNull(p.step)?.let { Text(it, style = Forge.type.body, color = colors.textSecondary) }
+                }
+            }
+        }
+        Text(m.comingDays, style = Forge.type.headline, color = colors.text,
+             modifier = Modifier.padding(horizontal = ForgeMetrics.space1, vertical = ForgeMetrics.space1))
+        val shown = p.days.filter { it.day >= today }
+        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            if (shown.isEmpty()) Text(m.noSessionThisWeek, style = Forge.type.body, color = colors.textSecondary,
+                                      modifier = Modifier.padding(ForgeMetrics.space4))
+            shown.forEachIndexed { i, d ->
+                if (i > 0) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                Row(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = 12.dp),
+                    verticalAlignment = Alignment.Top) {
+                    Text(if (d.day == today) t.today else dayName(d.day),
+                         style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                         modifier = Modifier.width(92.dp))
+                    Text(d.text, style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.weight(1f))
+                    if (d.status == "done") Icon(Icons.Rounded.CheckCircle, contentDescription = t.markDone, tint = green,
+                                                 modifier = Modifier.size(20.dp))
+                }
+            }
+        }
+        ForgeCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(m.howItGrowsTitle, style = Forge.type.headline, color = colors.text)
+                Text(m.howItGrows, style = Forge.type.body, color = colors.textSecondary)
+            }
+        }
+        TextButton(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2)) {
+            Text(t.endPlan, color = ForgeTokens.StrandPalette.statusCritical.resolve(), fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text(m.endPlanQuestion) },
+        text = { Text(m.endPlanDetail) },
+        confirmButton = {
+            TextButton(onClick = { confirm = false; onEnd() }) {
+                Text(t.endPlan, color = ForgeTokens.StrandPalette.statusCritical.resolve())
+            }
+        },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(t.cancel) } },
+    )
 }
 
 private fun dayName(day: String): String = runCatching {
@@ -330,17 +465,35 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, onDismi
         title = { Text(if (kind == "walk") t.walkPlanName else t.runPlanName) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Text(if (kind == "walk") t.more.walkPlanIntro else t.more.runPlanIntro, style = Forge.type.body,
+                     color = Forge.colors.text)
                 if (kind == "run") {
+                    Text(t.more.planKind, style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                         modifier = Modifier.padding(top = ForgeMetrics.space2))
                     ChoiceCheckRow(t.tierBeginner, tier == "beginner") { tier = "beginner" }
                     ChoiceCheckRow(t.tierLeisure, tier == "leisure") { tier = "leisure" }
                 }
-                Text(t.days, style = Forge.type.footnote, color = Forge.colors.textSecondary)
-                DayOfWeek.entries.forEach { d ->
-                    val n = d.value   // 1 Monday … 7 Sunday, the core's `TrainingWeekday`
-                    ToggleRow(d.getDisplayName(TextStyle.FULL, java.util.Locale.getDefault()), null, n in days) { on ->
-                        days = if (on) days + n else days - n
+                Text(t.days, style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                     modifier = Modifier.padding(top = ForgeMetrics.space2))
+                val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+                val onGreen = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    DayOfWeek.entries.forEach { d ->
+                        val n = d.value   // 1 Monday … 7 Sunday, the core's `TrainingWeekday`
+                        val on = n in days
+                        val name = d.getDisplayName(TextStyle.FULL, java.util.Locale.getDefault())
+                        Box(Modifier.weight(1f).heightIn(min = ForgeMetrics.minHitTarget)
+                                .background(if (on) green else Forge.colors.inset, CircleShape)
+                                .clickable(role = Role.Checkbox) { days = if (on) days - n else days + n }
+                                .semantics { contentDescription = name; selected = on },
+                            contentAlignment = Alignment.Center) {
+                            Text(d.getDisplayName(TextStyle.SHORT, java.util.Locale.getDefault()).take(2),
+                                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                                 color = if (on) onGreen else Forge.colors.text)
+                        }
                     }
                 }
+                Text(t.more.daysCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 Text(t.startAt, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.IconButton(enabled = start > 0, onClick = { start-- }) {
@@ -439,8 +592,10 @@ private fun BodyCareDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit,
         title = { Text(t.goEasyOn) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                Text(t.more.bodyPart, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 t.parts.forEach { (key, label) -> ChoiceCheckRow(label, part == key) { part = key } }
-                Spacer(Modifier.width(ForgeMetrics.space2))
+                Text(t.more.howLong, style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                     modifier = Modifier.padding(top = ForgeMetrics.space2))
                 listOf<Pair<Int?, String>>(7 to t.oneWeek, 14 to t.twoWeeks, null to t.untilRemoved).forEach { (d, label) ->
                     ChoiceCheckRow(label, days == d) { days = d }
                 }

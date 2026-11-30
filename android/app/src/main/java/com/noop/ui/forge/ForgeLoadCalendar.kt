@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -26,10 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,8 +40,10 @@ import java.time.format.TextStyle
 
 /**
  * Fork (DX23876), Training Load plan §9.3 Paket 1: "Training load at a glance", as iOS's `ForgeLoadCalendar`: the
- * week as a calendar, each day with a strength and a cardio band over the zone of the wearer's usual day, the planned
- * session's mark ahead, and the "enough?" ring. The week is the core's (`training.week`), the words too.
+ * week as a calendar, each day with a strength and a cardio bar measured against that lane's own usual day, so one
+ * dashed line marks "your usual day" for both; a week with nothing logged says so in a sentence instead of empty bars
+ * (design critique 2026-11-30). "Enough?" is the card under this one. The drawing and the words are the core's
+ * (`training.week`, `LoadCalendarLayout`).
  */
 @Composable
 internal fun ForgeLoadCalendar(revision: Int) {
@@ -54,6 +55,7 @@ internal fun ForgeLoadCalendar(revision: Int) {
     val colors = Forge.colors
     val strength = TrainingLane.Strength.color
     val cardio = TrainingLane.Cardio.color
+    val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val w = week
@@ -61,47 +63,55 @@ internal fun ForgeLoadCalendar(revision: Int) {
                 Text(w?.texts?.title ?: "", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.text, modifier = Modifier.weight(1f))
                 IconButton(onClick = { offset-- }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = w?.texts?.previous, tint = colors.textSecondary)
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = w?.texts?.previous, tint = accent)
                 }
                 IconButton(enabled = offset < 1, onClick = { offset++ }) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = w?.texts?.next, tint = colors.textSecondary)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = w?.texts?.next,
+                         tint = if (offset < 1) accent else colors.textTertiary)
                 }
             }
             if (w == null) return@Column
-            Row(Modifier.fillMaxWidth().height(110.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.Bottom) {
-                val sMax = maxOf(1.0, (w.days.mapNotNull { it.strength } + listOfNotNull(w.strengthHigh?.times(1.4))).maxOrNull() ?: 1.0)
-                val cMax = maxOf(1.0, (w.days.mapNotNull { it.cardio } + listOfNotNull(w.cardioHigh?.times(1.4))).maxOrNull() ?: 1.0)
-                w.days.forEach { d ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Row(Modifier.height(84.dp), verticalAlignment = Alignment.Bottom,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Bar(d.strength, sMax, w.strengthLow, w.strengthHigh, strength, colors.inset)
-                            Bar(d.cardio, cMax, w.cardioLow, w.cardioHigh, cardio, colors.inset)
+            val empty = w.empty
+            if (empty != null) {
+                Text(empty, style = Forge.type.body, color = colors.textSecondary)
+            } else {
+                Box(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.Bottom) {
+                        w.days.zip(w.drawn).forEach { (d, drawn) ->
+                            Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = drawn.spoken },
+                                   horizontalAlignment = Alignment.CenterHorizontally) {
+                                Row(Modifier.height(CHART), verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Bar(drawn.strength, strength, colors.inset)
+                                    Bar(drawn.cardio, cardio, colors.inset)
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(LocalDate.parse(d.day).dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.getDefault()),
+                                     style = Forge.type.footnote.copy(fontWeight = if (d.isToday) FontWeight.Bold else FontWeight.Normal),
+                                     color = if (d.isToday) colors.text else colors.textSecondary)
+                            }
                         }
-                        Spacer(Modifier.height(6.dp))
-                        Text(LocalDate.parse(d.day).dayOfWeek.getDisplayName(TextStyle.SHORT, java.util.Locale.getDefault()),
-                             style = Forge.type.footnote.copy(fontWeight = if (d.isToday) FontWeight.Bold else FontWeight.Normal),
-                             color = if (d.isToday) colors.text else colors.textSecondary)
+                    }
+                    w.usualLine?.let { line ->
+                        val ink = colors.textSecondary
+                        Canvas(Modifier.fillMaxWidth().height(CHART)) {
+                            val y = size.height * (1f - line.toFloat())
+                            drawLine(ink, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(),
+                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
+                        }
                     }
                 }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                Legend(strength, w.texts.strength); Legend(cardio, w.texts.cardio); Legend(colors.inset, w.texts.usual)
-            }
-            w.enough?.let { e ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val charge = colors.charge
-                    val track = colors.inset
-                    Canvas(Modifier.size(34.dp)) {
-                        val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-                        drawArc(track, 0f, 360f, false, style = stroke)
-                        drawArc(charge, -90f, (360f * e.fraction).toFloat(), false, style = stroke)
-                    }
-                    Spacer(Modifier.width(ForgeMetrics.space3))
-                    Column {
-                        Text(e.line, style = Forge.type.body, color = colors.text)
-                        Text(e.source, style = Forge.type.footnote, color = colors.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+                    Legend(w.texts.strength) { drawRoundRect(strength, cornerRadius = CornerRadius(2.dp.toPx())) }
+                    Legend(w.texts.cardio) { drawRoundRect(cardio, cornerRadius = CornerRadius(2.dp.toPx())) }
+                    if (w.usualLine != null) {
+                        val ink = colors.textSecondary
+                        Legend(w.texts.usual, width = 14.dp) {
+                            drawLine(ink, Offset(0f, size.height / 2), Offset(size.width, size.height / 2),
+                                     strokeWidth = 1.dp.toPx(),
+                                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())))
+                        }
                     }
                 }
             }
@@ -110,27 +120,29 @@ internal fun ForgeLoadCalendar(revision: Int) {
     }
 }
 
+/** The chart's height, as iOS's `chartHeight`. */
+private val CHART = 104.dp
+
 @Composable
-private fun Bar(load: Double?, max: Double, low: Double?, high: Double?, tint: Color, empty: Color) {
-    Canvas(Modifier.width(8.dp).height(84.dp)) {
+private fun Bar(share: Double?, tint: Color, empty: Color) {
+    Canvas(Modifier.width(12.dp).height(CHART)) {
         val h = size.height
-        if (low != null && high != null) {
-            val top = h - (high / max * h).toFloat()
-            val zone = ((high - low) / max * h).toFloat()
-            drawRoundRect(tint.copy(alpha = 0.16f), topLeft = Offset(0f, top), size = Size(size.width, zone),
-                          cornerRadius = CornerRadius(3.dp.toPx()))
+        val bar = if (share == null) 3.dp.toPx() else maxOf(3.dp.toPx(), (minOf(share, 1.0) * h).toFloat())
+        val r = 4.dp.toPx()
+        val path = androidx.compose.ui.graphics.Path().apply {
+            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, h - bar, size.width, h,
+                topLeftCornerRadius = CornerRadius(r), topRightCornerRadius = CornerRadius(r)))
         }
-        val bar = if (load == null) 2.dp.toPx() else maxOf(2.dp.toPx(), (minOf(load / max, 1.0) * h).toFloat())
-        drawRoundRect(if (load == null) empty else tint, topLeft = Offset(0f, h - bar), size = Size(size.width, bar),
-                      cornerRadius = CornerRadius(3.dp.toPx()))
+        drawPath(path, if (share == null) empty else tint)
     }
 }
 
 @Composable
-private fun Legend(tint: Color, label: String) {
+private fun Legend(label: String, width: androidx.compose.ui.unit.Dp = 10.dp,
+                   mark: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp)) { Canvas(Modifier.size(8.dp)) { drawCircle(tint) } }
-        Spacer(Modifier.width(4.dp))
+        Canvas(Modifier.width(width).height(10.dp), onDraw = mark)
+        Spacer(Modifier.width(6.dp))
         Text(label, style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
 }

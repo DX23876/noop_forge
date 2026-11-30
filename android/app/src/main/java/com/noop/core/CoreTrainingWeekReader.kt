@@ -5,16 +5,17 @@ import org.json.JSONObject
 
 /**
  * Fork (DX23876), Training Load plan Q76: the one training week (`training.week` in the core), as the load calendar
- * shows it: each day's strength and cardio load, the zone of the wearer's usual day per lane, "enough?" and the
- * words, all from the core. Nothing here computes.
+ * shows it: each day's strength and cardio bar measured against the wearer's usual day, the line of that usual day,
+ * the sentence for an empty week and the words, all from the core (`LoadCalendarLayout`). Nothing here computes.
  */
 object CoreTrainingWeekReader {
     data class Day(val day: String, val isToday: Boolean, val isFuture: Boolean, val strength: Double?, val cardio: Double?)
-    data class Enough(val fraction: Double, val line: String, val source: String)
+    /** One day as the calendar draws it (`LoadCalendarLayout`): bar heights as a share of the chart, and its words. */
+    data class Drawn(val strength: Double?, val cardio: Double?, val spoken: String)
     data class Texts(val title: String, val previous: String, val next: String, val strength: String, val cardio: String,
                      val usual: String)
-    data class Week(val days: List<Day>, val strengthLow: Double?, val strengthHigh: Double?, val cardioLow: Double?,
-                    val cardioHigh: Double?, val enough: Enough?, val learning: List<String>, val texts: Texts)
+    data class Week(val days: List<Day>, val drawn: List<Drawn>, val usualLine: Double?, val empty: String?,
+                    val learning: List<String>, val texts: Texts)
 
     fun read(context: Context, weekOffset: Int): Week? {
         if (!SwiftCore.available) return null
@@ -30,15 +31,16 @@ object CoreTrainingWeekReader {
                         d(x, "cardioLoad"))
                 }
             }
-            val s = o.getJSONObject("strength")
-            val c = o.getJSONObject("cardio")
             val cal = o.getJSONObject("calendar")
-            val enough = cal.optJSONObject("enough")?.let {
-                Enough(it.optDouble("fraction"), it.optString("line"), it.optString("source"))
-            }
+            val drawn = cal.optJSONArray("days")?.let { a ->
+                (0 until a.length()).map { i ->
+                    val x = a.getJSONObject(i)
+                    Drawn(d(x, "strength"), d(x, "cardio"), x.optString("spoken"))
+                }
+            }.orEmpty()
             val learning = cal.optJSONArray("learning")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
-            Week(days, d(s, "usualLowPerDay"), d(s, "usualHighPerDay"), d(c, "usualLowPerDay"), d(c, "usualHighPerDay"),
-                 enough, learning,
+            Week(days, drawn, d(cal, "usualLine"), cal.optString("empty").takeIf { cal.has("empty") && !cal.isNull("empty") },
+                 learning,
                  Texts(cal.optString("title"), cal.optString("previous"), cal.optString("next"), cal.optString("strength"),
                        cal.optString("cardio"), cal.optString("usual")))
         }.getOrNull()

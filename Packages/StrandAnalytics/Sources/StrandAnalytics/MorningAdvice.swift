@@ -195,6 +195,9 @@ public enum MorningAdvice {
         guard let given, computed.state != .waitingForNight else { return computed }
         if computed.reason == .illness && given.reason != .illness { return computed }
         if computed.reason == .safety && given.reason != .safety { return computed }
+        // A stop that has been lifted (checked, or gone) takes its advice with it: the held "have it checked" would
+        // otherwise point at a note that is no longer there (two readouts of one fact, simulator pass 2026-11-30).
+        if given.reason == .safety && computed.reason != .safety { return computed }
         if given.reason == .noNight && computed.reason != .noNight { return computed }
         return given.with(state: computed.state)
     }

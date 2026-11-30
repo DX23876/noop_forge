@@ -188,6 +188,10 @@ final class TrainingGuidanceTests: XCTestCase {
         let withoutNight = advise(.init(charge: nil, night: .missing))
         XCTAssertEqual(MorningAdvice.held(morning, given: withoutNight).reason, .steady, "last night arriving replaces it")
         XCTAssertEqual(MorningAdvice.held(morning, given: nil), morning)
+        let stopped = advise(.init(charge: 80, night: .scored, safetyStop: true))
+        XCTAssertEqual(MorningAdvice.held(stopped, given: morning).reason, .safety, "a stop replaces the advice")
+        XCTAssertEqual(MorningAdvice.held(morning, given: stopped).reason, .steady,
+                       "a lifted stop takes its advice with it, so it never points at a note that is gone")
     }
 
     func testRisingStrengthKeepsItsVerdictInADeficit() {

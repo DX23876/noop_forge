@@ -207,30 +207,47 @@ struct TrainingLadderSetupSheet: View {
 
     private var ladder: [LadderStep] { LadderCatalog.ladder(kind: kind, tier: tier) }
 
-    /// The weekday's name in the app's language (Calendar's symbols start on Sunday).
-    static func weekdayName(_ day: TrainingWeekday) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = AppLanguage.activeLocale
-        return calendar.weekdaySymbols[day.rawValue % 7]
-    }
+    /// The weekday's name in the app's language (`TrainingFlagshipText.weekdayName`).
+    static func weekdayName(_ day: TrainingWeekday) -> String { TrainingFlagshipText.weekdayName(day) }
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Text(kind == .walk ? TrainingFlagshipText.walkPlanIntro : TrainingFlagshipText.runPlanIntro)
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if kind == .run {
                     Section {
-                        Picker("Plan", selection: $tier) {
+                        Picker(TrainingFlagshipText.planKind, selection: $tier) {
                             ForEach(LadderPlan.Tier.allCases, id: \.self) { Text(TrainingFlagshipText.tierName($0)).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }
                 }
-                Section(TrainingFlagshipText.days) {
-                    ForEach(TrainingWeekday.allCases, id: \.self) { day in
-                        Toggle(Self.weekdayName(day), isOn: Binding(
-                            get: { days.contains(day) },
-                            set: { on in if on { days.insert(day) } else { days.remove(day) } }))
+                Section {
+                    HStack(spacing: 6) {
+                        ForEach(TrainingWeekday.allCases, id: \.self) { day in
+                            let on = days.contains(day)
+                            Button {
+                                if on { days.remove(day) } else { days.insert(day) }
+                            } label: {
+                                Text(Self.weekdayName(day).prefix(2))
+                                    .font(.system(.subheadline, weight: .semibold))
+                                    .foregroundStyle(on ? Color.white : StrandPalette.textPrimary)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .background(Circle().fill(on ? StrandPalette.accent : StrandPalette.textSecondary.opacity(0.12)))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(Self.weekdayName(day)))
+                            .accessibilityAddTraits(on ? .isSelected : [])
+                        }
                     }
+                } header: {
+                    Text(TrainingFlagshipText.days)
+                } footer: {
+                    Text(TrainingFlagshipText.daysCaption)
                 }
                 Section {
                     Picker(TrainingFlagshipText.startAt, selection: $startStep) {
@@ -331,24 +348,10 @@ struct TrainingModeSettings: View {
     }
 }
 
-/// The one offer of Detailed (§9.3): never a switch the wearer did not make.
-struct TrainingModeOfferCard: View {
-    @EnvironmentObject private var repo: Repository
-
-    var body: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Text(TrainingFlagshipText.offerDetailed).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: NoopMetrics.space3) {
-                    Button(TrainingFlagshipText.showDetailed) { answer(.detailed) }.buttonStyle(.borderedProminent)
-                    Button(TrainingFlagshipText.keepSimple) { answer(.simple) }
-                }
-            }
-        }
-    }
-
-    private func answer(_ mode: TrainingDetailMode) {
+/// The answer to the one offer of Detailed (§9.3): never a switch the wearer did not make.
+enum TrainingModeOffer {
+    @MainActor
+    static func answer(repo: Repository, _ mode: TrainingDetailMode) {
         let d = UserDefaults.standard
         d.set(mode.rawValue, forKey: TrainingDetailMode.settingKey)
         d.set(Repository.localDayKey(Date()), forKey: TrainingDetailMode.offerKey)
@@ -367,16 +370,20 @@ struct BodyCareSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker(TrainingFlagshipText.goEasyOn, selection: $part) {
+                    Picker(TrainingFlagshipText.bodyPart, selection: $part) {
                         ForEach(BodyCare.Part.allCases, id: \.self) { Text(TrainingFlagshipText.part($0)).tag($0) }
                     }
-                    Picker(TrainingFlagshipText.goEasyOn, selection: $days) {
+                }
+                Section {
+                    Picker(TrainingFlagshipText.howLong, selection: $days) {
                         Text(TrainingFlagshipText.oneWeek).tag(Int?.some(7))
                         Text(TrainingFlagshipText.twoWeeks).tag(Int?.some(14))
                         Text(TrainingFlagshipText.untilRemoved).tag(Int?.none)
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                } header: {
+                    Text(TrainingFlagshipText.howLong)
                 } footer: {
                     Text(TrainingFlagshipText.goEasyCaption)
                 }

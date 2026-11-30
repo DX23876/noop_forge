@@ -98,7 +98,7 @@ enum TrainingGuidanceText {
         switch offer {
         case .planned(let title): return title
         case .cardio(let sport, let minutes): return String(localized: "\(minutes) min \(sport)")
-        case .strength(let group, let sets): return String(localized: "\(sets) hard sets \(muscleGroup(group))")
+        case .strength(let group, let sets): return String(localized: "Strength for \(muscleGroup(group)): \(sets) hard sets")
         case .easyMovement: return String(localized: "Easy walk or stretching")
         case .startWalk(let minutes): return String(localized: "\(minutes) min brisk walk")
         }
@@ -167,7 +167,7 @@ enum TrainingGuidanceText {
     static func note(_ note: LaneGoalNote) -> String {
         switch note {
         case .carriesWeightLoss: return String(localized: "Carries your weight loss")
-        case .strengthHeld: return String(localized: "Strength held")
+        case .strengthHeld: return String(localized: "Your strength is holding up")
         case .meetsGuideline: return String(localized: "Meets the guideline")
         case .goalTooNew: return String(localized: "Your goal is new: this is only described for two weeks.")
         case .paused: return String(localized: "Your goal is paused, so the verdict rests.")

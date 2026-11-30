@@ -6,9 +6,14 @@ import StrandCore
 import StrandTraining
 import WhoopStore
 
-/// The flagship training parts on the Training tab (Training Load plan §9.7): the safety notes, the way back after a
-/// break, today's moments and the walking and running plans. Everything they show comes from the guidance read and
-/// the one plan; the words are `TrainingFlagshipText`, the same Android shows.
+/// The flagship training parts on the Training tab (Training Load plan §9.7), as two calm sections instead of loose
+/// pieces (design critique 2026-11-30):
+///   - "Your plan": the safety notes, then the way back after a break, today's moments and a pain check as one line
+///     each, then today's session of each walking or running plan as one card with its picture and the one answer a
+///     wearer gives most (done). The rest of a plan is a tap away on its own page; a plan not started is a quiet row.
+///   - "Your body": the spared body parts, "Go easy on a body part" and "Not feeling well?" as rows of one group.
+/// The one offer of Detailed sits at the end as a quiet line. Everything comes from the guidance read and the one
+/// plan; the words are `TrainingFlagshipText`, as on Android.
 struct ForgeTrainingFlagship: View {
     let guidance: TrainingGuidanceReader.Snapshot?
     @EnvironmentObject private var repo: Repository
@@ -16,39 +21,34 @@ struct ForgeTrainingFlagship: View {
     @State private var run: TrainingLadderState?
     @State private var setup: LadderPlan.Kind?
     @State private var unwell = false
-    @State private var moments: [TrainingMoments.Moment] = []
     @State private var caring = false
+    @State private var moments: [TrainingMoments.Moment] = []
+
+    private var stopped: Bool { guidance?.safety.stop ?? false }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let guidance {
-                if guidance.offerDetailedMode { TrainingModeOfferCard() }
-                TrainingSafetyNotes(constraints: guidance.safety)
-                if let line = TrainingFlagshipText.comeback(guidance.comeback) {
-                    Label(line, systemImage: guidance.comeback.away ? "pause.circle.fill" : "hand.wave.fill")
-                        .font(ForgeFont.body)
-                        .foregroundStyle(ForgeColor.text)
-                        .forgeCard(radius: ForgeRadius.card, padding: 14)
-                }
+            if let guidance { TrainingSafetyNotes(constraints: guidance.safety) }
+            if walk != nil || run != nil || !stopped || !lines.isEmpty {
+                sectionTitle(TrainingFlagshipText.yourPlan)
+                notes
+                if let walk { ForgePlanTodayCard(state: walk) { reload() } }
+                if let run { ForgePlanTodayCard(state: run) { reload() } }
+                if (walk == nil || run == nil) && !stopped { startRows }
             }
-            if !moments.isEmpty { momentsCard }
-            bodyCare
-            plans
-            Button { unwell = true } label: {
-                Label(TrainingFlagshipText.unwellTitle, systemImage: "cross.case")
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(ForgeColor.secondary)
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 4)
+            sectionTitle(TrainingFlagshipText.yourBody)
+            bodyGroup
+            if guidance?.offerDetailedMode == true { ForgeModeOfferLine() }
         }
         .task(id: "\(repo.refreshSeq)|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
         .sheet(isPresented: $unwell) { TrainingUnwellSheet() }
         .sheet(isPresented: $caring) { BodyCareSheet() }
         .sheet(item: $setup) { kind in
-            TrainingLadderSetupSheet(kind: kind) { Task { await load() } }
+            TrainingLadderSetupSheet(kind: kind) { reload() }
         }
     }
+
+    private func reload() { Task { await load() } }
 
     private func load() async {
         let hold = guidance?.safety.noProgression ?? false
@@ -57,134 +57,193 @@ struct ForgeTrainingFlagship: View {
         moments = TrainingMoments.today(Repository.localDayKey(Date()))
     }
 
-    // MARK: Body care (Q73)
-
-    @ViewBuilder private var bodyCare: some View {
-        if let guidance, guidance.suggestPainCheck {
-            Label(TrainingFlagshipText.painCheck, systemImage: "stethoscope")
-                .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                .forgeCard(radius: ForgeRadius.card, padding: 14)
-        }
-        ForEach(guidance?.bodyCare ?? [], id: \.part) { mark in
-            HStack {
-                Label(TrainingFlagshipText.sparing(mark), systemImage: "bandage")
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                Spacer()
-                Button(TrainingFlagshipText.remove) {
-                    BodyCarePrefs.change(repo: repo) { $0.filter { $0.part != mark.part } }
-                }
-                .font(.system(.subheadline, weight: .semibold))
-            }
-            .forgeCard(radius: ForgeRadius.card, padding: 14)
-        }
-        ForgeChip(title: TrainingFlagshipText.goEasyOn, systemImage: "bandage") { caring = true }
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 4).padding(.top, 12)
     }
 
-    // MARK: Moments
+    // MARK: Lines above the plan
 
-    private var momentsCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(moments, id: \.key) { m in
-                HStack(spacing: 12) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(ForgeColor.charge)
-                        .frame(width: 28, height: 28)
-                        .accessibilityHidden(true)
-                    Text(TrainingFlagshipText.moment(m))
-                        .font(.system(.body, weight: .semibold))
-                        .foregroundStyle(ForgeColor.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16, wash: ForgeColor.charge)
+    private struct NoteLine: Identifiable {
+        let symbol: String
+        let text: String
+        let tint: Color
+        var id: String { text }
     }
 
-    // MARK: Plans
-
-    @ViewBuilder private var plans: some View {
-        if let walk { planCard(walk) }
-        if let run { planCard(run) }
-        if walk == nil || run == nil {
-            HStack(spacing: 8) {
-                if walk == nil {
-                    ForgeChip(title: TrainingFlagshipText.startWalkPlan, systemImage: "figure.walk") { setup = .walk }
-                }
-                if run == nil {
-                    ForgeChip(title: TrainingFlagshipText.startRunPlan, systemImage: "figure.run") { setup = .run }
-                }
-            }
+    /// The moments, the way back after a break and the pain check: one line each, never a card of their own.
+    private var lines: [NoteLine] {
+        var all = moments.map { NoteLine(symbol: "sparkles", text: TrainingFlagshipText.moment($0), tint: ForgeColor.charge) }
+        if let guidance, let line = TrainingFlagshipText.comeback(guidance.comeback) {
+            all.append(NoteLine(symbol: guidance.comeback.away ? "pause.circle.fill" : "hand.wave.fill", text: line,
+                                tint: ForgeColor.trainingAccent))
         }
+        if guidance?.suggestPainCheck == true {
+            all.append(NoteLine(symbol: "stethoscope", text: TrainingFlagshipText.painCheck, tint: ForgeColor.effort))
+        }
+        return all
     }
 
-    private func planCard(_ state: TrainingLadderState) -> some View {
-        let today = Repository.localDayKey(Date())
-        let ladder = state.plan.ladder
-        let upcoming = state.week.filter { $0.day >= today }.prefix(3)
-        let todayEntry = state.week.first { $0.day == today }
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label(TrainingFlagshipText.planName(state.plan.kind),
-                      systemImage: state.plan.kind == .walk ? "figure.walk" : "figure.run")
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(ForgeColor.trainingAccent)
-                Spacer()
-                Text(TrainingFlagshipText.stepOf(state.step, ladder.count))
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            }
-            ProgressView(value: Double(state.step + 1), total: Double(max(1, ladder.count)))
-                .tint(ForgeColor.trainingAccent)
-            if let entry = todayEntry, let step = LadderProgress.step(of: entry) {
-                todayRow(entry, step)
-            }
-            ForEach(Array(upcoming.filter { $0.day != today }), id: \.id) { entry in
-                if let step = LadderProgress.step(of: entry) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(Self.dayName(entry.day)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        Text(TrainingFlagshipText.session(step)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+    @ViewBuilder private var notes: some View {
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(lines) { line in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: line.symbol).foregroundStyle(line.tint).accessibilityHidden(true)
+                        Text(line.text).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            Menu {
-                Button(TrainingFlagshipText.endPlan, role: .destructive) { end(state.plan.kind) }
-            } label: {
-                Image(systemName: "ellipsis.circle").foregroundStyle(ForgeColor.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .forgeCard(radius: ForgeRadius.card, padding: 16)
+        }
+    }
+
+    // MARK: Starting a plan
+
+    private var startRows: some View {
+        ForgeGroup {
+            if walk == nil {
+                Button { setup = .walk } label: {
+                    ForgeRow(systemImage: "figure.walk", tint: ForgeColor.trainingAccent,
+                             title: TrainingFlagshipText.startWalkPlan, subtitle: TrainingFlagshipText.walkPlanPitch,
+                             plainMark: true)
+                }
             }
-            .accessibilityLabel(Text("More"))
+            if walk == nil && run == nil { ForgeRowDivider(inset: 56) }
+            if run == nil {
+                Button { setup = .run } label: {
+                    ForgeRow(systemImage: "figure.run", tint: ForgeColor.trainingAccent,
+                             title: TrainingFlagshipText.startRunPlan, subtitle: TrainingFlagshipText.runPlanPitch,
+                             plainMark: true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Your body
+
+    private var bodyGroup: some View {
+        ForgeGroup {
+            ForEach(guidance?.bodyCare ?? [], id: \.part) { mark in
+                HStack(spacing: 12) {
+                    Image(systemName: "bandage.fill").font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(ForgeColor.effort).frame(width: 28).accessibilityHidden(true)
+                    Text(TrainingFlagshipText.sparing(mark)).font(.system(.callout, weight: .semibold))
+                        .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button(TrainingFlagshipText.remove) {
+                        BodyCarePrefs.change(repo: repo) { $0.filter { $0.part != mark.part } }
+                    }
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(ForgeColor.trainingAccent)
+                    .frame(minHeight: 44)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 6)
+                ForgeRowDivider(inset: 56)
+            }
+            Button { caring = true } label: {
+                ForgeRow(systemImage: "bandage", tint: ForgeColor.effort, title: TrainingFlagshipText.goEasyOn,
+                         subtitle: TrainingFlagshipText.goEasyRowCaption, plainMark: true)
+            }
+            ForgeRowDivider(inset: 56)
+            Button { unwell = true } label: {
+                ForgeRow(systemImage: "cross.case.fill", tint: ForgeColor.cyclePeriod,
+                         title: TrainingFlagshipText.unwellTitle, subtitle: TrainingFlagshipText.unwellRowCaption,
+                         plainMark: true)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Today's session of one walking or running plan (design critique 2026-11-30): its picture, the session in words,
+/// the plan and stage under it, and "Done" as the card's one strong button. "It hurt" and "skipped" wait in a quieter
+/// menu beside it; the whole plan is a tap away on its own page.
+struct ForgePlanTodayCard: View {
+    let state: TrainingLadderState
+    var onChanged: () -> Void
+    @EnvironmentObject private var repo: Repository
+
+    private var today: String { Repository.localDayKey(Date()) }
+    private var entry: PlannedDay? { state.week.first { $0.day == today } }
+    private var next: PlannedDay? { state.week.first { $0.day > today && ($0.status == .planned || $0.status == .moved) } }
+    private var symbol: String { state.plan.kind == .walk ? "figure.walk" : "figure.run" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            NavigationLink { ForgeLadderPlanPage(kind: state.plan.kind) } label: {
+                HStack(alignment: .center, spacing: 14) {
+                    CoachPicture(main: symbol, accentA: "star", accentB: "sparkle", tint: ForgeColor.trainingAccent)
+                        .frame(width: 64, height: 64)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
+                        Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(TrainingFlagshipText.planStage(state.plan.kind, state.step, state.plan.ladder.count))
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            answers
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
-    private func todayRow(_ entry: PlannedDay, _ step: LadderStep) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(TrainingFlagshipText.today).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            Text(TrainingFlagshipText.session(step)).font(.system(.body, weight: .semibold))
-                .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
-            if entry.status == .planned || entry.status == .moved {
-                FlowRows(spacing: 8) {
-                    ForgeChip(title: TrainingFlagshipText.markDone, systemImage: "checkmark", prominent: true) {
-                        answer(entry, .done)
-                    }
-                    ForgeChip(title: TrainingFlagshipText.markPainful) { answer(entry, .painful) }
-                    ForgeChip(title: TrainingFlagshipText.markSkipped) { answer(entry, .skipped) }
-                }
-            } else {
-                HStack {
-                    Label(entry.status == .done ? TrainingFlagshipText.markDone : TrainingFlagshipText.markSkipped,
-                          systemImage: entry.status == .done ? "checkmark.circle.fill" : "minus.circle")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    Spacer()
-                    Button(TrainingFlagshipText.undo) { answer(entry, .undo) }
+    @ViewBuilder private var answers: some View {
+        if let entry, entry.status == .planned || entry.status == .moved {
+            HStack(spacing: 16) {
+                Button { answer(entry, .done) } label: {
+                    Label(TrainingFlagshipText.markDone, systemImage: "checkmark")
                         .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(ForgeColor.onTrainingAccent)
+                        .padding(.horizontal, 20).frame(minHeight: 44)
+                        .background(Capsule().fill(ForgeColor.trainingAccent))
+                }
+                .buttonStyle(.plain)
+                Menu {
+                    Button(TrainingFlagshipText.markPainful) { answer(entry, .painful) }
+                    Button(TrainingFlagshipText.markSkipped) { answer(entry, .skipped) }
+                } label: {
+                    Text(TrainingFlagshipText.otherAnswer).font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(ForgeColor.trainingAccent).frame(minHeight: 44)
                 }
             }
+        } else if let entry, entry.status == .done || entry.status == .skipped {
+            HStack {
+                Label(entry.status == .done ? TrainingFlagshipText.doneToday : TrainingFlagshipText.skippedToday,
+                      systemImage: entry.status == .done ? "checkmark.circle.fill" : "minus.circle")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(entry.status == .done ? ForgeColor.trainingAccent : ForgeColor.secondary)
+                Spacer()
+                Button(TrainingFlagshipText.undo) { answer(entry, .undo) }
+                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                    .frame(minHeight: 44)
+            }
         }
-        .padding(12)
-        .background(ForgeCardSurface(radius: ForgeRadius.inner))
+    }
+
+    /// "Today" over a session due today, else the day of the next one.
+    private var overline: String {
+        if let entry, LadderProgress.step(of: entry) != nil { return TrainingFlagshipText.today }
+        if let next { return ForgeLadderPlanPage.dayName(next.day) }
+        return TrainingFlagshipText.planName(state.plan.kind)
+    }
+
+    private var headline: String {
+        if let entry, let step = LadderProgress.step(of: entry) { return TrainingFlagshipText.session(step) }
+        if let next, let step = LadderProgress.step(of: next) { return TrainingFlagshipText.session(step) }
+        return TrainingFlagshipText.noSessionThisWeek
     }
 
     private func answer(_ entry: PlannedDay, _ answer: LadderPlanSync.Answer) {
@@ -192,21 +251,151 @@ struct ForgeTrainingFlagship: View {
             guard let store = await repo.storeHandle() else { return }
             await LadderPlanSync.answer(store: store, id: entry.id, answer)
             await repo.refreshTrainingGuidance()
-            await load()
+            onChanged()
+        }
+    }
+}
+
+/// A walking or running plan on its own page: the stage reached as a ring, the coming days, how the plan grows, and
+/// ending it at the bottom behind a confirmation.
+struct ForgeLadderPlanPage: View {
+    let kind: LadderPlan.Kind
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+    @State private var state: TrainingLadderState?
+    @State private var confirmEnd = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let state {
+                    header(state)
+                    days(state)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(TrainingFlagshipText.howItGrowsTitle).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+                        Text(TrainingFlagshipText.howItGrows).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+                    Button(TrainingFlagshipText.endPlan, role: .destructive) { confirmEnd = true }
+                        .font(.system(.body, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .padding(.top, 8)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                }
+            }
+            .padding(16)
+        }
+        .background(ForgeBackground(tab: .training))
+        .navigationTitle(TrainingFlagshipText.planName(kind))
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: repo.refreshSeq) { await load() }
+        .confirmationDialog(TrainingFlagshipText.endPlanQuestion, isPresented: $confirmEnd, titleVisibility: .visible) {
+            Button(TrainingFlagshipText.endPlan, role: .destructive) { end() }
+        } message: {
+            Text(TrainingFlagshipText.endPlanDetail)
         }
     }
 
-    private func end(_ kind: LadderPlan.Kind) {
+    private func load() async {
+        let hold = repo.trainingGuidance?.safety.noProgression ?? false
+        state = await TrainingLadderState.read(repo: repo, kind: kind, hold: hold)
+    }
+
+    private func header(_ s: TrainingLadderState) -> some View {
+        let count = max(1, s.plan.ladder.count)
+        return HStack(spacing: 16) {
+            ZStack {
+                Circle().stroke(ForgeColor.fill, lineWidth: 8)
+                Circle().trim(from: 0, to: Double(s.step + 1) / Double(count))
+                    .stroke(ForgeColor.trainingAccent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: kind == .walk ? "figure.walk" : "figure.run")
+                    .font(.system(size: 26, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+            }
+            .frame(width: 84, height: 84)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(TrainingFlagshipText.stepOf(s.step, count)).font(.system(.title3, weight: .bold))
+                    .foregroundStyle(ForgeColor.text)
+                if s.plan.ladder.indices.contains(s.step) {
+                    Text(TrainingFlagshipText.session(s.plan.ladder[s.step])).font(ForgeFont.body)
+                        .foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    private func days(_ s: TrainingLadderState) -> some View {
+        let today = Repository.localDayKey(Date())
+        let shown = s.week.filter { $0.day >= today && LadderProgress.step(of: $0) != nil }
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(TrainingFlagshipText.comingDays).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
+                .padding(.horizontal, 4)
+            ForgeGroup {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(entry.day == today ? TrainingFlagshipText.today : Self.dayName(entry.day))
+                            .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                            .frame(width: 92, alignment: .leading)
+                        Text(LadderProgress.step(of: entry).map(TrainingFlagshipText.session) ?? "")
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        if entry.status == .done {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(ForgeColor.trainingAccent)
+                                .accessibilityLabel(Text(TrainingFlagshipText.markDone))
+                        }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .accessibilityElement(children: .combine)
+                    if index < shown.count - 1 { ForgeRowDivider(inset: 16) }
+                }
+                if shown.isEmpty {
+                    Text(TrainingFlagshipText.noSessionThisWeek).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    private func end() {
         Task {
             guard let store = await repo.storeHandle() else { return }
             UserDefaults.standard.removeObject(forKey: kind.settingsKey)
             await LadderPlanSync.end(store: store, kind: kind, today: Repository.localDayKey(Date()))
-            await load()
+            await repo.refreshTrainingGuidance()
+            dismiss()
         }
     }
 
     static func dayName(_ day: String) -> String {
         TrainingLadderSetupSheet.weekdayName(PlannedWeek.weekday(of: day))
+    }
+}
+
+/// The one offer of Detailed (§9.3) as a quiet line at the end, never a card that pushes in front of the plan.
+struct ForgeModeOfferLine: View {
+    @EnvironmentObject private var repo: Repository
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(TrainingFlagshipText.offerDetailed).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 20) {
+                Button(TrainingFlagshipText.showDetailed) { TrainingModeOffer.answer(repo: repo, .detailed) }
+                    .foregroundStyle(ForgeColor.trainingAccent)
+                Button(TrainingFlagshipText.keepSimple) { TrainingModeOffer.answer(repo: repo, .simple) }
+                    .foregroundStyle(ForgeColor.secondary)
+            }
+            .font(.system(.subheadline, weight: .semibold))
+            .frame(minHeight: 44)
+        }
+        .padding(.horizontal, 4).padding(.top, 8)
     }
 }
 

@@ -48,6 +48,8 @@ enum CoreTrainingSafety {
         var texts: [String]
         var name: String
         var stepText: String
+        /// "Walking plan · Stage 2 of 12" (`TrainingFlagshipText.planStage`).
+        var stageLine: String
         /// The plan's days from three days back to six ahead, with their session in words.
         var days: [DayWire]
     }
@@ -72,6 +74,9 @@ enum CoreTrainingSafety {
         var effortRpe: [String: Double]
         var goEasyOn, goEasyCaption, oneWeek, twoWeeks, untilRemoved, remove: String
         var parts: [String: String]
+        var yourPlan, yourBody, walkPlanPitch, runPlanPitch, walkPlanIntro, runPlanIntro, planKind, daysCaption: String
+        var otherAnswer, doneToday, skippedToday, noSessionThisWeek, comingDays, howItGrowsTitle, howItGrows: String
+        var endPlanQuestion, endPlanDetail, unwellRowCaption, goEasyRowCaption, bodyPart, howLong: String
     }
 
     /// `training.texts`: the safety and plan words both apps show (`TrainingFlagshipText`).
@@ -104,7 +109,15 @@ enum CoreTrainingSafety {
                      effortRpe: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, $0.rpe) }),
                      goEasyOn: T.goEasyOn, goEasyCaption: T.goEasyCaption, oneWeek: T.oneWeek, twoWeeks: T.twoWeeks,
                      untilRemoved: T.untilRemoved, remove: T.remove,
-                     parts: Dictionary(uniqueKeysWithValues: BodyCare.Part.allCases.map { ($0.rawValue, T.part($0)) }))
+                     parts: Dictionary(uniqueKeysWithValues: BodyCare.Part.allCases.map { ($0.rawValue, T.part($0)) }),
+                     yourPlan: T.yourPlan, yourBody: T.yourBody, walkPlanPitch: T.walkPlanPitch,
+                     runPlanPitch: T.runPlanPitch, walkPlanIntro: T.walkPlanIntro, runPlanIntro: T.runPlanIntro,
+                     planKind: T.planKind, daysCaption: T.daysCaption, otherAnswer: T.otherAnswer,
+                     doneToday: T.doneToday, skippedToday: T.skippedToday, noSessionThisWeek: T.noSessionThisWeek,
+                     comingDays: T.comingDays, howItGrowsTitle: T.howItGrowsTitle, howItGrows: T.howItGrows,
+                     endPlanQuestion: T.endPlanQuestion, endPlanDetail: T.endPlanDetail,
+                     unwellRowCaption: T.unwellRowCaption, goEasyRowCaption: T.goEasyRowCaption,
+                     bodyPart: T.bodyPart, howLong: T.howLong)
     }
 
     /// `ladder.make`: a new plan's stored JSON from its choices.
@@ -134,7 +147,8 @@ enum CoreTrainingSafety {
                           stepCount: plan.ladder.count, steps: plan.ladder,
                           texts: plan.ladder.map(TrainingFlagshipText.session),
                           name: TrainingFlagshipText.planName(plan.kind),
-                          stepText: TrainingFlagshipText.stepOf(step, plan.ladder.count), days: days)
+                          stepText: TrainingFlagshipText.stepOf(step, plan.ladder.count),
+                          stageLine: TrainingFlagshipText.planStage(plan.kind, step, plan.ladder.count), days: days)
     }
 
     /// `ladder.answer`: the wearer's answer for one plan day (`LadderPlanSync.answer`): "done", "painful",

@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import StrandTraining
 
 /// The words of the flagship training parts (Training Load plan §9.7): the safety notes, the way back after a break,
@@ -92,11 +93,30 @@ enum TrainingFlagshipText {
     // MARK: Load at a glance (Paket 1)
 
     static var loadCalendarTitle: String { String(localized: "This week's load") }
+    /// The calendar's title: "This week's load" for the current week, else the week by its first day.
+    static func calendarTitle(start: String, current: Bool) -> String {
+        current ? loadCalendarTitle : String(localized: "Week of \(shortDate(start))")
+    }
     static var previousWeek: String { String(localized: "Previous week") }
     static var nextWeek: String { String(localized: "Next week") }
     static var strengthLane: String { String(localized: "Strength") }
     static var cardioLane: String { String(localized: "Cardio") }
-    static var usualZone: String { String(localized: "Your usual") }
+    static var usualZone: String { String(localized: "Your usual day") }
+    static var emptyWeek: String { String(localized: "Nothing logged this week yet.") }
+    static var emptyNextWeek: String { String(localized: "Nothing planned for next week yet.") }
+
+    /// How one lane's day compares with the wearer's usual, in words for VoiceOver and TalkBack.
+    static func loadWord(_ load: Double?, low: Double?, high: Double?) -> String {
+        guard let load, load > 0 else { return String(localized: "no training") }
+        guard let low, let high else { return String(localized: "trained") }
+        if load > high { return String(localized: "more than usual") }
+        if load >= low { return String(localized: "about usual") }
+        return String(localized: "lighter than usual")
+    }
+
+    static func daySpoken(weekday: String, strength: String, cardio: String) -> String {
+        String(localized: "\(weekday): strength \(strength), cardio \(cardio)")
+    }
 
     static func learning(lane: TrainingLaneKind, day: Int, of total: Int) -> String {
         lane == .strength
@@ -158,12 +178,29 @@ enum TrainingFlagshipText {
 
     static func sparing(_ m: BodyCare.Mark) -> String {
         if let until = m.until {
-            return String(localized: "Going easy on: \(part(m.part)), until \(until)")
+            return String(localized: "Going easy on: \(part(m.part)), until \(shortDate(until))")
         }
         return String(localized: "Going easy on: \(part(m.part))")
     }
 
-    static var goEasyOn: String { String(localized: "Go easy on…") }
+    /// A day key as a short date in the app's language ("6 Dec").
+    static func shortDate(_ day: String) -> String {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        guard let date = f.date(from: day) else { return day }
+        f.locale = AppLanguage.activeLocale
+        f.setLocalizedDateFormatFromTemplate("dMMM")
+        return f.string(from: date)
+    }
+
+    static var goEasyOn: String { String(localized: "Go easy on a body part") }
+    static var goEasyRowCaption: String {
+        String(localized: "A sore knee, back or shoulder keeps its weights and plan steps")
+    }
+    static var bodyPart: String { String(localized: "Body part") }
+    static var howLong: String { String(localized: "How long") }
     static var goEasyCaption: String {
         String(localized: "Exercises for this part keep their weight, and a knee, hip or ankle keeps the walking and running plans on their step.")
     }
@@ -222,6 +259,47 @@ enum TrainingFlagshipText {
         return parts.joined(separator: String(localized: ", then "))
     }
 
+    /// The weekday's name in the app's language (Calendar's symbols start on Sunday).
+    static func weekdayName(_ day: TrainingWeekday) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLanguage.activeLocale
+        return calendar.weekdaySymbols[day.rawValue % 7]
+    }
+
+    static var yourPlan: String { String(localized: "Your plan") }
+    static var yourBody: String { String(localized: "Your body") }
+    static var walkPlanPitch: String { String(localized: "Short walks that grow a little, step by step") }
+    static var runPlanPitch: String { String(localized: "From walking breaks to easy runs, at your pace") }
+    static var walkPlanIntro: String {
+        String(localized: "Short walks on the days you pick. After two sessions that felt fine, the next stage adds a little more.")
+    }
+    static var runPlanIntro: String {
+        String(localized: "Short bits of running between walking at first, longer runs later. After two sessions that felt fine, the next stage adds a little more.")
+    }
+    static var planKind: String { String(localized: "How you start") }
+    static var daysCaption: String {
+        String(localized: "Three days with a rest day between them suit most people.")
+    }
+    static var otherAnswer: String { String(localized: "It went differently") }
+    static var doneToday: String { String(localized: "Done for today") }
+    static var skippedToday: String { String(localized: "Skipped today") }
+    static var noSessionThisWeek: String { String(localized: "No session in the coming days") }
+    static var comingDays: String { String(localized: "Coming days") }
+    static var howItGrowsTitle: String { String(localized: "How the plan grows") }
+    static var howItGrows: String {
+        String(localized: "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. After a week without a session you repeat the stage. After two weeks you go back two stages. Now and then a week is lighter so your body can catch up.")
+    }
+    static var endPlanQuestion: String { String(localized: "End the plan?") }
+    static var endPlanDetail: String {
+        String(localized: "The planned days ahead are removed. The sessions you did stay in your history.")
+    }
+    static var unwellRowCaption: String { String(localized: "Chest pain, dizziness or a racing heart") }
+
+    /// "Walking plan · Stage 2 of 12".
+    static func planStage(_ kind: LadderPlan.Kind, _ step: Int, _ count: Int) -> String {
+        "\(planName(kind)) · \(stepOf(step, count))"
+    }
+
     static var startWalkPlan: String { String(localized: "Start a walking plan") }
     static var startRunPlan: String { String(localized: "Start a running plan") }
     static var endPlan: String { String(localized: "End the plan") }
@@ -256,5 +334,63 @@ enum TrainingFlagshipText {
     static var undo: String { String(localized: "Undo") }
     static var painNote: String {
         String(localized: "A session that hurt does not count toward the next step. If pain lasts three days or more, have it looked at.")
+    }
+}
+
+/// The load calendar's drawing (Training Load plan §9.3 Paket 1), resolved once for both apps: each lane's bar as a
+/// share of the chart's height, measured against that lane's own usual day so one line marks "your usual day" for
+/// both, the words VoiceOver and TalkBack read for each day, and the sentence shown instead of bars in a week with
+/// nothing logged.
+struct LoadCalendarLayout: Equatable {
+    struct Day: Equatable {
+        /// Heights as a share of the chart, nil where the lane has nothing that day.
+        let strength: Double?
+        let cardio: Double?
+        let spoken: String
+    }
+
+    let days: [Day]
+    /// Where "your usual day" lies, as a share of the chart; nil while neither lane knows its usual yet.
+    let usualLine: Double?
+    /// The sentence shown instead of the bars, nil once the week holds any training.
+    let empty: String?
+
+    /// Headroom above the usual line, so a day a little over the usual still fits.
+    static let headroom = 1.4
+
+    /// One lane's week: each day's load and the wearer's usual day, nil while still learning it.
+    struct Lane {
+        let loads: [Double?]
+        let usualLow: Double?
+        let usualHigh: Double?
+    }
+
+    init(_ w: TrainingWeek) {
+        self.init(weekdays: w.days.map(\.weekday), allFuture: w.days.allSatisfy(\.isFuture),
+                  strength: Lane(loads: w.days.map(\.strengthLoad), usualLow: w.strength.usualLowPerDay,
+                                 usualHigh: w.strength.usualHighPerDay),
+                  cardio: Lane(loads: w.days.map(\.cardioLoad), usualLow: w.cardio.usualLowPerDay,
+                               usualHigh: w.cardio.usualHighPerDay))
+    }
+
+    init(weekdays: [TrainingWeekday], allFuture: Bool, strength: Lane, cardio: Lane) {
+        typealias T = TrainingFlagshipText
+        func norm(_ lane: Lane) -> [Double?] {
+            let reference = lane.usualHigh ?? lane.loads.compactMap { $0 }.max() ?? 1
+            return lane.loads.map { l in l.flatMap { $0 > 0 && reference > 0 ? $0 / reference : nil } }
+        }
+        let s = norm(strength)
+        let c = norm(cardio)
+        let knowsUsual = strength.usualHigh != nil || cardio.usualHigh != nil
+        let top = max(knowsUsual ? Self.headroom : 1, (s + c).compactMap { $0 }.max() ?? 1)
+        days = weekdays.indices.map { i in
+            Day(strength: s[i].map { $0 / top }, cardio: c[i].map { $0 / top },
+                spoken: T.daySpoken(weekday: T.weekdayName(weekdays[i]),
+                                    strength: T.loadWord(strength.loads[i], low: strength.usualLow, high: strength.usualHigh),
+                                    cardio: T.loadWord(cardio.loads[i], low: cardio.usualLow, high: cardio.usualHigh)))
+        }
+        usualLine = knowsUsual ? 1 / top : nil
+        let trained = (s + c).contains { $0 != nil }
+        empty = trained ? nil : (allFuture ? T.emptyNextWeek : T.emptyWeek)
     }
 }

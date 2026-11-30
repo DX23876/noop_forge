@@ -34,11 +34,21 @@ object CoreTrainingFlagship {
                      val soreness: List<Pair<String, String>> = emptyList(), val modes: List<Pair<String, String>> = emptyList(),
                      val goEasyOn: String = "", val goEasyCaption: String = "", val oneWeek: String = "",
                      val twoWeeks: String = "", val untilRemoved: String = "", val remove: String = "",
-                     val parts: List<Pair<String, String>> = emptyList(), val unwellFooter: String = "")
+                     val parts: List<Pair<String, String>> = emptyList(), val unwellFooter: String = "",
+                     val more: More = More())
+
+    /** The words of the redesigned Training block (design critique 2026-11-30), as `TrainingFlagshipText`. */
+    data class More(val yourPlan: String = "", val yourBody: String = "", val walkPlanPitch: String = "",
+                    val runPlanPitch: String = "", val walkPlanIntro: String = "", val runPlanIntro: String = "",
+                    val planKind: String = "", val daysCaption: String = "", val otherAnswer: String = "",
+                    val doneToday: String = "", val skippedToday: String = "", val noSessionThisWeek: String = "",
+                    val comingDays: String = "", val howItGrowsTitle: String = "", val howItGrows: String = "",
+                    val endPlanQuestion: String = "", val endPlanDetail: String = "", val unwellRowCaption: String = "",
+                    val goEasyRowCaption: String = "", val bodyPart: String = "", val howLong: String = "")
 
     data class Day(val id: String, val day: String, val status: String, val text: String)
     data class Plan(val kind: String, val tier: String, val step: Int, val stepCount: Int, val name: String,
-                    val stepText: String, val texts: List<String>, val days: List<Day>)
+                    val stepText: String, val texts: List<String>, val days: List<Day>, val stageLine: String = "")
 
     /** The order the iPhone lists the warning signs in. */
     private val signOrder = listOf("chestPain", "dizziness", "palpitations", "breathlessness", "fainting", "swollenCalf")
@@ -69,7 +79,12 @@ object CoreTrainingFlagship {
                      s("goEasyOn"), s("goEasyCaption"), s("oneWeek"), s("twoWeeks"), s("untilRemoved"), s("remove"),
                      listOf("knee", "hip", "ankle", "back", "shoulder", "elbow", "wrist", "neck").mapNotNull { k ->
                          o.optJSONObject("parts")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it }
-                     }, unwellFooter = s("unwellFooter"))
+                     }, unwellFooter = s("unwellFooter"),
+                     more = More(s("yourPlan"), s("yourBody"), s("walkPlanPitch"), s("runPlanPitch"), s("walkPlanIntro"),
+                                 s("runPlanIntro"), s("planKind"), s("daysCaption"), s("otherAnswer"), s("doneToday"),
+                                 s("skippedToday"), s("noSessionThisWeek"), s("comingDays"), s("howItGrowsTitle"),
+                                 s("howItGrows"), s("endPlanQuestion"), s("endPlanDetail"), s("unwellRowCaption"),
+                                 s("goEasyRowCaption"), s("bodyPart"), s("howLong")))
     }
 
     /** "How was yesterday?": the soreness answer, stored by the core (`yesterday.answer`). */
@@ -132,7 +147,7 @@ object CoreTrainingFlagship {
                 }
             }.orEmpty()
             Plan(o.optString("kind"), o.optString("tier"), o.optInt("step"), o.optInt("stepCount"), o.optString("name"),
-                 o.optString("stepText"), texts, days)
+                 o.optString("stepText"), texts, days, o.optString("stageLine"))
         }.getOrNull()
     }
 

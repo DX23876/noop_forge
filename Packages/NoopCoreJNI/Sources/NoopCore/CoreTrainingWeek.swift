@@ -151,30 +151,32 @@ enum CoreTrainingWeek {
         var calendar: CalendarWire
     }
 
-    struct CalendarEnoughWire: Encodable {
-        var fraction: Double, line: String, source: String
+    struct CalendarDayWire: Encodable {
+        var strength: Double?
+        var cardio: Double?
+        var spoken: String
     }
 
+    /// The calendar's words and its drawing (`LoadCalendarLayout`), so both apps draw the same week.
     struct CalendarWire: Encodable {
         var title, previous, next, strength, cardio, usual: String
-        var enough: CalendarEnoughWire?
         var learning: [String]
+        var days: [CalendarDayWire]
+        var usualLine: Double?
+        var empty: String?
     }
 
     static func calendar(_ w: TrainingWeek) -> CalendarWire {
         typealias T = TrainingFlagshipText
-        let enough = w.enough.map { e in
-            CalendarEnoughWire(fraction: e.target.minutesLow > 0
-                                   ? min(1, Double(e.equivalentMinutes) / Double(e.target.minutesLow)) : 0,
-                               line: TrainingGuidanceText.minutesLine(e),
-                               source: T.enoughSource(ownGoal: e.target.fromOwnGoal))
-        }
         let learning = [w.strength, w.cardio].compactMap { u in
             u.learningDay.map { T.learning(lane: u.lane, day: $0, of: LaneEngine.learningDays) }
         }
-        return CalendarWire(title: T.loadCalendarTitle, previous: T.previousWeek, next: T.nextWeek,
-                            strength: T.strengthLane, cardio: T.cardioLane, usual: T.usualZone, enough: enough,
-                            learning: learning)
+        let layout = LoadCalendarLayout(w)
+        return CalendarWire(title: T.calendarTitle(start: w.start, current: w.days.contains(where: \.isToday)), previous: T.previousWeek, next: T.nextWeek,
+                            strength: T.strengthLane, cardio: T.cardioLane, usual: T.usualZone, learning: learning,
+                            days: layout.days.map { CalendarDayWire(strength: $0.strength, cardio: $0.cardio,
+                                                                    spoken: $0.spoken) },
+                            usualLine: layout.usualLine, empty: layout.empty)
     }
 
     static func wire(_ w: TrainingWeek) -> TrainingWeekWire {
