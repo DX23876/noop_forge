@@ -317,8 +317,9 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
                 Text(maxHeartRateCaption(profile), style = Forge.type.footnote,
                      color = if (override > 0) Forge.colors.accent else Forge.colors.textTertiary)
                 // A changed value counts from today on; a wrong one has to reach the workouts it already scored (iOS
-                // `confirmingMaxHeartRateHistory`, the core's `MaxHeartRateHistory`).
-                if (editing) {
+                // `confirmingMaxHeartRateHistory`, the core's `MaxHeartRateHistory`). Only a value the wearer set: on
+                // automatic each past day keeps its own measured level.
+                if (editing && override > 0) {
                     Text(stringResource(R.string.forge_max_hr_history_action), style = Forge.type.footnote,
                          color = Forge.colors.accent, modifier = Modifier.clickable { confirmMaxHrHistory = true })
                 }

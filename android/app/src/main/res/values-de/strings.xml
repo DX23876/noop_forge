@@ -4238,7 +4238,6 @@
     <string name="forge_energy_logged_of">%1$d von %2$d Tagen protokolliert</string>
     <string name="forge_energy_basal">Grundumsatz</string>
     <string name="forge_energy_kcal_day">%1$d kcal/Tag</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d kcal/Tag</string>
     <string name="forge_energy_how_active">Wie aktiv ist ein gewöhnlicher Tag?</string>
     <string name="forge_energy_basal_formula">Grundumsatz-Formel</string>
     <string name="forge_energy_needs_bodyfat">Braucht einen Körperfettwert</string>
@@ -8363,4 +8362,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_max_hr_history_action">Für die letzten 21 Tage verwenden</string>
     <string name="forge_max_hr_history_title">Diese maximale Herzfrequenz für die letzten 21 Tage verwenden?</string>
     <string name="forge_max_hr_history_body">Eine neue maximale Herzfrequenz gilt normalerweise ab heute. Damit werden Effort, Zonen und Workouts der letzten 21 Tage mit %1$d bpm neu berechnet. Rohdaten und deine Korrekturen bleiben unverändert.</string>
+    <string name="forge_energy_digestion_in_burn">Verdauung: etwa %1$d kcal am Tag, schon im Verbrauch enthalten</string>
 </resources>

@@ -4130,7 +4130,6 @@
     <string name="forge_energy_logged_of">Записано дней: %1$d из %2$d</string>
     <string name="forge_energy_basal">Основной обмен</string>
     <string name="forge_energy_kcal_day">%1$d ккал/день</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d ккал/день</string>
     <string name="forge_energy_how_active">Насколько активен обычный день?</string>
     <string name="forge_energy_basal_formula">Формула основного обмена</string>
     <string name="forge_energy_needs_bodyfat">Нужно значение процента жира</string>
@@ -8372,4 +8371,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_max_hr_history_action">Применить к последним 21 дням</string>
     <string name="forge_max_hr_history_title">Применить этот максимальный пульс к последним 21 дням?</string>
     <string name="forge_max_hr_history_body">Новый максимальный пульс обычно действует с сегодняшнего дня. Это пересчитает Effort, зоны и тренировки за последние 21 день с %1$d уд/мин. Исходные данные и ваши исправления не изменятся.</string>
+    <string name="forge_energy_digestion_in_burn">Пищеварение: около %1$d ккал в день, уже входит в расход</string>
 </resources>

@@ -28,20 +28,22 @@ public enum MaxHeartRateHistory {
         journal.filter { $0.day < fromDay } + [(day: fromDay, value: value)]
     }
 
-    /// Writes `rewritten` for the strap's computed rows. False when the store refused; the journal may then
-    /// still hold the newer entries, which only means the correction did not take effect.
+    /// Writes `rewritten` for the strap's computed rows. The new entry goes in first and the later ones are removed
+    /// after it, so a store that refuses halfway leaves days resolving to the new value or to a value they already
+    /// had, never to an older entry from before the window. False when the store refused.
     @MainActor
     public static func apply(store: WhoopStore, deviceId: String, value: Int, fromDay: String) async -> Bool {
         let computedId = deviceId + "-noop"
         let key = DailyAnalysis.hrmaxEffectiveKey
         guard let inWindow = try? await store.metricSeries(deviceId: computedId, key: key,
                                                              from: fromDay, to: "9999-12-31") else { return false }
+        let entry = MetricPoint(day: fromDay, key: key, value: Double(value))
+        guard (try? await store.upsertMetricSeries([entry], deviceId: computedId)) != nil else { return false }
         for point in inWindow where point.day != fromDay {
             guard (try? await store.deleteMetricSeriesPoint(deviceId: computedId, day: point.day, key: key)) != nil
             else { return false }
         }
-        let entry = MetricPoint(day: fromDay, key: key, value: Double(value))
-        return (try? await store.upsertMetricSeries([entry], deviceId: computedId)) != nil
+        return true
     }
 }
 

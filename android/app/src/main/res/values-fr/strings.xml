@@ -4223,7 +4223,6 @@
     <string name="forge_energy_logged_of">%1$d jours consignés sur %2$d</string>
     <string name="forge_energy_basal">Métabolisme de base</string>
     <string name="forge_energy_kcal_day">%1$d kcal/jour</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d kcal/jour</string>
     <string name="forge_energy_how_active">Une journée ordinaire, c\'est quoi ?</string>
     <string name="forge_energy_basal_formula">Formule de base</string>
     <string name="forge_energy_needs_bodyfat">Nécessite une valeur de masse grasse</string>
@@ -8346,4 +8345,5 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_max_hr_history_action">Utiliser pour les 21 derniers jours</string>
     <string name="forge_max_hr_history_title">Utiliser cette fréquence cardiaque maximale pour les 21 derniers jours ?</string>
     <string name="forge_max_hr_history_body">Une nouvelle fréquence cardiaque maximale compte normalement à partir d’aujourd’hui. Ceci recalcule l’Effort, les zones et les entraînements des 21 derniers jours avec %1$d bpm. Les données brutes et vos corrections restent inchangées.</string>
+    <string name="forge_energy_digestion_in_burn">Digestion : environ %1$d kcal par jour, déjà comprises dans la dépense</string>
 </resources>

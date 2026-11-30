@@ -223,7 +223,7 @@ private fun TodayCard(p: CoreEnergyPlan.Plan, onSave: (Double, (Boolean) -> Unit
             }
         }
         p.thermicEffectKcal?.let {
-            Text(stringResource(R.string.forge_energy_approx_kcal_day, it.roundToInt()), style = Forge.type.caption,
+            Text(stringResource(R.string.forge_energy_digestion_in_burn, it.roundToInt()), style = Forge.type.caption,
                  color = Forge.colors.textTertiary)
         }
     }

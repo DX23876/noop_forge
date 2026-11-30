@@ -779,8 +779,9 @@ private struct SettingsPageContent: View, Equatable {
                                              ? StrandPalette.accent
                                              : StrandPalette.textTertiary)
                         // A changed value counts from today on. A wrong one has to reach the workouts it
-                        // already scored, so the wearer can put it over the last 21 days.
-                        if profileEditing {
+                        // already scored, so the wearer can put it over the last 21 days. Only a value they set:
+                        // on automatic each past day keeps its own measured level, whatever the dialog would name.
+                        if profileEditing && profile.hrMaxOverride > 0 {
                             Button("Use for the last 21 days") { confirmingMaxHeartRateHistory = true }
                                 .font(StrandFont.footnote)
                                 .buttonStyle(.plain)
