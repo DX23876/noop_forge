@@ -121,7 +121,6 @@ enum CoreTrainingGuidance {
         }
         o.goals = (try? await CoreGoalState.read(store: store) { ctx in
             TrainingGuidanceReader.focusGoals(ctx.goals.activeGoals) }) ?? []
-        TrainingGuidanceReader.fillPlanned(&o, today: StoreReader.localDayKey(Date()))
         // The activity status the wearer set (sick or injured) rests the body too (Q22 rule 1).
         let status = ActivityStatusStore.load().state
         if status == .sick || status == .injured { o.unwell = true }

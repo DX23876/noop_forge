@@ -445,7 +445,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-18",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -456,7 +455,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-19",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -467,7 +465,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-20",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -478,7 +475,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-21",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -489,7 +485,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-22",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -500,7 +495,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-23",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -511,7 +505,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-24",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -522,7 +515,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "usual",
       "end" : "2026-09-25",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -2747,7 +2739,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "below",
       "end" : "2026-09-22",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -2798,7 +2789,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "below",
       "end" : "2026-09-27",
       "estimatedDays" : 0,
       "knownDays" : 1,
@@ -2809,7 +2799,6 @@
       "unrecordedDays" : 0
     },
     {
-      "band" : "below",
       "end" : "2026-09-28",
       "estimatedDays" : 0,
       "knownDays" : 1,

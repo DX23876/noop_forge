@@ -36,6 +36,14 @@ import Foundation
 //     week that sits on an edge does not change its label every day. Each day's band replays a fixed
 //     fourteen-day warm-up rather than the whole history, which keeps a reading a function of a bounded
 //     window: history older than `dependencyDays` can never move it.
+//
+// Before all of these, the LEARNING PHASE (Training Load plan §9.3 Q10): for the first `learningDays` days of a
+// lane's history no band is shown at all, the early 7-versus-14-day estimate included, so no screen judges a
+// wearer before their usual exists. The reading says which day of it this is ("getting to know you, day n of 28").
+//
+// On top of the band sits the DESCRIPTIVE PHASE (Q7): building, peak or an easy week, worked out on read from the
+// bands of the last two weeks. It describes; only a goal date turns a building or peak phase into advice to ease
+// off before it.
 
 /// Which lane a reading belongs to. The two lanes share the engine but not their guards or timings.
 public enum TrainingLaneKind: String, Sendable, Codable, CaseIterable {
@@ -47,10 +55,16 @@ public enum TrainingLaneKind: String, Sendable, Codable, CaseIterable {
 public struct LaneActivity: Equatable, Sendable {
     public let sessionsByDay: [String: Int]
     public let minutesByDay: [String: Double]
+    /// Moderate-equivalent WHO minutes per day from the stored `active_min_*` series (`WHOGuideline.minutes`), when
+    /// the caller read them. The cardio lane's low-volume guard then reads the same minutes "enough?" counts,
+    /// instead of session length, so a slow stroll below the moderate edge never lifts the cap (Q69).
+    public let whoMinutesByDay: [String: Double]?
 
-    public init(sessionsByDay: [String: Int], minutesByDay: [String: Double] = [:]) {
+    public init(sessionsByDay: [String: Int], minutesByDay: [String: Double] = [:],
+                whoMinutesByDay: [String: Double]? = nil) {
         self.sessionsByDay = sessionsByDay
         self.minutesByDay = minutesByDay
+        self.whoMinutesByDay = whoMinutesByDay
     }
 
     public static let none = LaneActivity(sessionsByDay: [:])
@@ -80,8 +94,37 @@ public enum LaneGuard: String, Equatable, Sendable, Codable {
     case none
     /// Fewer than `LaneEngine.minimumBaselineSessions` sessions in the baseline: no band.
     case tooFewSessions
+    /// Inside the first `LaneEngine.learningDays` days of the lane's history: no band yet (Q10).
+    case learning
     /// Baseline under the WHO minimum: the band stops at `.higher`.
     case lowVolumeCap
+}
+
+/// What a lane's last two weeks look like, described rather than judged (Training Load plan Q7).
+public enum LanePhase: String, Equatable, Sendable, Codable {
+    /// More than usual, and not yet for long: the lane is being built up.
+    case building
+    /// Well above usual, or above usual for most of the last two weeks.
+    case peak
+    /// Below usual for a short while, or straight after a high phase.
+    case easyWeek
+}
+
+/// Advice a phase may carry. Only a goal date gives any (Q7): without one the phase only describes.
+public enum LanePhaseAdvice: Equatable, Sendable {
+    /// A building or peak phase within `LaneEngine.easeOffBeforeGoalDays` of the goal date: ease off before it.
+    case easeOffBeforeGoal(daysToGo: Int)
+}
+
+/// A lane's descriptive phase and the advice it carries.
+public struct LanePhaseReading: Equatable, Sendable {
+    public let phase: LanePhase
+    public let advice: LanePhaseAdvice?
+
+    public init(phase: LanePhase, advice: LanePhaseAdvice?) {
+        self.phase = phase
+        self.advice = advice
+    }
 }
 
 /// One lane's load, as every surface shows it.
@@ -97,9 +140,16 @@ public struct LaneReading: Equatable, Sendable {
     public let daysBelowUsual: Int
     /// True when at least half of the fourteen days before `day` were above or well above usual.
     public let followsHighPhase: Bool
+    /// While the lane is still learning the wearer's usual, which day of `LaneEngine.learningDays` this is (1 on
+    /// the first day of its history); nil once the usual is established.
+    public let learningDay: Int?
+    /// The descriptive phase (building, peak, easy week), worked out on read; nil when the lane is as usual, has
+    /// no band, or has been below usual for longer than an easy week.
+    public let phase: LanePhase?
 
     public init(day: String, relative: RelativeLoadReading, thresholds: LaneThresholds?, band: RelativeLoadBand?,
-                guardState: LaneGuard, daysBelowUsual: Int, followsHighPhase: Bool) {
+                guardState: LaneGuard, daysBelowUsual: Int, followsHighPhase: Bool, learningDay: Int? = nil,
+                phase: LanePhase? = nil) {
         self.day = day
         self.relative = relative
         self.thresholds = thresholds
@@ -107,14 +157,21 @@ public struct LaneReading: Equatable, Sendable {
         self.guardState = guardState
         self.daysBelowUsual = daysBelowUsual
         self.followsHighPhase = followsHighPhase
+        self.learningDay = learningDay
+        self.phase = phase
     }
+
+    /// Whether the lane is still learning the wearer's usual (Q10).
+    public var isLearning: Bool { learningDay != nil }
 
     public var trend: LoadTrend? { relative.trend }
 
     /// The same reading with another band — for screenshot QA overrides, never for analysis.
     public func replacingBand(_ band: RelativeLoadBand?) -> LaneReading {
         LaneReading(day: day, relative: relative, thresholds: thresholds, band: band, guardState: guardState,
-                    daysBelowUsual: daysBelowUsual, followsHighPhase: followsHighPhase)
+                    daysBelowUsual: daysBelowUsual, followsHighPhase: followsHighPhase, learningDay: learningDay,
+                    phase: LaneEngine.phase(band: band, followsHighPhase: followsHighPhase,
+                                            daysBelowUsual: daysBelowUsual))
     }
 }
 
@@ -175,10 +232,16 @@ public enum LaneEngine {
 
     /// Sessions the baseline must hold before any band is shown.
     public static let minimumBaselineSessions = 3
-    /// WHO weekly minimum of moderate aerobic activity, in minutes.
-    public static let whoCardioMinutesPerWeek = 150.0
+    /// WHO weekly minimum of moderate aerobic activity, in minutes: the one WHO figure (`WHOGuideline`), which
+    /// "enough?" reads against too.
+    public static let whoCardioMinutesPerWeek = Double(WHOGuideline.minutesPerWeek)
     /// WHO weekly minimum of muscle-strengthening days.
-    public static let whoStrengthDaysPerWeek = 2.0
+    public static let whoStrengthDaysPerWeek = Double(WHOGuideline.strengthDaysPerWeek)
+
+    // MARK: Learning
+
+    /// Days of a lane's history before any band is shown (Q10): "getting to know you, day n of 28".
+    public static let learningDays = 28
     /// How far past an edge the ratio must go before a band is left.
     public static let hysteresisMargin = 0.05
     /// Days replayed before each day's band, from a fresh start.
@@ -192,6 +255,10 @@ public enum LaneEngine {
     public static let highPhaseLookbackDays = 14
     /// Share of those days that must have been above or well above usual.
     public static let highPhaseMinimumShare = 0.5
+    /// The longest run below usual that still reads as an easy week rather than training less (Q7).
+    public static let easyWeekMaximumDays = 7
+    /// How close to a goal date a building or peak phase turns into advice to ease off (Q7, Q37: two weeks).
+    public static let easeOffBeforeGoalDays = 14
 
     /// Days of the daily series a reading depends on, counting its own day. Data older than this cannot
     /// move it: the longest run looked back over, its warm-up, and each day's eight-week comparison.
@@ -258,6 +325,31 @@ public enum LaneEngine {
         return Double(high) >= Double(highPhaseLookbackDays) * highPhaseMinimumShare
     }
 
+    /// The descriptive phase of a reading's band and the two weeks before it (Q7). Well above usual, or above
+    /// usual after a high phase, is a peak; above usual otherwise is building; below usual straight after a high
+    /// phase, or for at most `easyWeekMaximumDays` days, is an easy week. Usual, no band, and a long run below
+    /// usual describe no phase: the last is training less, which the verdict already names.
+    public static func phase(band: RelativeLoadBand?, followsHighPhase: Bool, daysBelowUsual: Int) -> LanePhase? {
+        switch band {
+        case .muchHigher: return .peak
+        case .higher: return followsHighPhase ? .peak : .building
+        case .below: return followsHighPhase || daysBelowUsual <= easyWeekMaximumDays ? .easyWeek : nil
+        case .usual, nil: return nil
+        }
+    }
+
+    /// A reading's phase with the advice it may carry. Advice needs a goal date (Q7): a building or peak phase
+    /// within `easeOffBeforeGoalDays` before it asks to ease off; anything else only describes.
+    public static func phaseReading(_ reading: LaneReading, goalDate: String? = nil) -> LanePhaseReading? {
+        guard let phase = reading.phase else { return nil }
+        var advice: LanePhaseAdvice?
+        if let goalDate, phase == .building || phase == .peak {
+            let days = StrengthSession.daysBetween(reading.day, and: goalDate)
+            if days > 0, days <= easeOffBeforeGoalDays { advice = .easeOffBeforeGoal(daysToGo: days) }
+        }
+        return LanePhaseReading(phase: phase, advice: advice)
+    }
+
     /// The daily bands behind a set of readings, memoised so a week of readings replays each day once.
     private struct Timeline {
         let dailyByDay: [String: Double]
@@ -274,6 +366,9 @@ public enum LaneEngine {
 
         private var raws: [String: Raw] = [:]
         private var bands: [String: RelativeLoadBand?] = [:]
+        /// The first day of the lane's history: its first load or unknown training day, the day
+        /// `TrainingLoad.relativeLoad` starts counting from too.
+        let firstDay: String?
 
         init(dailyByDay: [String: Double], unknownDays: Set<String>, activity: LaneActivity,
              lane: TrainingLaneKind) {
@@ -281,6 +376,14 @@ public enum LaneEngine {
             self.unknownDays = unknownDays
             self.activity = activity
             self.lane = lane
+            self.firstDay = Set(dailyByDay.keys).union(unknownDays).min()
+        }
+
+        /// Which learning day `day` is, or nil once the usual is established (or before any history).
+        func learningDay(_ day: String) -> Int? {
+            guard let firstDay, firstDay <= day else { return nil }
+            let n = StrengthSession.daysBetween(firstDay, and: day) + 1
+            return n <= LaneEngine.learningDays ? n : nil
         }
 
         mutating func reading(through day: String) -> LaneReading {
@@ -297,9 +400,12 @@ public enum LaneEngine {
                 cursor = WeeklyDigestEngine.addDays(cursor, -1)
                 previous.append(band(cursor))
             }
+            let shown = band(day)
+            let high = LaneEngine.isHighPhase(previous)
             return LaneReading(day: day, relative: raw.relative, thresholds: raw.thresholds,
-                               band: band(day), guardState: raw.guardState, daysBelowUsual: run,
-                               followsHighPhase: LaneEngine.isHighPhase(previous))
+                               band: shown, guardState: raw.guardState, daysBelowUsual: run,
+                               followsHighPhase: high, learningDay: learningDay(day),
+                               phase: LaneEngine.phase(band: shown, followsHighPhase: high, daysBelowUsual: run))
         }
 
         /// The band shown for `day`: the guarded raw band, replayed through the warm-up with hysteresis.
@@ -336,6 +442,12 @@ public enum LaneEngine {
             if let cached = raws[day] { return cached }
             let relative = TrainingLoad.relativeLoad(dailyByDay: dailyByDay, through: day,
                                                      unknownDays: unknownDays, coverage: .lane)
+            if learningDay(day) != nil {
+                // No band, no edges and no guard verdict while the usual is still being learned (Q10).
+                let entry = Raw(relative: relative, thresholds: nil, band: nil, guardState: .learning)
+                raws[day] = entry
+                return entry
+            }
             let thresholds = LaneEngine.thresholds(for: relative)
             var guardState = LaneGuard.none
             var band: RelativeLoadBand?
@@ -409,7 +521,7 @@ public enum LaneEngine {
             let count = activity.sessionsByDay[cursor] ?? 0
             sessions += count
             if count > 0 { trainingDays += 1 }
-            minutes += activity.minutesByDay[cursor] ?? 0
+            minutes += activity.whoMinutesByDay.map { $0[cursor] ?? 0 } ?? activity.minutesByDay[cursor] ?? 0
             cursor = WeeklyDigestEngine.addDays(cursor, -1)
         }
         guard sessions >= minimumBaselineSessions else { return .tooFewSessions }

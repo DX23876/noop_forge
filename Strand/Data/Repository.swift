@@ -924,6 +924,9 @@ final class Repository: ObservableObject {
         let opened = await task.value
         if let opened { store = opened }
         storeOpenTask = nil
+        // The coach's plan book lives in the store's plannedDay table (the one plan, Q76): attaching imports
+        // `coach-plans.json` by proposal id, once, and reads the rows back.
+        if let opened { await Self.attachPlanBook(opened) }
         #if DEBUG
         // `--demo-data` writes the shared demo account (`DemoDataset`), the same one Android seeds, so a
         // screen can be looked at and compared on both phones without a strap. It refuses on a store that
@@ -936,6 +939,10 @@ final class Repository: ObservableObject {
         }
         #endif
         return opened
+    }
+
+    @MainActor private static func attachPlanBook(_ store: WhoopStore) async {
+        await CoachPlanStore.shared.attach(store)
     }
 
     /// Expose the shared store handle (used by the importer to persist mapped rows).

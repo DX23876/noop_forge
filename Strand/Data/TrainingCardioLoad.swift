@@ -102,12 +102,7 @@ extension Repository {
             o.dietDirection = TrainingGuidanceReader.dietDirection(plan.goal)
             o.dietStartDay = plan.startDay
         }
-        let today = Repository.localDayKey(Date())
-        o = await MainActor.run { [o] in
-            var filled = o
-            TrainingGuidanceReader.fillPlanned(&filled, today: today)
-            return filled
-        }
+        // Today's planned session is read by the guidance itself from the one plan (`PlannedWeek`).
         o.firstWeekday = (TrainingWeekStart(rawValue: d.string(forKey: "training.weekStartsOn") ?? "") ?? .monday) == .monday ? 2 : 1
         // The weight trend is read in the core (`TrainingGuidanceReader.weightTrend`), the same on both platforms.
         return o

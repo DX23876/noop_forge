@@ -107,7 +107,12 @@ public enum CardioLoadPricing {
     /// upstream #2835): a woman is priced with 0.86·e^(1.67x) instead of the men's 0.64 beside her exponent, and
     /// a profile without a sex with the mean pair 0.75·e^(1.795x). Men's loads are unchanged; every row is
     /// priced again (`AnalysisRecipe.RebuildStep.cardioLoad`, and the ledger backfill for a store past it).
-    public static let cardiovascularLoadRecipeVersion = 2
+    ///
+    /// 3 (2026-11-30, AI-40, Training Load plan Q69): a walk is priced only from the readings at or above
+    /// `ActiveMinutes.moderateReserve` of the heart-rate reserve, the same edge the WHO minutes use, reading by
+    /// reading with no edge for the whole session; a stroll below it is light movement and carries no load.
+    /// Other sports price exactly as in version 2. Rows of version 2 stay in the ledger, unread.
+    public static let cardiovascularLoadRecipeVersion = 3
     /// Sessions shorter than this are not priced: a TRIMP over a couple of minutes is dominated by the
     /// ramp in and out, and the coverage rule below could not tell a real trace from two stray samples.
     public static let cardioLoadMinimumSeconds = 600
@@ -122,6 +127,21 @@ public enum CardioLoadPricing {
     /// `edwards-hrmax` method stay in the table untouched — history is never deleted — but are no longer
     /// read: the two methods have different scales, and one lane may not mix them.
     public static let cardioLoadMethod = "banister-hrr"
+    /// Whether a stored sport label is walking (a walk or a hike, not a run): the sessions Q69 prices from their
+    /// moderate minutes only. Matched on the stored, language-stable label as `CardioModality.of(sport:)` reads it
+    /// (a walk is `.foot`), plus the strap's own German labels for a detected walk; a run is never a walk.
+    public static func isWalking(sport: String) -> Bool {
+        let key = sport.lowercased().filter { $0.isLetter }
+        if key.contains("run") || key.contains("jog") || key.contains("lauf") { return false }
+        return ["walk", "hike", "hiking", "spazier", "wander", "gehen"].contains { key.contains($0) }
+    }
+
+    /// The share of the heart-rate reserve below which a session's readings carry no load: the moderate edge for
+    /// walking (Q69), none for every other sport.
+    public static func minimumReserveShare(sport: String) -> Double {
+        isWalking(sport: sport) ? ActiveMinutes.moderateReserve : 0
+    }
+
     /// Days either side of a session whose resting heart rates price it: the median of that week.
     public static let cardioLoadRestingWindowDays = 3
     /// How long after a session ends its heart rate may still change. A strap banks history and offloads
@@ -209,14 +229,15 @@ public enum CardioLoadPricing {
                                                    restingByDay: restingByDay ?? [:],
                                                    appleByDay: appleRestingByDay)
             let band = await reader?.hrSamples(from: start, to: end, limit: 20_000) ?? []
+            let floor = Self.minimumReserveShare(sport: session.row.sport)
             var load = Self.makeCardioLoad(sessionId: session.id, samples: band,
                                            start: start, end: end, source: .noopBand,
-                                           maxHR: maxHR, restingHR: resting, sex: sex)
+                                           maxHR: maxHR, restingHR: resting, sex: sex, minimumReserveShare: floor)
             if load == nil, let store {
                 let samples = await Self.healthKitMinuteTrace(for: session, store: store)
                 load = Self.makeCardioLoad(sessionId: session.id, samples: samples,
                                            start: start, end: end, source: .healthKitWorkout,
-                                           maxHR: maxHR, restingHR: resting, sex: sex)
+                                           maxHR: maxHR, restingHR: resting, sex: sex, minimumReserveShare: floor)
             }
             if load == nil, recompute, let stored, let kept = Self.cardioLoad(from: stored),
                kept.source != .averageHeartRate {
@@ -427,13 +448,17 @@ public enum CardioLoadPricing {
         let coverage = traceCoverage(samples, start: start, end: end)
         return coverage.covered >= 10 && Double(coverage.covered) / Double(coverage.possible) >= 0.70
     }
+    /// `minimumReserveShare` is the sport's edge (`minimumReserveShare(sport:)`): coverage is still judged on the
+    /// whole trace, so a slow walk is a measured session with a small or zero load, never an unpriced one.
     public static func makeCardioLoad(sessionId: String, samples: [HRSample],
                                            start: Int, end: Int,
                                            source: TrainingCardioLoad.Source,
-                                           maxHR: Double, restingHR: Double, sex: String) -> TrainingCardioLoad? {
+                                           maxHR: Double, restingHR: Double, sex: String,
+                                           minimumReserveShare: Double = 0) -> TrainingCardioLoad? {
         let coverage = traceCoverage(samples, start: start, end: end)
         guard hasUsableCoverage(samples, start: start, end: end),
-              let load = StrainScorer.banisterTrainingLoad(samples, maxHR: maxHR, restingHR: restingHR, sex: sex)
+              let load = StrainScorer.banisterTrainingLoad(samples, maxHR: maxHR, restingHR: restingHR, sex: sex,
+                                                           minimumReserveShare: minimumReserveShare)
         else { return nil }
         return TrainingCardioLoad(sessionId: sessionId, trimp: load.trimp, effort: load.effort,
                                   source: source, coveredMinutes: coverage.covered,

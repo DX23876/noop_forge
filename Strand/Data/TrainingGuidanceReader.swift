@@ -167,11 +167,13 @@ enum TrainingGuidanceReader {
                                                   heavyWeek: heavy,
                                                   losing: cardioFocus.focus == .loseWeight,
                                                   trendKgPerWeek: weight.trend)
-        // Today's plan: a committed coach session, else a routine planned for today and not yet run (Q26).
+        // Today's plan from the one plan (`PlannedWeek`, Q26, Q76): a committed coach session, else a routine planned
+        // for today and not yet run, else the run or the walk plan's day. A title the caller passed wins.
         var planned = options
-        if planned.plannedTitle == nil {
-            planned.plannedTitle = await Self.openRoutineTitle(reader: reader, today: today, now: now,
-                                                               firstWeekday: options.firstWeekday)
+        if planned.plannedTitle == nil,
+           let primary = await Self.plannedToday(store: reader.store, today: today, now: now,
+                                                 firstWeekday: options.firstWeekday) {
+            Self.apply(primary, to: &planned)
         }
         let charge: Double? = todayRow?.recovery
         let input = MorningAdviceInput(
@@ -213,19 +215,28 @@ enum TrainingGuidanceReader {
         return (DietAdjust.slopePerWeek(recent), points.last?.kg)
     }
 
-    /// The first routine the training plan holds for today that no saved workout of today was run from.
-    static func openRoutineTitle(reader: StoreReader, today: String, now: Int, firstWeekday: Int) async -> String? {
-        let store = reader.store
-        guard let plan = try? await store.trainingPlan(weekStartsOn: firstWeekday == 1 ? .sunday : .monday),
-              let n = FitnessInstruments.dayNumber(today) else { return nil }
-        // dayNumber 0 (1970-01-01) was a Thursday: ISO weekday 4.
-        let iso = ((n % 7) + 7 + 3) % 7 + 1
-        guard let weekday = TrainingWeekday(rawValue: iso) else { return nil }
-        let routines = plan.routines(day: today, weekday: weekday)
-        guard !routines.isEmpty else { return nil }
+    /// Today's session in the one plan: the day's primary entry of `PlannedWeek`, whose precedence (coach, routine,
+    /// run plan, walk plan) is the "committed coach session, else routine" rule this reader used to apply by hand.
+    /// A routine a saved workout of today was run from is done and no longer the session.
+    static func plannedToday(store: WhoopStore, today: String, now: Int, firstWeekday: Int) async -> PlannedDay? {
+        let weekStart: TrainingWeekStart = firstWeekday == 1 ? .sunday : .monday
+        guard let plan = try? await store.trainingPlan(weekStartsOn: weekStart) else { return nil }
+        let kinds = Dictionary(((try? await store.trainingPrograms()) ?? []).map { ($0.id, $0.kind) },
+                               uniquingKeysWith: { first, _ in first })
+        let entries = (try? await store.plannedDays(from: today, to: today)) ?? []
         let workouts = (try? await store.nativeWorkouts(from: now - 2 * 86_400, to: now + 86_400)) ?? []
-        let open = Set(PlannedToday.openRoutineIds(routines.map(\.id), day: today, workouts: workouts))
-        return routines.first { open.contains($0.id) }?.title
+        let week = PlannedWeek.resolve(containing: today, weekStart: weekStart, plan: plan, programKinds: kinds,
+                                       entries: entries, workouts: workouts)
+        return week.days.first { $0.day == today }?.primary
+    }
+
+    /// Fills the options from today's planned entry. Only a coach session can be moved to tomorrow on a tap, so
+    /// only it carries its id.
+    static func apply(_ entry: PlannedDay, to o: inout Options) {
+        o.plannedTitle = entry.source == .coach ? WorkoutSource.localizedDisplaySport(entry.title) : entry.title
+        o.plannedProposalId = entry.source == .coach ? UUID(uuidString: entry.id) : nil
+        o.plannedHard = entry.intent == .hard
+        o.plannedModerate = entry.intent == .moderate
     }
 
     /// The planned session a held-back day offers to move: a hard one on an easy day, anything above easy on a rest
@@ -235,17 +246,6 @@ enum TrainingGuidanceReader {
               MorningAdvice.conflicts(advice, hard: options.plannedHard, moderate: options.plannedModerate,
                                       targetEffort: nil) else { return nil }
         return MovablePlan(id: id, title: title, tomorrow: WeeklyDigestEngine.addDays(today, 1))
-    }
-
-    /// Today's committed coach session, read from the one plan store both platforms share.
-    @MainActor static func fillPlanned(_ o: inout Options, today: String) {
-        guard let p = CoachPlanStore.shared.proposals.first(where: {
-            $0.day == today && ($0.status == .accepted || $0.status == .modifiedByUser)
-        }) else { return }
-        o.plannedTitle = WorkoutSource.localizedDisplaySport(p.sport)
-        o.plannedProposalId = p.id
-        o.plannedHard = p.intent == .hard
-        o.plannedModerate = p.intent == .moderate
     }
 
     // MARK: The verdict against the goal
@@ -388,12 +388,12 @@ enum TrainingGuidanceReader {
         return Double(week.equivalentMinutes) < expected
     }
 
+    /// The first day of the week holding `day` (`Calendar.firstWeekday`: 1 Sunday, else Monday), by the one week
+    /// rule the plan uses (`PlannedWeek.weekStart`). The former arithmetic took `FitnessInstruments.dayNumber` for days
+    /// since 1970, which it is not, and started a Monday week on the Sunday before it.
     static func weekStart(_ day: String, firstWeekday: Int) -> String {
-        guard let n = FitnessInstruments.dayNumber(day) else { return day }
-        // dayNumber 0 (1970-01-01) was a Thursday: Calendar weekday 5.
-        let weekday = ((n % 7) + 7 + 4) % 7 + 1
-        let back = (weekday - firstWeekday + 7) % 7
-        return WeeklyDigestEngine.addDays(day, -back)
+        guard PlannedWeek.dayNumber(day) != nil else { return day }
+        return PlannedWeek.weekStart(containing: day, weekStart: firstWeekday == 1 ? .sunday : .monday)
     }
 
     static func localMidnight(_ ts: Int, offset: Int) -> Int {

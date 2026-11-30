@@ -6,6 +6,7 @@
     "daysBelowUsual" : 0,
     "guardState" : "none",
     "isLowerBound" : true,
+    "learningDays" : 28,
     "maturity" : "earlyEstimate",
     "measuredCount" : 0,
     "possibleCount" : 1,

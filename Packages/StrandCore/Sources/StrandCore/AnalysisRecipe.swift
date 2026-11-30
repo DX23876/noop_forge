@@ -296,7 +296,16 @@ public enum AnalysisRecipe {
     // itself had none, and every following night scored as nothing at all (`SleepStager.nightMotionRows`).
     // Nights that scored blank for that reason gain a heart-rate-staged night on the rebuild; a night with
     // motion of its own is untouched. It rides on AI-39, which is in no release or testing build yet.
-    public static let currentVersion = 39
+    // AI-40 (2026-11-30, fork, Training Load plan §9.7 Q69) prices a walk from its moderate minutes only: the cardio
+    // lane's TRIMP of a walk or hike counts only the readings at or above `ActiveMinutes.moderateReserve` (40 % of the
+    // heart-rate reserve), reading by reading, so a stroll below that edge is light movement with no load and a brisk
+    // stretch inside the same walk still counts, with no edge for the whole session. Every other sport prices as
+    // before. The ledger method version moves to 3 (`CardioLoadPricing.cardiovascularLoadRecipeVersion`), so a row
+    // priced under the old rule is never read as a current one. Its own number because AI-39 has shipped: release
+    // 13.0.0 (`v13.0.0-dx`, 2026-11-29) carries it. The full rebuild's `.cardioLoad` step prices every session again
+    // wherever its raw heart rate remains; the weekly bands and verdicts read from those loads move with them. No
+    // stored input is rewritten, and a row whose heart rate is gone keeps its stored answer.
+    public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
     /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).

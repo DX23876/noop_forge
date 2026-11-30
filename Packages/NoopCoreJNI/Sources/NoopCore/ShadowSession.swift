@@ -88,6 +88,9 @@ public enum ShadowSession {
         state.processed = 0
         state.lock.unlock()
         Task { @MainActor in
+            // The coach's plan book lives in the store's plannedDay table (the one plan, Q76); attaching imports
+            // `coach-plans.json` once and reads the rows back.
+            await CoachPlanStore.shared.attach(store)
             await run(stream: stream, store: store, deviceId: deviceId)
         }
         return 0

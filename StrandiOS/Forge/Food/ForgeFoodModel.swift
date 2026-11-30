@@ -471,7 +471,10 @@ final class ForgeFoodModel {
         bodyFatReadings = metrics.series("body_fat").map { ($0.day, $0.value) }
         waistReadings = metrics.series("waist").map { ($0.day, $0.value) }
         person?.bodyFatPercent = metrics.latest("body_fat")?.value
-        plannedTrainingDays = DietTrainingPlan.days(from: CoachPlanStore.shared.proposals)
+        if let store = await repo.storeHandle() {
+            plannedTrainingDays = await DietTrainingPlan.days(store: store, today: StoreReader.localDayKey(Date()),
+                                                              weekStart: DietTrainingPlan.weekStart())
+        }
         let history = await repo.resolvedStrengthHistory(days: 365)
         let offset = TimeZone.current.secondsFromGMT()
         strengthDays = Set(TrainingLoadLanes.strengthByDay(history.workouts, tzOffsetSeconds: offset).filter { $0.value > 0 }.keys)

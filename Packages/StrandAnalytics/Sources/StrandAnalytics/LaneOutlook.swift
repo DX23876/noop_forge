@@ -51,7 +51,8 @@ public enum LaneOutlook {
         guard !unknownDays.contains(today) else { return nil }
         let current = LaneEngine.reading(dailyByDay: dailyByDay, unknownDays: unknownDays, activity: activity,
                                          lane: lane, through: today)
-        guard current.guardState != .tooFewSessions, current.trend != nil, current.thresholds != nil else {
+        guard current.guardState != .tooFewSessions, current.guardState != .learning, current.trend != nil,
+              current.thresholds != nil else {
             return nil
         }
         let logged = dailyByDay[today] ?? 0
