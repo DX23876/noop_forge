@@ -58,7 +58,9 @@ object Palette {
     // Chart style — when CLASSIC, the DATA accessors below return the throwback red→green ramps
     // (light/dark tuned). Reads ChartStylePrefs.style (snapshot state) so a flip re-colours live.
     val isClassic: Boolean get() = ChartStylePrefs.style == ChartStyle.CLASSIC
-    private val classic: ClassicRamp get() = if (isLight) ClassicLight else ClassicDark
+    /** The chosen chart style's data colours in this appearance, generated from the Swift palette (2026-11-30), so
+     *  every style colours the data exactly as iOS does. */
+    private val ramp: ChartStyleRamp get() = ChartStyleTable.of(ChartStylePrefs.style, isLight)
 
     // Surfaces.
     val surfaceBase get() = active.surfaceBase
@@ -115,8 +117,7 @@ object Palette {
 
     /** Ordered gradient stops for the recovery scale (Titanium gold, or Classic red→green). */
     val recoveryStops: List<Pair<Float, Color>>
-        get() = if (isClassic) classic.recovery
-                else listOf(0.00f to recovery000, 0.30f to recovery030, 0.55f to recovery055, 0.78f to recovery078, 1.00f to recovery100)
+        get() = ramp.recoveryStops
 
     // Strain / Effort ramp.
     val strain000 get() = active.strain000
@@ -125,51 +126,50 @@ object Palette {
     val strain100 get() = active.strain100
 
     val strainStops: List<Pair<Float, Color>>
-        get() = if (isClassic) classic.strain
-                else listOf(0.00f to strain000, 0.33f to strain033, 0.66f to strain066, 1.00f to strain100)
+        get() = ramp.strainStops
 
     // Sleep stages (Classic adds a purple REM).
-    val sleepAwake get() = if (isClassic) classic.sleepAwake else active.sleepAwake
-    val sleepLight get() = if (isClassic) classic.sleepLight else active.sleepLight
-    val sleepDeep get() = if (isClassic) classic.sleepDeep else active.sleepDeep
-    val sleepREM get() = if (isClassic) classic.sleepREM else active.sleepREM
+    val sleepAwake get() = ramp.sleepAwake
+    val sleepLight get() = ramp.sleepLight
+    val sleepDeep get() = ramp.sleepDeep
+    val sleepREM get() = ramp.sleepREM
 
     // HR zones (Classic = grey→green→yellow→orange→red).
-    val zone1 get() = if (isClassic) classic.zone1 else active.zone1
-    val zone2 get() = if (isClassic) classic.zone2 else active.zone2
-    val zone3 get() = if (isClassic) classic.zone3 else active.zone3
-    val zone4 get() = if (isClassic) classic.zone4 else active.zone4
-    val zone5 get() = if (isClassic) classic.zone5 else active.zone5
+    val zone1 get() = ramp.zone1
+    val zone2 get() = ramp.zone2
+    val zone3 get() = ramp.zone3
+    val zone4 get() = ramp.zone4
+    val zone5 get() = ramp.zone5
 
     /** HR zones indexed 1..5; index 0 mirrors zone1 for convenience. */
     val hrZones: List<Color> get() = listOf(zone1, zone1, zone2, zone3, zone4, zone5)
 
     // Status (Classic = green/amber/red).
-    val statusPositive get() = if (isClassic) classic.statusPositive else active.statusPositive
-    val statusWarning get() = if (isClassic) classic.statusWarning else active.statusWarning
-    val statusCritical get() = if (isClassic) classic.statusCritical else active.statusCritical
+    val statusPositive get() = ramp.statusPositive
+    val statusWarning get() = ramp.statusWarning
+    val statusCritical get() = ramp.statusCritical
 
     // Per-metric accents (Classic = purple HRV, red risk).
-    val metricCyan get() = if (isClassic) classic.metricCyan else active.metricCyan
-    val metricPurple get() = if (isClassic) classic.metricPurple else active.metricPurple
-    val metricAmber get() = if (isClassic) classic.metricAmber else active.metricAmber
-    val metricRose get() = if (isClassic) classic.metricRose else active.metricRose
+    val metricCyan get() = ramp.metricCyan
+    val metricPurple get() = ramp.metricPurple
+    val metricAmber get() = ramp.metricAmber
+    val metricRose get() = ramp.metricRose
 
     // Domain "colour worlds" (Classic: Charge green, Effort blue, Rest indigo, Stress amber).
-    val chargeColor get() = if (isClassic) classic.chargeColor else active.chargeColor
-    val chargeDeep get() = if (isClassic) classic.chargeDeep else active.chargeDeep
-    val chargeBright get() = if (isClassic) classic.chargeBright else active.chargeBright
-    val chargeGlow get() = if (isClassic) classic.chargeColor else active.chargeGlow
+    val chargeColor get() = ramp.chargeColor
+    val chargeDeep get() = ramp.chargeDeep
+    val chargeBright get() = ramp.chargeBright
+    val chargeGlow get() = ramp.chargeColor
 
-    val effortColor get() = if (isClassic) classic.effortColor else active.effortColor
-    val effortDeep get() = if (isClassic) classic.effortDeep else active.effortDeep
-    val effortBright get() = if (isClassic) classic.effortBright else active.effortBright
-    val effortGlow get() = if (isClassic) classic.effortColor else active.effortGlow
+    val effortColor get() = ramp.effortColor
+    val effortDeep get() = ramp.effortDeep
+    val effortBright get() = ramp.effortBright
+    val effortGlow get() = ramp.effortColor
 
-    val restColor get() = if (isClassic) classic.restColor else active.restColor
-    val restDeep get() = if (isClassic) classic.restDeep else active.restDeep
-    val restBright get() = if (isClassic) classic.restBright else active.restBright
-    val restGlow get() = if (isClassic) classic.restColor else active.restGlow
+    val restColor get() = ramp.restColor
+    val restDeep get() = ramp.restDeep
+    val restBright get() = ramp.restBright
+    val restGlow get() = ramp.restGlow
 
     /**
      * The Rest family's most legible LINE colour — for strokes that must read on a busy or translucent
@@ -182,10 +182,10 @@ object Palette {
      */
     val restLine get() = if (isClassic) restColor else restBright
 
-    val stressColor get() = if (isClassic) classic.stressColor else active.stressColor
-    val stressDeep get() = if (isClassic) classic.stressDeep else active.stressDeep
-    val stressBright get() = if (isClassic) classic.stressBright else active.stressBright
-    val stressGlow get() = if (isClassic) classic.stressColor else active.stressGlow
+    val stressColor get() = ramp.stressColor
+    val stressDeep get() = ramp.stressDeep
+    val stressBright get() = ramp.stressBright
+    val stressGlow get() = ramp.stressColor
 
     /** Deep → bright accent pairs (gauge stroke + diagonal card wash) per domain. */
     val chargeGradientStops: List<Pair<Float, Color>> get() = listOf(0.0f to chargeDeep, 1.0f to chargeBright)
@@ -193,7 +193,7 @@ object Palette {
     val restGradientStops: List<Pair<Float, Color>> get() = listOf(0.0f to restDeep, 1.0f to restBright)
     // Stress ramp: Titanium calm-blue→gold→orange, or Classic green→amber→red.
     val stressGradientStops: List<Pair<Float, Color>>
-        get() = if (isClassic) classic.stress else listOf(0.0f to stressDeep, 0.5f to stressColor, 1.0f to stressBright)
+        get() = listOf(0.0f to stressDeep, 0.5f to stressColor, 1.0f to stressBright)
 
     // Scenic background.
     val scenicCenter get() = active.scenicCenter

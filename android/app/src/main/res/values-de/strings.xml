@@ -8438,4 +8438,16 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="diet_coach_opening">Schau dir meinen Diätplan an und sag mir, wie es läuft und was du ändern würdest.</string>
     <string name="forge_ap_motion_effect">Bewegungseffekt</string>
     <string name="forge_ap_motion_effect_note">Die Ringe auf Heute neigen sich und kräuseln sich, wenn du dein Handy bewegst. Aus behalten sie ihre eigene langsame Bewegung.</string>
+    <string name="forge_ap_coloured_icons">Farbige Symbole</string>
+    <string name="forge_ap_coloured_icons_note">Färbt die Symbole in Einstellungen, Mehr, Coach und Zielen wie in Apple Health. Diagramme und Warnungen behalten ihre Farben. Aus lässt die Bedienelemente blau.</string>
+    <string name="forge_ch_blurb">Wie Diagramme aussehen. Die Daten bleiben gleich.</string>
+    <string name="forge_ch_colours">Diagrammfarben</string>
+    <string name="forge_ch_trend">Trenddiagramme</string>
+    <string name="forge_ch_signature">Signature</string>
+    <string name="forge_ch_titanium">Titan</string>
+    <string name="forge_ch_classic">Klassisch</string>
+    <string name="forge_ch_health">Apple Health</string>
+    <string name="forge_ch_aurora">Aurora</string>
+    <string name="forge_ch_sunset">Sonnenuntergang</string>
+    <string name="forge_ch_forest">Wald</string>
 </resources>

@@ -8421,4 +8421,16 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="diet_coach_opening">Regarde mon plan et dis-moi comment ça se passe et ce que tu changerais.</string>
     <string name="forge_ap_motion_effect">Effet de mouvement</string>
     <string name="forge_ap_motion_effect_note">Les anneaux d\'Aujourd\'hui s\'inclinent et ondulent quand vous bougez le téléphone. Désactivé, ils gardent leur lent mouvement propre.</string>
+    <string name="forge_ap_coloured_icons">Icônes en couleur</string>
+    <string name="forge_ap_coloured_icons_note">Colore les icônes de Paramètres, Plus, Coach et Objectifs comme dans Apple Santé. Les graphiques et alertes gardent leurs couleurs. Désactivé, les commandes restent bleues.</string>
+    <string name="forge_ch_blurb">L\'aspect des graphiques. Les données restent les mêmes.</string>
+    <string name="forge_ch_colours">Couleurs des graphiques</string>
+    <string name="forge_ch_trend">Tableaux de tendances</string>
+    <string name="forge_ch_signature">Signature</string>
+    <string name="forge_ch_titanium">Titane</string>
+    <string name="forge_ch_classic">Classique</string>
+    <string name="forge_ch_health">Apple Santé</string>
+    <string name="forge_ch_aurora">Aurore</string>
+    <string name="forge_ch_sunset">Coucher de soleil</string>
+    <string name="forge_ch_forest">Forêt</string>
 </resources>

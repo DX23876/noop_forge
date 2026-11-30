@@ -8465,4 +8465,16 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="diet_coach_opening">Look at my diet plan and tell me how it is going and what you would change.</string>
     <string name="forge_ap_motion_effect">Motion effect</string>
     <string name="forge_ap_motion_effect_note">The Today rings lean and ripple as you move your phone. Off, they keep their own slow movement.</string>
+    <string name="forge_ap_coloured_icons">Coloured icons</string>
+    <string name="forge_ap_coloured_icons_note">Colours the icons in Settings, More, Coach and Goals like Apple Health. Charts and warnings keep their colours. Off keeps blue controls.</string>
+    <string name="forge_ch_blurb">How charts look. The data stays the same.</string>
+    <string name="forge_ch_colours">Chart colours</string>
+    <string name="forge_ch_trend">Trend charts</string>
+    <string name="forge_ch_signature">Signature</string>
+    <string name="forge_ch_titanium">Titanium</string>
+    <string name="forge_ch_classic">Classic</string>
+    <string name="forge_ch_health">Apple Health</string>
+    <string name="forge_ch_aurora">Aurora</string>
+    <string name="forge_ch_sunset">Sunset</string>
+    <string name="forge_ch_forest">Forest</string>
 </resources>

@@ -8391,4 +8391,16 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="diet_coach_opening">Guarda il mio piano e dimmi come sta andando e cosa cambieresti.</string>
     <string name="forge_ap_motion_effect">Effetto movimento</string>
     <string name="forge_ap_motion_effect_note">Gli anelli di Oggi si inclinano e ondeggiano quando muovi il telefono. Disattivato, mantengono il loro lento movimento.</string>
+    <string name="forge_ap_coloured_icons">Icone colorate</string>
+    <string name="forge_ap_coloured_icons_note">Colora le icone di Impostazioni, Altro, Coach e Obiettivi come in Apple Health. Grafici e avvisi mantengono i loro colori. Disattivato, i controlli restano blu.</string>
+    <string name="forge_ch_blurb">L\'aspetto dei grafici. I dati restano gli stessi.</string>
+    <string name="forge_ch_colours">Colori dei grafici</string>
+    <string name="forge_ch_trend">Grafici degli andamenti</string>
+    <string name="forge_ch_signature">Caratteristico</string>
+    <string name="forge_ch_titanium">Titanio</string>
+    <string name="forge_ch_classic">Classico</string>
+    <string name="forge_ch_health">Apple Health</string>
+    <string name="forge_ch_aurora">Aurora</string>
+    <string name="forge_ch_sunset">Tramonto</string>
+    <string name="forge_ch_forest">Foresta</string>
 </resources>

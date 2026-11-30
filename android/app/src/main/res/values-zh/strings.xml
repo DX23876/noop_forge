@@ -8356,4 +8356,16 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="diet_coach_opening">看看我的饮食计划，告诉我进展如何，你会改什么。</string>
     <string name="forge_ap_motion_effect">动态效果</string>
     <string name="forge_ap_motion_effect_note">移动手机时，今天页的圆环会倾斜并泛起波纹。关闭后保持自身的缓慢运动。</string>
+    <string name="forge_ap_coloured_icons">彩色图标</string>
+    <string name="forge_ap_coloured_icons_note">像 Apple 健康一样为设置、更多、Coach 和目标中的图标上色。图表和警告保持原有颜色。关闭时控件保持蓝色。</string>
+    <string name="forge_ch_blurb">图表的外观。数据保持不变。</string>
+    <string name="forge_ch_colours">图表颜色</string>
+    <string name="forge_ch_trend">趋势图表</string>
+    <string name="forge_ch_signature">标志性</string>
+    <string name="forge_ch_titanium">钛金属</string>
+    <string name="forge_ch_classic">经典</string>
+    <string name="forge_ch_health">Apple 健康</string>
+    <string name="forge_ch_aurora">极光</string>
+    <string name="forge_ch_sunset">日落</string>
+    <string name="forge_ch_forest">森林</string>
 </resources>

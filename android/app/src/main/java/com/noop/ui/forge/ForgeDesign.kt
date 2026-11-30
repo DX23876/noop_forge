@@ -83,6 +83,7 @@ object ForgeDesign {
         preview = override ?: prefs.getBoolean(KEY, DEFAULT)
         ForgeColorProfile.load(context)
         ScoreRingStyle.load(context)
+        ForgeIconColors.load(context)
         ForgeAccent.load(context)
         TodayWidgets.seedDemoIfRequested(context, intent)
         com.noop.ingest.DebugHealthConnectSeed.seedIfRequested(context, intent)

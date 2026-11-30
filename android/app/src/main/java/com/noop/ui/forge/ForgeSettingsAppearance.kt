@@ -389,6 +389,38 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
                        onSelect = { navy -> change { setAppIcon(context, navy) } })
         }
     }
+    // iOS's `chartsCard`: the seven chart colour styles (generated from the Swift palette, `ChartStyleTable`) and the
+    // trend chart style. Display only; the data stays the same.
+    SettingsCard(title = stringResource(R.string.forge_ch_title), blurb = stringResource(R.string.forge_ch_blurb)) {
+        val styleLabel: @Composable (ChartStyle) -> String = { stringResource(when (it) {
+            ChartStyle.SIGNATURE -> R.string.forge_ch_signature
+            ChartStyle.TITANIUM -> R.string.forge_ch_titanium
+            ChartStyle.CLASSIC -> R.string.forge_ch_classic
+            ChartStyle.HEALTH -> R.string.forge_ch_health
+            ChartStyle.AURORA -> R.string.forge_ch_aurora
+            ChartStyle.SUNSET -> R.string.forge_ch_sunset
+            ChartStyle.FOREST -> R.string.forge_ch_forest
+        }) }
+        SettingRow(stringResource(R.string.forge_ch_colours)) {
+            MenuPicker(styleLabel(ChartStylePrefs.style), ChartStyle.entries.toList(), label = styleLabel,
+                       onSelect = { change { ChartStylePrefs.set(context, it) } })
+        }
+        RowDivider()
+        var trend by remember { mutableStateOf(com.noop.ui.UnitPrefs.trendChartStyle(context)) }
+        val trendLabel: @Composable (com.noop.ui.TrendChartStyle) -> String = {
+            stringResource(if (it == com.noop.ui.TrendChartStyle.BAR) R.string.settings_trend_bars else R.string.settings_trend_line)
+        }
+        SettingRow(stringResource(R.string.forge_ch_trend)) {
+            MenuPicker(trendLabel(trend), com.noop.ui.TrendChartStyle.entries.toList(), label = trendLabel,
+                       onSelect = { s -> trend = s; change { com.noop.ui.UnitPrefs.setTrendChartStyle(context, s) } })
+        }
+    }
+    // iOS's `appIconColorToggle` under the Style group, its meaning as the footer.
+    SettingsCard(title = null, blurb = stringResource(R.string.forge_ap_coloured_icons_note)) {
+        ToggleRow(stringResource(R.string.forge_ap_coloured_icons), null, ForgeIconColors.enabled) { on ->
+            change { ForgeIconColors.set(context, on) }
+        }
+    }
     BackgroundCard()
     // iOS's Motion, one group per setting as `motionGroups`: its control on the card, what it does as the footer under it.
     // The first group carries the header. Reduce motion holds every looping surface still; the rings are chosen in Style.

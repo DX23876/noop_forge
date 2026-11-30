@@ -8447,4 +8447,16 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="diet_coach_opening">Посмотри мой план питания и скажи, как идут дела и что бы ты изменил.</string>
     <string name="forge_ap_motion_effect">Эффект движения</string>
     <string name="forge_ap_motion_effect_note">Кольца на «Сегодня» наклоняются и колышутся, когда вы двигаете телефон. Выключено: сохраняют своё медленное движение.</string>
+    <string name="forge_ap_coloured_icons">Цветные значки</string>
+    <string name="forge_ap_coloured_icons_note">Окрашивает значки в Настройках, «Ещё», Coach и Целях как в Apple Здоровье. Графики и предупреждения сохраняют свои цвета. Выключено: элементы управления остаются синими.</string>
+    <string name="forge_ch_blurb">Внешний вид графиков. Данные не меняются.</string>
+    <string name="forge_ch_colours">Цвета графиков</string>
+    <string name="forge_ch_trend">Графики тренда.</string>
+    <string name="forge_ch_signature">Фирменный</string>
+    <string name="forge_ch_titanium">Титан</string>
+    <string name="forge_ch_classic">Классический режим</string>
+    <string name="forge_ch_health">Apple Здоровье</string>
+    <string name="forge_ch_aurora">Северное сияние</string>
+    <string name="forge_ch_sunset">Закат</string>
+    <string name="forge_ch_forest">Лес</string>
 </resources>

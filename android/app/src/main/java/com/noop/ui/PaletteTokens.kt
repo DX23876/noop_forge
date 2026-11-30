@@ -162,12 +162,20 @@ val LightTokens = PaletteTokens(
 
 // MARK: - Chart style (data-viz colour mode) + the Classic throwback ramps
 
+/** iOS `ChartStyle`, the same seven styles under the same stored values; Apple Health is the shipped default on both
+ *  phones (2026-11-30, Android defaulted to Titanium before). Labels are localised at the call site. */
 enum class ChartStyle(val storageValue: String, val label: String) {
+    SIGNATURE("signature", "Signature"),
     TITANIUM("titanium", "Titanium"),
-    CLASSIC("classic", "Classic");
+    CLASSIC("classic", "Classic"),
+    HEALTH("health", "Apple Health"),
+    AURORA("aurora", "Aurora"),
+    SUNSET("sunset", "Sunset"),
+    FOREST("forest", "Forest");
 
     companion object {
-        fun fromStorage(raw: String?): ChartStyle = entries.firstOrNull { it.storageValue == raw } ?: TITANIUM
+        val DEFAULT = HEALTH
+        fun fromStorage(raw: String?): ChartStyle = entries.firstOrNull { it.storageValue == raw } ?: DEFAULT
     }
 }
 
@@ -196,11 +204,11 @@ object ChartStylePrefs {
     private fun prefs(ctx: Context): SharedPreferences =
         ctx.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    var style by mutableStateOf(ChartStyle.TITANIUM)
+    var style by mutableStateOf(ChartStyle.DEFAULT)
         private set
 
     fun load(ctx: Context) {
-        style = ChartStyle.fromStorage(prefs(ctx).getString(KEY, ChartStyle.TITANIUM.storageValue))
+        style = ChartStyle.fromStorage(prefs(ctx).getString(KEY, null))
     }
 
     fun set(ctx: Context, value: ChartStyle) {

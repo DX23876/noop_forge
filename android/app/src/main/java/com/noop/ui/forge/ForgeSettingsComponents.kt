@@ -186,13 +186,25 @@ internal fun SettingsColumn(scroll: androidx.compose.foundation.ScrollState = re
 
 /** One hub row as iOS draws it (`SettingsHubRow`): icon tile, title over subtitle, chevron. */
 @Composable
-internal fun HubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) {
+internal fun HubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onClick: () -> Unit) =
+    HubRowLayout(icon, tint, title, subtitle, followsIconColors = false, onClick = onClick)
+
+/** A More row: as [HubRow], its icon following "Coloured icons" (iOS `appleInspiredMenuIcon`). */
+@Composable
+internal fun MoreHubRow(icon: ImageVector, tint: Color, title: String, onClick: () -> Unit) =
+    HubRowLayout(icon, tint, title, "", followsIconColors = true, onClick = onClick)
+
+@Composable
+private fun HubRowLayout(icon: ImageVector, tint: Color, title: String, subtitle: String, followsIconColors: Boolean,
+                         onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
         // `appleInspiredMenuIcon`: a 30 pt tile, corner 0.28 of its size, the white symbol at half its size.
-        Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
+        // The More rows follow "Coloured icons" as iOS's `appleInspiredMenuIcon`; the Settings index keeps its tiles.
+        if (followsIconColors) ForgeMenuIcon(icon, tint, 30.dp)
+        else Box(Modifier.size(30.dp).background(tint, RoundedCornerShape(8.4.dp)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
         }
         Spacer(Modifier.width(ForgeMetrics.space3))

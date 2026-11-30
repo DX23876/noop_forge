@@ -367,9 +367,7 @@ internal fun LargeRow(icon: ImageVector?, tint: Color, title: String, subtitle: 
               radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (leading != null) leading() else if (icon != null) {
-                Box(Modifier.size(42.dp).background(tint, RoundedCornerShape(11.76.dp)), contentAlignment = Alignment.Center) {
-                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(21.dp))
-                }
+                ForgeMenuIcon(icon, tint, 42.dp)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -429,7 +427,7 @@ private fun CategoryPage(category: MoreCategory, onBack: () -> Unit, onOpen: (Mo
 internal fun DestCard(dests: List<MoreDest>, onOpen: (MoreDest) -> Unit) {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         dests.forEachIndexed { i, d ->
-            HubRow(d.icon, destTint(d), stringResource(d.titleRes), "") { onOpen(d) }
+            MoreHubRow(d.icon, destTint(d), stringResource(d.titleRes)) { onOpen(d) }
             if (i < dests.lastIndex) HubDivider()
         }
     }

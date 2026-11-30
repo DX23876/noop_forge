@@ -1250,11 +1250,15 @@ fun SettingsScreen(
                 // Titanium = brand gold/amber/blue ramps; Classic = throwback red→green readiness scale
                 // (cool→hot zones, green→red stress). Re-colours every gauge/chart, in both schemes.
                 SegmentedPillControl(
-                    items = listOf(ChartStyle.TITANIUM, ChartStyle.CLASSIC),
+                    // The two the classic look always offered; the other five are on the Forge Appearance page.
+                    items = listOf(ChartStyle.TITANIUM, ChartStyle.CLASSIC).let { if (chartStyle in it) it else it + chartStyle },
                     selection = chartStyle,
                     label = {
-                        if (it == ChartStyle.CLASSIC) uiString(R.string.settings_chart_classic)
-                        else uiString(R.string.settings_chart_default)
+                        when (it) {
+                            ChartStyle.CLASSIC -> uiString(R.string.settings_chart_classic)
+                            ChartStyle.TITANIUM -> uiString(R.string.settings_chart_default)
+                            else -> it.label
+                        }
                     },
                     onSelect = { style ->
                         chartStyle = style

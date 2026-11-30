@@ -152,6 +152,9 @@ private object ForgeText {
     val tertiary = ForgeColor(light = 0xC43C3C43, dark = 0x94EBEBF5)
 }
 
+/** One appearance's sleep stage colours under the chosen chart style. */
+private fun sleepRamp(dark: Boolean) = com.noop.ui.ChartStyleTable.of(com.noop.ui.ChartStylePrefs.style, light = !dark)
+
 /**
  * The palette for one appearance. The new design ([newDesign]) wears the chosen colour profile and iOS's forge text,
  * as iOS's tokens resolve under the forge skin; the shipped design keeps the standard chrome.
@@ -177,8 +180,9 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
         0.00f to P.recovery000.pick(dark), 0.30f to P.recovery030.pick(dark), 0.55f to P.recovery055.pick(dark),
         0.78f to P.recovery078.pick(dark), 1.00f to P.recovery100.pick(dark),
     ),
-    sleepDeep = P.sleepDeep.pick(dark), sleepLight = P.sleepLight.pick(dark), sleepRem = P.sleepREM.pick(dark),
-    sleepAwake = P.sleepAwake.pick(dark),
+    // The sleep stages follow the chart style, as iOS's Forge pages read `StrandPalette.sleepStageColor`.
+    sleepDeep = sleepRamp(dark).sleepDeep, sleepLight = sleepRamp(dark).sleepLight, sleepRem = sleepRamp(dark).sleepREM,
+    sleepAwake = sleepRamp(dark).sleepAwake,
     heart = P.liquidHeart.pick(dark),
     food = FoodInk.food.pick(dark), protein = FoodInk.protein.pick(dark), carbs = FoodInk.carbs.pick(dark),
     fat = FoodInk.fat.pick(dark),
