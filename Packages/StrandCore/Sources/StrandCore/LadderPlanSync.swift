@@ -1,0 +1,75 @@
+import Foundation
+import StrandTraining
+import WhoopStore
+
+/// Keeps the walking or running plan's coming days in the one plan (`plannedDay`), on both platforms: the iPhone
+/// calls it after the guidance read, Android through the core op `ladder.sync`. The step comes from the entries the
+/// wearer marked done (`LadderProgress.currentStep`), so the plan follows what happened, and an entry the wearer
+/// already answered (done, skipped, moved) is never written over.
+public enum LadderPlanSync {
+    /// How far ahead the plan's days are written.
+    public static let daysAhead = 13
+
+    public struct Result: Equatable, Sendable, Encodable {
+        /// The step the wearer is on now.
+        public let step: Int
+        public let stepCount: Int
+        /// Entries written or replaced, and planned entries removed because the plan no longer has that day.
+        public let written: Int
+        public let removed: Int
+    }
+
+    public static func sync(store: WhoopStore, plan: LadderPlan, today: String, holdProgression: Bool,
+                            lightWeek: Bool, now: Int = Int(Date().timeIntervalSince1970)) async -> Result? {
+        let source = plan.kind.source
+        let until = PlannedWeek.addDays(today, daysAhead)
+        guard let history = try? await store.plannedDays(from: plan.startedOn < today ? plan.startedOn : today,
+                                                         to: until, source: source) else { return nil }
+        let past = history.filter { $0.day <= today }
+        let step = LadderProgress.currentStep(plan: plan, done: past, today: today, holdProgression: holdProgression)
+        let monthAgo = PlannedWeek.addDays(today, -30)
+        let longest = past.filter { $0.status == .done && $0.day >= monthAgo }.compactMap(\.durationMin).max()
+        let wanted = LadderProgress.entries(plan: plan, from: today, to: until, step: step,
+                                            longestRecentMinutes: longest, lightWeek: lightWeek, now: now)
+        let existing = Dictionary(history.filter { $0.day >= today }.map { ($0.id, $0) },
+                                  uniquingKeysWith: { first, _ in first })
+        // Only open entries the plan placed itself are replaced; the wearer's answers stay.
+        let toWrite = wanted.compactMap { entry -> PlannedDay? in
+            guard let old = existing[entry.id] else { return entry }
+            guard old.status == .planned else { return nil }
+            let same = old.title == entry.title && old.detail == entry.detail && old.intent == entry.intent
+            return same ? nil : PlannedDay(id: entry.id, day: entry.day, source: entry.source, intent: entry.intent,
+                                           family: entry.family, title: entry.title, durationMin: entry.durationMin,
+                                           detail: entry.detail, createdAt: old.createdAt, updatedAt: now)
+        }
+        let wantedIds = Set(wanted.map(\.id))
+        let toRemove = history.filter { $0.day >= today && $0.status == .planned && !wantedIds.contains($0.id) }
+            .map(\.id)
+        if !toWrite.isEmpty { try? await store.upsertPlannedDays(toWrite) }
+        if !toRemove.isEmpty { try? await store.deletePlannedDays(ids: toRemove) }
+        return Result(step: step, stepCount: plan.ladder.count, written: toWrite.count, removed: toRemove.count)
+    }
+
+    /// Syncs every plan the wearer runs, from the settings each is stored under (`LadderPlan.Kind.settingsKey`), as
+    /// the guidance read left the day: a step held while the safety layer holds progression, one step down in the
+    /// light week after a break. `stored` reads one setting (UserDefaults on the iPhone, the arguments Android
+    /// passed).
+    @discardableResult
+    public static func syncAll(store: WhoopStore, today: String, holdProgression: Bool, lightWeek: Bool,
+                               stored: (String) -> String?) async -> [LadderPlan.Kind: Result] {
+        var out: [LadderPlan.Kind: Result] = [:]
+        for kind in LadderPlan.Kind.allCases {
+            guard let plan = LadderPlan.decode(stored(kind.settingsKey)), plan.kind == kind else { continue }
+            out[kind] = await sync(store: store, plan: plan, today: today, holdProgression: holdProgression,
+                                   lightWeek: lightWeek)
+        }
+        return out
+    }
+
+    /// Removes the plan's open days from today on, when the wearer ends the plan. Done and skipped days stay.
+    public static func end(store: WhoopStore, kind: LadderPlan.Kind, today: String) async {
+        guard let open = try? await store.plannedDays(from: today, to: "9999-12-31", source: kind.source) else { return }
+        let ids = open.filter { $0.status == .planned || $0.status == .moved }.map(\.id)
+        if !ids.isEmpty { try? await store.deletePlannedDays(ids: ids) }
+    }
+}

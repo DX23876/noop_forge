@@ -134,6 +134,9 @@ public enum BackupSettings {
         // The safety record (`TrainingSafety`, Q67, Q68) as one JSON string: open warning signs, pregnancy or the
         // postpartum period, the health check and the pulse-medication answer (never a medication's name).
         "training.safety": .string,
+        // The walking and the running plan (`LadderPlan`) as JSON strings: kind, tier, weekdays, start day and step.
+        "training.walkPlan": .string,
+        "training.runPlan": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -178,6 +181,8 @@ public enum BackupSettings {
         "notif.quietTimes": "notif.quietTimes",
         "cycle.context": "cycle.context",
         "training.safety": "training.safety",
+        "training.walkPlan": "training.walkPlan",
+        "training.runPlan": "training.runPlan",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

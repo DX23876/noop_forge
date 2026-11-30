@@ -61,6 +61,10 @@ object CoreTrainingGuidance {
             .put("unwell", TrainingGuidancePrefs.illnessRaised)
             // The safety record (`TrainingSafety` in the core), stored as the iPhone stores it.
             .put("safety", prefs.getString(TrainingGuidancePrefs.SAFETY, null) ?: "{}")
+            .apply {
+                // The walking and running plans (`LadderPlan` in the core), synced into the one plan on each read.
+                listOf("training.walkPlan", "training.runPlan").forEach { k -> prefs.getString(k, null)?.let { put(k, it) } }
+            }
             .put("firstWeekday", if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2)
             .apply {
                 prefs.getString(TrainingGuidancePrefs.FOCUS, null)?.takeIf { it.isNotEmpty() }?.let { put("focus", it) }

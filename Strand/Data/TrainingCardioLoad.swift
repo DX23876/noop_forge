@@ -134,6 +134,11 @@ extension Repository {
         guard !Task.isCancelled else { return }
         trainingGuidance = snapshot
         MorningAdviceNotifier.postIfDue(snapshot)
+        // The walking and running plans' coming days in the one plan, held while the safety layer holds
+        // progression and one step down in the light week after a break (`LadderPlanSync`).
+        await LadderPlanSync.syncAll(store: store, today: snapshot.today,
+                                     holdProgression: snapshot.safety.noProgression,
+                                     lightWeek: snapshot.comeback.lightWeek) { UserDefaults.standard.string(forKey: $0) }
     }
 
     /// The cardio lane's room today (`LaneOutlook.headroom`), read over exactly the history a reading

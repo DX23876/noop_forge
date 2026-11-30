@@ -140,8 +140,12 @@ enum CoreTrainingGuidance {
         let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
         let from = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now - 30 * 86_400)))
         let days = await CoreRead.dailyRows(from: from, to: today, reader: reader)
-        return output(await TrainingGuidanceReader.read(reader: reader, days: days, options: options, now: now,
-                                                        cache: cache))
+        let snapshot = await TrainingGuidanceReader.read(reader: reader, days: days, options: options, now: now,
+                                                         cache: cache)
+        // The walking and running plans' coming days, from the settings Android passed, as the iPhone syncs them.
+        await LadderPlanSync.syncAll(store: store, today: today, holdProgression: snapshot.safety.noProgression,
+                                     lightWeek: snapshot.comeback.lightWeek) { args[$0] as? String }
+        return output(snapshot)
     }
 
     /// The advice as first given today (`TrainingGuidanceAdviceStore`), without reading anything else: for the
