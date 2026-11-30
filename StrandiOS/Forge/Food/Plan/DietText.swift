@@ -37,12 +37,28 @@ enum DietText {
         value.formatted(.number.precision(.fractionLength(0...2)).locale(AppLanguage.activeLocale)) + " %"
     }
 
-    static func kg(_ value: Double) -> String {
+    /// The unit system the diet pages show body weight in: the one chosen under Settings › Units. Every weight on
+    /// these pages goes through `weight` and `snappedGoalKg`, which read it here, so they cannot disagree.
+    static var unitSystem: UnitSystem {
+        UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
+    }
+
+    /// A body weight stored in kilograms, shown in the wearer's unit: "80.5 kg", or "177.5 lb" under Imperial. These
+    /// pages printed kilograms whatever the unit setting said, so an Imperial wearer was asked for a goal in kg.
+    static func weight(_ kg: Double, system: UnitSystem = unitSystem) -> String {
+        let shown = system == .imperial ? UnitFormatter.kgToPounds(kg) : kg
         // Rounded first, so a trend of -0.04 reads "0 kg" rather than "-0 kg".
-        let system = UnitPrefs.currentSystem()
-        let shown = system == .imperial ? UnitFormatter.kgToPounds(value) : value
         let rounded = (shown * 10).rounded() / 10
-        return (rounded == 0 ? 0 : rounded).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)) + " " + UnitFormatter.massUnit(system)
+        return (rounded == 0 ? 0 : rounded).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale))
+            + " " + UnitFormatter.massUnit(system)
+    }
+
+    /// A goal weight as the planner picks it, kept in kilograms: whole pounds under Imperial, half kilograms
+    /// otherwise, so the figure the slider lands on reads as a round number in the unit it is shown in.
+    static func snappedGoalKg(_ kg: Double, system: UnitSystem = unitSystem) -> Double {
+        system == .imperial
+            ? UnitFormatter.kgToPounds(kg).rounded() / UnitFormatter.poundsPerKilogram
+            : (kg * 2).rounded() / 2
     }
 
     // MARK: Forms

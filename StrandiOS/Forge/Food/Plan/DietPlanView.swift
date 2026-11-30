@@ -291,7 +291,7 @@ struct DietWeekCard: View {
                     }
                 }
                 if let trend = week.trendKgPerWeek, !(model.plan?.hideNumbers ?? false) {
-                    Text("Trend \(DietText.kg(trend)) a week, planned \(DietText.kg(week.plannedKgPerWeek)).")
+                    Text("Trend \(DietText.weight(trend)) a week, planned \(DietText.weight(week.plannedKgPerWeek)).")
                         .font(.footnote).foregroundStyle(ForgeColor.secondary)
                 }
             }

@@ -48,7 +48,6 @@ import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * Fork (DX23876), Forge parity 2026-11: the way to the goal weight, as iOS's `DietProgressCard`, `DietWayPath` and
@@ -93,12 +92,9 @@ private fun dietProgressArt(context: android.content.Context, p: CoreDietPlan.Pr
     return named(name).takeIf { it != 0 } ?: path
 }
 
+/** A diet weight in the wearer's unit, through the planner's one formatter (`dietWeight`). */
 @Composable
-private fun dietKg(v: Double): String {
-    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
-    val rounded = (com.noop.ui.UnitFormatter.mass(v, units) * 10).roundToInt() / 10.0
-    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(if (rounded == 0.0) 0.0 else rounded) + " " + com.noop.ui.UnitFormatter.massUnit(units)
-}
+private fun dietKg(v: Double): String = dietWeight(v, com.noop.ui.UnitPrefs.system(LocalContext.current))
 
 @Composable
 private fun dietProgressTitle(p: CoreDietPlan.Progress): String = stringResource(when (p.kind) {
