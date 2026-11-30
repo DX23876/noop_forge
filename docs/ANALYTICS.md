@@ -100,6 +100,7 @@ What the recipes since AI-31 changed:
 | AI-37 | A session copied back into the health store under another sport name collapses into NOOP's own row (the energy model prices the day from the collapsed list). |
 | AI-38 | A deleted night blocks only nights that mostly lie inside it; the wearer's sleep marks bound the night they fall in; Effort's day rule and its resting heart rate; the evening sofa rule; the body mass a day is priced at decays per calendar day. |
 | AI-39 | Four `active_min_*` series per day (active minutes, see *Training Load phase 2*). |
+| AI-40 | A walk's cardio load counts only its readings at or above 40 % of the heart-rate reserve (Training Load plan Q69); ledger method version 3. |
 
 **In short:** the *interactive data-interrogation* engines (correlation, behavior effects, period comparison) are wired into screens, and the *recompute-from-raw-streams* engines that produce the three daily scores — Charge (recovery), Effort (strain), Rest (sleep), plus workout detection — run live too: `IntelligenceEngine` calls `analyzeDay` for every night the strap offloaded and persists the APPROXIMATE results under the `"-noop"` source, merged under any imported rows — a WHOOP export still wins wherever it covers a day. The live BLE app additionally runs four small inline analytics in `AppModel`: HR smoothing, RMSSD, HR-zone coaching, an illness/strain early-warning, and a resting-stress nudge.
 

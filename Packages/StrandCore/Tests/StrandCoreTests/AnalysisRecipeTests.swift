@@ -20,19 +20,31 @@ final class AnalysisRecipeTests: XCTestCase {
     }
 
     /// The tests above are written against `current`, so they stay green through a bump without ever
-    /// witnessing one. This one names AI-39 (each day's active minutes, stored for Training Load's "enough?",
-    /// Training Load plan §8 Q20) and requires every older stored recipe, AI-38 included, to request that
+    /// witnessing one. This one names AI-40 (walks priced from their moderate minutes only, Training Load plan
+    /// §9.7 Q69) and requires every older stored recipe, AI-39 included (shipped in 13.0.0), to request that
     /// migration.
     ///
     /// It is deliberately a LITERAL pin. A future bump is supposed to make this line fail, because that
     /// failure is the prompt to answer "Analysis migration required: yes/no" for whatever the bump carries.
-    func testRecipeVersionIsThirtyNineAndOlderInstallsMigrateToIt() {
-        XCTAssertEqual(AnalysisRecipe.currentVersion, 39,
+    func testRecipeVersionIsFortyAndOlderInstallsMigrateToIt() {
+        XCTAssertEqual(AnalysisRecipe.currentVersion, 40,
                        "recipe version changed — answer 'Analysis migration required' for what moved")
-        for stored in [0, 8, 11, 15, 19, 20, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38] {
+        for stored in [0, 8, 11, 15, 19, 20, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39] {
             XCTAssertEqual(AnalysisRecipe.decision(storedVersion: stored),
-                           .migrate(from: stored, to: 39))
+                           .migrate(from: stored, to: 40))
         }
+    }
+
+    /// AI-40 re-prices walks, so its rebuild must reach the cardio ledger: the step is part of every bump's
+    /// rebuild, after the workout heart-rate fill it reads.
+    func testAI40RebuildRePricesEveryCardioLoad() {
+        let steps = AnalysisRecipe.RebuildStep.allCases
+        XCTAssertTrue(steps.contains(.cardioLoad))
+        XCTAssertLessThan(steps.firstIndex(of: .workoutHeartRate)!, steps.firstIndex(of: .cardioLoad)!)
+        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 40,
+                                                    storedPosition: AnalysisRecipe.rebuildPosition(target: 39,
+                                                                                                   after: .publish)),
+                       .legacyRepairs, "a finished AI-39 rebuild owes the whole AI-40 rebuild")
     }
 
     // MARK: - The one rule (D19)

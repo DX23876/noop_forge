@@ -2755,3 +2755,44 @@ caret, the sleep mark that says when the store refused it, the metric page's sha
 Classic Today's Effort through the core, Android's first Today set with stress as on iOS, and the translations.
 A stored onset marker that is not a finite positive time is now ignored by `CycleDayWindow` instead of trapping
 in `Int(_:)`, the branch's guard moved onto main's reader.
+
+## 2026-11-30 — Walking priced from its moderate minutes (AI-40), and one plan for every planner
+
+Training Load plan §9.7 decided, for Release A, that the heart rate in the wearer's own reserve decides whether walking
+is training (Q69) and that the coach's day proposals and the NOOP plans become one plan (Q76).
+
+**Walking (Q69).** The cardio lane priced a walk's whole trace with Banister's TRIMP, so an hour's stroll at a
+quarter of the reserve read as cardio load and a slow walker's lane rose with every errand. The lane now counts only
+the readings at or above `ActiveMinutes.moderateReserve` (40 % of the reserve) for a walk or a hike, reading by
+reading: a brisk stretch inside a stroll counts, the rest is light movement with no load, and no session is cut whole
+at an edge. The WHO minutes already used the same edge per minute, so "enough?" and the lane now agree about what a
+walk was. Other sports price as before. A walk below the edge is still a measured session (load zero), never an
+unpriced one, so its day stays known. The average-heart-rate estimate for a session without a trace is unchanged and,
+as before, never enters a band.
+
+The rule changes stored `trainingSessionLoad` rows, so it is a recipe: AI-40, its own number, because AI-39 shipped
+in release 13.0.0 (`v13.0.0-dx`, 2026-11-29; `git merge-base --is-ancestor 0f46060e7 v13.0.0-dx`). The testing build
+of 2026-11-28 (`a4aa0ab71`) did not carry AI-39, but the release did. The ledger method version moves to 3, so a row
+priced under the old rule is never read as current, and the standard rebuild's `.cardioLoad` step prices every
+session again wherever its raw heart rate remains.
+
+Release note: "Walks count by how hard your heart worked. Only the minutes of a walk at moderate effort or above
+(40 % of your heart-rate reserve) add to the cardio load; a slow stroll is light movement. NOOP prices your history
+again once after the update, so past weeks with many walks can read lower than before, and the verdicts shown for
+those weeks (above usual, as usual) can shift with them."
+
+**One plan (Q76).** `PlanProposal` is not folded into `TrainingProgram`. A new `plannedDay` table (GRDB v96) holds the
+dated entries of every planner (coach, run plan, walk plan); a routine of the active plan is placed by `PlannedWeek`
+from the plan's weekdays and overrides and is not stored. The coach's plan book is a thin adapter over its rows:
+`coach-plans.json` is imported by proposal id on attach, never over a stored row, so the upgrade and every restore of
+an older backup that brings the file back land the same rows once; the whole proposal travels in the row's `detail`,
+which keeps the goal-attribution bookkeeping on the same ids. The file stays as a mirror for the synchronous launch
+read and for builds before the table. Today's planned session is `PlannedWeek`'s day primary (coach, routine, run
+plan, walk plan), and the diet plan reads training days by family and intent instead of words.
+
+**Learning and phases (Q10, Q7).** No lane shows a band during its first 28 days ("getting to know you, day n of 28"),
+the early 7-versus-14-day estimate included. The high-phase flag became a descriptive phase (building, peak, easy
+week), computed on read; it advises easing off only within two weeks of a goal date. Neither is stored.
+
+Analysis migration required: yes (AI-40, the walking rule). No for the plan table, the learning and the phases.
+
