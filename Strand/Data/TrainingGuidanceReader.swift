@@ -388,12 +388,12 @@ enum TrainingGuidanceReader {
         return Double(week.equivalentMinutes) < expected
     }
 
+    /// The first day of the week holding `day` (`Calendar.firstWeekday`: 1 Sunday, else Monday), by the one week
+    /// rule the plan uses (`PlannedWeek.weekStart`). The former arithmetic took `FitnessInstruments.dayNumber` for days
+    /// since 1970, which it is not, and started a Monday week on the Sunday before it.
     static func weekStart(_ day: String, firstWeekday: Int) -> String {
-        guard let n = FitnessInstruments.dayNumber(day) else { return day }
-        // dayNumber 0 (1970-01-01) was a Thursday: Calendar weekday 5.
-        let weekday = ((n % 7) + 7 + 4) % 7 + 1
-        let back = (weekday - firstWeekday + 7) % 7
-        return WeeklyDigestEngine.addDays(day, -back)
+        guard PlannedWeek.dayNumber(day) != nil else { return day }
+        return PlannedWeek.weekStart(containing: day, weekStart: firstWeekday == 1 ? .sunday : .monday)
     }
 
     static func localMidnight(_ ts: Int, offset: Int) -> Int {

@@ -1568,6 +1568,7 @@
     "daysBelowUsual" : 0,
     "guardState" : "tooFewSessions",
     "isLowerBound" : false,
+    "learningDays" : 28,
     "maturity" : "earlyEstimate",
     "measuredCount" : 1,
     "monotony" : 0.40824829046386296,

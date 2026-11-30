@@ -1524,8 +1524,10 @@
   ],
   "lane" : {
     "daysBelowUsual" : 0,
-    "guardState" : "none",
+    "guardState" : "learning",
     "isLowerBound" : false,
+    "learningDay" : 1,
+    "learningDays" : 28,
     "maturity" : "immediate",
     "measuredCount" : 5,
     "possibleCount" : 5,

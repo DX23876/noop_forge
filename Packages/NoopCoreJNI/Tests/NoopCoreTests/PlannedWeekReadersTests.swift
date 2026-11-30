@@ -63,3 +63,13 @@ final class PlannedWeekReadersTests: XCTestCase {
         XCTAssertTrue(days.contains("2026-11-25"), "the plan's weekday routine counts on earlier weeks too")
     }
 }
+
+/// "Enough?" counts the same weeks as the plan: a Monday week starts on Monday (it started on the Sunday before).
+final class GuidanceWeekStartTests: XCTestCase {
+    func testWeekStartFollowsThePlanRule() {
+        XCTAssertEqual(TrainingGuidanceReader.weekStart("2026-11-30", firstWeekday: 2), "2026-11-30")
+        XCTAssertEqual(TrainingGuidanceReader.weekStart("2026-12-06", firstWeekday: 2), "2026-11-30")
+        XCTAssertEqual(TrainingGuidanceReader.weekStart("2026-12-02", firstWeekday: 1), "2026-11-29")
+        XCTAssertEqual(TrainingGuidanceReader.weekStart("2026-11-29", firstWeekday: 1), "2026-11-29")
+    }
+}

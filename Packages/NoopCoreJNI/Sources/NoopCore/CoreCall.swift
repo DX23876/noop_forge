@@ -977,6 +977,17 @@ public enum CoreCall {
         case "today.setActivity":
             return ok(CoreTodayStatus.setActivity(state: string("state"), duration: string("duration"),
                                                   customUntil: (args["until"] as? NSNumber)?.intValue))
+        case "plan.week":
+            return CoreRead.json(await CoreTrainingWeek.plannedWeek(args, store: store))
+        case "plan.day.list":
+            return CoreRead.json(await CoreTrainingWeek.list(args, store: store))
+        case "plan.day.save":
+            guard let saved = await CoreTrainingWeek.save(args, store: store) else { return ok(false) }
+            return CoreRead.json(saved)
+        case "plan.day.delete":
+            return ok(await CoreTrainingWeek.delete(args, store: store))
+        case "training.week":
+            return CoreRead.json(await CoreTrainingWeek.trainingWeek(args, store: store, reader: reader))
         case "training.guidance":
             return CoreRead.json(await CoreTrainingGuidance.read(args, store: store, reader: reader))
         case "training.adviceOfDay":
