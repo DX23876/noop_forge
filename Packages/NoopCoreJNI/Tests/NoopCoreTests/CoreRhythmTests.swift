@@ -40,4 +40,44 @@ final class CoreRhythmTests: XCTestCase {
         XCTAssertEqual(food["morning"] as? Int, 7 * 60)
         XCTAssertEqual(food["eveningAllowed"] as? Bool, true)
     }
+
+    func testAHeldOneIsNotedOnItsMorningAndTheWireSaysWhetherTheDayIsSettled() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        // 03:00 local: inside the standard window, so a detected session is held for the morning.
+        let night = Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) + 3 * 3_600
+        let held = try await run("notify.decide", ["kind": "activitySuggestion", "id": "s", "at": night,
+                                                   "record": true, "ledger": ""], reader: reader)
+        XCTAssertEqual(held["decision"] as? String, "hold")
+        XCTAssertEqual(held["settles"] as? Bool, false)
+        let until = try XCTUnwrap(held["until"] as? Int)
+        let ledger = TrainingNotificationLedger.decode(held["ledger"] as? String)
+        XCTAssertEqual(ledger.entries.first?.sentAt, until)
+        // A strain nudge at the same hour is dropped for the night and is not settled; one dropped by the mode is.
+        let night2 = try await run("notify.decide", ["kind": "strainTarget", "id": "t", "at": night, "ledger": ""],
+                                   reader: reader)
+        XCTAssertEqual(night2["reason"] as? String, "sleep")
+        XCTAssertEqual(night2["settles"] as? Bool, false)
+        let noon = night + 9 * 3_600
+        let mode = try await run("notify.decide", ["kind": "strainTarget", "id": "t", "at": noon, "ledger": "",
+                                                   "mode": "essentials"], reader: reader)
+        XCTAssertEqual(mode["reason"] as? String, "mode")
+        XCTAssertEqual(mode["settles"] as? Bool, true)
+    }
+
+    func testTheCoachNotesKeepToTheQuietHoursTheCoreResolved() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        defer { ForgeCoachNotes.night = (22 * 60, 7 * 60) }
+        _ = try await run("notify.quiet", ["quietEnabled": true, "quietTimes": "custom", "quietStart": 20 * 60,
+                                           "quietEnd": 6 * 60], reader: reader)
+        XCTAssertEqual(ForgeCoachNotes.night.start, 20 * 60)
+        XCTAssertEqual(ForgeCoachNotes.night.end, 6 * 60)
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let at2030 = cal.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 20, minute: 30))!
+        let at0630 = cal.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 6, minute: 30))!
+        XCTAssertTrue(ForgeCoachNotes.isQuiet(at2030, calendar: cal))
+        XCTAssertFalse(ForgeCoachNotes.isQuiet(at0630, calendar: cal))
+    }
 }

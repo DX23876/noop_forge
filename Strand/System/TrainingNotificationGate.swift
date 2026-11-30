@@ -27,6 +27,8 @@ enum SleepWindowProvider {
                                                    alarmWakeMinute: alarmWakeMinute(on: now),
                                                    sleepNeedMinutes: WindDownNudge.sleepNeedMinutes)
         lock.lock(); cached = (Repository.localDayKey(now), window); lock.unlock()
+        // The coach's notes keep to the same night (`ForgeCoachNotes.night`).
+        ForgeCoachNotes.night = QuietHoursReader.times()
         return window
     }
 

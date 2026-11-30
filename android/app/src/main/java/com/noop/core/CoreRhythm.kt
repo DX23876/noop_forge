@@ -27,7 +27,12 @@ object CoreRhythm {
 
     data class Window(val bedtime: Int, val wake: Int, val source: String, val morning: Int)
     data class Quiet(val enabled: Boolean, val start: Int, val end: Int, val quiet: Boolean?, val followsSleep: Boolean)
-    data class Decision(val kind: String, val until: Long?, val reason: String?) {
+    /**
+     * [settles]: the core's `Decision.settles`, whether a once-a-day notifier may mark the message done (sent, or
+     * ruled out by the budget or the mode). A message held or dropped for the night, the wind-down or the quiet
+     * hours is asked again later.
+     */
+    data class Decision(val kind: String, val until: Long?, val reason: String?, val settles: Boolean = kind == "send") {
         val sends: Boolean get() = kind == "send"
         val holds: Boolean get() = kind == "hold"
     }
@@ -87,11 +92,30 @@ object CoreRhythm {
         val key = listOf("quietTimes", "quietStart", "quietEnd", "alarmWakeMinute", "sleepNeedMinutes")
             .joinToString("|") { a.opt(it)?.toString() ?: "" }
         val now = System.currentTimeMillis()
-        cachedTimes?.let { (k, at, times) -> if (k == key && now - at < 10 * 60_000L) return times }
+        val cached = cachedTimes
+        if (cached != null && cached.first == key && now - cached.second < 10 * 60_000L) return cached.third
+        // Never a blocking core call on the main thread (the BLE looper and Compose ask from there): the last
+        // answer for the same settings, else null so the caller keeps the stored times, while a background
+        // thread asks the core for the next call.
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            refreshQuietTimes(context.applicationContext, key)
+            return cached?.takeIf { it.first == key }?.third
+        }
         val q = quiet(context) ?: return null
         val times = q.start to q.end
         cachedTimes = Triple(key, now, times)
         return times
+    }
+
+    @Volatile private var refreshingQuietKey: String? = null
+
+    private fun refreshQuietTimes(context: Context, key: String) {
+        if (refreshingQuietKey == key) return
+        refreshingQuietKey = key
+        Thread {
+            runCatching { quiet(context)?.let { cachedTimes = Triple(key, System.currentTimeMillis(), it.start to it.end) } }
+            refreshingQuietKey = null
+        }.apply { isDaemon = true; name = "noop-quiet-times" }.start()
     }
 
     /** Quiet hours follow the sleep window ("sleep") or the wearer's own times ("custom"). */
@@ -120,8 +144,9 @@ object CoreRhythm {
             .put("record", record)
         val o = call("notify.decide", a) ?: return null
         if (record) NoopPrefs.of(context).edit().putString(KEY_LEDGER, o.optString("ledger")).apply()
-        return Decision(o.optString("decision"), if (o.isNull("until")) null else o.optLong("until"),
-                        if (o.isNull("reason")) null else o.optString("reason"))
+        val kind = o.optString("decision")
+        return Decision(kind, if (o.isNull("until")) null else o.optLong("until"),
+                        if (o.isNull("reason")) null else o.optString("reason"), o.optBoolean("settles", kind == "send"))
     }
 
     /** Notes that the wearer opened (or answered) a training notification, so it is not followed up. */

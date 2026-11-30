@@ -47,11 +47,12 @@ object MorningAdviceNotifier {
             if (g.advice.state != "ready" || prefs.getString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, null) == g.today) {
                 return@runCatching
             }
-            // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core); a
-            // dropped advice is not asked again today.
+            // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core). Only a
+            // sent advice or one the budget or the mode ruled out is done for the day; one the sleep window, the
+            // wind-down or the quiet hours held back is asked again on the next pass (`Decision.settles`).
             val id = "morningAdvice-${g.today}"
             val decision = com.noop.core.CoreRhythm.decide(context, "morningAdvice", id)
-            if (decision?.holds == true) return@runCatching
+            if (decision != null && !decision.settles) return@runCatching
             prefs.edit().putString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, g.today).apply()
             if (decision != null && !decision.sends) return@runCatching
             post(context, g.advice, id)

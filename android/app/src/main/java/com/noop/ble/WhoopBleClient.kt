@@ -10135,12 +10135,15 @@ class WhoopBleClient(
         }
         val cal = java.util.Calendar.getInstance()
         val minuteOfDay = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        // The night as every reader resolves it (`QuietHours` in the core, through `NotifPrefs.quietWindow`): the
+        // sleep window's unless the wearer set their own times, as the iPhone's `QuietHoursReader.times()`.
+        val (quietStart, quietEnd) = NotifPrefs.quietWindow(context)
         return continuousHrvStreamWanted(
             continuousHrv = true,
             overnightOnly = NoopPrefs.continuousHrvOvernight(context),
             minuteOfDay = minuteOfDay,
-            startMin = NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60),
-            endMin = NotifPrefs.getInt(context, NotifPrefs.QUIET_END, 7 * 60),
+            startMin = quietStart,
+            endMin = quietEnd,
         )
     }
 

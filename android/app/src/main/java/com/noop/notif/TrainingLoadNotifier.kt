@@ -65,12 +65,17 @@ object TrainingLoadNotifier {
             lanes.map { (kind, lane) -> CoreAlerts.LaneInput(kind, lane.band, prefs.getBoolean(episodeKey(kind), false)) },
         ) ?: return
         decisions.forEach { d ->
-            prefs.edit().putBoolean(episodeKey(d.kind), d.episodeOpen).apply()
-            if (!d.notify) return@forEach
-            // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core). A
-            // dropped alert is not asked again: the episode is open, as the band is.
+            if (!d.notify) {
+                prefs.edit().putBoolean(episodeKey(d.kind), d.episodeOpen).apply()
+                return@forEach
+            }
+            // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core). An
+            // alert that went out, or that the budget or the mode ruled out, opens the episode; one the night, the
+            // wind-down or the quiet hours held back leaves it closed, so the next read asks again.
             val id = "training-load-${d.kind}-${java.time.LocalDate.now()}"
             val decision = com.noop.core.CoreRhythm.decide(context, "trainingLoad", id)
+            if (decision != null && !decision.settles) return@forEach
+            prefs.edit().putBoolean(episodeKey(d.kind), d.episodeOpen).apply()
             if (decision == null || decision.sends) post(context, d.kind, id)
         }
     }

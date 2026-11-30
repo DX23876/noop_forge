@@ -152,4 +152,66 @@ final class TrainingRhythmTests: XCTestCase {
         XCTAssertEqual(ledger.entries.map(\.id), ["new"])
         XCTAssertEqual(TrainingNotificationLedger.decode(ledger.encoded()), ledger)
     }
+    // MARK: - Review findings (M1, M2, DST)
+
+    func testHeldMessagesCountOnTheMorningTheyGoOutAndStopAtTheBudget() {
+        // Three detected sessions in the night, each held to 07:30 the next morning and noted there.
+        var ledger = TrainingNotificationLedger()
+        for i in 0..<3 {
+            let d = decide(.activitySuggestion, at: at(1, 10 * i), ledger: ledger, id: "s\(i)")
+            XCTAssertEqual(d, .hold(until: at(7, 30)))
+            ledger.recordSent(id: "s\(i)", kind: .activitySuggestion, at: d.countsAt(at(1, 10 * i)))
+        }
+        // A fourth is not held at all: the morning it would arrive on already has its three.
+        XCTAssertEqual(decide(.activitySuggestion, at: at(2), ledger: ledger, id: "s3"), .drop(.budget))
+        // And the morning's own advice finds the day full.
+        XCTAssertEqual(decide(.morningAdvice, at: at(8), ledger: ledger), .drop(.budget))
+        // The previous evening's count does not reach the morning.
+        var evening = TrainingNotificationLedger()
+        for i in 0..<3 { evening.recordSent(id: "e\(i)", kind: .strainTarget, at: at(12 + i, day: -1)) }
+        XCTAssertEqual(decide(.activitySuggestion, at: at(23, 30, day: -1), ledger: evening, id: "late"),
+                       .hold(until: at(7, 30)))
+    }
+
+    func testOnlyASentOrABudgetOrModeDropSettlesTheDay() {
+        XCTAssertTrue(TrainingNotificationPolicy.Decision.send.settles)
+        XCTAssertTrue(TrainingNotificationPolicy.Decision.drop(.budget).settles)
+        XCTAssertTrue(TrainingNotificationPolicy.Decision.drop(.mode).settles)
+        XCTAssertFalse(TrainingNotificationPolicy.Decision.drop(.sleep).settles)
+        XCTAssertFalse(TrainingNotificationPolicy.Decision.drop(.windDown).settles)
+        XCTAssertFalse(TrainingNotificationPolicy.Decision.drop(.quietHours).settles)
+        XCTAssertFalse(TrainingNotificationPolicy.Decision.hold(until: 1).settles)
+        // The morning advice asked at 08:00 inside quiet hours is not done for the day; asked again at 09:30 it goes.
+        let quiet = QuietHours.Settings(enabled: true, times: .custom, startMinute: 22 * 60, endMinute: 9 * 60)
+        let early = TrainingNotificationPolicy.decide(.init(kind: .morningAdvice, id: "m", at: at(8)), mode: .normal,
+                                                      ledger: .init(), sleep: window, quiet: quiet, calendar: calendar)
+        XCTAssertEqual(early, .drop(.quietHours))
+        XCTAssertFalse(early.settles)
+        let later = TrainingNotificationPolicy.decide(.init(kind: .morningAdvice, id: "m", at: at(9, 30)), mode: .normal,
+                                                      ledger: .init(), sleep: window, quiet: quiet, calendar: calendar)
+        XCTAssertTrue(later.settles)
+    }
+
+    func testTheMorningIsTheWallClockTimeOnADayTheClocksChange() {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        // 2026-03-29 is the spring change in Berlin (02:00 -> 03:00): 01:30 local is 00:30 UTC.
+        let night = Int(berlin.date(from: DateComponents(year: 2026, month: 3, day: 29, hour: 1, minute: 30))!
+            .timeIntervalSince1970)
+        let until = TrainingNotificationPolicy.nextMorning(after: night, sleep: window, quiet: normalQuiet,
+                                                           calendar: berlin)
+        let parts = berlin.dateComponents([.day, .hour, .minute], from: Date(timeIntervalSince1970: TimeInterval(until)))
+        XCTAssertEqual(parts.day, 29)
+        XCTAssertEqual(parts.hour, 7)
+        XCTAssertEqual(parts.minute, 30)
+        // And the autumn change (2026-10-25, 03:00 -> 02:00).
+        let autumn = Int(berlin.date(from: DateComponents(year: 2026, month: 10, day: 25, hour: 1, minute: 30))!
+            .timeIntervalSince1970)
+        let autumnUntil = TrainingNotificationPolicy.nextMorning(after: autumn, sleep: window, quiet: normalQuiet,
+                                                                 calendar: berlin)
+        let a = berlin.dateComponents([.day, .hour, .minute], from: Date(timeIntervalSince1970: TimeInterval(autumnUntil)))
+        XCTAssertEqual(a.day, 25)
+        XCTAssertEqual(a.hour, 7)
+        XCTAssertEqual(a.minute, 30)
+    }
 }

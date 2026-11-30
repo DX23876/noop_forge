@@ -43,6 +43,8 @@ enum CoreRhythm {
             let w = await window()
             var always = quiet(); always.enabled = true
             let times = QuietHours.window(always, sleep: w) ?? (QuietHours.defaultStartMinute, QuietHours.defaultEndMinute)
+            // The coach's notes keep to the same night (`ForgeCoachNotes.night`), as on the iPhone.
+            ForgeCoachNotes.night = times
             struct Wire: Encodable { let enabled: Bool; let start: Int; let end: Int; let quiet: Bool?; let times: String }
             let minute = int("minute")
             return CoreRead.json(Wire(enabled: quiet().enabled, start: times.start, end: times.end,
@@ -60,19 +62,26 @@ enum CoreRhythm {
             var l = ledger()
             let decision = TrainingNotificationPolicy.decide(request, mode: mode, ledger: l, sleep: await window(),
                                                              quiet: quiet())
-            struct Wire: Encodable { let decision: String; let until: Int?; let reason: String?; let ledger: String }
+            // `settles`: whether a once-a-day notifier may mark the message done (`Decision.settles`).
+            struct Wire: Encodable {
+                let decision: String; let until: Int?; let reason: String?; let ledger: String; let settles: Bool
+            }
             switch decision {
             case .send, .hold:
+                // A held one is noted on the morning it goes out, so it counts on that day (`Decision.countsAt`).
                 if args["record"] as? Bool ?? false {
-                    l.recordSent(id: request.id, kind: kind, at: request.at, followUp: request.followUp)
+                    l.recordSent(id: request.id, kind: kind, at: decision.countsAt(request.at), followUp: request.followUp)
                 }
             case .drop: break
             }
             switch decision {
-            case .send: return CoreRead.json(Wire(decision: "send", until: nil, reason: nil, ledger: l.encoded()))
-            case .hold(let until): return CoreRead.json(Wire(decision: "hold", until: until, reason: nil, ledger: l.encoded()))
+            case .send:
+                return CoreRead.json(Wire(decision: "send", until: nil, reason: nil, ledger: l.encoded(), settles: true))
+            case .hold(let until):
+                return CoreRead.json(Wire(decision: "hold", until: until, reason: nil, ledger: l.encoded(), settles: false))
             case .drop(let reason):
-                return CoreRead.json(Wire(decision: "drop", until: nil, reason: reason.rawValue, ledger: l.encoded()))
+                return CoreRead.json(Wire(decision: "drop", until: nil, reason: reason.rawValue, ledger: l.encoded(),
+                                          settles: decision.settles))
             }
         case "notify.opened":
             var l = ledger()

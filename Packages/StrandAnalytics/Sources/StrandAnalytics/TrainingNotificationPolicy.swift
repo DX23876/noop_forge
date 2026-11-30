@@ -170,6 +170,29 @@ public enum TrainingNotificationPolicy {
         case drop(Reason)
 
         public var sends: Bool { self == .send }
+
+        /// Whether a once-a-day or once-an-episode notifier may mark its message as done: it went out, or the
+        /// day's count or the chosen mode ruled it out for the whole day. A message held by the night, or
+        /// dropped for the sleep window, the wind-down or the quiet hours, is not done: the notifier asks again
+        /// later, when that rest time is over.
+        public var settles: Bool {
+            switch self {
+            case .send: return true
+            case .hold: return false
+            case .drop(let reason):
+                switch reason {
+                case .sleep, .windDown, .quietHours: return false
+                case .mode, .budget, .followUpNotChosen, .notIgnored, .alreadyFollowedUp: return true
+                }
+            }
+        }
+
+        /// The instant a message counts against the day's budget: when it goes out, which for a held one is the
+        /// morning it is held to. The ledger notes it there, so a held message counts on the day it arrives.
+        public func countsAt(_ requestedAt: Int) -> Int {
+            if case .hold(let until) = self { return until }
+            return requestedAt
+        }
     }
 
     /// Whether a notification may go out now, be held for the morning or must be dropped.
@@ -191,7 +214,13 @@ public enum TrainingNotificationPolicy {
             : QuietHours.isQuiet(minute: minute, settings: quiet, sleep: sleep) ? .quietHours : nil
         if let restReason {
             guard request.kind.waitsForMorning, !request.followUp else { return .drop(restReason) }
-            return .hold(until: nextMorning(after: request.at, sleep: sleep, quiet: quiet, calendar: calendar))
+            let until = nextMorning(after: request.at, sleep: sleep, quiet: quiet, calendar: calendar)
+            // A held message counts on the day it goes out, against everything already sent or held for it: the
+            // budget is checked now, not left to a delivery that nothing asks again.
+            if request.kind.countsTowardBudget, ledger.sentToday(now: until, calendar: calendar) >= dailyBudget {
+                return .drop(.budget)
+            }
+            return .hold(until: until)
         }
         if request.kind.countsTowardBudget,
            ledger.sentToday(now: request.at, calendar: calendar) >= dailyBudget {
@@ -219,12 +248,17 @@ public enum TrainingNotificationPolicy {
            SleepWindow.window(contains: target, start: window.start, end: window.end) {
             target = window.end
         }
+        // The wall-clock time on the day, not minutes added to midnight: on a day the clocks change, midnight
+        // plus 450 minutes is 06:30 or 08:30 on the clock, not 07:30.
         let date = Date(timeIntervalSince1970: TimeInterval(at))
         let startOfDay = calendar.startOfDay(for: date)
-        var candidate = calendar.date(byAdding: .minute, value: target, to: startOfDay) ?? date
+        func onDay(_ day: Date) -> Date? {
+            calendar.date(bySettingHour: target / 60, minute: target % 60, second: 0, of: day)
+        }
+        var candidate = onDay(startOfDay) ?? date
         if candidate <= date {
             let tomorrow = calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? date
-            candidate = calendar.date(byAdding: .minute, value: target, to: tomorrow) ?? date
+            candidate = onDay(tomorrow) ?? date
         }
         return Int(candidate.timeIntervalSince1970)
     }

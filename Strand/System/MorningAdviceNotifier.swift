@@ -16,11 +16,12 @@ enum MorningAdviceNotifier {
               defaults.string(forKey: TrainingGuidancePrefs.morningAdviceDayKey) != guidance.today else { return }
         let hour = Calendar.current.component(.hour, from: Date())
         guard hour >= 5, hour < 12 else { return }
-        // The day's one training budget and the night decide (`TrainingNotificationPolicy`); a dropped advice is
-        // not asked again today.
+        // The day's one training budget and the night decide (`TrainingNotificationPolicy`). Only a sent advice or
+        // one the budget or the mode ruled out is done for the day; one the sleep window, the wind-down or the
+        // quiet hours held back is asked again on the next pass (`Decision.settles`).
         let id = "morningAdvice-\(guidance.today)"
         let decision = TrainingNotificationGate.decide(.morningAdvice, id: id)
-        if case .hold = decision { return }
+        guard decision.settles else { return }
         defaults.set(guidance.today, forKey: TrainingGuidancePrefs.morningAdviceDayKey)
         guard decision.sends else { return }
         TrainingNotificationGate.recordSent(.morningAdvice, id: id)

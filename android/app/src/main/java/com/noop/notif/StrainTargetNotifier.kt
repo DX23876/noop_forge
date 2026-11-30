@@ -74,11 +74,15 @@ object StrainTargetNotifier {
                 today = day,
             )
         ) return
-        // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core); a dropped
-        // nudge is not asked again today.
+        // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core). A nudge the
+        // budget or the mode ruled out is not asked again today; one the wind-down, the night or the quiet hours
+        // held back is asked again on the next pass (`Decision.settles`).
         val id = "strain-target-$day"
         val decision = runCatching { com.noop.core.CoreRhythm.decide(context, "strainTarget", id) }.getOrNull()
-        if (decision != null && !decision.sends) { NoopPrefs.setReportStrainTargetDay(context, day); return }
+        if (decision != null && !decision.sends) {
+            if (decision.settles) NoopPrefs.setReportStrainTargetDay(context, day)
+            return
+        }
         // Non-null: shouldNotify above required target != null before returning true.
         val copy = StrainTargetPolicy.copy(target21!!, NotifText.of(context))
         runCatching {

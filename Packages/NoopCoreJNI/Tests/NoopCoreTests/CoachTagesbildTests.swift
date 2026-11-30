@@ -227,4 +227,41 @@ final class CoachTagesbildTests: XCTestCase {
     func testGoalCheckInIsNotReworded() {
         XCTAssertFalse(MomentumWords.wordedKinds.contains(.goalCheckIn))
     }
+
+    func testTheCyclePhaseIsNeverKeptForTheCoachWithoutConsent() {
+        let d = defaults()
+        let day = "2026-11-28"
+        let cycle = MomentumMessage(kind: .cyclePhase, tone: .neutral, headline: "Luteal phase", detail: "Day 22 to 24.")
+        // Tracking on and in the audience, but no consent: the row stays a template and never reaches the coach.
+        d.set("female", forKey: "profile.sex")
+        d.set(true, forKey: CycleAwarenessPrefs.key)
+        _ = MomentumWords.applying([row, cycle], day: day, defaults: d)
+        XCTAssertEqual(MomentumWords.pending(day: day, defaults: d).map(\.kind), ["recoveryRead"])
+        // With the consent it may be worded.
+        d.set(true, forKey: CycleAwarenessPrefs.coachConsentKey)
+        _ = MomentumWords.applying([row, cycle], day: day, defaults: d)
+        XCTAssertEqual(Set(MomentumWords.pending(day: day, defaults: d).map(\.kind)), ["recoveryRead", "cyclePhase"])
+        // Withdrawn again: the row kept earlier is not sent.
+        d.set(false, forKey: CycleAwarenessPrefs.coachConsentKey)
+        XCTAssertEqual(MomentumWords.pending(day: day, defaults: d).map(\.kind), ["recoveryRead"])
+        // And the consent alone, with tracking off, is not enough.
+        d.set(true, forKey: CycleAwarenessPrefs.coachConsentKey)
+        d.set(false, forKey: CycleAwarenessPrefs.key)
+        XCTAssertEqual(MomentumWords.pending(day: day, defaults: d).map(\.kind), ["recoveryRead"])
+    }
+
+    func testAndroidHandsInTheSameGateBeforeTheCoachRuns() {
+        let d = defaults()
+        let day = "2026-11-28"
+        let cycle = MomentumMessage(kind: .cyclePhase, tone: .neutral, headline: "Luteal phase", detail: "Day 22 to 24.")
+        CoreCycle.storeCoachGate(sex: "female", bodyFormulaSex: "", trackingOn: true, context: "", consent: false, defaults: d)
+        _ = MomentumWords.applying([cycle], day: day, defaults: d)
+        XCTAssertTrue(MomentumWords.pending(day: day, defaults: d).isEmpty)
+        CoreCycle.storeCoachGate(sex: "female", bodyFormulaSex: "", trackingOn: true, context: "", consent: true, defaults: d)
+        XCTAssertTrue(CycleAwarenessPrefs.coachMayReadPhase(d))
+        // Hormonal contraception switches every phase reading off, the consent with it.
+        CoreCycle.storeCoachGate(sex: "female", bodyFormulaSex: "", trackingOn: true, context: "hormonal", consent: true,
+                                 defaults: d)
+        XCTAssertFalse(CycleAwarenessPrefs.coachMayReadPhase(d))
+    }
 }

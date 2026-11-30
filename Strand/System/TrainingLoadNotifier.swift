@@ -43,18 +43,26 @@ enum TrainingLoadNotifier {
         for lane in context.lanes {
             let key = activeKey(lane.kind)
             let decision = Policy.decide(enabled: enabled, band: lane.band, episodeOpen: defaults.bool(forKey: key))
-            defaults.set(decision.episodeOpen, forKey: key)
-            guard decision.notify else { continue }
-            // The day's one training budget and the night decide (`TrainingNotificationPolicy`). A dropped alert
-            // is not asked again: the episode is open, as the band is.
+            guard decision.notify else {
+                defaults.set(decision.episodeOpen, forKey: key)
+                continue
+            }
+            // The day's one training budget and the night decide (`TrainingNotificationPolicy`). An alert that went
+            // out, or that the budget or the mode ruled out, opens the episode and is not asked again while the
+            // band stays; one the sleep window, the wind-down or the quiet hours held back leaves the episode
+            // closed, so the next read asks again (`Decision.settles`).
             let id = "training-load-\(lane.kind.rawValue)-\(Repository.localDayKey(Date()))"
-            guard TrainingNotificationGate.decide(.trainingLoad, id: id).sends else { continue }
-            TrainingNotificationGate.recordSent(.trainingLoad, id: id)
+            let gate = TrainingNotificationGate.decide(.trainingLoad, id: id)
+            guard gate.settles else { continue }
+            defaults.set(decision.episodeOpen, forKey: key)
+            guard gate.sends else { continue }
             let copy = Policy.copy(lane.kind)
             let center = UNUserNotificationCenter.current()
             center.getNotificationSettings { settings in
                 guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
                 else { return }
+                // Noted in the day's count only once it can actually be shown.
+                TrainingNotificationGate.recordSent(.trainingLoad, id: id)
                 let content = UNMutableNotificationContent()
                 content.title = copy.title
                 content.body = copy.body

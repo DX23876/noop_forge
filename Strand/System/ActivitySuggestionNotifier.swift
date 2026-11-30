@@ -89,7 +89,8 @@ enum ActivitySuggestionNotifier {
         // The day's one training budget, the wind-down and the night decide (`TrainingNotificationPolicy`).
         let at = Date(timeIntervalSince1970: TimeInterval(now))
         let trigger: UNNotificationTrigger?
-        switch TrainingNotificationGate.decide(.activitySuggestion, id: next.id, at: at) {
+        let decision = TrainingNotificationGate.decide(.activitySuggestion, id: next.id, at: at)
+        switch decision {
         case .send:
             trigger = nil
         case .hold(let until):
@@ -100,7 +101,9 @@ enum ActivitySuggestionNotifier {
         state.notified[next.id] = now
         state.sentToday += 1
         save(state)
-        TrainingNotificationGate.recordSent(.activitySuggestion, id: next.id, at: at)
+        // A held one counts on the morning it arrives, so the next decision for that morning sees it.
+        TrainingNotificationGate.recordSent(.activitySuggestion, id: next.id,
+                                            at: Date(timeIntervalSince1970: TimeInterval(decision.countsAt(now))))
         post(next, trigger: trigger, calendar: calendar)
     }
 

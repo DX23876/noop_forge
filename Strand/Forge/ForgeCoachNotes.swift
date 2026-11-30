@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 
 /// The redesign's proactive coach notes (2026-11, coach phase b): a short note after a workout and an
 /// evening recap, on top of the morning brief, check-in, nudges and weekly review that already exist.
@@ -22,9 +23,16 @@ enum ForgeCoachNotes {
     /// At most this many coach-initiated messages (brief, check-in, nudge, notes) per logical day. The
     /// weekly review is outside the budget, as agreed.
     static let dailyBudget = 3
-    /// No note is generated or announced between these hours (local time).
-    static let quietStartHour = 22
-    static let quietEndHour = 7
+    /// The night no note is generated or announced in, as minutes of the local day: the one quiet-hours window
+    /// every reader resolves (`QuietHours`, the sleep window's times unless the wearer set their own). The host
+    /// keeps it current: the iPhone when it refreshes the sleep window (`SleepWindowProvider.refresh`), the Android
+    /// core whenever Kotlin asks for the quiet times (`CoreRhythm`, `notify.quiet`). 22:00 to 07:00 until then.
+    static var night: (start: Int, end: Int) {
+        get { nightLock.lock(); defer { nightLock.unlock() }; return storedNight }
+        set { nightLock.lock(); storedNight = newValue; nightLock.unlock() }
+    }
+    private static let nightLock = NSLock()
+    nonisolated(unsafe) private static var storedNight: (start: Int, end: Int) = (22 * 60, 7 * 60)
     /// The evening recap is offered from this hour until quiet hours begin.
     static let eveningStartHour = 19
     /// A workout is "just finished" for this long after it ends.
@@ -39,9 +47,11 @@ enum ForgeCoachNotes {
         defaults.object(forKey: kind.enabledKey) as? Bool ?? true
     }
 
-    static func isQuiet(_ date: Date, calendar: Calendar = .current) -> Bool {
-        let hour = calendar.component(.hour, from: date)
-        return hour >= quietStartHour || hour < quietEndHour
+    static func isQuiet(_ date: Date, calendar: Calendar = .current, night: (start: Int, end: Int)? = nil) -> Bool {
+        let window = night ?? Self.night
+        let parts = calendar.dateComponents([.hour, .minute], from: date)
+        let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+        return SleepWindow.window(contains: minute, start: window.start, end: window.end)
     }
 
     /// Whether a note of `kind` may be generated now.

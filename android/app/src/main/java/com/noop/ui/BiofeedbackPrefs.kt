@@ -24,8 +24,6 @@ object BiofeedbackPrefs {
     private const val KEY_AUTO_NUDGE = "biofeedback.stressAutoNudge"
     private const val KEY_QUIET_HOURS = "biofeedback.stressQuietHours"
     private const val KEY_USE_RESONANCE = "biofeedback.stressUseResonancePace"
-    private const val KEY_QUIET_START = "biofeedback.stressQuietStartMin"
-    private const val KEY_QUIET_END = "biofeedback.stressQuietEndMin"
     private const val KEY_ST_BASELINE = "biofeedback.stOnsetBaseline"
     private const val KEY_ST_WAS_BELOW = "biofeedback.stOnsetWasBelow"
     private const val KEY_ST_LAST_FIRE = "biofeedback.stOnsetLastFire"
@@ -74,18 +72,22 @@ object BiofeedbackPrefs {
      */
     fun checkInLockedPace(useResonance: Boolean, locked: Double?): Double? = if (useResonance) locked else null
 
-    private fun quietStartMin(context: Context): Int = NoopPrefs.of(context).getInt(KEY_QUIET_START, 22 * 60)
-    private fun quietEndMin(context: Context): Int = NoopPrefs.of(context).getInt(KEY_QUIET_END, 7 * 60)
-
-    /** Build the engine config from the persisted toggles for the central L3 hook (Wave 3). */
-    fun stressConfig(context: Context): StressOnsetDetector.Config = StressOnsetDetector.Config(
-        enabled = checkInEnabled(context),
-        autoNudge = autoNudge(context),
-        quietHoursEnabled = quietHoursEnabled(context),
-        quietStartMinutes = quietStartMin(context),
-        quietEndMinutes = quietEndMin(context),
-        buzzLoops = 1,
-    )
+    /**
+     * Build the engine config from the persisted toggles for the central L3 hook (Wave 3). The quiet times are the
+     * one night every reader resolves (`NotifPrefs.quietWindow`, the core's `QuietHours`), as the iPhone's
+     * `BiofeedbackPrefs.stressConfig`; this check-in's own switch only says whether it honours them.
+     */
+    fun stressConfig(context: Context): StressOnsetDetector.Config {
+        val (start, end) = NotifPrefs.quietWindow(context)
+        return StressOnsetDetector.Config(
+            enabled = checkInEnabled(context),
+            autoNudge = autoNudge(context),
+            quietHoursEnabled = quietHoursEnabled(context),
+            quietStartMinutes = start,
+            quietEndMinutes = end,
+            buzzLoops = 1,
+        )
+    }
 
     // ── L3 replay-safe state ──────────────────────────────────────────────────
 

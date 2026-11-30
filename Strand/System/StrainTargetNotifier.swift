@@ -64,11 +64,13 @@ enum StrainTargetNotifier {
                                               target: target21.map(Double.init),
                                               lastNotifiedDay: d.string(forKey: lastDayKey),
                                               today: day) else { return }
-        // The day's one training budget and the night decide (`TrainingNotificationPolicy`); a dropped nudge is
-        // not asked again today.
+        // The day's one training budget and the night decide (`TrainingNotificationPolicy`). A nudge the budget or
+        // the mode ruled out is not asked again today; one the wind-down, the night or the quiet hours held back is
+        // asked again on the next pass, when that rest time is over (`Decision.settles`).
         let id = "strain-target-\(day)"
-        guard TrainingNotificationGate.decide(.strainTarget, id: id).sends else {
-            d.set(day, forKey: lastDayKey)
+        let gate = TrainingNotificationGate.decide(.strainTarget, id: id)
+        guard gate.sends else {
+            if gate.settles { d.set(day, forKey: lastDayKey) }
             return
         }
         // Non-nil: shouldNotify above required a non-nil target before returning true.
