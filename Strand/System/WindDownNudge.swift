@@ -39,7 +39,7 @@ enum WindDownNudge {
     /// card all use the personal need (the upper-quartile night, never below 8 h): a long sleeper whose
     /// Sleep tab said "8h 40m needed" was reminded as if they needed 8 h, and this screen's own copy named
     /// a need no other screen stated.
-    static var sleepNeedMinutes: Int {
+    nonisolated static var sleepNeedMinutes: Int {
         let v = UserDefaults.standard.object(forKey: K.sleepNeed) as? Int ?? 8 * 60
         return min(max(v, 5 * 60), 11 * 60)
     }
@@ -77,7 +77,7 @@ enum WindDownNudge {
         return min(max(v, 0), 120)
     }
 
-    static var wakeMinutes: Int {
+    nonisolated static var wakeMinutes: Int {
         let v = UserDefaults.standard.object(forKey: K.wake) as? Int ?? 7 * 60   // 07:00
         return min(max(v, 0), 24 * 60 - 1)
     }
@@ -87,7 +87,7 @@ enum WindDownNudge {
     /// The stored per-weekday wake overrides — {weekday(1=Sun…7=Sat): wakeMinutes}. Empty when the user
     /// hasn't set any (the common case), so every day falls back to the single `wakeMinutes`. Values are
     /// clamped to a valid minute-of-day on read so a corrupt blob can't schedule at a nonsense time.
-    static var perDayWakeOverrides: [Int: Int] {
+    nonisolated static var perDayWakeOverrides: [Int: Int] {
         guard let data = UserDefaults.standard.data(forKey: K.perDayWake),
               let raw = try? JSONDecoder().decode([String: Int].self, from: data) else { return [:] }
         var out: [Int: Int] = [:]
@@ -100,7 +100,7 @@ enum WindDownNudge {
 
     /// The wake time used for a given Calendar weekday (1=Sun…7=Sat) — the per-day override if set, else the
     /// default `wakeMinutes`. The single source of truth both the schedule and the UI read, so they agree.
-    static func wakeMinutes(forWeekday weekday: Int) -> Int {
+    nonisolated static func wakeMinutes(forWeekday weekday: Int) -> Int {
         perDayWakeOverrides[weekday] ?? wakeMinutes
     }
 

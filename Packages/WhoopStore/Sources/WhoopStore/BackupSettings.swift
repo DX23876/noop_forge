@@ -124,6 +124,13 @@ public enum BackupSettings {
         "food.goal.fatPercent": .double,
         // #1846: Android has carried it since then; the iPhone stores it under the same key.
         "units.skinTempDisplay": .string,
+        // Training plan phase 3 (2026-11-30): how many training notifications the wearer chose ("essentials",
+        // "normal", "stayOnIt"), whether quiet hours follow the sleep window ("sleep") or their own times
+        // ("custom"), and the cycle context that switches every phase reading off ("hormonal", "menopause",
+        // "irregular"; "" for none). Strings on both platforms, under the same storage keys.
+        "notif.training.mode": .string,
+        "notif.quietTimes": .string,
+        "cycle.context": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -164,6 +171,9 @@ public enum BackupSettings {
         "food.goal.carbsPercent": "food.goal.carbsPercent",
         "food.goal.fatPercent": "food.goal.fatPercent",
         "units.skinTempDisplay": "units.skinTempDisplay",
+        "notif.training.mode": "notif.training.mode",
+        "notif.quietTimes": "notif.quietTimes",
+        "cycle.context": "cycle.context",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

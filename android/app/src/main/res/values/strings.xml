@@ -8482,4 +8482,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tl_vo2_other_device">Measured by another device, on %1$s.</string>
     <string name="forge_tl_vo2_watch_low">Watch readings tend to be lower than a lab test for many people.</string>
     <string name="forge_tl_vo2_measured_empty">No measured VO₂max yet. Enter a test result in your profile, or let a watch measure it during outdoor walks and runs.</string>
+    <string name="notif_quiet_follow_sleep">Follow my sleep window</string>
+    <string name="notif_quiet_follow_sleep_help">Quiet from your usual bedtime to your usual wake time, as your nights show them.</string>
 </resources>

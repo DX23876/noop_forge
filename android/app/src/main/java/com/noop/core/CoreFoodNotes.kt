@@ -138,12 +138,6 @@ object CoreFoodNotes {
         return if (gap.proteinG == null && gap.vegetablePortions == null) null else gap
     }
 
-    /** When the reminders go, in minutes of the day: (morning, evening). */
-    fun reminderTimes(wakeMinutes: Int, sleepNeedMinutes: Int): Pair<Int, Int> {
-        val json = call("food.reminderTimes", JSONObject().put("wakeMinutes", wakeMinutes).put("sleepNeedMinutes", sleepNeedMinutes))
-        return (json?.optInt("morning", 7 * 60 + 30) ?: (7 * 60 + 30)) to (json?.optInt("evening", 20 * 60) ?: (20 * 60))
-    }
-
     /** The meal a time of day usually is (`FoodLog.MealKind.around`). */
     fun mealAround(epoch: Long): String = call("food.mealAround", JSONObject().put("at", epoch))?.optString("kind") ?: "snack"
 

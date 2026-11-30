@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
+        com.noop.notif.TrainingNotificationOpen.accept(this, intent)
     }
 
     /** The weight widgets follow the app to the front, as iOS's do (`WeightWidgets.refresh`). */
@@ -95,6 +96,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         com.noop.notif.SessionRatingNavigation.accept(intent)
         com.noop.widget.WeightNavigation.accept(intent)
+        com.noop.notif.TrainingNotificationOpen.accept(this, intent)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // NOTE: `crash` stays RAW here on purpose. acknowledge() fingerprints what it is given, and
         // pendingCrash() fingerprints the stored file — hand it redacted text and the two hashes never

@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import StrandDesign
+import StrandAnalytics
 
 /// Notifications — choose which Mac apps tap your wrist, and how.
 /// Real app icons via NSWorkspace; per-app on/off + buzz pattern; quiet hours.
@@ -248,6 +249,13 @@ struct NotificationSettingsView: View {
                               isOn: $store.quietHoursEnabled)
                 if store.quietHoursEnabled {
                     rowDivider
+                    // Phase 3 (Q65): the quiet hours follow the measured sleep window unless the wearer sets times.
+                    FormToggleRow(label: String(localized: "Follow my sleep window"),
+                                  help: String(localized: "Quiet from your usual bedtime to your usual wake time, as your nights show them."),
+                                  isOn: quietFollowsSleepBinding)
+                }
+                if store.quietHoursEnabled, !quietFollowsSleep {
+                    rowDivider
                     HStack(spacing: 12) {
                         Text("From")
                             .font(SettingsRowFont.title)
@@ -273,6 +281,20 @@ struct NotificationSettingsView: View {
     }
 
     // MARK: - Quiet-hours bindings
+
+    @AppStorage(QuietHours.timesKey) private var quietTimesRaw: String = ""
+
+    /// Whether the quiet hours follow the sleep window (`QuietHours.times`, the one resolver).
+    private var quietFollowsSleep: Bool {
+        QuietHours.times(stored: quietTimesRaw.isEmpty ? nil : quietTimesRaw,
+                         customTimesSet: UserDefaults.standard.object(forKey: QuietHours.startKey) != nil
+                             || UserDefaults.standard.object(forKey: QuietHours.endKey) != nil) == .sleep
+    }
+
+    private var quietFollowsSleepBinding: Binding<Bool> {
+        Binding(get: { quietFollowsSleep },
+                set: { quietTimesRaw = $0 ? QuietHours.Times.sleep.rawValue : QuietHours.Times.custom.rawValue })
+    }
 
     private var quietStartBinding: Binding<Date> {
         Binding(get: { Self.date(fromMinutes: store.quietStartMinutes) },

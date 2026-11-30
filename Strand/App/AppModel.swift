@@ -3255,6 +3255,8 @@ final class AppModel: ObservableObject {
     func refreshV5Signals() async {
         await computeCyclePhase()
         await computeCircadianPhase()
+        // The one sleep window the notifiers and quiet hours read (`SleepWindowProvider`), from the scored nights.
+        await SleepWindowProvider.refresh(repo: repo)
     }
 
     /// Cycle-phase awareness from the nightly skin-temperature shift (+ luteal RHR rise / HRV drop). Each

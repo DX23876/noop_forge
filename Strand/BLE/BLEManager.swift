@@ -3673,13 +3673,15 @@ public final class BLEManager: NSObject, ObservableObject {
         }
         let comps = Calendar.current.dateComponents([.hour, .minute], from: now)
         let minuteOfDay = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
-        let d = UserDefaults.standard
+        // The nightly window is the quiet hours' times (`QuietHours`): the sleep window's unless the wearer set
+        // their own, whether or not quiet hours themselves are on.
+        let night = QuietHoursReader.times()
         return ContinuousHrvSchedule.streamWanted(
             continuousHrv: true,
             overnightOnly: PuffinExperiment.continuousHrvOvernightOnlyEnabled,
             minuteOfDay: minuteOfDay,
-            startMin: d.object(forKey: ContinuousHrvSchedule.quietStartKey) as? Int ?? ContinuousHrvSchedule.defaultStartMinutes,
-            endMin: d.object(forKey: ContinuousHrvSchedule.quietEndKey) as? Int ?? ContinuousHrvSchedule.defaultEndMinutes)
+            startMin: night.start,
+            endMin: night.end)
     }
 
     /// Single reconciler for the realtime-HR TOGGLE. The stream should be armed while EITHER a screen

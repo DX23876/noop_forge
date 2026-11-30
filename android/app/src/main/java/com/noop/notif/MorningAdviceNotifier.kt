@@ -47,13 +47,19 @@ object MorningAdviceNotifier {
             if (g.advice.state != "ready" || prefs.getString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, null) == g.today) {
                 return@runCatching
             }
+            // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core); a
+            // dropped advice is not asked again today.
+            val id = "morningAdvice-${g.today}"
+            val decision = com.noop.core.CoreRhythm.decide(context, "morningAdvice", id)
+            if (decision?.holds == true) return@runCatching
             prefs.edit().putString(TrainingGuidancePrefs.MORNING_ADVICE_DAY, g.today).apply()
-            post(context, g.advice)
+            if (decision != null && !decision.sends) return@runCatching
+            post(context, g.advice, id)
         }
     }
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    private fun post(context: Context, a: CoreTrainingGuidance.Advice) {
+    private fun post(context: Context, a: CoreTrainingGuidance.Advice, id: String) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         ensureChannel(context)
         // The core's sentences where it gave them (the same as iOS and the Today card), the old resources otherwise.
@@ -76,7 +82,7 @@ object MorningAdviceNotifier {
             "noNight" -> R.string.forge_tg_reason_no_night
             else -> R.string.forge_tg_reason_steady
         })
-        val open = PendingIntent.getActivity(context, 5, appLaunchIntent(context),
+        val open = PendingIntent.getActivity(context, 5, TrainingNotificationOpen.intent(context, id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_heart)

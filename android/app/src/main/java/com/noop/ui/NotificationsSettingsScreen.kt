@@ -47,6 +47,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -219,10 +220,17 @@ internal object NotifPrefs {
     /** Whether [at] (now by default) falls in the quiet hours; a snoozed notice asks for its fire time. */
     fun inQuietHours(ctx: Context, at: Calendar = Calendar.getInstance()): Boolean {
         if (!getBool(ctx, QUIET, false)) return false
-        val start = getInt(ctx, QUIET_START, 22 * 60)
-        val end = getInt(ctx, QUIET_END, 7 * 60)
+        val (start, end) = quietWindow(ctx)
         return quietAt(at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE), start, end)
     }
+
+    /**
+     * The quiet hours' times from the core's one resolver (`QuietHours`): the sleep window's unless the wearer set
+     * their own; the stored times when the core cannot answer.
+     */
+    fun quietWindow(ctx: Context): Pair<Int, Int> =
+        runCatching { com.noop.core.CoreRhythm.quietTimes(ctx) }.getOrNull()
+            ?: (getInt(ctx, QUIET_START, 22 * 60) to getInt(ctx, QUIET_END, 7 * 60))
 
     /** The quiet window may wrap midnight (e.g. 22:00 -> 07:00); [minute] is the minute of the day. */
     internal fun quietAt(minute: Int, start: Int, end: Int): Boolean =
@@ -469,6 +477,24 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                 },
             )
             if (quietHoursEnabled) {
+                // Phase 3 (Q65): the quiet hours follow the measured sleep window unless the wearer sets times.
+                var followsSleep by remember { mutableStateOf<Boolean?>(null) }
+                LaunchedEffect(Unit) {
+                    followsSleep = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { com.noop.core.CoreRhythm.quiet(context)?.followsSleep }.getOrNull() ?: false
+                    }
+                }
+                RowDivider()
+                FormToggleRow(
+                    label = uiString(R.string.notif_quiet_follow_sleep),
+                    help = uiString(R.string.notif_quiet_follow_sleep_help),
+                    checked = followsSleep == true,
+                    onChange = {
+                        followsSleep = it
+                        com.noop.core.CoreRhythm.setQuietFollowsSleep(context, it)
+                    },
+                )
+                if (followsSleep == false) {
                 RowDivider()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -494,6 +520,7 @@ fun NotificationsSettingsScreen(vm: AppViewModel) {
                         },
                     )
                     Spacer(Modifier.weight(1f))
+                }
                 }
             }
         }

@@ -8433,4 +8433,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_tl_vo2_other_device">Medido por outro dispositivo, a %1$s.</string>
     <string name="forge_tl_vo2_watch_low">Para muitas pessoas, os relógios tendem a medir menos do que um teste de laboratório.</string>
     <string name="forge_tl_vo2_measured_empty">Ainda não há VO₂máx medido. Introduz o resultado de um teste no teu perfil ou deixa um relógio medi-lo em caminhadas e corridas ao ar livre.</string>
+    <string name="notif_quiet_follow_sleep">Seguir o meu horário de sono</string>
+    <string name="notif_quiet_follow_sleep_help">Silêncio da tua hora habitual de deitar até à tua hora habitual de acordar, como as tuas noites mostram.</string>
 </resources>

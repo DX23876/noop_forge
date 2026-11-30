@@ -31,6 +31,13 @@ public struct UsualSleepWindow: Equatable, Sendable {
     /// before `cutoff`.
     public static func resolve(nights: [(start: Int, end: Int)], endingBy cutoff: Int,
                                calendar: Calendar = .current) -> UsualSleepWindow {
+        measured(nights: nights, endingBy: cutoff, calendar: calendar) ?? fallback
+    }
+
+    /// The window from the main nights, or nil with fewer than `minimumNights` of them, so a caller can tell a
+    /// measured window from the fallback (`SleepWindow`).
+    public static func measured(nights: [(start: Int, end: Int)], endingBy cutoff: Int,
+                                calendar: Calendar = .current) -> UsualSleepWindow? {
         var longestByWakeDay: [Date: (start: Int, end: Int)] = [:]
         for night in nights where night.end <= cutoff && night.end - night.start >= minimumNightSeconds {
             let wakeDay = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(night.end)))
@@ -38,7 +45,7 @@ public struct UsualSleepWindow: Equatable, Sendable {
             longestByWakeDay[wakeDay] = night
         }
         let recent = longestByWakeDay.sorted { $0.key > $1.key }.prefix(nightsConsidered).map(\.value)
-        guard recent.count >= minimumNights else { return fallback }
+        guard recent.count >= minimumNights else { return nil }
         let starts = recent.map { minuteOfDay($0.start, calendar: calendar) }
         let ends = recent.map { minuteOfDay($0.end, calendar: calendar) }
         return UsualSleepWindow(startMinute: clockMedian(starts), endMinute: clockMedian(ends))

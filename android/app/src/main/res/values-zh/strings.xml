@@ -8373,4 +8373,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_tl_vo2_other_device">由其他设备测量，%1$s。</string>
     <string name="forge_tl_vo2_watch_low">对很多人来说，手表读数往往低于实验室测试。</string>
     <string name="forge_tl_vo2_measured_empty">还没有测量的最大摄氧量。请在个人资料中输入测试结果，或让手表在户外步行和跑步时测量。</string>
+    <string name="notif_quiet_follow_sleep">跟随我的睡眠时段</string>
+    <string name="notif_quiet_follow_sleep_help">从你平常的就寝时间到平常的起床时间保持安静，以你的夜晚数据为准。</string>
 </resources>

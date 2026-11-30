@@ -74,12 +74,17 @@ object StrainTargetNotifier {
                 today = day,
             )
         ) return
+        // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core); a dropped
+        // nudge is not asked again today.
+        val id = "strain-target-$day"
+        val decision = runCatching { com.noop.core.CoreRhythm.decide(context, "strainTarget", id) }.getOrNull()
+        if (decision != null && !decision.sends) { NoopPrefs.setReportStrainTargetDay(context, day); return }
         // Non-null: shouldNotify above required target != null before returning true.
         val copy = StrainTargetPolicy.copy(target21!!, NotifText.of(context))
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
-            post(context, STRAIN_TARGET_NOTIF_ID, copy.first, copy.second)
+            post(context, STRAIN_TARGET_NOTIF_ID, copy.first, copy.second, id)
             // Mark fired only after a successful post, so a notifications-disabled day still notifies once
             // they're re-enabled while the same day still shows the reached target.
             NoopPrefs.setReportStrainTargetDay(context, day)
@@ -87,10 +92,10 @@ object StrainTargetNotifier {
     }
 
     @SuppressLint("MissingPermission")
-    private fun post(context: Context, id: Int, title: String, body: String) {
+    private fun post(context: Context, id: Int, title: String, body: String, ledgerId: String) {
         val openApp = PendingIntent.getActivity(
             context, 3,
-            appLaunchIntent(context),
+            TrainingNotificationOpen.intent(context, ledgerId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = NotificationCompat.Builder(context, CHANNEL_ID)

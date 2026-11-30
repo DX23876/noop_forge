@@ -81,7 +81,8 @@ final class InactivityPrefs: ObservableObject {
     /// Materialise the user knobs + the reused notification gates into the engine's `SedentaryConfig`.
     /// The detector tunables (move threshold / smoothing) keep the engine defaults.
     static func loadConfig(_ d: UserDefaults = .standard) -> SedentaryConfig {
-        SedentaryConfig(
+        let quiet = QuietHoursReader.window(d)
+        return SedentaryConfig(
             enabled: d.object(forKey: K.enabled) as? Bool ?? false,
             notificationsMasterOn: d.object(forKey: NotifK.master) as? Bool ?? false,
             thresholdMinutes: d.object(forKey: K.threshold) as? Int ?? SedentaryDetector.defaultThresholdMinutes,
@@ -90,9 +91,10 @@ final class InactivityPrefs: ObservableObject {
             activeHoursEnabled: d.object(forKey: K.activeOn) as? Bool ?? true,
             activeStartMinutes: d.object(forKey: K.activeStart) as? Int ?? SedentaryDetector.defaultActiveStartMin,
             activeEndMinutes: d.object(forKey: K.activeEnd) as? Int ?? SedentaryDetector.defaultActiveEndMin,
-            quietHoursEnabled: d.object(forKey: NotifK.quiet) as? Bool ?? false,
-            quietStartMinutes: d.object(forKey: NotifK.quietStart) as? Int ?? SedentaryDetector.defaultQuietStartMin,
-            quietEndMinutes: d.object(forKey: NotifK.quietEnd) as? Int ?? SedentaryDetector.defaultQuietEndMin,
+            // The one quiet-hours resolver (`QuietHours`): the sleep window's times unless the wearer set their own.
+            quietHoursEnabled: quiet != nil,
+            quietStartMinutes: quiet?.start ?? SedentaryDetector.defaultQuietStartMin,
+            quietEndMinutes: quiet?.end ?? SedentaryDetector.defaultQuietEndMin,
             onlyWhenWorn: d.object(forKey: NotifK.worn) as? Bool ?? true
         )
     }

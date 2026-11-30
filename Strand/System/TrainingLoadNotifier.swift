@@ -45,6 +45,11 @@ enum TrainingLoadNotifier {
             let decision = Policy.decide(enabled: enabled, band: lane.band, episodeOpen: defaults.bool(forKey: key))
             defaults.set(decision.episodeOpen, forKey: key)
             guard decision.notify else { continue }
+            // The day's one training budget and the night decide (`TrainingNotificationPolicy`). A dropped alert
+            // is not asked again: the episode is open, as the band is.
+            let id = "training-load-\(lane.kind.rawValue)-\(Repository.localDayKey(Date()))"
+            guard TrainingNotificationGate.decide(.trainingLoad, id: id).sends else { continue }
+            TrainingNotificationGate.recordSent(.trainingLoad, id: id)
             let copy = Policy.copy(lane.kind)
             let center = UNUserNotificationCenter.current()
             center.getNotificationSettings { settings in
@@ -54,6 +59,7 @@ enum TrainingLoadNotifier {
                 content.title = copy.title
                 content.body = copy.body
                 content.sound = .default
+                content.userInfo = [TrainingNotificationGate.userInfoKey: id]
                 center.add(UNNotificationRequest(identifier: "training-load-\(lane.kind.rawValue)",
                                                  content: content, trigger: nil))
             }

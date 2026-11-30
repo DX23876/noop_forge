@@ -379,19 +379,22 @@ object FoodReminders {
     fun seenBadges(c: Context): Set<String>? = prefs(c).getStringSet(SEEN, null)
     fun markSeen(c: Context, keys: Collection<String>) = prefs(c).edit().putStringSet(SEEN, keys.toSet()).apply()
 
-    /** Plans the next morning and evening job from the wake time the coach learned and the sleep need. */
+    /**
+     * Plans the next morning and evening job from the one sleep window (`SleepWindow` in the core: the measured
+     * nights, else the alarm's wake time minus the sleep need). The evening one stays home when it would land in the
+     * two hours before bed or in quiet hours; tomorrow morning's look back says it instead.
+     */
     fun schedule(c: Context, nowMs: Long = System.currentTimeMillis()) {
         val manager = runCatching { WorkManager.getInstance(c.applicationContext) }.getOrNull() ?: return
-        val wake = runCatching { com.noop.core.CoreCoach.checkIn(7 * 60)?.wakeMinutes }.getOrNull() ?: (7 * 60)
-        val need = com.noop.alarm.WindDownStore.from(c).sleepNeedMinutes
-        val (morning, evening) = CoreFoodNotes.reminderTimes(wake, need)
+        val (morning, evening, eveningAllowed) = runCatching { com.noop.core.CoreRhythm.foodReminderTimes(c) }
+            .getOrNull() ?: Triple(7 * 60 + 30, 20 * 60, true)
         val zone = ZoneId.systemDefault()
         fun next(minutes: Int): Long {
             val today = LocalDate.now(zone).atStartOfDay(zone).plusMinutes(minutes.toLong()).toInstant().toEpochMilli()
             return if (today > nowMs) today else today + TimeUnit.DAYS.toMillis(1)
         }
         listOf(Triple(MORNING, morning, true), Triple(EVENING, evening, false)).forEach { (key, minutes, isMorning) ->
-            if (!on(c, key)) { manager.cancelUniqueWork(key); return@forEach }
+            if (!on(c, key) || (!isMorning && !eveningAllowed)) { manager.cancelUniqueWork(key); return@forEach }
             val request = OneTimeWorkRequestBuilder<FoodReminderWorker>().setInputData(workDataOf("morning" to isMorning))
                 .setInitialDelay(next(minutes) - nowMs, TimeUnit.MILLISECONDS).build()
             manager.enqueueUniqueWork(key, ExistingWorkPolicy.REPLACE, request)
