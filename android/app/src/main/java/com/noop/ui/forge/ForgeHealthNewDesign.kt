@@ -190,7 +190,7 @@ private fun focusLinks(area: FocusArea, context: android.content.Context): List<
             FocusLink(R.string.forge_fl_workouts, R.string.forge_fl_workouts_sub, androidx.compose.material.icons.Icons.Rounded.CalendarMonth, c.effort, MoreDest.Workouts))
         FocusArea.Sleep -> listOf(FocusLink(R.string.forge_fl_sleep, R.string.forge_fl_sleep_sub, I.Bedtime, c.rest, action = "sleep"),
             FocusLink(R.string.forge_fl_alarm, R.string.forge_fl_alarm_sub, androidx.compose.material.icons.Icons.Rounded.Alarm, c.rest, MoreDest.Alarms))
-        FocusArea.Vitals -> listOf(FocusLink(R.string.forge_fl_hr, R.string.forge_fl_hr_sub, androidx.compose.material.icons.Icons.Rounded.MonitorHeart, red, MoreDest.Health),
+        FocusArea.Vitals -> listOf(FocusLink(R.string.forge_fl_hr, R.string.forge_fl_hr_sub, androidx.compose.material.icons.Icons.Rounded.MonitorHeart, red, action = "fullDay"),
             FocusLink(R.string.forge_fl_ecg, R.string.forge_fl_ecg_sub, I.Favorite, pink, MoreDest.Ecg),
             FocusLink(R.string.forge_fl_rhythm, R.string.forge_fl_rhythm_sub, androidx.compose.material.icons.Icons.Rounded.GraphicEq, pink, MoreDest.BeatRhythm))
         FocusArea.Body -> listOfNotNull(FocusLink(R.string.forge_fl_weight, R.string.forge_fl_weight_sub, androidx.compose.material.icons.Icons.Rounded.MonitorWeight, blue, MoreDest.Body),
@@ -218,7 +218,8 @@ private fun focusLinks(area: FocusArea, context: android.content.Context): List<
 /**
  * A focus area's own page, as iOS's `ForgeFocusView`: the area's measures as tiles with their last 30 values (Body adds
  * each finished day's burn), then the area's pages under "In this area". [onAction] handles links that are not a More
- * page: "sleep" (the Sleep tab), "trends" and "cycle".
+ * page: "sleep" (the Sleep tab), "trends", "cycle" and "fullDay" (the Deep Timeline, the whole day's heart rate as on
+ * iOS, where this link opens `FullDayChartView`; the Health page only holds the live minutes since it opened).
  */
 @Composable
 internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit,

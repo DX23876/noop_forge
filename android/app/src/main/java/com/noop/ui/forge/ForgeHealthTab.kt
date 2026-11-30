@@ -138,6 +138,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
     var weeklyOpen by remember { mutableStateOf(false) }
     var cycleOpen by remember { mutableStateOf(false) }
     var cycleLogFirst by remember { mutableStateOf(false) }
+    var fullDayOpen by remember { mutableStateOf(false) }
     var focus by remember { mutableStateOf<FocusArea?>(null) }
     val selectTab = LocalForgeTabSelect.current
 
@@ -298,7 +299,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                 FocusAreaPage(area, viewModel, onBack = { focus = null }, onOpen = { focus = null; open(it) },
                               onOpenVital = { vitalKey = it },
                               onAction = { a -> focus = null; when (a) { "sleep" -> selectTab(ForgeTab.Sleep); "trends" -> trendsOpen = true
-                                  "cycle" -> cycleOpen = true } })
+                                  "cycle" -> cycleOpen = true; "fullDay" -> fullDayOpen = true } })
             }
         }
     }
@@ -340,6 +341,13 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             ForgeSceneBackdrop(ForgeBackdrop.Sky) {
                 Hosted(null, onBack = { vitalKey = null }) { com.noop.ui.VitalDetailScreen(viewModel, key, ask) }
             }
+        }
+    }
+    if (fullDayOpen) {
+        // The whole day's heart rate from the store, as the day-heart card opens it. The Health page's chart holds
+        // only the minutes since it opened, which is not what "The whole day, beat by beat" promises.
+        ForgeOverlayPage(onDismiss = { fullDayOpen = false }) {
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) { com.noop.ui.FullDayChartScreen(vm = viewModel, onBack = { fullDayOpen = false }) }
         }
     }
     if (trendsOpen) {
