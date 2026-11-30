@@ -5130,7 +5130,7 @@
     <string name="forge_gd_t_done">Balken voll: Ziel erreicht</string>
     <string name="forge_gd_protected">Geschützte Woche: Serie bleibt</string>
     <string name="forge_gd_s1">Sammeln: 642 von 1.000 km</string>
-    <string name="forge_gd_s2">Wert erreichen: 96 kg, Ziel 80</string>
+    <string name="forge_gd_s2">Wert erreichen: %1$s, Ziel %2$s</string>
     <string name="forge_gd_s3">Bestwert schlagen: 8,4 von 10 km</string>
     <string name="forge_gd_s4">Rhythmus halten: 3× pro Woche</string>
     <string name="forge_gd_s5">Schnitt heben: 7 h 34 min</string>
@@ -5733,6 +5733,7 @@
     <string name="diet_steer_manual">Nur ich</string>
     <string name="diet_dial_kcal">Kalorien am Tag</string>
     <string name="diet_dial_protein">Eiweiß pro kg</string>
+    <string name="diet_dial_protein_lb">Eiweiß pro lb</string>
     <string name="diet_dial_carbs">Kohlenhydrate vom Rest</string>
     <string name="diet_effort_easy">Leicht durchzuhalten</string>
     <string name="diet_effort_doable">Gut machbar</string>
@@ -8189,7 +8190,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="wt_weight">Gewicht</string>
     <string name="wt_date">Datum</string>
     <string name="wt_note">Notiz</string>
-    <string name="wt_weight_invalid">Gib ein Gewicht zwischen 20 und 400 kg ein.</string>
+    <string name="wt_weight_invalid">Gib ein Gewicht zwischen %1$s und %2$s ein.</string>
     <string name="wt_new_date">Neuer Termin</string>
     <string name="wt_edit_date">Termin bearbeiten</string>
     <string name="wt_date_name">Name, etwa Urlaub</string>

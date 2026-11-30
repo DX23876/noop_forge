@@ -373,9 +373,15 @@ struct DietPlannerView: View {
                                                                          set: { draft.fixedKcal = $0 }),
                      range: 1_200...6_000, step: 25, text: { "\(FoodText.kcal($0)) kcal" })
             }
-            dial(String(localized: "Protein per kg"), value: Binding(get: { draft.proteinPerKg ?? DietTargets.proteinPerKg(goal: draft.goal, strength: draft.strength) + draft.form.proteinBonusPerKg },
-                                                                     set: { draft.proteinPerKg = $0 }),
-                 range: 1.2...2.4, step: 0.1, text: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) + " g" })
+            // Stored per kilogram; under Imperial it reads per pound (1.6 g per kg is about 0.73 g per lb).
+            dial(DietText.unitSystem == .imperial ? String(localized: "Protein per lb") : String(localized: "Protein per kg"),
+                 value: Binding(get: { draft.proteinPerKg ?? DietTargets.proteinPerKg(goal: draft.goal, strength: draft.strength) + draft.form.proteinBonusPerKg },
+                                set: { draft.proteinPerKg = $0 }),
+                 range: 1.2...2.4, step: 0.1, text: {
+                     DietText.unitSystem == .imperial
+                         ? UnitFormatter.localizedMark(String(format: "%.2f", $0 / UnitFormatter.poundsPerKilogram)) + " g"
+                         : UnitFormatter.localizedMark(String(format: "%.1f", $0)) + " g"
+                 })
             if draft.form.carbCapG == nil {
                 dial(String(localized: "Carbs of the rest"), value: Binding(get: { draft.carbShareOfRest ?? draft.form.carbShareOfRest },
                                                                             set: { draft.carbShareOfRest = $0 }),

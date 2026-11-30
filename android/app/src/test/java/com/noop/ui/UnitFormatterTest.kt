@@ -87,6 +87,13 @@ class UnitFormatterTest {
         assertEquals("164.2 lb", UnitFormatter.massFromKilograms(74.5, UnitSystem.IMPERIAL))
     }
 
+    @Test
+    fun massTextFollowsTheUnitSystem() {
+        assertEquals("80 kg", UnitFormatter.massText(80.0, UnitSystem.METRIC))
+        assertEquals("212 lb", UnitFormatter.massText(96.0, UnitSystem.IMPERIAL, 0))
+        assertEquals(80.0, UnitFormatter.massValue(80.0, UnitSystem.METRIC), 0.0)
+    }
+
     // --- Height formatting ---
 
     @Test

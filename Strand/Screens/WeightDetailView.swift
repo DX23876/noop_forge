@@ -860,7 +860,7 @@ struct WeightLogSheet: View {
                     DatePicker("When", selection: $at, in: ...Date())
                 } footer: {
                     if !text.isEmpty && parsedKg == nil {
-                        Text("Enter a weight between \(Int(GoalMeasure.weightTrend.minVal)) and \(Int(GoalMeasure.weightTrend.maxVal)) kg.")
+                        Text("Enter a weight between \(UnitFormatter.massText(GoalMeasure.weightTrend.minVal, system: unitSystem, maxDigits: 0)) and \(UnitFormatter.massText(GoalMeasure.weightTrend.maxVal, system: unitSystem, maxDigits: 0)).")
                             .foregroundStyle(StrandPalette.metricAmber)
                     }
                 }
@@ -943,7 +943,7 @@ struct WeightLogSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, NoopMetrics.space4)
                 if !text.isEmpty && parsedKg == nil {
-                    Text("Enter a weight between \(Int(GoalMeasure.weightTrend.minVal)) and \(Int(GoalMeasure.weightTrend.maxVal)) kg.")
+                    Text("Enter a weight between \(UnitFormatter.massText(GoalMeasure.weightTrend.minVal, system: unitSystem, maxDigits: 0)) and \(UnitFormatter.massText(GoalMeasure.weightTrend.maxVal, system: unitSystem, maxDigits: 0)).")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.statusWarningForeground)
                 }

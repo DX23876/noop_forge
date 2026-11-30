@@ -5132,5 +5132,11 @@
   "Every 10 beats per minute higher went with about 9 % higher risk of dying early.": "心率每高 10 次/分钟，过早死亡的风险约高 9 %。",
   "Body fat counts, not the number on the scale.": "重要的是体脂，而不是体重秤上的数字。",
   "Every 10 percentage points more body fat went with about 11 % higher risk of dying early. Less than recommended earns no extra years here.": "体脂每多 10 个百分点，过早死亡的风险约高 11 %。低于推荐值在这里不会带来额外的年数。",
-  "1.0× is ageing in real time.": "1.0× 表示按日历时间衰老。"
+  "1.0× is ageing in real time.": "1.0× 表示按日历时间衰老。",
+  "Measured %@ ml/kg/min at %@, converted to %@.": "在 %2$@时测得 %1$@ ml/kg/min，已换算为 %3$@。",
+  "Enter a weight between %@ and %@.": "请输入 %@ 到 %@之间的体重。",
+  "Reach a value: %@, target %@": "达到数值：%@，目标 %@",
+  "Protein per lb": "每磅蛋白质",
+  "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number.": "%@数字 :%@高于您估计的最多一分之一%@用于此运动。 估计是投影,而不是你搭的电梯——但请检查数字。",
+  "e.g. Get to 170 lb": "例如:达到170磅"
 }

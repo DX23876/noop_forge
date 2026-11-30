@@ -39,9 +39,7 @@ enum DietText {
 
     /// The unit system the diet pages show body weight in: the one chosen under Settings › Units. Every weight on
     /// these pages goes through `weight` and `snappedGoalKg`, which read it here, so they cannot disagree.
-    static var unitSystem: UnitSystem {
-        UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
-    }
+    static var unitSystem: UnitSystem { UnitPrefs.bodySystem }
 
     /// A body weight stored in kilograms, shown in the wearer's unit: "80.5 kg", or "177.5 lb" under Imperial. These
     /// pages printed kilograms whatever the unit setting said, so an Imperial wearer was asked for a goal in kg.

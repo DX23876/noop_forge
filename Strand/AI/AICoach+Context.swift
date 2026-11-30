@@ -38,6 +38,20 @@ extension AICoachEngine {
     /// the strongest available lever on prose, and it belongs in the context rather than in
     /// `defaultSystemPrompt` because that prompt is user-editable — an instruction there would miss every
     /// wearer who has customised it.
+    /// The weight-unit twin of `effortAxisNote`: every weight in the context is in kilograms, and a coach that
+    /// quotes "you are down 1.2 kg" to someone who reads pounds everywhere else in the app is the same wrong
+    /// readout as a hard-coded "kg" on a screen. Emitted only when a pound unit is in use, so a metric
+    /// install's context stays byte-identical.
+    nonisolated static func weightUnitNote(body: UnitSystem, training: TrainingWeightUnit) -> String? {
+        let bodyPounds = body == .imperial, liftPounds = training == .pounds
+        guard bodyPounds || liftPounds else { return nil }
+        let what = bodyPounds && liftPounds ? "body weight and lifting loads"
+            : bodyPounds ? "body weight (lifting loads stay in kilograms)" : "lifting loads (body weight stays in kilograms)"
+        return "WEIGHT UNITS — this user's app shows \(what) in pounds. Every weight below is in kilograms and "
+            + "any weight you pass to a tool stays in kilograms. When you quote one of those weights back "
+            + "to them, convert it (1 kg = 2.205 lb) and write lb."
+    }
+
     nonisolated static func effortAxisNote(scale: EffortScale) -> String? {
         guard scale == .whoop else { return nil }
         let max = UnitFormatter.effortScaleMax(scale)
@@ -64,6 +78,9 @@ extension AICoachEngine {
                             "\(Int(profile.heightCm.rounded())) cm",
                             "HRmax \(profile.hrMax) bpm"]
         lines.append("Profile: " + profileParts.joined(separator: ", "))
+        if let note = Self.weightUnitNote(body: UnitPrefs.bodySystem, training: TrainingPreferences.weightUnit) {
+            lines.append(note)
+        }
         // The goal as a REAL goal: weeks remaining, required change, phase, and the safety verdict —
         // not the bare sentence the old free-text field could only offer.
         if includeGoals, let goalsBlock = goalsBlock(profile: profile) { lines.append(goalsBlock) }
@@ -134,6 +151,9 @@ extension AICoachEngine {
         let profile = repo.coachProfile()
         lines.append("Profile: age \(profile.age), \(profile.sex), \(Int(profile.weightKg.rounded())) kg, "
                      + "\(Int(profile.heightCm.rounded())) cm, HRmax \(profile.hrMax) bpm")
+        if let note = Self.weightUnitNote(body: UnitPrefs.bodySystem, training: TrainingPreferences.weightUnit) {
+            lines.append(note)
+        }
         guard !days.isEmpty else {
             lines.append("No wearable data is available yet. Do not invent a trend or a recovery score.")
             return lines.joined(separator: "\n")

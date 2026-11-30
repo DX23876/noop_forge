@@ -139,6 +139,22 @@ struct CoachGoal: Codable, Identifiable, Equatable {
             }
         }
 
+        /// The unit shown to the wearer: pounds for a weight goal under Imperial, otherwise `unit`. The stored
+        /// baseline, target and waypoints stay in `unit`; only what is shown and typed changes.
+        var shownUnit: String {
+            self == .weight ? UnitFormatter.massUnit(UnitPrefs.bodySystem) : unit
+        }
+
+        /// A stored value in the unit shown to the wearer (`shownUnit`).
+        func shown(_ value: Double) -> Double {
+            self == .weight ? UnitFormatter.massValue(value, system: UnitPrefs.bodySystem) : value
+        }
+
+        /// A value the wearer typed in `shownUnit`, back into the stored `unit`.
+        func stored(fromShown value: Double) -> Double {
+            self == .weight ? UnitFormatter.kilograms(fromMass: value, system: UnitPrefs.bodySystem) : value
+        }
+
         /// True when this kind carries a baseline/target pair worth doing arithmetic on — a progress
         /// fraction, a pace trend, a feasibility verdict and the safety gate all hang off this.
         ///

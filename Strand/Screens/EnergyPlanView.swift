@@ -20,6 +20,9 @@ import WhoopStore
 // presentation only; all nutrition precedence and energy calculations remain unchanged.
 
 struct EnergyPlanView: View {
+    /// The weekly rate follow Settings › Units; observed so a switch redraws it.
+    @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
+    private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
     @EnvironmentObject var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     #if os(iOS)

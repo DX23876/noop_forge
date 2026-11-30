@@ -149,7 +149,7 @@ enum StrengthPlanGate {
                 .max()
             guard let heaviest, heaviest > best * loadCeilingFraction else { continue }
             out.append(String(localized:
-                "\(exercise.title): \(String(format: "%.1f", heaviest)) kg is above your estimated one-rep max of \(String(format: "%.1f", best)) kg for this movement. The estimate is a projection, not a lift you made — but check the number."))
+                "\(exercise.title): \(TrainingPreferences.formattedWeight(heaviest)) is above your estimated one-rep max of \(TrainingPreferences.formattedWeight(best)) for this movement. The estimate is a projection, not a lift you made — but check the number."))
         }
         return out
     }

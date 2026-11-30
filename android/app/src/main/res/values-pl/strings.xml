@@ -5137,7 +5137,7 @@
     <string name="forge_gd_t_done">Pełny pasek: cel osiągnięty</string>
     <string name="forge_gd_protected">Chroniony tydzień: seria zachowana</string>
     <string name="forge_gd_s1">Zbieraj: 642 z 1000 km</string>
-    <string name="forge_gd_s2">Osiągnij wartość: 96 kg, cel 80</string>
+    <string name="forge_gd_s2">Osiągnij wartość: %1$s, cel %2$s</string>
     <string name="forge_gd_s3">Pobij rekord: 8,4 z 10 km</string>
     <string name="forge_gd_s4">Utrzymaj rytm: 3× w tygodniu</string>
     <string name="forge_gd_s5">Podnieś średnią: 7 h 34 min</string>
@@ -5741,6 +5741,7 @@
     <string name="diet_steer_manual">Tylko ja</string>
     <string name="diet_dial_kcal">Kalorie dziennie</string>
     <string name="diet_dial_protein">Białko na kg</string>
+    <string name="diet_dial_protein_lb">Białko na lb</string>
     <string name="diet_dial_carbs">Węglowodany z reszty</string>
     <string name="diet_effort_easy">Łatwy na co dzień</string>
     <string name="diet_effort_doable">Wykonalny</string>
@@ -8234,7 +8235,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="wt_weight">Waga</string>
     <string name="wt_date">Data</string>
     <string name="wt_note">Notatka</string>
-    <string name="wt_weight_invalid">Podaj wagę od 20 do 400 kg.</string>
+    <string name="wt_weight_invalid">Podaj wagę od %1$s do %2$s.</string>
     <string name="wt_new_date">Nowa data</string>
     <string name="wt_edit_date">Edytuj datę</string>
     <string name="wt_date_name">Nazwa, np. Urlop</string>

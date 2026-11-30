@@ -86,6 +86,12 @@ enum UnitPrefs {
     static let systemKey = "units.system"
     /// Exercise distance + pace. Empty/unset follows `systemKey`, preserving the pre-#1913 behaviour.
     static let distanceSystemKey = "units.distance"
+
+    /// The body-measurement system as stored, for code that is not a view observing `systemKey` (formatters,
+    /// static text). Metric when unset, as everywhere else.
+    static var bodySystem: UnitSystem {
+        UnitSystem(rawValue: UserDefaults.standard.string(forKey: systemKey) ?? "") ?? .metric
+    }
     /// Temperature override. Empty string = "follow body measurements" (the default).
     static let temperatureKey = "units.temperature"
 
@@ -299,6 +305,25 @@ enum UnitFormatter {
         let text = abs(shown).formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
         let sign = shown < 0 ? "−" : (signed ? "+" : "")
         return "\(sign)\(text) \(massUnit(system))"
+    }
+
+    /// A mass given in KILOGRAMS as a number in the wearer's unit: pounds under Imperial, else unchanged.
+    /// For charts, sliders and text fields that hold the shown number rather than the stored one.
+    static func massValue(_ kg: Double, system: UnitSystem) -> Double {
+        system == .imperial ? kgToPounds(kg) : kg
+    }
+
+    /// The inverse of `massValue`: a number typed or picked in the wearer's unit, back to kilograms for storage.
+    static func kilograms(fromMass value: Double, system: UnitSystem) -> Double {
+        system == .imperial ? value / poundsPerKilogram : value
+    }
+
+    /// A mass given in KILOGRAMS as text in the wearer's unit with at most `maxDigits` decimals: "80.5 kg",
+    /// "177.5 lb". The one place a body weight sentence gets its number and unit from, so a sentence never
+    /// carries a hard-coded "kg" beside a number that may be in pounds.
+    static func massText(_ kg: Double, system: UnitSystem, maxDigits: Int = 1) -> String {
+        massValue(kg, system: system).formatted(.number.precision(.fractionLength(0...maxDigits)))
+            + " " + massUnit(system)
     }
 
     // MARK: Height (stored cm)

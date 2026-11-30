@@ -186,8 +186,8 @@ struct CoachGoalOnboardingFlow: View {
             }
             if draft.kind.isQuantified {
                 HStack(spacing: 10) {
-                    field("From (\(draft.kind.unit))", placeholder: "now", text: $draft.baselineText, numeric: true)
-                    field("To (\(draft.kind.unit))", placeholder: "target", text: $draft.targetText, numeric: true)
+                    field("From (\(draft.kind.shownUnit))", placeholder: "now", text: $draft.baselineText, numeric: true)
+                    field("To (\(draft.kind.shownUnit))", placeholder: "target", text: $draft.targetText, numeric: true)
                 }
                 // Same gate as the one-page editor, said out loud for the same reason as the title
                 // note above: "Next" is disabled, so the step has to explain itself.
@@ -278,7 +278,7 @@ struct CoachGoalOnboardingFlow: View {
     private var confirmSummary: String {
         var parts: [String] = [String(localized: "\(draft.kind.label.localizedCatalogValue) goal")]
         if draft.kind.isQuantified, let target = Double(draft.targetText.replacingOccurrences(of: ",", with: ".")) {
-            parts.append(String(format: "target %g %@", target, draft.kind.unit))
+            parts.append(String(format: "target %g %@", target, draft.kind.shownUnit))
         }
         if draft.hasTargetDate {
             parts.append(String(localized: "by \(draft.targetDate.formatted(date: .abbreviated, time: .omitted))"))
@@ -320,7 +320,7 @@ struct CoachGoalOnboardingFlow: View {
         case .sleep:       return "e.g. Sleep 7.5 hours a night"
         case .strength:    return "e.g. Get back to full-body strength work"
         case .hardSets:    return "e.g. 18 hard sets a week for legs"
-        case .weight:      return "e.g. Get to 78 kg"
+        case .weight:      return UnitPrefs.bodySystem == .imperial ? "e.g. Get to 170 lb" : "e.g. Get to 78 kg"
         case .stress:      return "e.g. Fewer high-stress days each week"
         case .recovery:    return "e.g. Wake up feeling more recovered"
         // Catalog areas are not offered here (`templateFreeCases`); they share the open placeholder.

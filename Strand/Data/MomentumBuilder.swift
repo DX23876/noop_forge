@@ -604,7 +604,7 @@ extension MomentumBuilder {
             }
             if let m = hero.nextMilestone {
                 i.nextMilestone = (goal: hero.goal.title,
-                                   value: "\(Int(m.value.rounded())) \(hero.goal.kind.unit)",
+                                   value: "\(Int(hero.goal.kind.shown(m.value).rounded())) \(hero.goal.kind.shownUnit)",
                                    isWeight: hero.goal.kind == .weight)
             }
             if hero.currentStreak > 0 { i.goalStreak = (weeks: hero.currentStreak, goal: hero.goal.title) }

@@ -5177,7 +5177,7 @@
     <string name="forge_gd_t_done">Bar full: goal reached</string>
     <string name="forge_gd_protected">Protected week: series kept</string>
     <string name="forge_gd_s1">Collect: 642 of 1,000 km</string>
-    <string name="forge_gd_s2">Reach a value: 96 kg, target 80</string>
+    <string name="forge_gd_s2">Reach a value: %1$s, target %2$s</string>
     <string name="forge_gd_s3">Beat your best: 8.4 of 10 km</string>
     <string name="forge_gd_s4">Keep a rhythm: 3× a week</string>
     <string name="forge_gd_s5">Raise an average: 7 h 34 min</string>
@@ -5787,6 +5787,7 @@
     <string name="diet_steer_manual">Only me</string>
     <string name="diet_dial_kcal">Calories a day</string>
     <string name="diet_dial_protein">Protein per kg</string>
+    <string name="diet_dial_protein_lb">Protein per lb</string>
     <string name="diet_dial_carbs">Carbs of the rest</string>
     <string name="diet_effort_easy">Easy to live with</string>
     <string name="diet_effort_doable">Doable</string>
@@ -8222,7 +8223,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="wt_weight">Weight</string>
     <string name="wt_date">Date</string>
     <string name="wt_note">Note</string>
-    <string name="wt_weight_invalid">Enter a weight between 20 and 400 kg.</string>
+    <string name="wt_weight_invalid">Enter a weight between %1$s and %2$s.</string>
     <string name="wt_new_date">New date</string>
     <string name="wt_edit_date">Edit date</string>
     <string name="wt_date_name">Name, like Holiday</string>

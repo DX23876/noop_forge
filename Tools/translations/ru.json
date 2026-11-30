@@ -5008,5 +5008,11 @@
   "Every 10 beats per minute higher went with about 9 % higher risk of dying early.": "Каждые лишние 10 ударов в минуту сопровождались риском ранней смерти примерно на 9 % выше.",
   "Body fat counts, not the number on the scale.": "Важна доля жира, а не цифра на весах.",
   "Every 10 percentage points more body fat went with about 11 % higher risk of dying early. Less than recommended earns no extra years here.": "Каждые 10 процентных пунктов жира сверх нормы сопровождались риском ранней смерти примерно на 11 % выше. Меньше рекомендованного дополнительных лет здесь не даёт.",
-  "1.0× is ageing in real time.": "1,0× — старение в реальном времени."
+  "1.0× is ageing in real time.": "1,0× — старение в реальном времени.",
+  "Measured %@ ml/kg/min at %@, converted to %@.": "Измерено %@ мл/кг/мин при %@, пересчитано на %@.",
+  "Enter a weight between %@ and %@.": "Введите вес от %@ до %@.",
+  "Reach a value: %@, target %@": "Достичь значения: %@, цель %@",
+  "Protein per lb": "Белок на фунт",
+  "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number.": "%@: %@ превышают ваш предполагаемый максимум одной реполя — %@ для этого движения. Оценка — это прогноз, а не совершенная работа — но проверьте цифру.",
+  "e.g. Get to 170 lb": "напр., достичь 170 фунтов"
 }

@@ -5031,5 +5031,11 @@
   "Every 10 beats per minute higher went with about 9 % higher risk of dying early.": "Cada 10 latidos por minuto más se asociaron con un riesgo un 9 % mayor de morir antes de tiempo.",
   "Body fat counts, not the number on the scale.": "Cuenta la grasa corporal, no el número de la báscula.",
   "Every 10 percentage points more body fat went with about 11 % higher risk of dying early. Less than recommended earns no extra years here.": "Cada 10 puntos porcentuales más de grasa corporal se asociaron con un riesgo un 11 % mayor de morir antes de tiempo. Tener menos de lo recomendado no da años extra aquí.",
-  "1.0× is ageing in real time.": "1,0× significa envejecer en tiempo real."
+  "1.0× is ageing in real time.": "1,0× significa envejecer en tiempo real.",
+  "Measured %@ ml/kg/min at %@, converted to %@.": "Medido %@ ml/kg/min con %@, convertido a %@.",
+  "Enter a weight between %@ and %@.": "Introduce un peso entre %@ y %@.",
+  "Reach a value: %@, target %@": "Alcanzar un valor: %@, objetivo %@",
+  "Protein per lb": "Proteína por lb",
+  "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number.": "%@: %@ supera tu máximo estimado de un repetición de %@ para este movimiento. La estimación es una proyección, no un levantamiento — pero revisa la cifra.",
+  "e.g. Get to 170 lb": "p. ej. Llegar a 170 lb"
 }

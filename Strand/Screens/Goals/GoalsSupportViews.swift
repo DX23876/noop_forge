@@ -93,7 +93,10 @@ struct GoalsIntroSheet: View {
             shapeRow(icon: "sum", text: "Collect: 642 of 1,000 km") {
                 PaceTrack(fraction: 0.64, tint: StrandPalette.statusPositive, height: 6)
             }
-            shapeRow(icon: "arrow.down.right", text: "Reach a value: 96 kg, target 80") {
+            // The example weight in the wearer's unit, so Imperial does not read "96 kg" here.
+            let units = UnitPrefs.bodySystem
+            shapeRow(icon: "arrow.down.right",
+                     text: "Reach a value: \(UnitFormatter.massText(96, system: units, maxDigits: 0)), target \(String(Int(UnitFormatter.massValue(80, system: units).rounded())))") {
                 PaceTrack(fraction: 0.2, tint: StrandPalette.statusPositive, height: 6)
             }
             shapeRow(icon: "flag.checkered", text: "Beat your best: 8.4 of 10 km") {

@@ -85,8 +85,8 @@ final class GoalOnboardingDraft: ObservableObject {
     /// confirm step previews and what gets saved can never disagree.
     var goal: CoachGoal {
         CoachGoal(kind: kind, title: title,
-                  baseline: Double(baselineText.replacingOccurrences(of: ",", with: ".")),
-                  target: Double(targetText.replacingOccurrences(of: ",", with: ".")),
+                  baseline: Double(baselineText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
+                  target: Double(targetText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
                   targetDate: hasTargetDate ? targetDate : nil,
                   motivation: motivation,
                   motivationTags: CoachGoal.MotivationTag.allCases.filter { motivationTags.contains($0) },

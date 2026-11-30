@@ -553,6 +553,7 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val last = values.lastOrNull().takeIf { key != "steps" || com.noop.ui.isRunningDay(points.lastOrNull()?.first) }
     val units = UnitPrefs.system(context)
     val text = last?.let { v -> when (key) {
+        "weight" -> "%.1f".format(java.util.Locale.getDefault(), com.noop.ui.UnitFormatter.massValue(v, bodyUnits))
         "stress" -> stressWord(v)
         "steps" -> java.text.NumberFormat.getIntegerInstance().format(Math.round(v))
         "ageless" -> Math.round(v).toString()

@@ -91277,70 +91277,6 @@
         }
       }
     },
-    "%@: %@ kg is above your estimated one-rep max of %@ kg for this movement. The estimate is a projection, not a lift you made — but check the number." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ kg liegt über deinem geschätzten Ein-Wiederholungs-Maximum von %@ kg für diese Bewegung. Die Schätzung ist eine Projektion, kein Gewicht, das du gehoben hast – aber überprüfe die Zahl."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@: %2$@ kg is above your estimated one-rep max of %3$@ kg for this movement. The estimate is a projection, not a lift you made — but check the number."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ kg supera tu máximo estimado de un repetición de %@ kg para este movimiento. La estimación es una proyección, no un levantamiento — pero revisa la cifra."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ kg dépasse votre estimation de la charge maximale d’un seul mouvement de %@ kg. Cette estimation est une projection, pas une répétition réelle — vérifiez le chiffre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ kg è sopra la tua stima di massimo di un ripetimento di %@ kg per questo movimento. La stima è una proiezione, non un sollevamento effettivamente eseguito — ma controlla il valore."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ kg jest powyżej szacowanej maksymalnej jednej próby tego ruchu — %@ kg. Szacunek jest prognozą, a nie faktem — sprawdź liczbę."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ kg está acima do seu máximo estimado de um rep de %@ kg para este movimento. A estimativa é uma projeção, não um levantamento que você fez — mas verifique o número."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ кг превышают ваш предполагаемый максимум одной реполя — %@ кг для этого движения. Оценка — это прогноз, а не совершенная работа — но проверьте цифру."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@数字 :%@千克高于您估计的最多一分之一%@用于此运动。 估计是投影,而不是你搭的电梯——但请检查数字。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@數字 :%@千克高於您估計的最多一分之一%@用於此運動。 估計是投影,而不是你搭的電梯——但請檢查數字。"
-          }
-        }
-      }
-    },
     "%@: %@ last night, %lld percent of the night" : {
       "localizations" : {
         "de" : {
@@ -248755,70 +248691,6 @@
         }
       }
     },
-    "Enter a weight between %lld and %lld kg." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gib ein Gewicht zwischen %lld und %lld kg ein."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter a weight between %lld and %lld kg."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Introduce un peso entre %lld y %lld kg."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez un poids compris entre %lld et %lld kg."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inserisci un peso compreso tra %lld e %lld kg."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wprowadź wagę od %lld do %lld kg."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Introduz um peso entre %lld e %lld kg."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Введите вес от %lld до %lld кг."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请输入 %lld 到 %lld 千克之间的体重。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請輸入 %lld 到 %lld 公斤之間的體重。"
-          }
-        }
-      }
-    },
     "Enter NOOP" : {
       "localizations" : {
         "de" : {
@@ -372161,70 +372033,6 @@
         }
       }
     },
-    "Measured %@ ml/kg/min at %@ kg, converted to %@ kg." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemessen %@ ml/kg/min bei %@ kg, umgerechnet auf %@ kg."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measured %@ ml/kg/min at %@ kg, converted to %@ kg."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medido %@ ml/kg/min con %@ kg, convertido a %@ kg."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesurée à %@ ml/kg/min pour %@ kg, convertie pour %@ kg."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Misurato %@ ml/kg/min a %@ kg, convertito a %@ kg."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmierzono %@ ml/kg/min przy %@ kg, przeliczono na %@ kg."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medido %@ ml/kg/min com %@ kg, convertido para %@ kg."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Измерено %@ мл/кг/мин при %@ кг, пересчитано на %@ кг."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %2$@ 公斤时测得 %1$@ ml/kg/min，已换算为 %3$@ 公斤。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 %2$@ 公斤時測得 %1$@ ml/kg/min，已換算為 %3$@ 公斤。"
-          }
-        }
-      }
-    },
     "measured %@, target %@" : {
       "localizations" : {
         "de" : {
@@ -457455,70 +457263,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "達到一個距離"
-          }
-        }
-      }
-    },
-    "Reach a value: 96 kg, target 80" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wert erreichen: 96 kg, Ziel 80"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reach a value: 96 kg, target 80"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcanzar un valor: 96 kg, objetivo 80"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Atteindre une valeur : 96 kg, cible 80"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raggiungere un valore: 96 kg, obiettivo 80"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Osiągnij wartość: 96 kg, cel 80"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcançar um valor: 96 kg, objetivo 80"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Достичь значения: 96 кг, цель 80"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "达到数值：96 公斤，目标 80"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "達到數值：96 公斤，目標 80"
           }
         }
       }
@@ -755789,6 +755533,390 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天還沒有紀錄"
+          }
+        }
+      }
+    },
+    "Enter a weight between %@ and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight between %@ and %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib ein Gewicht zwischen %@ und %@ ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un peso entre %@ y %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un poids compris entre %@ et %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduz um peso entre %@ e %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadź wagę od %@ do %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un peso compreso tra %@ e %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите вес от %@ до %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入 %@ 到 %@之间的体重。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入 %@ 到 %@之間的體重。"
+          }
+        }
+      }
+    },
+    "Measured %@ ml/kg/min at %@, converted to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measured %@ ml/kg/min at %@, converted to %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemessen %@ ml/kg/min bei %@, umgerechnet auf %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido %@ ml/kg/min con %@, convertido a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesurée à %@ ml/kg/min pour %@, convertie pour %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido %@ ml/kg/min com %@, convertido para %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmierzono %@ ml/kg/min przy %@, przeliczono na %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misurato %@ ml/kg/min a %@, convertito a %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измерено %@ мл/кг/мин при %@, пересчитано на %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %2$@时测得 %1$@ ml/kg/min，已换算为 %3$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %2$@時測得 %1$@ ml/kg/min，已換算為 %3$@。"
+          }
+        }
+      }
+    },
+    "Protein per lb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein per lb"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein pro lb"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteína por lb"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines par lb"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteína por lb"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Białko na lb"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteine per lb"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок на фунт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每磅蛋白质"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每磅蛋白質"
+          }
+        }
+      }
+    },
+    "Reach a value: %@, target %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reach a value: %@, target %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert erreichen: %@, Ziel %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanzar un valor: %@, objetivo %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atteindre une valeur : %@, cible %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcançar um valor: %@, objetivo %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osiągnij wartość: %@, cel %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raggiungere un valore: %@, obiettivo %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достичь значения: %@, цель %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "达到数值：%@，目标 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "達到數值：%@，目標 %@"
+          }
+        }
+      }
+    },
+    "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ liegt über deinem geschätzten Ein-Wiederholungs-Maximum von %@ für diese Bewegung. Die Schätzung ist eine Projektion, kein Gewicht, das du gehoben hast – aber überprüfe die Zahl."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ supera tu máximo estimado de un repetición de %@ para este movimiento. La estimación es una proyección, no un levantamiento — pero revisa la cifra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ dépasse votre estimation de la charge maximale d’un seul mouvement de %@. Cette estimation est une projection, pas une répétition réelle — vérifiez le chiffre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ está acima do seu máximo estimado de um rep de %@ para este movimento. A estimativa é uma projeção, não um levantamento que você fez — mas verifique o número."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ jest powyżej szacowanej maksymalnej jednej próby tego ruchu — %@. Szacunek jest prognozą, a nie faktem — sprawdź liczbę."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ è sopra la tua stima di massimo di un ripetimento di %@ per questo movimento. La stima è una proiezione, non un sollevamento effettivamente eseguito — ma controlla il valore."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ превышают ваш предполагаемый максимум одной реполя — %@ для этого движения. Оценка — это прогноз, а не совершенная работа — но проверьте цифру."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@数字 :%@高于您估计的最多一分之一%@用于此运动。 估计是投影,而不是你搭的电梯——但请检查数字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@數字 :%@高於您估計的最多一分之一%@用於此運動。 估計是投影,而不是你搭的電梯——但請檢查數字。"
+          }
+        }
+      }
+    },
+    "e.g. Get to 170 lb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Get to 170 lb"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. 170 lb erreichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej. Llegar a 170 lb"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ex. Atteindre 170 lb"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ex. Chegar a 170 lb"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "np. Osiągnąć 170 lb"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es. Raggiungere 170 lb"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "напр., достичь 170 фунтов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如:达到170磅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如:達到170磅"
           }
         }
       }

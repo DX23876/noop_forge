@@ -5076,7 +5076,7 @@
     <string name="forge_gd_t_done">进度条已满：目标达成</string>
     <string name="forge_gd_protected">受保护的一周：连续记录保留</string>
     <string name="forge_gd_s1">累计：1,000 公里中的 642</string>
-    <string name="forge_gd_s2">达到数值：96 公斤，目标 80</string>
+    <string name="forge_gd_s2">达到数值：%1$s，目标 %2$s</string>
     <string name="forge_gd_s3">超越最佳：10 公里中的 8.4</string>
     <string name="forge_gd_s4">保持节奏：每周 3 次</string>
     <string name="forge_gd_s5">提高平均：7 小时 34 分</string>
@@ -5675,6 +5675,7 @@
     <string name="diet_steer_manual">只有我</string>
     <string name="diet_dial_kcal">每日热量</string>
     <string name="diet_dial_protein">每公斤蛋白质</string>
+    <string name="diet_dial_protein_lb">每磅蛋白质</string>
     <string name="diet_dial_carbs">其余中的碳水</string>
     <string name="diet_effort_easy">容易融入生活</string>
     <string name="diet_effort_doable">可行</string>
@@ -8111,7 +8112,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="wt_weight">体重</string>
     <string name="wt_date">日期</string>
     <string name="wt_note">备注</string>
-    <string name="wt_weight_invalid">请输入 20 到 400 kg 之间的体重。</string>
+    <string name="wt_weight_invalid">请输入 %1$s 到 %2$s 之间的体重。</string>
     <string name="wt_new_date">新日期</string>
     <string name="wt_edit_date">编辑日期</string>
     <string name="wt_date_name">名称，例如假期</string>

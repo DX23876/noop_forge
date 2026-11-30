@@ -95,7 +95,7 @@ internal fun WeighInEditor(draft: WeighInDraft, fmt: WeightFormat, onCancel: () 
             }
             Text(stringResource(R.string.wt_water_footer), style = Forge.type.footnote, color = colors.textSecondary)
             if (text.isNotBlank() && kg == null) {
-                Text(stringResource(R.string.wt_weight_invalid), style = Forge.type.footnote,
+                Text(stringResource(R.string.wt_weight_invalid, com.noop.ui.UnitFormatter.massText(25.0, fmt.units, 0), com.noop.ui.UnitFormatter.massText(400.0, fmt.units, 0)), style = Forge.type.footnote,
                      color = ForgeTokens.Color.systemOrange.resolve())
             }
         }

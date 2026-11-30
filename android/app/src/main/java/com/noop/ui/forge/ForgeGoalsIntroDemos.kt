@@ -181,7 +181,14 @@ private fun ShapesDemo() {
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         row(R.string.forge_gd_s1) { PaceTrack(0.64f, green, 6.dp) }
-        row(R.string.forge_gd_s2) { PaceTrack(0.2f, green, 6.dp) }
+        // The example weight in the wearer's unit, so Imperial does not read "96 kg" here.
+        val units = com.noop.ui.UnitPrefs.system(androidx.compose.ui.platform.LocalContext.current)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.forge_gd_s2, com.noop.ui.UnitFormatter.massText(96.0, units, 0),
+                                Math.round(com.noop.ui.UnitFormatter.massValue(80.0, units)).toString()),
+                 style = Forge.type.caption, color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+            Box(Modifier.width(84.dp), contentAlignment = Alignment.CenterStart) { PaceTrack(0.2f, green, 6.dp) }
+        }
         row(R.string.forge_gd_s3) { PaceTrack(0.84f, green, 6.dp) }
         row(R.string.forge_gd_s4) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

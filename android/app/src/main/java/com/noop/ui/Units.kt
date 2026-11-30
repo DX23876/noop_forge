@@ -338,6 +338,17 @@ object UnitFormatter {
     /** Mass unit label only. "kg" / "lb". */
     fun massUnit(system: UnitSystem): String = if (system == UnitSystem.IMPERIAL) "lb" else "kg"
 
+    /** A mass in KILOGRAMS as a number in the wearer's unit (pounds under Imperial), as iOS `massValue`. */
+    fun massValue(kg: Double, system: UnitSystem): Double = if (system == UnitSystem.IMPERIAL) kgToPounds(kg) else kg
+
+    /**
+     * A mass in KILOGRAMS as text in the wearer's unit with at most [maxDigits] decimals ("80.5 kg", "177.5 lb"),
+     * as iOS `massText`: the one source a weight sentence takes its number and unit from.
+     */
+    fun massText(kg: Double, system: UnitSystem, maxDigits: Int = 1): String =
+        java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = maxDigits }
+            .format(massValue(kg, system)) + " " + massUnit(system)
+
     // MARK: Height (stored cm)
 
     /** cm → total inches. */

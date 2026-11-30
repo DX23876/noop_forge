@@ -517,8 +517,12 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                         }
                         if (draft.steering == "manual") Dial(stringResource(R.string.diet_dial_kcal), (draft.fixedKcal ?: r?.averageKcal ?: 2000.0), 1200f..6000f,
                             { "${kcalText(it)} kcal" }) { draft = draft.copy(fixedKcal = (it / 25).roundToInt() * 25.0) }
-                        Dial(stringResource(R.string.diet_dial_protein), draft.proteinPerKg ?: ((r?.proteinG ?: 0.0) / maxOf(1.0, person.weightKg)).coerceIn(1.2, 2.4),
-                             1.2f..2.4f, { String.format(Locale.getDefault(), "%.1f g", it) }) { draft = draft.copy(proteinPerKg = (it * 10).roundToInt() / 10.0) }
+                        // Stored per kilogram; under Imperial it reads per pound (1.6 g per kg is about 0.73 g per lb), as on iOS.
+                        val perLb = unitSystem == com.noop.ui.UnitSystem.IMPERIAL
+                        Dial(stringResource(if (perLb) R.string.diet_dial_protein_lb else R.string.diet_dial_protein),
+                             draft.proteinPerKg ?: ((r?.proteinG ?: 0.0) / maxOf(1.0, person.weightKg)).coerceIn(1.2, 2.4), 1.2f..2.4f,
+                             { if (perLb) String.format(Locale.getDefault(), "%.2f g", it / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM)
+                               else String.format(Locale.getDefault(), "%.1f g", it) }) { draft = draft.copy(proteinPerKg = (it * 10).roundToInt() / 10.0) }
                         if (draft.form != "lowCarb" && draft.form != "keto") Dial(stringResource(R.string.diet_dial_carbs), draft.carbShareOfRest ?: 0.55, 0.2f..0.8f,
                             { pct(it * 100) }) { draft = draft.copy(carbShareOfRest = (it * 20).roundToInt() / 20.0) }
                     }

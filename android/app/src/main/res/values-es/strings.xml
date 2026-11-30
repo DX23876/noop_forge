@@ -5119,7 +5119,7 @@
     <string name="forge_gd_t_done">Barra llena: objetivo logrado</string>
     <string name="forge_gd_protected">Semana protegida: racha conservada</string>
     <string name="forge_gd_s1">Acumular: 642 de 1000 km</string>
-    <string name="forge_gd_s2">Alcanzar un valor: 96 kg, objetivo 80</string>
+    <string name="forge_gd_s2">Alcanzar un valor: %1$s, objetivo %2$s</string>
     <string name="forge_gd_s3">Superar tu mejor marca: 8,4 de 10 km</string>
     <string name="forge_gd_s4">Mantener un ritmo: 3× por semana</string>
     <string name="forge_gd_s5">Subir una media: 7 h 34 min</string>
@@ -5719,6 +5719,7 @@
     <string name="diet_steer_manual">Solo yo</string>
     <string name="diet_dial_kcal">Calorías al día</string>
     <string name="diet_dial_protein">Proteína por kg</string>
+    <string name="diet_dial_protein_lb">Proteína por lb</string>
     <string name="diet_dial_carbs">Carbohidratos del resto</string>
     <string name="diet_effort_easy">Fácil de llevar</string>
     <string name="diet_effort_doable">Factible</string>
@@ -8175,7 +8176,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="wt_weight">Peso</string>
     <string name="wt_date">Fecha</string>
     <string name="wt_note">Nota</string>
-    <string name="wt_weight_invalid">Introduce un peso entre 20 y 400 kg.</string>
+    <string name="wt_weight_invalid">Introduce un peso entre %1$s y %2$s.</string>
     <string name="wt_new_date">Nueva fecha</string>
     <string name="wt_edit_date">Editar fecha</string>
     <string name="wt_date_name">Nombre, como Vacaciones</string>

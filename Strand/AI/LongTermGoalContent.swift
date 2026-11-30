@@ -111,7 +111,8 @@ enum LongTermFormat {
         case .stepsTotal, .stepsAverage:
             return Int(value.rounded()).formatted()
         case .weight, .leanMass, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
-            return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) kg")
+            // In the wearer's unit; the Android core reads no unit setting and keeps kilograms.
+            return UnitFormatter.massText(value, system: UnitPrefs.bodySystem)
         case .bodyFat:
             return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) %")
         case .waist:

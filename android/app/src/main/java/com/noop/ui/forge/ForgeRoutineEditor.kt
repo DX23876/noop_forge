@@ -48,6 +48,7 @@ import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * A routine in full, as the Apple editor has it: its name, its days, its exercises, and for each one
@@ -386,10 +387,8 @@ private fun setLine(set: CorePlans.SetPlan): String {
         set.repsMin != null -> "${set.repsMin}"
         else -> ""
     }
-    val weight = set.weightKg?.takeIf { it > 0 }?.let {
-        val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
-        " · ${com.noop.ui.UnitFormatter.mass(it, units).let { m -> if (units == com.noop.ui.UnitSystem.IMPERIAL) Math.round(m).toInt() else m.toInt() }} ${com.noop.ui.UnitFormatter.massUnit(units)}"
-    } ?: ""
+    val units = strengthUnits()
+    val weight = set.weightKg?.takeIf { it > 0 }?.let { " · ${com.noop.ui.UnitFormatter.massValue(it, units).roundToInt()} ${com.noop.ui.UnitFormatter.massUnit(units)}" } ?: ""
     return reps + weight
 }
 

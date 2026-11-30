@@ -14,6 +14,9 @@ import StrandDesign
 // thing that actually makes a plan survive contact with a bad week.
 
 struct EnergyOnboardingFlow: View {
+    /// The weekly rate follow Settings › Units; observed so a switch redraws it.
+    @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
+    private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
     @ObservedObject var model: EnergyPlanModel
     let profile: UserProfile
     let onFinished: () -> Void

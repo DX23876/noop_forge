@@ -5028,7 +5028,7 @@
     <string name="forge_gd_t_done">Полоса заполнена: цель достигнута</string>
     <string name="forge_gd_protected">Защищённая неделя: серия сохранена</string>
     <string name="forge_gd_s1">Накопить: 642 из 1000 км</string>
-    <string name="forge_gd_s2">Достичь значения: 96 кг, цель 80</string>
+    <string name="forge_gd_s2">Достичь значения: %1$s, цель %2$s</string>
     <string name="forge_gd_s3">Побить рекорд: 8,4 из 10 км</string>
     <string name="forge_gd_s4">Держать ритм: 3× в неделю</string>
     <string name="forge_gd_s5">Поднять среднее: 7 ч 34 мин</string>
@@ -5700,6 +5700,7 @@
     <string name="diet_steer_manual">Только я</string>
     <string name="diet_dial_kcal">Калорий в день</string>
     <string name="diet_dial_protein">Белок на кг</string>
+    <string name="diet_dial_protein_lb">Белок на фунт</string>
     <string name="diet_dial_carbs">Углеводы от остатка</string>
     <string name="diet_effort_easy">Легко в жизни</string>
     <string name="diet_effort_doable">Выполнимо</string>
@@ -8190,7 +8191,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="wt_weight">Вес</string>
     <string name="wt_date">Дата</string>
     <string name="wt_note">Заметка</string>
-    <string name="wt_weight_invalid">Введите вес от 20 до 400 кг.</string>
+    <string name="wt_weight_invalid">Введите вес от %1$s до %2$s.</string>
     <string name="wt_new_date">Новая дата</string>
     <string name="wt_edit_date">Изменить дату</string>
     <string name="wt_date_name">Название, например Отпуск</string>
