@@ -111,7 +111,11 @@ public enum CardioLoadPricing {
     /// 3 (2026-11-30, AI-40, Training Load plan Q69): a walk is priced only from the readings at or above
     /// `ActiveMinutes.moderateReserve` of the heart-rate reserve, the same edge the WHO minutes use, reading by
     /// reading with no edge for the whole session; a stroll below it is light movement and carries no load.
-    /// Other sports price exactly as in version 2. Rows of version 2 stay in the ledger, unread.
+    /// Other sports price exactly as in version 2. Rows of version 2 stay in the ledger; one is read again only for
+    /// a session whose raw heart rate is gone, where it is the only answer left (`price`).
+    /// The gate is per MINUTE (`ActiveMinutes.moderateMinutes`): a minute counts whole when its mean heart rate,
+    /// read with the same minimum sample count and against the same Effort resting heart rate the WHO minutes use,
+    /// reaches the moderate edge, so a minute counts the same for "enough?" and for load.
     public static let cardiovascularLoadRecipeVersion = 3
     /// Sessions shorter than this are not priced: a TRIMP over a couple of minutes is dominated by the
     /// ramp in and out, and the coverage rule below could not tell a real trace from two stray samples.
@@ -128,18 +132,55 @@ public enum CardioLoadPricing {
     /// read: the two methods have different scales, and one lane may not mix them.
     public static let cardioLoadMethod = "banister-hrr"
     /// Whether a stored sport label is walking (a walk or a hike, not a run): the sessions Q69 prices from their
-    /// moderate minutes only. Matched on the stored, language-stable label as `CardioModality.of(sport:)` reads it
-    /// (a walk is `.foot`), plus the strap's own German labels for a detected walk; a run is never a walk.
+    /// moderate minutes only. Decided on the stable sport key (`WorkoutSource.sportKey`, letters only), never on
+    /// parts of words in one language: an exact catalogue or alias key first, then an on-foot label
+    /// (`CardioModality.foot`) that names a walk or a hike and no run.
     public static func isWalking(sport: String) -> Bool {
-        let key = sport.lowercased().filter { $0.isLetter }
-        if key.contains("run") || key.contains("jog") || key.contains("lauf") { return false }
-        return ["walk", "hike", "hiking", "spazier", "wander", "gehen"].contains { key.contains($0) }
+        let key = WorkoutSource.sportKey(sport).filter { $0.isLetter }
+        if walkingSportKeys.contains(key) { return true }
+        guard CardioModality.of(sport: sport) == .foot else { return false }
+        if key.contains("run") || key.contains("jog") { return false }
+        return key.contains("walk") || key.contains("hike") || key.contains("hiking")
     }
 
-    /// The share of the heart-rate reserve below which a session's readings carry no load: the moderate edge for
-    /// walking (Q69), none for every other sport.
-    public static func minimumReserveShare(sport: String) -> Double {
-        isWalking(sport: sport) ? ActiveMinutes.moderateReserve : 0
+    /// Stable sport keys that are walking: the catalogue's walking sports (`WorkoutCatalog`) and the stored labels
+    /// other sources wrote for one. Some rows carry a localized label from before labels were kept stable (the
+    /// strap's detected "Spazieren", an import's "Laufband gehen"); they are matched whole here, as keys, so a
+    /// treadmill walk stays a walk while the same letters inside another sport mean nothing.
+    static let walkingSportKeys: Set<String> = [
+        "walking", "walk", "outdoorwalk", "indoorwalk", "treadmillwalk", "nordicwalking", "hiking", "hike",
+        "rucking", "snowshoeing",
+        "spazieren", "spaziergang", "gehen", "wandern", "laufbandgehen", "laufbandspaziergang", "nordicwalken",
+    ]
+
+    /// How a walk's minutes are judged (Q69): against the resting heart rate the WHO minutes read on that day, with
+    /// the WHO minutes' own minimum sample count per minute.
+    public struct WalkingGate: Equatable, Sendable {
+        public let restingHR: Double
+        public let minimumSamplesPerMinute: Int
+
+        public init(restingHR: Double, minimumSamplesPerMinute: Int = ActiveMinutes.minimumSamplesPerMinute) {
+            self.restingHR = restingHR
+            self.minimumSamplesPerMinute = minimumSamplesPerMinute
+        }
+    }
+
+    /// The resting heart rate a walk's minutes are judged against: the day's Effort resting heart rate, the one the
+    /// daily pass counts the WHO minutes with (`ActiveMinutes.day`, `EffortRestingHR`), else the session's own.
+    public static func walkingGateRestingHR(day: String, effortRestingByDay: [String: Double],
+                                            fallback: Double) -> Double {
+        effortRestingByDay[day] ?? fallback
+    }
+
+    /// An earlier version's row carried into the current method version unchanged, for a session whose heart rate
+    /// is gone. It keeps its own computation time, so it answers as final exactly when it did before.
+    static func carriedRow(_ row: TrainingSessionLoadRow, fingerprint: String) -> TrainingSessionLoadRow {
+        TrainingSessionLoadRow(sessionId: row.sessionId, method: row.method,
+                               methodVersion: cardiovascularLoadRecipeVersion, startTs: row.startTs, endTs: row.endTs,
+                               trimp: row.trimp, effort: row.effort, hrSource: row.hrSource,
+                               coveredMinutes: row.coveredMinutes, possibleMinutes: row.possibleMinutes,
+                               hrmaxUsed: row.hrmaxUsed, restingHrUsed: row.restingHrUsed,
+                               inputFingerprint: fingerprint, computedAtTs: row.computedAtTs)
     }
 
     /// Days either side of a session whose resting heart rates price it: the median of that week.
@@ -179,6 +220,9 @@ public enum CardioLoadPricing {
         let ledger = (try? await store?.trainingSessionLoads(
             sessionIds: ordered.map(\.id), method: Self.cardioLoadMethod,
             methodVersion: Self.cardiovascularLoadRecipeVersion)) ?? [:]
+        // Rows of an earlier method version, read only for a session whose heart rate turns out to be gone.
+        var olderLedger: [String: TrainingSessionLoadRow]?
+        var effortRestingByDay: [String: Double] = [:]
 
         var priced: [(start: Int, end: Int)] = []
         var budget = initialBudget
@@ -224,22 +268,30 @@ public enum CardioLoadPricing {
                     if let value = metric.restingHr, value > 0 { apple[metric.day] = Double(value) }
                 }
                 appleRestingByDay = apple
+                effortRestingByDay = await reader?.storedEffortRestingHRByDay(fromDay: fromDay, toDay: toDay) ?? [:]
             }
             let resting = Self.cardioLoadRestingHR(day: Self.dayKey(start, offsetDays: 0),
                                                    restingByDay: restingByDay ?? [:],
                                                    appleByDay: appleRestingByDay)
             let band = await reader?.hrSamples(from: start, to: end, limit: 20_000) ?? []
-            let floor = Self.minimumReserveShare(sport: session.row.sport)
+            let gate: WalkingGate? = Self.isWalking(sport: session.row.sport)
+                ? WalkingGate(restingHR: Self.walkingGateRestingHR(day: Self.dayKey(start, offsetDays: 0),
+                                                                  effortRestingByDay: effortRestingByDay,
+                                                                  fallback: resting))
+                : nil
             var load = Self.makeCardioLoad(sessionId: session.id, samples: band,
                                            start: start, end: end, source: .noopBand,
-                                           maxHR: maxHR, restingHR: resting, sex: sex, minimumReserveShare: floor)
+                                           maxHR: maxHR, restingHR: resting, sex: sex, walkingGate: gate)
             if load == nil, let store {
                 let samples = await Self.healthKitMinuteTrace(for: session, store: store)
+                // HealthKit's trace is already one mean per minute (each emitted twice), so one reading is a minute.
                 load = Self.makeCardioLoad(sessionId: session.id, samples: samples,
                                            start: start, end: end, source: .healthKitWorkout,
-                                           maxHR: maxHR, restingHR: resting, sex: sex, minimumReserveShare: floor)
+                                           maxHR: maxHR, restingHR: resting, sex: sex,
+                                           walkingGate: gate.map { WalkingGate(restingHR: $0.restingHR,
+                                                                               minimumSamplesPerMinute: 1) })
             }
-            if load == nil, recompute, let stored, let kept = Self.cardioLoad(from: stored),
+            if load == nil, let stored, let kept = Self.cardioLoad(from: stored),
                kept.source != .averageHeartRate {
                 // The raw heart rate is gone; the stored answer is the only one left. Keep it untouched.
                 resolution.record(kept)
@@ -247,7 +299,27 @@ public enum CardioLoadPricing {
                 continue
             }
             if load == nil {
-                load = Self.averageHeartRateLoad(for: session, maxHR: maxHR, restingHR: resting, sex: sex)
+                // No measured row of this method version, and the heart rate is gone: the newest row of an earlier version
+                // is the only measured answer left, so it is kept as it was and carried into this version (AI-40).
+                // A walk keeps its earlier, ungated load too: without a trace no minute can be judged again, and
+                // a load kept beats a session that loses its measured load to an estimate.
+                if olderLedger == nil {
+                    olderLedger = (try? await store?.newestTrainingSessionLoads(
+                        sessionIds: ordered.map(\.id), method: Self.cardioLoadMethod,
+                        belowVersion: Self.cardiovascularLoadRecipeVersion)) ?? [:]
+                }
+                if let older = olderLedger?[session.id], let kept = Self.cardioLoad(from: older),
+                   kept.source != .averageHeartRate {
+                    written.append(Self.carriedRow(older, fingerprint: fingerprint))
+                    resolution.record(kept)
+                    await cache.remember(kept, for: memoKey)
+                    priced.append((start, end))
+                    continue
+                }
+            }
+            if load == nil {
+                load = Self.averageHeartRateLoad(for: session, maxHR: maxHR, restingHR: resting, sex: sex,
+                                                 walkingGate: gate)
             }
             written.append(Self.ledgerRow(for: session, load: load, fingerprint: fingerprint,
                                           maxHR: maxHR, restingHR: resting, computedAt: now))
@@ -392,11 +464,19 @@ public enum CardioLoadPricing {
         WeeklyDigestEngine.addDays(AnalyticsEngine.dayString(ts, offsetSec: TimeZone.current.secondsFromGMT()),
                                    offsetDays)
     }
-    /// An estimate from the session's average heart rate, for a session whose trace could not be read.
+    /// An estimate from the session's average heart rate, for a session whose trace could not be read. A walk
+    /// (`walkingGate`) follows the walking rule (Q69) as far as an average can: below the moderate edge it is light
+    /// movement with no load, at or above it the estimate stands, filed with the other estimates.
     public static func averageHeartRateLoad(for session: UnifiedTrainingSession, maxHR: Double,
-                                                 restingHR: Double, sex: String) -> TrainingCardioLoad? {
+                                                 restingHR: Double, sex: String,
+                                                 walkingGate: WalkingGate? = nil) -> TrainingCardioLoad? {
         guard let average = session.row.avgHr, average > 0 else { return nil }
         let seconds = session.row.durationS ?? Double(session.row.endTs - session.row.startTs)
+        if let walkingGate, maxHR - walkingGate.restingHR > 0,
+           (Double(average) - walkingGate.restingHR) / (maxHR - walkingGate.restingHR) < ActiveMinutes.moderateReserve {
+            return TrainingCardioLoad(sessionId: session.id, trimp: 0, effort: 0, source: .averageHeartRate,
+                                      coveredMinutes: 0, possibleMinutes: max(1, Int(ceil(seconds / 60))))
+        }
         guard let trimp = StrainScorer.banisterAverageTRIMP(minutes: seconds / 60, averageHR: Double(average),
                                                             maxHR: maxHR, restingHR: restingHR, sex: sex)
         else { return nil }
@@ -448,17 +528,22 @@ public enum CardioLoadPricing {
         let coverage = traceCoverage(samples, start: start, end: end)
         return coverage.covered >= 10 && Double(coverage.covered) / Double(coverage.possible) >= 0.70
     }
-    /// `minimumReserveShare` is the sport's edge (`minimumReserveShare(sport:)`): coverage is still judged on the
-    /// whole trace, so a slow walk is a measured session with a small or zero load, never an unpriced one.
+    /// `walkingGate` is set for a walk (`isWalking`): only its moderate minutes carry load
+    /// (`ActiveMinutes.moderateMinutes`). Coverage is still judged on the whole trace, so a slow walk is a measured
+    /// session with a small or zero load, never an unpriced one.
     public static func makeCardioLoad(sessionId: String, samples: [HRSample],
                                            start: Int, end: Int,
                                            source: TrainingCardioLoad.Source,
                                            maxHR: Double, restingHR: Double, sex: String,
-                                           minimumReserveShare: Double = 0) -> TrainingCardioLoad? {
+                                           walkingGate: WalkingGate? = nil) -> TrainingCardioLoad? {
         let coverage = traceCoverage(samples, start: start, end: end)
+        let counted = walkingGate.map {
+            ActiveMinutes.moderateMinutes(samples, restingHR: $0.restingHR, maxHR: maxHR,
+                                          minimumSamples: $0.minimumSamplesPerMinute)
+        }
         guard hasUsableCoverage(samples, start: start, end: end),
               let load = StrainScorer.banisterTrainingLoad(samples, maxHR: maxHR, restingHR: restingHR, sex: sex,
-                                                           minimumReserveShare: minimumReserveShare)
+                                                           countedMinutes: counted)
         else { return nil }
         return TrainingCardioLoad(sessionId: sessionId, trimp: load.trimp, effort: load.effort,
                                   source: source, coveredMinutes: coverage.covered,

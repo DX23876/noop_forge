@@ -278,19 +278,9 @@ public enum ActiveMinutes {
     /// one counts by heart rate alone, a minute outside only with steps measured in that minute.
     public static func day(hr: [HRSample], steps: [StepSample], sessions: [Range<Int>],
                            restingHR: Double, maxHR: Double) -> ActiveMinutesDay {
-        let reserve = maxHR - restingHR
-        guard reserve > 10, !hr.isEmpty else { return ActiveMinutesDay() }
-        var sums: [Int: (total: Int, count: Int)] = [:]
-        for s in hr where s.bpm > 0 {
-            let m = s.ts / 60
-            let prior = sums[m] ?? (0, 0)
-            sums[m] = (prior.total + s.bpm, prior.count + 1)
-        }
         let ticks = ticksPerMinute(steps)
         var out = ActiveMinutesDay()
-        for (minute, sum) in sums where sum.count >= minimumSamplesPerMinute {
-            let bpm = Double(sum.total) / Double(sum.count)
-            let share = (bpm - restingHR) / reserve
+        for (minute, share) in minuteShares(hr, restingHR: restingHR, maxHR: maxHR) {
             guard share >= moderateReserve else { continue }
             let vigorous = share >= vigorousReserve
             let ts = minute * 60 + 30
@@ -301,6 +291,37 @@ public enum ActiveMinutes {
             }
         }
         return out
+    }
+
+    /// Each wall-clock minute (`ts / 60`) with at least `minimumSamples` readings, and its mean heart rate as a
+    /// share of the reserve. The one per-minute reading both the WHO minutes (`day`) and a walk's cardio load
+    /// (`moderateMinutes`, Training Load plan Q69) are judged by, so a minute counts the same for "enough?" and for
+    /// load. Empty when the reserve is too small to read.
+    public static func minuteShares(_ hr: [HRSample], restingHR: Double, maxHR: Double,
+                                    minimumSamples: Int = minimumSamplesPerMinute) -> [Int: Double] {
+        let reserve = maxHR - restingHR
+        guard reserve > 10, !hr.isEmpty else { return [:] }
+        var sums: [Int: (total: Int, count: Int)] = [:]
+        for s in hr where s.bpm > 0 {
+            let m = s.ts / 60
+            let prior = sums[m] ?? (0, 0)
+            sums[m] = (prior.total + s.bpm, prior.count + 1)
+        }
+        var out: [Int: Double] = [:]
+        for (minute, sum) in sums where sum.count >= max(1, minimumSamples) {
+            out[minute] = (Double(sum.total) / Double(sum.count) - restingHR) / reserve
+        }
+        return out
+    }
+
+    /// The minutes (`ts / 60`) whose mean heart rate reaches moderate intensity (`moderateReserve`), by
+    /// `minuteShares`. A walk's load counts only the readings inside these minutes, all of them, so a minute that
+    /// averages moderate counts whole even where single readings dip below the edge, and one that does not counts
+    /// nothing (Q69).
+    public static func moderateMinutes(_ hr: [HRSample], restingHR: Double, maxHR: Double,
+                                       minimumSamples: Int = minimumSamplesPerMinute) -> Set<Int> {
+        Set(minuteShares(hr, restingHR: restingHR, maxHR: maxHR, minimumSamples: minimumSamples)
+            .filter { $0.value >= moderateReserve }.keys)
     }
 
     /// Locomotion ticks attributed to the minute of the later sample (`ts / 60`), by `StepsCounter`'s own rules.
@@ -344,12 +365,15 @@ public struct EnoughWeek: Equatable, Sendable {
     public let target: EnoughTarget
     /// The week is still running: a partial count is not yet "below".
     public let isComplete: Bool
+    /// `equivalentMinutes` day by day, so a surface that shows each day's minutes adds up to the week's total
+    /// (Training Load plan Q76). Empty when the caller did not break the week down.
+    public let minutesByDay: [String: Int]
 
     public init(start: String, equivalentMinutes: Int, everydayMinutes: Int, ratedMinutes: Int, strengthDays: Int,
-                target: EnoughTarget, isComplete: Bool) {
+                target: EnoughTarget, isComplete: Bool, minutesByDay: [String: Int] = [:]) {
         self.start = start; self.equivalentMinutes = equivalentMinutes; self.everydayMinutes = everydayMinutes
         self.ratedMinutes = ratedMinutes; self.strengthDays = strengthDays; self.target = target
-        self.isComplete = isComplete
+        self.isComplete = isComplete; self.minutesByDay = minutesByDay
     }
 
     public var minutesState: State {

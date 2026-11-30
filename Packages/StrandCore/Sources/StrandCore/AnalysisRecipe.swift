@@ -295,16 +295,22 @@ public enum AnalysisRecipe {
     // whose history offload stalled kept rows from the day before yesterday in the window while the night
     // itself had none, and every following night scored as nothing at all (`SleepStager.nightMotionRows`).
     // Nights that scored blank for that reason gain a heart-rate-staged night on the rebuild; a night with
-    // motion of its own is untouched. It rides on AI-39, which is in no release or testing build yet.
+    // motion of its own is untouched. It rode on AI-39, which release 13.0.0 (`v13.0.0-dx`) carries.
     // AI-40 (2026-11-30, fork, Training Load plan §9.7 Q69) prices a walk from its moderate minutes only: the cardio
-    // lane's TRIMP of a walk or hike counts only the readings at or above `ActiveMinutes.moderateReserve` (40 % of the
-    // heart-rate reserve), reading by reading, so a stroll below that edge is light movement with no load and a brisk
-    // stretch inside the same walk still counts, with no edge for the whole session. Every other sport prices as
-    // before. The ledger method version moves to 3 (`CardioLoadPricing.cardiovascularLoadRecipeVersion`), so a row
-    // priced under the old rule is never read as a current one. Its own number because AI-39 has shipped: release
-    // 13.0.0 (`v13.0.0-dx`, 2026-11-29) carries it. The full rebuild's `.cardioLoad` step prices every session again
+    // lane's TRIMP of a walk or hike counts only the minutes whose mean heart rate reaches
+    // `ActiveMinutes.moderateReserve` (40 % of the heart-rate reserve), judged minute by minute exactly as the WHO
+    // minutes are (`ActiveMinutes.moderateMinutes`: the same minimum samples per minute, the same Effort resting heart
+    // rate), so a stroll below that edge is light movement with no load and a brisk stretch inside the same walk still
+    // counts, with no edge for the whole session. A walk without a trace, estimated from its average heart rate, is
+    // no load below the edge. Every other sport prices as before; which sessions are walks is read from stable sport
+    // keys (`CardioLoadPricing.isWalking`). The ledger method version moves to 3
+    // (`CardioLoadPricing.cardiovascularLoadRecipeVersion`), so a row priced under the old rule is never read as a
+    // current one while its heart rate remains. Its own number because AI-39 has shipped: release 13.0.0
+    // (`v13.0.0-dx`, 2026-11-29) carries it. The full rebuild's `.cardioLoad` step prices every session again
     // wherever its raw heart rate remains; the weekly bands and verdicts read from those loads move with them. No
-    // stored input is rewritten, and a row whose heart rate is gone keeps its stored answer.
+    // stored input is rewritten. A session whose heart rate is gone keeps its stored answer: the current version's
+    // row when there is one, else the newest row of an earlier version, carried into version 3 unchanged (a walk
+    // keeps its earlier, ungated load, since no minute of it can be judged again).
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

@@ -90,6 +90,32 @@ extension WhoopStore {
         }
     }
 
+    /// For each session, its row of the highest method version below `belowVersion`, keyed by session id. Read only
+    /// for sessions whose raw heart rate is gone, where an earlier version's answer is the only one left.
+    public func newestTrainingSessionLoads(sessionIds: [String], method: String,
+                                           belowVersion: Int) async throws -> [String: TrainingSessionLoadRow] {
+        guard !sessionIds.isEmpty else { return [:] }
+        return try syncRead { db in
+            var result: [String: TrainingSessionLoadRow] = [:]
+            let unique = Array(Set(sessionIds))
+            for start in stride(from: 0, to: unique.count, by: 500) {
+                let chunk = Array(unique[start..<min(start + 500, unique.count)])
+                let marks = Array(repeating: "?", count: chunk.count).joined(separator: ",")
+                let rows = try Row.fetchAll(db, sql: """
+                    SELECT * FROM trainingSessionLoad
+                    WHERE method = ? AND methodVersion < ? AND sessionId IN (\(marks))
+                    ORDER BY methodVersion
+                    """, arguments: StatementArguments([method, belowVersion] as [DatabaseValueConvertible])
+                        + StatementArguments(chunk))
+                for row in rows {
+                    let parsed = TrainingSessionLoadRow(row: row)
+                    result[parsed.sessionId] = parsed
+                }
+            }
+            return result
+        }
+    }
+
     /// Every row of one method version whose session started in `[from, to]`, oldest first.
     public func trainingSessionLoads(from: Int, to: Int, method: String,
                                      methodVersion: Int) async throws -> [TrainingSessionLoadRow] {
