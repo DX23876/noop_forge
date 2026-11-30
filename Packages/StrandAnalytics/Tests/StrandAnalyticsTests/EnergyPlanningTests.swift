@@ -182,98 +182,57 @@ final class EnergyPlanningTests: XCTestCase {
         XCTAssertEqual(EnergyPlanning.plausibleKcalPerKg, 4_000...15_000)
     }
 
-    // MARK: - Thermic effect of food
-
-    func testThermicEffectFallsBackToTheMixedDietFigureWithoutMacros() {
-        XCTAssertEqual(EnergyPlanning.thermicEffect(intakeKcal: 2_500) ?? 0,
-                       250, accuracy: 0.001)
-        // Nil is unknown; zero is an explicitly confirmed fasting day.
-        XCTAssertNil(EnergyPlanning.thermicEffect(intakeKcal: nil))
-        XCTAssertEqual(EnergyPlanning.thermicEffect(intakeKcal: 0), 0)
-        XCTAssertNil(EnergyPlanning.thermicEffect(intakeKcal: .nan))
-    }
-
-    func testThermicEffectFollowsTheMacroSplit() {
-        // Same calories, two diets: the protein-heavy one must cost more to digest, which is the only
-        // reason to read macros at all.
-        let protein = EnergyPlanning.thermicEffect(intakeKcal: 2_000, proteinG: 200, carbsG: 150,
-                                                   fatG: 66) ?? 0
-        let fat = EnergyPlanning.thermicEffect(intakeKcal: 2_000, proteinG: 60, carbsG: 150,
-                                               fatG: 120) ?? 0
-        XCTAssertGreaterThan(protein, fat)
-        // Split into typed parts: as one literal expression the CI toolchain's type checker timed out.
-        let proteinPart: Double = 200 * 4 * 0.25
-        let carbPart: Double = 150 * 4 * 0.08
-        let fatPart: Double = 66 * 9 * 0.04
-        let byHand = proteinPart + carbPart + fatPart
-        XCTAssertEqual(protein, byHand, accuracy: 0.01)
-        // A partial log still counts what it knows rather than falling back to the flat figure.
-        let proteinOnly: Double = 150 * 4 * 0.25
-        XCTAssertEqual(EnergyPlanning.thermicEffect(intakeKcal: 2_000, proteinG: 150) ?? 0,
-                       proteinOnly, accuracy: 0.01)
-    }
-
-    func testThermicEffectCannotExceedTheMealItCameFrom() {
-        // Grams and calories disagreeing is ordinary (rounding, a hand-typed entry, a lossy import).
-        // It must not be able to invent a digestion cost larger than the food.
-        let absurd = EnergyPlanning.thermicEffect(intakeKcal: 100, proteinG: 900) ?? 0
-        XCTAssertEqual(absurd, 100 * EnergyPlanning.thermicFractionProtein, accuracy: 0.001)
-    }
-
     // MARK: - Today's balance
 
-    private func balance(intake: Double? = 2_000, thermic: Double? = 200,
-                         burn: Double? = 2_500, range: ClosedRange<Double>? = nil)
+    private func balance(intake: Double? = 2_000, burn: Double? = 2_700, range: ClosedRange<Double>? = nil)
         -> EnergyPlanning.DailyBalance? {
-        EnergyPlanning.dailyBalance(intakeKcal: intake, thermicKcal: thermic,
-                                    projectedBurnKcal: burn, projectedBurnRange: range)
+        EnergyPlanning.dailyBalance(intakeKcal: intake, projectedBurnKcal: burn, projectedBurnRange: range)
     }
 
-    func testDigestionCountsOnTheSpendingSide() {
-        // The thermic effect is deliberately kept OUT of the measured burn — no wearable measures
-        // digestion. A balance is a calculation either way, and leaving it out would understate
-        // every deficit by roughly a tenth of the intake.
-        let withThermic = balance(intake: 2_000, thermic: 200, burn: 2_500)
-        XCTAssertEqual(withThermic?.expenditureKcal, 2_700)
-        XCTAssertEqual(withThermic?.balanceKcal, -700)
-        XCTAssertEqual(balance(intake: 2_000, thermic: nil, burn: 2_500)?.balanceKcal, -500)
+    func testDigestionIsNotAddedOnTopOfTheForecast() {
+        // The forecast carries digestion inside its everyday share (`Digestion`). The balance takes the
+        // forecast as the day's whole cost; adding a second digestion term counted the food twice.
+        let today = balance(intake: 2_000, burn: 2_500)
+        XCTAssertEqual(today?.expenditureKcal, 2_500)
+        XCTAssertEqual(today?.balanceKcal, -500)
+        XCTAssertEqual(balance(intake: 2_000, burn: 2_500, range: 2_300...2_700)?.range, -700 ... -300)
     }
 
     func testTheVerdictUsesABandProportionalToTheDay() {
         // 5 % of 2,700 is 135, so ±135 kcal is holding steady rather than a direction.
-        XCTAssertEqual(balance(intake: 2_650, burn: 2_500)?.verdict, .maintenance)
-        XCTAssertEqual(balance(intake: 2_560, burn: 2_500)?.verdict, .deficit)
-        XCTAssertEqual(balance(intake: 2_840, burn: 2_500)?.verdict, .surplus)
-        XCTAssertEqual(balance(intake: 2_650, burn: 2_500)?.maintenanceBandKcal ?? 0, 135,
+        XCTAssertEqual(balance(intake: 2_650, burn: 2_700)?.verdict, .maintenance)
+        XCTAssertEqual(balance(intake: 2_560, burn: 2_700)?.verdict, .deficit)
+        XCTAssertEqual(balance(intake: 2_840, burn: 2_700)?.verdict, .surplus)
+        XCTAssertEqual(balance(intake: 2_650, burn: 2_700)?.maintenanceBandKcal ?? 0, 135,
                        accuracy: 0.001)
     }
 
     func testAForecastThatStillAllowsBothDirectionsGivesNoVerdict() {
-        // Midday: the day could end at 2,000 or at 3,000 burned, so "deficit" would be a coin toss
+        // Midday: the day could end at 2,200 or at 3,200 burned, so "deficit" would be a coin toss
         // that flips by evening.
-        let undecided = balance(intake: 2_400, thermic: 200, burn: 2_500, range: 2_000...3_000)
+        let undecided = balance(intake: 2_400, burn: 2_700, range: 2_200...3_200)
         XCTAssertEqual(undecided?.verdict, .tooEarly)
         // Once the whole range lands on one side, it says so.
-        let settled = balance(intake: 2_400, thermic: 200, burn: 2_900, range: 2_800...3_000)
+        let settled = balance(intake: 2_400, burn: 3_100, range: 3_000...3_200)
         XCTAssertEqual(settled?.verdict, .deficit)
     }
 
     func testFiveKilocaloriesDoNotFlipTheVerdict() {
-        // A tester's day: 2,191 kcal projected burn, 315 digesting, and a forecast that ends the day between a
-        // balance of -2 and +1,270 at 3,140 eaten. Both ends sit in or above the ±125 band, so the day cannot
+        // A tester's day: 2,506 kcal projected burn (digestion inside), and a forecast that ends the day between a
+        // balance of -4 and +1,268 at 3,140 eaten. Both ends sit in or above the ±125 band, so the day cannot
         // become a deficit; 3,140 and 3,145 read the same, not "still open" against "surplus".
-        let lower = balance(intake: 3_140, thermic: 315, burn: 2_191, range: 1_557...2_829)
-        let higher = balance(intake: 3_145, thermic: 315, burn: 2_191, range: 1_557...2_829)
+        let lower = balance(intake: 3_140, burn: 2_506, range: 1_872...3_144)
+        let higher = balance(intake: 3_145, burn: 2_506, range: 1_872...3_144)
         XCTAssertEqual(lower?.verdict, .surplus)
         XCTAssertEqual(higher?.verdict, .surplus)
         // A range that reaches into the deficit past the band is still open.
-        XCTAssertEqual(balance(intake: 2_600, thermic: 315, burn: 2_191, range: 1_557...2_829)?.verdict, .tooEarly)
+        XCTAssertEqual(balance(intake: 2_600, burn: 2_506, range: 1_872...3_144)?.verdict, .tooEarly)
     }
 
     func testTheBalanceRangeIsTheBurnRangeInverted() {
         // A bigger burn is a more negative balance; getting this backwards would put the optimistic
         // end where the pessimistic one belongs.
-        let b = balance(intake: 2_400, thermic: 200, burn: 2_500, range: 2_000...3_000)
+        let b = balance(intake: 2_400, burn: 2_700, range: 2_200...3_200)
         XCTAssertEqual(b?.range?.lowerBound ?? 0, 2_400 - 3_200, accuracy: 0.001)
         XCTAssertEqual(b?.range?.upperBound ?? 0, 2_400 - 2_200, accuracy: 0.001)
     }
@@ -283,11 +242,11 @@ final class EnergyPlanningTests: XCTestCase {
         // number in it.
         XCTAssertNil(balance(intake: nil))
         XCTAssertNil(balance(burn: nil))
-        XCTAssertNil(balance(intake: .nan))
+        XCTAssertNil(balance(intake: .nan, burn: 2_700))
     }
 
     func testExplicitZeroIntakeStillProducesADeficitVerdict() {
-        let result = balance(intake: 0, thermic: 0, burn: 2_000)
+        let result = balance(intake: 0, burn: 2_000)
 
         XCTAssertEqual(result?.balanceKcal, -2_000)
         XCTAssertEqual(result?.verdict, .deficit)

@@ -200759,60 +200759,60 @@
         }
       }
     },
-    "Digesting food burns energy too — roughly a tenth of what you eat, more on a high-protein day. No band measures it, so it is counted here against your food rather than in the burn figures above." : {
+    "Digesting food burns energy too, roughly a tenth of the day, more on a high-protein day. It is already part of the burn figures above, so it is shown here and not added again." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auch die Verdauung verbraucht Energie — ungefähr ein Zehntel deiner Aufnahme, an eiweißreichen Tagen mehr. Kein Strap misst das, deshalb wird es hier deiner Nahrung gegenübergestellt und nicht dem Verbrauch oben zugerechnet."
+            "value" : "Auch die Verdauung verbraucht Energie, ungefähr ein Zehntel des Tages, an eiweißreichen Tagen mehr. Sie ist im Verbrauch oben schon enthalten, deshalb steht sie hier nur zur Ansicht und wird nicht noch einmal dazugerechnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digerir alimentos también gasta energía: cerca de una décima parte de lo que comes y más en días ricos en proteína. Ninguna pulsera lo mide, así que se cuenta aquí frente a la comida y no en las cifras de gasto de arriba."
+            "value" : "Digerir alimentos también gasta energía, cerca de una décima parte del día y más en días ricos en proteína. Ya forma parte de las cifras de gasto de arriba, así que aquí solo se muestra y no se vuelve a sumar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La digestion consomme aussi de l’énergie : environ un dixième de ce que vous mangez, davantage lors d’une journée riche en protéines. Aucun bracelet ne la mesure ; elle est donc comptée ici face à l’alimentation, et non dans les dépenses ci-dessus."
+            "value" : "La digestion consomme aussi de l’énergie, environ un dixième de la journée, davantage lors d’une journée riche en protéines. Elle fait déjà partie des dépenses ci-dessus : elle est affichée ici sans être ajoutée une seconde fois."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anche digerire il cibo consuma energia: circa un decimo di ciò che mangi, di più nei giorni ricchi di proteine. Nessun cinturino la misura, quindi viene conteggiata qui rispetto al cibo e non nei valori di consumo sopra."
+            "value" : "Anche digerire il cibo consuma energia, circa un decimo della giornata, di più nei giorni ricchi di proteine. È già compresa nei valori di consumo sopra, quindi qui viene solo mostrata e non aggiunta di nuovo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trawienie także zużywa energię — około jednej dziesiątej tego, co jesz, a więcej w dni bogate w białko. Żadna opaska tego nie mierzy, więc uwzględniamy je tutaj względem jedzenia, a nie w wartościach spalania powyżej."
+            "value" : "Trawienie także zużywa energię, około jednej dziesiątej dnia, a więcej w dni bogate w białko. Jest już wliczone w wartości spalania powyżej, więc pokazujemy je tutaj, ale nie dodajemy ponownie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digerir alimentos também gasta energia — cerca de um décimo do que come, mais num dia rico em proteína. Nenhuma pulseira a mede, por isso é contabilizada aqui face à alimentação e não nos valores de gasto acima."
+            "value" : "Digerir alimentos também gasta energia, cerca de um décimo do dia, mais num dia rico em proteína. Já faz parte dos valores de gasto acima, por isso é apenas mostrada aqui e não volta a ser somada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На пищеварение тоже тратится энергия — примерно десятая часть съеденного, а в день с высоким содержанием белка больше. Браслет этого не измеряет, поэтому расход учитывается здесь вместе с едой, а не в показателях выше."
+            "value" : "На пищеварение тоже тратится энергия, примерно десятая часть дня, а в день с высоким содержанием белка больше. Она уже входит в показатели расхода выше, поэтому здесь только показана и повторно не прибавляется."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消化食物也会消耗能量，约为摄入量的十分之一，高蛋白日会更多。手环无法测量这部分，因此它在这里与饮食一同计算，而不计入上方的消耗数据。"
+            "value" : "消化食物也会消耗能量，约为全天消耗的十分之一，高蛋白日会更多。它已包含在上方的消耗数据中，这里仅作展示，不会重复计算。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消化食物也會消耗能量，約為攝取量的十分之一，高蛋白日會更多。手環無法測量這部分，因此它在這裡與飲食一同計算，而不計入上方的消耗資料。"
+            "value" : "消化食物也會消耗能量，約為全天消耗的十分之一，高蛋白日會更多。它已包含在上方的消耗資料中，這裡僅作顯示，不會重複計算。"
           }
         }
       }

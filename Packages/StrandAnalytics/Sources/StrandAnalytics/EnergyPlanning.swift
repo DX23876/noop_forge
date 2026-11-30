@@ -218,57 +218,6 @@ public enum EnergyPlanning {
         return dailyDeltaKcal * 7 / kcalPerKg
     }
 
-    // MARK: - Thermic effect of food
-    //
-    // Digesting, absorbing and storing what was eaten costs energy, and it is not a small term:
-    // roughly a tenth of daily expenditure. Almost no tracker shows it, because almost no tracker
-    // knows what was eaten — NOOP does, from the food log, which is the only reason this can be
-    // computed here at all.
-    //
-    // It is deliberately NOT part of `DailyEnergySummary.totalBurnedSoFar`. That field means "what a
-    // device measured, plus what had to be modelled to fill the gaps", and digestion is neither: no
-    // wearable observes it. Mixing it in would quietly redefine the one number every screen, the
-    // widget and the coach already read. It belongs on the planning side, beside intake, where the
-    // question is energy BALANCE rather than energy burned.
-
-    /// Per-gram thermic cost as a fraction of the macronutrient's own energy. The published bands are
-    /// wide (protein is quoted anywhere from 20% to 30%); these are their conventional midpoints.
-    public static let thermicFractionProtein = 0.25
-    public static let thermicFractionCarbs = 0.08
-    public static let thermicFractionFat = 0.04
-
-    /// The mixed-diet figure, used when the log carries calories but no macronutrients. Roughly what
-    /// the per-macro model returns for an ordinary diet, which is the point: switching between them
-    /// must not move the number much.
-    public static let thermicFractionMixed = 0.10
-
-    /// Energy spent digesting a day's intake, in kcal.
-    ///
-    /// Macro-specific when the log has macronutrients, mixed-diet otherwise. The macro path is capped
-    /// at the logged calories: a log whose grams and calories disagree (rounding, a hand-typed entry,
-    /// an import that dropped one field) must not be able to invent a thermic cost larger than the
-    /// meal it came from.
-    ///
-    /// Nil when nothing was logged. A supplied zero is an explicitly confirmed fasting day.
-    public static func thermicEffect(intakeKcal: Double?, proteinG: Double? = nil,
-                                     carbsG: Double? = nil, fatG: Double? = nil) -> Double? {
-        guard let intakeKcal, intakeKcal.isFinite, intakeKcal >= 0 else { return nil }
-        if intakeKcal == 0 { return 0 }
-        func grams(_ value: Double?) -> Double? {
-            guard let value, value.isFinite, value >= 0 else { return nil }
-            return value
-        }
-        let protein = grams(proteinG), carbs = grams(carbsG), fat = grams(fatG)
-        guard protein != nil || carbs != nil || fat != nil else {
-            return intakeKcal * thermicFractionMixed
-        }
-        // 4/4/9 kcal per gram — the Atwater factors every food label is built on.
-        let fromMacros = (protein ?? 0) * 4 * thermicFractionProtein
-            + (carbs ?? 0) * 4 * thermicFractionCarbs
-            + (fat ?? 0) * 9 * thermicFractionFat
-        return min(fromMacros, intakeKcal * thermicFractionProtein)
-    }
-
     /// The wearer's OWN observed kcal per kilogram, from what they ate, what they burned and what
     /// their weight actually did. Shown beside the 7 700 convention once enough data exists.
     ///
@@ -305,10 +254,10 @@ public enum EnergyPlanning {
         /// What the day is on course to burn — a FORECAST, not what has been burned so far. Against
         /// burn-so-far, every afternoon reads as a deficit.
         public let projectedBurnKcal: Double
-        /// Digesting the food, which is real expenditure even though no wearable measures it. Kept
-        /// separate so the card can show it rather than hide it inside a total.
-        public let thermicKcal: Double
-        public var expenditureKcal: Double { projectedBurnKcal + thermicKcal }
+        /// Everything the day costs. The forecast already carries digestion inside its everyday share
+        /// (`Digestion`, `DailyEnergySummary.digestionBurnedSoFar`), so nothing is added to it here: a second
+        /// digestion term on top counted the food's cost twice and overstated every deficit by about a tenth.
+        public var expenditureKcal: Double { projectedBurnKcal }
         /// Negative is a deficit. Intake minus everything the day costs.
         public let balanceKcal: Double
         /// The same balance across the forecast's own range, when it has one. Wider burn means a
@@ -329,7 +278,6 @@ public enum EnergyPlanning {
     /// Nil rather than a verdict from one half: "you are in a deficit" computed against a burn
     /// nobody projected would be a sentence with no second number in it.
     public static func dailyBalance(intakeKcal: Double?,
-                                    thermicKcal: Double?,
                                     projectedBurnKcal: Double?,
                                     projectedBurnRange: ClosedRange<Double>? = nil,
                                     maintenanceFraction: Double = maintenanceBandFraction)
@@ -337,16 +285,15 @@ public enum EnergyPlanning {
         guard let intakeKcal, intakeKcal.isFinite, intakeKcal >= 0,
               let projectedBurnKcal, projectedBurnKcal.isFinite, projectedBurnKcal > 0
         else { return nil }
-        let thermic = (thermicKcal?.isFinite ?? false) ? max(0, thermicKcal ?? 0) : 0
-        let expenditure = projectedBurnKcal + thermic
+        let expenditure = projectedBurnKcal
         let balance = intakeKcal - expenditure
         let band = max(0, expenditure * maintenanceFraction)
 
         // A higher burn is a more negative balance, so the forecast's lower bound produces the
         // balance's UPPER one.
         let range: ClosedRange<Double>? = projectedBurnRange.map {
-            let low = intakeKcal - ($0.upperBound + thermic)
-            let high = intakeKcal - ($0.lowerBound + thermic)
+            let low = intakeKcal - $0.upperBound
+            let high = intakeKcal - $0.lowerBound
             return min(low, high)...max(low, high)
         }
 
@@ -365,7 +312,7 @@ public enum EnergyPlanning {
         }
 
         return DailyBalance(intakeKcal: intakeKcal, projectedBurnKcal: projectedBurnKcal,
-                            thermicKcal: thermic, balanceKcal: balance, range: range,
+                            balanceKcal: balance, range: range,
                             maintenanceBandKcal: band, verdict: verdict)
     }
 }

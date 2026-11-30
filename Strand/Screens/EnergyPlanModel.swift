@@ -80,14 +80,8 @@ final class EnergyPlanModel: ObservableObject {
         let nutrition = await repo.nutritionByDay(from: from, to: today)
         let intake = nutrition.compactMapValues(\.calories)
         intakeDays = intake.count
-        let macros = nutrition.mapValues {
-            (protein: $0.proteinG, carbs: $0.carbsG, fat: $0.fatG)
-        }
-        let thermic = intake.compactMap { day, kcal in
-            EnergyPlanning.thermicEffect(intakeKcal: kcal, proteinG: macros[day]?.protein,
-                                         carbsG: macros[day]?.carbs, fatG: macros[day]?.fat)
-        }
-        thermicEffectKcal = thermic.isEmpty ? nil : thermic.reduce(0, +) / Double(thermic.count)
+        // Digestion is part of each day's burn (`Digestion`); this is what it was worth on an average day.
+        thermicEffectKcal = Digestion.dailyMean(summaries, before: today)
 
         await loadTodayBalance(repo: repo, profile: profile, nutrition: nutrition)
         loaded = true
@@ -107,10 +101,6 @@ final class EnergyPlanModel: ObservableObject {
         todayProjectedBurnKcal = summary?.projectedTotalBurn
         todayBalance = EnergyPlanning.dailyBalance(
             intakeKcal: todayNutrition?.calories,
-            thermicKcal: EnergyPlanning.thermicEffect(intakeKcal: todayNutrition?.calories,
-                                                      proteinG: todayNutrition?.proteinG,
-                                                      carbsG: todayNutrition?.carbsG,
-                                                      fatG: todayNutrition?.fatG),
             projectedBurnKcal: summary?.projectedTotalBurn,
             projectedBurnRange: summary?.projectedRangeKcal)
     }
