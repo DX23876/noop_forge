@@ -41,13 +41,25 @@ final class TestCentreReport: ObservableObject {
     /// issue. nil on macOS / when there is nothing to copy, so the button stays hidden.
     @Published var copyableReport: String?
 
+    /// True from the tap until the review sheet is staged, so a second tap does not start a second build.
+    @Published private(set) var isBuilding = false
+
     /// Build the redacted bundle for `mode` and stage it for review. Nothing leaves the device yet.
     /// Async under the hood (#1002): the storage probe reads the store actor, so the bundle is staged a
     /// beat after the tap; the sheet presents off `pending` exactly as before. `repo` is the live
     /// Repository for the row-count probe - nil (tests/previews) skips the store read and the meta keeps
     /// the honest zeroed block.
     func start(mode: TestMode, live: LiveState, repo: Repository? = nil) {
+        // Said at once and held until the review sheet opens: the store read and the bundle take seconds on a
+        // large store, and a button that answers nothing for that long reads as broken and gets tapped again.
+        guard !isBuilding else { return }
+        isBuilding = true
+        lastStatus = String(localized: "Building the report…")
         Task { @MainActor [weak self] in
+            defer {
+                self?.isBuilding = false
+                if self?.lastStatus == String(localized: "Building the report…") { self?.lastStatus = nil }
+            }
             let storage = await TestCentreReport.storageProbe(repo: repo, live: live)
             // #1002: the connected model. BLEManager persists the DETECTED family to this key on every
             // connect, so it reflects the strap that actually linked - nil before any strap ever did.
@@ -87,7 +99,9 @@ final class TestCentreReport: ObservableObject {
             // "can each be large". A footprint that leaves out a blob table cannot attribute the bytes it
             // exists to explain, which is exactly what #1911 needs answered. There are two of them since
             // #2847: `ppgWaveformSample` and `ecgWaveformSample`.
-            if let counts = try? await store.storageRowCounts() { rows = counts }
+            // Estimated from each table's highest rowid (`storageRowEstimates`): the exact counts are full
+            // scans that took over half a minute on a 5 GB store, with the report showing nothing meanwhile.
+            if let counts = try? await store.storageRowEstimates() { rows = counts }
             // #1911: bytes beside the counts. Rows alone cannot say which table holds a large store -
             // ppgWaveformSample's rows carry a BLOB, so it is precisely where a row model misleads, and
             // precisely the table this question is usually about. Estimated (sampled payload, no index or

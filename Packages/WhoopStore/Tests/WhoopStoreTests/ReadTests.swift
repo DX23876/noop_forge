@@ -397,6 +397,18 @@ final class ReadTests: XCTestCase {
         }
     }
 
+    /// The Test Centre's fast row figures name the same tables and match the exact counts on a store nothing
+    /// was deleted from; an empty table reads zero rather than going missing.
+    func testStorageRowEstimatesMatchTheCountsOnAnAppendOnlyStore() async throws {
+        let store = try await seeded()
+        let counts = try await store.storageRowCounts()
+        let estimates = try await store.storageRowEstimates()
+        XCTAssertEqual(estimates, counts)
+        let empty = try await WhoopStore.inMemory()
+        let emptyEstimates = try await empty.storageRowEstimates()
+        XCTAssertEqual(Set(emptyEstimates.values), [0])
+    }
+
     /// The total and the breakdown are derived from ONE list, so they cannot disagree about which tables
     /// exist. Pinned because they used to be two hand-maintained lists, and the older one had already
     /// drifted once — the comment on `storageStats` records it omitting six tables.
