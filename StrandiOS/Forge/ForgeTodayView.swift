@@ -1395,10 +1395,8 @@ struct ForgeTodayView: View {
                 }
             }
         }
-        if let ask = guidance.askRating {
-            SessionRPECard(startTs: ask.startTs, sport: WorkoutSource.localizedDisplaySport(ask.sport),
-                           durationS: Double(ask.endTs - ask.startTs))
-        }
+        // "How was yesterday?" (Q72): effort and soreness in one card, off in Simple.
+        if guidance.askYesterday, let ask = guidance.askRating { YesterdayCheckCard(ask: ask) }
     }
 
     /// One hint of the day, open: its own symbol, its headline, and the answers a notice carries.

@@ -49,7 +49,9 @@ object CoreTrainingGuidance {
                         val strengthFocus: String, val weeks: List<Week>, val carried: Boolean, val askRating: Rating?,
                         val food: Food, val movablePlan: Movable? = null, val safety: Safety = Safety(),
                         val away: Boolean = false, val comebackText: String? = null,
-                        val momentTexts: List<String> = emptyList()) {
+                        val momentTexts: List<String> = emptyList(), val detailMode: String = "detailed",
+                        val offerDetailedMode: Boolean = false, val askYesterday: Boolean = false,
+                        val yesterdayEffortText: String? = null) {
         val thisWeek: Week? get() = weeks.lastOrNull()
     }
     data class GoalReading(val note: String?, val noteIsHeadline: Boolean)
@@ -70,7 +72,8 @@ object CoreTrainingGuidance {
             .put("safety", prefs.getString(TrainingGuidancePrefs.SAFETY, null) ?: "{}")
             .apply {
                 // The walking and running plans (`LadderPlan` in the core), synced into the one plan on each read.
-                listOf("training.walkPlan", "training.runPlan").forEach { k -> prefs.getString(k, null)?.let { put(k, it) } }
+                listOf("training.walkPlan", "training.runPlan", "training.detailMode", "training.detailModeOffered")
+                    .forEach { k -> prefs.getString(k, null)?.let { put(k, it) } }
             }
             .put("firstWeekday", if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2)
             .apply {
@@ -173,7 +176,9 @@ object CoreTrainingGuidance {
                  o.getJSONObject("strengthFocus").optString("focus"), weeks, o.optBoolean("carried"), rating,
                  food(o.getJSONObject("food")), movable, safety,
                  o.optJSONObject("comeback")?.optBoolean("away") ?: false,
-                 if (o.isNull("comebackText")) null else o.optString("comebackText").takeIf { it.isNotEmpty() }, moments)
+                 if (o.isNull("comebackText")) null else o.optString("comebackText").takeIf { it.isNotEmpty() }, moments,
+                 o.optString("detailMode", "detailed"), o.optBoolean("offerDetailedMode"), o.optBoolean("askYesterday"),
+                 if (o.isNull("yesterdayEffortText")) null else o.optString("yesterdayEffortText").takeIf { it.isNotEmpty() })
     }.getOrNull()
 }
 

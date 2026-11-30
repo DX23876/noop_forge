@@ -27,7 +27,11 @@ object CoreTrainingFlagship {
                      val healthAndSafety: String, val pregnancy: String, val notPregnant: String, val pregnant: String,
                      val afterBirth: String, val knownCondition: String, val knownConditionCaption: String,
                      val pulseCaption: String, val notAnswered: String, val yes: String, val no: String,
-                     val tierBeginner: String, val tierLeisure: String, val walkPlanName: String, val runPlanName: String)
+                     val tierBeginner: String, val tierLeisure: String, val walkPlanName: String, val runPlanName: String,
+                     val yesterdayTitle: String = "", val sorenessQuestion: String = "", val modeTitle: String = "",
+                     val modeCaption: String = "", val offerDetailed: String = "", val showDetailed: String = "",
+                     val keepSimple: String = "", val efforts: List<Triple<String, String, Double>> = emptyList(),
+                     val soreness: List<Pair<String, String>> = emptyList(), val modes: List<Pair<String, String>> = emptyList())
 
     data class Day(val id: String, val day: String, val status: String, val text: String)
     data class Plan(val kind: String, val tier: String, val step: Int, val stepCount: Int, val name: String,
@@ -50,7 +54,27 @@ object CoreTrainingFlagship {
                      s("days"), s("startAt"), s("startPlan"), s("cancel"), s("save"), s("healthAndSafety"), s("pregnancy"),
                      s("notPregnant"), s("pregnant"), s("afterBirth"), s("knownCondition"), s("knownConditionCaption"),
                      s("pulseCaption"), s("notAnswered"), s("yes"), s("no"), s("tierBeginner"), s("tierLeisure"),
-                     s("walkPlanName"), s("runPlanName"))
+                     s("walkPlanName"), s("runPlanName"), s("yesterdayTitle"), s("sorenessQuestion"), s("modeTitle"),
+                     s("modeCaption"), s("offerDetailed"), s("showDetailed"), s("keepSimple"),
+                     listOf("easy", "moderate", "hard").mapNotNull { k ->
+                         o.optJSONObject("efforts")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { label ->
+                             Triple(k, label, o.optJSONObject("effortRpe")?.optDouble(k) ?: 5.0)
+                         }
+                     },
+                     listOf("none", "some", "alot").mapNotNull { k -> o.optJSONObject("soreness")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it } },
+                     listOf("simple", "detailed").mapNotNull { k -> o.optJSONObject("modes")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it } })
+    }
+
+    /** "How was yesterday?": the soreness answer, stored by the core (`yesterday.answer`). */
+    fun answerSoreness(value: String) {
+        if (SwiftCore.available) SwiftCore.call("yesterday.answer", JSONObject().put("soreness", value).toString())
+    }
+
+    /** Simple or Detailed, and the one offer of Detailed answered (`TrainingDetailMode`, the iPhone's keys). */
+    fun setMode(context: Context, mode: String, answeringOffer: Boolean) {
+        NoopPrefs.of(context).edit().putString("training.detailMode", mode).apply {
+            if (answeringOffer) putString("training.detailModeOffered", java.time.LocalDate.now().toString())
+        }.apply()
     }
 
     // MARK: Safety

@@ -47,6 +47,11 @@ enum TrainingGuidanceReader {
         var safety = TrainingSafety.Settings()
         /// Cycle tracking says the period is late or missing (one of the three RED-S signs).
         var periodOverdue = false
+        /// The mode the wearer chose (`TrainingDetailMode.settingKey`), nil before a choice; whether a walking plan
+        /// runs; and the day the offer of Detailed was made, if it was.
+        var detailModeStored: String? = nil
+        var walksByPlan = false
+        var detailModeOffered: String? = nil
     }
 
     struct MovablePlan: Sendable, Equatable {
@@ -83,6 +88,12 @@ enum TrainingGuidanceReader {
         var safety = TrainingSafety.Constraints()
         /// Away on a break, or back in the light week after one (`TrainingComeback`, Q73).
         var comeback = TrainingComeback.Reading.none
+        /// Simple or Detailed (§9.3), and whether to offer Detailed now, once.
+        var detailMode = TrainingDetailMode.detailed
+        var offerDetailedMode = false
+        /// "How was yesterday?" (Q72) is asked: Detailed, or the pulse is set aside so the answer is the minutes'
+        /// only measure; a session to ask about; soreness not answered today.
+        var askYesterday = false
         /// The weight trend over three weeks in kilograms a week and the latest weight, read in the core so both
         /// platforms see the same stall and fast-loss checks.
         let weightTrendKgPerWeek: Double?
@@ -210,6 +221,9 @@ enum TrainingGuidanceReader {
                                defaults: defaults)
         // Moments worth celebrating, each once (§9.7); none while the safety layer switches celebrations off.
         let firstEver = [laneHistory.start.strength, laneHistory.start.cardio].compactMap { $0 }.min()
+        let mode = TrainingDetailMode.resolve(stored: options.detailModeStored, hasTrainingHistory: firstEver != nil,
+                                              walksByPlan: options.walksByPlan)
+        let rating = ratingToAsk(sessions: sessions, ratings: ratings, today: today, offset: offset, now: now)
         TrainingMoments.record(TrainingMoments.detect(
             firstEverDay: firstEver, trainedToday: trainedToday,
             weeks: weeks.map { (start: $0.start, met: $0.minutesState != .below, complete: $0.isComplete) },
@@ -223,11 +237,15 @@ enum TrainingGuidanceReader {
                                           strengthGroups: strengthRoom(strength: strength, today: today, offset: offset))
         return Snapshot(today: today, advice: advice, offers: offers, cardioFocus: cardioFocus,
                         strengthFocus: strengthFocus, weeks: weeks, strengthBand: strengthBand, cardioBand: cardioBand,
-                        askRating: ratingToAsk(sessions: sessions, ratings: ratings, today: today, offset: offset,
-                                               now: now),
+                        askRating: rating,
                         food: food,
                         movablePlan: movable(options: planned, advice: advice, today: today), safety: safety,
                         comeback: comeback,
+                        detailMode: mode,
+                        offerDetailedMode: TrainingDetailMode.shouldOffer(mode: mode, offered: options.detailModeOffered,
+                                                                          firstTrainingDay: firstEver, today: today),
+                        askYesterday: (mode == .detailed || options.pulseUnreliable)
+                            && YesterdayCheck.isOpen(today: today, hasSessionToAsk: rating != nil, defaults: defaults),
                         weightTrendKgPerWeek: weight.trend, latestWeightKg: weight.latest)
     }
 

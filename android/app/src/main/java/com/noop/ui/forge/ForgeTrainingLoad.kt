@@ -157,11 +157,15 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
         guidance?.let { ForgeEnoughCard(it) }
         if (lab) ForgeInstrumentsCard(instruments)
         ForgeGuidanceSettings { reload++ }
+        ForgeModeSettings(guidance?.detailMode ?: "detailed") { reload++ }
         ForgeSafetySettings { reload++ }
         if (ForgeDesign.preview) {
             // The new design as iOS's `forgeBody`: where the week stands, what is left of it, how it got here and
             // what it builds toward.
             ForgeStandingCard(o, onStrength, onCardio)
+            // Simple (§9.3) keeps the week, the verdict and "enough?"; Detailed adds the room, the method and the
+            // long view, as on iOS.
+            if (guidance?.detailMode == "simple") return@SettingsColumn
             RoomCard(o)
             MaturityLine(o)
             // iOS's `duplicateReviewCard`: two records that may be one session, answered here.

@@ -365,17 +365,21 @@ struct TrainingLoadView: View {
         ForgeLoadCalendar()
         #endif
         if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
-        if labInstruments { TrainingInstrumentsCard() }
-        roomCard
-        maturityLine
-        duplicateReviewCard
-        sustainedCard
-        historyCard
-        shapeCard.id("shape")
-        forgeDevelopment.id("lifts")
-        developmentCards
-        TrainingHistoryLink(focus: .all) {
-            TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
+        // Simple (§9.3) keeps the week, the verdict and "enough?"; Detailed adds the room, the method, the Lab and
+        // the long view. Both read the same data.
+        if repo.trainingGuidance?.detailMode != .simple {
+            if labInstruments { TrainingInstrumentsCard() }
+            roomCard
+            maturityLine
+            duplicateReviewCard
+            sustainedCard
+            historyCard
+            shapeCard.id("shape")
+            forgeDevelopment.id("lifts")
+            developmentCards
+            TrainingHistoryLink(focus: .all) {
+                TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
+            }
         }
         TrainingGuidanceSettings()
         TrainingSafetySettings()

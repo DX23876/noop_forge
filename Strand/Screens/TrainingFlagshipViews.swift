@@ -268,3 +268,90 @@ struct TrainingLadderSetupSheet: View {
         }
     }
 }
+
+/// "How was yesterday?" (Q72): how hard the session felt and whether the muscles are sore, one tap each. The effort
+/// is the session's own rating; the card goes once both are answered (or the soreness alone, when the effort was
+/// rated elsewhere).
+struct YesterdayCheckCard: View {
+    let ask: TrainingGuidanceReader.RatingAsk
+    @EnvironmentObject private var repo: Repository
+    @State private var effort: YesterdayCheck.Effort?
+
+    var body: some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                Text(TrainingFlagshipText.yesterdayTitle).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                Text(TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport(ask.sport)))
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                choices(YesterdayCheck.Effort.allCases, TrainingFlagshipText.effort, selected: effort) { e in
+                    effort = e
+                    Task {
+                        guard let store = await repo.storeHandle() else { return }
+                        _ = await YesterdayAnswer.effort(store: store, e, startTs: ask.startTs, sport: ask.sport,
+                                                         sessionId: ask.sessionId)
+                    }
+                }
+                Text(TrainingFlagshipText.sorenessQuestion).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                choices(YesterdayCheck.Soreness.allCases, TrainingFlagshipText.soreness, selected: nil) { s in
+                    YesterdayAnswer.soreness(s, today: Repository.localDayKey(Date()))
+                    Task { await repo.refreshTrainingGuidance() }
+                }
+            }
+        }
+    }
+
+    private func choices<T: Hashable>(_ all: [T], _ label: @escaping (T) -> String, selected: T?,
+                                      pick: @escaping (T) -> Void) -> some View {
+        HStack(spacing: NoopMetrics.space2) {
+            ForEach(all, id: \.self) { value in
+                Button(label(value)) { pick(value) }
+                    .buttonStyle(.bordered)
+                    .tint(selected == value ? StrandPalette.accent : StrandPalette.textSecondary)
+            }
+        }
+    }
+}
+
+/// Simple or Detailed (§9.3): the choice, and the one offer of Detailed after about four weeks.
+struct TrainingModeSettings: View {
+    @EnvironmentObject private var repo: Repository
+    @AppStorage(TrainingDetailMode.settingKey) private var modeRaw = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Picker(TrainingFlagshipText.modeTitle, selection: Binding(
+                get: { repo.trainingGuidance?.detailMode ?? (TrainingDetailMode(rawValue: modeRaw) ?? .detailed) },
+                set: { modeRaw = $0.rawValue; Task { await repo.refreshTrainingGuidance() } })) {
+                ForEach(TrainingDetailMode.allCases, id: \.self) { Text(TrainingFlagshipText.modeName($0)).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text(TrainingFlagshipText.modeCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// The one offer of Detailed (§9.3): never a switch the wearer did not make.
+struct TrainingModeOfferCard: View {
+    @EnvironmentObject private var repo: Repository
+
+    var body: some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                Text(TrainingFlagshipText.offerDetailed).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: NoopMetrics.space3) {
+                    Button(TrainingFlagshipText.showDetailed) { answer(.detailed) }.buttonStyle(.borderedProminent)
+                    Button(TrainingFlagshipText.keepSimple) { answer(.simple) }
+                }
+            }
+        }
+    }
+
+    private func answer(_ mode: TrainingDetailMode) {
+        let d = UserDefaults.standard
+        d.set(mode.rawValue, forKey: TrainingDetailMode.settingKey)
+        d.set(Repository.localDayKey(Date()), forKey: TrainingDetailMode.offerKey)
+        Task { await repo.refreshTrainingGuidance() }
+    }
+}

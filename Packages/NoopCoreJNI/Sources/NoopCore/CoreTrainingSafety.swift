@@ -66,6 +66,10 @@ enum CoreTrainingSafety {
         var startWalkPlan, startRunPlan, endPlan, today, days, startAt, startPlan, cancel, save: String
         var healthAndSafety, pregnancy, notPregnant, pregnant, afterBirth, knownCondition, knownConditionCaption: String
         var pulseCaption, notAnswered, yes, no, tierBeginner, tierLeisure, walkPlanName, runPlanName: String
+        var yesterdayTitle, sorenessQuestion, modeTitle, modeCaption, offerDetailed, showDetailed, keepSimple: String
+        var efforts: [String: String], soreness: [String: String], modes: [String: String]
+        /// The session rating each effort answer stands for (`YesterdayCheck.Effort.rpe`).
+        var effortRpe: [String: Double]
     }
 
     /// `training.texts`: the safety and plan words both apps show (`TrainingFlagshipText`).
@@ -87,7 +91,14 @@ enum CoreTrainingSafety {
                      knownCondition: T.knownCondition, knownConditionCaption: T.knownConditionCaption,
                      pulseCaption: T.pulseCaption, notAnswered: T.notAnswered, yes: T.yes, no: T.no,
                      tierBeginner: T.tierName(.beginner), tierLeisure: T.tierName(.leisure),
-                     walkPlanName: T.planName(.walk), runPlanName: T.planName(.run))
+                     walkPlanName: T.planName(.walk), runPlanName: T.planName(.run),
+                     yesterdayTitle: T.yesterdayTitle, sorenessQuestion: T.sorenessQuestion, modeTitle: T.modeTitle,
+                     modeCaption: T.modeCaption, offerDetailed: T.offerDetailed, showDetailed: T.showDetailed,
+                     keepSimple: T.keepSimple,
+                     efforts: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, T.effort($0)) }),
+                     soreness: Dictionary(uniqueKeysWithValues: YesterdayCheck.Soreness.allCases.map { ($0.rawValue, T.soreness($0)) }),
+                     modes: Dictionary(uniqueKeysWithValues: TrainingDetailMode.allCases.map { ($0.rawValue, T.modeName($0)) }),
+                     effortRpe: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, $0.rpe) }))
     }
 
     /// `ladder.make`: a new plan's stored JSON from its choices.

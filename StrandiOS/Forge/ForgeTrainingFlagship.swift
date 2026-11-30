@@ -21,6 +21,7 @@ struct ForgeTrainingFlagship: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let guidance {
+                if guidance.offerDetailedMode { TrainingModeOfferCard() }
                 TrainingSafetyNotes(constraints: guidance.safety)
                 if let line = TrainingFlagshipText.comeback(guidance.comeback) {
                     Label(line, systemImage: guidance.comeback.away ? "pause.circle.fill" : "hand.wave.fill")

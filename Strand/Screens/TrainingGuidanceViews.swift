@@ -62,10 +62,8 @@ struct TrainingAdviceCard: View {
                     }
                     .font(StrandFont.subhead)
                 }
-                if let ask = guidance.askRating {
-                    SessionRPECard(startTs: ask.startTs, sport: WorkoutSource.localizedDisplaySport(ask.sport),
-                                   durationS: Double(ask.endTs - ask.startTs))
-                }
+                // "How was yesterday?" (Q72): effort and soreness in one card, off in Simple.
+                if guidance.askYesterday, let ask = guidance.askRating { YesterdayCheckCard(ask: ask) }
             }
         }
         .accessibilityElement(children: .contain)
@@ -150,6 +148,7 @@ struct TrainingGuidanceSettings: View {
                     }
                     Text(TrainingGuidanceText.focusCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
+                TrainingModeSettings()
                 toggle(TrainingGuidanceText.pulseTitle, TrainingGuidanceText.pulseCaption, $pulseUnreliable)
                 toggle(TrainingGuidanceText.morningTitle, TrainingGuidanceText.morningCaption, $morningAdvice)
                 toggle(TrainingGuidanceText.labTitle, TrainingGuidanceText.labCaption, $labInstruments)

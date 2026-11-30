@@ -84,6 +84,16 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
 
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
         guidance?.let { g ->
+            // The one offer of Detailed after about four weeks (§9.3), never a switch the wearer did not make.
+            if (g.offerDetailedMode) ForgeCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Text(t.offerDetailed, style = Forge.type.body, color = Forge.colors.text)
+                    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        ForgeCapsuleChip(t.showDetailed, prominent = true) { CoreTrainingFlagship.setMode(context, "detailed", true); changed() }
+                        ForgeCapsuleChip(t.keepSimple) { CoreTrainingFlagship.setMode(context, "simple", true); changed() }
+                    }
+                }
+            }
             SafetyNotes(g.safety, t) { args ->
                 scope.launch {
                     withContext(Dispatchers.IO) { CoreTrainingFlagship.updateSafety(context, args) }
@@ -371,5 +381,24 @@ private fun Answer(title: String, caption: String, value: Boolean?, t: CoreTrain
         ChoiceCheckRow(t.notAnswered, value == null) { onSet(null) }
         ChoiceCheckRow(t.yes, value == true) { onSet(true) }
         ChoiceCheckRow(t.no, value == false) { onSet(false) }
+    }
+}
+
+/** Simple or Detailed (§9.3), as iOS's `TrainingModeSettings`: the wearer's choice, never switched for them. */
+@Composable
+internal fun ForgeModeSettings(current: String, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val t by produceState<CoreTrainingFlagship.Texts?>(null) {
+        value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() }
+    }
+    val texts = t ?: return
+    ForgeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Text(texts.modeTitle, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+            texts.modes.forEach { (raw, label) ->
+                ChoiceCheckRow(label, current == raw) { CoreTrainingFlagship.setMode(context, raw, false); onChanged() }
+            }
+            Text(texts.modeCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
     }
 }

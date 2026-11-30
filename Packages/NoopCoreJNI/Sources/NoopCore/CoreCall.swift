@@ -1005,6 +1005,17 @@ public enum CoreCall {
             return CoreTrainingSafety.update(args, today: StoreReader.localDayKey(Date()))
         case "stats.correlate":
             return CoreRead.json(CoreStats.correlate(args))
+        case "yesterday.answer":
+            // "How was yesterday?" (Q72): `effort` with the session (`startTs`, `sport`, `sessionId`) and/or `soreness`.
+            var done = true
+            if let e = (args["effort"] as? String).flatMap(YesterdayCheck.Effort.init(rawValue:)) {
+                done = await YesterdayAnswer.effort(store: store, e, startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0,
+                                                    sport: string("sport"), sessionId: args["sessionId"] as? String)
+            }
+            if let s = (args["soreness"] as? String).flatMap(YesterdayCheck.Soreness.init(rawValue:)) {
+                YesterdayAnswer.soreness(s, today: StoreReader.localDayKey(Date()))
+            }
+            return ok(done)
         case "training.texts":
             return CoreRead.json(CoreTrainingSafety.texts())
         case "ladder.make":

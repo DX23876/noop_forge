@@ -100,6 +100,11 @@ enum CoreTrainingGuidance {
         /// The words for the comeback line and each moment (`TrainingFlagshipText`), as the iPhone shows them.
         var comebackText: String?
         var momentTexts: [String]
+        var detailMode: String
+        var offerDetailedMode: Bool
+        var askYesterday: Bool
+        /// "How hard did <sport> feel?" for the session the card asks about.
+        var yesterdayEffortText: String?
     }
 
     struct Movable: Encodable {
@@ -121,6 +126,9 @@ enum CoreTrainingGuidance {
         // The safety record as Android keeps it, under the same key and in the same JSON as the iPhone.
         o.safety = TrainingSafety.Settings.decode(args["safety"] as? String)
         o.periodOverdue = args["periodOverdue"] as? Bool ?? false
+        o.detailModeStored = args[TrainingDetailMode.settingKey] as? String
+        o.detailModeOffered = args[TrainingDetailMode.offerKey] as? String
+        o.walksByPlan = args["training.walkPlan"] is String
         o.plannedTitle = args["plannedTitle"] as? String
         o.firstWeekday = CoreTrainingWeek.weekStart(args).firstWeekday
         o.foodGoalKcal = double("foodGoalKcal")
@@ -184,7 +192,9 @@ enum CoreTrainingGuidance {
             movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) },
             safety: s.safety, comeback: s.comeback, moments: TrainingMoments.today(s.today),
             comebackText: TrainingFlagshipText.comeback(s.comeback),
-            momentTexts: TrainingMoments.today(s.today).map(TrainingFlagshipText.moment))
+            momentTexts: TrainingMoments.today(s.today).map(TrainingFlagshipText.moment),
+            detailMode: s.detailMode.rawValue, offerDetailedMode: s.offerDetailedMode, askYesterday: s.askYesterday,
+            yesterdayEffortText: s.askRating.map { TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport($0.sport)) })
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

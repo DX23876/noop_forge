@@ -104,6 +104,38 @@ enum TrainingFlagshipText {
                 : String(localized: "Against the WHO guideline for your focus")
     }
 
+    // MARK: How was yesterday? (Q72) and the modes
+
+    static var yesterdayTitle: String { String(localized: "How was yesterday?") }
+    static func yesterdayEffort(_ sport: String) -> String { String(localized: "How hard did \(sport) feel?") }
+    static func effort(_ e: YesterdayCheck.Effort) -> String {
+        switch e {
+        case .easy: return String(localized: "Easy")
+        case .moderate: return String(localized: "Medium")
+        case .hard: return String(localized: "Hard")
+        }
+    }
+    static var sorenessQuestion: String { String(localized: "Sore muscles today?") }
+    static func soreness(_ s: YesterdayCheck.Soreness) -> String {
+        switch s {
+        case .none: return String(localized: "No")
+        case .some: return String(localized: "A little")
+        case .alot: return String(localized: "A lot")
+        }
+    }
+    static var modeTitle: String { String(localized: "Training view") }
+    static func modeName(_ m: TrainingDetailMode) -> String {
+        m == .simple ? String(localized: "Simple") : String(localized: "Detailed")
+    }
+    static var modeCaption: String {
+        String(localized: "Simple shows what to do today and why. Detailed adds the bands, the method and the Lab.")
+    }
+    static var offerDetailed: String {
+        String(localized: "You have trained for four weeks. Want to see more detail about your training?")
+    }
+    static var showDetailed: String { String(localized: "Show more detail") }
+    static var keepSimple: String { String(localized: "Keep it simple") }
+
     // MARK: Plans (Q37, Q69)
 
     static func planName(_ kind: LadderPlan.Kind) -> String {

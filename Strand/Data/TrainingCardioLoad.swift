@@ -102,6 +102,9 @@ extension Repository {
         o.chosenFocus = TrainingGuidancePrefs.chosenFocus(d)
         o.pulseUnreliable = d.bool(forKey: TrainingGuidancePrefs.pulseUnreliableKey)
         o.safety = TrainingSafety.Settings.decode(d.string(forKey: TrainingSafety.settingsKey))
+        o.detailModeStored = d.string(forKey: TrainingDetailMode.settingKey)
+        o.detailModeOffered = d.string(forKey: TrainingDetailMode.offerKey)
+        o.walksByPlan = d.string(forKey: LadderPlan.Kind.walk.settingsKey) != nil
         let age = Int(ProfileStore.persistedAnalyticsProfile.age)
         o.age = age > 0 ? age : nil
         let status = ActivityStatusStore.load().state
