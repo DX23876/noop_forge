@@ -831,6 +831,8 @@ public final class BLEManager: NSObject, ObservableObject {
     private var liveHrConfirmedAt: Date?
     private var lastLiveHrValueAt: Date?
     private var liveHrRenewalTried = false
+    /// When the realtime-HR toggle was last re-sent to a silent 5/MG (`LiveHeartRateResubscribe.shouldResendToggle`).
+    private var whoop5ToggleResentAt: Date?
     /// True while a Live/Health screen is on-screen and wants the realtime stream. One of the two
     /// inputs to `wantsRealtime`. Driven by `startRealtime()` / `stopRealtime()`.
     private var screenWantsRealtime = false
@@ -5613,6 +5615,17 @@ public final class BLEManager: NSObject, ObservableObject {
             }
         }
         reconcileRealtime()   // recomputes wantsRealtime from the fresh predicate; toggles only on an edge
+        // A 5/MG gets the toggle once per connection and per screen hold; nothing else repeats it. While a
+        // live screen waits and no heart rate arrives, send the same ON again (see `shouldResendToggle`).
+        if selectedModel.deviceFamily == .whoop5, realtimeArmed,
+           LiveHeartRateResubscribe.shouldResendToggle(now: Date(), screenWants: screenWantsRealtime,
+                                                       armedAt: realtimeArmedAt, lastValueAt: lastLiveHrValueAt,
+                                                       lastResentAt: whoop5ToggleResentAt) {
+            whoop5ToggleResentAt = Date()
+            log("WHOOP 5/MG: no heart rate \(Int(LiveHeartRateResubscribe.toggleSilenceSeconds)) s after the "
+                + "realtime toggle while a live screen waits; sending TOGGLE_REALTIME_HR again")
+            send(.toggleRealtimeHR, payload: [0x01])
+        }
         // The command pings below are WHOOP4-framed; a 5/MG link drops them at the send() guard, so
         // skip them for 5/MG (it keeps the experimental strap log clean — re-subscribe + the 120s
         // bounce above are what keep a 5/MG link healthy).
@@ -7314,6 +7327,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         liveHrConfirmedAt = nil
         lastLiveHrValueAt = nil
         liveHrRenewalTried = false
+        whoop5ToggleResentAt = nil
         realtimeArmedAt = nil   // cleared after the marginal-radio detector above read it (#80)
         // Reset backfill state so the next connect starts a fresh offload (incl. the syncing pill —
         // a dropped link mid-offload must not leave "Syncing strap history…" stuck on, #77).

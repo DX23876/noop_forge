@@ -35,4 +35,24 @@ enum LiveHeartRateResubscribe {
         let quietSince = max(confirmedAt, lastValueAt ?? confirmedAt)
         return now.timeIntervalSince(quietSince) > silence
     }
+
+    /// Silence after the realtime-HR toggle, while a screen waits for heart rate, before the toggle is sent
+    /// to a 5/MG again. Shorter than `silenceSeconds`: a Live screen showing "—" is someone looking at it.
+    static let toggleSilenceSeconds: TimeInterval = 45
+
+    /// Should the realtime-HR toggle go out to a 5/MG again?
+    ///
+    /// On a 5/MG the toggle is sent once per connection and once each time a live screen starts holding
+    /// the stream; unlike a WHOOP 4, no keep-alive repeats it. A tester on 13.0.0 had the Live screen read
+    /// "—" with a bonded strap whose last frame was a COMMAND_RESPONSE, while a workout started elsewhere
+    /// (a fresh 0→1 hold, so a fresh toggle) streamed at once. The cause is not proven from a log; the
+    /// repair is bounded either way: only while a screen wants the stream, only after a silent stretch
+    /// counted from the later of the arm, the last value and the last re-send, and it is the same idempotent
+    /// ON the post-bond branch sends. It never drops the link.
+    static func shouldResendToggle(now: Date, screenWants: Bool, armedAt: Date?, lastValueAt: Date?,
+                                   lastResentAt: Date?, silence: TimeInterval = toggleSilenceSeconds) -> Bool {
+        guard screenWants, let armedAt else { return false }
+        let quietSince = max(armedAt, lastValueAt ?? armedAt, lastResentAt ?? armedAt)
+        return now.timeIntervalSince(quietSince) > silence
+    }
 }

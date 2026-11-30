@@ -54,4 +54,30 @@ final class LiveHeartRateResubscribeTests: XCTestCase {
         XCTAssertFalse(LiveHeartRateResubscribe.shouldRenewSilent(
             now: t0.addingTimeInterval(3600), confirmedAt: nil, lastValueAt: nil, alreadyTried: false))
     }
+
+    // MARK: - Re-sending the realtime toggle to a silent 5/MG
+
+    func testToggleIsResentOnlyWhileAScreenWaitsThroughASilentStretch() {
+        let armed = Date(timeIntervalSince1970: 1_000)
+        let later = armed.addingTimeInterval(LiveHeartRateResubscribe.toggleSilenceSeconds + 1)
+        XCTAssertTrue(LiveHeartRateResubscribe.shouldResendToggle(
+            now: later, screenWants: true, armedAt: armed, lastValueAt: nil, lastResentAt: nil))
+        // No screen holds the stream: continuous capture alone never triggers a re-send.
+        XCTAssertFalse(LiveHeartRateResubscribe.shouldResendToggle(
+            now: later, screenWants: false, armedAt: armed, lastValueAt: nil, lastResentAt: nil))
+        // Not armed yet: nothing to repeat.
+        XCTAssertFalse(LiveHeartRateResubscribe.shouldResendToggle(
+            now: later, screenWants: true, armedAt: nil, lastValueAt: nil, lastResentAt: nil))
+    }
+
+    func testARecentValueOrResendRestartsTheSilentStretch() {
+        let armed = Date(timeIntervalSince1970: 1_000)
+        let now = armed.addingTimeInterval(120)
+        XCTAssertFalse(LiveHeartRateResubscribe.shouldResendToggle(
+            now: now, screenWants: true, armedAt: armed, lastValueAt: now.addingTimeInterval(-5), lastResentAt: nil))
+        XCTAssertFalse(LiveHeartRateResubscribe.shouldResendToggle(
+            now: now, screenWants: true, armedAt: armed, lastValueAt: nil, lastResentAt: now.addingTimeInterval(-10)))
+        XCTAssertTrue(LiveHeartRateResubscribe.shouldResendToggle(
+            now: now, screenWants: true, armedAt: armed, lastValueAt: nil, lastResentAt: now.addingTimeInterval(-60)))
+    }
 }
