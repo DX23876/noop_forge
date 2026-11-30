@@ -720,3 +720,13 @@ Momente zum Feiern (erste Einheit, erste volle Woche, erste „genug“-Woche, R
 Wiederholungen, „gleicher Weg, niedrigerer Puls“, Blockende, Zielleiter) und der Startzustände je Karte; mildere
 Urteilssätze („Noch kein Fortschritt messbar, oft dauert das 4 bis 6 Wochen“), nach einer Pause nie „Form lässt
 nach“; keine Stufen-Wörter wie „Einsteiger“ in sichtbaren Texten.
+
+### 9.8 VO₂max für alle (2026-11-30, Q78)
+
+Rangfolge des einen VO₂max-Werts (`MeasuredVO2`): Laborwert, dann ein Test mit dem Strap (1-Meilen-Gehtest nach
+Rockport mit GPS-Zeit und Endpuls, oder 12-Minuten-Lauf bzw. ein Wettkampf über die Laufformel; nicht älter als
+etwa drei Monate), dann eine Uhr (Apple Health oder Health Connect: Garmin, Samsung, Fitbit, Pixel Watch). Ohne
+alles steht „noch keine Messung“ mit dem Angebot des Gehtests. Der Test wird alle sechs bis acht Wochen angeboten,
+ersetzt den 6-Minuten-Gehtest aus Q34 und ist zugleich der Anker des Laufplaners (Q35). Keine Ruhepuls-Schätzung als
+Ersatz. Gegenanzeigen und Abbruch bei Schwindel wie Q74; Formel und Genauigkeit vor dem Bau gegen die
+Originalarbeit prüfen.
