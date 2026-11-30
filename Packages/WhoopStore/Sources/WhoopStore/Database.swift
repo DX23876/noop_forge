@@ -2232,6 +2232,35 @@ extension WhoopStore {
         migrator.registerMigration("v95-food-classification") { db in
             try db.alter(table: "foodCustom") { t in t.add(column: "classification", .text) }
         }
+        // One plan (Training Load plan §9.7, Q76): the dated entries of every planner in one table, so the week strip,
+        // Today, the diet plan and the coach read one plan instead of two that do not know each other. The coach's
+        // day proposals move here from `coach-plans.json` (imported by id, idempotently, on upgrade and after a
+        // restore that brings the file back); the run and the walk plan write here too. A routine of the active
+        // NOOP plan is not stored: `PlannedWeek` places it from the plan's weekdays and overrides. Wearer input,
+        // one new table, nothing existing touched. Analysis migration required: no.
+        migrator.registerMigration("v96-planned-day") { db in
+            try db.execute(sql: """
+                CREATE TABLE plannedDay (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  day TEXT NOT NULL,
+                  source TEXT NOT NULL,
+                  intent TEXT NOT NULL,
+                  family TEXT,
+                  title TEXT NOT NULL DEFAULT '',
+                  routineId TEXT,
+                  durationMin INTEGER,
+                  zone INTEGER,
+                  status TEXT NOT NULL,
+                  movedFrom TEXT,
+                  completionEvidence TEXT,
+                  skipReason TEXT,
+                  detail TEXT,
+                  createdAt INTEGER NOT NULL,
+                  updatedAt INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: "CREATE INDEX plannedDay_day ON plannedDay(day)")
+        }
         return migrator
     }
 }
