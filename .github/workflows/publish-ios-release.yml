@@ -246,6 +246,9 @@ jobs:
     with:
       tag: ${{ needs.publish.outputs.tag }}
       version: ${{ needs.publish.outputs.version }}
+      # The commit the release is tagged at, like the iOS and macOS legs, not `main`: `publish` pushes the
+      # sideload source to main first, so main names a commit the release's other files were not built from.
+      ref: ${{ github.sha }}
     secrets: inherit
 
   # 9.3.0 onwards the release carries a macOS build too — 9.2.1/9.2.2 were iOS-only, which left
