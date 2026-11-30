@@ -1001,6 +1001,21 @@ public enum CoreCall {
         case "today.setActivity":
             return ok(CoreTodayStatus.setActivity(state: string("state"), duration: string("duration"),
                                                   customUntil: (args["until"] as? NSNumber)?.intValue))
+        case "safety.update":
+            return CoreTrainingSafety.update(args, today: StoreReader.localDayKey(Date()))
+        case "ladder.make":
+            return CoreTrainingSafety.make(args, today: StoreReader.localDayKey(Date())) ?? "null"
+        case "ladder.state":
+            guard let state = await CoreTrainingSafety.state(args, store: store, today: StoreReader.localDayKey(Date()),
+                                                             holdProgression: args["hold"] as? Bool ?? false)
+            else { return "null" }
+            return CoreRead.json(state)
+        case "ladder.answer":
+            return ok(await CoreTrainingSafety.answer(args, store: store))
+        case "ladder.end":
+            guard let kind = (args["kind"] as? String).flatMap(LadderPlan.Kind.init(rawValue:)) else { return ok(false) }
+            await LadderPlanSync.end(store: store, kind: kind, today: StoreReader.localDayKey(Date()))
+            return ok(true)
         case "plan.week":
             return CoreRead.json(await CoreTrainingWeek.plannedWeek(args, store: store))
         case "plan.day.list":

@@ -75,6 +75,34 @@ public enum LadderPlanSync {
         return out
     }
 
+    /// How the wearer answered a plan day.
+    public enum Answer: String, Sendable {
+        case done, painful, skipped, undo
+    }
+
+    /// Stores the wearer's answer for one walking or running plan day: done (painful or not), skipped, or undone
+    /// back to planned. A painful session does not count toward the next step (`LadderProgress.painEvidence`).
+    /// False when the entry is not a plan day or could not be stored.
+    @discardableResult
+    public static func answer(store: WhoopStore, id: String, _ answer: Answer, reason: String? = nil,
+                              now: Int = Int(Date().timeIntervalSince1970)) async -> Bool {
+        guard let found = try? await store.plannedDay(id: id),
+              found.source == .walkPlan || found.source == .runPlan else { return false }
+        var entry = found
+        switch answer {
+        case .done:
+            entry.status = .done; entry.completionEvidence = "wearer"; entry.skipReason = nil
+        case .painful:
+            entry.status = .done; entry.completionEvidence = LadderProgress.painEvidence; entry.skipReason = nil
+        case .skipped:
+            entry.status = .skipped; entry.completionEvidence = nil; entry.skipReason = reason
+        case .undo:
+            entry.status = .planned; entry.completionEvidence = nil; entry.skipReason = nil
+        }
+        entry.updatedAt = now
+        return (try? await store.upsertPlannedDays([entry])) != nil
+    }
+
     /// Removes the plan's open days from today on, when the wearer ends the plan. Done and skipped days stay.
     public static func end(store: WhoopStore, kind: LadderPlan.Kind, today: String) async {
         guard let open = try? await store.plannedDays(from: today, to: "9999-12-31", source: kind.source) else { return }
