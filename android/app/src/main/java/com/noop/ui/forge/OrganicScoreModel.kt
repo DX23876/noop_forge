@@ -2,6 +2,8 @@ package com.noop.ui.forge
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.atan2
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
@@ -138,6 +140,12 @@ class OrganicScoreModel private constructor(
     }
 }
 
+/** The phone's movement as the ring reads it (iOS `OrganicScoreMotionInput`), each component clamped to a unit
+ *  length: screen x to the right, y downward. */
+data class OrganicMotionInput(val gravityX: Double, val gravityY: Double, val impulseX: Double, val impulseY: Double) {
+    companion object { val Still = OrganicMotionInput(0.0, 0.0, 0.0, 0.0) }
+}
+
 /** One particle: offsets from the centre in units of the mean radius, size in points at a 104 pt ring. */
 data class OrganicParticle(val x: Double, val y: Double, val size: Double, val alpha: Double)
 
@@ -172,9 +180,14 @@ class OrganicPreparation(val model: OrganicScoreModel) {
                  0.6 + u(8), if (u(9) < 0.08) 1.8 + u(4) * 0.8 else 0.5 + u(4) * 0.9, 0.35 + u(5) * 0.6)
     }
 
-    fun frame(time: Double): Frame = Frame(time)
+    fun frame(time: Double, motion: OrganicMotionInput = OrganicMotionInput.Still): Frame = Frame(time, motion)
 
-    inner class Frame(private val time: Double) {
+    /**
+     * One moment of the ring. [motion] is the phone's smoothed gravity and hand movement (iOS
+     * `OrganicScoreMotionInput`): the contour squashes against a movement without sliding, echoes space wider on
+     * the side gravity pulls toward, and particles settle a little downhill. Still is no influence at all.
+     */
+    inner class Frame(private val time: Double, private val motion: OrganicMotionInput = OrganicMotionInput.Still) {
         private val swell: Double
         val brightness: Double
         private val active: List<DoubleArray>   // centre, amplitude, width, mean, harmonic
@@ -194,8 +207,17 @@ class OrganicPreparation(val model: OrganicScoreModel) {
             }
         }
 
+        /** A second-order (elliptical) squash against the movement: the mean and the centre stay where they are. */
+        private fun squash(angle: Double): Double {
+            val magnitude = min(hypot(motion.impulseX, motion.impulseY), 1.0)
+            if (magnitude <= 0) return 0.0
+            val direction = atan2(motion.impulseY, motion.impulseX)
+            val responsiveness = if (model.missing) 0.25 else 1.0
+            return magnitude * 0.6 * responsiveness * cos(2 * (angle - direction))
+        }
+
         fun contourRadius(angle: Double): Double {
-            if (model.intensity.waveStrength <= 0) return 1.0
+            if (model.intensity.waveStrength <= 0) return 1 + OrganicScoreModel.DEFORMATION_RATIO * squash(angle)
             val waveform = (sin(angle * 8 + phases[0] + time * 0.62)
                 + sin(angle * 5 + phases[1] - time * 0.47) * 0.38
                 + sin(angle * 13 + phases[2] + time * 0.36) * 0.22) / 1.60
@@ -208,14 +230,18 @@ class OrganicPreparation(val model: OrganicScoreModel) {
                 total += s[1] * (bump - s[3] - s[4] * cos(delta))
             }
             val wave = (waveform * localPulse * swell * 0.78 + total) * model.intensity.waveStrength
-            return 1 + OrganicScoreModel.DEFORMATION_RATIO * wave
+            return 1 + OrganicScoreModel.DEFORMATION_RATIO * (wave + squash(angle))
         }
 
-        fun echoRadius(index: Int, angle: Double) = contourRadius(angle) + 0.063 * (index + 1)
+        /** Echoes may lean toward gravity; the principal contour never does. */
+        fun echoRadius(index: Int, angle: Double): Double {
+            val lean = motion.gravityX * cos(angle) + motion.gravityY * sin(angle)
+            return contourRadius(angle) + 0.063 * (index + 1) * (1 + 0.9 * lean)
+        }
 
-        fun filamentFrame(index: Int) = Frame(time + filaments[index].lag)
+        fun filamentFrame(index: Int) = Frame(time + filaments[index].lag, motion)
 
-        fun echoFrame(index: Int) = Frame(time - (index + 1) * 0.36)
+        fun echoFrame(index: Int) = Frame(time - (index + 1) * 0.36, motion)
 
         fun filamentRadius(index: Int, count: Int, angle: Double, base: Frame): Double {
             if (count <= 1) return contourRadius(angle)
@@ -227,18 +253,23 @@ class OrganicPreparation(val model: OrganicScoreModel) {
 
         fun particle(index: Int): OrganicParticle? {
             val p = particles[index]
-            val angle = p.angle + sin(time * p.speed + p.phase) * (0.05 + model.intensity.pulseStrength * 0.06)
+            var angle = p.angle + sin(time * p.speed + p.phase) * (0.05 + model.intensity.pulseStrength * 0.06)
+            // Slow tilt: each particle leans toward where gravity points by its own amount, so the field settles
+            // downhill without moving as one block.
+            val pull = min(hypot(motion.gravityX, motion.gravityY), 1.0)
+            if (pull > 0) angle += sin(atan2(motion.gravityY, motion.gravityX) - angle) * p.pull * pull
             val inner = OrganicScoreModel.quietCentreRadius(angle) + 0.03
             val contour = contourRadius(angle)
+            val lean = if (pull > 0) motion.gravityX * cos(angle) + motion.gravityY * sin(angle) else 0.0
             val current = cos(time * 0.22 + p.phase * 1.7) * 0.07
             val radius = if (p.placement >= OrganicScoreModel.interiorShare(model.intensity.particleDensity)) {
                 val band = model.bandHalfWidth
-                val offset = (p.offset + current) * band
+                val offset = (p.offset + current + lean * 0.3) * band
                 max(inner, contour + min(max(offset, -band), band) * 0.98)
             } else {
                 val outer = (contour - model.bandHalfWidth) * OrganicScoreModel.PARTICLE_CONTAINMENT
                 if (outer <= inner + 0.02) return null
-                val unit = min(max(p.interior + current, 0.0), 1.0)
+                val unit = min(max(p.interior + lean * 0.18 + current, 0.0), 1.0)
                 inner + unit * (outer - inner)
             }
             val twinkle = 0.65 + 0.35 * sin(time * p.frequency + p.phase * 3)

@@ -182,6 +182,37 @@ object CoreFood {
     fun saveOwn(item: Item, origin: String): Item? =
         call("food.saveOwn", JSONObject().put("item", item.json).put("origin", origin))?.let(::item)
 
+    /** A food by its id, the wearer's own copy first (core `FoodLibrary.item(store:id:)`). */
+    fun itemById(id: String): Item? = call("food.item", JSONObject().put("id", id))?.let(::item)
+
+    /** How a product's stated energy stands to what its nutrients come to (core `FoodEnergy.check`), with the split
+     *  per nutrient; null until protein, carbohydrate and fat are all known. */
+    data class EnergyCheck(val computed: Double, val stated: Double?, val difference: Double?, val isMissing: Boolean,
+                           val disagrees: Boolean, val parts: List<Pair<String, Double>>)
+
+    fun energyCheck(per100g: Map<String, Double>): EnergyCheck? {
+        val json = call("food.energyCheck", JSONObject().put("per100g", JSONObject(per100g))) ?: return null
+        val parts = json.optJSONArray("parts") ?: JSONArray()
+        return EnergyCheck(json.optDouble("computed"), json.number("stated"), json.number("difference"),
+                           json.optBoolean("isMissing"), json.optBoolean("disagrees"),
+                           (0 until parts.length()).mapNotNull { i ->
+                               parts.optJSONObject(i)?.let { it.optString("nutrient") to it.optDouble("kcal") }
+                           })
+    }
+
+    /** The entries of the last 14 days a correction to [item] may restate (core `FoodLog.recentEntries`). */
+    fun correctable(item: Item): List<Entry> = entries(call("food.correctable", JSONObject().put("item", item.json)))
+
+    /** A corrected product as kept, and each restated entry beside the one it replaced, so Health Connect can be
+     *  swapped (core `FoodLibrary.correct`, which iOS calls too). */
+    fun correct(item: Item, restate: List<String>): Pair<Item, List<Pair<Entry, Entry>>>? {
+        val json = call("food.correct", JSONObject().put("item", item.json).put("restate", JSONArray(restate))) ?: return null
+        val pairs = json.optJSONArray("restated") ?: JSONArray()
+        return item(json.getJSONObject("item")) to (0 until pairs.length()).mapNotNull { i ->
+            pairs.optJSONObject(i)?.let { entry(it.getJSONObject("entry")) to entry(it.getJSONObject("previous")) }
+        }
+    }
+
     fun makeRecipe(name: String, ids: List<String>, servings: Double): Item? =
         call("food.makeRecipe", JSONObject().put("name", name).put("ids", JSONArray(ids)).put("servings", servings))?.let(::item)
 

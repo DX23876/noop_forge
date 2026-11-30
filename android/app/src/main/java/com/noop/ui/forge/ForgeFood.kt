@@ -145,6 +145,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     // The day as the plan reads it (core `food.planDay`): its phase, training-day shift and active-day extra.
     var planDay by remember { mutableStateOf<CoreDietPlan.PlanDay?>(null) }
     var advice by remember { mutableStateOf<CoreDietPlan.AdviceReport?>(null) }
+    // The coach's proposed plan change waiting on the plan page (iOS `DietChangeCard`).
+    var planChange by remember { mutableStateOf<CoreDietPlan.Change?>(null) }
     var proteinFoods by remember { mutableStateOf(false) }
     var dayComplete by remember { mutableStateOf(false) }
     // The day's goal, resolved by the CORE in the one order the app resolves it in (`FoodTargets.dayGoal`):
@@ -169,6 +171,8 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var nutrients by remember { mutableStateOf<CoreFood.NutrientReport?>(null) }
     var showNutrients by remember { mutableStateOf(false) }
     var week by remember { mutableStateOf<CoreFood.Week?>(null) }
+    // Each day of the week strip measured against its own goal, from the same resolver as the shown day (iOS).
+    var weekGoals by remember { mutableStateOf<Map<String, CoreFood.Goals>>(emptyMap()) }
     var habit by remember { mutableStateOf<CoreFood.Habit?>(null) }
     var sentence by remember { mutableStateOf<List<CoreFood.SentencePoint>>(emptyList()) }
     var showScore by remember { mutableStateOf(false) }
@@ -246,6 +250,23 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 CoreDietPlan.advice(context, p, dietPerson(context), planInputs.first, planInputs.second, burnedByDay,
                                     dismissedTrainingWorkouts(context))
             }
+        }
+    }
+    LaunchedEffect(dietPlan, planInputs, burnedByDay, revision, showPlan) {
+        planChange = dietPlan?.let { p ->
+            withContext(Dispatchers.IO) {
+                CoreDietPlan.pendingChange(p, dietPerson(context), planInputs.first, planInputs.second, burnedByDay,
+                                           dismissedTrainingWorkouts(context))
+            }
+        }
+    }
+    LaunchedEffect(week, dietPlan, planInputs, burnedByDay, energyPlan, revision) {
+        val days = week?.days?.map { it.day } ?: return@LaunchedEffect
+        weekGoals = withContext(Dispatchers.IO) {
+            days.mapNotNull { d ->
+                CoreDietPlan.dayGoal(context, dietPlan, dietPerson(context), planInputs.first, planInputs.second,
+                                     burnedByDay, d, dismissedTrainingWorkouts(context), energyPlan)?.let { d to it }
+            }.toMap()
         }
     }
     LaunchedEffect(day, revision, goal) {
@@ -376,7 +397,26 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         advice?.let { a -> ForgeDietProteinPage(a, onBack = { proteinFoods = false }); return }
     }
     if (showPlan && currentPlan != null) {
+        val selectTab = LocalForgeTabSelect.current
+        val opening = stringResource(R.string.diet_coach_opening)
         ForgeDietPlanPage(currentPlan, planResolved, planWeek, planWeekApplied, planDay = planDay, advice = advice,
+            change = planChange,
+            onChangeApply = { next ->
+                CoreDietPlan.save(context, next); dietPlan = next; planChange = null
+                scope.launch(Dispatchers.IO) { CoreDietPlan.dismissChange() }
+                revision++
+            },
+            onChangeDismiss = { planChange = null; scope.launch(Dispatchers.IO) { CoreDietPlan.dismissChange() } },
+            onAskCoach = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { {
+                scope.launch {
+                    val prompt = withContext(Dispatchers.IO) {
+                        CoreDietPlan.coachAsk(currentPlan, dietPerson(context), planInputs.first, planInputs.second, burnedByDay,
+                                              dismissedTrainingWorkouts(context), opening, planWeek,
+                                              advice?.suggestions?.map { it.kind } ?: emptyList())
+                    } ?: opening
+                    com.noop.ui.CoachHandoff.pendingPrompt = prompt; showPlan = false; selectTab(ForgeTab.Coach)
+                }
+            } } else null,
             onAdvice = { a ->
                 when (a.action) {
                     "showProteinFoods" -> proteinFoods = true
@@ -453,7 +493,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, CoreFood.delete(listOf(entry.id))) }
                 editing = null; reload()
             }
-        })
+        }, onCorrected = { editing = null; reload() })
     }
 
     // The Food page's picture (iOS `FoodHeroPicture`): a dark still life behind the title, fading out above the plate.
@@ -516,7 +556,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             week?.let { w ->
                 // The seven days up to the shown one, not Training's calendar week, as iOS (critique 2026-11-28).
                 FoodSectionHeader(stringResource(R.string.food_span_week))
-                FoodWeekStrip(w.days, day.toString(), goals) { day = LocalDate.parse(it) }
+                FoodWeekStrip(w.days, day.toString(), goals, goalFor = { weekGoals[it] }) { day = LocalDate.parse(it) }
                 q?.let { FoodBadgesStrip(it) { showBadges = true } }
                 if (!invited && q?.day != null) {
                     FoodReminderInvite(onAccept = {
@@ -871,9 +911,19 @@ private fun MealCard(meal: CoreFood.Meal, showPicture: Boolean, onEdit: (CoreFoo
 
 @Composable
 private fun FoodEntryDialog(entry: CoreFood.Entry, onDismiss: () -> Unit, onSave: (Double?, String?, Boolean) -> Unit,
-                            onDelete: () -> Unit) {
+                            onDelete: () -> Unit, onCorrected: () -> Unit = onDismiss) {
     var grams by remember { mutableStateOf(entry.grams?.let { gramsText(it) } ?: "") }
     var meal by remember { mutableStateOf(entry.meal) }
+    // The product this entry was logged from, the wearer's own copy first; null for a quick calorie figure (iOS
+    // `FoodEntrySheet.loadProduct`).
+    val product by androidx.compose.runtime.produceState<CoreFood.Item?>(null, entry.foodId) {
+        value = entry.foodId?.let { id -> withContext(Dispatchers.IO) { CoreFood.itemById(id) } }
+    }
+    var correcting by remember { mutableStateOf(false) }
+    product?.takeIf { correcting }?.let { item ->
+        // A kept correction restated the log, so this dialog's figures are the old ones: it closes.
+        FoodProductEditPage(item, onDismiss = { correcting = false }, onSaved = { correcting = false; onCorrected() })
+    }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(entry.name) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -899,6 +949,10 @@ private fun FoodEntryDialog(entry: CoreFood.Entry, onDismiss: () -> Unit, onSave
                         Text(nutrientAmount(totals.getValue(key), key), style = Forge.type.bodyNumber, color = Forge.colors.text)
                     }
                 }
+            product?.let { item ->
+                FoodCorrectRow(stringResource(R.string.food_fix_open), null) { correcting = true }
+                Text(foodSourceNote(item), style = Forge.type.caption, color = Forge.colors.textTertiary)
+            }
         }
     }, confirmButton = {
         TextButton(onClick = { onSave(grams.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }, meal, meal != entry.meal) }) {
@@ -1212,7 +1266,12 @@ private fun ItemRow(item: CoreFood.Item, onAdd: () -> Unit, onFavourite: (Boolea
 }
 
 @Composable
-internal fun FoodPortionDialog(item: CoreFood.Item, lastGrams: Double?, onDismiss: () -> Unit, onAdd: (CoreFood.CartLine) -> Unit) {
+internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDismiss: () -> Unit, onAdd: (CoreFood.CartLine) -> Unit) {
+    // The product as it stands: a correction made here replaces it, and the amount keeps its own figure (iOS
+    // `FoodPortionSheet`).
+    var item by remember(product.id) { mutableStateOf(product) }
+    var correcting by remember { mutableStateOf(false) }
+    if (correcting) FoodProductEditPage(item, onDismiss = { correcting = false }, onSaved = { item = it; correcting = false })
     var text by remember { mutableStateOf(gramsText(lastGrams ?: item.servingG ?: 100.0)) }
     val grams = text.replace(',', '.').toDoubleOrNull() ?: 0.0
     // The same choices iOS offers, from the core: serving, last time, a can of a six-pack, half or the whole pack.
@@ -1249,12 +1308,12 @@ internal fun FoodPortionDialog(item: CoreFood.Item, lastGrams: Double?, onDismis
             val totals = item.scaled(grams)
             Text(stringResource(R.string.food_kcal_protein, kcalText(totals["energy_kcal"]), gramsText(totals["protein_g"]), stringResource(R.string.food_protein)),
                  style = Forge.type.body, color = Forge.colors.textSecondary)
-            if (item.estimatedFrom != null) Text(
-                if (item.estimatedFrom == "ai") stringResource(R.string.food_estimated_ai_note, item.estimatedCount)
-                else stringResource(R.string.food_estimated_note, item.estimatedCount, item.estimatedFrom),
-                style = Forge.type.caption, color = Forge.colors.textSecondary)
-            Text(stringResource(if (item.source == "bls") R.string.food_source_bls else R.string.food_source_off),
-                 style = Forge.type.caption, color = Forge.colors.textTertiary)
+            item.estimatedFrom?.let { from -> Text(
+                if (from == "ai") stringResource(R.string.food_estimated_ai_note, item.estimatedCount)
+                else stringResource(R.string.food_estimated_note, item.estimatedCount, from),
+                style = Forge.type.caption, color = Forge.colors.textSecondary) }
+            FoodCorrectRow(stringResource(R.string.food_fix_title), foodEnergyWarning(item)) { correcting = true }
+            Text(foodSourceNote(item), style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
     }, confirmButton = {
         TextButton(enabled = grams > 0 && grams <= 10_000, onClick = {

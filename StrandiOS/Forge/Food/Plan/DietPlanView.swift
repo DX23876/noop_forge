@@ -109,16 +109,11 @@ struct DietPlanView: View {
     }
 
     /// The plan in plain words for the coach, so it answers about this plan and can propose a change to it.
+    /// The shared question for the coach (`DietCoachPrompt`), which Android's plan page sends too.
     private func coachPrompt(_ plan: DietPlan, _ r: DietTargets.Result) -> String {
-        var lines = [String(localized: "Look at my diet plan and tell me how it is going and what you would change.")]
-        lines.append("Goal: \(r.goal.rawValue), way of eating: \(plan.form.rawValue), mode: \(plan.mode.rawValue).")
-        lines.append("Average \(Int(r.averageKcal)) kcal a day, protein \(Int(r.proteinG)) g, carbs \(Int(r.carbsG)) g, fat \(Int(r.fatG)) g; usual burn \(Int(r.burnKcal)) kcal.")
-        if r.goal == .lose || r.goal == .gain { lines.append("Pace \(r.pacePercent) % of body weight a week; goal weight \(r.goalWeightKg.map { String(Int($0)) } ?? "none").") }
-        lines.append("Phase today: \(model.phase(for: Repository.localDayKey(.now)).rawValue). Adjustments so far: \(Int(r.adjustmentKcal)) kcal.")
-        if let week = model.planWeek { lines.append("This week's check: \(week.hold?.rawValue ?? "changed \(Int(week.changeKcal)) kcal"), trend \(week.trendKgPerWeek.map { String(format: "%.2f", $0) } ?? "unknown") kg a week.") }
-        if !model.advice.isEmpty { lines.append("Forge's suggestions this week: \(model.advice.map(\.kind.rawValue).joined(separator: ", ")).") }
-        lines.append("If a change makes sense, propose it with propose_diet_change.")
-        return lines.joined(separator: "\n")
+        DietCoachPrompt.text(opening: String(localized: "Look at my diet plan and tell me how it is going and what you would change."),
+                             plan: plan, result: r, phase: model.phase(for: Repository.localDayKey(.now)),
+                             week: model.planWeek, adviceKinds: model.advice.map(\.kind.rawValue))
     }
 
     private func subtitle(_ plan: DietPlan, _ r: DietTargets.Result) -> String {

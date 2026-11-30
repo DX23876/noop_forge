@@ -194,6 +194,39 @@ enum CoreFood {
                                                         origin: CustomFood.Origin(rawValue: string("origin")) ?? .own)
             else { return #"{"error":"invalid"}"# }
             return CoreRead.json(saved)
+        case "food.energyCheck":
+            // The correction screen's energy card: what the nutrients come to, how the stated figure stands to it,
+            // and the split per nutrient (`FoodEnergy`), from one set of per-100 g values.
+            let values = (args["per100g"] as? [String: Any] ?? [:]).reduce(into: [FoodNutrient: Double]()) { out, pair in
+                if let key = FoodNutrient(rawValue: pair.key), let number = (pair.value as? NSNumber)?.doubleValue {
+                    out[key] = number
+                }
+            }
+            let amounts = NutrientAmounts(values)
+            guard let check = FoodEnergy.check(amounts) else { return "null" }
+            struct Part: Encodable { var nutrient: String; var kcal: Double }
+            struct Wire: Encodable {
+                var computed: Double; var stated: Double?; var difference: Double?
+                var isMissing: Bool; var disagrees: Bool; var parts: [Part]
+            }
+            return CoreRead.json(Wire(computed: check.computed, stated: check.stated, difference: check.difference,
+                                      isMissing: check.isMissing, disagrees: check.disagrees,
+                                      parts: FoodEnergy.contributions(amounts).map { Part(nutrient: $0.nutrient.rawValue, kcal: $0.kcal) }))
+        case "food.correctable":
+            // The entries of the last 14 days a correction to this product may restate, under every id it has.
+            guard let food = item(args["item"]) else { return entries([]) }
+            return entries(await FoodLog.recentEntries(store: store, foodIds: await FoodLibrary.logIds(store: store, for: food)))
+        case "food.correct":
+            guard let food = item(args["item"]) else { return #"{"error":"invalid"}"# }
+            let ids = Set(args["restate"] as? [String] ?? [])
+            let chosen = ids.isEmpty ? [] : ((try? await store.foodLogEntries(ids: Array(ids))) ?? [])
+            guard let correction = await FoodLibrary.correct(store: store, food, restating: chosen)
+            else { return #"{"error":"invalid"}"# }
+            struct Pair: Encodable { var entry: EntryWire; var previous: EntryWire }
+            struct Wire: Encodable { var item: FoodItem; var restated: [Pair] }
+            return CoreRead.json(Wire(item: correction.kept, restated: correction.restated.map {
+                Pair(entry: EntryWire($0.new), previous: EntryWire($0.old))
+            }))
         case "food.deleteOwn":
             return CoreRead.json(["ok": (try? await store.deleteCustomFood(id: string("id"))) ?? false])
         case "food.recipes":

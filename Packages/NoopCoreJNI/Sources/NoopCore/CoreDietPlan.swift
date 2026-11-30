@@ -263,6 +263,57 @@ enum CoreDietPlan {
                   let next = DietAdvice.applying(.init(kind: kind, action: action), to: plan, today: today),
                   let text = next.encoded() else { return "null" }
             return text
+        case "food.planMirror":
+            // The plan as the host stored it, into the defaults the shared coach reads (`DietPlan.storageKey`): the
+            // coach's diet tools and its food report ask there, and Android keeps the plan in its own preferences.
+            // Without a plan argument the stored one is removed. Only the host's SAVED plan comes here, never a draft.
+            if let raw = incoming["plan"] as? String, DietPlan.decode(raw) != nil {
+                UserDefaults.standard.set(raw, forKey: DietPlan.storageKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: DietPlan.storageKey)
+            }
+            return #"{"ok":true}"#
+        case "food.planChange":
+            // The coach's proposed change waiting on the plan page (iOS `DietChangeCard`): what it changes, its reason,
+            // the plan after it and today's calories before and after, each from the same day reading the page shows.
+            guard let plan = DietPlan.decode(args["plan"] as? String),
+                  let change = DietPlanChange.decode(UserDefaults.standard.string(forKey: DietPlanChange.storageKey)),
+                  !change.isEmpty else { return "null" }
+            let next = change.apply(to: plan, today: today, weightKg: person.weightKg)
+            let before = await dayContext(plan: plan, person: person, burn: burn, kcalPerKg: kcalPerKg, args: args,
+                                          store: store, reader: reader, day: today)
+            let after = await dayContext(plan: next, person: person, burn: burn, kcalPerKg: kcalPerKg, args: args,
+                                         store: store, reader: reader, day: today)
+            struct Wire: Encodable {
+                var goal: String?; var pacePercent: Double?; var form: String?; var dietBreakEveryWeeks: Int?
+                var dayShift: Double?; var breakWeekNow: Bool?; var rationale: String
+                var next: String?; var beforeKcal: Double; var afterKcal: Double
+            }
+            return CoreRead.json(Wire(goal: change.goal?.rawValue, pacePercent: change.pacePercent, form: change.form?.rawValue,
+                                      dietBreakEveryWeeks: change.dietBreakEveryWeeks, dayShift: change.dayShift,
+                                      breakWeekNow: change.breakWeekNow, rationale: change.rationale, next: next.encoded(),
+                                      beforeKcal: before.day.calories.kcal, afterKcal: after.day.calories.kcal))
+        case "food.planCoachAsk":
+            // The plan page's question for the coach (`DietCoachPrompt`, as iOS's plan page asks it). `opening` is the
+            // wearer's line in their language; `week` the week's check as the page holds it; `advice` the kinds shown.
+            guard let plan = DietPlan.decode(args["plan"] as? String) else { return "null" }
+            let ctx = await dayContext(plan: plan, person: person, burn: burn, kcalPerKg: kcalPerKg, args: args,
+                                       store: store, reader: reader, day: today)
+            let result = DietTargets.resolve(plan, person: ctx.person, burnKcal: ctx.day.planBurnKcal, kcalPerKg: kcalPerKg,
+                                             phase: ctx.day.phase)
+            var week: DietAdjust.Outcome?
+            if let w = args["week"] as? [String: Any], let change = (w["changeKcal"] as? NSNumber)?.doubleValue {
+                week = DietAdjust.Outcome(changeKcal: change, hold: (w["hold"] as? String).flatMap(DietAdjust.Hold.init(rawValue:)),
+                                          trendKgPerWeek: (w["trendKgPerWeek"] as? NSNumber)?.doubleValue,
+                                          plannedKgPerWeek: (w["plannedKgPerWeek"] as? NSNumber)?.doubleValue ?? 0)
+            }
+            let text = DietCoachPrompt.text(opening: args["opening"] as? String ?? "", plan: plan, result: result,
+                                            phase: ctx.day.phase, week: week, adviceKinds: args["advice"] as? [String] ?? [])
+            return CoreRead.json(["text": text])
+        case "food.planDismissChange":
+            // Applied or put aside: the proposal leaves the plan page, as iOS clears `DietPlanChange.storageKey`.
+            UserDefaults.standard.removeObject(forKey: DietPlanChange.storageKey)
+            return #"{"ok":true}"#
         case "food.planTraining":
             // The planner's training-day step: the planner's sessions in the coming week and the usual weekdays
             // from logged strength training (`DietTrainingDays.usualWeekdays`), as iOS's `ForgeFoodModel` reads them.

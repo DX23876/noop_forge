@@ -75,6 +75,10 @@ class NoopApplication : Application() {
         com.noop.core.CoreDb.init(this)
         com.noop.analytics.IntelligenceEngine.coreOwnsScores = { com.noop.core.SwiftCore.available }
         com.noop.core.CoreMath.enabled = { com.noop.core.SwiftCore.available }
+        // The diet plan into the core's defaults, where the shared coach looks for it (2026-11-30), off the main thread.
+        kotlin.concurrent.thread(name = "plan-mirror", isDaemon = true) {
+            runCatching { com.noop.core.CoreDietPlan.mirror(com.noop.core.CoreDietPlan.load(this)) }
+        }
         com.noop.analytics.SleepStageHealer.coreRestage = { id, start, end ->
             val experiment = com.noop.ble.PuffinExperiment.from(this)
             com.noop.core.CoreMath.restage(id, start, end, experiment.sleepStagerMethod, experiment.motionAwareWake,

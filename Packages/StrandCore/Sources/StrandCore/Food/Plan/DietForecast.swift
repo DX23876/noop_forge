@@ -84,6 +84,13 @@ public enum DietAdjust {
         /// The trend's change a week (negative is losing), when it could be measured.
         public var trendKgPerWeek: Double?
         public var plannedKgPerWeek: Double
+
+        public init(changeKcal: Double, hold: Hold?, trendKgPerWeek: Double?, plannedKgPerWeek: Double) {
+            self.changeKcal = changeKcal
+            self.hold = hold
+            self.trendKgPerWeek = trendKgPerWeek
+            self.plannedKgPerWeek = plannedKgPerWeek
+        }
     }
 
     public static let maxChangeKcal: Double = 150

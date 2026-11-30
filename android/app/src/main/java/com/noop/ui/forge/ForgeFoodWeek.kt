@@ -123,13 +123,19 @@ internal fun FoodSentence(points: List<CoreFood.SentencePoint>) {
     }
 }
 
-/** Seven small plates for the week; a tap shows that day. */
+/**
+ * Seven small plates for the week; a tap shows that day. Each plate is measured against its own day's goal
+ * ([goalFor], iOS's `calorieGoal`/`macroGoals` per day): a fasting day or an active day has its own, so no plate is
+ * measured against another day's. [fallback] stands in while the days' goals are still being read.
+ */
 @Composable
-internal fun FoodWeekStrip(days: List<CoreFood.WeekDay>, shownDay: String, goals: CoreFood.Goals?, onSelect: (String) -> Unit) {
+internal fun FoodWeekStrip(days: List<CoreFood.WeekDay>, shownDay: String, fallback: CoreFood.Goals?,
+                           goalFor: (String) -> CoreFood.Goals? = { null }, onSelect: (String) -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth()) {
         days.forEach { d ->
             val shown = d.day == shownDay
+            val goals = goalFor(d.day) ?: fallback
             val date = LocalDate.parse(d.day)
             val label = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()) + ", " +
                 (if (d.logged) "${kcalText(d.totals["energy_kcal"])} kcal" else stringResource(R.string.food_nothing_logged))

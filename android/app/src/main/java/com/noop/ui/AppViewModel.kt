@@ -1880,6 +1880,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 kotlinx.coroutines.delay(1_000)
                 val w = _activeWorkout.value ?: break
                 workoutVoice.tick(workoutVoiceSnapshot(w, System.currentTimeMillis()))
+                runCatching { zoneTrainingTick(w) }
                 runCatching {
                     RawDonationRecorder.tick((System.currentTimeMillis() - w.startMs) / 1000.0,
                                              ble, live.value.connected)
@@ -1891,6 +1892,53 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    /** The buzzes of the last target-zone cue, cancelled when a newer cue or the ceiling takes over. */
+    private var zoneHapticJob: kotlinx.coroutines.Job? = null
+    private var zoneHapticUntilMs = 0L
+
+    /**
+     * The target zone on the strap, as iOS's `evaluateHRZoneTraining` (2026-11-30): the core's `HRZoneTrainingEngine`
+     * decides each second whether the wearer just reached the target (one buzz), sits under it (two short) or over it
+     * (three long). The heart-rate ceiling owns the strap while its episode runs (iOS `HRCoachingHapticOwner`).
+     * Unverified without a strap.
+     */
+    private fun zoneTrainingTick(w: ActiveWorkout) {
+        if (!com.noop.core.SwiftCore.available) return
+        val state = live.value
+        val nowMs = System.currentTimeMillis()
+        val bpm = w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm
+        val gate = w.targetZone != null && state.bonded && state.worn && w.pausedAtMs == null
+        val zones = profileStore.hrZoneSet.zones
+        val args = org.json.JSONObject().put("now", nowMs / 1000.0).put("enabled", gate)
+            .put("lower", org.json.JSONArray(zones.map { it.lower })).put("upper", org.json.JSONArray(zones.map { it.upper }))
+            .apply { bpm?.let { put("bpm", it) }; w.targetZone?.let { put("targetZone", it) } }
+        val answer = com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", args.toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
+        if (!gate) { cancelZoneHaptics(stopCurrent = true); return }
+        val buzzes = answer.optJSONArray("buzzes") ?: return
+        if (hrCeilingMonitor.episodeActive) return
+        cancelZoneHaptics(stopCurrent = answer.optBoolean("stopCurrent"))
+        var lastMs = 0L
+        zoneHapticJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            var waited = 0L
+            for (i in 0 until buzzes.length()) {
+                val b = buzzes.optJSONObject(i) ?: continue
+                val at = b.optLong("atMs")
+                kotlinx.coroutines.delay((at - waited).coerceAtLeast(0)); waited = at
+                if (hrCeilingMonitor.episodeActive || _activeWorkout.value?.targetZone == null) return@launch
+                ble.buzz(b.optInt("loops", 1))
+            }
+        }
+        for (i in 0 until buzzes.length()) lastMs = maxOf(lastMs, buzzes.optJSONObject(i)?.optLong("atMs") ?: 0L)
+        zoneHapticUntilMs = nowMs + lastMs + 600
+    }
+
+    private fun cancelZoneHaptics(stopCurrent: Boolean) {
+        zoneHapticJob?.cancel(); zoneHapticJob = null
+        if (stopCurrent && System.currentTimeMillis() < zoneHapticUntilMs) ble.stopHaptics()
+        zoneHapticUntilMs = 0L
     }
 
     /** Snapshot the in-flight NON-GPS workout to durable storage (#529). No-op for a GPS session (the
@@ -2011,6 +2059,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                        if (live.value.whoop5Detected) "whoop5" else "whoop4", null)
         }
         val w = _activeWorkout.value ?: return
+        // The target zone ends with the workout, as iOS's `endZoneTraining`.
+        cancelZoneHaptics(stopCurrent = true)
+        if (com.noop.core.SwiftCore.available) runCatching { com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", """{"reset":true}""") }
         _activeWorkout.value = null
         voiceJob?.cancel(); voiceJob = null
         workoutVoice.clearWarning()

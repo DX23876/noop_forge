@@ -398,6 +398,15 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
             quiet = on; change { NoopPrefs.setQuietMotion(context, on) }
         }
     }
+    // iOS's `heroMovementToggle`: the living rings lean and ripple as the phone moves; off, they keep their own slow
+    // movement. Reduce motion above and the still ring styles hold them still regardless.
+    var reacts by remember { mutableStateOf(com.noop.ui.OrganicMotion.reactsToMovement(context)) }
+    SettingsCard(title = null, blurb = stringResource(R.string.forge_ap_motion_effect_note)) {
+        ToggleRow(stringResource(R.string.forge_ap_motion_effect), null, reacts,
+                  enabled = !quiet && ScoreRingStyle.current == ScoreRingStyle.Organic) { on ->
+            reacts = on; change { com.noop.ui.OrganicMotion.setReactsToMovement(context, on) }
+        }
+    }
     // The coach button's slow pulse (iOS `CoachTilePrefs.breathingKey`); Reduce motion above still holds it still.
     SettingsCard(title = null, blurb = stringResource(R.string.fsp4_coach_animation_note)) {
         ToggleRow(stringResource(R.string.fsp4_coach_animation), null,

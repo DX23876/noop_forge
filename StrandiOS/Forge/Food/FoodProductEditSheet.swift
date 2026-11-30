@@ -236,8 +236,7 @@ struct FoodProductEditSheet: View {
             next.brand = brand.trimmingCharacters(in: .whitespaces).isEmpty ? nil : brand.trimmingCharacters(in: .whitespaces)
             next.servingG = serving
             next.per100g = amounts
-            // Sodium follows salt where the label only prints one of them, the same way a typed label does.
-            if next.per100g[.sodiumMg] == nil, let salt = next.per100g[.saltG] { next.per100g[.sodiumMg] = salt / 2.5 * 1_000 }
+            // Sodium follows salt in the core's `FoodLibrary.correct`, as on Android.
             let corrected = await model.correct(next, restating: restateEntries ? recent : [], repo: repo)
             saving = false
             if let corrected { saved(corrected) }

@@ -126,3 +126,38 @@ final class FoodEnergyTests: XCTestCase {
         XCTAssertNil(FoodLog.restated(quick, from: item))
     }
 }
+
+/// The one correction funnel both phones call (`FoodLibrary.correct`).
+final class FoodCorrectionTests: XCTestCase {
+    private let bar = FoodItem(id: "off:4000000000024", source: .off, name: "Bar",
+                               per100g: NutrientAmounts([.energyKcal: 900, .proteinG: 20, .carbsG: 50, .fatG: 15,
+                                                         .saltG: 0.5]),
+                               barcode: "4000000000024")
+
+    func testACorrectionIsKeptAsOwnFoodAndRestatesTheChosenEntries() async throws {
+        let store = try await WhoopStore.inMemory()
+        let logged = FoodLog.entry(for: bar, grams: 50, at: Date(), origin: .search)
+        let untouched = FoodLog.entry(for: bar, grams: 30, at: Date(), origin: .search)
+        try await store.saveFoodLogEntries([logged, untouched])
+
+        var fixed = bar
+        fixed.per100g[.energyKcal] = 415
+        let first = await FoodLibrary.correct(store: store, fixed, restating: [logged])
+        let correction = try XCTUnwrap(first)
+        XCTAssertEqual(correction.kept.source, .own)
+        XCTAssertEqual(correction.kept.per100g[.sodiumMg] ?? 0, 200, accuracy: 0.001, "sodium follows salt")
+        XCTAssertEqual(correction.restated.count, 1)
+        XCTAssertEqual(correction.restated.first?.old.id, logged.id)
+        let stored = try await store.foodLogEntry(id: logged.id)
+        XCTAssertEqual(stored?.totals[FoodNutrient.energyKcal.rawValue] ?? 0, 207.5, accuracy: 0.001)
+        XCTAssertEqual(stored?.grams, 50, "the amount stays")
+        let other = try await store.foodLogEntry(id: untouched.id)
+        XCTAssertEqual(other?.totals[FoodNutrient.energyKcal.rawValue] ?? 0, 270, accuracy: 0.001, "not chosen, not restated")
+
+        // A second correction of the same product writes to the same own food.
+        fixed.per100g[.energyKcal] = 420
+        let second = await FoodLibrary.correct(store: store, fixed, restating: [])
+        let again = try XCTUnwrap(second)
+        XCTAssertEqual(again.kept.id, correction.kept.id)
+    }
+}

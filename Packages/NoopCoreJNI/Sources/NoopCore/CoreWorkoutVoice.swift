@@ -1,6 +1,7 @@
 import Foundation
 import StrandCore
 import StrandAnalytics
+import WhoopProtocol
 
 /// The live workout's voice on Android (`WorkoutVoiceDecider`, the decision iOS's `WorkoutVoiceCoach` runs): Kotlin
 /// hands in the wearer's choices and the running workout each second and gets back whether to warn or announce.
@@ -10,6 +11,8 @@ enum CoreWorkoutVoice {
     /// GPS auto-pause (`WorkoutAutoPauseEngine`), as iOS's `AppModel.evaluateWorkoutAutoPause` runs it.
     private static var autoPause = WorkoutAutoPauseEngine()
     private static let lock = NSLock()
+    /// The target zone's strap buzz (`HRZoneTrainingEngine`), as iOS's `AppModel.evaluateHRZoneTraining` runs it.
+    private static var zoneTraining = HRZoneTrainingEngine()
 
     static func run(_ op: String, _ args: [String: Any]) -> String? {
         func d(_ k: String) -> Double? { (args[k] as? NSNumber)?.doubleValue }
@@ -31,6 +34,37 @@ enum CoreWorkoutVoice {
             usesSpeed: usesSpeed)
         lock.lock(); defer { lock.unlock() }
         switch op {
+        case "workout.voice.zoneHaptic":
+            // One second of the target zone on the strap: `enabled` is iOS's gate (a target, bonded and worn, the
+            // workout running), `lower`/`upper` the five zones the workout records. The answer is the buzzes to send,
+            // each with its loop count and its start in milliseconds from now (`LiveSessionHaptics`), and
+            // `stopCurrent` when an earlier pattern still playing should stop first. Empty when nothing is due.
+            let lower = (args["lower"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
+            let upper = (args["upper"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
+            if b("reset") { zoneTraining.reset(); return "{}" }
+            guard lower.count == 5, upper.count == 5, let maximum = upper.last, maximum > 0 else {
+                zoneTraining.reset(); return "{}"
+            }
+            let set = HRZoneSet(zones: (0..<5).map {
+                HRZone(number: $0 + 1, lower: lower[$0], upper: upper[$0], lowerPct: lower[$0] / maximum,
+                       upperPct: upper[$0] / maximum)
+            }, maxHR: maximum, source: "recorded")
+            guard let cue = zoneTraining.update(now: Int(d("now") ?? Date().timeIntervalSince1970), bpm: args["bpm"] as? Int,
+                                                zoneSet: set, targetZone: args["targetZone"] as? Int, enabled: b("enabled"))
+            else { return "{}" }
+            struct Buzz: Encodable { var loops: Int; var atMs: Int }
+            struct Wire: Encodable { var cue: String; var stopCurrent: Bool; var buzzes: [Buzz] }
+            switch cue {
+            case .target:
+                return CoreRead.json(Wire(cue: "target", stopCurrent: false, buzzes: [Buzz(loops: 1, atMs: 0)]))
+            case .increase, .easeOff:
+                var at = 0
+                let buzzes = LiveSessionHaptics.pulses(for: cue == .increase ? .push : .easeOff).map { pulse -> Buzz in
+                    defer { at += pulse.durationMs + pulse.gapMs }
+                    return Buzz(loops: pulse.isLong ? 2 : 1, atMs: at)
+                }
+                return CoreRead.json(Wire(cue: cue == .increase ? "increase" : "easeOff", stopCurrent: true, buzzes: buzzes))
+            }
         case "workout.voice.begin":
             decider.begin(settings: settings, snapshot: snapshot)
             return #"{"ok":true}"#

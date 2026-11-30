@@ -37,6 +37,28 @@ class OrganicScoreModelTest {
         }
     }
 
+    /** The tilt and the hand movement, against Swift `OrganicScorePreparation.Frame` at the same motion (gravity
+     *  0.3, 0.8, impulse -0.4, 0.25; stdout of a Swift run over the package, pasted as is). */
+    @Test fun theMovementMatchesTheSwiftModel() {
+        val motion = OrganicMotionInput(0.3, 0.8, -0.4, 0.25)
+        val swiftMoved = listOf(
+            listOf(1.0163761832978806, 1.1249577722704502, 0.9874460409036434, -0.031756306422705556),
+            listOf(0.9990014494998141, 1.1261262048284046, 0.7057444159689972, -0.7398068908906082),
+            listOf(0.9452956709865464, 1.118739818871673, 0.7870010774594196, 0.20823188458632233),
+        )
+        swift.zip(swiftMoved).forEach { (c, expected) ->
+            val model = OrganicScoreModel.resolve(c.metric, c.value)
+            val frame = OrganicPreparation(model).frame(1.5, motion)
+            assertEquals(c.metric.name, expected[0], frame.contourRadius(0.3), 1e-12)
+            assertEquals(c.metric.name, expected[1], frame.echoFrame(0).echoRadius(0, 2.0), 1e-12)
+            val p = frame.particle(5)!!
+            assertEquals(c.metric.name, expected[2], p.x, 1e-12)
+            assertEquals(c.metric.name, expected[3], p.y, 1e-12)
+        }
+        val missing = OrganicScoreModel.resolve(OrganicMetric.Rest, null)
+        assertEquals(0.9980388751143924, OrganicPreparation(missing).frame(1.5, motion).contourRadius(0.3), 1e-12)
+    }
+
     @Test fun aMissingScoreIsQuietAndEffortWaits() {
         val effort = OrganicScoreModel.resolve(OrganicMetric.Effort, null)
         assertEquals(true, effort.awaitsEffort)

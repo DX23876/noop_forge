@@ -232,3 +232,22 @@ Each page below was read against its iOS file section by section; "open" lists w
 | Lab | personal stress baseline switch | Continuous HRV "Nights only" (BLE, needs a strap) |
 | Log sheet | coach Photo while the provider reads images (`coach.acceptsPhotos`, `coach.sendPhoto`, PNG at most 1024 px) | none: on iOS Speak also opens the chat, where the microphone dictates on the device (Android `CoachVoiceInput`) |
 | Live workout | voice feedback (distance and time announcements, pause, resume and the recap, headphones unless the speaker is allowed) and pace or speed warnings, decided by the shared `WorkoutVoiceDecider` (iOS's `WorkoutVoiceCoach` uses it too, core ops `workout.voice.*`); the choices open from the start sheet with iOS's keys. Speech checked in the emulator (pause and recap synthesised) ; the target zone on the start sheet (iOS's key `zoneTraining.lastTargetZone`) with spoken zone warnings; warnings as a silent notification while NOOP is not in front (iOS's `WorkoutWarningNotifier`, key `workout.alert.notifications`), not seen firing yet; GPS auto-pause for running and cycling (`WorkoutAutoPauseEngine` in the core, op `workout.voice.autoPause`, motion from each raw fix's speed and its accuracy), not yet tried on a real run; the target zone survives a restore of the session (`ActiveWorkoutStore`) | the target zone's strap buzzes (iOS haptic zone coach; BLE, needs a strap) |
+
+## Round 2026-11-30: the gaps left after the 2026-11-12 round
+
+Read on `main` at `e922d020d` against every iOS page and every iOS feature commit since 2026-11-12. Built on
+`feature/android-parity-gaps`; compiled, not yet seen on a phone or the emulator.
+
+| Gap | Done | Open |
+|---|---|---|
+| Correct a product's values | `ForgeFoodCorrect.kt` after iOS `FoodProductEditSheet`: energy card (figure from the nutrients, badge, split bar, the one note, "Use … kcal"), per-100 g fields, name, brand, portion, barcode, "Correct what is logged" over the last 14 days, source note. Reached from a logged entry and from the amount dialog ("Check values" with its warning). The check, the entries and the correction are core ops (`food.energyCheck`, `food.correctable`, `food.correct`); `FoodLibrary.correct` is the one funnel, which iOS's `ForgeFoodModel.correct` now calls too | |
+| Routine pictures | Training's routine cards show the body they work (`MiniMusclePreview`) or, without mapped exercises, the coach picture (`ForgeCoachPicture`, iOS `CoachPicture`), at iOS's 150 × 158 | |
+| Strap battery page | `ForgeStrapBattery.kt` after iOS `BatteryDetailView` in the new design: the battery glyph filled to the charge, state and runtime left, the charge over 14 days, connection, voltage, last reading, Refresh battery, Manage devices. Today's Strap tile opens it | |
+| Diet plan: the coach's change | `DietChangeCard` on the plan page (core `food.planChange`, `food.planDismissChange`). Android kept the plan only in its own preferences, so the shared coach found none and could neither propose a change nor read the plan in its food report; `food.planMirror` now copies the saved plan into the core's defaults on every save, on the Food page's read and at launch. "Talk it through with your coach" added, with the shared question `DietCoachPrompt` (iOS's page calls it too) | |
+| Food week strip | every plate measured against its own day's goal (`food.planDayGoal` per day), as iOS | |
+| Appearance: Motion effect | the living rings lean and ripple with the phone: `OrganicMotion` (gravity and linear acceleration, iOS's `OrganicScoreMotionFilter`), the ring model's squash, echo lean, particle drift and smoke drift, pinned to Swift by `theMovementMatchesTheSwiftModel`; switch under iOS's key `noop.liquidHeroReactsToMovement` | not tried on a phone |
+| Live workout: target-zone buzz | `workout.voice.zoneHaptic` runs the shared `HRZoneTrainingEngine` each second; one buzz on reaching the zone, two short under it, three long over it (`LiveSessionHaptics`), the heart-rate ceiling first | needs a strap |
+| Appearance: Coloured icons, Chart colours | | design-system ports, each a task of its own: iOS's coloured-icons switch reaches 161 sites (`appleInspiredTint`), and iOS's seven chart styles recolour every data ramp through `StrandPalette.chartStyle`, where Android has two styles and generated tokens |
+
+Already closed on `main` before this round: "Nights only" (Strap settings), the custom accent colour, the coach
+animation switch, "Off the wrist" on the Strap tile.

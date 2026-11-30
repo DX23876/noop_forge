@@ -156,6 +156,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var settingStatus by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var devicesOpen by remember { mutableStateOf(false) }
+    // The Strap tile opens the strap's battery page, as iOS's `TabRoute.battery` (2026-11-30).
+    var batteryOpen by remember { mutableStateOf(false) }
     // The metric page a "Your cards" row opens, so each card reaches its own figure (#40).
     var cardMetric by remember { mutableStateOf<CoreRead.Metric?>(null) }
     var startWorkout by remember { mutableStateOf(false) }
@@ -280,6 +282,15 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false })
     if (liveSession) ForgeLiveSessionCover(viewModel, onClose = { liveSession = false })
     MoreOverlay(more, viewModel, onOpenSettings = { settingsOpen = true })
+    if (batteryOpen) {
+        ForgeOverlayPage(onDismiss = { batteryOpen = false }) {
+            androidx.activity.compose.BackHandler { batteryOpen = false }
+            ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                ForgeStrapBatteryPage(viewModel, onBack = { batteryOpen = false },
+                                      onDevices = { batteryOpen = false; devicesOpen = true })
+            }
+        }
+    }
     if (devicesOpen) {
         ForgeOverlayPage(onDismiss = { devicesOpen = false }) {
             ForgeSettings(viewModel, onClose = { devicesOpen = false }, initialPage = ForgeSettingsPage.Strap)
@@ -518,7 +529,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenAlarms = { more.push(MoreRoute.Dest(MoreDest.Alarms)) },
                                  onOpenTraining = { selectTab(ForgeTab.Training) },
                                  onOpenBreathe = { more.push(MoreRoute.Dest(MoreDest.Breathe)) },
-                                 onOpenStrap = { more.push(MoreRoute.Dest(MoreDest.Settings)) },
+                                 onOpenStrap = { batteryOpen = true },
                                  onOpenInsights = { more.push(MoreRoute.Dest(MoreDest.Insights)) },
                                  onOpenTrends = { ForgeDesign.openTrends = true; selectTab(ForgeTab.Health) },
                                  onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },

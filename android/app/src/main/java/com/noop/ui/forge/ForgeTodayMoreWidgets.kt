@@ -203,9 +203,8 @@ internal fun TodayBreatheTile(onOpen: () -> Unit, dense: Boolean = false, modifi
 }
 
 /**
- * The strap's battery and its last sync as a small tile, as iOS's `ForgeStrapWidget`. iOS also says "Off the wrist"
- * from a wrist event on this link; Android's live state keeps only the latest event of any kind, so that line is left
- * out rather than guessed. Opens Settings, where the strap page sits (Android has no battery page of its own).
+ * The strap's battery and its last sync as a small tile, as iOS's `ForgeStrapWidget`, with "Off the wrist" from a
+ * wrist event on this link. Opens the strap's battery page (`ForgeStrapBatteryPage`), as iOS's `TabRoute.battery`.
  */
 @Composable
 internal fun TodayStrapTile(viewModel: AppViewModel, onOpen: () -> Unit, dense: Boolean = false,

@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material.icons.rounded.ArrowCircleRight
+import androidx.compose.material.icons.rounded.ChatBubble
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
@@ -618,7 +622,9 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                                planDay: CoreDietPlan.PlanDay? = null, advice: CoreDietPlan.AdviceReport? = null,
                                onAdvice: (CoreDietPlan.Advice) -> Unit = {}, onAdviceDismiss: (CoreDietPlan.Advice) -> Unit = {},
                                onBack: () -> Unit, onEdit: () -> Unit, onEnd: () -> Unit, onPlanChange: (CoreDietPlan.Plan) -> Unit,
-                               onWeekAccept: () -> Unit, onWeekDecline: () -> Unit) {
+                               onWeekAccept: () -> Unit, onWeekDecline: () -> Unit,
+                               change: CoreDietPlan.Change? = null, onChangeApply: (CoreDietPlan.Plan) -> Unit = {},
+                               onChangeDismiss: () -> Unit = {}, onAskCoach: (() -> Unit)? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
     BackHandler(onBack = onBack)
@@ -669,7 +675,18 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                 }
             }
         }
+        change?.let { DietChangeCard(it, onApply = { it.next?.let(onChangeApply) ?: onChangeDismiss() }, onDismiss = onChangeDismiss) }
         advice?.takeIf { it.suggestions.isNotEmpty() }?.let { DietAdviceCard(it.suggestions, onAdvice, onAdviceDismiss) }
+        // While the coach is on, the plan can be talked through with it, as on iOS.
+        onAskCoach?.let { ask ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.14f))
+                .clickable(role = Role.Button, onClick = ask).padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Forum, null, tint = colors.accent, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.diet_talk_coach), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.accent, modifier = Modifier.padding(start = 8.dp))
+            }
+        }
         resolved?.let { r ->
             if (!plan.hideNumbers && r.goal != "maintain") {
                 FoodSectionHeader(stringResource(R.string.diet_heading))
@@ -700,6 +717,54 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
         Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
             contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
         TextButton(onClick = onEnd, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.diet_end_plan), color = colors.effort) }
+    }
+}
+
+/**
+ * iOS's `DietChangeCard`: the coach's proposed change, what it changes, its reason, today's calories before and after,
+ * and the choice. Applying saves the plan the core worked out (`DietPlanChange.apply`) with every safety line.
+ */
+@Composable
+private fun DietChangeCard(change: CoreDietPlan.Change, onApply: () -> Unit, onDismiss: () -> Unit) {
+    val colors = Forge.colors
+    val lines = buildList {
+        change.goal?.let { add(stringResource(R.string.diet_change_goal, goalName(it))) }
+        change.pacePercent?.let { add(stringResource(R.string.diet_change_pace, pct(it))) }
+        change.form?.let { add(stringResource(R.string.diet_change_form, formName(it))) }
+        change.dietBreakEveryWeeks?.let { b ->
+            add(if (b == 0) stringResource(R.string.diet_change_no_breaks)
+                else pluralStringResource(R.plurals.diet_change_breaks, b, b))
+        }
+        change.dayShift?.let { add(stringResource(R.string.diet_change_shift, pct(it * 100))) }
+        if (change.breakWeekNow) add(stringResource(R.string.diet_change_break_now))
+    }
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.ChatBubble, null, tint = colors.textSecondary, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.diet_change_suggests), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.textSecondary)
+            }
+            lines.forEach { line ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Rounded.ArrowCircleRight, null, tint = colors.text, modifier = Modifier.size(18.dp))
+                    Text(line, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                }
+            }
+            if (change.rationale.isNotEmpty()) Text(change.rationale, style = Forge.type.subhead, color = colors.textSecondary)
+            if (change.next != null) Text(stringResource(R.string.diet_change_today, kcalText(change.beforeKcal), kcalText(change.afterKcal)),
+                                          style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.diet_change_apply), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.onAccent,
+                     modifier = Modifier.clip(CircleShape).background(colors.accent).clickable(role = Role.Button, onClick = onApply)
+                         .padding(horizontal = 16.dp, vertical = 9.dp))
+                Text(stringResource(R.string.diet_change_not_now), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.textSecondary,
+                     modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onDismiss)
+                         .padding(horizontal = 8.dp, vertical = 9.dp))
+            }
+        }
     }
 }
 

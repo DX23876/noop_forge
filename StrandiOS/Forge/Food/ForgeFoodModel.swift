@@ -742,18 +742,12 @@ final class ForgeFoodModel {
     /// and restates the entries handed in. A restated entry keeps its amount, time and meal; its Health record is
     /// replaced, so Apple Health carries the corrected figures too.
     func correct(_ item: FoodItem, restating: [FoodLogEntry], repo: Repository) async -> FoodItem? {
-        guard let store = await repo.storeHandle() else { return nil }
-        let target = await FoodLibrary.correctionTarget(store: store, for: item)
-        guard let kept = await FoodLibrary.saveOwn(store: store, target,
-                                                   origin: target.source == .own ? .own : .online) else { return nil }
-        let restated = restating.compactMap { FoodLog.restated($0, from: kept) }
-        if !restated.isEmpty, await FoodLog.save(store: store, restated) {
-            let byId = Dictionary(uniqueKeysWithValues: restating.map { ($0.id, $0) })
-            for next in restated {
-                guard let old = byId[next.id] else { continue }
-                await FoodHealthSync.replaced(old: old, new: next, store: store)
-            }
+        guard let store = await repo.storeHandle(),
+              let correction = await FoodLibrary.correct(store: store, item, restating: restating) else { return nil }
+        for pair in correction.restated {
+            await FoodHealthSync.replaced(old: pair.old, new: pair.new, store: store)
         }
+        let kept = correction.kept
         await reload(store: store)
         savedRevision += 1
         return kept

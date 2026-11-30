@@ -462,6 +462,34 @@ public enum FoodLibrary {
         return next
     }
 
+    /// The outcome of one product correction: the product as kept, and each restated entry beside the one it
+    /// replaced, so the platform can swap that entry's health record.
+    public struct Correction: Sendable {
+        public let kept: FoodItem
+        public let restated: [(new: FoodLogEntry, old: FoodLogEntry)]
+    }
+
+    /// Corrects a product: keeps the corrected values as the wearer's own food (so they stand in for the row
+    /// everywhere), then restates the given entries from it. A restated entry keeps its amount, time and meal.
+    /// Sodium follows salt where the label printed only salt, the same way a typed label does. One funnel for
+    /// both phones, so a correction means the same thing on each.
+    public static func correct(store: WhoopStore, _ item: FoodItem, restating: [FoodLogEntry],
+                               now: Date = Date()) async -> Correction? {
+        var corrected = item
+        if corrected.per100g[.sodiumMg] == nil, let salt = corrected.per100g[.saltG] {
+            corrected.per100g[.sodiumMg] = salt / 2.5 * 1_000
+        }
+        let target = await correctionTarget(store: store, for: corrected)
+        guard let kept = await saveOwn(store: store, target, origin: target.source == .own ? .own : .online, now: now)
+        else { return nil }
+        var pairs: [(new: FoodLogEntry, old: FoodLogEntry)] = []
+        for old in restating {
+            if let next = FoodLog.restated(old, from: kept, now: now) { pairs.append((next, old)) }
+        }
+        if !pairs.isEmpty, await FoodLog.save(store: store, pairs.map(\.new)) == false { pairs = [] }
+        return Correction(kept: kept, restated: pairs)
+    }
+
     /// Every id one product reaches the food log under: the catalogue or online row it was found as, and the
     /// wearer's own copy of it. A correction has to find its entries under both.
     public static func logIds(store: WhoopStore, for item: FoodItem) async -> Set<String> {

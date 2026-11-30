@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import com.noop.ui.UnitPrefs
 import com.noop.ui.cappedFrameLoop
@@ -66,7 +67,7 @@ private class RingCache(val preparation: OrganicPreparation) {
     private var key: Triple<Double, Float, Float>? = null
     private var frame: RingFrame? = null
 
-    fun at(time: Double, size: Size): RingFrame {
+    fun at(time: Double, size: Size, motion: OrganicMotionInput = OrganicMotionInput.Still): RingFrame {
         val k = Triple(time, size.width, size.height)
         frame?.let { if (key == k) return it }
         val model = preparation.model
@@ -80,7 +81,7 @@ private class RingCache(val preparation: OrganicPreparation) {
             }
             close()
         }
-        val geometry = preparation.frame(time)
+        val geometry = preparation.frame(time, motion)
         val primary = closed(geometry::contourRadius)
         val echoes = model.echoVisibilities().mapIndexed { index, visibility ->
             val g = geometry.echoFrame(index)
@@ -133,13 +134,25 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
     // ring redrew its blurred layers sixty times a second for nobody.
     var onScreen by remember { mutableStateOf(true) }
     val covered = LocalForgeCovered.current
-    if (!still && onScreen && !covered) {
+    val live = !still && onScreen && !covered
+    if (live) {
         LaunchedEffect(Unit) {
             // 60 fps, the iOS ring's TimelineView rate. Unbounded, a 120 Hz panel redrew the ring's blurred layers
             // twice as often and left scrolling short of frames.
             cappedFrameLoop(maxFps = 60) { clock.doubleValue += it }
         }
     }
+    // "Motion effect" (iOS `OrganicScoreAnimationGate.readsMotionSensor`): the moving ring holds the motion sensors
+    // only while it runs and the wearer left the effect on; otherwise it reads no movement at all.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val reacts = live && com.noop.ui.OrganicMotion.reactsToMovement(context)
+    if (reacts) {
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            com.noop.ui.OrganicMotion.acquire(context)
+            onDispose { com.noop.ui.OrganicMotion.release() }
+        }
+    }
+    fun motion() = if (reacts) com.noop.ui.OrganicMotion.input else OrganicMotionInput.Still
     val glow = model.intensity.glowStrength
     val smoke = model.intensity.smokeStrength
     val density = LocalDensity.current
@@ -158,11 +171,11 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
         }, contentAlignment = Alignment.Center) {
         if (model.awaitsEffort) {
             Canvas(blurred(5f)) {
-                val f = cache.at(clock.doubleValue, size)
+                val f = cache.at(clock.doubleValue, size, motion())
                 drawPath(f.primary, color.copy(alpha = (if (onLight) 0.06f else 0.08f) * soft), style = Stroke(3f.pt()))
             }
             Canvas(Modifier.requiredSize(diameter * OVERSCAN)) {
-                val f = cache.at(clock.doubleValue, size)
+                val f = cache.at(clock.doubleValue, size, motion())
                 drawPath(f.primary, color.copy(alpha = if (onLight) 0.22f else 0.25f), style = Stroke(1f.pt()))
             }
         } else {
@@ -176,7 +189,7 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
             }
             // Bloom: the whole band, thick and blurred, behind everything else.
             if (!model.missing) Canvas(blurred((5 + glow * 9).toFloat())) {
-                val f = cache.at(clock.doubleValue, size)
+                val f = cache.at(clock.doubleValue, size, motion())
                 val b = breathe(f)
                 val radius = min(size.width, size.height) / OVERSCAN * OrganicScoreModel.BASE_RADIUS_FRACTION.toFloat()
                 val band = (model.bandHalfWidth * radius).toFloat()
@@ -186,20 +199,24 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
             }
             // Echoes, then smoke, then the haze that fills the band.
             Canvas(Modifier.requiredSize(diameter * OVERSCAN)) {
-                val f = cache.at(clock.doubleValue, size)
+                val f = cache.at(clock.doubleValue, size, motion())
                 f.echoes.forEachIndexed { i, (path, visibility) ->
                     drawPath(path, color.copy(alpha = ((0.16 - i * 0.03) * visibility).toFloat()), style = Stroke(0.9f.pt()))
                 }
             }
             if (smoke > 0) Canvas(blurred((3 + smoke * 4).toFloat())) {
-                val f = cache.at(clock.doubleValue, size)
+                val m = motion()
+                val f = cache.at(clock.doubleValue, size, m)
                 val radius = min(size.width, size.height) / OVERSCAN * OrganicScoreModel.BASE_RADIUS_FRACTION.toFloat()
                 val band = (model.bandHalfWidth * radius).toFloat()
-                drawPath(f.primary, color.copy(alpha = ((if (onLight) 0.10 else 0.16) + smoke * 0.2).toFloat() * soft),
-                         style = Stroke(band * 1.6f + 3f.pt()))
+                // Smoke drifts a few points downhill; the contour it surrounds does not.
+                translate((m.gravityX * 6).toFloat().pt(), (m.gravityY * 6).toFloat().pt()) {
+                    drawPath(f.primary, color.copy(alpha = ((if (onLight) 0.10 else 0.16) + smoke * 0.2).toFloat() * soft),
+                             style = Stroke(band * 1.6f + 3f.pt()))
+                }
             }
             if (!model.missing) Canvas(blurred((1.5 + glow * 2.5).toFloat())) {
-                val f = cache.at(clock.doubleValue, size)
+                val f = cache.at(clock.doubleValue, size, motion())
                 val radius = min(size.width, size.height) / OVERSCAN * OrganicScoreModel.BASE_RADIUS_FRACTION.toFloat()
                 val band = (model.bandHalfWidth * radius).toFloat()
                 val alpha = min(1.0, ((if (onLight) 0.18 else 0.22) + glow * 0.3) * breathe(f)).toFloat() * soft
@@ -208,7 +225,7 @@ fun OrganicRing(score: Double?, tint: Color, diameter: Dp, metric: OrganicMetric
             // The band itself, the particle field and the core line, crisp. On dark the light adds up, as iOS
             // draws it with plusLighter; on the light card it blends normally so it does not wash out to white.
             Canvas(Modifier.requiredSize(diameter * OVERSCAN)) {
-                val f = cache.at(clock.doubleValue, size)
+                val f = cache.at(clock.doubleValue, size, motion())
                 val blend = if (onLight) BlendMode.SrcOver else BlendMode.Plus
                 f.strands.forEach { (path, middle) ->
                     val alpha = if (model.missing) 0.5 else (0.28 + 0.5 * middle) * (0.55 + glow * 0.45)

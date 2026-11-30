@@ -229,3 +229,32 @@ final class DietPlanTests: XCTestCase {
         XCTAssertNil(plan.fixedKcal)
     }
 }
+
+/// The plan page's question for the coach, shared by both phones (`DietCoachPrompt`).
+final class DietCoachPromptTests: XCTestCase {
+    func testThePromptCarriesThePlanTheWeekAndTheTool() {
+        let plan = DietPlan(goal: .lose, pacePercent: 0.5, form: .mediterranean, startDay: "2026-11-01", startWeightKg: 90)
+        let person = DietPerson(weightKg: 90, heightCm: 180, age: 40, male: true)
+        let r = DietTargets.resolve(plan, person: person, burnKcal: 2_600)
+        let week = DietAdjust.Outcome(changeKcal: -100, hold: nil, trendKgPerWeek: -0.25, plannedKgPerWeek: -0.45)
+        let text = DietCoachPrompt.text(opening: "Sieh dir meinen Plan an.", plan: plan, result: r, phase: .main,
+                                        week: week, adviceKinds: ["moreProtein"])
+        let lines = text.components(separatedBy: "\n")
+        XCTAssertEqual(lines.first, "Sieh dir meinen Plan an.")
+        XCTAssertTrue(text.contains("Goal: lose, way of eating: mediterranean"))
+        XCTAssertTrue(text.contains("Phase today: main."))
+        XCTAssertTrue(text.contains("This week's check: changed -100 kcal, trend -0.25 kg a week."), "a point, whatever the locale")
+        XCTAssertTrue(text.contains("Forge's suggestions this week: moreProtein."))
+        XCTAssertEqual(lines.last, "If a change makes sense, propose it with propose_diet_change.")
+    }
+
+    func testAHoldingWeekNamesItsHold() {
+        let plan = DietPlan(goal: .maintain, startDay: "2026-11-01", startWeightKg: 70)
+        let r = DietTargets.resolve(plan, person: DietPerson(weightKg: 70, heightCm: nil, age: nil, male: nil), burnKcal: 2_200)
+        let week = DietAdjust.Outcome(changeKcal: 0, hold: .fewWeighIns, trendKgPerWeek: nil, plannedKgPerWeek: 0)
+        let text = DietCoachPrompt.text(opening: "Q", plan: plan, result: r, phase: .main, week: week, adviceKinds: [])
+        XCTAssertTrue(text.contains("This week's check: fewWeighIns, trend unknown kg a week."))
+        XCTAssertFalse(text.contains("Pace "), "maintenance has no pace line")
+        XCTAssertFalse(text.contains("suggestions"))
+    }
+}

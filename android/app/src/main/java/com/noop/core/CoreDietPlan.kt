@@ -102,6 +102,7 @@ object CoreDietPlan {
      */
     fun loadLinked(context: Context): Plan? {
         val raw = NoopPrefs.of(context).getString(KEY, null) ?: return null
+        Plan.parse(raw)?.let(::mirror)
         val linked = if (SwiftCore.available) SwiftCore.call("weight.linkedPlan", JSONObject().put("plan", raw).toString()) else null
         return Plan.parse(linked?.takeIf { it != "null" } ?: raw)
     }
@@ -114,12 +115,60 @@ object CoreDietPlan {
         val dated = if (plan != null && previous != null && (previous.form != plan.form || previous.addon != plan.addon))
             plan.copy(formChangedDay = java.time.LocalDate.now().toString()) else plan
         NoopPrefs.of(context).edit().apply { if (dated == null) remove(KEY) else putString(KEY, dated.json()) }.apply()
+        mirror(dated)
         if (dated != null && SwiftCore.available) {
             val json = dated.json()
             kotlin.concurrent.thread(name = "plan-goal-link", isDaemon = true) {
                 runCatching { SwiftCore.call("weight.adoptPlanGoal", JSONObject().put("plan", json).toString()) }
             }
         }
+    }
+
+    /**
+     * The saved plan into the core's defaults, where the shared coach reads it (`food.planMirror`): its diet-change
+     * tool and its food report found no plan on Android while the plan lived only in these preferences. Called on
+     * every save and when the Food page reads the stored plan; never with a draft.
+     */
+    fun mirror(plan: Plan?) {
+        if (!SwiftCore.available) return
+        val args = JSONObject(); plan?.let { args.put("plan", it.json()) }
+        runCatching { SwiftCore.call("food.planMirror", args.toString()) }
+    }
+
+    /** The coach's proposed change waiting on the plan page (core `food.planChange`, iOS `DietChangeCard`). */
+    data class Change(val goal: String?, val pacePercent: Double?, val form: String?, val dietBreakEveryWeeks: Int?,
+                      val dayShift: Double?, val breakWeekNow: Boolean, val rationale: String, val next: Plan?,
+                      val beforeKcal: Double, val afterKcal: Double)
+
+    /** Blocking; call off the main thread. Null when no change waits. */
+    fun pendingChange(plan: Plan, person: Person, burnKcal: Double?, kcalPerKg: Double?, burnedByDay: Map<String, Double>,
+                      dismissedWorkouts: List<String>): Change? {
+        val args = base(person, burnKcal, kcalPerKg).put("plan", plan.json())
+            .put("burnedByDay", JSONObject(burnedByDay as Map<*, *>)).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+        val o = call("food.planChange", args) ?: return null
+        return Change(o.optString("goal").ifEmpty { null }, o.num("pacePercent"), o.optString("form").ifEmpty { null },
+                      if (o.has("dietBreakEveryWeeks") && !o.isNull("dietBreakEveryWeeks")) o.optInt("dietBreakEveryWeeks") else null,
+                      o.num("dayShift"), o.optBoolean("breakWeekNow", false), o.optString("rationale"),
+                      o.optString("next").ifEmpty { null }?.let { Plan.parse(it) }, o.optDouble("beforeKcal"), o.optDouble("afterKcal"))
+    }
+
+    /** The plan page's question for the coach, the shared `DietCoachPrompt` iOS asks too. Blocking. */
+    fun coachAsk(plan: Plan, person: Person, burnKcal: Double?, kcalPerKg: Double?, burnedByDay: Map<String, Double>,
+                 dismissedWorkouts: List<String>, opening: String, week: Outcome?, adviceKinds: List<String>): String? {
+        val args = base(person, burnKcal, kcalPerKg).put("plan", plan.json()).put("opening", opening)
+            .put("burnedByDay", JSONObject(burnedByDay as Map<*, *>)).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+            .put("advice", JSONArray(adviceKinds))
+        week?.let { w ->
+            args.put("week", JSONObject().put("changeKcal", w.changeKcal).put("plannedKgPerWeek", w.plannedKgPerWeek).apply {
+                w.hold?.let { put("hold", it) }; w.trendKgPerWeek?.let { put("trendKgPerWeek", it) }
+            })
+        }
+        return call("food.planCoachAsk", args)?.optString("text")?.ifEmpty { null }
+    }
+
+    /** The proposal leaves the plan page, applied or put aside. */
+    fun dismissChange() {
+        if (SwiftCore.available) runCatching { SwiftCore.call("food.planDismissChange", "{}") }
     }
 
     private fun base(person: Person, burnKcal: Double?, kcalPerKg: Double?) = JSONObject().apply {
