@@ -176,20 +176,25 @@ struct ForgePlanTodayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             NavigationLink { ForgeLadderPlanPage(kind: state.plan.kind) } label: {
-                HStack(alignment: .center, spacing: 14) {
-                    CoachPicture(main: symbol, accentA: "star", accentB: "sparkle", tint: ForgeColor.trainingAccent)
-                        .frame(width: 64, height: 64)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
-                        Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(TrainingFlagshipText.planStage(state.plan.kind, state.step, state.plan.ladder.count))
-                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    ForgePlanPhoto(kind: state.plan.kind, height: 140)
+                    HStack(alignment: .center, spacing: 14) {
+                        if !ForgePlanPhoto.available(state.plan.kind) {
+                            CoachPicture(main: symbol, accentA: "star", accentB: "sparkle", tint: ForgeColor.trainingAccent)
+                                .frame(width: 64, height: 64)
+                                .accessibilityHidden(true)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
+                            Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(TrainingFlagshipText.planStage(state.plan.kind, state.step, state.plan.ladder.count))
+                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
                     }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())
             }
@@ -268,6 +273,7 @@ struct ForgeLadderPlanPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                ForgePlanPhoto(kind: kind, height: 200)
                 if let state {
                     header(state)
                     days(state)
@@ -396,6 +402,27 @@ struct ForgeModeOfferLine: View {
             .frame(minHeight: 44)
         }
         .padding(.horizontal, 4).padding(.top, 8)
+    }
+}
+
+/// The plan's photo (owner 2026-11-30: photorealistic pictures made by the owner, no drawn scenes): a walk at
+/// sunrise for the walking plan, an easy forest run for the running plan, from the asset catalogue. Nothing while the
+/// photo is not in the catalogue yet, so the card keeps its picture until then.
+struct ForgePlanPhoto: View {
+    let kind: LadderPlan.Kind
+    let height: CGFloat
+
+    static func name(_ kind: LadderPlan.Kind) -> String { kind == .walk ? "trainingPlanWalk" : "trainingPlanRun" }
+    static func available(_ kind: LadderPlan.Kind) -> Bool { UIImage(named: name(kind)) != nil }
+
+    var body: some View {
+        if let photo = UIImage(named: Self.name(kind)) {
+            // Filled into a fixed frame through an overlay, so a wide photo never widens the card.
+            Color.clear.frame(maxWidth: .infinity).frame(height: height)
+                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+                .accessibilityHidden(true)
+        }
     }
 }
 
