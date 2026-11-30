@@ -50,9 +50,10 @@ enum TileMeasures {
         ("body_fat", MetricResolver.appleHealthSource, .body),
         ("lean_mass", MetricResolver.appleHealthSource, .body),
         ("skin_temp", MetricResolver.whoopSource, .body),
-        ("fitness_age", MetricResolver.whoopSource, .body),
+        // One age heads anything (Training Load plan Q32): AgeLess, its own card. Fitness age and body age join the
+        // fitness profile later and stay in the Lab until then; a saved tile of either becomes the AgeLess card
+        // (`retiredAgeKeys`).
         ("vitality", MetricResolver.whoopSource, .body),
-        ("body_age", MetricResolver.whoopSource, .body),
 
         // The two nutrition keys name a lane here only for the route they open; what they SHOW is
         // resolved for every reader in `NutritionReads` (Apple Health, an import, the food log, a typed
@@ -78,6 +79,9 @@ enum TileMeasures {
     enum Tint: String, Sendable, CaseIterable {
         case charge, effort, rest, cyan, rose, amber, energy
     }
+
+    /// Measures whose saved Today tile becomes the AgeLess card (Q32): one age heads anything.
+    static let retiredAgeKeys: Set<String> = ["fitness_age", "body_age"]
 
     static func tint(forKey key: String) -> Tint {
         switch key {

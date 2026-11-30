@@ -332,6 +332,9 @@ public enum CoreCall {
             return CoreRead.json(Dictionary(TileMeasures.keys.compactMap { key in
                 MetricCatalog.all.first { $0.key == key }.map { (key, $0.unit) }
             }, uniquingKeysWith: { first, _ in first }))
+        case "tile.retiredAges":
+            // Measures whose saved Today tile becomes the AgeLess card (Q32).
+            return CoreRead.json(Array(TileMeasures.retiredAgeKeys).sorted())
         case "tile.tints":
             // Which colour each measure is drawn in, by name. The palette is each phone's own; which
             // measure gets which name is one decision, and it is `TileMeasures.tint`. Asked once and

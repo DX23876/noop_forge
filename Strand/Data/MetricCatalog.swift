@@ -240,7 +240,7 @@ enum MetricCatalog {
     /// Measures the browsing lists leave out: NOOP's own VO₂max estimate is computed for the Lab only, and every
     /// headline reads the measured value (`MeasuredVO2`). The descriptor stays, so the Lab and a direct route
     /// still find it.
-    static let labOnlyKeys: Set<String> = [MeasuredVO2.estimateKey]
+    static let labOnlyKeys: Set<String> = [MeasuredVO2.estimateKey, "fitness_age", "body_age"]
 
     static func inCategory(_ c: String) -> [MetricDescriptor] {
         all.filter { $0.category == c && !labOnlyKeys.contains($0.key) }

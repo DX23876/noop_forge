@@ -149,7 +149,12 @@ final class ForgeTodayWidgetStore: ObservableObject {
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let list = try? JSONDecoder().decode([ForgeTodayWidget].self, from: data) {
-            widgets = list
+            // One age heads anything (Q32): a saved fitness or body age tile becomes the AgeLess card.
+            widgets = list.map { w in
+                guard w.kind == .measure, let key = w.key, TileMeasures.retiredAgeKeys.contains(key) else { return w }
+                var card = w; card.kind = .ageless; card.key = nil; card.source = nil
+                return card
+            }
         }
         if !UserDefaults.standard.bool(forKey: Self.seededKey) {
             UserDefaults.standard.set(true, forKey: Self.seededKey)

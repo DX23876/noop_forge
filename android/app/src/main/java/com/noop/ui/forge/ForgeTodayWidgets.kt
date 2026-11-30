@@ -232,9 +232,9 @@ internal object TodayWidgets {
      * Training tab, the fitness age in AgeLess — they simply had no tile, so the two galleries offered
      * different things and "the same customisation on both phones" was not true.
      */
-    val catalogMeasures: List<String> = listOf("vo2max", "stress", "calories_in", "fitness_age",
+    val catalogMeasures: List<String> = listOf("vo2max", "stress", "calories_in",
                                                "sleep_debt_min", "hr_zones13_min", "hr_zones45_min",
-                                               "body_fat", "lean_mass", "vitality", "body_age", "mood",
+                                               "body_fat", "lean_mass", "vitality", "mood",
                                                "protein_g",
                                                "recovery", "strain", "sleep_performance")
 
@@ -269,7 +269,7 @@ internal object TodayWidgets {
         Section.Heart to listOf(KeyMetric.HRV.raw, KeyMetric.RESTING_HR.raw, KeyMetric.BLOOD_OXYGEN.raw,
                                 KeyMetric.RESPIRATORY.raw, "vo2max", "stress"),
         Section.Body to listOf(KeyMetric.WEIGHT.raw, "body_fat", "lean_mass", KeyMetric.SKIN_TEMP.raw,
-                               "fitness_age", "vitality", "body_age"),
+                               "vitality"),
         Section.Food to listOf("calories_in", "protein_g"),
         Section.Mind to listOf("mood"),
     )
@@ -284,6 +284,14 @@ internal object TodayWidgets {
         }
     }).toString()
 
+    /** The core's retired age measures (`tile.retiredAges`), asked once. */
+    private val retiredAgeKeys: Set<String> by lazy {
+        runCatching {
+            com.noop.core.SwiftCore.call("tile.retiredAges", "{}")?.let { org.json.JSONArray(it) }
+                ?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }
+        }.getOrNull() ?: emptySet()
+    }
+
     fun decode(raw: String?): List<TodayWidget> {
         if (raw.isNullOrEmpty()) return emptyList()
         return runCatching {
@@ -291,8 +299,14 @@ internal object TodayWidgets {
             (0 until a.length()).mapNotNull { i ->
                 val o = a.getJSONObject(i)
                 val kind = TodayWidget.Kind.of(o.optString("kind")) ?: return@mapNotNull null
+                val key = o.optString("key").ifEmpty { null }
+                // One age heads anything (Q32): a saved fitness or body age tile becomes the AgeLess card.
+                if (kind == TodayWidget.Kind.Measure && key != null && key in retiredAgeKeys) {
+                    return@mapNotNull TodayWidget(o.optString("id").ifEmpty { UUID.randomUUID().toString() },
+                                                  TodayWidget.Kind.AgeLess)
+                }
                 TodayWidget(o.optString("id").ifEmpty { UUID.randomUUID().toString() }, kind,
-                            o.optString("key").ifEmpty { null }, o.optInt("span", 1),
+                            key, o.optInt("span", 1),
                             if (o.has("wide")) o.optBoolean("wide") else null)
             }
         }.getOrDefault(emptyList())
