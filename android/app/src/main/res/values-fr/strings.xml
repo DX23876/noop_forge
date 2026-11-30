@@ -8433,4 +8433,17 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_ch_aurora">Aurore</string>
     <string name="forge_ch_sunset">Coucher de soleil</string>
     <string name="forge_ch_forest">Forêt</string>
+    <string name="forge_tl_vo2_measured">VO₂max mesurée</string>
+    <string name="forge_tl_vo2_manual">Saisie par toi d’après un test, le %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Mesurée par un autre appareil, le %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Chez beaucoup de personnes, les montres mesurent plutôt moins qu’un test en laboratoire.</string>
+    <string name="forge_tl_vo2_measured_empty">Pas encore de VO₂max mesurée. Saisis un résultat de test dans ton profil, ou laisse une montre la mesurer pendant tes marches et courses en extérieur.</string>
+    <string name="notif_quiet_follow_sleep">Suivre ma plage de sommeil</string>
+    <string name="notif_quiet_follow_sleep_help">Calme de ton heure de coucher habituelle à ton heure de réveil habituelle, d’après tes nuits.</string>
+    <string name="cycle_phase_unavailable">Phase indisponible</string>
+    <string name="forge_cy_my_cycle">Mon cycle</string>
+    <string name="forge_cy_context_regular">Régulier ou inconnu</string>
+    <string name="forge_cy_context_hormonal">Contraception hormonale</string>
+    <string name="forge_cy_context_menopause">Ménopause</string>
+    <string name="forge_cy_context_irregular">Cycle irrégulier</string>
 </resources>

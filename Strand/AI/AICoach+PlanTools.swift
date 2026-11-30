@@ -167,11 +167,13 @@ extension AICoachEngine {
             .map { VO2maxReading(day: $0.day, value: $0.value, segment: "vo2max_est") }
         let apple = await repo.exploreSeries(key: "vo2max", source: MetricResolver.appleHealthSource, days: 365)
             .map { VO2maxReading(day: $0.day, value: $0.value, segment: MetricResolver.appleHealthSource) }
-        vo2maxDisplay = CardioEvidence.display(estimates: estimates, apple: apple,
-                                               through: LogicalDay.key(Date()))
+        let healthConnect = await repo.exploreSeries(key: "vo2max", source: MetricResolver.healthConnectSource, days: 365)
+            .map { VO2maxReading(day: $0.day, value: $0.value, segment: MetricResolver.healthConnectSource) }
+        vo2maxDisplay = CardioEvidence.display(estimates: estimates, apple: apple, manual: repo.enteredVO2max(),
+                                               healthConnect: healthConnect, through: LogicalDay.key(Date()))
     }
 
-    /// The headline VO₂max value, or nil when neither source has one.
+    /// The headline VO₂max value (measured only, `MeasuredVO2`), or nil without a measurement.
     private func estimatedVO2max() -> Double? {
         vo2maxDisplay?.primary?.value
     }

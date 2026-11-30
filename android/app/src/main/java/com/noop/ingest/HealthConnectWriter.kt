@@ -242,11 +242,8 @@ object HealthConnectWriter {
             .fold({ total += it }, { failures += it.writebackCategory() })
         runCatching { writeSleep(client, context, repo, deviceId, version, run) }
             .fold({ total += it }, { failures += it.writebackCategory() })
-        // #1525: separate attempt on purpose. The daily records above go in ONE insertRecords call, so a
-        // missing permission there loses resting HR, HRV, SpO2 and respiratory rate together. On its own,
-        // an ungranted VO2 max permission costs only VO2 max and is categorized like any other failure.
-        runCatching { writeVo2Max(client, repo, deviceId, version, run) }
-            .fold({ total += it }, { failures += it.writebackCategory() })
+        // VO2 max is no longer written (training plan phase 3, Q76): NOOP's figure is an estimate from resting
+        // heart rate and activity, kept for the Lab, and Health Connect holds measurements.
         // Weigh-ins typed into NOOP (2026-11-26), as the iPhone writes them to Apple Health. Their own attempt and
         // their own permission, so a decline costs only them.
         runCatching { writeWeight(client, context, deviceId, version, run) }
@@ -451,72 +448,6 @@ object HealthConnectWriter {
         return written
     }
 
-    /**
-     * VO2 max writeback (#1525). NOOP computes this weekly and persists it as the `vo2max_est` metric
-     * series, keyed to the week's Saturday — nothing exported it before, so a value the app already had
-     * never reached Health Connect.
-     *
-     * Read through [WhoopRepository.metricSeriesComputedUnion], which is what that series' own doc says
-     * the weekly computed scores MUST use: it merges the active strap's computed sibling with the
-     * canonical "my-whoop-noop", so a re-added strap does not silently export half its history.
-     *
-     * Declared as MEASUREMENT_METHOD_OTHER rather than HEART_RATE_RATIO. The stored value is whichever
-     * estimator ran — the Nes multivariable regression when a waist is set, the Uth HR-ratio formula
-     * otherwise (#1493) — and the row does not record which. HEART_RATE_RATIO would be true of only one
-     * of them, so the honest label is the general one.
-     *
-     * Timestamped at local noon on the series' day, matching the daily records above.
-     */
-    private suspend fun writeVo2Max(
-        client: HealthConnectClient,
-        repo: WhoopRepository,
-        deviceId: String,
-        version: Long,
-        run: ExportRun,
-    ): Int {
-        val zone = ZoneId.systemDefault()
-        val cutoff = LocalDate.now().minusDays(WINDOW_DAYS).toString()
-        val today = LocalDate.now().toString()
-        val rows = repo.metricSeriesComputedUnion(deviceId, "vo2max_est", cutoff, today)
-        val entries = rows.mapNotNull { row ->
-            if (buildVo2MaxRecords(listOf(row), 0, zone).isEmpty()) null
-            else HealthExportLedger.entry { v -> buildVo2MaxRecords(listOf(row), v, zone).first() }
-        }
-        if (entries.isEmpty()) return 0
-        // #1525: VO2 max is asked for once and may be declined. A declined grant is the wearer's answer, not a
-        // failure: without this check every export threw SecurityException here and the status read "Sharing
-        // paused, permission revoked" while resting HR, HRV, sleep and workouts were being written.
-        val granted = client.permissionController.getGrantedPermissions()
-        if (!granted.containsAll(VO2MAX_PERMISSIONS)) return 0
-        return insertChanged(client, entries, version, run)
-    }
-
-    /**
-     * Pure: map `vo2max_est` series rows to records, testable without a client — the same split
-     * [buildExerciseRecords] uses below.
-     *
-     * Skips a day whose key will not parse, and any value at or below zero: a stored 0 means the estimator
-     * declined that week, and exporting it would publish "VO2 max: 0" as a fitness reading rather than
-     * saying nothing. Timestamped at local noon on the series' own day, matching the daily records, and
-     * keyed by day in the clientRecordId so a re-export upserts instead of duplicating.
-     */
-    internal fun buildVo2MaxRecords(
-        rows: List<MetricSeriesRow>,
-        version: Long,
-        zone: ZoneId,
-    ): List<Record> = rows.mapNotNull { row ->
-        val date = runCatching { LocalDate.parse(row.day) }.getOrNull() ?: return@mapNotNull null
-        if (row.value <= 0.0) return@mapNotNull null
-        val time = date.atTime(LocalTime.NOON).atZone(zone)
-        Vo2MaxRecord(
-            time = time.toInstant(),
-            zoneOffset = time.offset,
-            vo2MillilitersPerMinuteKilogram = row.value,
-            measurementMethod = Vo2MaxRecord.MEASUREMENT_METHOD_OTHER,
-            metadata = meta("vo2max", row.day, version),
-        )
-    }
-
     // --- Workout (ExerciseSession) writeback (GPS workouts, v1.71) ---
 
     /** Write permission for NOOP's weigh-ins, asked once and kept out of [PERMISSIONS] for the reason VO2 max is. */
@@ -569,10 +500,9 @@ object HealthConnectWriter {
     }
 
     /**
-     * Write permission for VO2 max (#1525). Deliberately NOT in [WRITE_RECORDS]: that set feeds both the
-     * daily batch and the UI's `containsAll` gate, so adding it there would re-prompt every existing user
-     * and block ALL writeback until they re-granted. Requested alongside the others, but its records are
-     * written in their own attempt, so a decline costs only VO2 max.
+     * Write permission for VO2 max (#1525). Nothing is written with it since phase 3 (Q76): NOOP's figure is an
+     * estimate and is not exported. Still requested in the batched first grant so installs that granted it keep
+     * a consistent request; never asked for on its own any more.
      */
     val VO2MAX_PERMISSIONS: Set<String> = setOf(HealthPermission.getWritePermission(Vo2MaxRecord::class))
 

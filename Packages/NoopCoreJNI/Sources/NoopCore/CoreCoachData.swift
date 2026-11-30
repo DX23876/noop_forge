@@ -103,6 +103,9 @@ final class CoreCoachData: CoachDataReading {
         settings.energyProfile?.maxHR ?? Double(StrainScorer.defaultMaxHR())
     }
     var strainProfileSex: String { settings.profileSex }
+    func enteredVO2max() -> (day: String, value: Double)? {
+        settings.energyManualVO2.map { ($0.day, $0.vo2max) }
+    }
 
     func storeHandle() async -> WhoopStore? { reader.store }
     func refresh(days nDays: Int) async { await reload(settings: settings) }
@@ -227,7 +230,8 @@ final class CoreCoachData: CoachDataReading {
     /// The Training Load screen's reading for the model (`CoachTrainingLoadBrief.text`), as Apple's host renders it.
     func trainingLoadBrief() async -> String {
         CoachTrainingLoadBrief.text(await CoreTrainingLoad.reading(reader: reader, maxHR: cardioLoadMaxHR, sex: strainProfileSex,
-                                                                   dismissedWorkoutSpans: settings.dismissedWorkoutSpans).prepared)
+                                                                   dismissedWorkoutSpans: settings.dismissedWorkoutSpans,
+                                                                   manualVO2: enteredVO2max()).prepared)
     }
 
     func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String?) async {}

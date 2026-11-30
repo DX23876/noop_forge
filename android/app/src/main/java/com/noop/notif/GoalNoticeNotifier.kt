@@ -62,9 +62,9 @@ object GoalNoticeNotifier {
                     eveningMinute = eveningMinute(context), workoutInProgress = workoutInProgress,
                     appIsActive = appIsActive(), state = state, periodKinds = periodKinds.map { it.key },
                     firstWeekday = if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2,
-                    quietWindow = Triple(NotifPrefs.getBool(context, NotifPrefs.QUIET, false),
-                                         NotifPrefs.getInt(context, NotifPrefs.QUIET_START, 22 * 60),
-                                         NotifPrefs.getInt(context, NotifPrefs.QUIET_END, 7 * 60)),
+                    quietWindow = NotifPrefs.quietWindow(context).let {
+                        Triple(NotifPrefs.getBool(context, NotifPrefs.QUIET, false), it.first, it.second)
+                    },
                 )?.let { planned = it.periodNotices; it.state to it.messages }
             },
             // With no event kind on, nothing is told and the count is left alone: only the weekly notices are planned.

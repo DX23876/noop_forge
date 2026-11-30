@@ -81,8 +81,9 @@ object InactivityPrefs {
         activeStartMinutes = activeStartMinutes(ctx),
         activeEndMinutes = activeEndMinutes(ctx),
         quietHoursEnabled = NotifPrefs.getBool(ctx, NotifPrefs.QUIET, false),
-        quietStartMinutes = NotifPrefs.getInt(ctx, NotifPrefs.QUIET_START, 22 * 60),
-        quietEndMinutes = NotifPrefs.getInt(ctx, NotifPrefs.QUIET_END, 7 * 60),
+        // The one quiet-hours resolver (`QuietHours` in the core): the sleep window's times unless set by hand.
+        quietStartMinutes = NotifPrefs.quietWindow(ctx).first,
+        quietEndMinutes = NotifPrefs.quietWindow(ctx).second,
         onlyWhenWorn = NotifPrefs.getBool(ctx, NotifPrefs.WORN, true),
     )
 

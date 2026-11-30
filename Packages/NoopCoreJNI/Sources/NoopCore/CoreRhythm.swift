@@ -1,0 +1,100 @@
+import Foundation
+import StrandAnalytics
+import StrandCore
+import WhoopStore
+
+/// The sleep window, the quiet hours and the training notification budget for Android (training plan phase 3, Q64,
+/// Q65, Q71, Q76), over the same core resolvers the iPhone asks (`SleepWindow`, `QuietHours`,
+/// `TrainingNotificationPolicy`). Kotlin keeps the stored settings and the ledger string and posts; every decision
+/// is made here. Analysis migration required: no.
+enum CoreRhythm {
+
+    struct WindowWire: Encodable {
+        let bedtime: Int, wake: Int, source: String, morning: Int
+        init(_ w: SleepWindow) {
+            bedtime = w.bedtimeMinute; wake = w.wakeMinute; source = w.source.rawValue; morning = w.morningMinute
+        }
+    }
+
+    static func run(_ op: String, args: [String: Any], reader: StoreReader) async -> String? {
+        func int(_ k: String) -> Int? { (args[k] as? NSNumber)?.intValue }
+        func now() -> Int { int("at") ?? Int(Date().timeIntervalSince1970) }
+        func window() async -> SleepWindow {
+            await SleepWindowRead.current(reader: reader, now: now(), alarmWakeMinute: int("alarmWakeMinute"),
+                                          sleepNeedMinutes: int("sleepNeedMinutes"))
+        }
+        func quiet() -> QuietHours.Settings {
+            let start = int("quietStart"), end = int("quietEnd")
+            return QuietHours.Settings(
+                enabled: args["quietEnabled"] as? Bool ?? false,
+                times: QuietHours.times(stored: args["quietTimes"] as? String,
+                                        customTimesSet: args["quietCustomSet"] as? Bool ?? (start != nil || end != nil)),
+                startMinute: start ?? QuietHours.defaultStartMinute, endMinute: end ?? QuietHours.defaultEndMinute)
+        }
+        func ledger() -> TrainingNotificationLedger { TrainingNotificationLedger.decode(args["ledger"] as? String) }
+        let mode = TrainingNotificationMode.stored(args["mode"] as? String)
+
+        switch op {
+        case "sleep.window":
+            return CoreRead.json(WindowWire(await window()))
+        case "notify.quiet":
+            // The quiet hours in force (`enabled` false while they are off) and the times a reader that borrows
+            // the night uses whether or not they are on.
+            let w = await window()
+            var always = quiet(); always.enabled = true
+            let times = QuietHours.window(always, sleep: w) ?? (QuietHours.defaultStartMinute, QuietHours.defaultEndMinute)
+            struct Wire: Encodable { let enabled: Bool; let start: Int; let end: Int; let quiet: Bool?; let times: String }
+            let minute = int("minute")
+            return CoreRead.json(Wire(enabled: quiet().enabled, start: times.start, end: times.end,
+                                      quiet: minute.map { QuietHours.isQuiet(minute: $0, settings: quiet(), sleep: w) },
+                                      times: quiet().times.rawValue))
+        case "notify.decide":
+            // The decision for one notification and, with `record`, the ledger with it noted when it goes out or
+            // is held.
+            guard let kind = (args["kind"] as? String).flatMap(TrainingNotificationKind.init(rawValue:)) else {
+                return #"{"error":"kind"}"#
+            }
+            let request = TrainingNotificationPolicy.Request(kind: kind, id: args["id"] as? String ?? "", at: now(),
+                                                             followUp: args["followUp"] as? Bool ?? false,
+                                                             urgent: args["urgent"] as? Bool ?? false)
+            var l = ledger()
+            let decision = TrainingNotificationPolicy.decide(request, mode: mode, ledger: l, sleep: await window(),
+                                                             quiet: quiet())
+            struct Wire: Encodable { let decision: String; let until: Int?; let reason: String?; let ledger: String }
+            switch decision {
+            case .send, .hold:
+                if args["record"] as? Bool ?? false {
+                    l.recordSent(id: request.id, kind: kind, at: request.at, followUp: request.followUp)
+                }
+            case .drop: break
+            }
+            switch decision {
+            case .send: return CoreRead.json(Wire(decision: "send", until: nil, reason: nil, ledger: l.encoded()))
+            case .hold(let until): return CoreRead.json(Wire(decision: "hold", until: until, reason: nil, ledger: l.encoded()))
+            case .drop(let reason):
+                return CoreRead.json(Wire(decision: "drop", until: nil, reason: reason.rawValue, ledger: l.encoded()))
+            }
+        case "notify.opened":
+            var l = ledger()
+            l.markOpened(id: args["id"] as? String ?? "", at: now())
+            return CoreRead.json(["ledger": l.encoded()])
+        case "notify.followUp":
+            let candidate = TrainingNotificationPolicy.followUpCandidate(ledger: ledger(), mode: mode, now: now())
+            return CoreRead.json(["id": candidate?.id, "kind": candidate?.kind.rawValue])
+        case "food.reminderTimes":
+            // Morning half an hour after the usual wake time, evening three hours before the usual bedtime and
+            // never before 17:00, both from the one sleep window (`SleepWindow`).
+            let w = await window()
+            let evening = FoodNotice.eveningTime(usualBedtime: DateComponents(hour: w.bedtimeMinute / 60,
+                                                                              minute: w.bedtimeMinute % 60))
+            let eveningMinute = (evening.hour ?? 20) * 60 + (evening.minute ?? 0)
+            struct Wire: Encodable { let morning: Int; let evening: Int; let eveningAllowed: Bool }
+            // The evening one stays home in the two hours before bed (`TrainingNotificationPolicy`).
+            return CoreRead.json(Wire(morning: w.morningMinute, evening: eveningMinute,
+                                      eveningAllowed: !w.isRestTime(minute: eveningMinute)
+                                          && !QuietHours.isQuiet(minute: eveningMinute, settings: quiet(), sleep: w)))
+        default:
+            return nil
+        }
+    }
+}

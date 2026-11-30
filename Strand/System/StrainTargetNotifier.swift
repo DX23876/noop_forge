@@ -64,6 +64,13 @@ enum StrainTargetNotifier {
                                               target: target21.map(Double.init),
                                               lastNotifiedDay: d.string(forKey: lastDayKey),
                                               today: day) else { return }
+        // The day's one training budget and the night decide (`TrainingNotificationPolicy`); a dropped nudge is
+        // not asked again today.
+        let id = "strain-target-\(day)"
+        guard TrainingNotificationGate.decide(.strainTarget, id: id).sends else {
+            d.set(day, forKey: lastDayKey)
+            return
+        }
         // Non-nil: shouldNotify above required a non-nil target before returning true.
         let copy = StrainTargetPolicy.copy(target: target21!)
         let center = UNUserNotificationCenter.current()
@@ -75,8 +82,10 @@ enum StrainTargetNotifier {
             content.title = copy.title
             content.body = copy.body
             content.sound = .default
+            content.userInfo = [TrainingNotificationGate.userInfoKey: id]
             center.add(UNNotificationRequest(identifier: "strain-target", content: content, trigger: nil))
             UserDefaults.standard.set(day, forKey: lastDayKey)
+            TrainingNotificationGate.recordSent(.strainTarget, id: id)
         }
     }
 }

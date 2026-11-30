@@ -8459,4 +8459,17 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_ch_aurora">Северное сияние</string>
     <string name="forge_ch_sunset">Закат</string>
     <string name="forge_ch_forest">Лес</string>
+    <string name="forge_tl_vo2_measured">Измеренный VO₂max</string>
+    <string name="forge_tl_vo2_manual">Введено тобой по результатам теста, %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Измерено другим устройством, %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">У многих людей часы обычно показывают меньше, чем лабораторный тест.</string>
+    <string name="forge_tl_vo2_measured_empty">Измеренного VO₂max пока нет. Введи результат теста в профиле или позволь часам измерить его на прогулках и пробежках на улице.</string>
+    <string name="notif_quiet_follow_sleep">По моему окну сна</string>
+    <string name="notif_quiet_follow_sleep_help">Тишина с твоего обычного времени отхода ко сну до обычного времени пробуждения, по твоим ночам.</string>
+    <string name="cycle_phase_unavailable">Фаза недоступна</string>
+    <string name="forge_cy_my_cycle">Мой цикл</string>
+    <string name="forge_cy_context_regular">Регулярный или неизвестно</string>
+    <string name="forge_cy_context_hormonal">Гормональная контрацепция</string>
+    <string name="forge_cy_context_menopause">Менопауза</string>
+    <string name="forge_cy_context_irregular">Нерегулярный цикл</string>
 </resources>

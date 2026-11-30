@@ -40,13 +40,14 @@ struct DashboardCycleReadout: View {
     @EnvironmentObject private var model: AppModel
     var body: some View {
         HStack {
-            Text(model.cyclePhase.map { DashboardMomentum.cyclePhaseTitle($0.phase) }
+            // The one resolved phase (`CycleCurrentPhase`), the one Momentum and the cycle page name.
+            Text(model.cycleCurrent.map { MomentumCopy.cyclePhaseTitle(resolved: $0.phase) }
                  ?? String(localized: "Learning your pattern"))
                 .font(compact ? StrandFont.footnote : StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textPrimary)
             Spacer()
-            if let result = model.cyclePhase, let lo = result.cycleDayLow, let hi = result.cycleDayHigh {
-                (lo == hi ? Text("~day \(lo)") : Text("~day \(lo)-\(hi)"))
+            if let current = model.cycleCurrent, let range = CycleCurrentPhase.dayRangeText(current) {
+                Text(verbatim: range)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
             }
         }

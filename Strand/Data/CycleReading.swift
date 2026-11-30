@@ -157,6 +157,62 @@ enum CyclePhaseReading {
     }
 }
 
+/// The one phase every reader names (phase 3, Q54): the cycle page, Momentum, the dashboards, the widgets and the
+/// coach all take it from here, so a period day is a period day everywhere. Logged period first, then this cycle's
+/// rise, then the engine (`CyclePhaseResolver`, through `CycleSnapshot.make`).
+enum CycleCurrentPhase {
+    struct Reading: Equatable, Sendable {
+        let phase: CyclePagePhase
+        let source: CyclePhaseResolver.Source
+        /// Today's cycle day from a logged start; nil when only the nights spoke.
+        let cycleDay: Int?
+        /// The engine's day range, for a phase read from the nights alone.
+        let engineDayRange: ClosedRange<Int>?
+    }
+
+    /// The current phase from what the store holds: the logged starts and day log, the nights and the engine.
+    static func reading(result: CyclePhaseEngine.Result?, starts: [String], log: [String: CycleLog.Day],
+                        days: [DailyMetric], today: String) -> Reading? {
+        let snap = CycleSnapshot.make(result: result, starts: starts, log: log, days: days, today: today, context: .none)
+        guard let phase = snap.phase, let source = snap.phaseSource else { return nil }
+        let range = (result?.cycleDayLow).flatMap { lo in result?.cycleDayHigh.map { lo...max(lo, $0) } }
+        return Reading(phase: phase, source: source, cycleDay: snap.cycleDay, engineDayRange: range)
+    }
+
+    /// Reads the starts, the log of the last half year and the engine's phase, then resolves today's phase and the
+    /// cycle context the illness reading takes (`IllnessSignalReading.CycleState`, Q70).
+    static func read(store: WhoopStore, days: [DailyMetric], today: String)
+        async -> (output: CyclePhaseReading.Output?, current: Reading?, illness: IllnessSignalReading.CycleState?) {
+        let starts = await CycleTrackingStore.periodStarts(store: store)
+        let log = await CycleLog.read(store: store, from: CycleSnapshot.add(-400, to: today) ?? today, to: today)
+        let output = CyclePhaseReading.classify(days: days, loggedPeriodStarts: starts)
+        let current = reading(result: output?.result, starts: starts, log: log, days: days, today: today)
+        return (output, current, illnessState(current: current, result: output?.result, starts: starts, log: log, days: days))
+    }
+
+    /// Where today sits for the illness reading: in the second half by the one resolved phase, the cycle day, the
+    /// usual length (the median logged gap, else the engine's), and the wearer's own second-half rise learned from
+    /// earlier cycles (`IllnessSignalReading.lutealOffset`). Nil without a phase.
+    static func illnessState(current: Reading?, result: CyclePhaseEngine.Result?, starts: [String],
+                             log: [String: CycleLog.Day], days: [DailyMetric]) -> IllnessSignalReading.CycleState? {
+        guard let current else { return nil }
+        let sorted = starts.sorted()
+        let gaps = zip(sorted, sorted.dropFirst()).compactMap { CycleSnapshot.days(from: $0, to: $1) }
+            .filter { (21...40).contains($0) }.sorted()
+        let length = gaps.isEmpty ? result?.cycleLengthDays : gaps[gaps.count / 2]
+        let cycles = CycleSnapshot.cycles(starts: starts, log: log, result: result)
+        return IllnessSignalReading.CycleState(inSecondHalf: current.phase == .luteal, cycleDay: current.cycleDay,
+                                               expectedLength: length,
+                                               offset: IllnessSignalReading.lutealOffset(days: days, cycles: cycles))
+    }
+
+    /// The day range a reader shows beside the phase: the logged cycle day, else the engine's range.
+    static func dayRangeText(_ r: Reading) -> String? {
+        if let day = r.cycleDay { return MomentumCopy.cycleDayRange(low: day, high: day) }
+        return MomentumCopy.cycleDayRange(low: r.engineDayRange?.lowerBound, high: r.engineDayRange?.upperBound)
+    }
+}
+
 /// The phase a cycle day is drawn in on the page.
 enum CyclePagePhase: String, CaseIterable, Sendable {
     case period, follicular, shift, luteal
@@ -180,6 +236,8 @@ struct CycleSnapshot: Sendable {
     var dayRange: ClosedRange<Int>?
     var length: Int
     var phase: CyclePagePhase?
+    /// What decided `phase` (`CyclePhaseResolver.Source`).
+    var phaseSource: CyclePhaseResolver.Source?
     var shiftDay: Int?
     var periodLength: Int
     /// The likely next-period window, in days from today.
@@ -238,8 +296,20 @@ struct CycleSnapshot: Sendable {
         return .luteal
     }
 
+    /// `context` switches every phase reading off (phase 3, Q60): with hormonal contraception, in menopause or with
+    /// an irregular cycle the page keeps the logged days and the nights, but names no phase, no rise, no next period
+    /// and no fertile days. It defaults to what the wearer stored.
     static func make(result: CyclePhaseEngine.Result?, starts: [String], log: [String: CycleLog.Day],
-                     days: [DailyMetric], today: String, showFertile: Bool = false) -> CycleSnapshot {
+                     days: [DailyMetric], today: String, showFertile: Bool = false,
+                     context: CycleContext = CycleContext.stored(UserDefaults.standard.string(forKey: CycleContext.key)))
+        -> CycleSnapshot {
+        guard context.allowsPhase else {
+            var snap = make(result: nil, starts: starts, log: log, days: days, today: today, showFertile: false,
+                            context: .none)
+            snap.phase = nil; snap.phaseSource = nil; snap.shiftDay = nil; snap.nextWindow = nil; snap.dayRange = nil
+            snap.compare = nil; snap.moodsThisPhase = [:]; snap.engineConfidence = nil
+            return snap
+        }
         // The current cycle runs from the newest logged start, if it is recent enough to still be this cycle.
         let lastStart = starts.filter { $0 <= today }.max()
         let current = lastStart.flatMap { s in (diff(s, today) ?? 99) <= 45 ? s : nil }
@@ -285,20 +355,12 @@ struct CycleSnapshot: Sendable {
                 .min()
         }
 
-        // The phase: the logged period first (the wearer's own fact), then this cycle's rise, then the engine.
-        var phase: CyclePagePhase?
-        if let cycleDay, cycleDay <= periodLength {
-            phase = .period
-        } else if let cycleDay, let shiftDay {
-            phase = cycleDay < shiftDay - 1 ? .follicular : (cycleDay <= shiftDay + 1 ? .shift : .luteal)
-        } else if let result {
-            switch result.phase {
-            case .follicular: phase = .follicular
-            case .periOvulatory: phase = .shift
-            case .luteal: phase = .luteal
-            case .unknown, .learning: phase = nil
-            }
-        }
+        // The phase: the logged period first (the wearer's own fact), then this cycle's rise, then the engine. The
+        // one resolver every reader uses (`CyclePhaseResolver`), so Momentum, the dashboards and the coach name the
+        // phase this page draws.
+        let resolved = CyclePhaseResolver.resolve(cycleDay: cycleDay, periodLength: periodLength, shiftDay: shiftDay,
+                                                  engine: result)
+        let phase: CyclePagePhase? = resolved.flatMap { CyclePagePhase(rawValue: $0.phase.rawValue) }
 
         let nextWindow: ClosedRange<Int>? = result?.nextPeriodWindow.flatMap { w in
             guard let lo = diff(today, w.earliestDay), let hi = diff(today, w.latestDay), hi >= lo else { return nil }
@@ -310,6 +372,7 @@ struct CycleSnapshot: Sendable {
                                  length: length, phase: phase, shiftDay: shiftDay, periodLength: periodLength,
                                  nextWindow: nextWindow, startDay: current, periodDays: periodDays,
                                  cyclesSeen: starts.count, engineConfidence: result?.confidence)
+        snap.phaseSource = resolved?.source
 
         // The nights of this cycle, by cycle day.
         if let current {

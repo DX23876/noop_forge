@@ -46,6 +46,8 @@ enum FoodReminders {
     /// Food page (which also plans them when it loads) may not be opened for days. Nothing is read while both are off.
     static func replan(repo: Repository, profile: UserProfile) async {
         guard morningOn || eveningOn else { return }
+        // Both times come from the measured sleep window (`SleepWindow`), read before the model plans them.
+        await SleepWindowProvider.refresh(repo: repo)
         // Loading the page's model plans them (`loadQuality` ends in `refresh`).
         await ForgeFoodModel().load(repo: repo, profile: profile)
     }
@@ -57,11 +59,12 @@ enum FoodReminders {
         let today = Repository.localDayKey(now)
         center.removePendingNotificationRequests(withIdentifiers: [morningId, eveningId])
 
+        // The one sleep window (`SleepWindow`: measured nights, else the alarm's wake time minus the need).
+        let window = SleepWindowProvider.current
         if morningOn, let recap = model.tomorrowRecap(today: today), let content = morningContent(recap),
            let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) {
-            let weekday = calendar.component(.weekday, from: tomorrow)
-            // Half an hour after the wake time the alarm settings know, so it waits for the morning.
-            let minutes = min(WindDownNudge.wakeMinutes(forWeekday: weekday) + 30, 23 * 60)
+            // Half an hour after the usual wake time, so it waits for the morning.
+            let minutes = window.morningMinute
             var when = calendar.dateComponents([.year, .month, .day], from: tomorrow)
             when.hour = minutes / 60
             when.minute = minutes % 60
@@ -70,14 +73,15 @@ enum FoodReminders {
         }
 
         if eveningOn, let gap = model.eveningGap(today: today) {
-            let weekday = calendar.component(.weekday, from: now)
-            let wake = WindDownNudge.wakeMinutes(forWeekday: weekday % 7 + 1)
-            let bed = (wake - WindDownNudge.sleepNeedMinutes + 24 * 60) % (24 * 60)
+            let bed = window.bedtimeMinute
             let time = FoodNotice.eveningTime(usualBedtime: DateComponents(hour: bed / 60, minute: bed % 60))
             var when = calendar.dateComponents([.year, .month, .day], from: now)
             when.hour = time.hour
             when.minute = time.minute
-            if let fire = calendar.date(from: when), fire > now {
+            // Never in the two hours before bed nor in quiet hours (`TrainingNotificationPolicy`): what one meal
+            // could still do tonight is said in tomorrow morning's look back instead.
+            if let fire = calendar.date(from: when), fire > now,
+               TrainingNotificationGate.decide(.foodReminder, id: "\(eveningId)-\(today)", at: fire).sends {
                 center.add(UNNotificationRequest(identifier: eveningId, content: eveningContent(gap),
                                                  trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
             }

@@ -45,9 +45,9 @@ enum DashboardMomentum {
         @MainActor init(model: AppModel?) {
             healthAlertCopy = model?.healthAlert.map { localizedHealthAlertCopy($0) }
             strapHoursRemaining = model?.live.batteryEstimate?.hoursRemaining
-            cyclePhaseTitle = model?.cyclePhase.map { DashboardMomentum.cyclePhaseTitle($0.phase) }
-            cycleDayRange = MomentumCopy.cycleDayRange(low: model?.cyclePhase?.cycleDayLow,
-                                                       high: model?.cyclePhase?.cycleDayHigh)
+            // The one resolved phase (`CycleCurrentPhase`), so a logged period day is a period day here too.
+            cyclePhaseTitle = model?.cycleCurrent.map { MomentumCopy.cyclePhaseTitle(resolved: $0.phase) }
+            cycleDayRange = model?.cycleCurrent.flatMap(CycleCurrentPhase.dayRangeText)
         }
     }
 

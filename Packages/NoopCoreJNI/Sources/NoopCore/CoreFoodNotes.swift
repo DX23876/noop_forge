@@ -90,13 +90,6 @@ enum CoreFoodNotes {
             return CoreRead.json(["entries": made.map(CoreFood.EntryWire.init)])
         case "food.quality", "food.recap", "food.evening":
             return await quality(op, args: args, store: store)
-        case "food.reminderTimes":
-            // Morning half an hour after the wake time, evening three hours before bed and never before 17:00.
-            let wake = (args["wakeMinutes"] as? NSNumber)?.intValue ?? 7 * 60
-            let need = (args["sleepNeedMinutes"] as? NSNumber)?.intValue ?? 8 * 60
-            let bed = (wake - need + 24 * 60) % (24 * 60)
-            let evening = FoodNotice.eveningTime(usualBedtime: DateComponents(hour: bed / 60, minute: bed % 60))
-            return CoreRead.json(["morning": min(wake + 30, 23 * 60), "evening": (evening.hour ?? 20) * 60 + (evening.minute ?? 0)])
         case "food.mealAround":
             return CoreRead.json(["kind": FoodLog.MealKind.around(at()).rawValue])
         case "food.motifs":

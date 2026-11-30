@@ -21,15 +21,13 @@ import java.util.Calendar
 
 /**
  * The lock-screen side of activity detection on Android, with the same rules as iOS (`ActivitySuggestionNotifier`):
- * one notification per suggestion, at most [MAX_PER_DAY] a day, held overnight, paused for a week after
- * [PAUSE_AFTER] went unanswered. Its buttons answer through the shared core, as the Today prompt does.
+ * one notification per suggestion, inside the day's one training budget and held through the wind-down and the night
+ * (`TrainingNotificationPolicy` in the core, phase 3), paused for a week after [PAUSE_AFTER] went unanswered. Its
+ * buttons answer through the shared core, as the Today prompt does.
  */
 object ActivitySuggestionNotifier {
     private const val CHANNEL_ID = "noop_activity_detection"
     private const val STATE_KEY = "noop.activityDetection.notifyState"
-    private const val MAX_PER_DAY = 3
-    private const val QUIET_FROM = 22
-    private const val QUIET_UNTIL = 7
     private const val PAUSE_AFTER = 5
     private const val PAUSE_DAYS = 7
     internal const val ACTION_SAVE = "com.noop.activity.SAVE"
@@ -52,9 +50,12 @@ object ActivitySuggestionNotifier {
         if (state.optString("day") != today) { state.put("day", today); state.put("sent", 0) }
         val notified = state.optJSONObject("notified") ?: JSONObject()
         notified.keys().asSequence().toList().forEach { if (notified.getLong(it) < now - 30 * 86_400) notified.remove(it) }
-        if (notified.has(next.id) || now < state.optLong("pausedUntil") || state.optInt("sent") >= MAX_PER_DAY) return
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        if (hour >= QUIET_FROM || hour < QUIET_UNTIL) return   // asked again by the next morning's update
+        if (now < state.optLong("pausedUntil")) return
+        if (notified.has(next.id)) { followUpIfDue(context, result); return }
+        // The day's one training budget, the wind-down and the night decide (`TrainingNotificationPolicy`); a held
+        // one is asked again by the next morning's update.
+        val decision = com.noop.core.CoreRhythm.decide(context, "activitySuggestion", next.id, now, record = false)
+        if (decision != null && !decision.sends) return
         val open = result.toAsk.map { it.id }.toSet()
         if (notified.keys().asSequence().count { it in open } >= PAUSE_AFTER) {
             state.put("pausedUntil", now + PAUSE_DAYS * 86_400)
@@ -64,10 +65,24 @@ object ActivitySuggestionNotifier {
         notified.put(next.id, now)
         state.put("sent", state.optInt("sent") + 1)
         prefs.edit().putString(STATE_KEY, state.put("notified", notified).toString()).apply()
+        com.noop.core.CoreRhythm.decide(context, "activitySuggestion", next.id, now, record = true)
         post(context, result, next)
     }
 
+    /**
+     * "Stay on it" only: one second reminder for a suggestion notified earlier today and not opened since
+     * (`TrainingNotificationPolicy.followUpCandidate` in the core), while it is still open.
+     */
+    private fun followUpIfDue(context: Context, result: CoreActivity.Result) {
+        val (id, kind) = com.noop.core.CoreRhythm.followUpCandidate(context) ?: return
+        if (kind != "activitySuggestion") return
+        val item = result.toAsk.firstOrNull { it.id == id } ?: return
+        val decision = com.noop.core.CoreRhythm.decide(context, "activitySuggestion", id, followUp = true) ?: return
+        if (decision.sends) post(context, result, item)
+    }
+
     fun answered(context: Context, id: String) {
+        runCatching { com.noop.core.CoreRhythm.opened(context, id) }
         val prefs = NoopPrefs.of(context)
         val state = runCatching { JSONObject(prefs.getString(STATE_KEY, "{}")!!) }.getOrDefault(JSONObject())
         state.optJSONObject("notified")?.remove(id)
@@ -95,7 +110,7 @@ object ActivitySuggestionNotifier {
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(title)
                 .setContentText(whenLine(r, item, withMinutes = true))
-                .setContentIntent(PendingIntent.getActivity(context, id, appLaunchIntent(context),
+                .setContentIntent(PendingIntent.getActivity(context, id, TrainingNotificationOpen.intent(context, item.id),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
                 .addAction(0, save, action(ACTION_SAVE, 1))
                 .addAction(0, r.label("notTraining"), action(ACTION_NOT_TRAINING, 2))

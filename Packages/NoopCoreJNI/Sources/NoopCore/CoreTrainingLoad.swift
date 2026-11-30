@@ -170,20 +170,22 @@ public enum CoreTrainingLoad {
     /// Shared by the screen's `read` and the coach's brief (`CoreCoachData.trainingLoadBrief`). With
     /// `reuseWithinSeconds`, a reading for the same inputs that is younger than that is returned as it is.
     static func reading(reader: StoreReader, maxHR: Double, sex: String, dismissedWorkoutSpans: [String],
+                        manualVO2: (day: String, value: Double)? = nil,
                         now: Int = Int(Date().timeIntervalSince1970), reuseWithinSeconds: Int = 0) async -> LoadReading {
-        let key = "\(reader.activeDeviceId)|\(maxHR)|\(sex)|\(dismissedWorkoutSpans.joined(separator: ","))"
+        let manualKey = manualVO2.map { "\($0.day):\($0.value)" } ?? ""
+        let key = "\(reader.activeDeviceId)|\(maxHR)|\(sex)|\(dismissedWorkoutSpans.joined(separator: ","))|\(manualKey)"
         if reuseWithinSeconds > 0, let cached = await MainActor.run(body: { last }), cached.key == key,
            now - cached.at <= reuseWithinSeconds {
             return cached.reading
         }
         let fresh = await computeReading(reader: reader, maxHR: maxHR, sex: sex,
-                                         dismissedWorkoutSpans: dismissedWorkoutSpans, now: now)
+                                         dismissedWorkoutSpans: dismissedWorkoutSpans, manualVO2: manualVO2, now: now)
         await MainActor.run { last = (key, now, fresh) }
         return fresh
     }
 
     private static func computeReading(reader: StoreReader, maxHR: Double, sex: String, dismissedWorkoutSpans: [String],
-                                       now: Int) async -> LoadReading {
+                                       manualVO2: (day: String, value: Double)?, now: Int) async -> LoadReading {
         let store = reader.store
         let cache = CardioLoadCache()
         let days = TrainingLoadPreparation.historyDays
@@ -204,6 +206,7 @@ public enum CoreTrainingLoad {
         let prepared = TrainingLoadPreparation.prepare(
             strengthHistory: strengthHistory, unified: fusion.sessions, cardioResolution: resolution,
             rpeEntries: ratings, dailyRows: dailyRows, vo2Estimates: vo2.estimates, vo2Apple: vo2.apple,
+            vo2Manual: manualVO2, vo2HealthConnect: vo2.healthConnect,
             today: today, now: now, offset: offset)
         return LoadReading(prepared: prepared, fusion: fusion, resolution: resolution, from: from, today: today, offset: offset)
     }
@@ -211,10 +214,11 @@ public enum CoreTrainingLoad {
     /// The screen's output: `reading` mapped for Android, with the experimental VO2max when it is switched on.
     /// `maxHR` and `sex` are the wearer's, as the cardio load is priced on the iPhone (`Repository.cardioLoadMaxHR`).
     public static func read(reader: StoreReader, maxHR: Double, sex: String, dismissedWorkoutSpans: [String],
-                            exerciseVO2max: Bool = false,
+                            exerciseVO2max: Bool = false, manualVO2: (day: String, value: Double)? = nil,
                             now: Int = Int(Date().timeIntervalSince1970)) async -> Output {
         let store = reader.store
-        let r = await reading(reader: reader, maxHR: maxHR, sex: sex, dismissedWorkoutSpans: dismissedWorkoutSpans, now: now)
+        let r = await reading(reader: reader, maxHR: maxHR, sex: sex, dismissedWorkoutSpans: dismissedWorkoutSpans,
+                              manualVO2: manualVO2, now: now)
         let prepared = r.prepared, fusion = r.fusion, resolution = r.resolution
         let from = r.from, today = r.today, offset = r.offset
         var out = output(prepared)
@@ -255,13 +259,19 @@ public enum CoreTrainingLoad {
 
     /// Both VO2max series as `TrainingLoadModel.vo2maxReadings` reads them: NOOP's weekly estimate tagged with its
     /// estimator, and Apple Watch's measured readings.
-    static func vo2maxReadings(reader: StoreReader, now: Int) async -> (estimates: [VO2maxReading], apple: [VO2maxReading]) {
+    static func vo2maxReadings(reader: StoreReader, now: Int) async
+        -> (estimates: [VO2maxReading], apple: [VO2maxReading], healthConnect: [VO2maxReading]) {
         let store = reader.store
         let from = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now - 90 * 86_400)))
+        // A year of measurements: the measured headline (`MeasuredVO2`) is the latest one, shown with its date.
+        let measuredFrom = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now - 365 * 86_400)))
         let to = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now + 86_400)))
         let apple = ((try? await store.metricSeries(deviceId: MetricResolver.appleHealthSource, key: "vo2max",
-                                                    from: from, to: to)) ?? [])
+                                                    from: measuredFrom, to: to)) ?? [])
             .map { VO2maxReading(day: $0.day, value: $0.value, segment: MetricResolver.appleHealthSource) }
+        let healthConnect = ((try? await store.metricSeries(deviceId: MetricResolver.healthConnectSource, key: "vo2max",
+                                                            from: measuredFrom, to: to)) ?? [])
+            .map { VO2maxReading(day: $0.day, value: $0.value, segment: MetricResolver.healthConnectSource) }
         let resolution = await MetricResolver.resolve(store: store, key: "vo2max_est",
                                                       preferredSource: MetricResolver.whoopSource,
                                                       actualWhoopSource: reader.activeDeviceId, from: from, to: to,
@@ -272,7 +282,7 @@ public enum CoreTrainingLoad {
                 ? try? await store.scoreInputSource(deviceId: point.source, day: point.day, key: "vo2max_est") : nil
             estimates.append(VO2maxReading(day: point.day, value: point.value, segment: (tag ?? nil) ?? point.source))
         }
-        return (estimates, apple)
+        return (estimates, apple, healthConnect)
     }
 
     static func output(_ p: TrainingLoadPreparation.Prepared) -> Output {

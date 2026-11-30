@@ -405,6 +405,8 @@ public enum CoreCall {
             }
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
+        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes",
+           let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
         switch op {
@@ -790,9 +792,18 @@ public enum CoreCall {
             // The cycle page from the reading the iPhone runs (`CycleReading.swift`): phase, snapshot, pattern, log.
             return CoreRead.json(await CoreCycle.read(reader: reader, showFertile: (args["showFertile"] as? Bool) ?? true,
                 learning: (args["learning"] as? Bool) ?? false,
-                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
+                context: CycleContext.stored(args["context"] as? String)))
+        case "health.illness":
+            // The illness heads-up from the reading the iPhone runs (`IllnessSignalReading`), cycle context included.
+            return await CoreIllness.run(args: args, reader: reader)
         case "cycle.phase":
-            guard let phase = await CoreCycle.phase(reader: reader) else { return "null" }
+            // The one gate (`CycleAudience`, `CycleContext`) and the one resolved phase (`CycleCurrentPhase`).
+            guard let phase = await CoreCycle.phase(reader: reader, sex: args["sex"] as? String ?? "female",
+                                                    bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "",
+                                                    trackingOn: args["trackingOn"] as? Bool ?? true,
+                                                    context: CycleContext.stored(args["context"] as? String))
+            else { return "null" }
             return CoreRead.json(phase)
         case "cycle.saveLog":
             // Today's notes, and a new period start when flow begins with none in the last ten days.
@@ -1000,7 +1011,8 @@ public enum CoreCall {
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
             return CoreRead.json(await CoreTrainingLoad.read(reader: reader, maxHR: maxHR, sex: string("sex"),
                                                              dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],
-                                                             exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false))
+                                                             exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false,
+                                                             manualVO2: manualVO2(args)))
         case "training.decidePair":
             return ok(await CoreTrainingLoad.decidePair(store: store, ids: args["ids"] as? [String] ?? [],
                                                         merge: args["merge"] as? Bool ?? false))
@@ -1109,6 +1121,13 @@ public enum CoreCall {
         default:
             return #"{"error":"unknownOp"}"#
         }
+    }
+
+    /// The VO₂max the wearer entered (`manualVO2max`, `manualVO2maxDay`), the first source of `MeasuredVO2`.
+    static func manualVO2(_ args: [String: Any]) -> (day: String, value: Double)? {
+        guard let value = (args["manualVO2max"] as? NSNumber)?.doubleValue, value > 0, value.isFinite,
+              let day = args["manualVO2maxDay"] as? String, day.count == 10 else { return nil }
+        return (day, value)
     }
 
     /// A stored read for the host: the value as JSON, or `null` when the store throws, so the caller can tell a

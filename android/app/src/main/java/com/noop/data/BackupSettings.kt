@@ -98,6 +98,12 @@ object BackupSettingsCodec {
         "food.goal.proteinPercent" to Kind.DOUBLE,
         "food.goal.carbsPercent" to Kind.DOUBLE,
         "food.goal.fatPercent" to Kind.DOUBLE,
+        // Training plan phase 3 (2026-11-30): the training notification mode, whether quiet hours follow the
+        // sleep window, and the cycle context that switches phase readings off. Strings in `noop_prefs` under
+        // their canonical names, as on the iPhone.
+        "notif.training.mode" to Kind.STRING,
+        "notif.quietTimes" to Kind.STRING,
+        "cycle.context" to Kind.STRING,
     )
 
     /**
@@ -166,7 +172,8 @@ object BackupSettingsBridge {
 
     /** Whitelisted strings `noop_prefs` keeps under their canonical names, exported and restored as they are. */
     internal val PLAIN_STRING_KEYS = listOf("training.weightUnit", "energy.bmrFormulaLog", "energy.measuredBMR",
-                                            "energy.scaleCorrection", "food.plan")
+                                            "energy.scaleCorrection", "food.plan", "notif.training.mode",
+                                            "notif.quietTimes", "cycle.context")
     /** Whitelisted numbers `noop_prefs` keeps as floats under their canonical names (the Food page's goal). */
     internal val FLOAT_KEYS = listOf("food.goal.kcal", "food.goal.proteinPercent", "food.goal.carbsPercent",
                                      "food.goal.fatPercent")

@@ -73,8 +73,10 @@ internal fun rememberMomentumLive(viewModel: com.noop.ui.AppViewModel): CoreMome
         }
     }
     val cycle = signals?.cycle?.takeIf { cycleOn }
-    return CoreMomentum.Live(healthAlert = alert, strapHoursRemaining = hours, cyclePhase = cycle?.phase?.raw,
-                             cycleDayLow = cycle?.cycleDayLow, cycleDayHigh = cycle?.cycleDayHigh)
+    // The one resolved phase (logged period first), the one the cycle page and the iPhone name.
+    return CoreMomentum.Live(healthAlert = alert, strapHoursRemaining = hours, cyclePhase = cycle?.resolved,
+                             cycleDayLow = cycle?.resolvedCycleDay ?: cycle?.cycleDayLow,
+                             cycleDayHigh = cycle?.resolvedCycleDay ?: cycle?.cycleDayHigh)
 }
 
 private data class MomentumFeedState(val loaded: Boolean = false, val messages: List<CoreMomentum.Message>? = null)

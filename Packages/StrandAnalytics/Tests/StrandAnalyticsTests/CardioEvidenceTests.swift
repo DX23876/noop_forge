@@ -34,20 +34,30 @@ final class CardioEvidenceTests: XCTestCase {
 
     // MARK: - Display
 
-    /// NOOP's estimate is the headline; an Apple reading from weeks ago stays visible with its date
-    /// instead of passing as today's value.
-    func testTheEstimateIsTheHeadlineAndAppleKeepsItsDate() {
+    /// A measurement heads the card; NOOP's estimate is kept for the Lab and is never the headline (Q31).
+    func testAMeasurementIsTheHeadlineAndTheEstimateStaysInTheLab() {
         let estimates = [reading(10, 51, "uth"), reading(3, 52, "uth")]
         let display = CardioEvidence.display(estimates: estimates, apple: apple(latestBack: 35), through: today)
-        XCTAssertEqual(display.primary?.value, 52)
-        XCTAssertEqual(display.primary?.segment, "uth")
-        XCTAssertEqual(display.appleLatest?.day, WeeklyDigestEngine.addDays(today, -35))
+        XCTAssertEqual(display.primary?.segment, "apple-health")
+        XCTAssertEqual(display.primary?.day, WeeklyDigestEngine.addDays(today, -35))
+        XCTAssertEqual(display.measured?.note, .watchTendsToReadLow)
+        XCTAssertEqual(display.labEstimate?.value, 52)
+        XCTAssertNil(display.appleLatest)
     }
 
-    func testWithoutAnEstimateAppleIsTheHeadline() {
-        let display = CardioEvidence.display(estimates: [], apple: apple(latestBack: 2), through: today)
-        XCTAssertEqual(display.primary?.segment, "apple-health")
-        XCTAssertNil(display.appleLatest)
+    func testWithoutAMeasurementThereIsNoHeadline() {
+        let display = CardioEvidence.display(estimates: [reading(3, 52, "nes")], apple: [], through: today)
+        XCTAssertNil(display.primary)
+        XCTAssertEqual(display.labEstimate?.value, 52)
+    }
+
+    func testAnEnteredValueLeadsAndAppleStaysBesideItWithItsDate() {
+        let display = CardioEvidence.display(estimates: [], apple: apple(latestBack: 2),
+                                             manual: (WeeklyDigestEngine.addDays(today, -40), 47.5), through: today)
+        XCTAssertEqual(display.primary?.value, 47.5)
+        XCTAssertEqual(display.primary?.segment, MeasuredVO2.manualSegment)
+        XCTAssertEqual(display.measured?.source, .lab)
+        XCTAssertEqual(display.appleLatest?.day, WeeklyDigestEngine.addDays(today, -2))
     }
 
     // MARK: - Freshness

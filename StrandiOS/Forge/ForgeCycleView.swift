@@ -24,6 +24,8 @@ struct ForgeCycleView: View {
     @State private var pattern: CycleTrainingPattern.Result?
     @AppStorage(ForgeCyclePush.learningKey) private var learning = true
     @AppStorage(ForgeCycleSnapshot.fertileKey) private var showFertile = true
+    @AppStorage(CycleContext.key) private var cycleContextRaw = ""
+    @AppStorage(CycleAwarenessPrefs.coachConsentKey) private var coachCycleConsent = false
 
     var body: some View {
         ScrollView {
@@ -204,6 +206,31 @@ struct ForgeCycleView: View {
                 ForgeFertileReminderToggles()
                     .padding(14)
             }
+            Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
+            // Phase 3 (Q60): a profile state that switches every phase reading off; never an assumed cycle.
+            Picker(String(localized: "My cycle"), selection: Binding(
+                get: { CycleContext.stored(cycleContextRaw) },
+                set: { cycleContextRaw = $0.rawValue; rebuild(); Task { await appModel.refreshV5Signals() } })) {
+                Text("Regular or unknown").tag(CycleContext.none)
+                Text("Hormonal contraception").tag(CycleContext.hormonalContraception)
+                Text("Menopause").tag(CycleContext.menopause)
+                Text("Irregular cycle").tag(CycleContext.irregular)
+            }
+            .font(.system(.callout))
+            .tint(ForgeColor.accent)
+            .padding(14)
+            Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
+            // Phase 3 (Q55): the cloud coach gets the phase only with this separate consent, off by default.
+            Toggle(isOn: $coachCycleConsent) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Share my cycle phase with the coach").font(.system(.callout))
+                    Text("Off by default. The phase goes to your coach's AI provider with your question.")
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(ForgeColor.accent)
+            .padding(14)
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 14)
             Button(role: .destructive) {
                 cycleEnabled = false

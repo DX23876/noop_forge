@@ -57,6 +57,10 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
         // Match on the CATEGORY, not the request id: the snoozed re-fire is a second request
         // ("coach-checkin-snoozed") and would otherwise open the app without running the check-in.
         let request = response.notification.request
+        // Opened training notifications are not followed up (`TrainingNotificationPolicy`); dismissing is not opening.
+        if response.actionIdentifier != UNNotificationDismissActionIdentifier {
+            TrainingNotificationGate.markOpened(userInfo: request.content.userInfo)
+        }
         let isCheckIn = request.identifier.hasPrefix("coach-checkin")
             || request.content.categoryIdentifier == CoachCheckIn.Action.category
 

@@ -3,10 +3,8 @@ import WhoopStore
 import StrandAnalytics
 @testable import Strand
 
-/// Pins that the chat context quotes the VO₂max the screens show (`CardioEvidence.display`): NOOP's stored
-/// weekly estimate as the headline and Apple Watch's latest reading with its date — whether or not a waist
-/// measurement exists. The context used to recompute Nes 2011 itself, which needs a waist, so a wearer
-/// without one saw the Uth estimate on every screen while the coach was told nothing.
+/// Pins that the chat context quotes the VO₂max the screens show (`CardioEvidence.display`): the measured value
+/// (`MeasuredVO2`, phase 3 Q31), never NOOP's weekly estimate, which stays in the Lab.
 @MainActor
 final class CoachContextVO2maxTests: XCTestCase {
 
@@ -25,25 +23,34 @@ final class CoachContextVO2maxTests: XCTestCase {
         return AICoachEngine(repo: repo)
     }
 
-    private func display(appleDay: String?) -> VO2maxDisplay {
+    private func display(appleDay: String?, manual: (day: String, value: Double)? = nil) -> VO2maxDisplay {
         let estimates = [VO2maxReading(day: "2026-01-06", value: 52, segment: "vo2max_est")]
         let apple = appleDay.map { [VO2maxReading(day: $0, value: 41.2, segment: Repository.appleHealthSource)] } ?? []
-        return CardioEvidence.display(estimates: estimates, apple: apple, through: "2026-01-07")
+        return CardioEvidence.display(estimates: estimates, apple: apple, manual: manual, through: "2026-01-07")
     }
 
-    func testTheContextQuotesTheEstimateWithoutAWaistMeasurement() {
+    func testTheEstimateIsNeverQuoted() {
         ProfileStore().waistCm = 0
         let engine = makeEngine()
         engine.vo2maxDisplay = display(appleDay: nil)
         let context = engine.buildContext()
-        XCTAssertTrue(context.contains("VO2max: 52.0 ml/kg/min (NOOP weekly estimate, not a lab test)"))
-        XCTAssertFalse(context.contains("Apple Watch VO2max"))
+        XCTAssertFalse(context.contains("VO2max: "))
+        XCTAssertFalse(context.contains("52.0"))
     }
 
-    func testAnOlderAppleReadingKeepsItsDate() {
+    func testAnAppleReadingKeepsItsDateAndItsNote() {
         let engine = makeEngine()
         engine.vo2maxDisplay = display(appleDay: "2025-11-20")
-        XCTAssertTrue(engine.buildContext().contains("Apple Watch VO2max last measured 41.2 ml/kg/min on 2025-11-20"))
+        let context = engine.buildContext()
+        XCTAssertTrue(context.contains("VO2max: 41.2 ml/kg/min (Apple Watch, measured 2025-11-20; Watch readings tend"))
+    }
+
+    func testAnEnteredValueLeadsWithAppleBesideIt() {
+        let engine = makeEngine()
+        engine.vo2maxDisplay = display(appleDay: "2025-11-20", manual: ("2025-12-01", 47))
+        let context = engine.buildContext()
+        XCTAssertTrue(context.contains("VO2max: 47.0 ml/kg/min (entered from a test on 2025-12-01)"))
+        XCTAssertTrue(context.contains("Apple Watch VO2max last measured 41.2 ml/kg/min on 2025-11-20"))
     }
 
     func testNoReadingMeansNoVO2maxLine() {

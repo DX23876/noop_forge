@@ -66,19 +66,24 @@ object TrainingLoadNotifier {
         ) ?: return
         decisions.forEach { d ->
             prefs.edit().putBoolean(episodeKey(d.kind), d.episodeOpen).apply()
-            if (d.notify) post(context, d.kind)
+            if (!d.notify) return@forEach
+            // The day's one training budget and the night decide (`TrainingNotificationPolicy` in the core). A
+            // dropped alert is not asked again: the episode is open, as the band is.
+            val id = "training-load-${d.kind}-${java.time.LocalDate.now()}"
+            val decision = com.noop.core.CoreRhythm.decide(context, "trainingLoad", id)
+            if (decision == null || decision.sends) post(context, d.kind, id)
         }
     }
 
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
-    private fun post(context: Context, kind: String) {
+    private fun post(context: Context, kind: String, id: String) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             ensureChannel(context)
             val strength = kind == "strength"
             val title = context.getString(if (strength) R.string.fsp3_tla_strength_title else R.string.fsp3_tla_cardio_title)
             val body = context.getString(if (strength) R.string.fsp3_tla_strength_body else R.string.fsp3_tla_cardio_body)
-            val open = PendingIntent.getActivity(context, 4, appLaunchIntent(context),
+            val open = PendingIntent.getActivity(context, 4, TrainingNotificationOpen.intent(context, id),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val n = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_heart)

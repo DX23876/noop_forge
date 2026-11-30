@@ -4,8 +4,9 @@ import StrandAnalytics
 import StrandCore
 
 /// The lock-screen side of activity detection (fork decision 2026-10-31): one local notification per
-/// suggestion, at most `maxPerDay` a day, held overnight, paused for a week after `pauseAfterUnanswered`
-/// went unanswered. Its buttons answer exactly as the Today prompt does, through `ActivitySuggestionCenter`.
+/// suggestion, inside the day's one training budget and held through the wind-down and the night
+/// (`TrainingNotificationPolicy`, phase 3), paused for a week after `pauseAfterUnanswered` went unanswered. Its
+/// buttons answer exactly as the Today prompt does, through `ActivitySuggestionCenter`.
 /// A Live Activity is not used: without a push server one can only be started with the app in front.
 enum ActivitySuggestionNotifier {
     static let categoryPrefix = "noop.activity."
@@ -14,9 +15,8 @@ enum ActivitySuggestionNotifier {
     static let notTrainingAction = "noop.activity.notTraining"
     static let idKey = "suggestionId"
 
-    static let maxPerDay = 3
-    static let quietFromHour = 22
-    static let quietUntilHour = 7
+    /// The day's budget is the training one (`TrainingNotificationPolicy.dailyBudget`).
+    static let maxPerDay = TrainingNotificationPolicy.dailyBudget
     /// Just under two full days of `maxPerDay`, so one day left unanswered does not silence a week.
     static let pauseAfterUnanswered = 5
     static let pauseDays = 7
@@ -74,22 +74,56 @@ enum ActivitySuggestionNotifier {
         let today = ActivitySuggestions.dayKey(now, calendar)
         if state.day != today { state.day = today; state.sentToday = 0 }
         state.notified = state.notified.filter { $0.value > now - 30 * 86_400 }
-        guard state.notified[next.id] == nil, now >= state.pausedUntil, state.sentToday < maxPerDay else { return }
-        // Notified and still open too often: stop asking for a week.
+        guard now >= state.pausedUntil else { return }
         let openIds = Set(toAsk.map(\.id))
+        guard state.notified[next.id] == nil else {
+            followUpIfDue(toAsk: toAsk, now: now, calendar: calendar)
+            return
+        }
+        // Notified and still open too often: stop asking for a week.
         if state.notified.keys.filter(openIds.contains).count >= pauseAfterUnanswered {
             state.pausedUntil = now + pauseDays * 86_400
             save(state)
             return
         }
+        // The day's one training budget, the wind-down and the night decide (`TrainingNotificationPolicy`).
+        let at = Date(timeIntervalSince1970: TimeInterval(now))
+        let trigger: UNNotificationTrigger?
+        switch TrainingNotificationGate.decide(.activitySuggestion, id: next.id, at: at) {
+        case .send:
+            trigger = nil
+        case .hold(let until):
+            trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(max(60, until - now)), repeats: false)
+        case .drop:
+            return
+        }
         state.notified[next.id] = now
         state.sentToday += 1
         save(state)
-        post(next, now: now, calendar: calendar)
+        TrainingNotificationGate.recordSent(.activitySuggestion, id: next.id, at: at)
+        post(next, trigger: trigger, calendar: calendar)
+    }
+
+    /// "Stay on it" only: one second reminder for a suggestion notified earlier today and not opened since
+    /// (`TrainingNotificationPolicy.followUpCandidate`), while it is still open.
+    @MainActor
+    private static func followUpIfDue(toAsk: [ActivitySuggestions.Suggestion], now: Int, calendar: Calendar) {
+        let ledger = TrainingNotificationLedger.decode(UserDefaults.standard.string(forKey: TrainingNotificationLedger.key))
+        guard let candidate = TrainingNotificationPolicy.followUpCandidate(ledger: ledger,
+                                                                           mode: TrainingNotificationGate.mode,
+                                                                           now: now, calendar: calendar),
+              candidate.kind == .activitySuggestion,
+              let suggestion = toAsk.first(where: { $0.id == candidate.id }) else { return }
+        let at = Date(timeIntervalSince1970: TimeInterval(now))
+        guard TrainingNotificationGate.decide(.activitySuggestion, id: suggestion.id, at: at, followUp: true).sends
+        else { return }
+        TrainingNotificationGate.recordSent(.activitySuggestion, id: suggestion.id, at: at, followUp: true)
+        post(suggestion, trigger: nil, calendar: calendar)
     }
 
     /// An answer from anywhere: the notification goes, and the unanswered count no longer includes it.
     static func answered(_ id: String) {
+        TrainingNotificationGate.markOpened(userInfo: [TrainingNotificationGate.userInfoKey: id])
         var state = load()
         state.notified.removeValue(forKey: id)
         save(state)
@@ -131,21 +165,13 @@ enum ActivitySuggestionNotifier {
         s.track == .walk ? String(localized: "Walk detected") : String(localized: "Activity detected")
     }
 
-    private static func post(_ s: ActivitySuggestions.Suggestion, now: Int, calendar: Calendar) {
+    private static func post(_ s: ActivitySuggestions.Suggestion, trigger: UNNotificationTrigger?, calendar: Calendar) {
         let content = UNMutableNotificationContent()
         content.title = title(s)
         content.body = spanLine(s, calendar: calendar)
         content.categoryIdentifier = categoryPrefix + s.likelyKind.rawValue
-        content.userInfo = [idKey: s.id]
+        content.userInfo = [idKey: s.id, TrainingNotificationGate.userInfoKey: s.id]
         content.threadIdentifier = "noop.activity"
-        let trigger: UNNotificationTrigger?
-        let hour = calendar.component(.hour, from: Date(timeIntervalSince1970: TimeInterval(now)))
-        if hour >= quietFromHour || hour < quietUntilHour {
-            trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: quietUntilHour, minute: 0),
-                                                    repeats: false)
-        } else {
-            trigger = nil
-        }
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: identifier(s.id), content: content, trigger: trigger))
     }

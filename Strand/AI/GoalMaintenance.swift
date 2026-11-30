@@ -42,15 +42,10 @@ enum GoalNotifier {
         PeriodGoalMaintenance.slipping(week)
     }
 
-    /// True when `date` falls inside the wearer's quiet hours (the shared notification settings).
+    /// True when `date` falls inside the wearer's quiet hours: the one resolver (`QuietHours`), at the sleep
+    /// window's times unless the wearer set their own.
     static func isQuiet(_ date: Date, calendar: Calendar = .autoupdatingCurrent) -> Bool {
-        let d = UserDefaults.standard
-        guard d.bool(forKey: "notif.quietHoursEnabled") else { return false }
-        let start = d.object(forKey: "notif.quietStartMinutes") as? Int ?? 22 * 60
-        let end = d.object(forKey: "notif.quietEndMinutes") as? Int ?? 7 * 60
-        let c = calendar.dateComponents([.hour, .minute], from: date)
-        let minutes = (c.hour ?? 0) * 60 + (c.minute ?? 0)
-        return start <= end ? (minutes >= start && minutes < end) : (minutes >= start || minutes < end)
+        QuietHoursReader.isQuiet(date, calendar: calendar)
     }
 
     #if canImport(UserNotifications)

@@ -34,8 +34,8 @@ public enum CyclePhaseEngine {
     /// pattern" rather than a fabricated cadence.
     public static let minCycleDays: Int = 21
     public static let maxCycleDays: Int = 40
-    /// Typical cycle length used as the prior for the next-period WINDOW when the personal median isn't
-    /// yet reliable. Deliberately a textbook average, not a claim about this user.
+    /// A textbook average, kept only as a drawing width for the cycle dial before any cycle was logged. Never a
+    /// prior for a cycle day or the next-period window (phase 3, Q60): those need the wearer's own length.
     public static let defaultCycleDays: Int = 28
 
     /// Minimum number of nights of usable data before the engine will classify at all (~1.5 cycles).
@@ -220,8 +220,10 @@ public enum CyclePhaseEngine {
                 let d = max(1, daysSinceAnchor + 1)
                 return (max(1, d - 1), d + 1)             // ±1 day band
             } else {
-                // Shift onset ≈ luteal start; place it near a typical follicular length, widen the band.
-                let lutealStartDay = (cycleLength ?? defaultCycleDays) / 2
+                // Shift onset ≈ luteal start; place it near the wearer's own follicular length, widen the band.
+                // Never from an assumed 28-day cycle (phase 3, Q60): without a measured length there is no day.
+                guard let cycleLength else { return (nil, nil) }
+                let lutealStartDay = cycleLength / 2
                 let d = lutealStartDay + daysSinceAnchor
                 return (max(1, d - 2), d + 2)             // ±2 day band (coarser without a log)
             }

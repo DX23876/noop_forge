@@ -243,6 +243,25 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
             ToggleRow(stringResource(R.string.forge_cy_show_likely_fertile_days), stringResource(R.string.forge_cy_a_rough_estimate_from_your),
                       showFertile) { on -> showFertile = on; CyclePagePrefs.setShowFertile(context, on) }
             if (showFertile) FertileReminderToggles()
+            // Phase 3 (Q60): a profile state that switches every phase reading off in the core; never an assumed cycle.
+            var cycleContext by remember {
+                mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(com.noop.core.CoreCycle.KEY_CONTEXT, "") ?: "")
+            }
+            Text(stringResource(R.string.forge_cy_my_cycle), style = Forge.type.subhead, color = colors.textSecondary,
+                 modifier = Modifier.padding(top = ForgeMetrics.space3))
+            listOf("" to R.string.forge_cy_context_regular, "hormonal" to R.string.forge_cy_context_hormonal,
+                   "menopause" to R.string.forge_cy_context_menopause, "irregular" to R.string.forge_cy_context_irregular)
+                .forEach { (raw, label) ->
+                    Text((if (cycleContext == raw) "✓  " else "    ") + stringResource(label), style = Forge.type.body,
+                         color = colors.text,
+                         modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                             .clickable(role = Role.Button) {
+                                 cycleContext = raw
+                                 com.noop.ui.NoopPrefs.of(context).edit().putString(com.noop.core.CoreCycle.KEY_CONTEXT, raw).apply()
+                                 viewModel.refreshCycle()
+                             }
+                             .padding(vertical = ForgeMetrics.space2))
+                }
             Text(stringResource(R.string.forge_cy_turn_off_cycle_tracking), style = Forge.type.body, color = colors.cyclePeriod,
                  modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
                      .clickable(role = Role.Button) { viewModel.setCycleTrackingEnabled(false) }
@@ -380,7 +399,7 @@ private fun CycleDial(snap: CycleSnapshot) {
                 Text(centre, style = Forge.type.heroNumber, color = colors.text, maxLines = 1)
                 val phase = snap.phase
                 if (phase != null) Text(stringResource(phase.title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = phase.color())
-                else Text(stringResource(if (snap.engineConfidence == com.noop.analytics.CyclePhaseEngine.Confidence.LEARNING)
+                else Text(stringResource(if (snap.engineConfidence == com.noop.core.CycleTypes.Confidence.LEARNING)
                               R.string.forge_cy_learning_your_pattern else R.string.forge_cy_no_clear_pattern_yet),
                           style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary, textAlign = TextAlign.Center)
                 snap.nextLine?.let {

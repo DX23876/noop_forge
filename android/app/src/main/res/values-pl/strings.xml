@@ -8499,4 +8499,17 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_ch_aurora">Zorza</string>
     <string name="forge_ch_sunset">Zachód słońca</string>
     <string name="forge_ch_forest">Las</string>
+    <string name="forge_tl_vo2_measured">Zmierzone VO₂max</string>
+    <string name="forge_tl_vo2_manual">Wpisane przez ciebie z testu, %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Zmierzone przez inne urządzenie, %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">U wielu osób zegarki pokazują raczej mniej niż test laboratoryjny.</string>
+    <string name="forge_tl_vo2_measured_empty">Brak jeszcze zmierzonego VO₂max. Wpisz wynik testu w profilu albo pozwól zegarkowi zmierzyć je podczas marszów i biegów na zewnątrz.</string>
+    <string name="notif_quiet_follow_sleep">Według mojego okna snu</string>
+    <string name="notif_quiet_follow_sleep_help">Cisza od zwykłej pory snu do zwykłej pory pobudki, tak jak pokazują twoje noce.</string>
+    <string name="cycle_phase_unavailable">Faza niedostępna</string>
+    <string name="forge_cy_my_cycle">Mój cykl</string>
+    <string name="forge_cy_context_regular">Regularny lub nieznany</string>
+    <string name="forge_cy_context_hormonal">Antykoncepcja hormonalna</string>
+    <string name="forge_cy_context_menopause">Menopauza</string>
+    <string name="forge_cy_context_irregular">Nieregularny cykl</string>
 </resources>

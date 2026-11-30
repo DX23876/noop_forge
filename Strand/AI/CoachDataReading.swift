@@ -36,6 +36,8 @@ protocol CoachDataReading: AnyObject {
     func resolvedStrengthHistory(days: Int) async -> ResolvedStrengthHistory
     func nativeTrainingExercises() async -> [TrainingExercise]
     func cardioRoomToday() async -> LaneHeadroom?
+    /// The VO₂max the wearer entered and the day it was measured (`MeasuredVO2`'s first source); nil without one.
+    func enteredVO2max() -> (day: String, value: Double)?
 
     func series(key: String, source: String, days: Int, fullHistory: Bool) async -> [(day: String, value: Double)]
     func exploreSeries(key: String, source: String, days: Int, fullHistory: Bool) async

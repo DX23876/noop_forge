@@ -38,8 +38,8 @@ enum GoalFeasibility {
     /// What the app could actually measure about the user's starting point. Every field is optional
     /// because every field is genuinely often missing.
     struct Evidence: Equatable {
-        /// VO₂max (ml/kg/min) as the screens show it (`CardioEvidence.display`). nil while neither NOOP's
-        /// estimate nor Apple Watch has a reading — reported as context only, never used as a predictor.
+        /// VO₂max (ml/kg/min) as the screens show it (`CardioEvidence.display`, measured only: `MeasuredVO2`).
+        /// nil without a measurement — reported as context only, never used as a predictor.
         var vo2max: Double?
         /// Longest single run in the recent window, km.
         var longestRecentRunKm: Double?
@@ -130,7 +130,7 @@ enum GoalFeasibility {
                               suggestion: nil)
         }
         let vo2Note = evidence.vo2max.map {
-            String(format: " (for context, your estimated VO₂max is %.0f ml/kg/min)", $0)
+            String(format: " (for context, your measured VO₂max is %.0f ml/kg/min)", $0)
         } ?? ""
 
         guard let longest = evidence.longestRecentRunKm, longest > 0 else {

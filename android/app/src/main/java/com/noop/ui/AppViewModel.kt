@@ -720,7 +720,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // Cycle awareness (v5 skin-temp suite) — OPT-IN, default OFF (manual-first). Declared BEFORE init for
     // the same reason as _illnessWatchEnabled: the recentDays collector reads it on its synchronous first
-    // (cached) emission. Gates whether CyclePhaseEngine actually classifies in the v5 analytics pass.
+    // (cached) emission. Gates whether CycleTypes actually classifies in the v5 analytics pass.
     private val _cycleAwarenessHidden = MutableStateFlow(NoopPrefs.cycleAwarenessHidden(appContext))
     /** #hide-cycle: the user's "not for me" opt-out (never age-based). Twin of iOS AppModel.cycleAwarenessHidden. */
     val cycleAwarenessHidden: StateFlow<Boolean> = _cycleAwarenessHidden.asStateFlow()
@@ -1302,14 +1302,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     lastCircadianBins = circadianActivityBins()
                     val loggedPeriodStarts = CycleTrackingStore(repository).starts()
                     _periodStarts.value = loggedPeriodStarts
-                    _v5Signals.value = withCoreCycle(V5HealthSignals.evaluate(
-                        days = days,
-                        cycleOptedIn = _cycleTrackingEnabled.value,
-                        loggedPeriodStarts = loggedPeriodStarts,
-                        journalContext = illnessJournalContext(days),
-                        activityBins = lastCircadianBins.first,
-                        daysObserved = lastCircadianBins.second,
-                    ))
+                    _v5Signals.value = v5Snapshot(days, lastCircadianBins.first, lastCircadianBins.second)
                 }
                 // Keep the home-screen widget fresh while the app is open — covers users who turned
                 // the background service off (the service is the widget's heartbeat otherwise).
@@ -3571,14 +3564,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val days = recentDays.value
             val bins = freshCircadianBins()
             runCatching {
-                _v5Signals.value = withCoreCycle(V5HealthSignals.evaluate(
-                    days = days,
-                    cycleOptedIn = enabled,
-                    loggedPeriodStarts = _periodStarts.value,
-                    journalContext = illnessJournalContext(days),
-                    activityBins = bins.first,
-                    daysObserved = bins.second,
-                ))
+                _v5Signals.value = v5Snapshot(days, bins.first, bins.second)
             }
         }
     }
@@ -3698,14 +3684,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * The cycle phase from the shared core (`CycleReading.swift`), the reading the iPhone runs, in place of the Kotlin
-     * classifier's, so the cycle page, the Today card and the tracker cannot disagree with iOS. The Kotlin result
-     * stays when the core is not there or tracking is off.
+     * The skin-temp suite from the shared core (phase 3, Q54, Q70, Q76): the cycle phase (`CoreCycle.phase`, the one
+     * gate and the one resolved phase; [com.noop.core.CycleTypes.unavailable] when tracking is on and the core has
+     * none, null while tracking is off) and the illness heads-up (`CoreIllness.read`), with the body clock fitted
+     * from the activity bins. No Kotlin fallback.
      */
-    private suspend fun withCoreCycle(snapshot: V5HealthSignals.Snapshot): V5HealthSignals.Snapshot {
-        if (!_cycleTrackingEnabled.value) return snapshot
-        val core = withContext(Dispatchers.IO) { runCatching { com.noop.core.CoreCycle.phase(appContext) }.getOrNull() }
-        return if (core != null) snapshot.copy(cycle = core) else snapshot
+    private suspend fun v5Snapshot(days: List<DailyMetric>, bins: List<com.noop.analytics.CircadianEngine.ActivityBin>,
+                                   daysObserved: Int): V5HealthSignals.Snapshot = withContext(Dispatchers.IO) {
+        val cycle = if (_cycleTrackingEnabled.value) {
+            runCatching { com.noop.core.CoreCycle.phase(appContext) }.getOrNull() ?: com.noop.core.CycleTypes.unavailable
+        } else null
+        val illness = runCatching { com.noop.core.CoreIllness.read(appContext, illnessJournalContext(days)) }.getOrNull()
+        V5HealthSignals.evaluate(cycle = cycle, illness = illness, activityBins = bins, daysObserved = daysObserved)
     }
 
     /** Reads the logged starts and the phase again after a log written through the core. */
@@ -3745,14 +3735,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _periodStarts.value = starts
         val days = recentDays.value
         val bins = freshCircadianBins()
-        _v5Signals.value = withCoreCycle(V5HealthSignals.evaluate(
-            days = days,
-            cycleOptedIn = _cycleTrackingEnabled.value,
-            loggedPeriodStarts = starts,
-            journalContext = illnessJournalContext(days),
-            activityBins = bins.first,
-            daysObserved = bins.second,
-        ))
+        _v5Signals.value = v5Snapshot(days, bins.first, bins.second)
     }
 
     /**

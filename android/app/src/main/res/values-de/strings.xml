@@ -8450,4 +8450,17 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_ch_aurora">Aurora</string>
     <string name="forge_ch_sunset">Sonnenuntergang</string>
     <string name="forge_ch_forest">Wald</string>
+    <string name="forge_tl_vo2_measured">Gemessene VO₂max</string>
+    <string name="forge_tl_vo2_manual">Von dir aus einem Test eingetragen, am %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Von einem anderen Gerät gemessen, am %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Uhren messen bei vielen Menschen eher niedriger als ein Labortest.</string>
+    <string name="forge_tl_vo2_measured_empty">Noch keine gemessene VO₂max. Trag ein Testergebnis in deinem Profil ein oder lass eine Uhr sie bei Gehen und Laufen draußen messen.</string>
+    <string name="notif_quiet_follow_sleep">Meinem Schlaffenster folgen</string>
+    <string name="notif_quiet_follow_sleep_help">Ruhe von deiner üblichen Schlafenszeit bis zu deiner üblichen Aufwachzeit, wie deine Nächte sie zeigen.</string>
+    <string name="cycle_phase_unavailable">Phase nicht verfügbar</string>
+    <string name="forge_cy_my_cycle">Mein Zyklus</string>
+    <string name="forge_cy_context_regular">Regelmäßig oder unbekannt</string>
+    <string name="forge_cy_context_hormonal">Hormonelle Verhütung</string>
+    <string name="forge_cy_context_menopause">Wechseljahre</string>
+    <string name="forge_cy_context_irregular">Unregelmäßiger Zyklus</string>
 </resources>

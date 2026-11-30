@@ -16,11 +16,19 @@ enum MorningAdviceNotifier {
               defaults.string(forKey: TrainingGuidancePrefs.morningAdviceDayKey) != guidance.today else { return }
         let hour = Calendar.current.component(.hour, from: Date())
         guard hour >= 5, hour < 12 else { return }
+        // The day's one training budget and the night decide (`TrainingNotificationPolicy`); a dropped advice is
+        // not asked again today.
+        let id = "morningAdvice-\(guidance.today)"
+        let decision = TrainingNotificationGate.decide(.morningAdvice, id: id)
+        if case .hold = decision { return }
         defaults.set(guidance.today, forKey: TrainingGuidancePrefs.morningAdviceDayKey)
+        guard decision.sends else { return }
+        TrainingNotificationGate.recordSent(.morningAdvice, id: id)
         let content = UNMutableNotificationContent()
         content.title = TrainingGuidanceText.headline(guidance.advice)
         content.body = TrainingGuidanceText.reason(guidance.advice)
         content.sound = nil
+        content.userInfo = [TrainingNotificationGate.userInfoKey: id]
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content,
                                                                      trigger: nil))
     }
