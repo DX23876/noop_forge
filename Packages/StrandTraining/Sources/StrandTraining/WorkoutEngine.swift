@@ -308,6 +308,29 @@ public enum NativeWorkoutEngine {
         touch(&draft)
     }
 
+    /// Swaps an exercise in a session (Training Load plan Q29, the same on both platforms). An entry with nothing
+    /// logged yet takes the replacement in place; once a set was recorded, the entry stays as what happened and the
+    /// replacement goes in right after it with one set to fill.
+    public static func replaceExercise(_ id: UUID, with replacement: TrainingExercise, in draft: inout WorkoutDraft) {
+        guard let index = draft.exercises.firstIndex(where: { $0.id == id }) else { return }
+        if draft.exercises[index].sets.contains(where: \.isCompleted) {
+            let set = replacement.isUnilateral
+                ? NativeWorkoutSet(index: 0, weightKg: replacement.mode == .bodyweightReps ? nil : 0,
+                                   leftReps: 8, rightReps: 8)
+                : NativeWorkoutSet(index: 0, weightKg: replacement.mode == .bodyweightReps ? nil : 0, reps: 8)
+            var inserted = WorkoutDraft(title: draft.title, startedAt: draft.startedAt, plannedDay: draft.plannedDay,
+                                        routineIds: draft.routineIds, exercises: [], tracker: draft.tracker)
+            addExercise(replacement.id, to: &inserted, sets: [set], definition: replacement)
+            draft.exercises.insert(inserted.exercises[0], at: index + 1)
+        } else {
+            draft.exercises[index].exerciseId = replacement.id
+            draft.exercises[index].equipmentSnapshot = .init(
+                equipmentIds: replacement.equipmentIds,
+                loadSemantics: ExerciseLoadSemantics.defaultValue(for: replacement.mode,
+                                                                  equipmentIds: replacement.equipmentIds))
+        }
+    }
+
     public static func formSuperset(_ ids: [UUID], in draft: inout WorkoutDraft) throws {
         let unique = Array(Set(ids))
         guard unique.count >= 2,

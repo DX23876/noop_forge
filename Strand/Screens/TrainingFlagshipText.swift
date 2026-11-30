@@ -34,9 +34,10 @@ enum TrainingFlagshipText {
 
     static var pregnancyTitle: String { String(localized: "Training while pregnant") }
     static var postpartumTitle: String { String(localized: "Training after the birth") }
-    /// The signs to stop and call a doctor or midwife (ACOG Committee Opinion 804).
+    /// The signs to stop and call a doctor or midwife, ACOG's list (Committee Opinion 804; checked against the
+    /// guideline comparison of Evenson et al. 2014, PMC4206837, table of warning signs, on 2026-11-30).
     static var pregnancyWarningSigns: String {
-        String(localized: "Stop and call your doctor or midwife if you notice bleeding, fluid leaking, regular painful contractions, dizziness, chest pain, a headache, breathlessness before you start, calf pain or swelling, or muscle weakness that affects your balance.")
+        String(localized: "Stop and call your doctor or midwife if you notice bleeding, fluid leaking, regular painful contractions, the baby moving less, dizziness, chest pain, a headache, breathlessness before you start, calf pain or swelling, or muscle weakness that affects your balance.")
     }
     static var pregnancyHolds: String {
         String(localized: "No step ups, no pace targets, no tests and no advice to eat less while this is set.")

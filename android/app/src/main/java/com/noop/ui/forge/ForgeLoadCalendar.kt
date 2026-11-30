@@ -52,8 +52,8 @@ internal fun ForgeLoadCalendar(revision: Int) {
         value = withContext(Dispatchers.IO) { CoreTrainingWeekReader.read(context, offset) }
     }
     val colors = Forge.colors
-    val strength = LaneColors.strength.resolve()
-    val cardio = LaneColors.cardio.resolve()
+    val strength = TrainingLane.Strength.color
+    val cardio = TrainingLane.Cardio.color
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             val w = week

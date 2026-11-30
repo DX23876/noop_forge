@@ -52,7 +52,9 @@ object CoreTraining {
                              val warmupRestSeconds: Int = 60, val note: String? = null,
                              /** What this exercise's load means here (`ExerciseLoadSemantics`), where it
                               *  differs from what the catalogue's measurement mode implies. */
-                             val loadSemantics: String? = null)
+                             val loadSemantics: String? = null,
+                             /** The superset this exercise belongs to, null when it stands alone. */
+                             val supersetId: String? = null)
     data class Draft(val id: String, val title: String, val startedAt: Long, val exercises: List<DraftExercise>,
                      val activeExerciseId: String? = null, val note: String? = null, val paused: Boolean = false) {
         /** The exercise the focus view shows (`NativeWorkoutSessionModel.activeExerciseIndex`): the cursor's, else the first. */
@@ -186,6 +188,18 @@ object CoreTraining {
     fun addExercise(exerciseId: String): Draft? =
         call("training.changeDraft", JSONObject().put("change", "addExercise").put("exerciseId", exerciseId))
             ?.let(::parseDraft)
+
+    /** Swaps an exercise (Q29, `NativeWorkoutEngine.replaceExercise` in the core). */
+    fun replaceExercise(exercise: String, with: String): Draft? =
+        call("training.changeDraft", JSONObject().put("change", "replaceExercise").put("exercise", exercise)
+            .put("exerciseId", with))?.let(::parseDraft)
+
+    /** Joins an exercise and the next one into a superset, or dissolves the superset it is in (Q29). */
+    fun supersetWithNext(exercise: String): Draft? =
+        call("training.changeDraft", JSONObject().put("change", "supersetWithNext").put("exercise", exercise))?.let(::parseDraft)
+
+    fun dissolveSuperset(exercise: String): Draft? =
+        call("training.changeDraft", JSONObject().put("change", "dissolveSuperset").put("exercise", exercise))?.let(::parseDraft)
 
     fun removeExercise(exercise: String): Draft? =
         call("training.changeDraft", JSONObject().put("change", "removeExercise").put("exercise", exercise))
@@ -335,7 +349,7 @@ object CoreTraining {
                                  s.optJSONObject("effort")?.optStringOrNull("scale"),
                                  s.optJSONObject("effort")?.optDoubleOrNull("value"))
                     }, e.optInt("warmupRestSeconds", 60), e.optStringOrNull("note"),
-                    e.optJSONObject("equipmentSnapshot")?.optStringOrNull("loadSemantics"))
+                    e.optJSONObject("equipmentSnapshot")?.optStringOrNull("loadSemantics"), e.optStringOrNull("supersetId"))
             }, o.optJSONObject("cursor")?.optStringOrNull("exerciseId"), o.optStringOrNull("note"),
             o.optString("state", "active") != "active")
     }

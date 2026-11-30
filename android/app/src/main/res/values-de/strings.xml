@@ -8469,4 +8469,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_vo2_no_measurement">Noch keine Messung</string>
     <string name="forge_in_clear_pattern">Klares Muster</string>
     <string name="forge_in_still_exploring">Noch unsicher</string>
+    <string name="forge_lg_swap">Ändern</string>
+    <string name="forge_lg_superset_next">Supersatz mit der nächsten Übung</string>
+    <string name="forge_lg_superset_remove">Supersatz auflösen</string>
 </resources>

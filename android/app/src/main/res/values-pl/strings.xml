@@ -8518,4 +8518,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_vo2_no_measurement">Brak pomiaru</string>
     <string name="forge_in_clear_pattern">Wyraźny wzorzec</string>
     <string name="forge_in_still_exploring">Jeszcze niepewne</string>
+    <string name="forge_lg_swap">Zmiana</string>
+    <string name="forge_lg_superset_next">Superseria z następnym ćwiczeniem</string>
+    <string name="forge_lg_superset_remove">Usuń superserię</string>
 </resources>

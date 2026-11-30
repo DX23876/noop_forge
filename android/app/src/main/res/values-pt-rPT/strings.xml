@@ -8447,4 +8447,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_vo2_no_measurement">Ainda sem medição</string>
     <string name="forge_in_clear_pattern">Padrão claro</string>
     <string name="forge_in_still_exploring">Ainda a explorar</string>
+    <string name="forge_lg_swap">Mudar</string>
+    <string name="forge_lg_superset_next">Supersérie com o exercício seguinte</string>
+    <string name="forge_lg_superset_remove">Remover supersérie</string>
 </resources>

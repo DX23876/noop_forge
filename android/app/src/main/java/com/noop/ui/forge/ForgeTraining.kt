@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.rounded.History
@@ -1033,6 +1034,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     TrackLoggerOnScreen()
     var draft by remember { mutableStateOf<CoreTraining.Draft?>(null) }
     var picking by remember { mutableStateOf(false) }
+    /** The exercise being swapped (Q29); the picker then replaces it instead of adding one. */
+    var swapping by remember { mutableStateOf<String?>(null) }
     // The plate calculator's starting total, while it is open (`TrainingPlateRequest`).
     var plateTarget by remember { mutableStateOf<Double?>(null) }
     var finishing by remember { mutableStateOf(false) }
@@ -1127,6 +1130,14 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         ExercisePicker(multiple = false, onBack = { picking = false }) { ids ->
             picking = false
             ids.firstOrNull()?.let { id -> change { CoreTraining.addExercise(id) } }
+        }
+        return
+    }
+    swapping?.let { target ->
+        BackHandler { swapping = null }
+        ExercisePicker(multiple = false, onBack = { swapping = null }) { ids ->
+            swapping = null
+            ids.firstOrNull()?.let { id -> change { CoreTraining.replaceExercise(target, id) } }
         }
         return
     }
@@ -1254,12 +1265,27 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                             if (carriesWeight) "bodyweight_only" else "added_bodyweight")
                                     }
                                 })
+                            // Swap and superset (Q29), as the iPhone's exercise menu.
+                            DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_swap)) },
+                                             onClick = { menu = false; swapping = exercise.id })
+                            if (exercise.supersetId != null) DropdownMenuItem(
+                                text = { Text(stringResource(R.string.forge_lg_superset_remove)) },
+                                onClick = { menu = false; change { CoreTraining.dissolveSuperset(exercise.id) } })
+                            else if (draft?.exercises?.lastOrNull()?.id != exercise.id) DropdownMenuItem(
+                                text = { Text(stringResource(R.string.forge_lg_superset_next)) },
+                                onClick = { menu = false; change { CoreTraining.supersetWithNext(exercise.id) } })
                             DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_remove), color = ForgeTokens.Color.systemRed.resolve()) },
                                              onClick = { menu = false; change { CoreTraining.removeExercise(exercise.id) } })
                         }
                     }
                 }
                 if (!compact) {
+                    // A superset partner is marked, as the iPhone's "Superset" label (Q29).
+                    if (exercise.supersetId != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Link, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.accent)
+                    }
                     ForgeLocalExerciseMedia(exercise.exerciseId, definition?.title.orEmpty())
                     exercise.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2) }
                     LoggerChips(stringResource(R.string.forge_lg_rest_chip, restText(exercise.restSeconds)),

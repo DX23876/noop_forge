@@ -8422,4 +8422,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_vo2_no_measurement">Ancora nessuna misurazione</string>
     <string name="forge_in_clear_pattern">Schema chiaro</string>
     <string name="forge_in_still_exploring">Ancora da capire</string>
+    <string name="forge_lg_swap">Modifica</string>
+    <string name="forge_lg_superset_next">Superserie con l\'esercizio successivo</string>
+    <string name="forge_lg_superset_remove">Rimuovi superset</string>
 </resources>

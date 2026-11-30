@@ -8452,4 +8452,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_vo2_no_measurement">Pas encore de mesure</string>
     <string name="forge_in_clear_pattern">Tendance nette</string>
     <string name="forge_in_still_exploring">Encore à confirmer</string>
+    <string name="forge_lg_swap">Modifier</string>
+    <string name="forge_lg_superset_next">Supersérie avec l\'exercice suivant</string>
+    <string name="forge_lg_superset_remove">Retirer le superset</string>
 </resources>

@@ -8455,4 +8455,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_vo2_no_measurement">Aún sin medición</string>
     <string name="forge_in_clear_pattern">Patrón claro</string>
     <string name="forge_in_still_exploring">Aún explorando</string>
+    <string name="forge_lg_swap">Cambiar</string>
+    <string name="forge_lg_superset_next">Superserie con el ejercicio siguiente</string>
+    <string name="forge_lg_superset_remove">Quitar superserie</string>
 </resources>

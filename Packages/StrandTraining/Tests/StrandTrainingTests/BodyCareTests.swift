@@ -28,3 +28,29 @@ final class BodyCareTests: XCTestCase {
         XCTAssertFalse(BodyCare.suggestCheck(painfulDays: ["2026-12-01"], today: "2026-12-02"))
     }
 }
+
+/// Swapping an exercise in a session (Q29), the one rule both platforms use.
+final class ReplaceExerciseTests: XCTestCase {
+    private let squat = TrainingExercise(id: "squat", title: "Squat", mode: .weightReps, equipmentIds: ["barbell"])
+    private let press = TrainingExercise(id: "legpress", title: "Leg press", mode: .weightReps, equipmentIds: ["machine"])
+
+    private func draft(completed: Bool) -> WorkoutDraft {
+        var d = WorkoutDraft(title: "Legs", startedAt: 1, plannedDay: "1970-01-01", exercises: [])
+        NativeWorkoutEngine.addExercise(squat.id, to: &d, sets: [NativeWorkoutSet(index: 0, weightKg: 60, reps: 5,
+                                                                               isCompleted: completed)],
+                                        definition: squat)
+        return d
+    }
+
+    func testNothingLoggedSwapsInPlace() {
+        var d = draft(completed: false)
+        NativeWorkoutEngine.replaceExercise(d.exercises[0].id, with: press, in: &d)
+        XCTAssertEqual(d.exercises.map(\.exerciseId), ["legpress"])
+    }
+
+    func testALoggedEntryStaysAndTheReplacementFollows() {
+        var d = draft(completed: true)
+        NativeWorkoutEngine.replaceExercise(d.exercises[0].id, with: press, in: &d)
+        XCTAssertEqual(d.exercises.map(\.exerciseId), ["squat", "legpress"])
+    }
+}

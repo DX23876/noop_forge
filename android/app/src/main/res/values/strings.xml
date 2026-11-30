@@ -8496,4 +8496,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_vo2_no_measurement">No measurement yet</string>
     <string name="forge_in_clear_pattern">Clear pattern</string>
     <string name="forge_in_still_exploring">Still exploring</string>
+    <string name="forge_lg_swap">Change</string>
+    <string name="forge_lg_superset_next">Superset with next exercise</string>
+    <string name="forge_lg_superset_remove">Remove superset</string>
 </resources>

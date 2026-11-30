@@ -6565,6 +6565,70 @@
         }
       }
     },
+    "Stop and call your doctor or midwife if you notice bleeding, fluid leaking, regular painful contractions, the baby moving less, dizziness, chest pain, a headache, breathlessness before you start, calf pain or swelling, or muscle weakness that affects your balance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop and call your doctor or midwife if you notice bleeding, fluid leaking, regular painful contractions, the baby moving less, dizziness, chest pain, a headache, breathlessness before you start, calf pain or swelling, or muscle weakness that affects your balance."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hör auf und ruf deine Ärztin, deinen Arzt oder deine Hebamme an, wenn du Blutungen, austretende Flüssigkeit, regelmäßige schmerzhafte Wehen, weniger Kindsbewegungen, Schwindel, Brustschmerz, Kopfschmerz, Atemnot schon vor dem Start, Schmerz oder Schwellung in der Wade oder eine Muskelschwäche bemerkst, die dein Gleichgewicht stört."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para y llama a tu médico o matrona si notas sangrado, pérdida de líquido, contracciones dolorosas regulares, que el bebé se mueve menos, mareo, dolor en el pecho, dolor de cabeza, falta de aire antes de empezar, dolor o hinchazón en la pantorrilla o debilidad muscular que afecte a tu equilibrio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête-toi et appelle ton médecin ou ta sage-femme si tu remarques des saignements, une perte de liquide, des contractions douloureuses régulières, un bébé qui bouge moins, des vertiges, une douleur dans la poitrine, un mal de tête, un essoufflement avant même de commencer, une douleur ou un gonflement du mollet, ou une faiblesse musculaire qui gêne ton équilibre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermati e chiama il medico o l’ostetrica se noti sanguinamento, perdita di liquido, contrazioni dolorose regolari, il bambino che si muove meno, capogiri, dolore al petto, mal di testa, fiato corto prima di iniziare, dolore o gonfiore al polpaccio o debolezza muscolare che altera l’equilibrio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerwij i zadzwoń do lekarza lub położnej, jeśli zauważysz krwawienie, wyciek płynu, regularne bolesne skurcze, słabsze ruchy dziecka, zawroty głowy, ból w klatce piersiowej, ból głowy, duszność jeszcze przed startem, ból lub obrzęk łydki albo osłabienie mięśni zaburzające równowagę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para e liga ao teu médico ou parteira se notares hemorragia, perda de líquido, contrações dolorosas regulares, o bebé a mexer-se menos, tonturas, dor no peito, dor de cabeça, falta de ar antes de começar, dor ou inchaço na barriga da perna ou fraqueza muscular que afete o equilíbrio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановись и позвони врачу или акушерке, если заметишь кровотечение, подтекание жидкости, регулярные болезненные схватки, что ребёнок шевелится меньше, головокружение, боль в груди, головную боль, одышку ещё до начала, боль или отёк икры или мышечную слабость, нарушающую равновесие."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果出现出血、流液、规律性疼痛宫缩、胎动减少、头晕、胸痛、头痛、开始前就气短、小腿疼痛或肿胀，或影响平衡的肌肉无力，请停止并联系医生或助产士。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果出現出血、流液、規律性疼痛宮縮、胎動減少、頭暈、胸痛、頭痛、開始前就氣短、小腿疼痛或腫脹，或影響平衡的肌肉無力，請停止並聯絡醫生或助產士。"
+          }
+        }
+      }
+    },
     "Strength: getting to know you, day %lld of %lld" : {
       "localizations" : {
         "en" : {

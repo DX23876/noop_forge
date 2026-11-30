@@ -8387,4 +8387,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_vo2_no_measurement">尚无测量</string>
     <string name="forge_in_clear_pattern">规律明显</string>
     <string name="forge_in_still_exploring">仍在观察</string>
+    <string name="forge_lg_swap">更改</string>
+    <string name="forge_lg_superset_next">与下一个动作组成超级组</string>
+    <string name="forge_lg_superset_remove">移除超级组</string>
 </resources>

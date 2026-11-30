@@ -606,6 +606,20 @@ public enum CoreTraining {
         case "removeExercise":
             guard let exerciseUUID else { return draft }
             try? NativeWorkoutEngine.removeExercise(exerciseUUID, from: &draft)
+        case "replaceExercise":
+            // Swap an exercise (Q29), the engine's rule as on the iPhone (`NativeWorkoutEngine.replaceExercise`).
+            guard let exerciseUUID, let id = args["exerciseId"] as? String,
+                  let replacement = ((try? await store.trainingExercises()) ?? []).first(where: { $0.id == id })
+            else { return draft }
+            NativeWorkoutEngine.replaceExercise(exerciseUUID, with: replacement, in: &draft)
+        case "supersetWithNext":
+            guard let exerciseUUID, let e = draft.exercises.firstIndex(where: { $0.id == exerciseUUID }),
+                  draft.exercises.indices.contains(e + 1) else { return draft }
+            try? NativeWorkoutEngine.formSuperset([draft.exercises[e].id, draft.exercises[e + 1].id], in: &draft)
+        case "dissolveSuperset":
+            guard let exerciseUUID, let group = draft.exercises.first(where: { $0.id == exerciseUUID })?.supersetId
+            else { return draft }
+            NativeWorkoutEngine.dissolveSuperset(group, in: &draft)
         default:
             return draft
         }
