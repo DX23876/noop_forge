@@ -343,8 +343,10 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                 SettingRow(stringResource(R.string.forge_lt_keep_at)) { Text(levelText(s.baseline, d.metric), style = Forge.type.body) }
                 RowDivider()
                 SettingRow(stringResource(R.string.forge_lt_band)) {
-                    Stepper("± " + levelText(s.band, d.metric), onMinus = { change(s.copy(band = (s.band - 0.5).coerceAtLeast(0.5))) },
-                            onPlus = { change(s.copy(band = (s.band + 0.5).coerceAtMost(10.0))) })
+                    val bodyUnits = com.noop.ui.UnitPrefs.system(LocalContext.current)
+                    Stepper("± " + levelText(s.band, d.metric),
+                            onMinus = { change(s.copy(band = shownStep(s.band, d.metric, 0.5, -1, bodyUnits).coerceAtLeast(if (bodyUnits == com.noop.ui.UnitSystem.IMPERIAL) 1 / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM else 0.5))) },
+                            onPlus = { change(s.copy(band = shownStep(s.band, d.metric, 0.5, 1, bodyUnits).coerceAtMost(10.0))) })
                 }
             }
             else -> {
@@ -357,10 +359,11 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                     }
                 }
                 val step = if (d.shape == "best") 0.5 else d.levelStep
+                val bodyUnits = com.noop.ui.UnitPrefs.system(LocalContext.current)
                 SettingRow(stringResource(R.string.forge_goals_target)) {
                     Stepper(levelText(s.target, d.metric),
-                            onMinus = { change(s.copy(target = (s.target - step).coerceAtLeast(if (d.shape == "best") step else d.levelLow))) },
-                            onPlus = { change(s.copy(target = (s.target + step).coerceAtMost(if (d.shape == "best") 500.0 else d.levelHigh))) })
+                            onMinus = { change(s.copy(target = shownStep(s.target, d.metric, step, -1, bodyUnits).coerceAtLeast(if (d.shape == "best") step else d.levelLow))) },
+                            onPlus = { change(s.copy(target = shownStep(s.target, d.metric, step, 1, bodyUnits).coerceAtMost(if (d.shape == "best") 500.0 else d.levelHigh))) })
                 }
                 if (d.shape != "average") {
                     RowDivider()
@@ -459,6 +462,21 @@ private fun whole(v: Double): String = NumberFormat.getIntegerInstance(Locale.ge
 
 /** A long-term value with its unit (`LongTermMetric`): kilometres, minutes, kilograms, beats, a pace per km… */
 @Composable
+/**
+ * One press of a goal stepper, as iOS `LongTermGoalSetupView.shownStep`: weight and lean mass move by whole pounds and
+ * the waist by half inches under Imperial, landing on a round number in the unit shown; the goal keeps kilograms and
+ * centimetres. Every other metric, and Metric, moves by [step] in its stored unit.
+ */
+private fun shownStep(value: Double, metric: String?, step: Double, direction: Int, units: com.noop.ui.UnitSystem): Double {
+    val f = com.noop.ui.UnitFormatter
+    if (units != com.noop.ui.UnitSystem.IMPERIAL) return value + direction * step
+    return when (metric) {
+        "weight", "leanMass" -> f.kilogramsFromMass(Math.round(f.massValue(value, units)) + direction.toDouble(), units)
+        "waist" -> f.centimetersFromLength(Math.round(f.lengthValue(value, units) * 2) / 2.0 + direction * 0.5, units)
+        else -> value + direction * step
+    }
+}
+
 private fun levelText(value: Double, metric: String?): String {
     val n = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
     return when (metric) {
@@ -474,7 +492,7 @@ private fun levelText(value: Double, metric: String?): String {
             val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
             "${n.format(com.noop.ui.UnitFormatter.mass(value, units))} ${com.noop.ui.UnitFormatter.massUnit(units)}"
         }
-        "waist" -> "${whole(value)} cm"
+        "waist" -> com.noop.ui.UnitFormatter.lengthText(value, com.noop.ui.UnitPrefs.system(LocalContext.current))
         "vo2max" -> "${n.format(value)} ml/kg/min"
         "restingHr", "sleepHeartRate" -> "${whole(value)} bpm"
         else -> n.format(value)

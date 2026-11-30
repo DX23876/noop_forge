@@ -81,7 +81,7 @@ struct BodyCaptureSheet: View {
                 Section {
                     ForEach(MarkerCatalog.circumferenceKeys, id: \.self) { key in
                         VStack(alignment: .leading, spacing: 4) {
-                            field(key: key, unit: "cm")
+                            field(key: key, unit: UnitFormatter.lengthUnit(bodyUnits))
                             if let guidance = model.guidance(key) {
                                 Text(guidance)
                                     .font(StrandFont.caption)
@@ -135,7 +135,8 @@ struct BodyCaptureSheet: View {
     private func placeholder(for key: String) -> String {
         guard let reading = model.current(key) else { return "—" }
         let shown = key == WhoopStore.bodyWeightMetricKey
-            ? UnitFormatter.massValue(reading.value, system: bodyUnits) : reading.value
+            ? UnitFormatter.massValue(reading.value, system: bodyUnits)
+            : UnitFormatter.lengthValue(reading.value, system: bodyUnits)
         return shown.formatted(.number.precision(.fractionLength(1)))
     }
 
@@ -152,9 +153,10 @@ struct BodyCaptureSheet: View {
             guard !cleaned.isEmpty, let value = Double(cleaned), value > 0, value.isFinite else {
                 continue
             }
-            // The weight is typed in the shown unit and stored in kilograms, like every weigh-in.
+            // Typed in the shown unit, stored in kilograms and centimetres like every other reading.
             values[key] = key == WhoopStore.bodyWeightMetricKey
-                ? UnitFormatter.kilograms(fromMass: value, system: bodyUnits) : value
+                ? UnitFormatter.kilograms(fromMass: value, system: bodyUnits)
+                : UnitFormatter.centimeters(fromLength: value, system: bodyUnits)
         }
         return values
     }

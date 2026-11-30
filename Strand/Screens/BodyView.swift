@@ -200,7 +200,8 @@ struct BodyView: View {
                          unit: "%", tint: StrandPalette.metricCyan)
                     tile(label: String(localized: "Waist"), icon: "ruler.fill",
                          reading: model.current("waist"),
-                         unit: "cm", tint: StrandPalette.metricAmber)
+                         unit: UnitFormatter.lengthUnit(bodyUnits), tint: StrandPalette.metricAmber,
+                         scale: UnitFormatter.lengthValue(1, system: bodyUnits))
                 }
             }
         }
@@ -433,9 +434,9 @@ struct BodyView: View {
                 Text(model.label(change.key)).font(StrandFont.subhead)
                     .foregroundStyle(counts ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 Spacer()
-                Text("\(change.fromValue.formatted(.number.precision(.fractionLength(1)))) → \(change.toValue.formatted(.number.precision(.fractionLength(1)))) cm")
+                Text(verbatim: "\(UnitFormatter.lengthText(change.fromValue, system: bodyUnits)) → \(UnitFormatter.lengthText(change.toValue, system: bodyUnits))")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                Text("\(change.deltaCm > 0 ? "+" : "−")\(abs(change.deltaCm).formatted(.number.precision(.fractionLength(1))))")
+                Text(verbatim: "\(change.deltaCm > 0 ? "+" : "−")\(UnitFormatter.lengthValue(abs(change.deltaCm), system: bodyUnits).formatted(.number.precision(.fractionLength(1))))")
                     .font(StrandFont.subhead)
                     .foregroundStyle(counts ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                     .frame(width: 46, alignment: .trailing)
@@ -577,7 +578,7 @@ struct BodyView: View {
                                           gradient: neutralGradient, lineWidth: 1.5,
                                           showsArea: false, showsHead: false, showsHover: false)
                                     .frame(width: 46, height: 18)
-                                Text("\(reading.value.formatted(.number.precision(.fractionLength(1)))) cm")
+                                Text(verbatim: UnitFormatter.lengthText(reading.value, system: bodyUnits))
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.textPrimary)
                                 Text(reading.day == newestSiteDay ? "" : dayText(reading.day))

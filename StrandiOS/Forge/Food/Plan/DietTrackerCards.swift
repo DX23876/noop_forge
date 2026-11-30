@@ -108,7 +108,7 @@ struct DietRecompLines: View {
                      value: String(localized: "\(signed(bf, decimals: 1)) percentage points"))
             } else if let waist = recomp.waistChangeCm {
                 line(String(localized: "Waist"), ok: waist < -0.5, symbol: waist < 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
-                     value: "\(signed(waist, decimals: 1)) cm")
+                     value: "\(signed(UnitFormatter.lengthValue(waist, system: DietText.unitSystem), decimals: 1)) \(UnitFormatter.lengthUnit(DietText.unitSystem))")
             } else if !compact {
                 line(String(localized: "Body fat"), ok: nil, symbol: "ruler",
                      value: String(localized: "Measure body fat or your waist on the Body page now and then."))

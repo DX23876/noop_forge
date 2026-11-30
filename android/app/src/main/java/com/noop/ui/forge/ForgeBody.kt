@@ -145,7 +145,7 @@ private fun BodyTodayCard(b: CoreBody.Snapshot) {
                         b.weight.lastOrNull()?.day)
             TodayFigure(b.bodyFat.lastOrNull()?.let { stringResource(R.string.forge_body_pct, one(it.value)) },
                         stringResource(R.string.forge_body_fat), b.bodyFat.lastOrNull()?.day)
-            TodayFigure(waist?.let { stringResource(R.string.forge_body_cm, one(it.value)) }, stringResource(R.string.body_waist), waist?.day)
+            TodayFigure(waist?.let { siteLabel(it.value, units) }, stringResource(R.string.body_waist), waist?.day)
         }
     }
 }
@@ -244,8 +244,9 @@ private fun ChangeRow(c: CoreBody.Change, scale: Double) {
            verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(c.label, style = Forge.type.subhead, color = ink, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_body_change_cm, one(c.fromValue), one(c.toValue)), style = Forge.type.caption, color = colors.textTertiary)
-            Text(signed(c.deltaCm), style = Forge.type.subhead, color = ink, textAlign = TextAlign.End,
+            val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+            Text(siteChangeLabel(c.fromValue, c.toValue, units), style = Forge.type.caption, color = colors.textTertiary)
+            Text(signed(com.noop.ui.UnitFormatter.lengthValue(c.deltaCm, units)), style = Forge.type.subhead, color = ink, textAlign = TextAlign.End,
                  modifier = Modifier.width(46.dp))
         }
         val tint = if (c.exceedsTypicalStep) colors.accent else colors.textTertiary.copy(alpha = 0.5f)
@@ -444,7 +445,7 @@ private fun SitesCard(b: CoreBody.Snapshot, onMeasure: () -> Unit, onOpen: (Stri
                         }
                         Spacer(Modifier.width(ForgeMetrics.space2))
                     }
-                    Text(stringResource(R.string.forge_body_cm, one(reading.value)), style = Forge.type.subhead, color = colors.text)
+                    Text(siteLabel(reading.value, com.noop.ui.UnitPrefs.system(LocalContext.current)), style = Forge.type.subhead, color = colors.text)
                     Text(if (reading.day == newest) "" else dayText(reading.day), style = Forge.type.caption,
                          color = ForgeTokens.Color.systemOrange.resolve(), textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
@@ -464,6 +465,8 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
     val colors = Forge.colors
     val info = (b.measured + b.unmeasured).firstOrNull { it.key == key }
     val series = b.siteSeries[key].orEmpty()
+    // Settings › Units: tape readings show and are typed in inches under Imperial; the core keeps centimetres.
+    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
     val longDay: (String) -> String = { d -> runCatching { java.time.LocalDate.parse(d).format(
         java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Locale.getDefault())) }.getOrDefault(d) }
     var pending by remember { mutableStateOf<CoreBody.Reading?>(null) }
@@ -472,13 +475,13 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
-                Text(series.lastOrNull()?.let { stringResource(R.string.forge_body_cm, one(it.value)) } ?: "—",
+                Text(series.lastOrNull()?.let { siteLabel(it.value, units) } ?: "—",
                      style = Forge.type.title1, color = colors.text)
                 Text(series.lastOrNull()?.let { longDay(it.day) } ?: " ", style = Forge.type.caption, color = colors.textTertiary)
             }
             info?.change?.let { change ->
                 Column(horizontalAlignment = Alignment.End) {
-                    Text((if (change > 0) "+" else "") + stringResource(R.string.forge_body_cm, one(change)), style = Forge.type.title2,
+                    Text((if (change > 0) "+" else "") + siteLabel(change, units), style = Forge.type.title2,
                          color = colors.text)
                     Text(pluralStringResource(R.plurals.body_site_over, series.size, series.size), style = Forge.type.caption, color = colors.textTertiary)
                 }
@@ -521,7 +524,7 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
                 Text(longDay(r.day), style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.weight(1f))
                 Text(sourceLabel(r.source), style = Forge.type.caption, color = colors.textTertiary)
-                Text(stringResource(R.string.forge_body_cm, one(r.value)), style = Forge.type.subhead, color = colors.text,
+                Text(siteLabel(r.value, units), style = Forge.type.subhead, color = colors.text,
                      textAlign = TextAlign.End, modifier = Modifier.width(76.dp))
                 // Edit or delete, as iOS's menu on each reading; an imported reading has no id and stays as it came.
                 if (r.id != null) {
@@ -540,7 +543,7 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
         // reading's time of day, so only the day moves on the trend.
         val context = androidx.compose.ui.platform.LocalContext.current
         val zone = java.time.ZoneId.systemDefault()
-        var text by remember(r) { mutableStateOf(one(r.value).replace(',', '.')) }
+        var text by remember(r) { mutableStateOf(one(com.noop.ui.UnitFormatter.lengthValue(r.value, units)).replace(',', '.')) }
         var at by remember(r) { mutableStateOf(r.takenAt ?: (System.currentTimeMillis() / 1000)) }
         val day = java.time.Instant.ofEpochSecond(at).atZone(zone)
         androidx.compose.material3.AlertDialog(onDismissRequest = { editing = null },
@@ -549,7 +552,7 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(value = text, onValueChange = { v -> text = v.filter { it.isDigit() || it == '.' || it == ',' }.take(6) },
                                       singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                      label = { Text(info?.label ?: key) }, suffix = { Text("cm") }, colors = forgeFieldColors())
+                                      label = { Text(info?.label ?: key) }, suffix = { Text(com.noop.ui.UnitFormatter.lengthUnit(units)) }, colors = forgeFieldColors())
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.body_edit_taken), style = Forge.type.body, color = colors.text,
                              modifier = Modifier.weight(1f))
@@ -567,14 +570,14 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
             },
             confirmButton = {
                 val v = text.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }
-                TextButton(enabled = v != null, onClick = { v?.let { onEdit(r, it, at) }; editing = null }) {
+                TextButton(enabled = v != null, onClick = { v?.let { onEdit(r, com.noop.ui.UnitFormatter.centimetersFromLength(it, units), at) }; editing = null }) {
                     Text(stringResource(R.string.forge_energy_save)) }
             },
             dismissButton = { TextButton(onClick = { editing = null }) { Text(stringResource(R.string.body_site_cancel)) } })
     }
     pending?.let { r ->
         androidx.compose.material3.AlertDialog(onDismissRequest = { pending = null },
-            title = { Text(stringResource(R.string.body_site_delete_q, one(r.value), "cm", longDay(r.day))) },
+            title = { Text(stringResource(R.string.body_site_delete_q, one(com.noop.ui.UnitFormatter.lengthValue(r.value, units)), com.noop.ui.UnitFormatter.lengthUnit(units), longDay(r.day))) },
             text = { Text(stringResource(R.string.body_site_delete_note)) },
             confirmButton = { TextButton(onClick = { r.id?.let(onDelete); pending = null }) {
                 Text(stringResource(R.string.body_site_delete), color = ForgeTokens.Color.systemRed.resolve()) } },
@@ -635,13 +638,15 @@ private fun BodyRemindersCard() {
 @Composable
 private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Map<String, Double>) -> Unit) {
     val values = remember { mutableStateMapOf<String, String>() }
+    // Typed in inches under Imperial, stored in centimetres like every tape reading.
+    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
     ForgeTitledCard(title = stringResource(R.string.forge_body_circumferences), blurb = stringResource(R.string.forge_body_leave_empty)) {
         (b.measured + b.unmeasured).forEach { site ->
             Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(2.dp1)) {
                 OutlinedTextField(value = values[site.key] ?: "", label = { Text(site.label) },
                                   onValueChange = { v -> values[site.key] = v.filter { it.isDigit() || it == '.' || it == ',' }.take(6) },
                                   singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                  suffix = { Text("cm") }, modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
+                                  suffix = { Text(com.noop.ui.UnitFormatter.lengthUnit(units)) }, modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
                 site.guidance?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary) }
             }
         }
@@ -649,13 +654,26 @@ private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Map
             TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_body_cancel)) }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = {
-                onSave(values.mapNotNull { (k, v) -> v.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { k to it } }.toMap())
+                onSave(values.mapNotNull { (k, v) -> v.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { k to com.noop.ui.UnitFormatter.centimetersFromLength(it, units) } }.toMap())
             }) { Text(stringResource(R.string.forge_energy_save)) }
         }
     }
 }
 
 private val Int.dp1 get() = androidx.compose.ui.unit.Dp(this.toFloat())
+
+/** A stored tape reading (cm) as the wearer's units show it: inches under Imperial, as iOS `lengthText`. */
+@Composable
+private fun siteLabel(cm: Double, units: com.noop.ui.UnitSystem): String =
+    if (units == com.noop.ui.UnitSystem.IMPERIAL) stringResource(R.string.forge_body_in, one(com.noop.ui.UnitFormatter.cmToInches(cm)))
+    else stringResource(R.string.forge_body_cm, one(cm))
+
+/** A site's first and latest reading, "84 → 82 cm", in the wearer's unit. */
+@Composable
+private fun siteChangeLabel(fromCm: Double, toCm: Double, units: com.noop.ui.UnitSystem): String =
+    if (units == com.noop.ui.UnitSystem.IMPERIAL)
+        stringResource(R.string.forge_body_change_in, one(com.noop.ui.UnitFormatter.cmToInches(fromCm)), one(com.noop.ui.UnitFormatter.cmToInches(toCm)))
+    else stringResource(R.string.forge_body_change_cm, one(fromCm), one(toCm))
 
 /** A stored weight (kg) as the wearer's units show it. */
 @Composable

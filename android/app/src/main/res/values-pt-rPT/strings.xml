@@ -4295,6 +4295,7 @@
     <string name="forge_body_cm">%1$s cm</string>
     <string name="forge_body_kg">%1$s kg</string>
     <string name="forge_body_lb">%1$s lb</string>
+    <string name="forge_body_in">%1$s in</string>
     <string name="forge_body_no_tape">Ainda não há medidas com fita. Toque em Medir para registar uma sessão.</string>
     <string name="forge_body_cancel">Cancelar</string>
     <string name="forge_body_weigh_ins">Pesagens</string>
@@ -6938,6 +6939,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="lw_band">Zona %1$d: %2$d-%3$d bpm (%4$d-%5$d%% FC máx.)</string>
     <string name="lw_target_marker">Zona-alvo</string>
     <string name="forge_body_change_cm">%1$s → %2$s cm</string>
+    <string name="forge_body_change_in">%1$s → %2$s in</string>
     <string name="forge_percent_value">%1$s %%</string>
     <string name="diet_goal_in_one">Objetivo em cerca de uma semana.</string>
     <string name="lw_sensor">Sensor</string>

@@ -171,7 +171,8 @@ private fun DietRecompLines(p: CoreDietPlan.Progress, compact: Boolean) {
                                      if (bf < 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp,
                                      stringResource(R.string.forge_dg_points, signed(bf, 1)))
             waist != null -> RecompLine(stringResource(R.string.forge_dg_waist), waist < -0.5,
-                                        if (waist < 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp, "${signed(waist, 1)} cm")
+                                        if (waist < 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp,
+                                        com.noop.ui.UnitPrefs.system(LocalContext.current).let { u -> "${signed(com.noop.ui.UnitFormatter.lengthValue(waist, u), 1)} ${com.noop.ui.UnitFormatter.lengthUnit(u)}" })
             !compact -> RecompLine(stringResource(R.string.forge_dg_body_fat), null, Icons.Rounded.Straighten, stringResource(R.string.forge_dg_measure_fat))
         }
         val strength = p.strengthChangePercent

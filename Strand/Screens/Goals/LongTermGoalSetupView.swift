@@ -149,6 +149,23 @@ struct LongTermGoalSetupView: View {
         targetDate = d.targetDate; openEnded = d.openEnded; weeklyOn = d.weeklyOn; weeklyTarget = d.weeklyTarget
         weeklyChoice = d.weeklyChoice; title = d.title; threshold = d.threshold; band = d.band
         habitKey = d.habitKey; habitWantsYes = d.habitWantsYes
+        // Suggestions are rounded in kilograms and centimetres; under Imperial they start on a round pound or
+        // half inch instead, the same grid the steppers move on (`shownStep`).
+        if let metric = d.metric, UnitPrefs.bodySystem == .imperial {
+            let snap: (Double) -> Double
+            switch metric {
+            case .weight, .leanMass:
+                snap = { UnitFormatter.kilograms(fromMass: UnitFormatter.massValue($0, system: .imperial).rounded(),
+                                                 system: .imperial) }
+            case .waist:
+                snap = { UnitFormatter.centimeters(fromLength: (UnitFormatter.lengthValue($0, system: .imperial) * 2).rounded() / 2,
+                                                   system: .imperial) }
+            default:
+                snap = { $0 }
+            }
+            target = snap(target)
+            if !d.hasMeasuredStart { baseline = snap(baseline) }
+        }
     }
 
     private var metric: LongTermMetric? { draft.metric }
@@ -468,10 +485,12 @@ struct LongTermGoalSetupView: View {
                                 .font(StrandFont.bodyNumber).foregroundStyle(StrandPalette.textPrimary)
                         }
                     } else {
-                        stepperRow("Start", value: $baseline, step: levelStep.step, range: levelStep.range,
+                        let start = shownStep($baseline, metric, step: levelStep.step, range: levelStep.range)
+                        stepperRow("Start", value: start.value, step: start.step, range: start.range,
                                    text: LongTermFormat.value(baseline, metric))
                     }
-                    stepperRow("Target", value: $target, step: levelStep.step, range: levelStep.range,
+                    let goal = shownStep($target, metric, step: levelStep.step, range: levelStep.range)
+                    stepperRow("Target", value: goal.value, step: goal.step, range: goal.range,
                                text: LongTermFormat.value(target, metric))
                     if metric == .weight {
                         factLine(currentWeight == nil ? String(localized: "No weigh-in yet: the start is from your profile.")
@@ -504,9 +523,11 @@ struct LongTermGoalSetupView: View {
     private var maintainValue: some View {
         NoopCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                stepperRow("Weight", value: $target, step: 0.5, range: 30...400,
+                let weight = shownStep($target, .weight, step: 0.5, range: 30...400)
+                stepperRow("Weight", value: weight.value, step: weight.step, range: weight.range,
                            text: LongTermFormat.value(target, .weight))
-                stepperRow("Band", value: $band, step: 0.5, range: 0.5...5,
+                let width = shownStep($band, .weight, step: 0.5, range: 0.5...5)
+                stepperRow("Band", value: width.value, step: width.step, range: width.range,
                            text: String(localized: "± \(LongTermFormat.value(band, .weight))"))
                 factLine(String(localized: "On track when four in five weigh-ins of the last four weeks are inside the band."))
             }
@@ -766,6 +787,30 @@ struct LongTermGoalSetupView: View {
         .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .strokeBorder(selected ? StrandPalette.accent : StrandPalette.hairline, lineWidth: selected ? 2 : 1))
         .contentShape(Rectangle())
+    }
+
+    /// A stepper for a stored kilogram or centimetre value in the wearer's unit (Settings › Units): whole
+    /// pounds and half inches under Imperial, so every press lands on a round number in the unit it is shown
+    /// in, while the goal keeps kilograms and centimetres. Other metrics and Metric pass straight through.
+    private func shownStep(_ value: Binding<Double>, _ metric: LongTermMetric, step: Double,
+                           range: ClosedRange<Double>) -> (value: Binding<Double>, step: Double, range: ClosedRange<Double>) {
+        let units = UnitPrefs.bodySystem
+        guard units == .imperial else { return (value, step, range) }
+        switch metric {
+        case .weight, .leanMass:
+            let shown = { UnitFormatter.massValue($0, system: units) }
+            return (Binding(get: { shown(value.wrappedValue) },
+                            set: { value.wrappedValue = UnitFormatter.kilograms(fromMass: $0.rounded(), system: units) }),
+                    1, shown(range.lowerBound).rounded(.up)...shown(range.upperBound).rounded(.down))
+        case .waist:
+            let shown = { UnitFormatter.lengthValue($0, system: units) }
+            return (Binding(get: { shown(value.wrappedValue) },
+                            set: { value.wrappedValue = UnitFormatter.centimeters(fromLength: ($0 * 2).rounded() / 2,
+                                                                                  system: units) }),
+                    0.5, (shown(range.lowerBound) * 2).rounded(.up) / 2...(shown(range.upperBound) * 2).rounded(.down) / 2)
+        default:
+            return (value, step, range)
+        }
     }
 
     private func stepperRow(_ label: LocalizedStringKey, value: Binding<Double>, step: Double,

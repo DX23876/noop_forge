@@ -116,7 +116,7 @@ enum LongTermFormat {
         case .bodyFat:
             return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) %")
         case .waist:
-            return String(localized: "\(value.formatted(.number.precision(.fractionLength(0...1)))) cm")
+            return UnitFormatter.lengthText(value, system: UnitPrefs.bodySystem)
         case .sleepAverage:
             return hoursAndMinutes(value)
         case .hrvAverage:

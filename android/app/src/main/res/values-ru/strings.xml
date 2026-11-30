@@ -4206,6 +4206,7 @@
     <string name="forge_body_cm">%1$s см</string>
     <string name="forge_body_kg">%1$s кг</string>
     <string name="forge_body_lb">%1$s lb</string>
+    <string name="forge_body_in">%1$s in</string>
     <string name="forge_body_no_tape">Пока нет замеров лентой. Нажмите «Измерить», чтобы записать сессию.</string>
     <string name="forge_body_cancel">Отмена</string>
     <string name="forge_body_weigh_ins">Взвешивания</string>
@@ -6928,6 +6929,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="lw_band">Зона %1$d: %2$d-%3$d уд/мин (%4$d-%5$d%% от макс. пульса)</string>
     <string name="lw_target_marker">Целевая зона</string>
     <string name="forge_body_change_cm">%1$s → %2$s cm</string>
+    <string name="forge_body_change_in">%1$s → %2$s in</string>
     <string name="forge_percent_value">%1$s %%</string>
     <string name="diet_goal_in_one">Цель примерно через неделю.</string>
     <string name="lw_sensor">Датчик</string>

@@ -326,6 +326,30 @@ enum UnitFormatter {
             + " " + massUnit(system)
     }
 
+    // MARK: Length (stored cm): body circumferences
+
+    /// A length given in CENTIMETRES as a number in the wearer's unit: inches under Imperial, else unchanged.
+    static func lengthValue(_ cm: Double, system: UnitSystem) -> Double {
+        system == .imperial ? cmToInches(cm) : cm
+    }
+
+    /// The inverse of `lengthValue`: a number typed or picked in the wearer's unit, back to centimetres.
+    static func centimeters(fromLength value: Double, system: UnitSystem) -> Double {
+        system == .imperial ? value * centimetersPerInch : value
+    }
+
+    /// Length unit label only, for body circumferences. "cm" / "in".
+    static func lengthUnit(_ system: UnitSystem) -> String {
+        system == .imperial ? "in" : "cm"
+    }
+
+    /// A length given in CENTIMETRES as text in the wearer's unit with at most `maxDigits` decimals: "84 cm",
+    /// "33.1 in". The circumference twin of `massText`.
+    static func lengthText(_ cm: Double, system: UnitSystem, maxDigits: Int = 1) -> String {
+        lengthValue(cm, system: system).formatted(.number.precision(.fractionLength(0...maxDigits)))
+            + " " + lengthUnit(system)
+    }
+
     // MARK: Height (stored cm)
 
     /// cm → total inches.

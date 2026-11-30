@@ -47,9 +47,11 @@ extension AICoachEngine {
         guard bodyPounds || liftPounds else { return nil }
         let what = bodyPounds && liftPounds ? "body weight and lifting loads"
             : bodyPounds ? "body weight (lifting loads stay in kilograms)" : "lifting loads (body weight stays in kilograms)"
+        let tape = bodyPounds
+            ? " Body circumferences below are in centimetres; quote those in inches (1 in = 2.54 cm)." : ""
         return "WEIGHT UNITS — this user's app shows \(what) in pounds. Every weight below is in kilograms and "
             + "any weight you pass to a tool stays in kilograms. When you quote one of those weights back "
-            + "to them, convert it (1 kg = 2.205 lb) and write lb."
+            + "to them, convert it (1 kg = 2.205 lb) and write lb." + tape
     }
 
     nonisolated static func effortAxisNote(scale: EffortScale) -> String? {

@@ -4321,6 +4321,7 @@
     <string name="forge_body_cm">%1$s cm</string>
     <string name="forge_body_kg">%1$s kg</string>
     <string name="forge_body_lb">%1$s lb</string>
+    <string name="forge_body_in">%1$s in</string>
     <string name="forge_body_no_tape">Brak pomiarów taśmą. Dotknij Zmierz, aby zapisać sesję.</string>
     <string name="forge_body_cancel">Anuluj</string>
     <string name="forge_body_weigh_ins">Pomiary masy ciała</string>
@@ -6969,6 +6970,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="lw_band">Strefa %1$d: %2$d-%3$d bpm (%4$d-%5$d%% max HR)</string>
     <string name="lw_target_marker">Strefa docelowa</string>
     <string name="forge_body_change_cm">%1$s → %2$s cm</string>
+    <string name="forge_body_change_in">%1$s → %2$s in</string>
     <string name="forge_percent_value">%1$s %%</string>
     <string name="diet_goal_in_one">Cel za około tydzień.</string>
     <string name="lw_sensor">Czujnik</string>

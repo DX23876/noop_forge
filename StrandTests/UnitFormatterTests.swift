@@ -100,6 +100,14 @@ final class UnitFormatterTests: XCTestCase {
         XCTAssertEqual(UnitFormatter.massValue(80, system: .metric), 80)
     }
 
+    /// Body circumferences read in inches under Imperial and go back to centimetres unchanged.
+    func testLengthTextFollowsTheUnitSystem() {
+        XCTAssertEqual(UnitFormatter.lengthText(84, system: .metric), "84 cm")
+        XCTAssertEqual(UnitFormatter.lengthText(83.82, system: .imperial, maxDigits: 0), "33 in")
+        XCTAssertEqual(UnitFormatter.centimeters(fromLength: UnitFormatter.lengthValue(84, system: .imperial),
+                                                 system: .imperial), 84, accuracy: 1e-9)
+    }
+
     /// A coach weight goal is shown and typed in pounds under Imperial and stored in kilograms; other kinds
     /// keep their own unit.
     func testCoachWeightGoalShowsPoundsAndStoresKilograms() {
