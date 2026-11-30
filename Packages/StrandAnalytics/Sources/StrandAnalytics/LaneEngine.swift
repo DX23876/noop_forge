@@ -63,13 +63,19 @@ public struct LaneActivity: Equatable, Sendable {
     /// read it. The learning phase (Q10) counts from here, so it does not depend on how far back a caller read;
     /// without it, the first day of the series stands in.
     public let firstHistoryDay: String?
+    /// Days inside a break (`TrainingComeback.pauseDays`, Q73): they leave both comparison windows like days the
+    /// data could not price, so the usual is frozen at what it was before the break and a holiday never reads as
+    /// a decline.
+    public let pauseDays: Set<String>
 
     public init(sessionsByDay: [String: Int], minutesByDay: [String: Double] = [:],
-                whoMinutesByDay: [String: Double]? = nil, firstHistoryDay: String? = nil) {
+                whoMinutesByDay: [String: Double]? = nil, firstHistoryDay: String? = nil,
+                pauseDays: Set<String> = []) {
         self.sessionsByDay = sessionsByDay
         self.minutesByDay = minutesByDay
         self.whoMinutesByDay = whoMinutesByDay
         self.firstHistoryDay = firstHistoryDay
+        self.pauseDays = pauseDays
     }
 
     public static let none = LaneActivity(sessionsByDay: [:])
@@ -379,7 +385,8 @@ public enum LaneEngine {
         init(dailyByDay: [String: Double], unknownDays: Set<String>, activity: LaneActivity,
              lane: TrainingLaneKind) {
             self.dailyByDay = dailyByDay
-            self.unknownDays = unknownDays
+            // A break's days are not rest to compare against: they leave the windows like unpriced days (Q73).
+            self.unknownDays = unknownDays.union(activity.pauseDays)
             self.activity = activity
             self.lane = lane
             self.firstDay = (Array(dailyByDay.keys) + Array(unknownDays) + [activity.firstHistoryDay].compactMap { $0 })

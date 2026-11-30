@@ -81,6 +81,8 @@ enum TrainingGuidanceReader {
         /// What the safety layer holds back today and which notes it shows (`TrainingSafety`, Q67, Q68). Every
         /// planner and surface reads these, never the settings themselves.
         var safety = TrainingSafety.Constraints()
+        /// Away on a break, or back in the light week after one (`TrainingComeback`, Q73).
+        var comeback = TrainingComeback.Reading.none
         /// The weight trend over three weeks in kilograms a week and the latest weight, read in the core so both
         /// platforms see the same stall and fast-loss checks.
         let weightTrendKgPerWeek: Double?
@@ -188,6 +190,8 @@ enum TrainingGuidanceReader {
             Self.apply(primary, to: &planned)
         }
         let charge: Double? = todayRow?.recovery
+        // The light week after a break never pushes (Q73).
+        let comeback = laneHistory.comeback(today: today)
         let safety = TrainingSafety.constraints(options.safety, TrainingSafety.Inputs(
             age: options.age, inDeficit: options.dietDirection == .lose,
             highTrainingVolume: [strengthBand, cardioBand].contains(.muchHigher),
@@ -197,7 +201,7 @@ enum TrainingGuidanceReader {
             recovery: recovery, strengthBand: strengthBand, cardioBand: cardioBand,
             plannedToday: planned.plannedTitle != nil, behindGoal: behind,
             ateTooLittle: food.ateTooLittle, trainedToday: trainedToday,
-            safetyStop: safety.stop, noPush: safety.noPush)
+            safetyStop: safety.stop, noPush: safety.noPush || comeback.lightWeek)
         // The first ready advice holds for the day (Q15).
         let given = TrainingGuidanceAdviceStore.load(day: today, defaults: defaults)
         let advice = MorningAdvice.held(MorningAdvice.resolve(input), given: given)
@@ -215,6 +219,7 @@ enum TrainingGuidanceReader {
                                                now: now),
                         food: food,
                         movablePlan: movable(options: planned, advice: advice, today: today), safety: safety,
+                        comeback: comeback,
                         weightTrendKgPerWeek: weight.trend, latestWeightKg: weight.latest)
     }
 

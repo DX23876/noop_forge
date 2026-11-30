@@ -12,6 +12,20 @@ extension WhoopStore {
         }
     }
 
+    /// The start of every workout of any source from `fromTs` up to `toTs` (workout rows, Hevy workouts and
+    /// NOOP-logged ones), unsorted: the training days a break is read from (Training Load plan Q73).
+    public func trainingStarts(fromTs: Int, toTs: Int) async throws -> [Int] {
+        try syncRead { db in
+            let args: StatementArguments = [fromTs, toTs]
+            return try Int.fetchAll(db, sql: "SELECT startTs FROM workout WHERE startTs >= ? AND startTs < ?",
+                                    arguments: args)
+                + Int.fetchAll(db, sql: "SELECT startTs FROM hevyWorkout WHERE startTs >= ? AND startTs < ?",
+                               arguments: args)
+                + Int.fetchAll(db, sql: "SELECT startedAtTs FROM trainingWorkoutNative WHERE startedAtTs >= ? AND startedAtTs < ?",
+                               arguments: args)
+        }
+    }
+
     /// The earliest workout rows of any source, oldest first, as start and sport only: what the cardio lane needs
     /// to find the day its history begins without reading the history itself.
     public func earliestWorkoutStarts(limit: Int) async throws -> [(startTs: Int, sport: String)] {

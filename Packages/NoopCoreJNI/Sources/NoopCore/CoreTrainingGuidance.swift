@@ -93,6 +93,8 @@ enum CoreTrainingGuidance {
         var movablePlan: Movable?
         /// The safety layer's constraints and notes (`TrainingSafety.Constraints`), as the iPhone reads them.
         var safety: TrainingSafety.Constraints
+        /// Away on a break, or in the light week after one (`TrainingComeback`).
+        var comeback: TrainingComeback.Reading
     }
 
     struct Movable: Encodable {
@@ -170,7 +172,7 @@ enum CoreTrainingGuidance {
             food: Food(ateTooLittle: s.food.ateTooLittle, ateOverPlan: s.food.ateOverPlan,
                        proteinLow: s.food.proteinLow, completeDays: s.food.completeDays),
             movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) },
-            safety: s.safety)
+            safety: s.safety, comeback: s.comeback)
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

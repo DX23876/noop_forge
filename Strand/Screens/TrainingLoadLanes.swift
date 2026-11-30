@@ -2,6 +2,7 @@ import Foundation
 import StrandAnalytics
 import WhoopStore
 import StrandCore
+import StrandTraining
 
 /// The Strength and Cardio lane readings, computed as of any day.
 ///
@@ -29,25 +30,66 @@ enum TrainingLoadLanes {
     /// counts (`WHOGuideline.minutes` over the stored `active_min_*` series, Q69), which the cardio low-volume guard
     /// reads too, and the first day of each lane's whole history, which the learning phase counts from (Q10). Read
     /// once through `history(reader:fromDay:toDay:)`, the one resolver every reader uses.
+    ///
+    /// It also carries the breaks (Q73): the days of any source that held training, and the pause days
+    /// `TrainingComeback.pauseDays` makes of them and of a break or illness the wearer declared, which both lanes
+    /// leave out of their comparison windows.
     struct History: Sendable, Equatable {
         var whoMinutesByDay: [String: Double]?
         var start: LaneHistoryStart
+        var trainingDays: Set<String>
+        var pauseDays: Set<String>
+        /// A break or illness the wearer declared is in force now.
+        var declaredAway: Bool
 
-        init(whoMinutesByDay: [String: Double]?, start: LaneHistoryStart) {
+        init(whoMinutesByDay: [String: Double]?, start: LaneHistoryStart, trainingDays: Set<String> = [],
+             pauseDays: Set<String> = [], declaredAway: Bool = false) {
             self.whoMinutesByDay = whoMinutesByDay
             self.start = start
+            self.trainingDays = trainingDays
+            self.pauseDays = pauseDays
+            self.declaredAway = declaredAway
         }
 
         /// Nothing read from the store: guards fall back to session minutes and the series' own first day.
         static let none = History(whoMinutesByDay: nil, start: .unknown)
+
+        /// Where the wearer stands on `today`: away, back in the light week, or neither (`TrainingComeback`).
+        func comeback(today: String) -> TrainingComeback.Reading {
+            TrainingComeback.reading(trainingDays: trainingDays, today: today, declaredAway: declaredAway)
+        }
+    }
+
+    /// The days the wearer declared away, from `fromDay` through `toDay`: the current "on break" or "sick" status,
+    /// from the day it was set to the day it ends (Q73). Injured is not away: the wearer may still train around it.
+    static func declaredAwayDays(fromDay: String, toDay: String, status: ActivityStatus = ActivityStatusStore.load(),
+                                 tzOffsetSeconds: Int = TimeZone.current.secondsFromGMT()) -> Set<String> {
+        guard status.state == .onBreak || status.state == .sick else { return [] }
+        let first = max(fromDay, AnalyticsEngine.dayString(Int(status.setAt.timeIntervalSince1970), offsetSec: tzOffsetSeconds))
+        let last = min(toDay, status.validUntil.map {
+            AnalyticsEngine.dayString(Int($0.timeIntervalSince1970) - 1, offsetSec: tzOffsetSeconds) } ?? toDay)
+        var out = Set<String>()
+        var day = first
+        while day <= last { out.insert(day); day = WeeklyDigestEngine.addDays(day, 1) }
+        return out
     }
 
     /// The lanes' store reads for a window from `fromDay` through `toDay`.
     static func history(reader: StoreReader, fromDay: String, toDay: String,
                         tzOffsetSeconds: Int = TimeZone.current.secondsFromGMT()) async -> History {
         let stored = await reader.storedActiveMinutesByDay(fromDay: fromDay, toDay: toDay)
+        let fromTs = PlannedWeek.dayNumber(fromDay).map { $0 * 86_400 - tzOffsetSeconds } ?? 0
+        let toTs = PlannedWeek.dayNumber(toDay).map { ($0 + 1) * 86_400 - tzOffsetSeconds } ?? Int.max
+        let starts = (try? await reader.store.trainingStarts(fromTs: fromTs, toTs: toTs)) ?? []
+        let trainingDays = Set(starts.map { AnalyticsEngine.dayString($0, offsetSec: tzOffsetSeconds) })
+        let declared = declaredAwayDays(fromDay: fromDay, toDay: toDay, tzOffsetSeconds: tzOffsetSeconds)
+        let status = ActivityStatusStore.load().state
         return History(whoMinutesByDay: WHOGuideline.minutes(stored),
-                       start: await reader.laneHistoryStart(tzOffsetSeconds: tzOffsetSeconds))
+                       start: await reader.laneHistoryStart(tzOffsetSeconds: tzOffsetSeconds),
+                       trainingDays: trainingDays,
+                       pauseDays: TrainingComeback.pauseDays(trainingDays: trainingDays, from: fromDay, through: toDay,
+                                                             declared: declared),
+                       declaredAway: status == .onBreak || status == .sick)
     }
 
     /// `history(reader:fromDay:toDay:)` over the `days` days up to `now`, the window the lanes are read over.
@@ -80,7 +122,8 @@ enum TrainingLoadLanes {
             sessions[day, default: 0] += 1
             minutes[day, default: 0] += Double(max(0, workout.endTs - workout.startTs)) / 60
         }
-        return LaneActivity(sessionsByDay: sessions, minutesByDay: minutes, firstHistoryDay: history.start.strength)
+        return LaneActivity(sessionsByDay: sessions, minutesByDay: minutes, firstHistoryDay: history.start.strength,
+                            pauseDays: history.pauseDays)
     }
 
     /// Cardio sessions per day and their minutes, for the lane's guards: every non-strength session long
@@ -99,7 +142,7 @@ enum TrainingLoadLanes {
             minutes[day, default: 0] += (session.row.durationS ?? Double(window)) / 60
         }
         return LaneActivity(sessionsByDay: count, minutesByDay: minutes, whoMinutesByDay: history.whoMinutesByDay,
-                            firstHistoryDay: history.start.cardio)
+                            firstHistoryDay: history.start.cardio, pauseDays: history.pauseDays)
     }
 
     /// `activity` is the lane's `strengthActivity`, read with the store's `History`.
