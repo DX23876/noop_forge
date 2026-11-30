@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandTraining
 import WhoopStore
 
@@ -56,12 +57,20 @@ public enum LadderPlanSync {
     /// passed).
     @discardableResult
     public static func syncAll(store: WhoopStore, today: String, holdProgression: Bool, lightWeek: Bool,
+                               noCelebrations: Bool = false, defaults: UserDefaults = .standard,
                                stored: (String) -> String?) async -> [LadderPlan.Kind: Result] {
         var out: [LadderPlan.Kind: Result] = [:]
         for kind in LadderPlan.Kind.allCases {
             guard let plan = LadderPlan.decode(stored(kind.settingsKey)), plan.kind == kind else { continue }
-            out[kind] = await sync(store: store, plan: plan, today: today, holdProgression: holdProgression,
-                                   lightWeek: lightWeek)
+            guard let result = await sync(store: store, plan: plan, today: today, holdProgression: holdProgression,
+                                          lightWeek: lightWeek) else { continue }
+            out[kind] = result
+            // A step the wearer climbed is a moment (§9.7), celebrated once; the start step is not one.
+            if result.step > plan.startStep,
+               let moment = TrainingMoments.stepMoment(kind: kind.rawValue, step: result.step, of: result.stepCount,
+                                                       today: today) {
+                TrainingMoments.record([moment], suppressed: noCelebrations, defaults: defaults)
+            }
         }
         return out
     }

@@ -208,6 +208,12 @@ enum TrainingGuidanceReader {
         if advice.state != .waitingForNight { TrainingGuidanceAdviceStore.save(advice, day: today, defaults: defaults) }
         TrainingDayLimits.save(.init(day: today, hold: safety.noProgression, lightWeek: comeback.lightWeek),
                                defaults: defaults)
+        // Moments worth celebrating, each once (§9.7); none while the safety layer switches celebrations off.
+        let firstEver = [laneHistory.start.strength, laneHistory.start.cardio].compactMap { $0 }.min()
+        TrainingMoments.record(TrainingMoments.detect(
+            firstEverDay: firstEver, trainedToday: trainedToday,
+            weeks: weeks.map { (start: $0.start, met: $0.minutesState != .below, complete: $0.isComplete) },
+            comeback: comeback, today: today), suppressed: safety.noCelebrations, defaults: defaults)
 
         let cardioRoom = LaneOutlook.headroom(dailyByDay: cardio.byDay, unknownDays: cardio.unknownDays,
                                               activity: cardio.activity, lane: .cardio, today: today)?.beforeAbove

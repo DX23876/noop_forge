@@ -95,6 +95,8 @@ enum CoreTrainingGuidance {
         var safety: TrainingSafety.Constraints
         /// Away on a break, or in the light week after one (`TrainingComeback`).
         var comeback: TrainingComeback.Reading
+        /// Moments celebrated today (`TrainingMoments`), each once.
+        var moments: [TrainingMoments.Moment]
     }
 
     struct Movable: Encodable {
@@ -144,7 +146,8 @@ enum CoreTrainingGuidance {
                                                          cache: cache)
         // The walking and running plans' coming days, from the settings Android passed, as the iPhone syncs them.
         await LadderPlanSync.syncAll(store: store, today: today, holdProgression: snapshot.safety.noProgression,
-                                     lightWeek: snapshot.comeback.lightWeek) { args[$0] as? String }
+                                     lightWeek: snapshot.comeback.lightWeek,
+                                     noCelebrations: snapshot.safety.noCelebrations) { args[$0] as? String }
         return output(snapshot)
     }
 
@@ -176,7 +179,7 @@ enum CoreTrainingGuidance {
             food: Food(ateTooLittle: s.food.ateTooLittle, ateOverPlan: s.food.ateOverPlan,
                        proteinLow: s.food.proteinLow, completeDays: s.food.completeDays),
             movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) },
-            safety: s.safety, comeback: s.comeback)
+            safety: s.safety, comeback: s.comeback, moments: TrainingMoments.today(s.today))
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

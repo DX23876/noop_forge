@@ -136,7 +136,7 @@ enum StrengthDraftBuilder {
                                          definitions: [String: TrainingExercise],
                                          performance: TrainingPerformanceHistory) {
         // Today's limits from the guidance read: the safety layer's hold and the light week after a break.
-        let limits = TrainingDayLimits.load(day: StoreReader.localDayKey(Date()))
+        let limits = TrainingDayLimits.load(day: dayString(Date()))
         let routineExercises = routines.flatMap { routine in
             routine.exercises.map { ($0.id, $0, routine.defaultProgression) }
         }

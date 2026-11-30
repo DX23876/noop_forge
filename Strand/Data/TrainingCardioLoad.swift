@@ -138,7 +138,8 @@ extension Repository {
         // progression and one step down in the light week after a break (`LadderPlanSync`).
         await LadderPlanSync.syncAll(store: store, today: snapshot.today,
                                      holdProgression: snapshot.safety.noProgression,
-                                     lightWeek: snapshot.comeback.lightWeek) { UserDefaults.standard.string(forKey: $0) }
+                                     lightWeek: snapshot.comeback.lightWeek,
+                                     noCelebrations: snapshot.safety.noCelebrations) { UserDefaults.standard.string(forKey: $0) }
     }
 
     /// The cardio lane's room today (`LaneOutlook.headroom`), read over exactly the history a reading
