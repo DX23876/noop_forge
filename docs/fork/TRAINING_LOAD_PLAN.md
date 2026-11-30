@@ -463,3 +463,260 @@ Rat und Coach, auf jeder Karte eine Aussage.
 Keine gemeinsame Zahl für Kraft und Cardio. Gewicht nie als Nachweis. Kein Körperfett von Waagen. Keine
 medizinischen Aussagen. NOOPs eigener VO₂max bleibt kein Nachweis. Nichts sperren, nichts mahnen. Ernährung
 entscheidet den Rat nie, außer der einen Sicherheitsregel. Keine Kotlin-Zwillinge.
+
+---
+
+## 9. Phase 3 (2026-11-30): Training als Aushängeschild
+
+Beschlossen in einer Grilling-Sitzung am 2026-11-30 (66 Fragen, hier Q1 bis Q66 dieser Phase, nicht zu
+verwechseln mit §5 und §8). Grundlage waren Recherchen zu Lastmodellen, Kraft- und Laufprogrammen, Fitness-Scores,
+persönlichen Zusammenhängen, Psychologie, Zyklus und Konkurrenz (Aura, WHOOP, Garmin, Apple, Oura, Polar,
+Strava, TrainingPeaks, Hevy, Fitbod, RP, Runna, COROS), dazu Bestandsaufnahmen im Code. Zitate stehen in den
+Unterabschnitten nur, wo sie eine Zahl tragen; vor jeder Anzeige in der App wird die Quelle erneut geprüft.
+
+Leitidee: zwei getrennte Spuren (Kraft, Ausdauer), ein Plan statt zwei, ehrliche Aussagen statt schöner Zahlen,
+jede Änderung mit Begründung. Wofür andere eine Zahl zeigen, zeigt Forge, was sie bedeutet und wie sicher sie ist.
+
+### 9.1 Befunde, die diese Phase auslösen
+
+| # | Art | Befund |
+|---|---|---|
+| 1 | Doppelt | Zwei Planer, die sich nicht kennen: Der Coach plant Tage mit Absicht (`PlanProposal`) und schreibt Kraftroutinen nur zu Hevy; NOOP-Programme (`TrainingProgram`, `PlanBuilder`) kann er weder lesen noch entwerfen. Der Diätplan liest Trainingstage nur aus den Coach-Tagen (`DietTrainingPlan`). |
+| 2 | Lücke | Der Rat am Morgen liest den geplanten Plan, die Progression liest den Rat nie. Krankheit pausiert keinen Block. |
+| 3 | Doppelt | Fünf VO₂max-Lesarten (`vo2max_est` als Überschrift, `HealthspanVO2`, `JurcaFitness`, `ExerciseVO2max`, Apple) und vier Alter (Fitness-, Körper-, AgeLess-, Rhythmus-Alter). Die Cardio-Seite zeigt eine Schätzung, die AgeLess ablehnt. |
+| 4 | Doppelt | Vier Signifikanz-Regeln (EffectRanker BH q 0,10; Coach-Analyse Bonferroni; „Was korreliert“ und Vergleich feste r-Grenzen). Keine speichert Ergebnisse. |
+| 5 | Fehler | Die Zyklusphase des Coaches (`AICoach.cyclePhaseNights`) verwirft wegen falscher Grenzen jede Nacht; der Coach sieht nie eine Phase. |
+| 6 | Doppelt | Fünf Stellen berechnen die Zyklusphase; Momentum nennt an Periodentagen eine andere Phase als die Zyklusseite; Android hat einen Kotlin-Rückfall (`CyclePhaseEngine.kt`) mit anderer Methode; drei Sichtbarkeitsregeln. |
+| 7 | Lücke | Krankheitssignal, Charge und Rat kennen den Zyklus nicht: Temperatur und Ruhepuls der zweiten Zyklushälfte können wie ein Infekt aussehen. |
+| 8 | Lücke | Nur 6 Kraftvorlagen, A/B-Wechsel nicht darstellbar; Tausch ohne Vorschlag; 54 von 1.324 Übungen mit geprüfter Anatomie; kein Kraftziel; Blockbericht ohne Kraftnachweis. |
+| 9 | Lücke | Laufen: keine Tempozonen, keine Prognose, kein Laufkalender, Phasen-Workouts ohne Ziele; Android schreibt keine Splits und hat weder Phasen-Workouts noch Pacer. |
+| 10 | Lücke | Ruhezeiten für Mitteilungen sind aus und fest 22 bis 7 Uhr, nicht an das gemessene Schlaffenster gekoppelt. |
+
+### 9.2 Grundregeln (zusätzlich zu §8.2)
+
+1. Eine Quelle je Tatsache: ein Plan, eine VO₂max, ein Alter, eine Zyklusphase, eine Signifikanz-Regel.
+2. Unbekannt ist nie schlecht; jede Aussage nennt, wie sicher sie ist, und wird zurückgenommen, wenn sie nicht mehr hält.
+3. Vergleich mit sich selbst vor Vergleich mit anderen. Eine Bevölkerungsnorm nur, wo sie gemessen und belegt ist.
+4. Anbieten statt befehlen. Still ändert das System nur, was der Plan selbst angekündigt hat (die gewählte
+   Progressionsregel); alles andere ist ein Vorschlag mit einem Satz Grund und Rückgängig.
+5. Kein Rot für Versäumnisse, kein Zählen verpasster Einheiten, keine verlierbaren Serien. Die Rückkehr wird
+   belohnt.
+6. Sicherheitsgrenzen sind nicht verhandelbar, auch bei dringenden Zielen.
+7. Keine Behauptung, die App verhindere Verletzungen, verbessere Ergebnisse durch HRV-Steuerung, messe
+   VO₂max oder liefere den optimalen Plan.
+
+### 9.3 Pakete
+
+**Paket 0, Aufräumen (Voraussetzung).** Eine VO₂max: gemessen (Labor, sonst Apple Watch mit dem Hinweis, dass
+sie eher niedrig liest); die Schätzung aus Ruhepuls und Taille nur noch im Labor (Q31). Fitness- und Körper-Alter
+gehen im Fitness-Profil auf, AgeLess ist das eine Alter, Rhythmus-Alter bleibt Labor (Q32). Eine Signifikanz-Regel
+im Kern für Insights, Vergleich, „Was korreliert“, Coach (Q53). Zyklus: eine Phase (Periode zuerst, dann
+gemessene Verschiebung, dann Engine) für Momentum, Dashboards, Widget und Coach; Kotlin-Rückfall entfernt, ohne
+Phase „nicht verfügbar“; eine Sichtbarkeitsregel (weiblich, oder nicht-binär mit weiblichen Formeln, Tracking an)
+(Q54, Q59).
+
+**Paket 1, Trainingsbelastung in einem Blick (Q1 bis Q13, Q43, Q43b).**
+- Oben die Woche als Kalender: je Tag zwei schmale Bänder, Kraft in Türkis, Ausdauer in Herz-Pink (Q2), dahinter
+  die Zone „üblich“, dazu ein Ring „genug“ gegen das Ziel, sonst WHO, offen benannt (Q3). Dieselbe Woche wie die
+  Wochenleiste im Trainingstab, aus einer Quelle.
+- Darunter ein Satz „heute noch“ aus dem Spielraum, in Minuten und Sätzen; dann drei Ebenen: Jetzt, Wirkung, Methode.
+- Gehen: Der Puls in der eigenen Spanne entscheidet, ob Gehen Training ist (ab etwa 40 % der Spanne zur Ausdauerlast);
+  Schrittfrequenz nur ohne Puls, als geschätzt markiert. Die Minuten zählen immer für „genug“. Gewicht wirkt im
+  Energieverbrauch und in der Gelenkbelastung des Laufplaners, nicht als eigener Lastfaktor (Q43, Q43b).
+- Kein Urteil vor dem eigenen Üblichen: „Ich lerne dich kennen, Tag n von 28“ (Q10).
+- Phasen (Aufbau, Spitze, ruhige Woche) nur beschreibend; Rat zum Verringern nur bei einem Zieltermin (Q7).
+- „Wirkt es?“: Urteil erst bei zwei übereinstimmenden Markern über mindestens vier Wochen, sonst „braucht noch
+  etwa n Wochen“; Ausdauer beim Gehen bleibt vorerst unklar (Q9). Formkurve Kraft aus geschätzter Maximalkraft.
+- Kraft „genug“: harte Sätze je Muskelgruppe und Woche, indirekte zählen halb; Körperkarte „kürzlich trainiert“
+  ohne Erholungsprozent (Q8).
+- Muskelkater-Abfrage am nächsten Tag (abschaltbar, an) (Q11); Härte nach erkannten Einheiten in drei Stufen,
+  beim Krafttraining bleibt RPE (Q12). Keine feste Steigerungsgrenze, nur „ungewöhnlich viel für dich“ (Q13).
+
+**Paket 2, ein Plan: Kraftplaner (Q14 bis Q29, Q45, Q46, Q61 bis Q63).**
+- Baukasten vollständig ohne Coach; der Coach liest und entwirft NOOP-Pläne, seine Entwürfe werden im Baukasten
+  bestätigt; seine Tagesvorschläge werden Teil desselben Plans; der Diätplan liest dessen Trainingstage; Hevy ist
+  ein Export (Q14, Q19). Ort: die bestehende Planseite im Trainingstab (Q15).
+- Erfahrungsstufe einmal gefragt, aus Daten nachjustiert (Q16).
+- Progression: Anfänger Steigerung je Einheit, nach zwei verfehlten Einheiten doppelte Progression;
+  Fortgeschrittene doppelte Progression mit über den Block sinkendem RIR; Profis RPE und Maximalkraft. Entlastung
+  nur bei Bedarf (zwei Einheiten mit Leistungsabfall oder zwei Wochen RPE plus 1 bei gleichem Gewicht): 40 bis 50 %
+  weniger Sätze für eine Woche, nie Pause. Jede Gewichtsänderung trägt ihren Grund (Q20).
+- Volumen: harte Sätze je Muskel und Woche, Anfänger 6 bis 10, Fortgeschrittene 10 bis 16, Profis 12 bis 20 für
+  Schwerpunkte; Obergrenze nach Zeit je Einheit (Q21).
+- Aussehen: drei Wege zum Start (Fragebogen, Vorlagen, frei); Wochenraster, Block mit Entlastung, Balken je Muskel
+  gegen das Ziel, Körperkarte, Übungskarten mit Bild, Zielsatz und „letztes Mal“ (Q22). Etwa 12 Vorlagen mit A/B-
+  Wechsel und Quellenangabe, darunter Minimum 2 × 30 Minuten, Zuhause, ab 60 (Q23).
+- Rückmeldung: Muskelkater (Q11) und „Gelenk tut weh“ je Übung mit Tauschvorschlag; keine Pump-Abfrage (Q24).
+  Tausch nach Bewegungsmuster und Muskel; geprüfte Anatomie zuerst für die häufigsten 200 Übungen (Q25).
+- Kraftziele (geschätzte Maximalkraft, Wiederholungen bei Gewicht) mit Blockausrichtung und ehrlicher Prognose (Q26).
+- Blockbericht: Maximalkraft vorher und nachher je Hauptübung, Sätze je Muskel, Treue, ehrliches „unklar“, Vorschlag
+  für den nächsten Block (Q27).
+- Krankheit pausiert den Block, Wiedereinstiegswoche mit etwa 60 % der Sätze (Q28).
+- Morgen-Rat ändert die heutige Einheit nur als Angebot (Q18). Training außerhalb des Plans wird erkannt und
+  angerechnet (ersetzt oder zusätzlich, Rückfrage nur wenn unklar) (Q62). „Heute auslassen“ fragt den Grund und
+  reagiert darauf (Muskelkater: Muskelgruppe später; erschöpft: locker; keine Zeit: Kurzversion; krank: Pause);
+  häufige Auslassungen führen zu einem Anpassungsvorschlag, nie zu Mahnungen (Q63).
+- Zwei geführte Abläufe: Erstellen (Ziel, Dringlichkeit, Stufe, Tage und Zeit, Ausrüstung, Vorschlag, Feinschliff,
+  Wenn-dann-Plan, Start) und Erarbeiten (Wochenrückblick in zwei Sätzen, Blockbericht mit weitermachen, anpassen
+  oder neues Ziel; erreichte Ziele mit Feier und Zielleiter) (Q46). Dringlichkeit je Ziel: langfristig oder mit
+  Datum und wichtig; sie bestimmt Ton, Tempo und Nachhaken, nicht die Sicherheitsgrenzen (Q61).
+- Motivation: echte Fortschritte feiern, keine Serien, kein Mahnen (Q17).
+- Android im laufenden Training gleichgezogen: Tausch, Supersätze, Drop- und Rest-Pause-Sätze, Aufwärmen, Werte
+  übernehmen (Q29).
+
+**Paket 3, Laufplaner (Q35 bis Q42).**
+- Anker aus eigenen Daten: Wettkampf oder Test der letzten 8 Wochen, sonst beste anhaltende GPS-Leistung, sonst
+  gemessene VO₂max; verfällt langsam nach 6 Wochen ohne harte Leistung; ohne Anker nur nach Puls und Gefühl.
+  Lockere Läufe als Pulsobergrenze (Q35).
+- Die Pulszonen der App bleiben die eine Quelle; neu sind Tempozonen aus dem Anker (Q36).
+- Stufen: Einsteiger Gehen und Laufen im Wechsel an drei Tagen, Stufe weiter nur nach zwei leichten Einheiten ohne
+  Schmerz, keine Intervalle in den ersten 8 Wochen; Freizeit mindestens 80 % locker, ein bis zwei harte Einheiten;
+  Ambitioniert bis 7 Tage, Phasen auf einen Wettkampf, zwei Wochen Verringern vorher (Q37).
+- Schutzregeln: kein Lauf über 110 % des längsten Laufs der letzten 30 Tage; Woche plus etwa 10 %, nie über 20 %;
+  jede 4. Woche leichter, Einsteiger jede 3.; immer als Begründung, nie als Verletzungsversprechen (Q38).
+- Anpassung: harte Einheit als locker angeboten bei zwei Warnzeichen; verpasster lockerer Lauf entfällt,
+  Schlüssellauf rückt binnen 48 h nach; über 7 Tage Pause Woche wiederholen, über 14 Tage zwei Wochen zurück;
+  Tempi nur nach neuem Anker schneller; selbst verschieben immer möglich (Q39).
+- Prognosen 5 km bis Halbmarathon mit Spanne, Marathon mit Umfangskorrektur und Hinweis; ohne Anker keine (Q40).
+- Workout-Baukasten: Ziel je Phase (Tempo, Zone, Puls), Wiederholungsblöcke, Sprache und Strap-Vibration beim
+  Wechsel, auch auf Android (Q41). Android schreibt Splits und Zeitleiste, bekommt Phasen und Pacer (Q42).
+
+**Paket 4, Fitness-Profil (Q30, Q33, Q34).** Vier Dimensionen mit eigenem Vergleich und eigener Sicherheit:
+Ausdauer (Bevölkerungsvergleich nur bei gemessener VO₂max), Kraft (nur gegen die eigene Geschichte),
+Alltagsbewegung (Schritte und Minuten gegen altersgerechte Spannen), Körper optional (Taille zu Größe). Überschrift
+„n von 4 im grünen Bereich“, keine Gewichte, keine Gesamtzahl. Ort: AgeLess-Seite „Deine Fitness“ und eine
+Today-Kachel. Freiwillige Tests alle sechs bis acht Wochen: 6-Minuten-Gehtest, Aufstehtest, Liegestütze, nur gegen
+sich selbst verglichen.
+
+**Paket 5, „Was wirkt bei dir“ (Q50 bis Q52).** Täglich im Kern gerechnet und gespeichert, ohne Abfrage. Leistung
+gegen den eigenen Trend (Maximalkraft gegen den Verlauf der Übung ohne die Einheit selbst; Puls bei gleichem Tempo
+gegen 56 Tage), nur Faktoren von vor der Einheit, Krankheit und Entlastung ausgeschlossen, Schrumpfen zur
+Studienlage wie `DoseResponseEngine`. Erste Paare: Alkohol am Vorabend und Erholung; Schlaf und Puls bei gleichem
+Tempo; drei Tage Schlafschuld und Maximalkraft; Koffein und Wiederholungen bei gleichem Gewicht; Kohlenhydrate und
+Durchhalten bei langen Einheiten; Schlaf und empfundene Härte. Protein als „wirkt über Wochen“ im Blockbericht.
+Erster Eindruck ab etwa 20 Einheiten (mindestens 8 je Seite) mit Spanne; „bei dir deutlich“ ab etwa 40, wenn die
+Spanne nach Mehrfachtest-Korrektur die Null ausschließt und vier Wochen hält; Rücknahme, wenn es nicht mehr hält.
+Spätes Training und Schlaf nur als persönliche Beobachtung (Q66).
+
+**Paket 6, Zyklus richtig verbunden (Q55 bis Q58, Q60).** Zyklusphase zum Cloud-Coach nur mit eigener,
+ausdrücklicher Einwilligung, standardmäßig aus. Krankheitssignal: in erkannter oder eingetragener zweiter
+Zyklushälfte eine Stufe herunter mit „wahrscheinlich dein Zyklus“, nur wenn allein Temperatur und Ruhepuls
+anschlagen; nie bei HRV und Atmung zusätzlich, nie ab Fieber-Größe (etwa 0,8 °C über normal); Android-Berechnung
+in den Kern. Charge erklärt die zweite Zyklushälfte (Ausgleich der Grundlinie später im Labor). Profilangabe
+„hormonelle Verhütung, Wechseljahre oder unregelmäßig“ schaltet die Phasen-Logik ab; nie ein angenommener
+28-Tage-Zyklus. Energieplan: nur ein Hunger-Hinweis, keine Zahlenänderung. Kraft, Planer, Schlafbedarf, AgeLess
+und Kalorienzahlen hängen nicht vom Zyklus ab.
+
+**Paket 7, Rhythmus und Mitteilungen (Q64, Q65).** Beim Erstellen einmal gefragt: „nur das Nötigste“, „normal“
+oder „bleib dran“ (bei dringenden Zielen vorausgewählt); jede Art einzeln abschaltbar; höchstens drei
+Trainings-Mitteilungen am Tag; nach einer ignorierten eine zweite mit kleinerem Angebot, dann Ruhe. Alles richtet
+sich nach dem gemessenen Schlaffenster: in den letzten zwei Stunden davor keine Trainingsaufforderung und keine
+Essenserinnerung (die eine Sicherheitsregel als „morgen früh“), offene Wochenziele wandern in den Plan für morgen.
+Ruhezeiten standardmäßig an das Schlaffenster gekoppelt, eigene Zeiten möglich.
+
+**Quer durch alles (Q44, Q47 bis Q49).** Verbindungen: Morgen-Rat und Einheit, Krankheit und Block, Diät und Plan,
+Zyklus nur als Hinweis, AgeLess-Hebel zur Minimum-Vorlage, Wochenbericht mit Trainingsabschnitt, Momentum mit
+Bestleistungen und Planfortschritt, Today, Widget und Sperrbildschirm mit der heutigen Einheit, Watch mit dem
+nächsten Zielsatz und der nächsten Laufphase, Diät hält das Volumen, relative Kraft nur gegen sich selbst,
+Zielleiter. Zwei Modi, Einfach (vorausgewählt für Einsteiger und Geher) und Ausführlich, mit „Mehr Details“ je
+Karte; nach etwa vier Wochen einmal das Angebot, nie automatischer Wechsel; beide lesen dieselben Daten.
+Texte nach §9.2: anbieten, ein Grund, mehr auf Tipp, Einsteiger mit offenen Zielen, Fortgeschrittene mit harten,
+Wenn-dann-Pläne am Ende der Erstellung.
+
+### 9.4 Rezept, Releases und Bauweise
+
+Gilt in der Fassung von 9.7 (Q77): Release A „zum Lieben“, B Fortgeschrittene und Planer-Tiefe, C Fitness-Profil
+und „Was wirkt“. Nur die Gehen-Regel der Ausdauerlast braucht in A einen Rezept-Schritt; sie reitet auf AI-39,
+solange kein Testbuild mit AI-39 erschienen ist (ein Testbuild zählt als ausgeliefert), sonst AI-40. Phase und
+Zyklus-Kontext werden beim Lesen gerechnet, nicht gespeichert. Sätze je Muskel und die Kraft-Formkurve bleiben
+beim Lesen abgeleitet (kein Schritt in B). „Was wirkt“ wird in C gespeichert und braucht einen eigenen
+`RebuildStep` mit Test plus Neuberechnung je Tag, wenn ein Eingabewert (Tagebuch, Alkohol, Koffein) sich ändert.
+Jede neue Einstellung kommt im selben Schritt in die `BackupSettings`-Liste.
+
+Bauweise je Paket in Runden: Kern mit Tests (nur das betroffene Paket per `swift test`), Oberfläche iOS und
+Android vollständig, dann ein iOS-Build, ein Android-Build, ein Simulator mit Demodaten, alle Seiten in einem
+Durchgang, Befunde in einem Zug ändern, wieder ein Build; voller `Tools/local-tests.sh` erst am Paketende, dann
+Push. Build-Ordner im Scratchpad, am Ende gelöscht. Android wird am Ende jedes Pakets neben iOS angesehen.
+
+### 9.5 Nicht tun
+
+Keine Gesamtzahl für Fitness, keine Gewichte ohne Beleg, kein Kraftvergleich mit anderen. Keine
+Verletzungsversprechen, keine HRV-Steuerung als Leistungsversprechen, keine Prozentangaben zur Muskelerholung,
+keine Zyklus-Planung für Kraft. Kein Protein-Effekt über Nacht. Keine stillen großen Planänderungen, kein
+automatischer Moduswechsel, keine verlierbaren Serien, keine Aufforderungen kurz vor dem Schlaf. Kein drittes
+Lastband für Gehen, keine dritte Wahrheit für Pläne, Phasen oder VO₂max. Keine Kotlin-Zwillinge.
+
+### 9.6 Offen
+
+- Quellen jeder in der App gezeigten Zahl vor dem Bau erneut prüfen (einige Recherchezitate waren unbestätigt,
+  darunter die Richtung der Apple-VO₂max-Abweichung, Stutz 2019 und Goom 2019).
+- Simulation der Fehlerquote des Statistikmodells bei 20 und 40 Einheiten, bevor Paket 5 gebaut wird.
+- Wörter und Bildsprache werden in der echten App entworfen, nicht als HTML.
+
+### 9.7 Nach der kritischen Prüfung (2026-11-30, Q67 bis Q77)
+
+Drei unabhängige Prüfungen (Wissenschaft und Sicherheit, Architektur, Produkt und Psychologie) haben §9 gelesen
+und gegen Code und Studien geprüft. Die folgenden Entscheidungen gehen vor, wo sie §9.3 widersprechen.
+
+- **Q67 Sicherheitsschicht.** Notfall-Weg: Brustschmerz, Schwindel, Herzrasen, Atemnot, Ohnmacht oder eine
+  geschwollene schmerzhafte Wade stoppen Rat, Steigerung und Tests und zeigen einen Arzt-Hinweis; „Mir geht es
+  nicht gut“ ist jederzeit erreichbar. Kurzer Gesundheits-Check beim Erstellen eines Plans (bekannte Herz-,
+  Stoffwechsel- oder Nierenerkrankung, Beschwerden). Zustände Schwangerschaft und Wochenbett (keine Steigerung,
+  kein Tempo-Ziel, kein Defizit-Rat, Warnzeichen sichtbar, Wiedereinstieg nach dem Wochenbett mit Hinweis auf
+  Freigabe) und unter 18 (keine Ambitioniert-Stufe, keine Maximalkraft-Ziele). Defizit plus viel Training plus
+  ausbleibende Periode: keine Feiern, kein Defizit-Rat, behutsamer Hinweis auf Fachleute.
+- **Q68 Puls, der nicht stimmt.** Neutrale Frage nach Medikamenten, die den Puls verändern; bei Ja laufen Gehen,
+  Zonen und „Gas geben“ über empfundene Härte und Schrittfrequenz. Zusätzlich erkennt die App einen deutlichen
+  Abstand zwischen Tages- und Nacht-Ruhepuls. Kein Medikamentenname wird gespeichert oder gezeigt.
+- **Q69 Gehen.** Ersetzt die Formulierung in Paket 1: Minuten ab 40 % der Spanne zählen für WHO-Minuten und Last,
+  je Minute (die vorhandene Konstante `ActiveMinutes.moderateReserve`), keine Kante je Einheit; darunter „leichte
+  Bewegung“, gefeiert, aber keine WHO-Minute. Nur-Schrittfrequenz geht nie in die Bänder. Neu ein **Gehplan** als
+  dritter Weg (Minuten, dann zügiger Block, dann Steigung; Fortschritt „gleicher Weg, niedrigerer Puls“ oder
+  „längerer Weg, gleiche Mühe“; Laufen nur auf Wunsch; Rad, Schwimmen und Crosstrainer gleichwertig).
+- **Q70 Zyklus und Infekt.** Ersetzt Q56: Abzug des eigenen gemessenen Anstiegs aus zwei bis drei früheren Zyklen
+  statt pauschaler Herabstufung; keine Herabstufung darüber, über die erwartete Periode hinaus oder ohne
+  Zyklusgeschichte; keine „Fieber“-Grenze aus Hauttemperatur.
+- **Q71 Mitteilungen.** Dringlichkeit ändert Ton und Tempo, nie die Zahl der Mitteilungen. „Bleib dran“ nur
+  selbst gewählt, nie vorausgewählt; die zweite Erinnerung nach einer ignorierten nur in „bleib dran“. Bei
+  Abnehmzielen erhöht Dringlichkeit nie den Druck. „Ignoriert“ heißt: bis zu einer Uhrzeit nicht geöffnet.
+- **Q72 Weniger Fragen.** Muskelkater und Härte werden „Wie war gestern?“ (im einfachen Modus aus);
+  Dringlichkeit nur bei gesetztem Datum; Auslass-Grund optional mit „kein Grund nötig“; Einsteiger statt RIR
+  „Wie viele hättest du noch geschafft: viele, ein paar, keine?“; Wenn-dann-Plan als optionaler letzter Schritt.
+- **Q73 Was fehlte.** Wiedereinstieg nach jeder Pause ab 7 Tagen (Übliches eingefroren, Willkommen, leichte Woche);
+  „Pause oder Urlaub“ ohne Begründung; nach Krankheit erst fieber- und beschwerdefrei weiter, in allen Planern.
+  Körperteil-Markierung („Knie schonen“) für Kraft, Laufen, Gehen und Rat, mit Enddatum; bei zwei Wochen
+  wiederholtem Schmerz der Hinweis, es ansehen zu lassen. Ausrüstungsprofile und „heute andere Ausrüstung“. Ein
+  Wochen-Planer für Kraft und Ausdauer: keine schweren Beine 24 bis 48 Stunden vor Schlüsselläufen, gemeinsames
+  Zeitbudget, Verringern vor dem Wettkampf auch beim Krafttraining; zwei Ziele sichtbar nebeneinander; an Tagen mit
+  langem Lauf ein kleineres Defizit.
+- **Q74 Fitness-Profil.** Ersetzt die Überschrift „n von 4“: Die stärkste Veränderung führt („Ausdauer: besser als
+  vor 8 Wochen“); „Körper“ standardmäßig aus und nie in der Überschrift. Ort: Trainingstab, AgeLess verlinkt.
+  Tests mit Gegenanzeigen, „bei Schwindel abbrechen“ und einer Variante ab 60.
+- **Q75 Statistik.** Ein gemeinsames Modell für „Wirkt es?“ und „Was wirkt“ mit vorsichtiger Vorannahme, Anpassung
+  an Blockwoche, Wochentag und Vorwert, Trend nur aus der Vergangenheit, Auswertung an festen wöchentlichen
+  Terminen; mindestens ein Marker nicht aus dem Puls, Änderung über der kleinsten messbaren Änderung des Markers;
+  Schwellen wie §8.3 E. Entlastung erst bei einem Abfall über dem eigenen Rauschen über mindestens drei Einheiten,
+  nicht durch den erwarteten Kraftverlust einer Diät (§8). Lauf-Wochengrenzen sind Gewohnheit, die 110-%-Regel ist
+  die eigentliche Schutzregel; für Einsteiger in Zeit statt Strecke und mit Untergrenze nach langer Pause.
+- **Q76 Technik.** Ersetzt den Weg zu Q19: neue Tabelle für geplante Tage (Routine, Coach, Laufplan, Gehplan) mit
+  Migration und Test und ein Kern-Leser `PlannedWeek`; `coach-plans.json` wird beim Update und bei jeder
+  Wiederherstellung eines alten Backups idempotent übernommen; `DietTrainingPlan` liest Familie und Absicht statt
+  Wörtern. VO₂max: zuerst nur die Anzeige der Schätzung entfernen, Rechnung im Labor, gespeicherte Kacheln werden
+  tolerant umgemappt, kein Export der Schätzung an Health Connect; Kern-Leser `MeasuredVO2`. Eine Quelle im Kern je
+  für Trainingswoche (Kalender und Wochenleiste, mit Wochenbeginn), WHO-Minuten, Sätze je Muskel, Kraftverlauf,
+  Schlaffenster, Ruhezeiten und Mitteilungs-Budget; LaneEngines frühe Schätzung folgt der Kennlernphase; die
+  beschreibende Phase erweitert `highPhase`. Kotlin-Zwillinge (Vergleich, Zyklusphase, Krankheitssignal,
+  Fitness-Alter) entfallen. Die Aufzeichnung (Zeitleiste, Splits) wandert in den Kern, damit Android Splits,
+  Phasen und Pacer bekommt.
+- **Q77 Releases.** A „zum Lieben“: Sicherheitsschicht, Aufräumen, Trainingsbelastung in einem Blick, Gehplan,
+  einfacher Kraftplan (6 Vorlagen, Scheibenrechnung, Aufwärmen, „letztes Mal“, Tausch), einfacher Laufplan,
+  Wiedereinstieg und Pause, Momente zum Feiern und Startzustände, Mitteilungen am Schlaffenster, iOS und Android
+  gleich auch im laufenden Training. B: Fortgeschrittene und Profis, Wochen-Planer für beides, ambitionierter
+  Laufplan mit Prognosen, Coach-Werkzeuge für NOOP-Pläne, Aufzeichnung im Kern. C: Fitness-Profil und „Was wirkt“.
+
+Ohne eigene Frage übernommen: Hitze schaltet Läufe auf Puls und empfundene Härte; höchstens drei Tipps je Satz beim
+Loggen; ein Plan aus einer Vorlage in unter 60 Sekunden; geführte Intervalle auf der Watch; ein Katalog der
+Momente zum Feiern (erste Einheit, erste volle Woche, erste „genug“-Woche, Rückkehr, Bestleistungen auch bei
+Wiederholungen, „gleicher Weg, niedrigerer Puls“, Blockende, Zielleiter) und der Startzustände je Karte; mildere
+Urteilssätze („Noch kein Fortschritt messbar, oft dauert das 4 bis 6 Wochen“), nach einer Pause nie „Form lässt
+nach“; keine Stufen-Wörter wie „Einsteiger“ in sichtbaren Texten.
