@@ -23,16 +23,24 @@ final class LaneOutlookTests: XCTestCase {
         return (relative.trend!.ratio, LaneEngine.thresholds(for: relative)!)
     }
 
-    /// Provisional edges (three weeks of history): 10 a day for six days plus today must stay at or under
-    /// 1.15 × 10 × 7 = 80.5, so 20.5 fits before "above", and 1.44 × 70 − 60 = 40.8 before "well above".
+    /// Provisional edges (past the 28 learning days, under five weeks of history): 10 a day for six days plus
+    /// today must stay at or under 1.15 × 10 × 7 = 80.5, so 20.5 fits before "above", and 1.44 × 70 − 60 = 40.8
+    /// before "well above".
     func testRoomOnProvisionalEdgesMatchesTheWorkedValue() throws {
-        var history = steady(days: 21, load: 10)
-        history.byDay[day(21)] = nil
+        var history = steady(days: 30, load: 10)
+        history.byDay[day(30)] = nil
         let room = try XCTUnwrap(LaneOutlook.headroom(dailyByDay: history.byDay, activity: history.activity,
-                                                      lane: .strength, today: day(21)))
+                                                      lane: .strength, today: day(30)))
         XCTAssertEqual(room.loggedToday, 0)
         XCTAssertEqual(room.beforeAbove, 20.5, accuracy: 0.01)
         XCTAssertEqual(try XCTUnwrap(room.beforeWellAbove), 40.8, accuracy: 0.01)
+    }
+
+    /// No room is offered while the lane is still learning the wearer's usual (Q10).
+    func testNoRoomWhileLearning() {
+        let history = steady(days: 21, load: 10)
+        XCTAssertNil(LaneOutlook.headroom(dailyByDay: history.byDay, activity: history.activity, lane: .strength,
+                                          today: day(21)))
     }
 
     /// On personal edges the room is exactly where the band changes: at it the week still reads within the

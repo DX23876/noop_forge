@@ -114,8 +114,9 @@ final class LaneEngineTests: XCTestCase {
     /// Two sessions in the baseline are not a pattern to compare with.
     func testTooFewBaselineSessionsWithholdTheBand() {
         var daily: [String: Double] = [:]
-        for offset in [9, 19, 30, 33] { daily[WeeklyDigestEngine.addDays("2026-03-01", offset)] = 60 }
-        let last = WeeklyDigestEngine.addDays("2026-03-01", 34)
+        // Past the 28 learning days (Q10), with one session in the 28-day baseline.
+        for offset in [0, 19, 36, 39] { daily[WeeklyDigestEngine.addDays("2026-03-01", offset)] = 60 }
+        let last = WeeklyDigestEngine.addDays("2026-03-01", 40)
         let r = LaneEngine.reading(dailyByDay: daily, activity: activity(daily), lane: .cardio, through: last)
         XCTAssertNotNil(r.trend, "the comparison itself is still shown")
         XCTAssertEqual(r.guardState, .tooFewSessions)

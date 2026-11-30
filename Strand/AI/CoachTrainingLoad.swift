@@ -33,6 +33,7 @@ enum CoachTrainingLoadBrief {
         case .none: return band == nil ? "no comparison yet (not enough history)" : nil
         case .tooFewSessions: return "no band: fewer than \(LaneEngine.minimumBaselineSessions) sessions in the baseline"
         case .lowVolumeCap: return "capped at 'above usual': the baseline is under the WHO weekly minimum"
+        case .learning: return "no band yet: still learning the wearer's usual (first \(LaneEngine.learningDays) days)"
         }
     }
 

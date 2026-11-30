@@ -20,6 +20,11 @@ public enum CoreTrainingLoad {
         public var measuredCount: Int, possibleCount: Int
         /// The wearer's usual seven-day range for this lane (`relative.personalRange`), for the bar iOS draws.
         public var usualLow: Double?, usualHigh: Double?
+        /// While the lane learns the wearer's usual, the day of `LaneEngine.learningDays` ("day n of 28", Q10).
+        public var learningDay: Int?
+        public var learningDays: Int = LaneEngine.learningDays
+        /// The descriptive phase (`LanePhase`: building, peak, easyWeek), nil when there is none (Q7).
+        public var phase: String?
 
         init(_ lane: TrainingLoadPreparation.Lane) {
             sevenDayTotal = lane.sevenDayTotal; sevenDayWorkingSets = lane.sevenDayWorkingSets
@@ -33,6 +38,8 @@ public enum CoreTrainingLoad {
             measuredCount = lane.measuredCount; possibleCount = lane.possibleCount
             usualLow = lane.relative.personalRange?.usualLowerBound
             usualHigh = lane.relative.personalRange?.usualUpperBound
+            learningDay = lane.reading?.learningDay
+            phase = lane.reading?.phase?.rawValue
         }
     }
 

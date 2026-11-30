@@ -164,6 +164,25 @@ public enum TrainingFocusResolver {
 
 // MARK: - Enough?
 
+/// The WHO 2020 adult guideline, the one source of its figures: "enough?" (`EnoughTarget`) and the Training Load
+/// lanes' low-volume guard (`LaneEngine.whoCardioMinutesPerWeek`) both read these, and both count the same minutes,
+/// the daily pass's stored `active_min_*` series (Training Load plan Q69, Q76).
+public enum WHOGuideline {
+    /// Moderate-equivalent minutes a week, the floor.
+    public static let minutesPerWeek = 150
+    /// The upper end of the range, beyond which the WHO sees additional benefit.
+    public static let upperMinutesPerWeek = 300
+    /// Days of muscle-strengthening work a week.
+    public static let strengthDaysPerWeek = 2
+
+    /// Moderate-equivalent WHO minutes per day from the stored series: minutes at or above
+    /// `ActiveMinutes.moderateReserve`, vigorous ones counted double. Light movement below the moderate edge is
+    /// not in the series and never counts.
+    public static func minutes(_ byDay: [String: ActiveMinutesDay]) -> [String: Double] {
+        byDay.mapValues { Double($0.equivalentMinutes) }
+    }
+}
+
 /// The weekly amount a focus asks for: the WHO floor, raised by the goal (Q6).
 public struct EnoughTarget: Equatable, Sendable {
     /// Moderate-equivalent minutes a week (vigorous minutes count double).
@@ -184,7 +203,10 @@ public struct EnoughTarget: Equatable, Sendable {
     }
 
     /// The WHO 2020 adult guideline.
-    public static let guideline = EnoughTarget(minutesLow: 150, minutesHigh: 300, strengthDaysLow: 2, strengthDaysHigh: 2)
+    public static let guideline = EnoughTarget(minutesLow: WHOGuideline.minutesPerWeek,
+                                               minutesHigh: WHOGuideline.upperMinutesPerWeek,
+                                               strengthDaysLow: WHOGuideline.strengthDaysPerWeek,
+                                               strengthDaysHigh: WHOGuideline.strengthDaysPerWeek)
 
     /// The target for a focus, or nil under 18, where the WHO asks for 60 minutes a day and an adult target
     /// would be wrong (Q21). `ownWeeklyMinutes` is a weekly-minutes goal the wearer set, which wins (Q33).
@@ -192,16 +214,18 @@ public struct EnoughTarget: Equatable, Sendable {
         if let age, age < 18 { return nil }
         let balance = (age ?? 0) >= 65
         var target: EnoughTarget
+        let floor = WHOGuideline.minutesPerWeek, upper = WHOGuideline.upperMinutesPerWeek
+        let days = WHOGuideline.strengthDaysPerWeek
         switch focus {
         case .loseWeight:
             // ACSM 2009: more than 250 minutes a week for clinically significant loss; never under the floor.
-            target = EnoughTarget(minutesLow: 250, minutesHigh: 300, strengthDaysLow: 2, strengthDaysHigh: 2,
-                                  balanceHint: balance)
+            target = EnoughTarget(minutesLow: max(250, floor), minutesHigh: upper, strengthDaysLow: days,
+                                  strengthDaysHigh: days, balanceHint: balance)
         case .strength:
-            target = EnoughTarget(minutesLow: 150, minutesHigh: 300, strengthDaysLow: 2, strengthDaysHigh: 3,
+            target = EnoughTarget(minutesLow: floor, minutesHigh: upper, strengthDaysLow: days, strengthDaysHigh: days + 1,
                                   balanceHint: balance)
         case .fitness, .health:
-            target = EnoughTarget(minutesLow: 150, minutesHigh: 300, strengthDaysLow: 2, strengthDaysHigh: 2,
+            target = EnoughTarget(minutesLow: floor, minutesHigh: upper, strengthDaysLow: days, strengthDaysHigh: days,
                                   balanceHint: balance)
         }
         if let own = ownWeeklyMinutes, own > 0 {
