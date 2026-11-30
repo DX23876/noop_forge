@@ -190,7 +190,7 @@ final class CoachTagesbildTests: XCTestCase {
     }
 
     func testEveryAdviceHasAHeadlineAndAReasonAndAStableKey() {
-        let reasons: [AdviceReason] = [.illness, .strainedRecovery, .lowCharge, .strengthWellAbove, .cardioWellAbove,
+        let reasons: [AdviceReason] = [.safety, .illness, .strainedRecovery, .lowCharge, .strengthWellAbove, .cardioWellAbove,
                                        .bothWellAbove, .planned, .plannedShorter, .behindGoal, .steady, .noNight]
         var keys = Set<String>()
         for reason in reasons {

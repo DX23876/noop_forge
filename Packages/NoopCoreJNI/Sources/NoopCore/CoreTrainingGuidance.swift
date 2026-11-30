@@ -91,6 +91,8 @@ enum CoreTrainingGuidance {
         var askRating: Rating?
         var food: Food
         var movablePlan: Movable?
+        /// The safety layer's constraints and notes (`TrainingSafety.Constraints`), as the iPhone reads them.
+        var safety: TrainingSafety.Constraints
     }
 
     struct Movable: Encodable {
@@ -109,6 +111,9 @@ enum CoreTrainingGuidance {
         o.age = (args["age"] as? NSNumber)?.intValue
         o.pulseUnreliable = args["pulseUnreliable"] as? Bool ?? false
         o.unwell = args["unwell"] as? Bool ?? false
+        // The safety record as Android keeps it, under the same key and in the same JSON as the iPhone.
+        o.safety = TrainingSafety.Settings.decode(args["safety"] as? String)
+        o.periodOverdue = args["periodOverdue"] as? Bool ?? false
         o.plannedTitle = args["plannedTitle"] as? String
         o.firstWeekday = CoreTrainingWeek.weekStart(args).firstWeekday
         o.foodGoalKcal = double("foodGoalKcal")
@@ -164,7 +169,8 @@ enum CoreTrainingGuidance {
                                                 startTs: $0.startTs, endTs: $0.endTs) },
             food: Food(ateTooLittle: s.food.ateTooLittle, ateOverPlan: s.food.ateOverPlan,
                        proteinLow: s.food.proteinLow, completeDays: s.food.completeDays),
-            movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) })
+            movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) },
+            safety: s.safety)
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

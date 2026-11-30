@@ -40,7 +40,8 @@ final class CardioEvidenceTests: XCTestCase {
         let display = CardioEvidence.display(estimates: estimates, apple: apple(latestBack: 35), through: today)
         XCTAssertEqual(display.primary?.segment, "apple-health")
         XCTAssertEqual(display.primary?.day, WeeklyDigestEngine.addDays(today, -35))
-        XCTAssertEqual(display.measured?.note, .watchTendsToReadLow)
+        // No "watch reads low" note until a source backs it (§9.6, `MeasuredVO2.watchNoteVerified`).
+        XCTAssertNil(display.measured?.note)
         XCTAssertEqual(display.labEstimate?.value, 52)
         XCTAssertNil(display.appleLatest)
     }

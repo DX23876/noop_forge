@@ -13,6 +13,8 @@ object TrainingGuidancePrefs {
     const val MORNING_ADVICE = "trainingLoad.morningAdvice"
     const val MORNING_ADVICE_DAY = "trainingLoad.morningAdviceDay"
     const val LAB_INSTRUMENTS = "trainingLoad.labInstruments"
+    /** The safety record (`TrainingSafety.settingsKey` in the core): warning signs, pregnancy, pulse medication. */
+    const val SAFETY = "training.safety"
 
     /** The illness signal is raised, as the app last evaluated it (`AppViewModel`). In memory only. */
     @Volatile var illnessRaised: Boolean = false
@@ -57,6 +59,8 @@ object CoreTrainingGuidance {
             .put("age", profile.age)
             .put("pulseUnreliable", prefs.getBoolean(TrainingGuidancePrefs.PULSE_UNRELIABLE, false))
             .put("unwell", TrainingGuidancePrefs.illnessRaised)
+            // The safety record (`TrainingSafety` in the core), stored as the iPhone stores it.
+            .put("safety", prefs.getString(TrainingGuidancePrefs.SAFETY, null) ?: "{}")
             .put("firstWeekday", if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2)
             .apply {
                 prefs.getString(TrainingGuidancePrefs.FOCUS, null)?.takeIf { it.isNotEmpty() }?.let { put("focus", it) }

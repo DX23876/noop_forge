@@ -104,6 +104,8 @@ object BackupSettingsCodec {
         "notif.training.mode" to Kind.STRING,
         "notif.quietTimes" to Kind.STRING,
         "cycle.context" to Kind.STRING,
+        // The safety record (`TrainingSafety` in the core) as one JSON string, under the iPhone's key.
+        "training.safety" to Kind.STRING,
     )
 
     /**
@@ -173,7 +175,7 @@ object BackupSettingsBridge {
     /** Whitelisted strings `noop_prefs` keeps under their canonical names, exported and restored as they are. */
     internal val PLAIN_STRING_KEYS = listOf("training.weightUnit", "energy.bmrFormulaLog", "energy.measuredBMR",
                                             "energy.scaleCorrection", "food.plan", "notif.training.mode",
-                                            "notif.quietTimes", "cycle.context")
+                                            "notif.quietTimes", "cycle.context", "training.safety")
     /** Whitelisted numbers `noop_prefs` keeps as floats under their canonical names (the Food page's goal). */
     internal val FLOAT_KEYS = listOf("food.goal.kcal", "food.goal.proteinPercent", "food.goal.carbsPercent",
                                      "food.goal.fatPercent")

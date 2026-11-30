@@ -29,6 +29,7 @@ enum TrainingGuidanceText {
     static func headline(_ advice: MorningAdviceReading) -> String {
         if advice.state == .waitingForNight { return String(localized: "Last night isn't in yet") }
         switch advice.reason {
+        case .safety: return String(localized: "Rest today and have it checked")
         case .illness, .strainedRecovery: return String(localized: "Recover today")
         case .lowCharge, .bothWellAbove: return String(localized: "Take it easy today")
         case .cardioWellAbove: return String(localized: "Strength rather than cardio today")
@@ -55,6 +56,8 @@ enum TrainingGuidanceText {
         case .done, .ready: break
         }
         switch advice.reason {
+        case .safety:
+            return String(localized: "You reported a warning sign. Training waits until a doctor has looked at it or it has gone.")
         case .illness:
             return String(localized: "Your body is showing that it is fighting something. Rest helps you more right now than any training.")
         case .strainedRecovery:

@@ -25,6 +25,8 @@ public enum AdviceStance: String, Sendable, Codable, Equatable, CaseIterable {
 
 /// The rule that decided the advice, so every surface can give the same reason.
 public enum AdviceReason: String, Sendable, Codable, Equatable {
+    /// A warning sign is open (`TrainingSafety`, Q67): rest, and a doctor should look.
+    case safety
     case illness
     case strainedRecovery
     case lowCharge
@@ -74,14 +76,19 @@ public struct MorningAdviceInput: Equatable, Sendable {
     /// Complete food days well under plan during a heavy week (Q38): never push.
     public var ateTooLittle: Bool
     public var trainedToday: Bool
+    /// A warning sign is open (`TrainingSafety.Constraints.stop`): rest before every other rule.
+    public var safetyStop: Bool
+    /// The safety layer holds pushing back (pregnancy, postpartum, RED-S): never "push".
+    public var noPush: Bool
 
     public init(charge: Double?, night: AdviceNight, unwell: Bool = false, recovery: RecoveryState = .unknown,
                 strengthBand: RelativeLoadBand? = nil, cardioBand: RelativeLoadBand? = nil,
                 plannedToday: Bool = false, behindGoal: Bool = false, ateTooLittle: Bool = false,
-                trainedToday: Bool = false) {
+                trainedToday: Bool = false, safetyStop: Bool = false, noPush: Bool = false) {
         self.charge = charge; self.night = night; self.unwell = unwell; self.recovery = recovery
         self.strengthBand = strengthBand; self.cardioBand = cardioBand; self.plannedToday = plannedToday
         self.behindGoal = behindGoal; self.ateTooLittle = ateTooLittle; self.trainedToday = trainedToday
+        self.safetyStop = safetyStop; self.noPush = noPush
     }
 }
 
@@ -138,7 +145,7 @@ public enum MorningAdvice {
     public static let highCharge = 67.0
 
     /// The day's advice. The first rule that applies decides (Q22):
-    /// 1. unwell: rest; 2. recovery strained while a lane is well above usual: rest; 3. Charge under 34: easy;
+    /// 0. a warning sign is open (`TrainingSafety`): rest; 1. unwell: rest; 2. recovery strained while a lane is well above usual: rest; 3. Charge under 34: easy;
     /// 4. one lane well above usual: easy for that lane, the other stays free; 5. a planned session: steady,
     /// shorter or lighter at a middle Charge; 6. behind the goal with Charge from 67, recovery not strained:
     /// push; 7. otherwise steady. Without a measured night the advice never pushes.
@@ -150,7 +157,9 @@ public enum MorningAdvice {
         let stance: AdviceStance
         let reason: AdviceReason
         var limited: TrainingLaneKind? = nil
-        if input.unwell {
+        if input.safetyStop {
+            (stance, reason) = (.rest, .safety)
+        } else if input.unwell {
             (stance, reason) = (.rest, .illness)
         } else if input.recovery == .strained && anyWellAbove {
             (stance, reason) = (.rest, .strainedRecovery)
@@ -166,7 +175,7 @@ public enum MorningAdvice {
             if let c = chargeKnown, c < highCharge { (stance, reason) = (.steady, .plannedShorter) }
             else { (stance, reason) = (.steady, .planned) }
         } else if input.behindGoal, let c = chargeKnown, c >= highCharge, input.recovery != .strained,
-                  !input.ateTooLittle {
+                  !input.ateTooLittle, !input.noPush {
             (stance, reason) = (.push, .behindGoal)
         } else if input.night == .missing {
             (stance, reason) = (.steady, .noNight)
@@ -185,6 +194,7 @@ public enum MorningAdvice {
     public static func held(_ computed: MorningAdviceReading, given: MorningAdviceReading?) -> MorningAdviceReading {
         guard let given, computed.state != .waitingForNight else { return computed }
         if computed.reason == .illness && given.reason != .illness { return computed }
+        if computed.reason == .safety && given.reason != .safety { return computed }
         if given.reason == .noNight && computed.reason != .noNight { return computed }
         return given.with(state: computed.state)
     }

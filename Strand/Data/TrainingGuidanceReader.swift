@@ -42,6 +42,11 @@ enum TrainingGuidanceReader {
         /// fast-loss checks.
         var weightTrendKgPerWeek: Double? = nil
         var latestWeightKg: Double? = nil
+        /// What the wearer told the safety layer (`TrainingSafety.Settings`, Q67, Q68), as stored under
+        /// `TrainingSafety.settingsKey` on both platforms.
+        var safety = TrainingSafety.Settings()
+        /// Cycle tracking says the period is late or missing (one of the three RED-S signs).
+        var periodOverdue = false
     }
 
     struct MovablePlan: Sendable, Equatable {
@@ -73,6 +78,9 @@ enum TrainingGuidanceReader {
         let food: TrainingFoodSignals.Signals
         /// Today's planned session that goes against the advice and can be moved to tomorrow on a tap (Q17, Q27).
         let movablePlan: MovablePlan?
+        /// What the safety layer holds back today and which notes it shows (`TrainingSafety`, Q67, Q68). Every
+        /// planner and surface reads these, never the settings themselves.
+        var safety = TrainingSafety.Constraints()
         /// The weight trend over three weeks in kilograms a week and the latest weight, read in the core so both
         /// platforms see the same stall and fast-loss checks.
         let weightTrendKgPerWeek: Double?
@@ -100,6 +108,9 @@ enum TrainingGuidanceReader {
     static func read(reader: StoreReader, days: [DailyMetric], options: Options,
                      now: Int = Int(Date().timeIntervalSince1970), precomputed: Precomputed? = nil,
                      cache: CardioLoadCache = CardioLoadCache(), defaults: UserDefaults = .standard) async -> Snapshot {
+        var options = options
+        // Q68: a "yes" to the medication question puts the pulse aside exactly like the wearer's own switch.
+        if options.safety.pulseMedication == true { options.pulseUnreliable = true }
         let offset = TimeZone.current.secondsFromGMT()
         let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
         let lookback = lookbackDays
@@ -177,11 +188,16 @@ enum TrainingGuidanceReader {
             Self.apply(primary, to: &planned)
         }
         let charge: Double? = todayRow?.recovery
+        let safety = TrainingSafety.constraints(options.safety, TrainingSafety.Inputs(
+            age: options.age, inDeficit: options.dietDirection == .lose,
+            highTrainingVolume: [strengthBand, cardioBand].contains(.muchHigher),
+            periodOverdue: options.periodOverdue))
         let input = MorningAdviceInput(
             charge: charge, night: night, unwell: unwell,
             recovery: recovery, strengthBand: strengthBand, cardioBand: cardioBand,
             plannedToday: planned.plannedTitle != nil, behindGoal: behind,
-            ateTooLittle: food.ateTooLittle, trainedToday: trainedToday)
+            ateTooLittle: food.ateTooLittle, trainedToday: trainedToday,
+            safetyStop: safety.stop, noPush: safety.noPush)
         // The first ready advice holds for the day (Q15).
         let given = TrainingGuidanceAdviceStore.load(day: today, defaults: defaults)
         let advice = MorningAdvice.held(MorningAdvice.resolve(input), given: given)
@@ -198,7 +214,7 @@ enum TrainingGuidanceReader {
                         askRating: ratingToAsk(sessions: sessions, ratings: ratings, today: today, offset: offset,
                                                now: now),
                         food: food,
-                        movablePlan: movable(options: planned, advice: advice, today: today),
+                        movablePlan: movable(options: planned, advice: advice, today: today), safety: safety,
                         weightTrendKgPerWeek: weight.trend, latestWeightKg: weight.latest)
     }
 
