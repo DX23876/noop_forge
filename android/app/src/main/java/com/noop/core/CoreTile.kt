@@ -132,16 +132,16 @@ object CoreTile {
         companion object { val none = History(emptyList(), emptyList(), null) }
     }
 
-    /**
-     * The window is the core's too: how far back a tile reads is part of "where its history comes from",
-     * and four measures need a year rather than the usual sixty days (`TileMeasures.windowDays`).
-     */
     /** The VO₂max the wearer entered (day, ml/kg/min), as the profile keeps it; null when none is set. */
     fun manualVO2(context: android.content.Context): Pair<String, Double>? {
         val p = com.noop.ui.ProfileStore.from(context)
         return if (p.vo2maxManual > 0 && p.vo2maxManualDay.length == 10) p.vo2maxManualDay to p.vo2maxManual else null
     }
 
+    /**
+     * The window is the core's too: how far back a tile reads is part of "where its history comes from",
+     * and four measures need a year rather than the usual sixty days (`TileMeasures.windowDays`).
+     */
     fun history(key: String, skinTempPrefer: String? = null, manualVO2: Pair<String, Double>? = null): History {
         if (!SwiftCore.available) return History.none
         val args = JSONObject().put("key", key)

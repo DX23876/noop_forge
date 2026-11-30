@@ -207,7 +207,7 @@ private fun BatteryGlyph(state: StrapBatteryState, tint: Color) {
             Box(Modifier.width(7.dp).height(26.dp).background(rim, CircleShape))
         }
         if (state is StrapBatteryState.Charge) {
-            Text("${Math.round(state.pct)} %", style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold),
+            Text(stringResource(R.string.forge_ed_pct, Math.round(state.pct).toInt()), style = Forge.type.title1.copy(fontSize = 40.sp, fontWeight = FontWeight.Bold),
                  color = Forge.colors.text)
         }
     }
@@ -239,7 +239,7 @@ private fun BatteryHistory(samples: List<Pair<Long, Double>>, tint: Color) {
                     drawPath(line, tint, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
                 }
                 Column(Modifier.fillMaxHeight().padding(start = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                    listOf(100, 50, 0).forEach { Text("$it %", style = Forge.type.caption, color = label) }
+                    listOf(100, 50, 0).forEach { Text(stringResource(R.string.forge_ed_pct, it), style = Forge.type.caption, color = label) }
                 }
             }
         }

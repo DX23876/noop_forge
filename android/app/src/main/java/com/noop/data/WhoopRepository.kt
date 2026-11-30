@@ -2133,7 +2133,7 @@ class WhoopRepository(
         storedInput(deviceId) { com.noop.core.CoreStoredInputs.appleDaily(deviceId, from, to)?.size }
             ?: dao.appleDailyCount(deviceId, from, to)
 
-    /** All cached daily metrics for a device, oldest first. Feeds com.noop.analytics.IllnessWatch. */
+    /** All cached daily metrics for a device, oldest first. Feeds the core's illness reading (`CoreIllness`). */
     suspend fun days(deviceId: String): List<DailyMetric> =
         storedInput(deviceId) { com.noop.core.CoreStoredInputs.dailyMetrics(deviceId, "0000-01-01", "9999-12-31") }
             ?: dao.days(deviceId)

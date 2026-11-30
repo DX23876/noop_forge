@@ -862,7 +862,7 @@ struct HeadsUpCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(cycleAdjusted ? "\(title). \(localizedIllnessCopy(result)) \(Self.probablyCycle)"
+        .accessibilityLabel(cycleAdjusted ? [title + ".", localizedIllnessCopy(result), Self.probablyCycle].joined(separator: " ")
                                           : "\(title). \(localizedIllnessCopy(result))")
     }
 

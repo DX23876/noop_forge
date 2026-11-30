@@ -29,6 +29,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.ui.rememberPoseStill
 
+/** The animation's debugging label (not UI copy). */
+private const val COACH_PICTURE_TRANSITION = "coachPicture"
+
 /**
  * Fork (DX23876), 2026-11-30: iOS's `CoachPicture`, the coach cards' picture: a symbol large on a disc in a given
  * colour, a faint halo behind it, one small motif on a badge at the upper right, the symbol breathing gently. Drawn,
@@ -39,7 +42,7 @@ import com.noop.ui.rememberPoseStill
 internal fun ForgeCoachPicture(main: ImageVector, accent: ImageVector, tint: Color, modifier: Modifier = Modifier) {
     val still = rememberPoseStill()
     val lift by if (still) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-                else rememberInfiniteTransition(label = "coachPicture").animateFloat(
+                else rememberInfiniteTransition(label = COACH_PICTURE_TRANSITION).animateFloat(
                     0f, 1f, infiniteRepeatable(tween(2400, easing = EaseInOut), RepeatMode.Reverse), label = "lift")
     val surface = Forge.colors.surface
     BoxWithConstraints(modifier.clearAndSetSemantics { }, contentAlignment = Alignment.Center) {

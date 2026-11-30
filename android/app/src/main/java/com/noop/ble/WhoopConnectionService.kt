@@ -23,7 +23,6 @@ import com.noop.alarm.SleepWindowWatcher
 import com.noop.alarm.SmartAlarmScheduler
 import com.noop.alarm.SmartAlarmStore
 import com.noop.analytics.BatteryEstimator
-import com.noop.analytics.IllnessWatch
 import com.noop.analytics.RestScorer
 import com.noop.data.DailyMetric
 import com.noop.location.GpsSession
@@ -101,7 +100,7 @@ internal data class NotifyDayState(
  * 800 day rows or allocating Illness Watch slices for every heart-rate sample.
  */
 internal class NotifyDayStateCache(
-    private val illnessEvaluator: (List<DailyMetric>) -> String? = IllnessWatch::evaluate,
+    private val illnessEvaluator: (List<DailyMetric>) -> String?,
 ) {
     private var cachedDays: List<DailyMetric>? = null
     private var cachedLogicalKey: String? = null
@@ -158,7 +157,8 @@ class WhoopConnectionService : Service() {
     private var notifyJob: Job? = null
 
     /** Daily analytics projection shared across the notification's ~1 Hz live-state ticks. */
-    private val notifyDayStateCache = NotifyDayStateCache()
+    // The early warning from the core's one illness reading (`CoreIllness.alertMessage`), as the app reads it.
+    private val notifyDayStateCache = NotifyDayStateCache { days -> com.noop.core.CoreIllness.alertMessage(this, days) }
 
     /** Watches [GpsSession] and runs the platform location stream while a GPS workout is active. This
      *  is what makes route tracking survive the screen turning off (#215): the collection lives on the

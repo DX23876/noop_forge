@@ -16,7 +16,6 @@ import com.noop.analytics.AnalyticsEngine
 import com.noop.analytics.Baselines
 import com.noop.analytics.ChargeBaselines
 import com.noop.analytics.IllnessSignalEngine
-import com.noop.analytics.IllnessWatch
 import com.noop.analytics.IntelligenceEngine
 import com.noop.analytics.IntelligencePersistence
 import com.noop.analytics.DayCycleIntelligenceIntegration
@@ -1228,13 +1227,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 effortRestingHRToday = kotlinx.coroutines.withContext(Dispatchers.IO) {
                     com.noop.core.CoreLiveEffort.effortRestingHR(logicalKey)
                 } ?: effortRestingHRToday
-                _healthAlert.value =
-                    (if (_illnessWatchEnabled.value && _today.value != null &&
-                        days.lastOrNull()?.day == _today.value?.day
-                    ) {
-                        IllnessWatch.evaluate(days)
-                    } else null)
-                        ?.let { IllnessAlertNotifier.withWindow(appContext, it, days) }
+                // The banner reads the one illness reading in the core (`health.illness`), the one the Heads-Up card
+                // and the iPhone read: a raised or already-unwell level, with "probably your cycle" when the
+                // wearer's own second-half rise lowered it (Q70). The Kotlin rule it replaces is gone (Q76).
+                _healthAlert.value = illnessAlertMessage(days)
                 // EVERY evaluation is reported, raised or clear. The clear-to-raised edge now lives in
                 // the notifier's PERSISTED state (#2586): `_healthAlert` starts null on every ViewModel
                 // build, so gating here made a cold start look like a transition, and the day gate then
@@ -1295,9 +1291,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // v5 skin-temp suite: run the Cycle / Body-clock / Illness-heads-up engines over the same
                 // cached history and publish their RESULTS for the Health hub. The richer IllnessSignalEngine
                 // here is the v5 replacement for AppModel.evaluateIllness's body (the macOS Result analogue);
-                // it COEXISTS with the legacy IllnessWatch banner string above (which the notifier consumes),
-                // so the contract the notification path relies on is untouched. Best-effort — never let a
-                // signals hiccup kill the collector.
+                // the banner above reads the same core reading. Best-effort — never let a signals hiccup kill
+                // the collector.
                 runCatching {
                     lastCircadianBins = circadianActivityBins()
                     val loggedPeriodStarts = CycleTrackingStore(repository).starts()
@@ -3523,7 +3518,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         else WindDownScheduler.cancel(appContext)
     }
 
-    // --- Illness watch (opt-out; the evaluation itself is the pure IllnessWatch.evaluate).
+    // --- Illness watch (opt-out; the evaluation itself is the core's one illness reading).
     // State lives next to _healthAlert above (declaration-order constraint); setter here with
     // the other settings mutators. ---
     fun setIllnessWatchEnabled(enabled: Boolean) {
@@ -3531,18 +3526,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         NoopPrefs.setIllnessWatch(appContext, enabled)
         // Recompute now — the recentDays collector only fires on data changes.
         val days = recentDays.value
-        _healthAlert.value = (if (enabled && _today.value != null &&
-            days.lastOrNull()?.day == _today.value?.day
-        ) {
-            IllnessWatch.evaluate(days)
-        } else null)
-            ?.let { IllnessAlertNotifier.withWindow(appContext, it, days) }
-        // Reported like any other evaluation, because the persisted edge (#2586) is only correct if
-        // EVERY change of state reaches it. Switching the watch off while an alert was raised used to
-        // clear the banner here and leave the stored flag raised, so the next genuine transition —
-        // possibly months later, after switching the watch back on — would be read as "already raised"
-        // and silently suppressed.
-        if (days.size >= 14) IllnessAlertNotifier.onEvaluated(appContext, _healthAlert.value)
+        viewModelScope.launch {
+            _healthAlert.value = illnessAlertMessage(days)
+            // Reported like any other evaluation, because the persisted edge (#2586) is only correct if
+            // EVERY change of state reaches it. Switching the watch off while an alert was raised used to
+            // clear the banner here and leave the stored flag raised, so the next genuine transition —
+            // possibly months later, after switching the watch back on — would be read as "already raised"
+            // and silently suppressed.
+            if (days.size >= 14) IllnessAlertNotifier.onEvaluated(appContext, _healthAlert.value)
+        }
+    }
+
+    /**
+     * The early-warning banner's text from the core's one illness reading (`CoreIllness.read`), or null when the
+     * watch is off, the history is short or the day is not today's, or the level is neither raised nor already
+     * unwell. A level the cycle lowered says so ("probably your cycle"), as the card and the iPhone do.
+     */
+    private suspend fun illnessAlertMessage(days: List<DailyMetric>): String? {
+        if (!_illnessWatchEnabled.value || _today.value == null || days.size < 14 ||
+            days.lastOrNull()?.day != _today.value?.day) return null
+        val text = kotlinx.coroutines.withContext(Dispatchers.IO) {
+            com.noop.core.CoreIllness.alertMessage(appContext, days)
+        } ?: return null
+        return IllnessAlertNotifier.withWindow(appContext, text, days)
     }
 
     /** #hide-cycle: hide/show the cycle-awareness offer. Hiding also stops active tracking, so "hidden"
@@ -3694,7 +3700,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val cycle = if (_cycleTrackingEnabled.value) {
             runCatching { com.noop.core.CoreCycle.phase(appContext) }.getOrNull() ?: com.noop.core.CycleTypes.unavailable
         } else null
-        val illness = runCatching { com.noop.core.CoreIllness.read(appContext, illnessJournalContext(days)) }.getOrNull()
+        val illness = runCatching { com.noop.core.CoreIllness.read(appContext, com.noop.core.CoreIllness.journalContext(days)) }.getOrNull()
         V5HealthSignals.evaluate(cycle = cycle, illness = illness, activityBins = bins, daysObserved = daysObserved)
     }
 
@@ -3736,21 +3742,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val days = recentDays.value
         val bins = freshCircadianBins()
         _v5Signals.value = v5Snapshot(days, bins.first, bins.second)
-    }
-
-    /**
-     * Same-day confounder context for [IllnessSignalEngine] from the day's journal — alcohol / hard-or-late
-     * workout / "feeling unwell" suppress an anomaly so a hangover or a late session never reads as illness.
-     * Lightweight: derived from the latest day's exercise count + the cached "unwell" flag we can see here.
-     * (A fuller journal-tag read lands with the Mind pillar; this keeps the v5 pass honest without new I/O.)
-     */
-    private fun illnessJournalContext(days: List<DailyMetric>): IllnessSignalEngine.Context {
-        val latest = days.lastOrNull()
-        val hardOrLate = (latest?.exerciseCount ?: 0) >= 2
-        return IllnessSignalEngine.Context(
-            hardOrLateWorkout = hardOrLate,
-            alreadyUnwell = false,
-        )
     }
 
     /** Build today's fused multi-device record for [FusedRecordScreen] (v5 Local Multi-Device Fusion).

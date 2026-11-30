@@ -43,7 +43,7 @@ enum TileMeasures {
         ("resp_rate", MetricResolver.whoopSource, .heart),
         // The measured VO₂max (`MeasuredVO2`), never NOOP's estimate; a tile saved with the estimate's key reads
         // this one (`MeasuredVO2.headlineKey`).
-        (MeasuredVO2.measuredKey, MetricResolver.appleHealthSource, .heart),
+        ("vo2max", MetricResolver.appleHealthSource, .heart),
         ("stress", MetricResolver.whoopSource, .heart),
 
         ("weight", "noop-weight", .body),

@@ -22,6 +22,26 @@ object CoreIllness {
         val cycleAdjusted: Boolean,
     )
 
+    /**
+     * The early-warning text the banner and the notification show, from the core's one illness reading: the
+     * reading's own copy when its level is raised or already unwell, with "probably your cycle" when the wearer's own
+     * second-half rise lowered it (Q70); null otherwise. The app and the background service both read it here, so
+     * no rule of its own is left on this phone (Q76). Blocking: call it off the main thread.
+     */
+    fun alertMessage(context: Context, days: List<com.noop.data.DailyMetric>): String? {
+        if (days.size < 14) return null
+        val reading = runCatching { read(context, journalContext(days)) }.getOrNull() ?: return null
+        val level = reading.result.level
+        if (level != IllnessSignalEngine.Level.RAISED && level != IllnessSignalEngine.Level.ALREADY_UNWELL) return null
+        return if (reading.cycleAdjusted)
+            "${reading.result.copy} ${context.getString(com.noop.R.string.illness_probably_cycle)}" else reading.result.copy
+    }
+
+    /** What the journal adds to the reading: a hard or late day (two or more sessions on the latest day). */
+    fun journalContext(days: List<com.noop.data.DailyMetric>): IllnessSignalEngine.Context =
+        IllnessSignalEngine.Context(hardOrLateWorkout = (days.lastOrNull()?.exerciseCount ?: 0) >= 2,
+                                    alreadyUnwell = false)
+
     fun read(context: Context, journal: IllnessSignalEngine.Context): Output? {
         if (!SwiftCore.available) return null
         CoreRead.open(context)

@@ -301,7 +301,7 @@ data class GravitySample(
  * Cached server-computed daily metrics. Swift `dailyMetric` (v4 + v7).
  * Natural key (deviceId, day) where day is "YYYY-MM-DD". All metric columns nullable.
  *
- * Field set/order matches MetricsCache.swift DailyMetric so com.noop.analytics.IllnessWatch
+ * Field set/order matches MetricsCache.swift DailyMetric so the core's illness reading (`CoreIllness`)
  * can read restingHr / avgHrv / recovery / strain / skinTempDevC / respRateBpm / totalSleepMin.
  */
 @Entity(tableName = "dailyMetric", primaryKeys = ["deviceId", "day"])
