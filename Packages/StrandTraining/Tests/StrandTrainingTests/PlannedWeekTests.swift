@@ -37,7 +37,8 @@ final class PlannedWeekTests: XCTestCase {
                        coach("c", day: "2026-12-01", status: .declined),
                        PlannedDay(id: "w", day: "2026-12-04", source: .walkPlan, intent: .easy, family: .walking,
                                   title: "Walk plan", createdAt: 5, updatedAt: 5)]
-        let week = PlannedWeek.resolve(containing: "2026-12-02", weekStart: .monday, plan: plan, entries: entries)
+        let week = PlannedWeek.resolve(containing: "2026-12-02", weekStart: .monday, plan: plan, entries: entries,
+                                       today: "2026-11-30")
         XCTAssertEqual(week.start, "2026-11-30")
         XCTAssertEqual(week.days.map(\.day).first, "2026-11-30")
         XCTAssertEqual(week.days.count, 7)
@@ -60,7 +61,7 @@ final class PlannedWeekTests: XCTestCase {
         let workout = NativeWorkout(id: UUID(), title: "Push", startedAt: 0, endedAt: 60, plannedDay: "2026-11-30",
                                     routineIds: [push.id], exercises: [], tracker: nil)
         let week = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan, entries: [],
-                                       workouts: [workout])
+                                       workouts: [workout], today: "2026-11-30")
         XCTAssertEqual(week.days[0].items.first?.status, .done)
         XCTAssertNil(week.days[0].primary)
     }
@@ -68,7 +69,8 @@ final class PlannedWeekTests: XCTestCase {
     func testCoachFirstElseRoutine() {
         let plan = TrainingPlan(routines: [push], schedule: [.monday: [push.id]])
         let done = coach("done", day: "2026-11-30", status: .done)
-        let week = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan, entries: [done])
+        let week = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan, entries: [done],
+                                       today: "2026-11-30")
         XCTAssertEqual(week.days[0].primary?.source, .routine, "a finished coach session gives way to the routine")
     }
 
@@ -85,7 +87,7 @@ final class PlannedWeekTests: XCTestCase {
         XCTAssertFalse(mobility.isTrainingDayForDiet)
         let plan = TrainingPlan(routines: [push], schedule: [.saturday: [push.id]])
         let week = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan,
-                                       entries: [strength, hardRun, easyWalk, skipped, mobility])
+                                       entries: [strength, hardRun, easyWalk, skipped, mobility], today: "2026-11-30")
         XCTAssertEqual(week.days.filter(\.isTrainingDayForDiet).map(\.day),
                        ["2026-11-30", "2026-12-01", "2026-12-05"])
     }
@@ -96,9 +98,18 @@ final class PlannedWeekTests: XCTestCase {
         stretch.programId = programId
         let plan = TrainingPlan(routines: [stretch], schedule: [.monday: [stretch.id]])
         let week = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan,
-                                       programKinds: [programId: .mobility], entries: [])
+                                       programKinds: [programId: .mobility], entries: [], today: "2026-11-30")
         XCTAssertEqual(week.days[0].items.first?.intent, .mobility)
         XCTAssertEqual(week.days[0].items.first?.family, .mobility)
         XCTAssertFalse(week.days[0].isTrainingDayForDiet)
+    }
+
+    func testAPastRoutineNothingWasRunFromIsMissedNotOpen() {
+        let plan = TrainingPlan(routines: [push], schedule: [.monday: [push.id], .friday: [push.id]])
+        let week = PlannedWeek.resolve(containing: "2026-12-02", weekStart: .monday, plan: plan, entries: [],
+                                       today: "2026-12-02")
+        XCTAssertEqual(week.days[0].items.first?.status, .skipped, "Monday is over and nothing was run")
+        XCTAssertNil(week.days[0].primary, "a missed routine is no longer to do")
+        XCTAssertEqual(week.days[4].items.first?.status, .planned, "Friday is still ahead")
     }
 }

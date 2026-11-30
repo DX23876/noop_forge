@@ -111,7 +111,7 @@ extension Repository {
             o.dietStartDay = plan.startDay
         }
         // Today's planned session is read by the guidance itself from the one plan (`PlannedWeek`).
-        o.firstWeekday = (TrainingWeekStart(rawValue: d.string(forKey: "training.weekStartsOn") ?? "") ?? .monday) == .monday ? 2 : 1
+        o.firstWeekday = TrainingWeekStart.stored(d).firstWeekday
         // The weight trend is read in the core (`TrainingGuidanceReader.weightTrend`), the same on both platforms.
         return o
     }

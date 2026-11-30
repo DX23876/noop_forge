@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// The diet planner on Android (decision 2026-11-09): the plan's targets, forecast, suggestions and weekly look,
@@ -84,8 +85,10 @@ enum CoreDietPlan {
     }
 
     static func trainingDays(reader: StoreReader, dismissed: [String], now: Int,
-                             history known: ResolvedStrengthHistory? = nil) async -> DietTrainingDays {
-        await DietDayContext.trainingDays(reader: reader, dismissed: dismissed, now: now, history: known)
+                             history known: ResolvedStrengthHistory? = nil,
+                             weekStart: TrainingWeekStart = DietTrainingPlan.weekStart()) async -> DietTrainingDays {
+        await DietDayContext.trainingDays(reader: reader, dismissed: dismissed, now: now, history: known,
+                                          weekStart: weekStart)
     }
 
     /// The main lifts' change since `since`, as iOS's `ForgeFoodModel` reads it for the plan.
@@ -177,7 +180,8 @@ enum CoreDietPlan {
             let r = ctx.day
             let complete = ctx.complete
             let training = await trainingDays(reader: reader, dismissed: args["dismissedWorkouts"] as? [String] ?? [],
-                                              now: Int(Date().timeIntervalSince1970), history: ctx.history)
+                                              now: Int(Date().timeIntervalSince1970), history: ctx.history,
+                                              weekStart: CoreTrainingWeek.weekStart(args))
             let isComplete = ((try? await store.foodCompleteDays(from: day, to: day)) ?? []).contains(day)
             var wire = DayWire(result: r.result, dayKcal: r.calories.kcal, dayMacros: r.macros, phase: r.phase.rawValue,
                                activeBonusKcal: r.activeBonusKcal, isTrainingDay: r.isTrainingDay, planBurnKcal: r.planBurnKcal,
@@ -319,7 +323,8 @@ enum CoreDietPlan {
             // from logged strength training (`DietTrainingDays.usualWeekdays`), as iOS's `ForgeFoodModel` reads them.
             let now = Date()
             let training = await trainingDays(reader: reader, dismissed: args["dismissedWorkouts"] as? [String] ?? [],
-                                              now: Int(now.timeIntervalSince1970))
+                                              now: Int(now.timeIntervalSince1970),
+                                              weekStart: CoreTrainingWeek.weekStart(args))
             let until = Calendar.current.date(byAdding: .day, value: 6, to: now).map(StoreReader.localDayKey) ?? today
             let planned = training.planned.filter { $0 >= today && $0 <= until }.sorted()
             struct Wire: Encodable { var plannedThisWeek: [String]; var usualWeekdays: [Int] }

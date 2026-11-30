@@ -8,6 +8,10 @@ import WhoopStore
 /// it moved to. Read by family and intent (`PlannedDay.isTrainingDayForDiet`), never by words in the coach's free
 /// text, so the wearer's language cannot change which days count. Passed to the core as `DietTrainingDays.planned`,
 /// so the core reads no store. Shared with the Android core (`CoreFood`).
+///
+/// A routine of the active plans counts only from today (or from the day its plan was activated, when that is
+/// later) onward: a plan is a promise about the days ahead, so its weekdays are never projected into the past, where
+/// the logged workouts (`DietTrainingDays.logged`) say what happened (decisions 2026-11-30).
 enum DietTrainingPlan {
     /// Days before and after today the planned training days are read for: the diet's expenditure window behind
     /// and the coming weeks the Food page shows ahead.
@@ -18,21 +22,34 @@ enum DietTrainingPlan {
         let from = PlannedWeek.addDays(today, -daysBack)
         let to = PlannedWeek.addDays(today, daysAhead)
         let plan = (try? await store.trainingPlan(weekStartsOn: weekStart)) ?? TrainingPlan()
-        let kinds = Dictionary(((try? await store.trainingPrograms()) ?? []).map { ($0.id, $0.kind) },
-                               uniquingKeysWith: { first, _ in first })
+        let programs = (try? await store.trainingPrograms()) ?? []
+        let kinds = Dictionary(programs.map { ($0.id, $0.kind) }, uniquingKeysWith: { first, _ in first })
+        let starts = Dictionary(programs.compactMap { p in p.block?.startedOn.map { (p.id, $0) } },
+                                uniquingKeysWith: { first, _ in first })
         let entries = (try? await store.plannedDays(from: from, to: to)) ?? []
-        return days(from: from, to: to, weekStart: weekStart, plan: plan, programKinds: kinds, entries: entries)
+        return days(from: from, to: to, weekStart: weekStart, plan: plan, programKinds: kinds, entries: entries,
+                    today: today, programStarts: starts)
     }
 
-    /// The pure half: every day from `from` through `to` whose planned week holds diet training.
+    /// The pure half: every day from `from` through `to` whose planned week holds diet training. A routine counts
+    /// only on a day at or after both `today` and its plan's activation day (`programStarts`, by plan id).
     static func days(from: String, to: String, weekStart: TrainingWeekStart, plan: TrainingPlan,
-                     programKinds: [UUID: TrainingProgramKind], entries: [PlannedDay]) -> Set<String> {
+                     programKinds: [UUID: TrainingProgramKind], entries: [PlannedDay], today: String,
+                     programStarts: [UUID: String] = [:]) -> Set<String> {
+        let programOfRoutine = Dictionary(plan.routines.compactMap { r in r.programId.map { (r.id, $0) } },
+                                          uniquingKeysWith: { first, _ in first })
+        func counts(_ item: PlannedDay) -> Bool {
+            guard item.source == .routine else { return true }
+            let activated = item.routineId.flatMap { programOfRoutine[$0] }.flatMap { programStarts[$0] }
+            return item.day >= max(today, activated ?? today)
+        }
         var out = Set<String>()
         var cursor = PlannedWeek.weekStart(containing: from, weekStart: weekStart)
         while cursor <= to {
             let week = PlannedWeek.resolve(containing: cursor, weekStart: weekStart, plan: plan,
-                                           programKinds: programKinds, entries: entries)
-            for day in week.days where day.day >= from && day.day <= to && day.isTrainingDayForDiet {
+                                           programKinds: programKinds, entries: entries, today: today)
+            for day in week.days where day.day >= from && day.day <= to
+                && day.items.contains(where: { counts($0) && $0.isTrainingDayForDiet }) {
                 out.insert(day.day)
             }
             cursor = PlannedWeek.addDays(cursor, 7)
@@ -40,8 +57,8 @@ enum DietTrainingPlan {
         return out
     }
 
-    /// The week start the wearer's calendar uses (`Calendar.firstWeekday`: 1 Sunday, 2 Monday).
-    static func weekStart(firstWeekday: Int = Calendar.current.firstWeekday) -> TrainingWeekStart {
-        firstWeekday == 1 ? .sunday : .monday
+    /// The wearer's training week start (`TrainingWeekStart.stored`), the one the week strip and the guidance read.
+    static func weekStart(defaults: UserDefaults = .standard) -> TrainingWeekStart {
+        TrainingWeekStart.stored(defaults)
     }
 }

@@ -32,7 +32,8 @@ enum CoreTrainingWeek {
     }
 
     static func weekStart(_ args: [String: Any]) -> TrainingWeekStart {
-        ((args["firstWeekday"] as? NSNumber)?.intValue ?? Calendar.current.firstWeekday) == 1 ? .sunday : .monday
+        if let n = (args["firstWeekday"] as? NSNumber)?.intValue { return TrainingWeekStart(firstWeekday: n) }
+        return TrainingWeekStart.resolve(stored: args["weekStartsOn"] as? String)
     }
 
     /// `plan.week`: the planned week containing `day` (default today), honouring the week start.
@@ -48,7 +49,8 @@ enum CoreTrainingWeek {
         let ts = Int(now.timeIntervalSince1970)
         let workouts = (try? await store.nativeWorkouts(from: ts - 21 * 86_400, to: ts + 21 * 86_400)) ?? []
         let week = PlannedWeek.resolve(containing: day, weekStart: start, plan: plan, programKinds: kinds,
-                                       entries: entries, workouts: workouts)
+                                       entries: entries, workouts: workouts,
+                                       today: StoreReader.localDayKey(now))
         return wire(week)
     }
 
@@ -72,7 +74,13 @@ enum CoreTrainingWeek {
     /// coach entry changes through `coach.plan.*` so the plan book and its rows never part.
     static let writableSources: Set<PlannedDay.Source> = [.runPlan, .walkPlan]
 
-    /// `plan.day.save`: writes one run- or walk-plan entry (a new id when none is given). Nil when refused.
+    /// The statuses a run- or walk-plan entry can be given. `proposed` and `declined` belong to the coach's
+    /// suggestions, which these planners never make.
+    static let writableStatuses: Set<PlannedDay.Status> = [.planned, .done, .skipped, .moved]
+
+    /// `plan.day.save`: writes one run- or walk-plan entry (a new id when none is given). Nil when refused, which
+    /// includes a status outside `writableStatuses`. Moving an open entry to another day makes it `.moved`, with
+    /// the day it was first planned for in `movedFrom`, unless the call sets a status itself.
     static func save(_ args: [String: Any], store: WhoopStore, now: Date = Date()) async -> PlannedDayWire? {
         guard let source = (args["source"] as? String).flatMap(PlannedDay.Source.init(rawValue:)),
               writableSources.contains(source),
@@ -80,6 +88,16 @@ enum CoreTrainingWeek {
         let id = (args["id"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? UUID().uuidString
         let existing = try? await store.plannedDay(id: id)
         if let existing, !writableSources.contains(existing.source) { return nil }
+        let asked: PlannedDay.Status?
+        if let raw = args["status"] as? String {
+            guard let s = PlannedDay.Status(rawValue: raw), writableStatuses.contains(s) else { return nil }
+            asked = s
+        } else {
+            asked = nil
+        }
+        let movedDay = existing.map { $0.day != day } ?? false
+        let status: PlannedDay.Status = asked
+            ?? (movedDay && existing?.status.isOpen == true ? .moved : existing?.status ?? .planned)
         let stamp = Int(now.timeIntervalSince1970)
         let entry = PlannedDay(
             id: id, day: day, source: source,
@@ -88,7 +106,7 @@ enum CoreTrainingWeek {
             title: args["title"] as? String ?? existing?.title ?? "",
             durationMin: (args["durationMin"] as? NSNumber)?.intValue ?? existing?.durationMin,
             zone: (args["zone"] as? NSNumber)?.intValue ?? existing?.zone,
-            status: (args["status"] as? String).flatMap(PlannedDay.Status.init(rawValue:)) ?? existing?.status ?? .planned,
+            status: status,
             movedFrom: existing.flatMap { $0.day != day ? ($0.movedFrom ?? $0.day) : $0.movedFrom },
             completionEvidence: args["completionEvidence"] as? String ?? existing?.completionEvidence,
             skipReason: args["skipReason"] as? String ?? existing?.skipReason,

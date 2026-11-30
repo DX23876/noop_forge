@@ -220,24 +220,30 @@ enum TrainingGuidanceReader {
     /// run plan, walk plan) is the "committed coach session, else routine" rule this reader used to apply by hand.
     /// A routine a saved workout of today was run from is done and no longer the session.
     static func plannedToday(store: WhoopStore, today: String, now: Int, firstWeekday: Int) async -> PlannedDay? {
-        let weekStart: TrainingWeekStart = firstWeekday == 1 ? .sunday : .monday
+        let weekStart = TrainingWeekStart(firstWeekday: firstWeekday)
         guard let plan = try? await store.trainingPlan(weekStartsOn: weekStart) else { return nil }
         let kinds = Dictionary(((try? await store.trainingPrograms()) ?? []).map { ($0.id, $0.kind) },
                                uniquingKeysWith: { first, _ in first })
         let entries = (try? await store.plannedDays(from: today, to: today)) ?? []
         let workouts = (try? await store.nativeWorkouts(from: now - 2 * 86_400, to: now + 86_400)) ?? []
         let week = PlannedWeek.resolve(containing: today, weekStart: weekStart, plan: plan, programKinds: kinds,
-                                       entries: entries, workouts: workouts)
+                                       entries: entries, workouts: workouts, today: today)
         return week.days.first { $0.day == today }?.primary
     }
 
     /// Fills the options from today's planned entry. Only a coach session can be moved to tomorrow on a tap, so
     /// only it carries its id.
+    ///
+    /// A routine sets the title only, as before the one plan (Q76): its intent is not one anybody chose but the one
+    /// `PlannedWeek` derives from its plan's kind (`.moderate` for every strength routine), and reading that as an
+    /// explicit "moderate" would mark an ordinary routine as clashing with a rest day. An entry whose planner sets the
+    /// intent (the coach, the run and the walk plan) carries it.
     static func apply(_ entry: PlannedDay, to o: inout Options) {
         o.plannedTitle = entry.source == .coach ? WorkoutSource.localizedDisplaySport(entry.title) : entry.title
         o.plannedProposalId = entry.source == .coach ? UUID(uuidString: entry.id) : nil
-        o.plannedHard = entry.intent == .hard
-        o.plannedModerate = entry.intent == .moderate
+        let explicitIntent = entry.source != .routine
+        o.plannedHard = explicitIntent && entry.intent == .hard
+        o.plannedModerate = explicitIntent && entry.intent == .moderate
     }
 
     /// The planned session a held-back day offers to move: a hard one on an easy day, anything above easy on a rest
@@ -354,22 +360,27 @@ enum TrainingGuidanceReader {
         return starts.map { start in
             let end = WeeklyDigestEngine.addDays(start, 6)
             var hrMinutes = 0, everyday = 0, rated = 0, strengthCount = 0
+            var byDay: [String: Int] = [:]
             var cursor = start
             while cursor <= end && cursor <= today {
                 let m = stored[cursor] ?? ActiveMinutesDay()
                 let e = m.everydayModerate + 2 * m.everydayVigorous
                 let s = m.sessionModerate + 2 * m.sessionVigorous
+                var dayMinutes = ratedByDay[cursor] ?? 0
                 if !options.pulseUnreliable {
-                    hrMinutes += max(0, s - (replacedByDay[cursor] ?? 0)) + e + (traceByDay[cursor] ?? 0)
+                    let hr = max(0, s - (replacedByDay[cursor] ?? 0)) + e + (traceByDay[cursor] ?? 0)
+                    hrMinutes += hr
                     everyday += e
+                    dayMinutes += hr
                 }
                 rated += ratedByDay[cursor] ?? 0
+                byDay[cursor] = dayMinutes
                 if strengthDays.contains(cursor) { strengthCount += 1 }
                 cursor = WeeklyDigestEngine.addDays(cursor, 1)
             }
             return EnoughWeek(start: start, equivalentMinutes: hrMinutes + rated, everydayMinutes: everyday,
                               ratedMinutes: rated, strengthDays: strengthCount, target: target,
-                              isComplete: end < today)
+                              isComplete: end < today, minutesByDay: byDay)
         }
     }
 

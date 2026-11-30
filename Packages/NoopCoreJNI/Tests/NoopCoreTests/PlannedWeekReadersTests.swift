@@ -47,6 +47,20 @@ final class PlannedWeekReadersTests: XCTestCase {
         XCTAssertEqual(today?.id, session.id)
     }
 
+    func testARoutineSetsOnlyTheTitleAPlannerIntentCarries() {
+        let routine = PlannedDay(id: "r", day: monday, source: .routine, intent: .moderate, family: .strength,
+                                 title: "Push", createdAt: 1, updatedAt: 1)
+        var options = TrainingGuidanceReader.Options(maxHR: 190, sex: "")
+        TrainingGuidanceReader.apply(routine, to: &options)
+        XCTAssertEqual(options.plannedTitle, "Push")
+        XCTAssertFalse(options.plannedModerate, "a routine's derived intent is nobody's choice")
+        XCTAssertFalse(options.plannedHard)
+        let run = PlannedDay(id: "x", day: monday, source: .runPlan, intent: .moderate, family: .running,
+                             title: "Tempo", createdAt: 1, updatedAt: 1)
+        TrainingGuidanceReader.apply(run, to: &options)
+        XCTAssertTrue(options.plannedModerate)
+    }
+
     func testDietDaysReadFamilyAndIntentNotWords() async throws {
         let store = try await WhoopStore.inMemory()
         _ = try await routinePlan(store, weekday: .wednesday)
@@ -60,7 +74,8 @@ final class PlannedWeekReadersTests: XCTestCase {
         let days = await DietTrainingPlan.days(store: store, today: monday, weekStart: .monday)
         XCTAssertEqual(Set(days.filter { $0 >= monday && $0 <= "2026-12-06" }),
                        Set([monday, "2026-12-02", "2026-12-04"]))
-        XCTAssertTrue(days.contains("2026-11-25"), "the plan's weekday routine counts on earlier weeks too")
+        XCTAssertFalse(days.contains("2026-11-25"),
+                       "a routine is never projected into the past, where the logged workouts say what happened")
     }
 }
 

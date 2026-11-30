@@ -58,6 +58,33 @@ final class CoreTrainingWeekTests: XCTestCase {
         XCTAssertTrue(deleted)
     }
 
+    func testMovingAnEntryMakesItMovedAndOnlyPlanStatusesAreAccepted() async throws {
+        let store = try await WhoopStore.inMemory()
+        let saved = await CoreTrainingWeek.save(["source": "runPlan", "day": "2026-12-01", "title": "Easy run"],
+                                                store: store)
+        let id = try XCTUnwrap(saved?.id)
+        XCTAssertEqual(saved?.status, "planned")
+        let moved = await CoreTrainingWeek.save(["id": id, "source": "runPlan", "day": "2026-12-02"], store: store)
+        XCTAssertEqual(moved?.status, "moved", "a new day without a status reads as moved")
+        XCTAssertEqual(moved?.movedFrom, "2026-12-01")
+        let movedAgain = await CoreTrainingWeek.save(["id": id, "source": "runPlan", "day": "2026-12-04"], store: store)
+        XCTAssertEqual(movedAgain?.movedFrom, "2026-12-01", "the first planned day is kept")
+        for bad in ["proposed", "declined", "nonsense"] {
+            let refused = await CoreTrainingWeek.save(["id": id, "source": "runPlan", "day": "2026-12-04",
+                                                       "status": bad], store: store)
+            XCTAssertNil(refused, "\(bad) is not a run-plan status")
+        }
+        let done = await CoreTrainingWeek.save(["id": id, "source": "runPlan", "day": "2026-12-04", "status": "done"],
+                                               store: store)
+        XCTAssertEqual(done?.status, "done")
+    }
+
+    func testTheWeekStartDefaultsToTheSettingRuleNotTheDeviceCalendar() {
+        XCTAssertEqual(CoreTrainingWeek.weekStart([:]), .monday)
+        XCTAssertEqual(CoreTrainingWeek.weekStart(["weekStartsOn": "sunday"]), .sunday)
+        XCTAssertEqual(CoreTrainingWeek.weekStart(["firstWeekday": 1]), .sunday)
+    }
+
     func testTrainingWeekOnANewStore() async throws {
         let store = try await WhoopStore.inMemory()
         let options = TrainingGuidanceReader.Options(maxHR: 190, sex: "male")

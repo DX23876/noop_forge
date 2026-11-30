@@ -110,7 +110,7 @@ enum CoreTrainingGuidance {
         o.pulseUnreliable = args["pulseUnreliable"] as? Bool ?? false
         o.unwell = args["unwell"] as? Bool ?? false
         o.plannedTitle = args["plannedTitle"] as? String
-        o.firstWeekday = (args["firstWeekday"] as? NSNumber)?.intValue ?? Calendar.current.firstWeekday
+        o.firstWeekday = CoreTrainingWeek.weekStart(args).firstWeekday
         o.foodGoalKcal = double("foodGoalKcal")
         o.proteinGoalG = double("proteinGoalG")
         o.weightTrendKgPerWeek = double("weightTrendKgPerWeek")
