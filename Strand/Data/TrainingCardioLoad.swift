@@ -60,6 +60,13 @@ extension Repository {
         }
     }
 
+    /// The lanes' store reads (`TrainingLoadLanes.history`: the stored WHO minutes and each lane's first history
+    /// day) over the `days` days up to now, the one resolver every lane reader uses.
+    func trainingLaneHistory(days: Int) async -> TrainingLoadLanes.History {
+        guard let store = await storeHandle() else { return .none }
+        return await TrainingLoadLanes.history(reader: storeReader(store), days: days)
+    }
+
     /// Reads the lanes over exactly the history a reading depends on (`TrainingLoadLanes.lookbackDays`),
     /// and publishes only a changed context, so Today does not re-derive on an identical answer.
     func refreshReadinessLoadContext() async {
@@ -71,12 +78,13 @@ extension Repository {
         let workouts = await strengthRead.workouts
         let today = Repository.localDayKey(Date())
         let offset = TimeZone.current.secondsFromGMT()
+        let laneHistory = await trainingLaneHistory(days: days)
         let context = await Task.detached(priority: .utility) {
             TrainingLoadLanes.readinessContext(
                 strengthWorkouts: workouts,
                 cardio: TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution,
-                                                       tzOffsetSeconds: offset),
-                today: today, tzOffsetSeconds: offset)
+                                                       tzOffsetSeconds: offset, history: laneHistory),
+                today: today, tzOffsetSeconds: offset, history: laneHistory)
         }.value
         guard !Task.isCancelled else { return }
         if context != readinessLoadContext { readinessLoadContext = context }
@@ -133,7 +141,9 @@ extension Repository {
         let sessions = await trainingSessions(days: TrainingLoadLanes.lookbackDays).sessions
         let resolution = await cardioLoads(for: sessions)
         let offset = TimeZone.current.secondsFromGMT()
-        let series = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution, tzOffsetSeconds: offset)
+        let laneHistory = await trainingLaneHistory(days: TrainingLoadLanes.lookbackDays)
+        let series = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution, tzOffsetSeconds: offset,
+                                                    history: laneHistory)
         return LaneOutlook.headroom(dailyByDay: series.byDay, unknownDays: series.unknownDays,
                                     activity: series.activity, lane: .cardio, today: Repository.localDayKey(Date()))
     }

@@ -39,10 +39,12 @@ enum TrainingWeekReader {
                                           entries: entries, workouts: workouts)
 
         // The lanes exactly as Training Load reads them, through this week's reading day.
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: lookback, now: now)
         let cardio = TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution,
-                                                    tzOffsetSeconds: offset)
+                                                    tzOffsetSeconds: offset, history: laneHistory)
         let strengthByDay = TrainingLoadLanes.strengthByDay(strength.workouts, tzOffsetSeconds: offset)
-        let strengthActivity = TrainingLoadLanes.strengthActivity(strength.workouts, tzOffsetSeconds: offset)
+        let strengthActivity = TrainingLoadLanes.strengthActivity(strength.workouts, tzOffsetSeconds: offset,
+                                                                  history: laneHistory)
         let strengthDay = TrainingWeek.readingDay(weekStart: first, today: today,
                                                   hasActivityToday: (strengthActivity.sessionsByDay[today] ?? 0) > 0)
         let cardioDay = TrainingWeek.readingDay(weekStart: first, today: today,

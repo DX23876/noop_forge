@@ -111,12 +111,13 @@ final class TrainingLoadModel: ObservableObject {
         let elevations = exerciseInputs == nil ? [:] : await repo.workoutElevations(from: from - 86_400, to: now)
 
         let today = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
+        let laneHistory = await repo.trainingLaneHistory(days: Self.historyDays)
         let prepared = await Task.detached(priority: .userInitiated) { () -> Prepared in
             TrainingLoadPreparation.prepare(strengthHistory: strengthHistory, unified: unified,
                          cardioResolution: cardioResolution, rpeEntries: rpeEntries,
                          dailyRows: dailyRows, vo2Estimates: vo2.estimates, vo2Apple: vo2.apple,
                          vo2Manual: Repository.enteredVO2max(),
-                         today: today, now: now, offset: offset)
+                         today: today, now: now, offset: offset, laneHistory: laneHistory)
         }.value
         let exerciseVO2max = exerciseInputs.map { inputs in
             Self.exerciseVO2max(sessions: unified, resolution: cardioResolution, restingByDay: inputs.resting,

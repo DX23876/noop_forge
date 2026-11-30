@@ -134,9 +134,10 @@ final class CardioModel: ObservableObject {
         let enduranceStarts = Set(visible.filter { $0.kind == .endurance || $0.kind == .multisport }
             .map { $0.row.startTs })
 
+        let laneHistory = await repo.trainingLaneHistory(days: range.days + TrainingLoadLanes.lookbackDays)
         let laneSeries = await Task.detached(priority: .userInitiated) {
             TrainingLoadLanes.cardioSeries(sessions: laneFusion.sessions, resolution: laneResolution,
-                                           tzOffsetSeconds: offset)
+                                           tzOffsetSeconds: offset, history: laneHistory)
         }.value
         self.laneSessions = laneFusion.sessions
         self.laneResolution = laneResolution

@@ -59,12 +59,17 @@ public struct LaneActivity: Equatable, Sendable {
     /// the caller read them. The cardio lane's low-volume guard then reads the same minutes "enough?" counts,
     /// instead of session length, so a slow stroll below the moderate edge never lifts the cap (Q69).
     public let whoMinutesByDay: [String: Double]?
+    /// The first day of the lane's whole history as the store holds it (its first session ever), when the caller
+    /// read it. The learning phase (Q10) counts from here, so it does not depend on how far back a caller read;
+    /// without it, the first day of the series stands in.
+    public let firstHistoryDay: String?
 
     public init(sessionsByDay: [String: Int], minutesByDay: [String: Double] = [:],
-                whoMinutesByDay: [String: Double]? = nil) {
+                whoMinutesByDay: [String: Double]? = nil, firstHistoryDay: String? = nil) {
         self.sessionsByDay = sessionsByDay
         self.minutesByDay = minutesByDay
         self.whoMinutesByDay = whoMinutesByDay
+        self.firstHistoryDay = firstHistoryDay
     }
 
     public static let none = LaneActivity(sessionsByDay: [:])
@@ -366,8 +371,9 @@ public enum LaneEngine {
 
         private var raws: [String: Raw] = [:]
         private var bands: [String: RelativeLoadBand?] = [:]
-        /// The first day of the lane's history: its first load or unknown training day, the day
-        /// `TrainingLoad.relativeLoad` starts counting from too.
+        /// The first day of the lane's history: the store's first session of the lane
+        /// (`LaneActivity.firstHistoryDay`), or the series' first load or unknown training day when that is earlier
+        /// or unknown, the day `TrainingLoad.relativeLoad` starts counting from too.
         let firstDay: String?
 
         init(dailyByDay: [String: Double], unknownDays: Set<String>, activity: LaneActivity,
@@ -376,7 +382,8 @@ public enum LaneEngine {
             self.unknownDays = unknownDays
             self.activity = activity
             self.lane = lane
-            self.firstDay = Set(dailyByDay.keys).union(unknownDays).min()
+            self.firstDay = (Array(dailyByDay.keys) + Array(unknownDays) + [activity.firstHistoryDay].compactMap { $0 })
+                .min()
         }
 
         /// Which learning day `day` is, or nil once the usual is established (or before any history).

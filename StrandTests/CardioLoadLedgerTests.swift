@@ -141,7 +141,7 @@ final class CardioLoadLedgerTests: XCTestCase {
         var resolution = TrainingCardioLoadResolution()
         resolution.record(estimate)
         let series = TrainingLoadLanes.cardioSeries(sessions: [sessionWithAverage(125)], resolution: resolution,
-                                                    tzOffsetSeconds: 0)
+                                                    tzOffsetSeconds: 0, history: .none)
         XCTAssertTrue(series.byDay.isEmpty)
         XCTAssertEqual(series.unknownDays.count, 1)
     }

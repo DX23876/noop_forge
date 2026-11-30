@@ -38,6 +38,29 @@ final class LanePhaseTests: XCTestCase {
         XCTAssertNotNil(after.band, "from day 29 the usual is established and the band shows")
     }
 
+    /// The learning phase counts from the lane's first history day as the store holds it, not from the first day of
+    /// whatever window the caller read: a long and a short lookback over the same history read the same learning
+    /// state (review finding 5).
+    func testTheLearningPhaseDoesNotDependOnTheLookback() {
+        let history = steady(days: 200, load: 10)
+        let through = day(199)
+        func reading(lookback: Int) -> LaneReading {
+            let from = day(199 - lookback)
+            let window = history.byDay.filter { $0.key >= from }
+            let activity = LaneActivity(sessionsByDay: window.mapValues { _ in 1 },
+                                        minutesByDay: window.mapValues { _ in 60 }, firstHistoryDay: day(0))
+            return LaneEngine.reading(dailyByDay: window, activity: activity, lane: .cardio, through: through)
+        }
+        let long = reading(lookback: 150), short = reading(lookback: 20)
+        XCTAssertNil(long.learningDay)
+        XCTAssertEqual(short.learningDay, long.learningDay, "a 20-day window is not a 21-day-old history")
+        XCTAssertNotEqual(short.guardState, .learning)
+        // Without the store's first day the window's first day stands in, which is the behaviour this replaces.
+        let unknown = LaneEngine.reading(dailyByDay: history.byDay.filter { $0.key >= day(179) },
+                                         activity: LaneActivity(sessionsByDay: [:]), lane: .cardio, through: through)
+        XCTAssertEqual(unknown.learningDay, 21)
+    }
+
     // MARK: Descriptive phase (Q7)
 
     func testPhaseTable() {

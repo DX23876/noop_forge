@@ -249,7 +249,9 @@ public enum CoreTrainingReports {
                                     + fusion.sessions.filter { $0.kind == .strength }.map { AnalyticsEngine.dayString($0.row.startTs, offsetSec: offset) }).min(),
                                   now: now)
         let anchor = WeeklyDigestEngine.addDays(today, selection.weekOffset * 7)
-        let activity = TrainingLoadLanes.strengthActivity(laneHistory.workouts, tzOffsetSeconds: offset)
+        let laneStore = await TrainingLoadLanes.history(reader: reader, days: laneDays, now: now)
+        let activity = TrainingLoadLanes.strengthActivity(laneHistory.workouts, tzOffsetSeconds: offset,
+                                                          history: laneStore)
         selection.readingDay = TrainingLoadLanes.readingDay(monday: selection.monday,
             today: today, hasActivityToday: (activity.sessionsByDay[today] ?? 0) > 0)
         let weights = await WeightSeries.series(reader: reader,
@@ -329,8 +331,11 @@ public enum CoreTrainingReports {
             if let trimp = resolution.loads[session.id]?.trimp { values[session.row.startTs] = trimp }
         }
         let (sessions, choices) = CardioPreparation.sessions(rows: visible.map(\.row), loadByStart: loadByStart, offset: offset)
+        let laneStore = await TrainingLoadLanes.history(reader: reader, days: days + TrainingLoadLanes.lookbackDays,
+                                                        now: now)
         let laneSeries = TrainingLoadLanes.cardioSeries(sessions: laneFusion.sessions,
-                                                        resolution: laneResolution, tzOffsetSeconds: offset)
+                                                        resolution: laneResolution, tzOffsetSeconds: offset,
+                                                        history: laneStore)
         var selection = Selection(days: days, requestedOffset: weekOffset, earliestDay: sessions.map(\.day).min(), now: now)
         selection.readingDay = TrainingLoadLanes.readingDay(monday: selection.monday, today: today,
             hasActivityToday: (laneSeries.activity.sessionsByDay[today] ?? 0) > 0)

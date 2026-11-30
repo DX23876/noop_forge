@@ -118,7 +118,8 @@ final class TrainingLoadLanesTests: XCTestCase {
     static func prepared(_ fixture: Fixture) -> TrainingLoadModel.Prepared {
         TrainingLoadPreparation.prepare(strengthHistory: fixture.strength, unified: fixture.sessions,
                                   cardioResolution: fixture.cardio, rpeEntries: fixture.ratings,
-                                  dailyRows: [], vo2Estimates: [], today: today, now: now, offset: 0)
+                                  dailyRows: [], vo2Estimates: [], today: today, now: now, offset: 0,
+                                  laneHistory: .none)
     }
 
     /// Captured from `LaneEngine` when the lanes moved onto it; a change here is a change to what
@@ -149,12 +150,14 @@ final class TrainingLoadLanesTests: XCTestCase {
         let workouts = fixture.strength.workouts
         return TrainingLoadLanes.strengthLane(workouts: workouts,
                                               byDay: TrainingLoadLanes.strengthByDay(workouts, tzOffsetSeconds: 0),
+                                              activity: TrainingLoadLanes.strengthActivity(workouts, tzOffsetSeconds: 0,
+                                                                                           history: .none),
                                               through: day, tzOffsetSeconds: 0)
     }
 
     static func cardioLane(_ fixture: Fixture, through day: String) -> TrainingLoadModel.Lane {
         let series = TrainingLoadLanes.cardioSeries(sessions: fixture.sessions, resolution: fixture.cardio,
-                                                    tzOffsetSeconds: 0)
+                                                    tzOffsetSeconds: 0, history: .none)
         return TrainingLoadLanes.cardioLane(sessions: fixture.sessions, resolution: fixture.cardio, series: series,
                                             through: day, tzOffsetSeconds: 0)
     }

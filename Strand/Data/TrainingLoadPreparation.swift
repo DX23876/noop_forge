@@ -151,12 +151,12 @@ enum TrainingLoadPreparation {
                                     vo2Manual: (day: String, value: Double)? = nil,
                                     vo2HealthConnect: [VO2maxReading] = [],
                                     today: String, now: Int,
-                                    offset: Int) -> Prepared {
+                                    offset: Int, laneHistory: TrainingLoadLanes.History) -> Prepared {
         let strengthWorkouts = strengthHistory.workouts
         let templates = strengthHistory.templates
         let strengthByDay = TrainingLoadLanes.strengthByDay(strengthWorkouts, tzOffsetSeconds: offset)
         let cardioSeries = TrainingLoadLanes.cardioSeries(sessions: unified, resolution: cardioResolution,
-                                                          tzOffsetSeconds: offset)
+                                                          tzOffsetSeconds: offset, history: laneHistory)
         let cardioByDay = cardioSeries.byDay
         let cardioUnknown = cardioSeries.unknownDays
 
@@ -171,7 +171,8 @@ enum TrainingLoadPreparation {
 
         // Each lane is read through today only once something was logged today; before that, through
         // yesterday. A day that has not happened yet is not a rest day (`LaneEngine.readingDay`).
-        let strengthActivity = TrainingLoadLanes.strengthActivity(strengthWorkouts, tzOffsetSeconds: offset)
+        let strengthActivity = TrainingLoadLanes.strengthActivity(strengthWorkouts, tzOffsetSeconds: offset,
+                                                                  history: laneHistory)
         let strengthDay = LaneEngine.readingDay(today: today,
                                                 hasActivityToday: (strengthActivity.sessionsByDay[today] ?? 0) > 0)
         let cardioDay = LaneEngine.readingDay(today: today,
@@ -192,7 +193,8 @@ enum TrainingLoadPreparation {
                                                             tzOffsetSeconds: offset)
         let recovery = TrainingStatusModel.recovery(days: dailyRows, through: today)
         let strengthLane = TrainingLoadLanes.strengthLane(workouts: strengthWorkouts, byDay: strengthByDay,
-                                                          through: strengthDay, tzOffsetSeconds: offset)
+                                                          activity: strengthActivity, through: strengthDay,
+                                                          tzOffsetSeconds: offset)
         let cardioLane = TrainingLoadLanes.cardioLane(sessions: unified, resolution: cardioResolution,
                                                       series: cardioSeries, through: cardioDay,
                                                       tzOffsetSeconds: offset)

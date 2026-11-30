@@ -12,7 +12,7 @@ final class TrainingHistoryModelTests: XCTestCase {
         TrainingHistoryModel.source(workouts: fixture.strength.workouts, templates: fixture.strength.templates,
                                     sessions: fixture.sessions, resolution: fixture.cardio,
                                     ratings: fixture.ratings, vo2Estimates: [], vo2Apple: [],
-                                    today: F.today, offset: 0).0
+                                    today: F.today, offset: 0, laneHistory: .none).0
     }
 
     /// The current period's band is the band the Training Load hero shows today.
@@ -70,7 +70,7 @@ final class TrainingHistoryModelTests: XCTestCase {
         let fixture = F.fixture(days: 60)
         let source = TrainingHistoryModel.source(workouts: fixture.strength.workouts,
             templates: fixture.strength.templates, sessions: fixture.sessions, resolution: fixture.cardio,
-            ratings: [], vo2Estimates: [], vo2Apple: [], today: F.today, offset: 0).0
+            ratings: [], vo2Estimates: [], vo2Apple: [], today: F.today, offset: 0, laneHistory: .none).0
         let built = TrainingHistoryModel.build(source: source, span: .threeMonths, end: F.today, chosenLifts: [])
         XCTAssertNotNil(source.sessionStart)
         XCTAssertGreaterThan(built.session.reduce(0) { $0 + $1.unknownDays }, 0)

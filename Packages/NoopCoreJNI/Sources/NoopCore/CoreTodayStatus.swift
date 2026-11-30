@@ -29,10 +29,12 @@ enum CoreTodayStatus {
                                                        dataRevision: 0, cache: CardioLoadCache(),
                                                        budget: CardioLoadPricing.cardioLoadSessionBudget,
                                                        recompute: false).resolution
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: lookback, now: now)
         let context = TrainingLoadLanes.readinessContext(
             strengthWorkouts: strength.workouts,
-            cardio: TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution, tzOffsetSeconds: offset),
-            today: today, tzOffsetSeconds: offset)
+            cardio: TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution, tzOffsetSeconds: offset,
+                                                   history: laneHistory),
+            today: today, tzOffsetSeconds: offset, history: laneHistory)
         let days = await CoreRead.dailyRows(
             from: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now - 400 * 86_400))), to: today,
             reader: reader)

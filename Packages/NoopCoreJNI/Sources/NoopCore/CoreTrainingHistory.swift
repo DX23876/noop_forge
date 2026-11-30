@@ -51,10 +51,11 @@ public enum CoreTrainingHistory {
         let estimates = await MetricResolver.resolve(store: reader.store, key: "vo2max_est",
             preferredSource: MetricResolver.whoopSource, actualWhoopSource: reader.activeDeviceId,
             from: first, to: today, suppressedSleepWakeDays: [])
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: days, now: now)
         let (source, choices) = TrainingHistoryPreparation.source(workouts: history.workouts,
             templates: history.templates, sessions: fusion.sessions, resolution: resolution, ratings: ratings,
             vo2Estimates: estimates.points.map { ($0.day, $0.value) }, vo2Apple: apple.map { ($0.day, $0.value) },
-            today: today, offset: TimeZone.current.secondsFromGMT())
+            today: today, offset: TimeZone.current.secondsFromGMT(), laneHistory: laneHistory)
         return output(source: source, choices: choices, span: span, jumpDay: jumpDay, lifts: lifts)
     }
 

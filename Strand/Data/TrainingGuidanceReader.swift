@@ -119,10 +119,11 @@ enum TrainingGuidanceReader {
                                                        budget: CardioLoadPricing.cardioLoadSessionBudget,
                                                        recompute: false).resolution
         }
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: lookback, now: now)
         let cardio = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution,
-                                                    tzOffsetSeconds: offset)
+                                                    tzOffsetSeconds: offset, history: laneHistory)
         let context = TrainingLoadLanes.readinessContext(strengthWorkouts: strength.workouts, cardio: cardio,
-                                                         today: today, tzOffsetSeconds: offset)
+                                                         today: today, tzOffsetSeconds: offset, history: laneHistory)
         let strengthBand: RelativeLoadBand? = context.lanes.first(where: { $0.kind == .strength })?.band
         let cardioBand: RelativeLoadBand? = context.lanes.first(where: { $0.kind == .cardio })?.band
         let recovery = TrainingStatusModel.recovery(days: days, through: today).state
