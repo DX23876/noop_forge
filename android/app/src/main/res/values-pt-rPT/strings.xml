@@ -8338,4 +8338,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="corr_clear_against">Claramente em sentido oposto</string>
     <string name="corr_slight_with">Ligeiramente em conjunto</string>
     <string name="corr_slight_against">Ligeiramente em sentido oposto</string>
+    <string name="forge_max_hr_history_action">Usar nos últimos 21 dias</string>
+    <string name="forge_max_hr_history_title">Usar esta frequência cardíaca máxima nos últimos 21 dias?</string>
+    <string name="forge_max_hr_history_body">Uma nova frequência cardíaca máxima conta normalmente a partir de hoje. Isto recalcula o Effort, as zonas e os treinos dos últimos 21 dias com %1$d bpm. Os dados em bruto e as suas correções ficam inalterados.</string>
 </resources>

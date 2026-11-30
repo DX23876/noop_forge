@@ -8369,4 +8369,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="corr_clear_against">Заметно противоположно</string>
     <string name="corr_slight_with">Слабо вместе</string>
     <string name="corr_slight_against">Слабо противоположно</string>
+    <string name="forge_max_hr_history_action">Применить к последним 21 дням</string>
+    <string name="forge_max_hr_history_title">Применить этот максимальный пульс к последним 21 дням?</string>
+    <string name="forge_max_hr_history_body">Новый максимальный пульс обычно действует с сегодняшнего дня. Это пересчитает Effort, зоны и тренировки за последние 21 день с %1$d уд/мин. Исходные данные и ваши исправления не изменятся.</string>
 </resources>

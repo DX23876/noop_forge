@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.runtime.CompositionLocalProvider
 import com.noop.ui.LightTokens
+import com.noop.core.CoreAnalysisMaintenance
 import com.noop.ui.DarkTokens
 import com.noop.ui.PaletteTokens
 import com.noop.ui.HostedPalette
@@ -180,6 +181,7 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
                            onOpen: (ForgeSettingsSub) -> Unit, editing: Boolean, onEditing: (Boolean) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var confirmMaxHrHistory by remember { mutableStateOf(false) }
     val imperial = UnitPrefs.system(context) == UnitSystem.IMPERIAL
     // The maximum heart rate is the core's (the level measured in workouts, else the age formula): ask it once for this
     // age, off the main thread, and redraw only if the answer is not the one already kept.
@@ -314,7 +316,30 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
                 }
                 Text(maxHeartRateCaption(profile), style = Forge.type.footnote,
                      color = if (override > 0) Forge.colors.accent else Forge.colors.textTertiary)
+                // A changed value counts from today on; a wrong one has to reach the workouts it already scored (iOS
+                // `confirmingMaxHeartRateHistory`, the core's `MaxHeartRateHistory`).
+                if (editing) {
+                    Text(stringResource(R.string.forge_max_hr_history_action), style = Forge.type.footnote,
+                         color = Forge.colors.accent, modifier = Modifier.clickable { confirmMaxHrHistory = true })
+                }
             }
+        }
+        if (confirmMaxHrHistory) {
+            AlertDialog(
+                onDismissRequest = { confirmMaxHrHistory = false },
+                title = { Text(stringResource(R.string.forge_max_hr_history_title)) },
+                text = { Text(stringResource(R.string.forge_max_hr_history_body, profile.hrMax)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmMaxHrHistory = false
+                        scope.launch(Dispatchers.IO) {
+                            CoreAnalysisMaintenance.applyMaxHeartRateToRecentDays(context, viewModel.repo, viewModel.deviceId)
+                        }
+                    }) { Text(stringResource(R.string.fsp5_repair_confirm_action)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmMaxHrHistory = false }) { Text(stringResource(R.string.forge_cancel)) }
+                })
         }
         RowDivider()
         // The aerobic capacity the energy model scales workouts to. Empty is the normal state: a fresh reading or the

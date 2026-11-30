@@ -8278,4 +8278,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="corr_clear_against">明显反向</string>
     <string name="corr_slight_with">略微同向</string>
     <string name="corr_slight_against">略微反向</string>
+    <string name="forge_max_hr_history_action">用于最近 21 天</string>
+    <string name="forge_max_hr_history_title">将此最大心率用于最近 21 天？</string>
+    <string name="forge_max_hr_history_body">新的最大心率通常从今天起生效。这会以 %1$d 次/分重新计算最近 21 天的 Effort、心率区间和训练。原始数据和你的修正保持不变。</string>
 </resources>

@@ -8346,4 +8346,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="corr_clear_against">Claramente en contra</string>
     <string name="corr_slight_with">Ligeramente a la par</string>
     <string name="corr_slight_against">Ligeramente en contra</string>
+    <string name="forge_max_hr_history_action">Usar para los últimos 21 días</string>
+    <string name="forge_max_hr_history_title">¿Usar esta frecuencia cardíaca máxima para los últimos 21 días?</string>
+    <string name="forge_max_hr_history_body">Una nueva frecuencia cardíaca máxima normalmente cuenta desde hoy. Esto recalcula el Effort, las zonas y los entrenamientos de los últimos 21 días con %1$d ppm. Los datos sin procesar y tus correcciones no cambian.</string>
 </resources>

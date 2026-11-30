@@ -58,6 +58,14 @@ object CoreAnalysisMaintenance {
     fun reanalyzeRecent(context: Context, repo: WhoopRepository, deviceId: String): Boolean = start(context, repo, deviceId, "analysis.reanalyzeRecent")
 
     /**
+     * Puts the wearer's current max heart rate over the last 21 days and scores them again (the core's
+     * `MaxHeartRateHistory`). A changed value otherwise counts only from the day it was set. False when a pass is
+     * already running or the store refused.
+     */
+    fun applyMaxHeartRateToRecentDays(context: Context, repo: WhoopRepository, deviceId: String): Boolean =
+        start(context, repo, deviceId, "analysis.applyMaxHeartRateRecent")
+
+    /**
      * Scores the recent days again after the wearer re-anchored the Charge baseline (the daily pass with the current
      * choices; it is not a repair and does not appear as one on the page). Blocks until the pass stored its rows,
      * so call it off the main thread.

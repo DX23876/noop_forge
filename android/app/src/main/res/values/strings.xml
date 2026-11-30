@@ -8387,4 +8387,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="corr_clear_against">Clearly against it</string>
     <string name="corr_slight_with">Slightly with it</string>
     <string name="corr_slight_against">Slightly against it</string>
+    <string name="forge_max_hr_history_action">Use for the last 21 days</string>
+    <string name="forge_max_hr_history_title">Use this max heart rate for the last 21 days?</string>
+    <string name="forge_max_hr_history_body">A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with %1$d bpm. Raw data and your corrections stay unchanged.</string>
 </resources>

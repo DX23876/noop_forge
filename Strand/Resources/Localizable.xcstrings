@@ -1,6 +1,64 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with %lld bpm. Raw data and your corrections stay unchanged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue maximale Herzfrequenz gilt normalerweise ab heute. Damit werden Effort, Zonen und Workouts der letzten 21 Tage mit %lld bpm neu berechnet. Rohdaten und deine Korrekturen bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nueva frecuencia cardíaca máxima normalmente cuenta desde hoy. Esto recalcula el Effort, las zonas y los entrenamientos de los últimos 21 días con %lld ppm. Los datos sin procesar y tus correcciones no cambian."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une nouvelle fréquence cardiaque maximale compte normalement à partir d’aujourd’hui. Ceci recalcule l’Effort, les zones et les entraînements des 21 derniers jours avec %lld bpm. Les données brutes et vos corrections restent inchangées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nuova frequenza cardiaca massima di solito vale da oggi. Questo ricalcola Effort, zone e allenamenti degli ultimi 21 giorni con %lld bpm. I dati grezzi e le tue correzioni restano invariati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe tętno maksymalne zwykle obowiązuje od dziś. To przelicza Effort, strefy i treningi z ostatnich 21 dni przy %lld bpm. Surowe dane i Twoje poprawki pozostają bez zmian."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma nova frequência cardíaca máxima conta normalmente a partir de hoje. Isto recalcula o Effort, as zonas e os treinos dos últimos 21 dias com %lld bpm. Os dados em bruto e as suas correções ficam inalterados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый максимальный пульс обычно действует с сегодняшнего дня. Это пересчитает Effort, зоны и тренировки за последние 21 день с %lld уд/мин. Исходные данные и ваши исправления не изменятся."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的最大心率通常从今天起生效。这会以 %lld 次/分重新计算最近 21 天的 Effort、心率区间和训练。原始数据和你的修正保持不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的最大心率通常從今天起生效。這會以 %lld 次/分重新計算最近 21 天的 Effort、心率區間和訓練。原始資料和你的修正保持不變。"
+          }
+        }
+      }
+    },
     "Against a typical session" : {
       "localizations" : {
         "de" : {
@@ -1697,6 +1755,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天的建議已隱藏，直到情況有變化。"
+          }
+        }
+      }
+    },
+    "Use for the last 21 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die letzten 21 Tage verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar para los últimos 21 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser pour les 21 derniers jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa per gli ultimi 21 giorni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj dla ostatnich 21 dni"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar nos últimos 21 dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить к последним 21 дням"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于最近 21 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於最近 21 天"
+          }
+        }
+      }
+    },
+    "Use this max heart rate for the last 21 days?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese maximale Herzfrequenz für die letzten 21 Tage verwenden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Usar esta frecuencia cardíaca máxima para los últimos 21 días?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser cette fréquence cardiaque maximale pour les 21 derniers jours ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usare questa frequenza cardiaca massima per gli ultimi 21 giorni?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyć tego tętna maksymalnego dla ostatnich 21 dni?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar esta frequência cardíaca máxima nos últimos 21 dias?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить этот максимальный пульс к последним 21 дням?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此最大心率用于最近 21 天？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將此最大心率用於最近 21 天？"
           }
         }
       }

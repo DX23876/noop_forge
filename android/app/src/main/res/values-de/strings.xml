@@ -8360,4 +8360,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="corr_clear_against">Deutlich gegenläufig</string>
     <string name="corr_slight_with">Leicht gleichlaufend</string>
     <string name="corr_slight_against">Leicht gegenläufig</string>
+    <string name="forge_max_hr_history_action">Für die letzten 21 Tage verwenden</string>
+    <string name="forge_max_hr_history_title">Diese maximale Herzfrequenz für die letzten 21 Tage verwenden?</string>
+    <string name="forge_max_hr_history_body">Eine neue maximale Herzfrequenz gilt normalerweise ab heute. Damit werden Effort, Zonen und Workouts der letzten 21 Tage mit %1$d bpm neu berechnet. Rohdaten und deine Korrekturen bleiben unverändert.</string>
 </resources>
