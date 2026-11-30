@@ -8,10 +8,10 @@ struct HevyWorkoutReviewView: View {
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var proposals = HevyWorkoutProposalStore.shared
     @State private var sending = false
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {

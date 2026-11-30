@@ -194,13 +194,13 @@ private struct ProgressTrackLink: View {
     var showsSymbol = true
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .headline) private var symbolWidth: CGFloat = 28
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
 
     var body: some View {
         let text = ProgressTrackText(track: track,
-                                     weightUnit: TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms,
+                                     weightUnit: weightUnitSetting.unit,
                                      distanceSystem: UnitPrefs.resolveDistance(
                                         system: UnitSystem(rawValue: unitSystemRaw) ?? .metric, override: distanceSystemRaw))
         NavigationLink {

@@ -271,7 +271,7 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(TrainingPreferences.restPauseKey) private var trainingRestPauseSeconds = TrainingPreferences.defaultRestPauseSeconds
     @AppStorage(TrainingPreferences.weightIncrementKey) private var trainingWeightIncrement = TrainingPreferences.defaultWeightIncrementKg
     @AppStorage(TrainingPreferences.imperialWeightIncrementKey) private var trainingImperialWeightIncrement = TrainingPreferences.defaultImperialWeightIncrementKg
-    @AppStorage(TrainingPreferences.weightUnitKey) private var trainingWeightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    @AppStorage(TrainingPreferences.weightUnitKey) private var trainingWeightUnitRaw = ""
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var trainingMediaRaw = TrainingMediaPresentation.large.rawValue
     @AppStorage(TrainingPreferences.soundKey) private var trainingSound = true
     @AppStorage(TrainingPreferences.hapticsKey) private var trainingHaptics = true
@@ -376,7 +376,11 @@ private struct SettingsPageContent: View, Equatable {
         Binding(get: { distanceUnitSystem.rawValue }, set: { distanceSystemRaw = $0 })
     }
     private var trainingWeightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: trainingWeightUnitRaw) ?? .kilograms
+        TrainingPreferences.resolveWeightUnit(storedRaw: trainingWeightUnitRaw, systemRaw: unitSystemRaw)
+    }
+    /// Shows the unit lifts are actually in (an unset choice follows the unit system) and stores a pick.
+    private var trainingWeightUnitBinding: Binding<String> {
+        Binding(get: { trainingWeightUnit.rawValue }, set: { trainingWeightUnitRaw = $0 })
     }
     private var trainingWeightIncrementBinding: Binding<Double> {
         trainingWeightUnit == .pounds ? $trainingImperialWeightIncrement : $trainingWeightIncrement
@@ -1468,9 +1472,9 @@ private struct SettingsPageContent: View, Equatable {
 
     private var trainingWeightUnitRow: some View {
         SettingsChoiceRow(icon: SettingsIcon("scalemass.fill"), title: "Weight unit", options: TrainingWeightUnit.allCases.map { ($0.rawValue, Text($0.label)) },
-                          selection: $trainingWeightUnitRaw) {
+                          selection: trainingWeightUnitBinding) {
             FormRow(icon: SettingsIcon("scalemass.fill"), label: "Weight unit") {
-                Picker("Weight unit", selection: $trainingWeightUnitRaw) {
+                Picker("Weight unit", selection: trainingWeightUnitBinding) {
                     ForEach(TrainingWeightUnit.allCases) { unit in
                         Text(unit.label).tag(unit.rawValue)
                     }

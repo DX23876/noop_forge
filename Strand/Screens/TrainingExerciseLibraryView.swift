@@ -51,7 +51,7 @@ struct TrainingExerciseLibraryView: View {
     @State private var favoritesOnly = false
     @State private var showingMusclePicker = false
     @AppStorage("training.favoriteExerciseIds") private var favoritePayload = ""
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
 
     var body: some View {
         List {
@@ -243,7 +243,7 @@ struct TrainingExerciseLibraryView: View {
     /// A row with the wearer's own record in place of the catalogue's description.
     private func doneBeforeRow(_ exercise: TrainingExercise) -> some View {
         let records = performance.records(for: exercise.id, mode: exercise.mode)
-        let unit = TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        let unit = weightUnitSetting.unit
         let subtitle = records.heaviestSetKg.map { TrainingPreferences.formattedWeight($0, unit: unit) }
             ?? String(localized: "\(records.sessionCount) sessions")
         return ExerciseLibraryRow(exercise: exercise, subtitle: subtitle,
@@ -368,9 +368,9 @@ private struct TrainingExerciseDetailView: View {
     @ObservedObject private var media = ExerciseMediaStore.shared
     @State private var showingMediaManager = false
     @State private var chartRange: ChartRange = .quarter
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     /// How far back the history chart reaches.

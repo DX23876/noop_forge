@@ -3,9 +3,21 @@ import XCTest
 
 @MainActor
 final class TrainingWeightUnitTests: XCTestCase {
-    func testExistingUsersDefaultToKilograms() {
-        XCTAssertEqual(TrainingWeightUnit(rawValue: "") ?? .kilograms, .kilograms)
+    func testUnsetUnitFollowsTheAppUnitSystem() {
+        // An Imperial wearer who never opened Settings › Training saw "0 kg" in the workout header.
+        XCTAssertEqual(TrainingPreferences.resolveWeightUnit(storedRaw: "",
+                                                             systemRaw: UnitSystem.imperial.rawValue), .pounds)
+        XCTAssertEqual(TrainingPreferences.resolveWeightUnit(storedRaw: "",
+                                                             systemRaw: UnitSystem.metric.rawValue), .kilograms)
+        XCTAssertEqual(TrainingPreferences.resolveWeightUnit(storedRaw: "", systemRaw: ""), .kilograms)
         XCTAssertEqual(TrainingWeightUnit.kilograms.symbol, "kg")
+    }
+
+    func testExplicitTrainingChoiceWinsOverTheUnitSystem() {
+        XCTAssertEqual(TrainingPreferences.resolveWeightUnit(storedRaw: TrainingWeightUnit.kilograms.rawValue,
+                                                             systemRaw: UnitSystem.imperial.rawValue), .kilograms)
+        XCTAssertEqual(TrainingPreferences.resolveWeightUnit(storedRaw: TrainingWeightUnit.pounds.rawValue,
+                                                             systemRaw: UnitSystem.metric.rawValue), .pounds)
     }
 
     func testPoundsRoundTripThroughCanonicalKilograms() {

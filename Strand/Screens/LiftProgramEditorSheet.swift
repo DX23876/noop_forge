@@ -34,8 +34,8 @@ struct LiftProgramEditorSheet: View {
     @State private var editingItem: ItemEditTarget?
     @State private var confirmingDelete = false
 
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
-    private var unitSystem: UnitSystem { (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system }
+    private var weightUnitSetting = TrainingWeightUnitSetting()
+    private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     @FocusState private var focused: Field?
     private enum Field: Hashable { case name, note }

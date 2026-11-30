@@ -39,8 +39,8 @@ struct LiftSessionDetailSheet: View {
     /// Session RPE as stored now. The edit sheet can correct it, and the session load must follow.
     @State private var sessionRpe: Double?
 
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
-    private var unitSystem: UnitSystem { (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system }
+    private var weightUnitSetting = TrainingWeightUnitSetting()
+    private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     private var durationSec: Int {
         guard let end = session.endTs else { return 0 }

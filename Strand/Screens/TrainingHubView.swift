@@ -937,9 +937,9 @@ struct StrengthWorkoutSummaryView: View {
     @State private var zoneMinutes: [Double]?
     @State private var loadedPhysiology = false
     @State private var titleSaveTask: Task<Void, Never>?
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     private enum TargetUpdateState { case offered, saving, saved, failed }
@@ -1486,9 +1486,9 @@ struct NativeWorkoutLoggerView: View {
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var mediaPresentationRaw = TrainingMediaPresentation.large.rawValue
     @AppStorage(TrainingPreferences.hapticsKey) private var hapticsEnabled = true
     @AppStorage(TrainingPreferences.strapDoubleTapKey) private var strapDoubleTapLogsSet = true
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
     #if os(macOS)
     @State private var macActivity: NSObjectProtocol?
@@ -3393,9 +3393,9 @@ private struct TrainingExerciseHistorySheet: View {
     let mode: TrainingMeasurementMode
     let unilateral: Bool
     let entries: [TrainingPerformanceHistory.Entry]
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {
@@ -3642,7 +3642,7 @@ private struct TrainingPlateCalculatorView: View {
     @AppStorage("training.plateCalculator.available") private var availableRaw = "25,20,15,10,5,2.5,1.25"
     @AppStorage("training.plateCalculator.profiles") private var profilesRaw = "[]"
     @AppStorage("training.plateCalculator.selectedProfile") private var selectedProfileId = ""
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     @AppStorage("training.plateCalculator.barLbKg") private var imperialBarKg = 45 / UnitFormatter.poundsPerKilogram
     @AppStorage(TrainingPreferences.imperialPlatePairsKey) private var imperialAvailableRaw = TrainingPreferences.defaultImperialPlatePairsKg
     @AppStorage("training.plateCalculator.profilesLb") private var imperialProfilesRaw = "[]"
@@ -3650,7 +3650,7 @@ private struct TrainingPlateCalculatorView: View {
     @State private var profileName = ""
 
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
     private var activeBarKg: Double { weightUnit == .pounds ? imperialBarKg : barKg }
     private var activeAvailableRaw: String {
@@ -3981,9 +3981,9 @@ private struct RoutineEditorView: View {
         TrainingPreferences.defaultRestSeconds
     @AppStorage(TrainingPreferences.warmupRestKey) private var warmupRest =
         TrainingPreferences.defaultWarmupRestSeconds
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {
@@ -4278,9 +4278,9 @@ private struct TrainingRoutinePreviewView: View {
 private struct RoutineExerciseEditor: View {
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {
@@ -4335,9 +4335,9 @@ private struct RoutineSetEditor: View {
     @Binding var set: RoutineSetPlan
     let mode: TrainingMeasurementMode
     let number: Int
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {

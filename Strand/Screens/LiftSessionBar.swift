@@ -16,8 +16,8 @@ import StrandDesign
 struct LiftSessionBar: View {
     @EnvironmentObject var session: LiftSessionController
 
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
-    private var unitSystem: UnitSystem { (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system }
+    private var weightUnitSetting = TrainingWeightUnitSetting()
+    private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     var body: some View {
         // `LiftSessionController.presentation`, the same resolution the Lock Screen renders, so the two

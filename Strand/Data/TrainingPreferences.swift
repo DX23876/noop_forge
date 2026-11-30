@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import StrandTraining
 import StrandCore
 
@@ -20,6 +21,17 @@ enum TrainingWeightUnit: String, CaseIterable, Identifiable {
     var system: UnitSystem { self == .pounds ? .imperial : .metric }
     var label: String { self == .pounds ? String(localized: "Pounds (lb)") : String(localized: "Kilograms (kg)") }
     var symbol: String { self == .pounds ? "lb" : "kg" }
+}
+
+/// The training weight unit as a view observes it: re-renders when either the Settings › Training choice
+/// or the app's unit system changes, and resolves both through `TrainingPreferences.resolveWeightUnit`.
+struct TrainingWeightUnitSetting: DynamicProperty {
+    @AppStorage(TrainingPreferences.weightUnitKey) var storedRaw = ""
+    @AppStorage(UnitPrefs.systemKey) var systemRaw = UnitSystem.metric.rawValue
+
+    var unit: TrainingWeightUnit {
+        TrainingPreferences.resolveWeightUnit(storedRaw: storedRaw, systemRaw: systemRaw)
+    }
 }
 
 enum TrainingPreferences {
@@ -110,9 +122,20 @@ enum TrainingPreferences {
         let value = UserDefaults.standard.integer(forKey: restPauseKey)
         return value > 0 ? value : defaultRestPauseSeconds
     }
+    /// The unit lifts are shown in, read where no view is observing. See `resolveWeightUnit`.
     static var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: UserDefaults.standard.string(forKey: weightUnitKey) ?? "")
-            ?? .kilograms
+        resolveWeightUnit(storedRaw: UserDefaults.standard.string(forKey: weightUnitKey) ?? "",
+                          systemRaw: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "")
+    }
+
+    /// The one resolver for the training weight unit. An explicit choice in Settings › Training wins; with
+    /// none, lifts follow the app's unit system, so a wearer who picked Imperial sees pounds without finding
+    /// a second switch. It used to fall back to kilograms whatever the unit system said, which showed
+    /// "0 kg" to an Imperial wearer in the workout header. Android's `strengthUnits()` already followed the
+    /// unit system. The stored weights are kilograms either way, so this only changes what is shown.
+    static func resolveWeightUnit(storedRaw: String, systemRaw: String) -> TrainingWeightUnit {
+        if let explicit = TrainingWeightUnit(rawValue: storedRaw) { return explicit }
+        return UnitSystem(rawValue: systemRaw) == .imperial ? .pounds : .kilograms
     }
 
     /// The plates on each side of a barbell for a load, from the plates and bar saved in the plate

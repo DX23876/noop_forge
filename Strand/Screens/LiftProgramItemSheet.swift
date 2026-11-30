@@ -44,8 +44,8 @@ struct LiftProgramItemSheet: View {
 
     /// The app's existing metric/imperial preference — the Lift Log never adds a second weight unit
     /// setting of its own, so the plan is typed in the same unit the session records in.
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
-    private var unitSystem: UnitSystem { (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system }
+    private var weightUnitSetting = TrainingWeightUnitSetting()
+    private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
     private var weightLabel: LocalizedStringKey {
         unitSystem == .imperial ? "Weight (lb)" : "Weight (kg)"
     }
