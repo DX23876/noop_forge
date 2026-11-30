@@ -4,8 +4,9 @@ import Foundation
 //
 // One fact, one source. Only a measurement heads a screen:
 //   1. a value the wearer entered (a lab test, another device's test), for a year from the day it was measured;
-//   2. otherwise Apple Watch's Cardio Fitness readings from Apple Health;
-//   3. otherwise Health Connect's VO₂max readings (Android: another device's measurement).
+//   2. otherwise a test with the strap of the last three months (`FitnessFieldTests`, Q78);
+//   3. otherwise Apple Watch's Cardio Fitness readings from Apple Health;
+//   4. otherwise Health Connect's VO₂max readings (Android: another device's measurement).
 // NOOP's own weekly estimate (`vo2max_est`, Nes 2011 / Uth 2004) and the walk and run estimate stay computed, but
 // only for the Lab: they predict fitness from resting heart rate and activity, which other readouts already use.
 // `HealthspanVO2` (AgeLess) resolves its six-month median from the same two first sources and the same manual
@@ -16,6 +17,8 @@ public enum MeasuredVO2 {
     public enum Source: String, Equatable, Sendable, Codable {
         /// A value the wearer entered.
         case lab
+        /// A test with the strap (`FitnessFieldTests`, Q78): the mile walk, the 12-minute run or a race.
+        case strapTest
         /// Apple Watch's Cardio Fitness, read from Apple Health.
         case appleHealth
         /// A VO₂max another device wrote to Health Connect.
@@ -72,25 +75,32 @@ public enum MeasuredVO2 {
 
     /// The segment ids: the stored source ids for the two health stores, "manual" for an entered value.
     public static let manualSegment = "manual"
+    public static let strapTestSegment = "strap-test"
     public static let appleHealthSegment = "apple-health"
     public static let healthConnectSegment = "health-connect"
 
     public static func segment(for source: Source) -> String {
         switch source {
         case .lab: return manualSegment
+        case .strapTest: return strapTestSegment
         case .appleHealth: return appleHealthSegment
         case .healthConnect: return healthConnectSegment
         }
     }
 
-    /// The measured VO₂max on `day`: the entered value while it counts, else the latest Apple Health reading,
-    /// else the latest Health Connect reading. Nil without any measurement; never an estimate.
+    /// The measured VO₂max on `day`: the entered value while it counts, else a strap test of the last three
+    /// months (Q78), else the latest Apple Health reading, else the latest Health Connect reading. Nil without
+    /// any measurement; never an estimate from resting heart rate.
     public static func resolve(manual: (day: String, value: Double)?,
                                appleHealth: [(day: String, value: Double)],
                                healthConnect: [(day: String, value: Double)] = [],
+                               strapTests: [FitnessFieldTests.Result] = [],
                                through day: String) -> Reading? {
         if let entry = HealthspanVO2.validManual(manual, on: day) {
             return Reading(value: entry.value, source: .lab, day: entry.day, note: nil)
+        }
+        if let test = FitnessFieldTests.current(strapTests, on: day) {
+            return Reading(value: test.vo2max, source: .strapTest, day: test.day, note: nil)
         }
         if let latest = latest(appleHealth, through: day) {
             return Reading(value: latest.value, source: .appleHealth, day: latest.day,
@@ -110,7 +120,7 @@ public enum MeasuredVO2 {
         guard let reading else { return [] }
         let points: [(day: String, value: Double)]
         switch reading.source {
-        case .lab: points = [(reading.day, reading.value)]
+        case .lab, .strapTest: points = [(reading.day, reading.value)]
         case .appleHealth: points = appleHealth
         case .healthConnect: points = healthConnect
         }

@@ -110,6 +110,7 @@ extension AICoachEngine {
             var source: String
             switch display.measured?.source {
             case .lab?: source = "entered from a test on \(headline.day)"
+            case .strapTest?: source = "from a fitness test with the strap on \(headline.day)"
             case .healthConnect?: source = "measured by another device on \(headline.day)"
             default: source = "Apple Watch, measured \(headline.day)"
             }
