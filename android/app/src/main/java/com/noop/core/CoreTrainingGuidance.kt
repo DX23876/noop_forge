@@ -51,7 +51,8 @@ object CoreTrainingGuidance {
                         val away: Boolean = false, val comebackText: String? = null,
                         val momentTexts: List<String> = emptyList(), val detailMode: String = "detailed",
                         val offerDetailedMode: Boolean = false, val askYesterday: Boolean = false,
-                        val yesterdayEffortText: String? = null) {
+                        val yesterdayEffortText: String? = null, val bodyCare: List<Pair<String, String>> = emptyList(),
+                        val painCheckText: String? = null) {
         val thisWeek: Week? get() = weeks.lastOrNull()
     }
     data class GoalReading(val note: String?, val noteIsHeadline: Boolean)
@@ -72,7 +73,8 @@ object CoreTrainingGuidance {
             .put("safety", prefs.getString(TrainingGuidancePrefs.SAFETY, null) ?: "{}")
             .apply {
                 // The walking and running plans (`LadderPlan` in the core), synced into the one plan on each read.
-                listOf("training.walkPlan", "training.runPlan", "training.detailMode", "training.detailModeOffered")
+                listOf("training.walkPlan", "training.runPlan", "training.detailMode", "training.detailModeOffered",
+                       "training.bodyCare")
                     .forEach { k -> prefs.getString(k, null)?.let { put(k, it) } }
             }
             .put("firstWeekday", if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2)
@@ -178,7 +180,12 @@ object CoreTrainingGuidance {
                  o.optJSONObject("comeback")?.optBoolean("away") ?: false,
                  if (o.isNull("comebackText")) null else o.optString("comebackText").takeIf { it.isNotEmpty() }, moments,
                  o.optString("detailMode", "detailed"), o.optBoolean("offerDetailedMode"), o.optBoolean("askYesterday"),
-                 if (o.isNull("yesterdayEffortText")) null else o.optString("yesterdayEffortText").takeIf { it.isNotEmpty() })
+                 if (o.isNull("yesterdayEffortText")) null else o.optString("yesterdayEffortText").takeIf { it.isNotEmpty() },
+                 run {
+                     val parts = o.optJSONArray("bodyCareParts"); val texts = o.optJSONArray("bodyCareTexts")
+                     (0 until minOf(parts?.length() ?: 0, texts?.length() ?: 0)).map { parts!!.optString(it) to texts!!.optString(it) }
+                 },
+                 if (o.isNull("painCheckText")) null else o.optString("painCheckText").takeIf { it.isNotEmpty() })
     }.getOrNull()
 }
 

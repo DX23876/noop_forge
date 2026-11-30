@@ -355,3 +355,54 @@ struct TrainingModeOfferCard: View {
         Task { await repo.refreshTrainingGuidance() }
     }
 }
+
+/// "Go easy on…" (Q73): pick a body part and for how long.
+struct BodyCareSheet: View {
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+    @State private var part: BodyCare.Part = .knee
+    @State private var days: Int? = 7
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(TrainingFlagshipText.goEasyOn, selection: $part) {
+                        ForEach(BodyCare.Part.allCases, id: \.self) { Text(TrainingFlagshipText.part($0)).tag($0) }
+                    }
+                    Picker(TrainingFlagshipText.goEasyOn, selection: $days) {
+                        Text(TrainingFlagshipText.oneWeek).tag(Int?.some(7))
+                        Text(TrainingFlagshipText.twoWeeks).tag(Int?.some(14))
+                        Text(TrainingFlagshipText.untilRemoved).tag(Int?.none)
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } footer: {
+                    Text(TrainingFlagshipText.goEasyCaption)
+                }
+            }
+            .navigationTitle(TrainingFlagshipText.goEasyOn)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(TrainingFlagshipText.save) {
+                        let today = Repository.localDayKey(Date())
+                        let until = days.map { PlannedWeek.addDays(today, $0 - 1) }
+                        BodyCarePrefs.change(repo: repo) { BodyCare.setting($0, .init(part: part, until: until)) }
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The spared body parts as the iPhone keeps them (`BodyCare.settingsKey`), changed in one place.
+enum BodyCarePrefs {
+    @MainActor
+    static func change(repo: Repository, _ edit: ([BodyCare.Mark]) -> [BodyCare.Mark]) {
+        let d = UserDefaults.standard
+        d.set(BodyCare.encode(edit(BodyCare.decode(d.string(forKey: BodyCare.settingsKey)))), forKey: BodyCare.settingsKey)
+        Task { await repo.refreshTrainingGuidance() }
+    }
+}

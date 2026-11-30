@@ -1016,6 +1016,20 @@ public enum CoreCall {
                 YesterdayAnswer.soreness(s, today: StoreReader.localDayKey(Date()))
             }
             return ok(done)
+        case "bodycare.set":
+            // "Go easy on…" (Q73): sets (`part`, `days` or none for until removed) or removes (`remove`) one mark of
+            // the stored list (`current`), and returns the new list as Android stores it.
+            var marks = BodyCare.decode(args["current"] as? String)
+            if let part = (args["part"] as? String).flatMap(BodyCare.Part.init(rawValue:)) {
+                if args["remove"] as? Bool ?? false {
+                    marks = marks.filter { $0.part != part }
+                } else {
+                    let today = StoreReader.localDayKey(Date())
+                    let until = (args["days"] as? NSNumber).map { PlannedWeek.addDays(today, $0.intValue - 1) }
+                    marks = BodyCare.setting(marks, .init(part: part, until: until))
+                }
+            }
+            return BodyCare.encode(marks)
         case "training.texts":
             return CoreRead.json(CoreTrainingSafety.texts())
         case "ladder.make":

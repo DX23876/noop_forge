@@ -17,6 +17,7 @@ struct ForgeTrainingFlagship: View {
     @State private var setup: LadderPlan.Kind?
     @State private var unwell = false
     @State private var moments: [TrainingMoments.Moment] = []
+    @State private var caring = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -31,6 +32,7 @@ struct ForgeTrainingFlagship: View {
                 }
             }
             if !moments.isEmpty { momentsCard }
+            bodyCare
             plans
             Button { unwell = true } label: {
                 Label(TrainingFlagshipText.unwellTitle, systemImage: "cross.case")
@@ -42,6 +44,7 @@ struct ForgeTrainingFlagship: View {
         }
         .task(id: "\(repo.refreshSeq)|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
         .sheet(isPresented: $unwell) { TrainingUnwellSheet() }
+        .sheet(isPresented: $caring) { BodyCareSheet() }
         .sheet(item: $setup) { kind in
             TrainingLadderSetupSheet(kind: kind) { Task { await load() } }
         }
@@ -52,6 +55,29 @@ struct ForgeTrainingFlagship: View {
         walk = await TrainingLadderState.read(repo: repo, kind: .walk, hold: hold)
         run = await TrainingLadderState.read(repo: repo, kind: .run, hold: hold)
         moments = TrainingMoments.today(Repository.localDayKey(Date()))
+    }
+
+    // MARK: Body care (Q73)
+
+    @ViewBuilder private var bodyCare: some View {
+        if let guidance, guidance.suggestPainCheck {
+            Label(TrainingFlagshipText.painCheck, systemImage: "stethoscope")
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                .forgeCard(radius: ForgeRadius.card, padding: 14)
+        }
+        ForEach(guidance?.bodyCare ?? [], id: \.part) { mark in
+            HStack {
+                Label(TrainingFlagshipText.sparing(mark), systemImage: "bandage")
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                Spacer()
+                Button(TrainingFlagshipText.remove) {
+                    BodyCarePrefs.change(repo: repo) { $0.filter { $0.part != mark.part } }
+                }
+                .font(.system(.subheadline, weight: .semibold))
+            }
+            .forgeCard(radius: ForgeRadius.card, padding: 14)
+        }
+        ForgeChip(title: TrainingFlagshipText.goEasyOn, systemImage: "bandage") { caring = true }
     }
 
     // MARK: Moments

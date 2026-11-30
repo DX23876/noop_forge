@@ -136,6 +136,40 @@ enum TrainingFlagshipText {
     static var showDetailed: String { String(localized: "Show more detail") }
     static var keepSimple: String { String(localized: "Keep it simple") }
 
+    // MARK: Body care (Q73)
+
+    static func part(_ p: BodyCare.Part) -> String {
+        switch p {
+        case .knee: return String(localized: "Knee")
+        case .hip: return String(localized: "Hip")
+        case .ankle: return String(localized: "Ankle")
+        case .back: return String(localized: "Back")
+        case .shoulder: return String(localized: "Shoulder")
+        case .elbow: return String(localized: "Elbow")
+        case .wrist: return String(localized: "Wrist")
+        case .neck: return String(localized: "Neck")
+        }
+    }
+
+    static func sparing(_ m: BodyCare.Mark) -> String {
+        if let until = m.until {
+            return String(localized: "Going easy on: \(part(m.part)), until \(until)")
+        }
+        return String(localized: "Going easy on: \(part(m.part))")
+    }
+
+    static var goEasyOn: String { String(localized: "Go easy on…") }
+    static var goEasyCaption: String {
+        String(localized: "Exercises for this part keep their weight, and a knee, hip or ankle keeps the walking and running plans on their step.")
+    }
+    static var oneWeek: String { String(localized: "One week") }
+    static var twoWeeks: String { String(localized: "Two weeks") }
+    static var untilRemoved: String { String(localized: "Until I remove it") }
+    static var remove: String { String(localized: "Remove") }
+    static var painCheck: String {
+        String(localized: "Your sessions hurt more than once in two weeks. Please have it looked at before you step up again.")
+    }
+
     // MARK: Plans (Q37, Q69)
 
     static func planName(_ kind: LadderPlan.Kind) -> String {

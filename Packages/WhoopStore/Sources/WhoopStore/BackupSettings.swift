@@ -137,6 +137,9 @@ public enum BackupSettings {
         // The walking and the running plan (`LadderPlan`) as JSON strings: kind, tier, weekdays, start day and step.
         "training.walkPlan": .string,
         "training.runPlan": .string,
+        // The training view the wearer chose (simple, detailed) and the body parts spared (`BodyCare`, JSON).
+        "training.detailMode": .string,
+        "training.bodyCare": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -183,6 +186,8 @@ public enum BackupSettings {
         "training.safety": "training.safety",
         "training.walkPlan": "training.walkPlan",
         "training.runPlan": "training.runPlan",
+        "training.detailMode": "training.detailMode",
+        "training.bodyCare": "training.bodyCare",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

@@ -70,6 +70,8 @@ enum CoreTrainingSafety {
         var efforts: [String: String], soreness: [String: String], modes: [String: String]
         /// The session rating each effort answer stands for (`YesterdayCheck.Effort.rpe`).
         var effortRpe: [String: Double]
+        var goEasyOn, goEasyCaption, oneWeek, twoWeeks, untilRemoved, remove: String
+        var parts: [String: String]
     }
 
     /// `training.texts`: the safety and plan words both apps show (`TrainingFlagshipText`).
@@ -98,7 +100,10 @@ enum CoreTrainingSafety {
                      efforts: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, T.effort($0)) }),
                      soreness: Dictionary(uniqueKeysWithValues: YesterdayCheck.Soreness.allCases.map { ($0.rawValue, T.soreness($0)) }),
                      modes: Dictionary(uniqueKeysWithValues: TrainingDetailMode.allCases.map { ($0.rawValue, T.modeName($0)) }),
-                     effortRpe: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, $0.rpe) }))
+                     effortRpe: Dictionary(uniqueKeysWithValues: YesterdayCheck.Effort.allCases.map { ($0.rawValue, $0.rpe) }),
+                     goEasyOn: T.goEasyOn, goEasyCaption: T.goEasyCaption, oneWeek: T.oneWeek, twoWeeks: T.twoWeeks,
+                     untilRemoved: T.untilRemoved, remove: T.remove,
+                     parts: Dictionary(uniqueKeysWithValues: BodyCare.Part.allCases.map { ($0.rawValue, T.part($0)) }))
     }
 
     /// `ladder.make`: a new plan's stored JSON from its choices.

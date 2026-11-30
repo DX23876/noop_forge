@@ -52,6 +52,8 @@ enum TrainingGuidanceReader {
         var detailModeStored: String? = nil
         var walksByPlan = false
         var detailModeOffered: String? = nil
+        /// The body parts the wearer spares (`BodyCare`, Q73).
+        var bodyCare: [BodyCare.Mark] = []
     }
 
     struct MovablePlan: Sendable, Equatable {
@@ -94,6 +96,9 @@ enum TrainingGuidanceReader {
         /// "How was yesterday?" (Q72) is asked: Detailed, or the pulse is set aside so the answer is the minutes'
         /// only measure; a session to ask about; soreness not answered today.
         var askYesterday = false
+        /// The body parts spared today, and whether sessions hurt often enough to suggest having it looked at (Q73).
+        var bodyCare: [BodyCare.Mark] = []
+        var suggestPainCheck = false
         /// The weight trend over three weeks in kilograms a week and the latest weight, read in the core so both
         /// platforms see the same stall and fast-loss checks.
         let weightTrendKgPerWeek: Double?
@@ -217,8 +222,13 @@ enum TrainingGuidanceReader {
         let given = TrainingGuidanceAdviceStore.load(day: today, defaults: defaults)
         let advice = MorningAdvice.held(MorningAdvice.resolve(input), given: given)
         if advice.state != .waitingForNight { TrainingGuidanceAdviceStore.save(advice, day: today, defaults: defaults) }
-        TrainingDayLimits.save(.init(day: today, hold: safety.noProgression, lightWeek: comeback.lightWeek),
+        let spared = BodyCare.active(options.bodyCare, today: today)
+        TrainingDayLimits.save(.init(day: today, hold: safety.noProgression, lightWeek: comeback.lightWeek,
+                                     sparedMuscles: Array(Set(spared.flatMap(\.part.muscles))).sorted()),
                                defaults: defaults)
+        let painful = ((try? await reader.store.plannedDays(from: PlannedWeek.addDays(today, -(BodyCare.painWindowDays - 1)),
+                                                            to: today)) ?? [])
+            .filter { $0.completionEvidence == LadderProgress.painEvidence }.map(\.day)
         // Moments worth celebrating, each once (§9.7); none while the safety layer switches celebrations off.
         let firstEver = [laneHistory.start.strength, laneHistory.start.cardio].compactMap { $0 }.min()
         let mode = TrainingDetailMode.resolve(stored: options.detailModeStored, hasTrainingHistory: firstEver != nil,
@@ -246,6 +256,8 @@ enum TrainingGuidanceReader {
                                                                           firstTrainingDay: firstEver, today: today),
                         askYesterday: (mode == .detailed || options.pulseUnreliable)
                             && YesterdayCheck.isOpen(today: today, hasSessionToAsk: rating != nil, defaults: defaults),
+                        bodyCare: spared,
+                        suggestPainCheck: BodyCare.suggestCheck(painfulDays: painful, today: today),
                         weightTrendKgPerWeek: weight.trend, latestWeightKg: weight.latest)
     }
 
@@ -614,6 +626,20 @@ enum TrainingDayLimits {
         var day: String
         var hold: Bool
         var lightWeek: Bool
+        /// Muscles of the body parts the wearer spares (`BodyCare`): exercises working them hold their load.
+        var sparedMuscles: [String] = []
+
+        init(day: String, hold: Bool, lightWeek: Bool, sparedMuscles: [String] = []) {
+            self.day = day; self.hold = hold; self.lightWeek = lightWeek; self.sparedMuscles = sparedMuscles
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            day = try c.decode(String.self, forKey: .day)
+            hold = try c.decode(Bool.self, forKey: .hold)
+            lightWeek = try c.decode(Bool.self, forKey: .lightWeek)
+            sparedMuscles = (try? c.decode([String].self, forKey: .sparedMuscles)) ?? []
+        }
     }
 
     static func save(_ limits: Limits, defaults: UserDefaults = .standard) {

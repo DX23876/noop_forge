@@ -105,6 +105,7 @@ extension Repository {
         o.detailModeStored = d.string(forKey: TrainingDetailMode.settingKey)
         o.detailModeOffered = d.string(forKey: TrainingDetailMode.offerKey)
         o.walksByPlan = d.string(forKey: LadderPlan.Kind.walk.settingsKey) != nil
+        o.bodyCare = BodyCare.decode(d.string(forKey: BodyCare.settingsKey))
         let age = Int(ProfileStore.persistedAnalyticsProfile.age)
         o.age = age > 0 ? age : nil
         let status = ActivityStatusStore.load().state

@@ -31,7 +31,10 @@ object CoreTrainingFlagship {
                      val yesterdayTitle: String = "", val sorenessQuestion: String = "", val modeTitle: String = "",
                      val modeCaption: String = "", val offerDetailed: String = "", val showDetailed: String = "",
                      val keepSimple: String = "", val efforts: List<Triple<String, String, Double>> = emptyList(),
-                     val soreness: List<Pair<String, String>> = emptyList(), val modes: List<Pair<String, String>> = emptyList())
+                     val soreness: List<Pair<String, String>> = emptyList(), val modes: List<Pair<String, String>> = emptyList(),
+                     val goEasyOn: String = "", val goEasyCaption: String = "", val oneWeek: String = "",
+                     val twoWeeks: String = "", val untilRemoved: String = "", val remove: String = "",
+                     val parts: List<Pair<String, String>> = emptyList())
 
     data class Day(val id: String, val day: String, val status: String, val text: String)
     data class Plan(val kind: String, val tier: String, val step: Int, val stepCount: Int, val name: String,
@@ -62,7 +65,11 @@ object CoreTrainingFlagship {
                          }
                      },
                      listOf("none", "some", "alot").mapNotNull { k -> o.optJSONObject("soreness")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it } },
-                     listOf("simple", "detailed").mapNotNull { k -> o.optJSONObject("modes")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it } })
+                     listOf("simple", "detailed").mapNotNull { k -> o.optJSONObject("modes")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it } },
+                     s("goEasyOn"), s("goEasyCaption"), s("oneWeek"), s("twoWeeks"), s("untilRemoved"), s("remove"),
+                     listOf("knee", "hip", "ankle", "back", "shoulder", "elbow", "wrist", "neck").mapNotNull { k ->
+                         o.optJSONObject("parts")?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it }
+                     })
     }
 
     /** "How was yesterday?": the soreness answer, stored by the core (`yesterday.answer`). */
@@ -75,6 +82,16 @@ object CoreTrainingFlagship {
         NoopPrefs.of(context).edit().putString("training.detailMode", mode).apply {
             if (answeringOffer) putString("training.detailModeOffered", java.time.LocalDate.now().toString())
         }.apply()
+    }
+
+    /** "Go easy on…" (Q73): one mark set ([days] null: until removed) or removed, through the core (`bodycare.set`). */
+    fun setBodyCare(context: Context, part: String, days: Int?, remove: Boolean) {
+        if (!SwiftCore.available) return
+        val prefs = NoopPrefs.of(context)
+        val args = JSONObject().put("current", prefs.getString("training.bodyCare", null) ?: "[]").put("part", part)
+            .put("remove", remove).apply { if (days != null) put("days", days) }
+        val next = SwiftCore.call("bodycare.set", args.toString()) ?: return
+        prefs.edit().putString("training.bodyCare", next).apply()
     }
 
     // MARK: Safety

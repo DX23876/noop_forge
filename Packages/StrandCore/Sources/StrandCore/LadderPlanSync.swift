@@ -62,7 +62,10 @@ public enum LadderPlanSync {
         var out: [LadderPlan.Kind: Result] = [:]
         for kind in LadderPlan.Kind.allCases {
             guard let plan = LadderPlan.decode(stored(kind.settingsKey)), plan.kind == kind else { continue }
-            guard let result = await sync(store: store, plan: plan, today: today, holdProgression: holdProgression,
+            // A spared knee, hip or ankle holds the step too (Q73).
+            let spared = BodyCare.holdsSteps(BodyCare.active(BodyCare.decode(stored(BodyCare.settingsKey)), today: today))
+            guard let result = await sync(store: store, plan: plan, today: today,
+                                          holdProgression: holdProgression || spared,
                                           lightWeek: lightWeek) else { continue }
             out[kind] = result
             // A step the wearer climbed is a moment (§9.7), celebrated once; the start step is not one.

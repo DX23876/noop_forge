@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -78,6 +79,7 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
     var unwell by remember { mutableStateOf(false) }
+    var caring by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf<String?>(null) }
     val t = texts ?: return
     fun changed() { reload++; onChanged() }
@@ -125,6 +127,24 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
                 }
             }
         }
+        // "Go easy on…" (Q73): the spared parts, the note after repeated pain, and the way to add one.
+        guidance?.painCheckText?.let { Note(Icons.Rounded.LocalHospital, Forge.colors.textSecondary, it, null) {} }
+        guidance?.bodyCare?.forEach { (part, text) ->
+            ForgeCard(modifier = Modifier.fillMaxWidth()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Healing, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(ForgeMetrics.space3))
+                    Text(text, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                    TextButton(onClick = {
+                        scope.launch {
+                            withContext(Dispatchers.IO) { CoreTrainingFlagship.setBodyCare(context, part, null, remove = true) }
+                            changed()
+                        }
+                    }) { Text(t.remove) }
+                }
+            }
+        }
+        ForgeCapsuleChip(t.goEasyOn, Icons.Rounded.Healing) { caring = true }
         plans.forEach { p ->
             PlanCard(p, t, onAnswer = { id, answer ->
                 scope.launch {
@@ -156,6 +176,13 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
 
+    if (caring) BodyCareDialog(t, onDismiss = { caring = false }) { part, days ->
+        caring = false
+        scope.launch {
+            withContext(Dispatchers.IO) { CoreTrainingFlagship.setBodyCare(context, part, days, remove = false) }
+            changed()
+        }
+    }
     if (unwell) UnwellDialog(t, onDismiss = { unwell = false }) { signs ->
         unwell = false
         scope.launch {
@@ -302,7 +329,7 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, onDismi
         onDismissRequest = onDismiss,
         title = { Text(if (kind == "walk") t.walkPlanName else t.runPlanName) },
         text = {
-            Column(Modifier.padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 if (kind == "run") {
                     ChoiceCheckRow(t.tierBeginner, tier == "beginner") { tier = "beginner" }
                     ChoiceCheckRow(t.tierLeisure, tier == "leisure") { tier = "leisure" }
@@ -401,4 +428,26 @@ internal fun ForgeModeSettings(current: String, onChanged: () -> Unit) {
             Text(texts.modeCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
         }
     }
+}
+
+@Composable
+private fun BodyCareDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, onSave: (String, Int?) -> Unit) {
+    var part by remember { mutableStateOf("knee") }
+    var days by remember { mutableStateOf<Int?>(7) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(t.goEasyOn) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                t.parts.forEach { (key, label) -> ChoiceCheckRow(label, part == key) { part = key } }
+                Spacer(Modifier.width(ForgeMetrics.space2))
+                listOf<Pair<Int?, String>>(7 to t.oneWeek, 14 to t.twoWeeks, null to t.untilRemoved).forEach { (d, label) ->
+                    ChoiceCheckRow(label, days == d) { days = d }
+                }
+                Text(t.goEasyCaption, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(part, days) }) { Text(t.save) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(t.cancel) } },
+    )
 }

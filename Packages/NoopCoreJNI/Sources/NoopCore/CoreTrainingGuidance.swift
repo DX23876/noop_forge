@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// Android's reads of Training Load phase 2 (docs/fork/TRAINING_LOAD_PLAN.md §8), the same snapshot the iPhone's
@@ -105,6 +106,10 @@ enum CoreTrainingGuidance {
         var askYesterday: Bool
         /// "How hard did <sport> feel?" for the session the card asks about.
         var yesterdayEffortText: String?
+        /// The spared body parts in words, and the "have it looked at" note when sessions hurt repeatedly (Q73).
+        var bodyCareTexts: [String]
+        var bodyCareParts: [String]
+        var painCheckText: String?
     }
 
     struct Movable: Encodable {
@@ -129,6 +134,7 @@ enum CoreTrainingGuidance {
         o.detailModeStored = args[TrainingDetailMode.settingKey] as? String
         o.detailModeOffered = args[TrainingDetailMode.offerKey] as? String
         o.walksByPlan = args["training.walkPlan"] is String
+        o.bodyCare = BodyCare.decode(args[BodyCare.settingsKey] as? String)
         o.plannedTitle = args["plannedTitle"] as? String
         o.firstWeekday = CoreTrainingWeek.weekStart(args).firstWeekday
         o.foodGoalKcal = double("foodGoalKcal")
@@ -194,7 +200,9 @@ enum CoreTrainingGuidance {
             comebackText: TrainingFlagshipText.comeback(s.comeback),
             momentTexts: TrainingMoments.today(s.today).map(TrainingFlagshipText.moment),
             detailMode: s.detailMode.rawValue, offerDetailedMode: s.offerDetailedMode, askYesterday: s.askYesterday,
-            yesterdayEffortText: s.askRating.map { TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport($0.sport)) })
+            yesterdayEffortText: s.askRating.map { TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport($0.sport)) },
+            bodyCareTexts: s.bodyCare.map(TrainingFlagshipText.sparing), bodyCareParts: s.bodyCare.map(\.part.rawValue),
+            painCheckText: s.suggestPainCheck ? TrainingFlagshipText.painCheck : nil)
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

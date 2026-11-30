@@ -173,8 +173,12 @@ enum StrengthDraftBuilder {
                 currentSets: currentWork.count,
                 currentDurationS: reference.durationS)
             // The safety layer and the light week after a break never let a session ask for more (Q67, Q73).
+            // A spared body part (Q73) holds the exercises that work its muscles.
+            let spared = !(limits?.sparedMuscles.isEmpty ?? true)
+                && !Set(limits?.sparedMuscles ?? []).isDisjoint(with: [definition.primaryMuscleId].compactMap { $0 }
+                                                                     + definition.secondaryMuscleIds)
             let next = TrainingProgressionEngine.limited(
-                computed, hold: limits?.hold ?? false, lightWeek: limits?.lightWeek ?? false,
+                computed, hold: (limits?.hold ?? false) || spared, lightWeek: limits?.lightWeek ?? false,
                 currentWeightKg: reference.weightKg, currentReps: reference.reps, currentSets: currentWork.count,
                 currentDurationS: reference.durationS)
             draft.exercises[index].progressionReason = next.reason
