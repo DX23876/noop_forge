@@ -1917,15 +1917,21 @@ struct NativeWorkoutLoggerView: View {
         switch layout {
         case .focus:
             if model.draft.exercises.indices.contains(model.activeExerciseIndex) {
-                exerciseNavigator
-                exerciseCard(model.activeExerciseIndex, model.draft.exercises[model.activeExerciseIndex])
-                if forgeSkin, model.draft.exercises.indices.contains(model.activeExerciseIndex + 1) {
-                    NoopCard {
-                        forgeExerciseRow(model.activeExerciseIndex + 1, prefix: "Next:") {
-                            model.selectExercise(at: model.activeExerciseIndex + 1)
+                // One child of the outer LazyVStack, named by the exercise it shows. As three loose children the
+                // lazy stack kept their old places when the exercise changed: "Next" opened nothing, and each tap
+                // left another stale "Next" card where the exercise should be (tester report, 2026-11-30).
+                VStack(spacing: 14) {
+                    exerciseNavigator
+                    exerciseCard(model.activeExerciseIndex, model.draft.exercises[model.activeExerciseIndex])
+                    if forgeSkin, model.draft.exercises.indices.contains(model.activeExerciseIndex + 1) {
+                        NoopCard {
+                            forgeExerciseRow(model.activeExerciseIndex + 1, prefix: "Next:") {
+                                model.selectExercise(at: model.activeExerciseIndex + 1)
+                            }
                         }
                     }
                 }
+                .id(model.draft.exercises[model.activeExerciseIndex].id)
             }
         case .list:
             if forgeSkin {
