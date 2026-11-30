@@ -8484,4 +8484,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tl_vo2_measured_empty">No measured VO₂max yet. Enter a test result in your profile, or let a watch measure it during outdoor walks and runs.</string>
     <string name="notif_quiet_follow_sleep">Follow my sleep window</string>
     <string name="notif_quiet_follow_sleep_help">Quiet from your usual bedtime to your usual wake time, as your nights show them.</string>
+    <string name="cycle_phase_unavailable">Phase unavailable</string>
+    <string name="forge_cy_my_cycle">My cycle</string>
+    <string name="forge_cy_context_regular">Regular or unknown</string>
+    <string name="forge_cy_context_hormonal">Hormonal contraception</string>
+    <string name="forge_cy_context_menopause">Menopause</string>
+    <string name="forge_cy_context_irregular">Irregular cycle</string>
 </resources>

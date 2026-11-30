@@ -156,6 +156,16 @@ enum MomentumCopy {
         }
     }
 
+    /// The title of the one resolved phase (`CycleCurrentPhase`), in the same vocabulary as above.
+    static func cyclePhaseTitle(_ phase: CyclePagePhase) -> String {
+        switch phase {
+        case .period:     return String(localized: "Period")
+        case .follicular: return String(localized: "Follicular")
+        case .shift:      return String(localized: "Mid-cycle shift")
+        case .luteal:     return String(localized: "Luteal")
+        }
+    }
+
     /// The phase's day range ("~day 12" or "~day 12-15"), nil without both ends.
     static func cycleDayRange(low: Int?, high: Int?) -> String? {
         guard let lo = low, let hi = high else { return nil }

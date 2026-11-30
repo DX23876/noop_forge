@@ -792,9 +792,18 @@ public enum CoreCall {
             // The cycle page from the reading the iPhone runs (`CycleReading.swift`): phase, snapshot, pattern, log.
             return CoreRead.json(await CoreCycle.read(reader: reader, showFertile: (args["showFertile"] as? Bool) ?? true,
                 learning: (args["learning"] as? Bool) ?? false,
-                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
+                context: CycleContext.stored(args["context"] as? String)))
+        case "health.illness":
+            // The illness heads-up from the reading the iPhone runs (`IllnessSignalReading`), cycle context included.
+            return await CoreIllness.run(args: args, reader: reader)
         case "cycle.phase":
-            guard let phase = await CoreCycle.phase(reader: reader) else { return "null" }
+            // The one gate (`CycleAudience`, `CycleContext`) and the one resolved phase (`CycleCurrentPhase`).
+            guard let phase = await CoreCycle.phase(reader: reader, sex: args["sex"] as? String ?? "female",
+                                                    bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "",
+                                                    trackingOn: args["trackingOn"] as? Bool ?? true,
+                                                    context: CycleContext.stored(args["context"] as? String))
+            else { return "null" }
             return CoreRead.json(phase)
         case "cycle.saveLog":
             // Today's notes, and a new period start when flow begins with none in the last ten days.
@@ -1039,7 +1048,8 @@ public enum CoreCall {
             return CoreRead.json(library)
         case "training.exerciseDetail":
             return CoreRead.json(await CoreTrainingLibrary.detail(reader: reader, id: string("id"),
-                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+                dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
+                context: CycleContext.stored(args["context"] as? String)))
         case "training.createExercise":
             let id = await CoreTrainingLibrary.create(store: store, title: string("title"), mode: string("mode"),
                 primary: string("primary"), equipment: string("equipment"), instruction: string("instruction"),

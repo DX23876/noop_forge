@@ -8435,4 +8435,10 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_tl_vo2_measured_empty">Ainda não há VO₂máx medido. Introduz o resultado de um teste no teu perfil ou deixa um relógio medi-lo em caminhadas e corridas ao ar livre.</string>
     <string name="notif_quiet_follow_sleep">Seguir o meu horário de sono</string>
     <string name="notif_quiet_follow_sleep_help">Silêncio da tua hora habitual de deitar até à tua hora habitual de acordar, como as tuas noites mostram.</string>
+    <string name="cycle_phase_unavailable">Fase indisponível</string>
+    <string name="forge_cy_my_cycle">O meu ciclo</string>
+    <string name="forge_cy_context_regular">Regular ou desconhecido</string>
+    <string name="forge_cy_context_hormonal">Contraceção hormonal</string>
+    <string name="forge_cy_context_menopause">Menopausa</string>
+    <string name="forge_cy_context_irregular">Ciclo irregular</string>
 </resources>

@@ -275,6 +275,13 @@ final class AppModel: ObservableObject {
     @Published var illnessDistance: IllnessDistance.Result?
     /// Cycle-phase awareness (only computed when the user has opted in; else nil). Awareness only.
     @Published var cyclePhase: CyclePhaseEngine.Result?
+    /// The one phase every reader names (`CycleCurrentPhase`): logged period first, then the measured rise, then
+    /// the engine. Momentum, the dashboards and the coach read this, not `cyclePhase`.
+    @Published var cycleCurrent: CycleCurrentPhase.Reading?
+    /// The cycle context the illness reading takes (Q70), read beside `cycleCurrent`; nil without a phase.
+    var cycleIllnessState: IllnessSignalReading.CycleState?
+    /// True when the heads-up is lower because the wearer's own second-half rise explains it (Q70).
+    @Published var illnessCycleAdjusted = false
     /// The nightly fused-index curve (oldest→newest) feeding the cycle card's sparkline.
     @Published var cycleCurve: [Double] = []
     /// Body-clock phase estimate (circadian). nil until a usable activity profile exists.
@@ -3033,97 +3040,31 @@ final class AppModel: ObservableObject {
         // A newer day can arrive while the journal read is in flight. Never publish the older
         // task's alert over that day's result.
         guard days.last?.day == repo.days.last?.day, days.last?.day == repo.today?.day else { return }
-        let recent = Array(days.suffix(2))
-        let latest = days[days.count - 1]
-        let base = Array(days.suffix(31).dropLast(3))    // ~28 days ending 3 days ago
-        func mean(_ vals: [Double]) -> Double? { vals.isEmpty ? nil : vals.reduce(0, +) / Double(vals.count) }
-        func rm(_ kp: (DailyMetric) -> Double?) -> Double? { mean(recent.compactMap(kp)) }
-
-        // Build each signal's illness-ward z against the personal baseline (Baselines.deviation). The
-        // baseline is folded over the full pre-recent history; a trusted baseline (≥14 nights) is the
-        // engine's gate for actually raising. Skin-temp is already a stored DEVIATION (°C), so it's
-        // z-scored against a zero-centred personal spread; the others z-score the raw column.
-        func signal(_ kp: (DailyMetric) -> Double?, cfgKey: String, illnessUp: Bool) -> (IllnessSignalEngine.SignalReading, Bool)? {
-            guard let cfg = Baselines.metricCfg[cfgKey], let recentMean = rm(kp),
-                  let latestValue = kp(latest) else { return nil }
-            let state = Baselines.foldHistory(base.map(kp), cfg: cfg)
-            guard state.usable else { return (IllnessSignalEngine.SignalReading(zIllnessward: 0, present: false), false) }
-            let dev = Baselines.deviation(recentMean, state: state)
-            let latestDev = Baselines.deviation(latestValue, state: state)
-            // Keep the two-night smoothing, but only count a signal while the newest night
-            // independently clears the same illness-ward threshold (#2533).
-            let z = illnessUp ? min(dev.z, latestDev.z) : min(-dev.z, -latestDev.z)
-            return (IllnessSignalEngine.SignalReading(zIllnessward: z), state.trusted)
-        }
-
-        let rhr = signal({ $0.restingHr.map(Double.init) }, cfgKey: "resting_hr", illnessUp: true)
-        let hrv = signal({ $0.avgHrv }, cfgKey: "hrv", illnessUp: false)
-        let resp = signal({ $0.respRateBpm }, cfgKey: "resp", illnessUp: true)
-        // Skin-temp deviation: a stored °C delta. Build a small zero-centred state from its own recent
-        // spread so a +0.6 °C reads as a meaningful z without needing a separate baseline column.
-        var skin: (IllnessSignalEngine.SignalReading, Bool)? = nil
-        if let recentSkin = rm({ $0.skinTempDevC }), let latestSkin = latest.skinTempDevC {
-            let z = min(recentSkin, latestSkin) / 0.3 // ~0.3 °C ≈ one personal spread
-            skin = (IllnessSignalEngine.SignalReading(zIllnessward: z), true)
-        }
-
-        let inputs = IllnessSignalEngine.Inputs(
-            restingHR: rhr?.0, skinTemp: skin?.0, hrv: hrv?.0, respiration: resp?.0)
-
-        // PARALLEL Mahalanobis distance on the SAME illness-ward z-vector (RHR up, HRV negated, skin-temp
-        // up, respiration up). This NEVER gates the alert: the IllnessSignalEngine above remains the sole
-        // fire gate. We compute it here only so the Heads-Up card can show a "how strong" confidence band
-        // when the engine has already raised. nil where a reading is absent / not present (dropped from the
-        // distance). correlation: nil = identity, validated to agree ~100% with the z-sum detector.
-        func zIfPresent(_ r: (IllnessSignalEngine.SignalReading, Bool)?) -> Double? {
-            guard let reading = r?.0, reading.present else { return nil }
-            return reading.zIllnessward
-        }
-        let distanceFeatures = IllnessDistance.FeatureVector(
-            restingHR: zIfPresent(rhr),
-            rmssd: zIfPresent(hrv),       // hrv.zIllnessward is already the NEGATED HRV z
-            skinTemp: zIfPresent(skin),
-            respiration: zIfPresent(resp))
-        illnessDistance = IllnessDistance.evaluate(features: distanceFeatures, correlation: nil)
-
-        // baselineTrusted: require the HRV/RHR baselines to be trusted before the engine may raise.
-        let trusted = (rhr?.1 ?? false) || (hrv?.1 ?? false)
-        let context = IllnessSignalEngine.Context(
-            alcohol: alcohol, stress: stress, hardOrLateWorkout: hardOrLateWorkout, travelPhaseJump: travel,
-            alreadyUnwell: alreadyUnwell, baselineTrusted: trusted)
-
-        // Caller-rendered phrases for the signals that fire (the engine surfaces only the firing ones).
+        // The one illness reading both phones run (`IllnessSignalReading`): the illness-ward z-scores, the parallel
+        // distance, the trusted-baseline gate and, in the second half of a known cycle, the wearer's own rise taken
+        // off (Q70). Only the words of the fired signals are this phone's.
+        guard let prepared = IllnessSignalReading.prepare(days) else { return }
         var labels: [String: String] = [:]
-        if let r = latest.restingHr.map(Double.init), let b = mean(base.compactMap { $0.restingHr.map(Double.init) }), r > b {
-            let delta = Int((r - b).rounded())
-            labels["restingHR"] = String(localized: "RHR +\(delta)")
-        }
-        if let r = latest.avgHrv, let b = mean(base.compactMap { $0.avgHrv }), b > 0, r < b {
-            let percent = Int(((1 - r / b) * 100).rounded())
-            labels["hrv"] = String(localized: "HRV −\(percent)%")
-        }
-        if let r = latest.skinTempDevC, r > 0 {
-            // The value is STORED in °C but must be SHOWN in the reader's unit: this label welded "°C"
-            // into the translated string, so a Fahrenheit user got "+0.7 °C" from the banner while every
-            // other surface rendered the same night as "+1.3 Δ°F".
-            //
-            // #111/#622: skinTempDevC is BIMODAL — an imported night is an ABSOLUTE wrist °C, a live one
-            // a signed DEVIATION — so neither the conversion nor the unit chip may be assumed. Kind and
-            // chip come from SkinTempDisplay, the same authority the Today and Health tiles use. The
-            // NUMBER is formatted here rather than by SkinTempDisplay because these decimals go through
-            // AppLanguage.activeLocale: a German reader sees "0,7", which the package's plain
-            // String(format:) would flatten to "0.7".
+        if let delta = prepared.deltas.restingHRUp { labels["restingHR"] = String(localized: "RHR +\(delta)") }
+        if let percent = prepared.deltas.hrvDownPercent { labels["hrv"] = String(localized: "HRV −\(percent)%") }
+        if let r = prepared.deltas.skinTempUp {
+            // #111/#622: the value is STORED in °C but SHOWN in the reader's unit, through the one formatter the
+            // Today and Health tiles use, with the decimals of the app's language.
             let temperature = UnitFormatter.skinTempSignalPhrase(
                 r,
                 fahrenheit: displayTemperatureUnit == .fahrenheit,
                 locale: AppLanguage.activeLocale)
             labels["skinTemp"] = String(localized: "Skin temperature \(temperature)")
         }
-        if let r = latest.respRateBpm, let b = mean(base.compactMap { $0.respRateBpm }), r > b {
-            labels["respiration"] = String(localized: "Respiration up")
-        }
-
-        let result = IllnessSignalEngine.evaluate(inputs, context: context, firedLabels: labels)
+        if prepared.deltas.respirationUp { labels["respiration"] = String(localized: "Respiration up") }
+        let context = IllnessSignalEngine.Context(
+            alcohol: alcohol, stress: stress, hardOrLateWorkout: hardOrLateWorkout, travelPhaseJump: travel,
+            alreadyUnwell: alreadyUnwell, baselineTrusted: prepared.baselineTrusted)
+        guard let output = IllnessSignalReading.evaluate(days, context: context, labels: labels,
+                                                         cycle: cycleIllnessState) else { return }
+        illnessDistance = output.distance
+        illnessCycleAdjusted = output.cycleAdjusted
+        let result = output.result
         illnessSignal = result
         // Training Load plan, phase 2, Q22 rule 1: a raised signal turns the morning advice to rest.
         TrainingGuidancePrefs.illnessRaised = result.level == .raised
@@ -3263,12 +3204,20 @@ final class AppModel: ObservableObject {
     /// night is z-scored against the personal baseline, then `CyclePhaseEngine.classify` reads the run.
     /// Gated behind the opt-in flag; clears the published result the moment it's turned off.
     private func computeCyclePhase() async {
-        guard cycleAwarenessEnabled else { cyclePhase = nil; cycleCurve = []; return }
-        // The nights and the logged starts go through the reading the Android core shares (`CyclePhaseReading`).
-        let loggedPeriodStarts = await repo.periodStarts()
-        guard let output = CyclePhaseReading.classify(days: repo.days, loggedPeriodStarts: loggedPeriodStarts) else { return }
+        // One gate (phase 3, Q59, Q60): tracking on, the audience rule, and no hormonal contraception, menopause or
+        // irregular cycle in the profile.
+        guard cycleAwarenessEnabled, CycleAwarenessPrefs.phaseApplies() else {
+            cyclePhase = nil; cycleCurve = []; cycleCurrent = nil; cycleIllnessState = nil; return
+        }
+        // The nights, the logged starts and the day log go through the reading the Android core shares
+        // (`CycleCurrentPhase`), which also resolves the one phase every reader names.
+        guard let store = await repo.storeHandle() else { return }
+        let read = await CycleCurrentPhase.read(store: store, days: repo.days, today: Repository.localDayKey(Date()))
+        cycleIllnessState = read.illness
+        guard let output = read.output else { cycleCurrent = read.current; return }
         cyclePhase = output.result
         cycleCurve = output.curve
+        cycleCurrent = read.current
     }
 
     /// Body-clock phase estimate. Builds a coarse per-hour activity profile from the last ~14 days of

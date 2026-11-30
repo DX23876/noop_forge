@@ -393,25 +393,21 @@ final class ProfileStore: ObservableObject {
     /// so "reset" is undoable by simply switching the mode back.
     func resetHRZones() { zoneModeRaw = HRZoneConfig.Mode.auto.rawValue }
 
-    /// Whether the cycle-awareness opt-in applies to this profile (#801). Cycle phase is read from the
-    /// MENSTRUAL skin-temperature shift, so the opt-in (the Health card + the Automations toggle) is only
-    /// offered to profiles it can apply to and is NOT shown for male profiles. `sex` is the free String
-    /// "male" | "female" | "nonbinary"; we gate by excluding "male" (case-insensitive) so any non-male
-    /// value, including unrecognised ones, still sees the opt-in rather than being silently excluded.
-    var cycleAwarenessApplies: Bool { Self.cycleAwarenessApplies(sex: sex) }
+    /// Whether the cycle-awareness opt-in applies to this profile: the one audience rule on both phones (phase 3,
+    /// Q59, `CycleAudience`): female, or nonbinary with the female body formulas. A male profile, a nonbinary one
+    /// without them and an unset one are not offered it (#801 kept male profiles out; Q59 made it one rule).
+    var cycleAwarenessApplies: Bool { Self.cycleAwarenessApplies(sex: sex, bodyFormulaSex: bodyFormulaSex) }
 
-    /// Pure form of ``cycleAwarenessApplies`` for the given `sex` token, so the gate can be unit-tested
-    /// without a live store / UserDefaults. `nonisolated` because it is a pure function over its argument
-    /// (no actor state), so the gate and its tests can call it from any context.
-    nonisolated static func cycleAwarenessApplies(sex: String) -> Bool {
-        sex.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() != "male"
+    /// Pure form of ``cycleAwarenessApplies``, so the gate can be unit-tested without a live store.
+    nonisolated static func cycleAwarenessApplies(sex: String, bodyFormulaSex: String = "") -> Bool {
+        CycleAudience.applies(sex: sex, bodyFormulaSex: bodyFormulaSex, trackingOn: true)
     }
 
     /// Whether the cycle-awareness OFFER should be VISIBLE for a profile: eligible by sex AND not hidden
     /// by the user's "not for me" opt-out. `hidden` is USER-controlled and never age-derived — a
     /// respectful hide, not an assumption about menopause. Pure, so the combined gate is unit-testable.
-    nonisolated static func cycleAwarenessVisible(sex: String, hidden: Bool) -> Bool {
-        cycleAwarenessApplies(sex: sex) && !hidden
+    nonisolated static func cycleAwarenessVisible(sex: String, hidden: Bool, bodyFormulaSex: String = "") -> Bool {
+        cycleAwarenessApplies(sex: sex, bodyFormulaSex: bodyFormulaSex) && !hidden
     }
 
     /// Allowed range for the step-calibration divisor (#132). 5/MG straps overcount by

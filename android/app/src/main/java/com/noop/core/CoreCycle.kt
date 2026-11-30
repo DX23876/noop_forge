@@ -1,7 +1,7 @@
 package com.noop.core
 
 import android.content.Context
-import com.noop.analytics.CyclePhaseEngine
+import com.noop.core.CycleTypes
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -39,26 +39,37 @@ object CoreCycle {
         val dayPhases: List<String?> = emptyList(),
     )
 
-    data class Output(val today: String, val starts: List<String>, val todayLog: LogDay, val result: CyclePhaseEngine.Result?,
+    data class Output(val today: String, val starts: List<String>, val todayLog: LogDay, val result: CycleTypes.Result?,
                       val snapshot: Snapshot, val pattern: Pattern?)
 
     /** Stable storage ids, in the order the log sheet shows them (`CycleLog.symptomIds`, `moodIds`). */
     val SYMPTOMS = listOf("cramps", "headache", "bloating", "tender_breasts", "back_pain", "acne", "tired", "cravings")
     val MOODS = listOf("calm", "happy", "irritable", "low", "anxious", "sensitive")
 
+    /** "", "hormonal", "menopause" or "irregular" (`CycleContext`): anything but "" switches phases off. Backed up. */
+    const val KEY_CONTEXT = "cycle.context"
+
+    /** The one gate's inputs (`CycleAudience`, `CycleContext` in the core): sex, body formulas, tracking, context. */
+    private fun gate(context: Context, args: JSONObject): JSONObject {
+        val profile = com.noop.ui.ProfileStore.from(context)
+        return args.put("sex", profile.sex).put("bodyFormulaSex", profile.bodyFormulaSex)
+            .put("trackingOn", com.noop.ui.NoopPrefs.cycleTracking(context))
+            .put("context", com.noop.ui.NoopPrefs.of(context).getString(KEY_CONTEXT, "") ?: "")
+    }
+
     fun read(context: Context, showFertile: Boolean, learning: Boolean, dismissedWorkouts: List<String>): Output? {
         if (!SwiftCore.available) return null
         CoreRead.open(context)
-        val args = JSONObject().put("showFertile", showFertile).put("learning", learning)
-            .put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+        val args = gate(context, JSONObject().put("showFertile", showFertile).put("learning", learning)
+            .put("dismissedWorkouts", JSONArray(dismissedWorkouts)))
         return SwiftCore.call("cycle.read", args.toString())?.let(::parseOutput)
     }
 
     /** The phase alone, for the Health signals and the classic tracker. */
-    fun phase(context: Context): CyclePhaseEngine.Result? {
+    fun phase(context: Context): CycleTypes.Result? {
         if (!SwiftCore.available) return null
         CoreRead.open(context)
-        val json = SwiftCore.call("cycle.phase", "{}") ?: return null
+        val json = SwiftCore.call("cycle.phase", gate(context, JSONObject()).toString()) ?: return null
         if (json.trim() == "null") return null
         return runCatching { JSONObject(json).takeIf { !it.has("error") }?.let(::parseResult) }.getOrNull()
     }
@@ -115,13 +126,15 @@ object CoreCycle {
                o.optJSONObject("result")?.let(::parseResult), snap, o.optJSONObject("pattern")?.let(::parsePattern))
     }.getOrNull()
 
-    private fun parseResult(r: JSONObject): CyclePhaseEngine.Result = CyclePhaseEngine.Result(
-        phase = CyclePhaseEngine.Phase.entries.firstOrNull { it.raw == r.getString("phase") } ?: CyclePhaseEngine.Phase.UNKNOWN,
-        confidence = CyclePhaseEngine.Confidence.entries.firstOrNull { it.raw == r.getString("confidence") } ?: CyclePhaseEngine.Confidence.LEARNING,
+    private fun parseResult(r: JSONObject): CycleTypes.Result = CycleTypes.Result(
+        phase = CycleTypes.Phase.entries.firstOrNull { it.raw == r.getString("phase") } ?: CycleTypes.Phase.UNKNOWN,
+        confidence = CycleTypes.Confidence.entries.firstOrNull { it.raw == r.getString("confidence") } ?: CycleTypes.Confidence.LEARNING,
         cycleDayLow = r.intOrNull("cycleDayLow"), cycleDayHigh = r.intOrNull("cycleDayHigh"), cycleLengthDays = r.intOrNull("cycleLengthDays"),
-        nextPeriodWindow = r.optJSONObject("nextPeriodWindow")?.let { CyclePhaseEngine.NextPeriodWindow(it.getString("earliestDay"), it.getString("latestDay")) },
-        shiftMarkers = r.optJSONArray("shiftMarkers").strings().map { CyclePhaseEngine.ShiftMarker(it) },
-        note = r.optString("note"))
+        nextPeriodWindow = r.optJSONObject("nextPeriodWindow")?.let { CycleTypes.NextPeriodWindow(it.getString("earliestDay"), it.getString("latestDay")) },
+        shiftMarkers = r.optJSONArray("shiftMarkers").strings().map { CycleTypes.ShiftMarker(it) },
+        note = r.optString("note"),
+        resolved = r.optString("resolved").takeIf { !r.isNull("resolved") && it.isNotEmpty() },
+        resolvedCycleDay = r.intOrNull("resolvedCycleDay"))
 
     internal fun parsePattern(o: JSONObject): Pattern {
         val v = o.getJSONObject("verdicts")

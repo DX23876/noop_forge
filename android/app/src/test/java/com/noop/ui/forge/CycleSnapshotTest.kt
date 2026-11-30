@@ -1,6 +1,6 @@
 package com.noop.ui.forge
 
-import com.noop.analytics.CyclePhaseEngine
+import com.noop.core.CycleTypes
 import com.noop.core.CoreCycle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -26,7 +26,7 @@ class CycleSnapshotTest {
 
     @Test fun theCoresAnswerReadsIntoThePage() {
         val out = CoreCycle.parseOutput(json)!!
-        assertEquals(CyclePhaseEngine.Phase.LUTEAL, out.result!!.phase)
+        assertEquals(CycleTypes.Phase.LUTEAL, out.result!!.phase)
         assertEquals("2026-11-28", out.result!!.nextPeriodWindow!!.earliestDay)
         assertEquals(CoreCycle.LogDay(flow = 2, symptoms = setOf("cramps")), out.todayLog)
         val snap = CycleSnapshot.from(out.snapshot)

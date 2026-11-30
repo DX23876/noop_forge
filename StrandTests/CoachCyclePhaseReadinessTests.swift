@@ -3,58 +3,50 @@ import WhoopStore
 import StrandAnalytics
 @testable import Strand
 
-/// Pins T3.5 of Etappe T: `get_readiness` gains an optional cycle-phase line, gated on the SAME
-/// opt-in (`AppModel.cycleAwarenessKey`) and built from the SAME z-scored nightly inputs
-/// `AppModel.computeCyclePhase()` uses (`AICoachEngine.cyclePhaseNights`, duplicated on purpose since
-/// the coach engine holds no `AppModel` reference), so the two can never disagree — and never surfaced
-/// unless the engine actually detected a phase (never `.learning`/`.unknown`).
+/// Pins the coach's cycle line (phase 3, Q55): the one resolved phase the cycle page draws
+/// (`CycleCurrentPhase`, logged period first), and only with the separate coach consent, tracking on and the
+/// audience rule. The old line z-scored the deviation against absolute skin-temperature bounds and never
+/// produced a phase.
 @MainActor
 final class CoachCyclePhaseReadinessTests: XCTestCase {
 
     override func tearDown() {
-        UserDefaults.standard.removeObject(forKey: AppModel.cycleAwarenessKey)
+        for key in [AppModel.cycleAwarenessKey, CycleAwarenessPrefs.coachConsentKey, "profile.sex", CycleContext.key] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
         super.tearDown()
     }
 
-    private func makeEngine(days: [DailyMetric]) -> AICoachEngine {
+    private func makeEngine() -> AICoachEngine {
         let repo = Repository(deviceId: "test-cycle-phase-\(UUID().uuidString)")
-        repo.days = days
-        return AICoachEngine(repo: repo)
+        let engine = AICoachEngine(repo: repo)
+        engine.cyclePhaseLine = AICoachEngine.cyclePhaseLine(
+            CycleCurrentPhase.Reading(phase: .period, source: .loggedPeriod, cycleDay: 2, engineDayRange: nil))
+        return engine
     }
 
-    private func day(_ dayStr: String) -> DailyMetric {
-        DailyMetric(day: dayStr, totalSleepMin: 420, efficiency: 0.9, deepMin: 80, remMin: 90,
-                    lightMin: 250, disturbances: 0, restingHr: 55, avgHrv: 60, recovery: 60,
-                    strain: 10, exerciseCount: nil)
-    }
-
-    // MARK: - cyclePhaseNights (pure)
-
-    func testCyclePhaseNightsEmptyForNoDays() {
-        let (nights, usable) = AICoachEngine.cyclePhaseNights(days: [])
-        XCTAssertTrue(nights.isEmpty)
-        XCTAssertFalse(usable)
-    }
-
-    func testCyclePhaseNightsSortsOldestToNewestRegardlessOfInputOrder() {
-        let days = [day("2026-01-02"), day("2026-01-01")]
-        let (nights, _) = AICoachEngine.cyclePhaseNights(days: days)
-        XCTAssertEqual(nights.map(\.day), ["2026-01-01", "2026-01-02"])
-    }
-
-    // MARK: - readinessBlock gate
-
-    func testReadinessBlockOmitsCyclePhaseWhenOptInIsOff() {
-        UserDefaults.standard.set(false, forKey: AppModel.cycleAwarenessKey)
-        let engine = makeEngine(days: [day("2026-01-01")])
-        XCTAssertFalse(engine.readinessBlock().contains("Cycle phase"))
-    }
-
-    /// Opted in but with far too little history to classify — must stay silent (`.learning`), never a
-    /// fabricated phase.
-    func testReadinessBlockOmitsCyclePhaseWhenStillLearning() {
+    private func allow(consent: Bool) {
         UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
-        let engine = makeEngine(days: [day("2026-01-01")])
-        XCTAssertFalse(engine.readinessBlock().contains("Cycle phase"))
+        UserDefaults.standard.set("female", forKey: "profile.sex")
+        UserDefaults.standard.set(consent, forKey: CycleAwarenessPrefs.coachConsentKey)
+    }
+
+    func testTheCoachGetsThePhaseOnlyWithItsOwnConsent() {
+        allow(consent: false)
+        XCTAssertFalse(makeEngine().readinessBlock().contains("Cycle phase"))
+        allow(consent: true)
+        XCTAssertTrue(makeEngine().readinessBlock().contains("Cycle phase: period, cycle day 2 (from logged period)"))
+    }
+
+    func testAProfileStateSwitchesThePhaseOff() {
+        allow(consent: true)
+        UserDefaults.standard.set(CycleContext.hormonalContraception.rawValue, forKey: CycleContext.key)
+        XCTAssertFalse(makeEngine().readinessBlock().contains("Cycle phase"))
+    }
+
+    func testAMaleProfileNeverGetsIt() {
+        allow(consent: true)
+        UserDefaults.standard.set("male", forKey: "profile.sex")
+        XCTAssertFalse(makeEngine().readinessBlock().contains("Cycle phase"))
     }
 }

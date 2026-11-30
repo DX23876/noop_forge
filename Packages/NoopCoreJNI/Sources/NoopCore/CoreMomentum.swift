@@ -70,7 +70,12 @@ public enum CoreMomentum {
         }
         c.healthAlertCopy = healthAlertCopy
         c.strapHoursRemaining = strapHoursRemaining
-        if let phase = cyclePhase.flatMap(CyclePhaseEngine.Phase.init(rawValue:)) {
+        // The one resolved phase (`CycleCurrentPhase`: period, follicular, shift, luteal) as the iPhone names it; an
+        // engine phase from an older caller is still understood.
+        if let phase = cyclePhase.flatMap(CyclePagePhase.init(rawValue:)) {
+            c.cyclePhaseTitle = MomentumCopy.cyclePhaseTitle(phase)
+            c.cycleDayRange = MomentumCopy.cycleDayRange(low: cycleDayLow, high: cycleDayHigh)
+        } else if let phase = cyclePhase.flatMap(CyclePhaseEngine.Phase.init(rawValue:)) {
             c.cyclePhaseTitle = MomentumCopy.cyclePhaseTitle(phase)
             c.cycleDayRange = MomentumCopy.cycleDayRange(low: cycleDayLow, high: cycleDayHigh)
         }

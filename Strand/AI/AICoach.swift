@@ -3749,6 +3749,7 @@ final class AICoachEngine: ObservableObject {
     /// crosses a granular data-access boundary.
     func buildFullContext() async -> String {
         await refreshVO2maxDisplay()
+        await refreshCyclePhase()
         var blocks: [String] = []
         if toolConsent.allows(.biometricSummary) {
             blocks.append(buildContext(includeGoals: toolConsent.allows(.planAdherence)))
@@ -3808,6 +3809,7 @@ final class AICoachEngine: ObservableObject {
 
     private func buildNonToolContext(for question: String) async -> PreparedNonToolContext {
         await refreshVO2maxDisplay()
+        await refreshCyclePhase()
         let sections = CoachLocalContextPlanner.sections(for: question)
         var blocks: [String] = []
         var categories: [ChatMessage.LocalContextCategory] = []
@@ -3906,17 +3908,13 @@ final class AICoachEngine: ObservableObject {
             lines.append("SAFETY: do not suggest increasing training load or intensity while this signal "
                          + "is present; favor rest, recovery, and seeing a professional if warranted.")
         }
-        // Cycle phase, ONLY when the user opted in AND the engine actually detected one (never
-        // `.learning`/`.unknown`) — the same gate + skin-temp/RHR/HRV z-scored inputs
-        // `AppModel.computeCyclePhase()` uses for the Health hub's cards, so the two can't disagree.
-        // Costs nothing for a user without cycle data: the UserDefaults check short-circuits first.
-        if UserDefaults.standard.bool(forKey: CycleAwarenessPrefs.key) {
-            let (nights, baselineUsable) = Self.cyclePhaseNights(days: repo.days)
-            let phase = CyclePhaseEngine.classify(nights, baselineUsable: baselineUsable)
-            if phase.phase != .learning, phase.phase != .unknown {
-                lines.append("")
-                lines.append("Cycle phase (\(phase.confidence.rawValue) confidence): \(phase.note)")
-            }
+        // Cycle phase: the one resolved phase every screen names (`CycleCurrentPhase`, logged period first), read
+        // by `refreshCyclePhase()` before each context, and ONLY with the separate coach consent, the audience
+        // rule and tracking on (`CycleAwarenessPrefs.coachMayReadPhase`, phase 3 Q55). The gate is checked again
+        // here, so a consent withdrawn since the last read takes effect at once.
+        if CycleAwarenessPrefs.coachMayReadPhase(), let line = cyclePhaseLine {
+            lines.append("")
+            lines.append(line)
         }
         return lines.joined(separator: "\n")
     }
@@ -3950,30 +3948,6 @@ final class AICoachEngine: ObservableObject {
         if g.food.ateOverPlan { lines.append("Weight stalled while the complete food days were over plan: say so, do not blame cardio.") }
         if g.food.proteinLow { lines.append("Protein was under 80 % of the plan's goal on the complete days.") }
         return lines
-    }
-
-    /// Pure: builds `CyclePhaseEngine.Night` rows (+ whether the skin-temp baseline is usable) from
-    /// daily history, exactly as `AppModel.computeCyclePhase()` does — nightly skin-temp deviation / RHR
-    /// / HRV z-scored against their own folded baselines. Duplicated rather than shared (`AICoachEngine`
-    /// has no `AppModel` reference) so `readinessBlock()`'s cycle-phase line can never disagree with the
-    /// Health hub's skin-temp cards.
-    static func cyclePhaseNights(days: [DailyMetric]) -> (nights: [CyclePhaseEngine.Night], baselineUsable: Bool) {
-        guard let tempCfg = Baselines.metricCfg["skin_temp"],
-              let rhrCfg = Baselines.metricCfg["resting_hr"],
-              let hrvCfg = Baselines.metricCfg["hrv"] else { return ([], false) }
-        let sorted = days.sorted { $0.day < $1.day }
-        let skinState = Baselines.foldHistory(sorted.map { $0.skinTempDevC }, cfg: tempCfg)
-        let rhrState = Baselines.foldHistory(sorted.map { $0.restingHr.map(Double.init) }, cfg: rhrCfg)
-        let hrvState = Baselines.foldHistory(sorted.map { $0.avgHrv }, cfg: hrvCfg)
-        let nights: [CyclePhaseEngine.Night] = sorted.map { d in
-            let tempZ = d.skinTempDevC.map {
-                skinState.usable ? Baselines.deviation($0, state: skinState).z : $0 / 0.3
-            }
-            let rhrZ = rhrState.usable ? d.restingHr.map { Baselines.deviation(Double($0), state: rhrState).z } : nil
-            let hrvZ = hrvState.usable ? d.avgHrv.map { Baselines.deviation($0, state: hrvState).z } : nil
-            return CyclePhaseEngine.Night(day: d.day, tempZ: tempZ, rhrZ: rhrZ, hrvZ: hrvZ)
-        }
-        return (nights, skinState.usable)
     }
 
     /// The rest-quality term the Charge score was actually computed with: the Rest COMPOSITE ÷ 100,
@@ -4505,6 +4479,35 @@ final class AICoachEngine: ObservableObject {
     }
 
     // MARK: - Context inputs (read by AICoach+Context.swift and AICoach+PlanTools.swift)
+
+    /// The coach's cycle line: the one resolved phase (`CycleCurrentPhase`), read by `refreshCyclePhase()`. Nil
+    /// without consent, outside the audience, with tracking off or with no phase. Internal so tests can set it.
+    var cyclePhaseLine: String?
+
+    /// Reads the resolved phase for the coach, only when it may have it (`CycleAwarenessPrefs.coachMayReadPhase`).
+    /// The old reading z-scored the deviation against the absolute skin-temperature bounds and rejected every
+    /// night, so the coach never saw a phase; this one is the cycle page's own, logged starts included.
+    func refreshCyclePhase() async {
+        guard CycleAwarenessPrefs.coachMayReadPhase(), let store = await repo.storeHandle() else {
+            cyclePhaseLine = nil
+            return
+        }
+        let read = await CycleCurrentPhase.read(store: store, days: repo.days, today: LogicalDay.key(Date()))
+        cyclePhaseLine = read.current.map(Self.cyclePhaseLine)
+    }
+
+    /// The line the coach reads for a resolved phase: the phase, what decided it and the cycle day when logged.
+    static func cyclePhaseLine(_ r: CycleCurrentPhase.Reading) -> String {
+        let source: String
+        switch r.source {
+        case .loggedPeriod: source = "logged period"
+        case .measuredShift: source = "logged start and the measured temperature rise"
+        case .engine: source = "nightly temperature, resting heart rate and HRV only"
+        }
+        let day = r.cycleDay.map { ", cycle day \($0)" } ?? ""
+        return "Cycle phase: \(r.phase.rawValue)\(day) (from \(source)). Awareness only: never plan strength or "
+            + "change targets by it."
+    }
 
     /// The VO₂max the screens show (`CardioEvidence.display`): NOOP's stored weekly estimate — Nes 2011
     /// with a waist measurement, Uth 2004 without — and Apple Watch's latest reading with its date. Read

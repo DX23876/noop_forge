@@ -1,7 +1,7 @@
 package com.noop.ui.forge
 
 import com.noop.R
-import com.noop.analytics.CyclePhaseEngine
+import com.noop.core.CycleTypes
 import com.noop.core.CoreCycle
 import java.time.LocalDate
 
@@ -150,7 +150,7 @@ internal data class CycleSnapshot(
     val startDate: LocalDate?,
     val periodDays: Set<String>,
     val cyclesSeen: Int,
-    val engineConfidence: CyclePhaseEngine.Confidence?,
+    val engineConfidence: CycleTypes.Confidence?,
     val temps: List<Pair<Int, Double>> = emptyList(),
     /** This cycle's luteal nights against its first half, for the Body, Exercise and Mind cards. */
     val compare: CoreCycle.Compare? = null,
@@ -207,7 +207,7 @@ internal data class CycleSnapshot(
         fun from(s: CoreCycle.Snapshot): CycleSnapshot = CycleSnapshot(
             s.cycleDay, s.dayRange, s.length, CyclePhase.entries.firstOrNull { it.name.equals(s.phase, ignoreCase = true) },
             s.shiftDay, s.periodLength, s.nextWindow, s.startDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
-            s.periodDays, s.cyclesSeen, CyclePhaseEngine.Confidence.entries.firstOrNull { it.raw == s.confidence },
+            s.periodDays, s.cyclesSeen, CycleTypes.Confidence.entries.firstOrNull { it.raw == s.confidence },
             s.temps, s.compare, s.moodsThisPhase, s.fertile, s.fertileDays,
             s.fertileStartDayAhead?.let { runCatching { LocalDate.parse(it) }.getOrNull() }, s.dayPhases)
     }

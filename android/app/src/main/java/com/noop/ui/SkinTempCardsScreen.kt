@@ -44,7 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.noop.analytics.CircadianEngine
-import com.noop.analytics.CyclePhaseEngine
+import com.noop.core.CycleTypes
 import com.noop.analytics.IllnessDistance
 import com.noop.analytics.IllnessSignalEngine
 import kotlin.math.abs
@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 // reusable cards driven entirely by a pure com.noop.analytics engine RESULT passed in
 // (Wave 3 runs the engines in the analytics pass and mounts these in the Health hub):
 //
-//   • CycleAwarenessCard   — CyclePhaseEngine.Result. OPT-IN (the host gates on a default-OFF
+//   • CycleAwarenessCard   — CycleTypes.Result. OPT-IN (the host gates on a default-OFF
 //                            preference). Awareness only — NOT contraception, NOT a fertility/
 //                            ovulation predictor, NOT a diagnosis. Phase + cycle-day RANGE +
 //                            probabilistic next-period WINDOW (never a hard date).
@@ -112,7 +112,7 @@ private fun WhyChip(label: String, tint: Color) {
  */
 @Composable
 fun CycleAwarenessCard(
-    result: CyclePhaseEngine.Result,
+    result: CycleTypes.Result,
     onLogPeriod: (() -> Unit)? = null,
     onOpenDetail: (() -> Unit)? = null,
     // #801: symmetric off-control. When supplied, the card shows a "Turn off" action so the user can
@@ -185,7 +185,7 @@ fun CycleAwarenessCard(
             HorizontalDivider(color = Palette.hairline)
 
             // Standing awareness-only legal line (verbatim from the engine) + privacy promise.
-            Text(CyclePhaseEngine.awarenessLine, style = NoopType.footnote, color = Palette.textTertiary)
+            Text(CycleTypes.awarenessLine, style = NoopType.footnote, color = Palette.textTertiary)
             PrivacyNote()
         }
     }
@@ -379,16 +379,17 @@ private fun WhyRow(label: String, values: List<String>, tint: Color) {
 
 // MARK: - Derived copy / presentation (mirror the Swift card exactly)
 
-private fun cyclePhaseTitle(phase: CyclePhaseEngine.Phase): String = when (phase) {
-    CyclePhaseEngine.Phase.FOLLICULAR -> uiString(R.string.cycle_phase_follicular)
-    CyclePhaseEngine.Phase.PERI_OVULATORY -> uiString(R.string.cycle_phase_mid_cycle)
-    CyclePhaseEngine.Phase.LUTEAL -> uiString(R.string.cycle_phase_luteal)
-    CyclePhaseEngine.Phase.UNKNOWN -> uiString(R.string.cycle_phase_unclear)
-    CyclePhaseEngine.Phase.LEARNING -> uiString(R.string.cycle_phase_learning)
+private fun cyclePhaseTitle(phase: CycleTypes.Phase): String = when (phase) {
+    CycleTypes.Phase.FOLLICULAR -> uiString(R.string.cycle_phase_follicular)
+    CycleTypes.Phase.PERI_OVULATORY -> uiString(R.string.cycle_phase_mid_cycle)
+    CycleTypes.Phase.LUTEAL -> uiString(R.string.cycle_phase_luteal)
+    CycleTypes.Phase.UNKNOWN -> uiString(R.string.cycle_phase_unclear)
+    CycleTypes.Phase.LEARNING -> uiString(R.string.cycle_phase_learning)
+    CycleTypes.Phase.UNAVAILABLE -> uiString(R.string.cycle_phase_unavailable)
 }
 
 /** "~day 18–22" — always a RANGE, never a single point. */
-private fun cycleDayText(r: CyclePhaseEngine.Result): String? {
+private fun cycleDayText(r: CycleTypes.Result): String? {
     val lo = r.cycleDayLow ?: return null
     val hi = r.cycleDayHigh ?: return null
     // Localized (uiString resolves via the app's resources — safe outside composition). Was a hardcoded
@@ -397,16 +398,16 @@ private fun cycleDayText(r: CyclePhaseEngine.Result): String? {
     return if (lo == hi) uiString(R.string.cycle_day_single, lo) else uiString(R.string.cycle_day_range, lo, hi)
 }
 
-private fun cycleConfidenceLabel(c: CyclePhaseEngine.Confidence): String = when (c) {
-    CyclePhaseEngine.Confidence.LEARNING -> "Learning"
-    CyclePhaseEngine.Confidence.BUILDING -> "Building"
-    CyclePhaseEngine.Confidence.SOLID -> "Solid"
+private fun cycleConfidenceLabel(c: CycleTypes.Confidence): String = when (c) {
+    CycleTypes.Confidence.LEARNING -> "Learning"
+    CycleTypes.Confidence.BUILDING -> "Building"
+    CycleTypes.Confidence.SOLID -> "Solid"
 }
 
-private fun cycleConfidenceTone(c: CyclePhaseEngine.Confidence): StrandTone = when (c) {
-    CyclePhaseEngine.Confidence.LEARNING -> StrandTone.Neutral
-    CyclePhaseEngine.Confidence.BUILDING -> StrandTone.Accent
-    CyclePhaseEngine.Confidence.SOLID -> StrandTone.Accent
+private fun cycleConfidenceTone(c: CycleTypes.Confidence): StrandTone = when (c) {
+    CycleTypes.Confidence.LEARNING -> StrandTone.Neutral
+    CycleTypes.Confidence.BUILDING -> StrandTone.Accent
+    CycleTypes.Confidence.SOLID -> StrandTone.Accent
 }
 
 /** "About 25 min later than your schedule" — a plain, skimmable headline. */

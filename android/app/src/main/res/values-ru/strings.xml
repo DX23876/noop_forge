@@ -8466,4 +8466,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tl_vo2_measured_empty">Измеренного VO₂max пока нет. Введи результат теста в профиле или позволь часам измерить его на прогулках и пробежках на улице.</string>
     <string name="notif_quiet_follow_sleep">По моему окну сна</string>
     <string name="notif_quiet_follow_sleep_help">Тишина с твоего обычного времени отхода ко сну до обычного времени пробуждения, по твоим ночам.</string>
+    <string name="cycle_phase_unavailable">Фаза недоступна</string>
+    <string name="forge_cy_my_cycle">Мой цикл</string>
+    <string name="forge_cy_context_regular">Регулярный или неизвестно</string>
+    <string name="forge_cy_context_hormonal">Гормональная контрацепция</string>
+    <string name="forge_cy_context_menopause">Менопауза</string>
+    <string name="forge_cy_context_irregular">Нерегулярный цикл</string>
 </resources>

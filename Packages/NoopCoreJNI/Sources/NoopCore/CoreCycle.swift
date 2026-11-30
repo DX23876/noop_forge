@@ -11,6 +11,9 @@ public enum CoreCycle {
     public struct Phase: Encodable {
         public var phase: String, confidence: String, cycleDayLow: Int?, cycleDayHigh: Int?, cycleLengthDays: Int?
         public var nextPeriodWindow: Window?, shiftMarkers: [String], note: String, curve: [Double]
+        /// The one resolved phase every reader names (`CycleCurrentPhase`: period, follicular, shift, luteal), what
+        /// decided it and the logged cycle day; nil when nothing says a phase.
+        public var resolved: String? = nil, resolvedSource: String? = nil, resolvedCycleDay: Int? = nil
     }
     public struct Fertile: Encodable {
         public var firstDay: Int, lastDay: Int, basis: String, pastRiseDays: [Int], typicalRiseDay: Int?
@@ -57,21 +60,32 @@ public enum CoreCycle {
     }
 
     /// The phase alone, for the places that show it without the page (the Health signals, the Today card).
-    public static func phase(reader: StoreReader, now: Date = Date()) async -> Phase? {
+    /// Nil when the gate is shut (phase 3, Q59, Q60): outside the audience, tracking off, or a profile state
+    /// (hormonal contraception, menopause, irregular) that switches every phase reading off. Android then says
+    /// "unavailable"; there is no Kotlin fallback.
+    public static func phase(reader: StoreReader, sex: String = "female", bodyFormulaSex: String = "",
+                             trackingOn: Bool = true, context: CycleContext = .none, now: Date = Date()) async -> Phase? {
+        guard CycleAudience.applies(sex: sex, bodyFormulaSex: bodyFormulaSex, trackingOn: trackingOn, context: context)
+        else { return nil }
         let today = StoreReader.localDayKey(now)
-        let starts = await CycleTrackingStore.periodStarts(store: reader.store)
-        return CyclePhaseReading.classify(days: await days(reader: reader, today: today), loggedPeriodStarts: starts).map(phase)
+        let read = await CycleCurrentPhase.read(store: reader.store, days: await days(reader: reader, today: today),
+                                                today: today)
+        guard var out = read.output.map(phase) else { return nil }
+        out.resolved = read.current?.phase.rawValue
+        out.resolvedSource = read.current?.source.rawValue
+        out.resolvedCycleDay = read.current?.cycleDay
+        return out
     }
 
     public static func read(reader: StoreReader, showFertile: Bool, learning: Bool, dismissedWorkouts: [String],
-                            now: Date = Date()) async -> Output {
+                            context: CycleContext = .none, now: Date = Date()) async -> Output {
         let today = StoreReader.localDayKey(now)
         let starts = await CycleTrackingStore.periodStarts(store: reader.store)
         let log = await CycleLog.read(store: reader.store, from: CycleSnapshot.add(-180, to: today) ?? today, to: today)
         let days = await days(reader: reader, today: today)
         let reading = CyclePhaseReading.classify(days: days, loggedPeriodStarts: starts)
         let snap = CycleSnapshot.make(result: reading?.result, starts: starts, log: log, days: days, today: today,
-                                      showFertile: showFertile)
+                                      showFertile: showFertile, context: context)
         var pattern: Pattern?
         if learning {
             let cycles = CycleSnapshot.cycles(starts: starts, log: log, result: reading?.result)
