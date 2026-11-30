@@ -39,7 +39,8 @@ enum DietDayContext {
         if let known { history = known } else { history = await strengthHistory(reader: reader, dismissed: dismissed, now: now) }
         let offset = TimeZone.current.secondsFromGMT()
         let logged = Set(TrainingLoadLanes.strengthByDay(history.workouts, tzOffsetSeconds: offset).filter { $0.value > 0 }.keys)
-        let planned = await MainActor.run { DietTrainingPlan.days(from: CoachPlanStore.shared.proposals) }
+        let planned = await DietTrainingPlan.days(store: reader.store, today: StoreReader.localDayKey(Date()),
+                                                  weekStart: DietTrainingPlan.weekStart())
         return DietTrainingDays(planned: planned, logged: logged)
     }
 
