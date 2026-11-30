@@ -66,6 +66,7 @@ final class CoachPlanStore: ObservableObject {
         guard loading else { return }
         proposals = Self.readFile(self.fileURL)
         changedBeforeAttach = false
+        unattachedIds = Set(proposals.map(\.id))
     }
 
     private static func readFile(_ url: URL) -> [PlanProposal] {
@@ -78,21 +79,44 @@ final class CoachPlanStore: ObservableObject {
 
     /// Makes `store` the home of the plan book. Imports every proposal of the mirror file whose id the table does
     /// not hold yet (the upgrade, and a restored older backup that brought `coach-plans.json` back), never
-    /// overwriting a stored row, then reads the coach rows back as the plan book. Safe to call on every launch.
+    /// overwriting a stored row, then reads the coach rows back as the plan book. Safe to call on every launch:
+    /// only the missing ids are converted and written, so an attach with nothing new writes nothing.
+    ///
+    /// A change made while this waits on the store (the table is not set until the end) is not lost: the loop
+    /// writes the in-memory state again and reads the rows once more, until a read finishes with no change
+    /// pending, so the plan book that comes out holds the change.
     func attach(_ store: WhoopStore) async {
         await pendingWrite?.value
         let now = Date()
-        if changedBeforeAttach {
-            // Changes made before the table was reachable are the newest state of those proposals.
-            try? await store.upsertPlannedDays(proposals.map { $0.plannedDay(now: now) })
-        }
-        let legacy = Self.readFile(fileURL) + proposals
-        _ = try? await store.insertMissingPlannedDays(legacy.map { $0.plannedDay(now: now) })
-        let rows = (try? await store.plannedDays(source: .coach)) ?? []
+        let file = Self.readFile(fileURL)
+        var imported = false
+        var rows: [PlannedDay] = []
+        repeat {
+            if changedBeforeAttach {
+                // Changes made before the table was reachable are the newest state of those proposals.
+                changedBeforeAttach = false
+                let current = Set(proposals.map(\.id))
+                let removed = removedBeforeAttach.subtracting(current)
+                removedBeforeAttach = []
+                if !removed.isEmpty { try? await store.deletePlannedDays(ids: removed.map(\.uuidString)) }
+                try? await store.upsertPlannedDays(proposals.map { $0.plannedDay(now: now) })
+            }
+            rows = (try? await store.plannedDays(source: .coach)) ?? []
+            if !imported {
+                imported = true
+                let held = Set(rows.map(\.id))
+                var seen = Set<UUID>()
+                let missing = (file + proposals).filter { !held.contains($0.id.uuidString) && seen.insert($0.id).inserted }
+                if !missing.isEmpty {
+                    _ = try? await store.insertMissingPlannedDays(missing.map { $0.plannedDay(now: now) })
+                    rows = (try? await store.plannedDays(source: .coach)) ?? []
+                }
+            }
+        } while changedBeforeAttach
         let loaded = Self.ordered(rows.compactMap(PlanProposal.init(plannedDay:)))
         table = store
-        changedBeforeAttach = false
         persisted = Dictionary(loaded.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        unattachedIds = []
         proposals = loaded
     }
 
@@ -110,10 +134,17 @@ final class CoachPlanStore: ObservableObject {
 
     /// True once a change was made before `attach(_:)`, which then writes the in-memory proposals over the rows.
     private var changedBeforeAttach = false
+    /// Before `attach(_:)`: the ids the plan book held after the last change, and the ids removed since launch,
+    /// which `attach(_:)` deletes from the table so a removal made before it is not brought back by the old row.
+    private var unattachedIds: Set<UUID> = []
+    private var removedBeforeAttach: Set<UUID> = []
 
     private func writeThrough() {
         guard let table else {
             changedBeforeAttach = true
+            let ids = Set(proposals.map(\.id))
+            removedBeforeAttach.formUnion(unattachedIds.subtracting(ids))
+            unattachedIds = ids
             return
         }
         let current = Dictionary(proposals.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
