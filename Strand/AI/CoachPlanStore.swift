@@ -1,8 +1,15 @@
 import Foundation
+import StrandTraining
+import WhoopStore
 
 /// The plan book: what was proposed, what you agreed to, and what actually happened.
 ///
-/// On-device JSON in Application Support, same pattern and location as `CoachConversationStore`.
+/// Since the one plan (Training Load plan §9.7, Q76) the proposals live in the store's `plannedDay` table as
+/// entries of source `.coach`, beside the run and walk plans, so `PlannedWeek`, Today and the diet plan read one
+/// plan. This store is a thin adapter over those rows: `attach(_:)` imports `coach-plans.json` by proposal id
+/// (idempotent, so the upgrade and every restore of an older backup that brings the file back land the same
+/// rows once), then reads the rows back, and every change writes through to them. The JSON file stays as a
+/// mirror for the synchronous first read at launch and for backups read by builds before the table.
 /// What a plan change sets off outside the store: on Apple the reminder notification and the semantic memory
 /// (`PlanReminder.swift`). Each target that links the store defines `coachPlanEffects()`, so the store itself
 /// names no notification or memory type (Android parity plan, Coach extraction).
@@ -33,7 +40,8 @@ final class CoachPlanStore: ObservableObject {
     /// bubble, applied to training.
     nonisolated static let declineStreakFloor = 3
 
-    private static var fileURL: URL {
+    /// The legacy file and its mirror, `coach-plans.json` in Application Support.
+    static var defaultFileURL: URL {
         let base = (try? FileManager.default.url(for: .applicationSupportDirectory,
                                                  in: .userDomainMask,
                                                  appropriateFor: nil, create: true))
@@ -43,11 +51,82 @@ final class CoachPlanStore: ObservableObject {
         return dir.appendingPathComponent("coach-plans.json")
     }
 
-    init(loading: Bool = true) {
+    private let fileURL: URL
+    /// The store the proposals live in, once attached. Before that the mirror file answers.
+    private var table: WhoopStore?
+    /// The proposals as last written to the table, by id, so a change writes only what moved.
+    private var persisted: [UUID: PlanProposal] = [:]
+    /// The write-through chain: each table write waits for the one before, so rows land in the order the
+    /// changes were made.
+    private var pendingWrite: Task<Void, Never>?
+
+    /// `fileURL` defaults to `coach-plans.json` in Application Support; tests pass their own.
+    init(loading: Bool = true, fileURL: URL? = nil) {
+        self.fileURL = fileURL ?? Self.defaultFileURL
         guard loading else { return }
-        if let data = try? Data(contentsOf: Self.fileURL),
-           let decoded = try? JSONDecoder().decode([PlanProposal].self, from: data) {
-            proposals = decoded
+        proposals = Self.readFile(self.fileURL)
+        changedBeforeAttach = false
+    }
+
+    private static func readFile(_ url: URL) -> [PlanProposal] {
+        guard let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([PlanProposal].self, from: data) else { return [] }
+        return decoded
+    }
+
+    // MARK: - The table
+
+    /// Makes `store` the home of the plan book. Imports every proposal of the mirror file whose id the table does
+    /// not hold yet (the upgrade, and a restored older backup that brought `coach-plans.json` back), never
+    /// overwriting a stored row, then reads the coach rows back as the plan book. Safe to call on every launch.
+    func attach(_ store: WhoopStore) async {
+        await pendingWrite?.value
+        let now = Date()
+        if changedBeforeAttach {
+            // Changes made before the table was reachable are the newest state of those proposals.
+            try? await store.upsertPlannedDays(proposals.map { $0.plannedDay(now: now) })
+        }
+        let legacy = Self.readFile(fileURL) + proposals
+        _ = try? await store.insertMissingPlannedDays(legacy.map { $0.plannedDay(now: now) })
+        let rows = (try? await store.plannedDays(source: .coach)) ?? []
+        let loaded = Self.ordered(rows.compactMap(PlanProposal.init(plannedDay:)))
+        table = store
+        changedBeforeAttach = false
+        persisted = Dictionary(loaded.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        proposals = loaded
+    }
+
+    /// Waits until every change made so far is in the table.
+    func flush() async {
+        await pendingWrite?.value
+    }
+
+    /// Newest first, the order the list kept when it was a file: by creation, then by id so it is stable.
+    static func ordered(_ proposals: [PlanProposal]) -> [PlanProposal] {
+        proposals.sorted {
+            $0.createdAt != $1.createdAt ? $0.createdAt > $1.createdAt : $0.id.uuidString > $1.id.uuidString
+        }
+    }
+
+    /// True once a change was made before `attach(_:)`, which then writes the in-memory proposals over the rows.
+    private var changedBeforeAttach = false
+
+    private func writeThrough() {
+        guard let table else {
+            changedBeforeAttach = true
+            return
+        }
+        let current = Dictionary(proposals.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let now = Date()
+        let changed = proposals.filter { persisted[$0.id] != $0 }.map { $0.plannedDay(now: now) }
+        let removed = persisted.keys.filter { current[$0] == nil }.map(\.uuidString)
+        persisted = current
+        guard !changed.isEmpty || !removed.isEmpty else { return }
+        let previous = pendingWrite
+        pendingWrite = Task {
+            await previous?.value
+            try? await table.upsertPlannedDays(changed)
+            try? await table.deletePlannedDays(ids: removed)
         }
     }
 
@@ -339,8 +418,89 @@ final class CoachPlanStore: ObservableObject {
     }
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(proposals) else { return }
-        try? data.write(to: Self.fileURL, options: .atomic)
+        writeThrough()
+        if let data = try? JSONEncoder().encode(proposals) {
+            try? data.write(to: fileURL, options: .atomic)
+        }
         effects.proposalsSaved(proposals)
+    }
+}
+
+// MARK: - A proposal as a planned day
+
+extension PlanProposal {
+    /// The proposal as a `plannedDay` row of source `.coach`. The shared columns carry what every planner names
+    /// (day, intent, family, status, evidence, skip reason); `detail` carries the whole proposal, so the round trip
+    /// through the table loses nothing (goal links, rationale, feedback, rejected candidates).
+    func plannedDay(now: Date = Date()) -> PlannedDay {
+        let status: PlannedDay.Status
+        switch self.status {
+        case .proposed: status = .proposed
+        case .accepted, .modifiedByUser: status = .planned
+        case .completed: status = .done
+        case .skipped, .paused: status = .skipped
+        case .rescheduled: status = .moved
+        case .declined: status = .declined
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let evidence = completionEvidence.flatMap { try? encoder.encode($0) }.flatMap { String(data: $0, encoding: .utf8) }
+        let detail = (try? encoder.encode(self)).flatMap { String(data: $0, encoding: .utf8) }
+        return PlannedDay(id: id.uuidString, day: day, source: .coach,
+                          intent: PlannedDay.Intent(rawValue: intent.rawValue) ?? .easy,
+                          family: sportFamily.flatMap { PlannedDay.Family(rawValue: $0.rawValue) }
+                              ?? Self.inferredFamily(sport: sport),
+                          title: sport, durationMin: durationMin, zone: zone, status: status,
+                          movedFrom: rescheduledFrom, completionEvidence: evidence,
+                          skipReason: self.status == .paused ? "paused" : skipReason?.rawValue, detail: detail,
+                          createdAt: Int(createdAt.timeIntervalSince1970),
+                          updatedAt: Int((decidedAt ?? now).timeIntervalSince1970))
+    }
+
+    /// The proposal a coach row holds: its `detail`, else (a row another surface wrote without one) the shared
+    /// columns. Nil for a row of another source or an id that is not a proposal id.
+    init?(plannedDay row: PlannedDay) {
+        guard row.source == .coach, let id = UUID(uuidString: row.id) else { return nil }
+        if let detail = row.detail?.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode(PlanProposal.self, from: detail), decoded.id == id {
+            self = decoded
+            return
+        }
+        let status: Status
+        switch row.status {
+        case .proposed: status = .proposed
+        case .planned: status = .accepted
+        case .done: status = .completed
+        case .skipped: status = row.skipReason == "paused" ? .paused : .skipped
+        case .moved: status = .rescheduled
+        case .declined: status = .declined
+        }
+        self.init(id: id, day: row.day, sport: row.title,
+                  sportFamily: row.family.flatMap { SportFamily(rawValue: $0.rawValue) },
+                  intent: Intent(rawValue: row.intent.rawValue) ?? .easy, zone: row.zone, durationMin: row.durationMin,
+                  status: status, source: .userCreated, rescheduledFrom: row.movedFrom,
+                  skipReason: row.skipReason.flatMap(SkipReason.init(rawValue:)),
+                  createdAt: Date(timeIntervalSince1970: TimeInterval(row.createdAt)),
+                  decidedAt: row.status == .proposed ? nil : Date(timeIntervalSince1970: TimeInterval(row.updatedAt)))
+    }
+
+    /// A family for a proposal stored before the coach named one: its `sport` was written in English then, so the
+    /// words are the honest guess. Strength words in the languages the coach wrote in are kept from the diet plan's
+    /// old matcher, which this replaces.
+    static func inferredFamily(sport: String) -> PlannedDay.Family? {
+        let s = sport.lowercased()
+        func has(_ words: [String]) -> Bool { words.contains { s.contains($0) } }
+        if has(["strength", "weight", "lift", "gym", "squat", "deadlift", "bench", "hypertrophy", "push", "pull",
+                "legs", "upper", "lower", "full body", "kraft", "hantel", "muskel", "fuerza", "musculation", "forza",
+                "siłow", "força", "силов", "力量", "重量"]) { return .strength }
+        if has(["run", "jog", "lauf"]) { return .running }
+        if has(["walk", "geh", "spazier"]) { return .walking }
+        if has(["hike", "wander"]) { return .hiking }
+        if has(["ride", "cycl", "bike", "radfahr", "fahrrad"]) { return .cycling }
+        if has(["swim", "schwimm"]) { return .swimming }
+        if has(["row", "rudern"]) { return .rowing }
+        if has(["yoga", "mobility", "stretch", "dehn"]) { return .mobility }
+        if has(["hiit", "interval", "crossfit"]) { return .hiit }
+        return nil
     }
 }
