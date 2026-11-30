@@ -792,14 +792,16 @@ enum ProgressionReasonText {
         case .addSet: return String(localized: "+1 set")
         case .addLoadOrVariation: return String(localized: "Harder")
         case .addTime: return String(localized: "Longer")
+        case .heldBySafety: return String(localized: "Hold")
+        case .lightWeek: return String(localized: "Light week")
         }
     }
 
     /// The arrow says which way the load moves: up, level or down.
     static func symbol(_ reason: ProgressionReason) -> String {
         switch reason {
-        case .repeatTarget: return "equal"
-        case .stalledDeload: return "arrow.down.right"
+        case .repeatTarget, .heldBySafety: return "equal"
+        case .stalledDeload, .lightWeek: return "arrow.down.right"
         default: return "arrow.up.right"
         }
     }
@@ -816,6 +818,8 @@ enum ProgressionReasonText {
         case .addSet: return String(localized: "One more set than last time")
         case .addLoadOrVariation: return String(localized: "Ready for more load or a harder variation")
         case .addTime: return String(localized: "A little longer than last time")
+        case .heldBySafety: return String(localized: "Same as last time while your health comes first")
+        case .lightWeek: return String(localized: "Welcome back: fewer sets this week, same weight")
         }
     }
 }

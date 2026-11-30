@@ -103,3 +103,33 @@ final class LadderPlanTests: XCTestCase {
         XCTAssertEqual(LadderPlan.Kind.walk.settingsKey, "training.walkPlan")
     }
 }
+
+/// The strength plan never asks for more while the safety layer holds it or in the light week after a break.
+final class ProgressionLimitTests: XCTestCase {
+    private let up = ProgressionPrescription(weightKg: 62.5, reps: 8, setCount: 4, durationS: nil,
+                                             reason: .successfulSession)
+
+    func testNothingHeldReturnsThePrescription() {
+        XCTAssertEqual(TrainingProgressionEngine.limited(up, hold: false, lightWeek: false, currentWeightKg: 60,
+                                                         currentReps: 8, currentSets: 3, currentDurationS: nil), up)
+    }
+
+    func testHoldKeepsLastTimesTargetButLetsADeloadDown() {
+        let held = TrainingProgressionEngine.limited(up, hold: true, lightWeek: false, currentWeightKg: 60,
+                                                     currentReps: 8, currentSets: 3, currentDurationS: nil)
+        XCTAssertEqual(held.weightKg, 60); XCTAssertEqual(held.setCount, 3); XCTAssertEqual(held.reason, .heldBySafety)
+        let deload = ProgressionPrescription(weightKg: 54, reps: 8, setCount: 3, durationS: nil, reason: .stalledDeload)
+        XCTAssertEqual(TrainingProgressionEngine.limited(deload, hold: true, lightWeek: false, currentWeightKg: 60,
+                                                         currentReps: 8, currentSets: 3, currentDurationS: nil).weightKg, 54)
+    }
+
+    func testTheLightWeekOffersSixtyPercentOfTheSetsAtTheLastWeight() {
+        let light = TrainingProgressionEngine.limited(up, hold: false, lightWeek: true, currentWeightKg: 60,
+                                                      currentReps: 8, currentSets: 5, currentDurationS: nil)
+        XCTAssertEqual(light.setCount, 3)
+        XCTAssertEqual(light.weightKg, 60)
+        XCTAssertEqual(light.reason, .lightWeek)
+        XCTAssertEqual(TrainingProgressionEngine.limited(up, hold: false, lightWeek: true, currentWeightKg: 60,
+                                                         currentReps: 8, currentSets: 1, currentDurationS: nil).setCount, 1)
+    }
+}

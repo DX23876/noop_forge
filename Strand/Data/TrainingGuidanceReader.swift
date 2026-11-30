@@ -206,6 +206,8 @@ enum TrainingGuidanceReader {
         let given = TrainingGuidanceAdviceStore.load(day: today, defaults: defaults)
         let advice = MorningAdvice.held(MorningAdvice.resolve(input), given: given)
         if advice.state != .waitingForNight { TrainingGuidanceAdviceStore.save(advice, day: today, defaults: defaults) }
+        TrainingDayLimits.save(.init(day: today, hold: safety.noProgression, lightWeek: comeback.lightWeek),
+                               defaults: defaults)
 
         let cardioRoom = LaneOutlook.headroom(dailyByDay: cardio.byDay, unknownDays: cardio.unknownDays,
                                               activity: cardio.activity, lane: .cardio, today: today)?.beforeAbove
@@ -578,6 +580,30 @@ enum TrainingGuidancePrefs {
 
 /// The advice as first given today, kept so it holds for the day (Q15) and so cheap readouts (the Effort target
 /// notification, the coupled view, Android's coach chips) read the same band and stance without the full read.
+/// What today's guidance read said about progression, for readers that start a session without reading the guidance
+/// again (`StrengthDraftBuilder`): hold (the safety layer) and the light week after a break. Only today's record
+/// counts.
+enum TrainingDayLimits {
+    static let key = "training.dayLimits"
+
+    struct Limits: Codable, Equatable {
+        var day: String
+        var hold: Bool
+        var lightWeek: Bool
+    }
+
+    static func save(_ limits: Limits, defaults: UserDefaults = .standard) {
+        guard let data = try? JSONEncoder().encode(limits), let text = String(data: data, encoding: .utf8) else { return }
+        defaults.set(text, forKey: key)
+    }
+
+    static func load(day: String, defaults: UserDefaults = .standard) -> Limits? {
+        guard let text = defaults.string(forKey: key), let data = text.data(using: .utf8),
+              let limits = try? JSONDecoder().decode(Limits.self, from: data), limits.day == day else { return nil }
+        return limits
+    }
+}
+
 enum TrainingGuidanceAdviceStore {
     static let key = "trainingLoad.adviceOfDay"
 

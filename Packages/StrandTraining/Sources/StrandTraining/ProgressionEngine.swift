@@ -41,6 +41,10 @@ public enum ProgressionReason: String, Codable, CaseIterable, Sendable {
     case addSet = "add_set"
     case addLoadOrVariation = "add_load_or_variation"
     case addTime = "add_time"
+    /// The safety layer holds progression (Training Load plan Q67): the last session's target, never more.
+    case heldBySafety = "held_by_safety"
+    /// The light week after a break (Q28, Q73): fewer sets at the last weight.
+    case lightWeek = "light_week"
 }
 
 public struct ProgressionPrescription: Codable, Equatable, Sendable {
@@ -61,6 +65,29 @@ public struct ProgressionPrescription: Codable, Equatable, Sendable {
 }
 
 public enum TrainingProgressionEngine {
+    /// The prescription once the safety layer and the light week after a break have had their say (Q28, Q67, Q73).
+    /// Neither ever raises anything: the weight, the repetitions and the time stay at most where they were (a
+    /// deload the engine chose still goes down); the light week also offers about 60 % of the sets, at least one.
+    /// Without either the prescription is returned unchanged.
+    public static func limited(_ p: ProgressionPrescription, hold: Bool, lightWeek: Bool,
+                               currentWeightKg: Double?, currentReps: Int?, currentSets: Int?,
+                               currentDurationS: Int?, reentrySetShare: Double = 0.6) -> ProgressionPrescription {
+        guard hold || lightWeek else { return p }
+        func atMost<T: Comparable>(_ next: T?, _ current: T?) -> T? {
+            guard let current else { return next }
+            guard let next else { return current }
+            return min(next, current)
+        }
+        var sets = atMost(p.setCount, currentSets)
+        if lightWeek, let current = currentSets {
+            sets = max(1, Int((Double(current) * reentrySetShare).rounded(.up)))
+        }
+        return ProgressionPrescription(weightKg: atMost(p.weightKg, currentWeightKg),
+                                       reps: atMost(p.reps, currentReps), setCount: sets,
+                                       durationS: atMost(p.durationS, currentDurationS),
+                                       reason: lightWeek ? .lightWeek : .heldBySafety)
+    }
+
     public static func next(configuration c: ProgressionConfiguration,
                             history: [ProgressionSession], mode: TrainingMeasurementMode,
                             currentWeightKg: Double? = nil, currentReps: Int? = nil,

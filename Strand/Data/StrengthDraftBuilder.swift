@@ -135,6 +135,8 @@ enum StrengthDraftBuilder {
     private static func applyProgression(to draft: inout WorkoutDraft, routines: [TrainingRoutine],
                                          definitions: [String: TrainingExercise],
                                          performance: TrainingPerformanceHistory) {
+        // Today's limits from the guidance read: the safety layer's hold and the light week after a break.
+        let limits = TrainingDayLimits.load(day: StoreReader.localDayKey(Date()))
         let routineExercises = routines.flatMap { routine in
             routine.exercises.map { ($0.id, $0, routine.defaultProgression) }
         }
@@ -164,15 +166,28 @@ enum StrengthDraftBuilder {
             }
             let currentWork = draft.exercises[index].sets.filter { $0.phase == .work }
             let reference = ProgressionReference(workingSets: currentWork)
-            let next = TrainingProgressionEngine.next(
+            let computed = TrainingProgressionEngine.next(
                 configuration: configuration, history: history, mode: definition.mode,
                 currentWeightKg: reference.weightKg,
                 currentReps: reference.reps,
                 currentSets: currentWork.count,
                 currentDurationS: reference.durationS)
+            // The safety layer and the light week after a break never let a session ask for more (Q67, Q73).
+            let next = TrainingProgressionEngine.limited(
+                computed, hold: limits?.hold ?? false, lightWeek: limits?.lightWeek ?? false,
+                currentWeightKg: reference.weightKg, currentReps: reference.reps, currentSets: currentWork.count,
+                currentDurationS: reference.durationS)
             draft.exercises[index].progressionReason = next.reason
             TrainingProgressionEngine.apply(next, reference: reference, to: &draft.exercises[index].sets,
                                             unilateral: definition.isUnilateral)
+            if let count = next.setCount, count < currentWork.count {
+                // Fewer sets (the light week): the last working sets go.
+                var surplus = currentWork.count - count
+                while surplus > 0, let last = draft.exercises[index].sets.lastIndex(where: { $0.phase == .work }) {
+                    draft.exercises[index].sets.remove(at: last)
+                    surplus -= 1
+                }
+            }
             if let count = next.setCount, count > currentWork.count {
                 let template = draft.exercises[index].sets.last(where: { $0.phase == .work })
                     ?? NativeWorkoutSet(index: draft.exercises[index].sets.count)
