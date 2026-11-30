@@ -8433,4 +8433,9 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_ch_aurora">Aurore</string>
     <string name="forge_ch_sunset">Coucher de soleil</string>
     <string name="forge_ch_forest">Forêt</string>
+    <string name="forge_tl_vo2_measured">VO₂max mesurée</string>
+    <string name="forge_tl_vo2_manual">Saisie par toi d’après un test, le %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Mesurée par un autre appareil, le %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Chez beaucoup de personnes, les montres mesurent plutôt moins qu’un test en laboratoire.</string>
+    <string name="forge_tl_vo2_measured_empty">Pas encore de VO₂max mesurée. Saisis un résultat de test dans ton profil, ou laisse une montre la mesurer pendant tes marches et courses en extérieur.</string>
 </resources>

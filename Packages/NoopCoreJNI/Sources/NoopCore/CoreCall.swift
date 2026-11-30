@@ -989,7 +989,8 @@ public enum CoreCall {
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
             return CoreRead.json(await CoreTrainingLoad.read(reader: reader, maxHR: maxHR, sex: string("sex"),
                                                              dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],
-                                                             exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false))
+                                                             exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false,
+                                                             manualVO2: manualVO2(args)))
         case "training.decidePair":
             return ok(await CoreTrainingLoad.decidePair(store: store, ids: args["ids"] as? [String] ?? [],
                                                         merge: args["merge"] as? Bool ?? false))
@@ -1098,6 +1099,13 @@ public enum CoreCall {
         default:
             return #"{"error":"unknownOp"}"#
         }
+    }
+
+    /// The VO₂max the wearer entered (`manualVO2max`, `manualVO2maxDay`), the first source of `MeasuredVO2`.
+    static func manualVO2(_ args: [String: Any]) -> (day: String, value: Double)? {
+        guard let value = (args["manualVO2max"] as? NSNumber)?.doubleValue, value > 0, value.isFinite,
+              let day = args["manualVO2maxDay"] as? String, day.count == 10 else { return nil }
+        return (day, value)
     }
 
     /// A stored read for the host: the value as JSON, or `null` when the store throws, so the caller can tell a

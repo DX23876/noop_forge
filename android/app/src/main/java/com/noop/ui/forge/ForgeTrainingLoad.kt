@@ -115,7 +115,8 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
             CoreRead.open(context)
             val profile = ProfileStore.from(context)
             CoreTrainingLoad.read(profile.hrMax.toDouble(), profile.sex, dismissedTrainingWorkouts(context),
-                                  com.noop.core.CoreFeatures.exerciseVO2max(context))
+                                  com.noop.core.CoreFeatures.exerciseVO2max(context),
+                                  profile.vo2maxManual, profile.vo2maxManualDay)
         }
         loaded = true
     }
@@ -852,7 +853,7 @@ private fun CountLabel(count: Int, icon: ImageVector, color: Color, title: Strin
 
 @Composable
 private fun CardioDevelopment(o: CoreTrainingLoad.Output) {
-    LoadSection(stringResource(R.string.forge_tl_cardio_development), stringResource(R.string.forge_tl_vo2_eight_weeks)) { ForgeCard(Modifier.fillMaxWidth()) {
+    LoadSection(stringResource(R.string.forge_tl_cardio_development), stringResource(R.string.forge_tl_vo2_measured)) { ForgeCard(Modifier.fillMaxWidth()) {
         val latest = o.vo2Primary
         val one = NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }
         if (latest != null) {
@@ -864,11 +865,12 @@ private fun CardioDevelopment(o: CoreTrainingLoad.Output) {
                      modifier = Modifier.padding(bottom = 6.dp))
             }
             if (o.vo2Line.size >= 2) VO2maxSparkline(o.vo2Line.map { it.value }, TrainingTint.effort)
-            val source = when {
-                latest.segment == o.appleSource -> stringResource(R.string.forge_tl_vo2_apple)
-                latest.segment == "nes" -> stringResource(R.string.forge_tl_vo2_estimator, "Nes 2011")
-                latest.segment == "uth" -> stringResource(R.string.forge_tl_vo2_estimator, "Uth 2004")
-                else -> stringResource(R.string.forge_tl_vo2_noop)
+            // The headline is always measured (`MeasuredVO2` in the core): entered, Apple Health or Health Connect.
+            val source = when (latest.segment) {
+                "manual" -> stringResource(R.string.forge_tl_vo2_manual, shortDate(latest.day))
+                o.appleSource -> stringResource(R.string.forge_tl_vo2_apple) + " " +
+                    stringResource(R.string.forge_tl_vo2_watch_low)
+                else -> stringResource(R.string.forge_tl_vo2_other_device, shortDate(latest.day))
             }
             Text(source, style = Forge.type.caption, color = Forge.colors.textSecondary)
             o.vo2Apple?.let {
@@ -876,7 +878,7 @@ private fun CardioDevelopment(o: CoreTrainingLoad.Output) {
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
         } else {
-            Text(stringResource(R.string.forge_tl_vo2_empty), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            Text(stringResource(R.string.forge_tl_vo2_measured_empty), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         }
         o.exerciseVO2max?.let {
             Spacer(Modifier.height(ForgeMetrics.space3))

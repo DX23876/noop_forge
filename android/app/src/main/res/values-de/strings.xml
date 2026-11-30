@@ -8450,4 +8450,9 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_ch_aurora">Aurora</string>
     <string name="forge_ch_sunset">Sonnenuntergang</string>
     <string name="forge_ch_forest">Wald</string>
+    <string name="forge_tl_vo2_measured">Gemessene VO₂max</string>
+    <string name="forge_tl_vo2_manual">Von dir aus einem Test eingetragen, am %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Von einem anderen Gerät gemessen, am %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Uhren messen bei vielen Menschen eher niedriger als ein Labortest.</string>
+    <string name="forge_tl_vo2_measured_empty">Noch keine gemessene VO₂max. Trag ein Testergebnis in deinem Profil ein oder lass eine Uhr sie bei Gehen und Laufen draußen messen.</string>
 </resources>

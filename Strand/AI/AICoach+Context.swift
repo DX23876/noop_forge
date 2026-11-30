@@ -105,9 +105,15 @@ extension AICoachEngine {
                      + ", skin-temp deviation: \(avgOne(last30.compactMap { $0.skinTempDevC }))°C"
                      + ", steps: \(avgInt(last30.compactMap { $0.steps.map(Double.init) }))/day"
                      + ", active energy: \(avgInt(last30.compactMap { activeEnergyByDay[$0.day] }))kcal/day")
+        // The measured VO₂max only (`MeasuredVO2`); NOOP's estimate stays in the Lab and is never quoted.
         if let display = vo2maxDisplay, let headline = display.primary {
-            let source = headline.segment == MetricResolver.appleHealthSource
-                ? "Apple Watch, measured \(headline.day)" : "NOOP weekly estimate, not a lab test"
+            var source: String
+            switch display.measured?.source {
+            case .lab?: source = "entered from a test on \(headline.day)"
+            case .healthConnect?: source = "measured by another device on \(headline.day)"
+            default: source = "Apple Watch, measured \(headline.day)"
+            }
+            if let note = display.measured?.plainNote { source += "; \(note)" }
             lines.append(String(format: "VO2max: %.1f ml/kg/min (%@)", headline.value, source))
             if let apple = display.appleLatest {
                 lines.append(String(format: "Apple Watch VO2max last measured %.1f ml/kg/min on %@",

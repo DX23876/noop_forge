@@ -115,6 +115,7 @@ final class TrainingLoadModel: ObservableObject {
             TrainingLoadPreparation.prepare(strengthHistory: strengthHistory, unified: unified,
                          cardioResolution: cardioResolution, rpeEntries: rpeEntries,
                          dailyRows: dailyRows, vo2Estimates: vo2.estimates, vo2Apple: vo2.apple,
+                         vo2Manual: Repository.enteredVO2max(),
                          today: today, now: now, offset: offset)
         }.value
         let exerciseVO2max = exerciseInputs.map { inputs in
@@ -236,7 +237,9 @@ final class TrainingLoadModel: ObservableObject {
     /// estimator, Nes 2011 or Uth 2004, so no line is drawn across a change of method) and Apple Watch's
     /// measured Cardio Fitness. `CardioEvidence` decides what each is used for.
     private static func vo2maxReadings(repo: Repository) async -> (estimates: [VO2maxReading], apple: [VO2maxReading]) {
-        let appleSeries = await repo.exploreSeries(key: "vo2max", source: Repository.appleHealthSource, days: 90)
+        // A year of Apple readings: the measured headline (`MeasuredVO2`) is the latest one, however old, shown
+        // with its date.
+        let appleSeries = await repo.exploreSeries(key: "vo2max", source: Repository.appleHealthSource, days: 365)
         let apple = appleSeries.map { VO2maxReading(day: $0.day, value: $0.value, segment: Repository.appleHealthSource) }
         let resolution = await repo.resolvedSeries(key: "vo2max_est", source: Repository.whoopSource, days: 90)
         var estimates: [VO2maxReading] = []
@@ -1381,12 +1384,12 @@ struct TrainingLoadView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Cardio's "is it working". Two things, kept apart: the VO₂max headline — NOOP's weekly estimate, with
-    /// Apple's latest reading and its date beneath it — and the performance EVIDENCE the cardio verdict
-    /// reads, which is never the estimate (it is partly built from the load it would judge).
+    /// Cardio's "is it working". Two things, kept apart: the VO₂max headline — the measured value
+    /// (`MeasuredVO2`) with its date — and the performance EVIDENCE the cardio verdict reads, which is never
+    /// NOOP's estimate (it is partly built from the load it would judge).
     private var vo2maxCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Cardio development", overline: "VO₂max, last eight weeks")
+            SectionHeader("Cardio development", overline: "Measured VO₂max")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     if let display = model.vo2display, let latest = display.primary {
@@ -1421,7 +1424,7 @@ struct TrainingLoadView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
-                        Text("No VO₂max readings in the last eight weeks yet. They come from Apple Health, or from NOOP's weekly estimate once your profile and resting heart rate allow it.")
+                        Text("No measured VO₂max yet. Enter a test result in your profile, or let Apple Watch measure it during outdoor walks and runs.")
                             .font(StrandFont.subhead)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1551,16 +1554,16 @@ struct TrainingLoadView: View {
         return String(localized: "Apple Watch last measured \(value) on \(StatusHistoryStrip.shortDate(reading.day))")
     }
 
+    /// Where the measured headline came from (`MeasuredVO2`); NOOP's estimate never heads this card.
     private func vo2SourceText(_ latest: VO2maxReading) -> String {
-        if latest.segment == Repository.appleHealthSource {
-            return String(localized: "Measured by Apple Watch during outdoor walks and runs.")
+        switch latest.segment {
+        case MeasuredVO2.manualSegment:
+            return String(localized: "Entered by you from a test, on \(StatusHistoryStrip.shortDate(latest.day)).")
+        case MeasuredVO2.healthConnectSegment:
+            return String(localized: "Measured by another device, on \(StatusHistoryStrip.shortDate(latest.day)).")
+        default:
+            return String(localized: "Measured by Apple Watch during outdoor walks and runs, on \(StatusHistoryStrip.shortDate(latest.day)). Watch readings tend to be lower than a lab test for many people.")
         }
-        // Name the estimator when the reading carries its provenance; never print "Unknown" in its place.
-        guard let estimator = Vo2MaxEstimator(rawValue: latest.segment) else {
-            return String(localized: "Estimated by NOOP from your resting heart rate and activity. An estimate, not a lab test.")
-        }
-        let name = vo2MaxEstimatorDisplayName(estimator)
-        return String(localized: "Estimated by NOOP (\(name)) from your resting heart rate and activity. An estimate, not a lab test.")
     }
 
     // MARK: - Session lane and coverage

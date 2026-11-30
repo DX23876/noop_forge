@@ -8477,4 +8477,9 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_ch_aurora">Aurora</string>
     <string name="forge_ch_sunset">Sunset</string>
     <string name="forge_ch_forest">Forest</string>
+    <string name="forge_tl_vo2_measured">Measured VO₂max</string>
+    <string name="forge_tl_vo2_manual">Entered by you from a test, on %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Measured by another device, on %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Watch readings tend to be lower than a lab test for many people.</string>
+    <string name="forge_tl_vo2_measured_empty">No measured VO₂max yet. Enter a test result in your profile, or let a watch measure it during outdoor walks and runs.</string>
 </resources>

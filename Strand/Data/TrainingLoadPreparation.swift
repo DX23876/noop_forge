@@ -148,6 +148,8 @@ enum TrainingLoadPreparation {
                                     cardioResolution: TrainingCardioLoadResolution,
                                     rpeEntries: [SessionRPEEntry], dailyRows: [DailyMetric],
                                     vo2Estimates: [VO2maxReading], vo2Apple: [VO2maxReading] = [],
+                                    vo2Manual: (day: String, value: Double)? = nil,
+                                    vo2HealthConnect: [VO2maxReading] = [],
                                     today: String, now: Int,
                                     offset: Int) -> Prepared {
         let strengthWorkouts = strengthHistory.workouts
@@ -213,10 +215,11 @@ enum TrainingLoadPreparation {
                                              strengthBand: point.day <= strengthDay ? point.strengthBand : nil,
                                              cardioBand: point.day <= cardioDay ? point.cardioBand : nil)
             }
-        // What the card shows and what counts as evidence are separate questions: NOOP's estimate is the
-        // headline, but it is partly built from the load it would be judging, so the cardio verdict reads
-        // fresh Apple VO₂max or the lane's own heart-rate efficiency instead (`CardioEvidence`).
-        let vo2display = CardioEvidence.display(estimates: vo2Estimates, apple: vo2Apple, through: today)
+        // What the card shows and what counts as evidence are separate questions: the headline is the measured
+        // VO₂max (`MeasuredVO2`; NOOP's estimate stays for the Lab), and the cardio verdict reads fresh Apple
+        // VO₂max or the lane's own heart-rate efficiency (`CardioEvidence`).
+        let vo2display = CardioEvidence.display(estimates: vo2Estimates, apple: vo2Apple, manual: vo2Manual,
+                                                healthConnect: vo2HealthConnect, through: today)
         let cardioSessions = CardioSession.sessions(
             unified.filter { !cardioResolution.duplicateSessionIds.contains($0.id) }.map(\.row),
             tzOffsetSeconds: offset)

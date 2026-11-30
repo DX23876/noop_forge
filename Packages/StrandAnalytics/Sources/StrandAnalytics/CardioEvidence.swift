@@ -4,11 +4,10 @@ import Foundation
 //
 // Two separate questions, deliberately answered separately.
 //
-// WHICH NUMBER TO SHOW. NOOP's weekly estimate (`vo2max_est`) is always current while the band is worn,
-// and one source draws one unbroken line. Apple Watch's Cardio Fitness is measured during outdoor
-// effort and is the better measurement — but only while the watch is worn: a reading from five weeks
-// ago shown as today's value tells the wearer something that is no longer true. So the estimate is the
-// headline everywhere, and the latest Apple reading is shown beside it WITH its date.
+// WHICH NUMBER TO SHOW. Only a measurement (phase 3, Q31 and Q76): the value the wearer entered from a lab
+// test, else Apple Watch's Cardio Fitness with its date and a note that a watch tends to read low, else
+// Health Connect (`MeasuredVO2`). NOOP's weekly estimate (`vo2max_est`) is still computed and kept beside it
+// as `labEstimate`, for the Lab only; it is never the headline again.
 //
 // WHAT COUNTS AS EVIDENCE that cardio training is working. NOT NOOP's estimate: Nes 2011 is built from a
 // physical-activity index that NOOP derives from Effort, so more training raises the estimate by
@@ -26,19 +25,25 @@ import Foundation
 
 /// The VO₂max number every surface shows, and the Apple reading kept beside it.
 public struct VO2maxDisplay: Equatable, Sendable {
-    /// The headline value: the latest NOOP estimate, or the latest Apple reading when there is none.
+    /// The headline value: the measured VO₂max (`MeasuredVO2`), nil without a measurement.
     public let primary: VO2maxReading?
-    /// The headline source's line over the last eight weeks, one estimator segment only — for a chart,
-    /// never for a verdict.
+    /// The headline source's line over its readings, one source only — for a chart, never for a verdict.
     public let line: VO2maxResponse
-    /// The latest Apple Watch reading, shown with its date beside a NOOP headline. Nil when the headline
+    /// The latest Apple Watch reading, shown with its date beside an entered headline. Nil when the headline
     /// is itself Apple's, or Apple has none.
     public let appleLatest: VO2maxReading?
+    /// The measurement behind `primary`, with its source and note.
+    public let measured: MeasuredVO2.Reading?
+    /// NOOP's latest weekly estimate, for the Lab only. Never a headline.
+    public let labEstimate: VO2maxReading?
 
-    public init(primary: VO2maxReading?, line: VO2maxResponse, appleLatest: VO2maxReading?) {
+    public init(primary: VO2maxReading?, line: VO2maxResponse, appleLatest: VO2maxReading?,
+                measured: MeasuredVO2.Reading? = nil, labEstimate: VO2maxReading? = nil) {
         self.primary = primary
         self.line = line
         self.appleLatest = appleLatest
+        self.measured = measured
+        self.labEstimate = labEstimate
     }
 }
 
@@ -107,19 +112,23 @@ public enum CardioEvidence {
 
     // MARK: - Display
 
-    /// The headline VO₂max and the Apple reading beside it.
+    /// The headline VO₂max (`MeasuredVO2`: entered, else Apple Health, else Health Connect), the Apple reading
+    /// beside an entered headline, and NOOP's estimate kept for the Lab.
     public static func display(estimates: [VO2maxReading], apple: [VO2maxReading],
+                               manual: (day: String, value: Double)? = nil,
+                               healthConnect: [VO2maxReading] = [],
                                through day: String) -> VO2maxDisplay {
-        let known = estimates.filter { $0.day <= day && $0.value > 0 }
         let appleKnown = apple.filter { $0.day <= day && $0.value > 0 }.sorted { $0.day < $1.day }
-        if let latest = known.max(by: { $0.day < $1.day }) {
-            return VO2maxDisplay(primary: latest,
-                                 line: TrainingStatusModel.vo2maxResponse(readings: known, through: day),
-                                 appleLatest: appleKnown.last)
-        }
-        return VO2maxDisplay(primary: appleKnown.last,
-                             line: TrainingStatusModel.vo2maxResponse(readings: appleKnown, through: day),
-                             appleLatest: nil)
+        let applePoints = appleKnown.map { (day: $0.day, value: $0.value) }
+        let hcPoints = healthConnect.map { (day: $0.day, value: $0.value) }
+        let measured = MeasuredVO2.resolve(manual: manual, appleHealth: applePoints, healthConnect: hcPoints,
+                                           through: day)
+        let line = MeasuredVO2.line(for: measured, appleHealth: applePoints, healthConnect: hcPoints, through: day)
+        let labEstimate = estimates.filter { $0.day <= day && $0.value > 0 }.max(by: { $0.day < $1.day })
+        return VO2maxDisplay(primary: measured.map { VO2maxReading(day: $0.day, value: $0.value, segment: $0.segment) },
+                             line: TrainingStatusModel.vo2maxResponse(readings: line, through: day),
+                             appleLatest: measured?.source == .lab ? appleKnown.last : nil,
+                             measured: measured, labEstimate: labEstimate)
     }
 
     /// Whether Apple's readings are current enough to be the evidence.

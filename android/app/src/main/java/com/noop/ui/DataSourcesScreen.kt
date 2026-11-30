@@ -446,8 +446,8 @@ fun DataSourcesScreen(vm: AppViewModel) {
                 // #1525: this branch is where an existing install lands — it granted everything that
                 // existed at the time, so it never reaches the launcher below and would never be offered
                 // VO2 max. Ask exactly once, then write regardless of the answer.
-                val askVo2 = !granted.containsAll(HealthConnectWriter.VO2MAX_PERMISSIONS) &&
-                    !NoopPrefs.hcVo2MaxAsked(context)
+                // VO2 max is no longer exported (phase 3, Q76), so it is never asked for on its own.
+                val askVo2 = false
                 val askRoute = !granted.containsAll(HealthConnectWriter.EXERCISE_ROUTE_PERMISSIONS) &&
                     !NoopPrefs.hcRouteAsked(context)
                 // Weigh-ins typed into NOOP (2026-11-26), asked once like VO2 max: a decline costs only them.

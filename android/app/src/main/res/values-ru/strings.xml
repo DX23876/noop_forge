@@ -8459,4 +8459,9 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_ch_aurora">Северное сияние</string>
     <string name="forge_ch_sunset">Закат</string>
     <string name="forge_ch_forest">Лес</string>
+    <string name="forge_tl_vo2_measured">Измеренный VO₂max</string>
+    <string name="forge_tl_vo2_manual">Введено тобой по результатам теста, %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Измерено другим устройством, %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">У многих людей часы обычно показывают меньше, чем лабораторный тест.</string>
+    <string name="forge_tl_vo2_measured_empty">Измеренного VO₂max пока нет. Введи результат теста в профиле или позволь часам измерить его на прогулках и пробежках на улице.</string>
 </resources>

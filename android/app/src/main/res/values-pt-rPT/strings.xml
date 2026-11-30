@@ -8428,4 +8428,9 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_ch_aurora">Aurora</string>
     <string name="forge_ch_sunset">Pôr do sol</string>
     <string name="forge_ch_forest">Floresta</string>
+    <string name="forge_tl_vo2_measured">VO₂máx medido</string>
+    <string name="forge_tl_vo2_manual">Introduzido por ti a partir de um teste, a %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Medido por outro dispositivo, a %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Para muitas pessoas, os relógios tendem a medir menos do que um teste de laboratório.</string>
+    <string name="forge_tl_vo2_measured_empty">Ainda não há VO₂máx medido. Introduz o resultado de um teste no teu perfil ou deixa um relógio medi-lo em caminhadas e corridas ao ar livre.</string>
 </resources>

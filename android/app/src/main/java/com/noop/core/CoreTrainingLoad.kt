@@ -60,10 +60,13 @@ object CoreTrainingLoad {
     )
 
     /** The readings for the wearer's maximum heart rate and sex, the inputs the cardio load is priced with. */
-    fun read(maxHR: Double?, sex: String, dismissedWorkouts: List<String> = emptyList(), exerciseVO2max: Boolean = false): Output? {
+    fun read(maxHR: Double?, sex: String, dismissedWorkouts: List<String> = emptyList(), exerciseVO2max: Boolean = false,
+             manualVO2max: Double = 0.0, manualVO2maxDay: String = ""): Output? {
         if (!SwiftCore.available) return null
+        // The entered VO₂max heads the card (`MeasuredVO2` in the core); NOOP's estimate never does.
         val args = JSONObject().put("sex", sex).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
             .put("exerciseVO2max", exerciseVO2max)
+            .put("manualVO2max", manualVO2max).put("manualVO2maxDay", manualVO2maxDay)
             .apply { if (maxHR != null) put("maxHR", maxHR) }
         return SwiftCore.call("training.load", args.toString())?.let(::parse)
     }

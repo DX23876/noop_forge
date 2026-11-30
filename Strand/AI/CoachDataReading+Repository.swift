@@ -6,6 +6,7 @@ import StrandAnalytics
 extension Repository: CoachDataReading {
     var cardioLoadMaxHR: Double { Self.cardioLoadMaxHR(strainProfile) }
     var strainProfileSex: String { strainProfile?.sex ?? "" }
+    func enteredVO2max() -> (day: String, value: Double)? { Self.enteredVO2max() }
     func coachProfile() -> CoachProfile {
         let p = ProfileStore()
         return CoachProfile(sex: p.sex, age: p.age, heightCm: p.heightCm, weightKg: p.weightKg, hrMax: p.hrMax,

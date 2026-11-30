@@ -8436,4 +8436,9 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_ch_aurora">Aurora</string>
     <string name="forge_ch_sunset">Atardecer</string>
     <string name="forge_ch_forest">Bosque</string>
+    <string name="forge_tl_vo2_measured">VO₂máx medido</string>
+    <string name="forge_tl_vo2_manual">Introducido por ti a partir de una prueba, el %1$s.</string>
+    <string name="forge_tl_vo2_other_device">Medido por otro dispositivo, el %1$s.</string>
+    <string name="forge_tl_vo2_watch_low">Para muchas personas, los relojes suelen medir algo menos que una prueba de laboratorio.</string>
+    <string name="forge_tl_vo2_measured_empty">Aún no hay VO₂máx medido. Introduce el resultado de una prueba en tu perfil o deja que un reloj lo mida al caminar o correr al aire libre.</string>
 </resources>
