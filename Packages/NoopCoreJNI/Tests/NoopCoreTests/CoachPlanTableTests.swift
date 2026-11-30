@@ -143,4 +143,38 @@ final class CoachPlanTableTests: XCTestCase {
         XCTAssertNil(PlanProposal(plannedDay: PlannedDay(id: "x", day: "2026-12-01", source: .walkPlan, intent: .easy,
                                                          title: "Walk", createdAt: 0, updatedAt: 0)))
     }
+
+    /// A change made while `attach` waits on the store lands in the table and in the plan book.
+    func testAChangeDuringAttachIsKept() async throws {
+        let a = proposal("2026-12-01", created: 1_000)
+        try writeFile([a])
+        let db = try await WhoopStore.inMemory()
+        let plans = CoachPlanStore(fileURL: file)
+        let attaching = Task { await plans.attach(db) }
+        await Task.yield()
+        let b = proposal("2026-12-04", sport: "Easy run", family: .running, status: .proposed, created: 4_000)
+        XCTAssertTrue(plans.propose(b))
+        plans.decline(a.id)
+        await attaching.value
+        await plans.flush()
+        XCTAssertEqual(plans.proposals.first { $0.id == a.id }?.status, .declined)
+        XCTAssertTrue(plans.proposals.contains { $0.day == "2026-12-04" })
+        let rows = try await db.plannedDays(source: .coach)
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows.first { $0.id == a.id.uuidString }?.status, .declined)
+    }
+
+    /// A removal made before the table was reachable is not brought back by the stored row.
+    func testARemovalBeforeAttachStaysRemoved() async throws {
+        let a = proposal("2026-12-01", created: 1_000)
+        try writeFile([a])
+        let db = try await WhoopStore.inMemory()
+        await CoachPlanStore(fileURL: file).attach(db)
+        let relaunched = CoachPlanStore(fileURL: file)
+        relaunched.remove(a.id)
+        await relaunched.attach(db)
+        XCTAssertTrue(relaunched.proposals.isEmpty)
+        let row = try await db.plannedDay(id: a.id.uuidString)
+        XCTAssertNil(row)
+    }
 }

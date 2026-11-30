@@ -83,10 +83,13 @@ final class CoreCoachData: CoachDataReading {
                                                        budget: CardioLoadPricing.cardioLoadSessionBudget,
                                                        recompute: false).resolution
         let offset = TimeZone.current.secondsFromGMT()
-        let cardio = TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution, tzOffsetSeconds: offset)
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: days, now: t)
+        let cardio = TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution, tzOffsetSeconds: offset,
+                                                    history: laneHistory)
         cardioLanes = (cardio.byDay, cardio.unknownDays, cardio.activity)
         readinessLoadContext = TrainingLoadLanes.readinessContext(strengthWorkouts: strength.workouts, cardio: cardio,
-                                                                  today: StoreReader.localDayKey(now), tzOffsetSeconds: offset)
+                                                                  today: StoreReader.localDayKey(now), tzOffsetSeconds: offset,
+                                                                  history: laneHistory)
         // The same snapshot Today reads (`training.guidance`), from the guidance options Android passed along.
         var guidanceArgs: [String: Any] = [:]
         if let raw = settings.guidanceArgsJSON, let data = raw.data(using: .utf8),

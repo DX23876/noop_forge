@@ -203,11 +203,12 @@ public enum CoreTrainingLoad {
         let dailyRows = await CoreTrainingReports.dailyMetrics(reader: reader,
             from: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(from))), to: today)
         let vo2 = await vo2maxReadings(reader: reader, now: now)
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: days, now: now)
         let prepared = TrainingLoadPreparation.prepare(
             strengthHistory: strengthHistory, unified: fusion.sessions, cardioResolution: resolution,
             rpeEntries: ratings, dailyRows: dailyRows, vo2Estimates: vo2.estimates, vo2Apple: vo2.apple,
             vo2Manual: manualVO2, vo2HealthConnect: vo2.healthConnect,
-            today: today, now: now, offset: offset)
+            today: today, now: now, offset: offset, laneHistory: laneHistory)
         return LoadReading(prepared: prepared, fusion: fusion, resolution: resolution, from: from, today: today, offset: offset)
     }
 

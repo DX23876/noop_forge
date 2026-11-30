@@ -57,11 +57,12 @@ final class TrainingHistoryModel: ObservableObject {
         let apple = await appleRead.map { (day: $0.day, value: $0.value) }
         let estimates = await estimateRead.points.map { (day: $0.day, value: $0.value) }
         let today = Repository.localDayKey(Date())
+        let laneHistory = await repo.trainingLaneHistory(days: days)
 
         let built = await Task.detached(priority: .userInitiated) { () -> (Source, [LiftChoice]) in
             Self.source(workouts: strength.workouts, templates: strength.templates, sessions: sessions,
                         resolution: resolution, ratings: ratings, vo2Estimates: estimates, vo2Apple: apple,
-                        today: today, offset: offset)
+                        today: today, offset: offset, laneHistory: laneHistory)
         }.value
         guard !Task.isCancelled else { return }
         source = built.0
@@ -85,10 +86,10 @@ final class TrainingHistoryModel: ObservableObject {
                                    sessions: [UnifiedTrainingSession], resolution: TrainingCardioLoadResolution,
                                    ratings: [SessionRPEEntry], vo2Estimates: [(day: String, value: Double)],
                                    vo2Apple: [(day: String, value: Double)], today: String,
-                                   offset: Int) -> (Source, [LiftChoice]) {
+                                   offset: Int, laneHistory: TrainingLoadLanes.History) -> (Source, [LiftChoice]) {
         TrainingHistoryPreparation.source(workouts: workouts, templates: templates, sessions: sessions,
             resolution: resolution, ratings: ratings, vo2Estimates: vo2Estimates, vo2Apple: vo2Apple,
-            today: today, offset: offset)
+            today: today, offset: offset, laneHistory: laneHistory)
     }
 
     nonisolated static func liftChoices(_ source: Source) -> [LiftChoice] {

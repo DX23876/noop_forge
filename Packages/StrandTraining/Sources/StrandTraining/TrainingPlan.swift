@@ -7,6 +7,29 @@ public enum TrainingWeekday: Int, Codable, CaseIterable, Sendable {
 public enum TrainingWeekStart: String, Codable, CaseIterable, Sendable {
     case monday
     case sunday
+
+    /// The setting the wearer's training week start is kept under, on both platforms.
+    public static let settingKey = "training.weekStartsOn"
+
+    /// The one resolver of the training week start (Training Load plan Q76): the stored setting, Monday unless the
+    /// wearer chose Sunday. The week strip, the guidance, the diet plan and the planned week all read it, so they
+    /// cannot start the same week on two different days. Never the device calendar's own first weekday.
+    public static func resolve(stored raw: String?) -> TrainingWeekStart {
+        TrainingWeekStart(rawValue: raw ?? "") ?? .monday
+    }
+
+    /// `resolve(stored:)` over the setting in `defaults`.
+    public static func stored(_ defaults: UserDefaults = .standard) -> TrainingWeekStart {
+        resolve(stored: defaults.string(forKey: settingKey))
+    }
+
+    /// From a `Calendar.firstWeekday` number (1 Sunday, anything else Monday), the form the guidance passes.
+    public init(firstWeekday: Int) {
+        self = firstWeekday == 1 ? .sunday : .monday
+    }
+
+    /// As a `Calendar.firstWeekday` number: 1 Sunday, 2 Monday.
+    public var firstWeekday: Int { self == .sunday ? 1 : 2 }
 }
 
 public struct TrainingDayOverride: Identifiable, Codable, Equatable, Sendable {

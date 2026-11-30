@@ -134,7 +134,8 @@ final class CoreTrainingReportsTests: XCTestCase {
         let values = Dictionary(uniqueKeysWithValues: (0..<56).map {
             (WeeklyDigestEngine.addDays(day, -$0), 1.0)
         })
-        let lane = TrainingLoadLanes.strengthLane(workouts: [], byDay: values, through: day, tzOffsetSeconds: 0)
+        let lane = TrainingLoadLanes.strengthLane(workouts: [], byDay: values, activity: .none, through: day,
+                                                  tzOffsetSeconds: 0)
         XCTAssertEqual(lane.reading?.guardState, .tooFewSessions)
         XCTAssertNotNil(lane.reading?.trend, "raw relative math alone does not establish enough comparable sessions")
         XCTAssertNil(lane.trend)

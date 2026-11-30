@@ -146,9 +146,12 @@ public struct PlannedWeek: Equatable, Sendable {
     ///     out: a suggestion nobody agreed to is not part of the plan.
     ///   - workouts: saved workouts of the week, which mark a routine done once a workout planned for that day was
     ///     run from it (`PlannedToday`).
+    ///   - today: the local day now. A routine on a day before it that no workout was run from is not done and no
+    ///     longer to do: it reads as `.skipped` (missed), never as still open, so a past week shows what did not
+    ///     happen instead of a list of sessions to do.
     public static func resolve(containing day: String, weekStart: TrainingWeekStart, plan: TrainingPlan,
                                programKinds: [UUID: TrainingProgramKind] = [:], entries: [PlannedDay],
-                               workouts: [NativeWorkout] = []) -> PlannedWeek {
+                               workouts: [NativeWorkout] = [], today: String) -> PlannedWeek {
         let start = Self.weekStart(containing: day, weekStart: weekStart)
         let keys = (0..<7).map { Self.addDays(start, $0) }
         let byId = Dictionary(plan.routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -163,7 +166,7 @@ public struct PlannedWeek: Equatable, Sendable {
                 return PlannedDay(id: "routine:\(key):\(id.uuidString)", day: key, source: .routine,
                                   intent: kind == .mobility ? .mobility : .moderate,
                                   family: Self.family(of: kind), title: routine.title, routineId: id,
-                                  status: open.contains(id) ? .planned : .done,
+                                  status: open.contains(id) ? (key < today ? .skipped : .planned) : .done,
                                   createdAt: routine.createdAt, updatedAt: routine.updatedAt)
             }
             let dated = entries.filter { $0.day == key && $0.source != .routine && $0.status != .proposed

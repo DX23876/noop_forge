@@ -16,7 +16,7 @@ enum TrainingWeekReader {
         let store = reader.store
         let offset = TimeZone.current.secondsFromGMT()
         let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
-        let weekStart: TrainingWeekStart = options.firstWeekday == 1 ? .sunday : .monday
+        let weekStart = TrainingWeekStart(firstWeekday: options.firstWeekday)
         let first = PlannedWeek.weekStart(containing: PlannedWeek.addDays(today, 7 * weekOffset), weekStart: weekStart)
         let last = PlannedWeek.addDays(first, 6)
 
@@ -36,13 +36,15 @@ enum TrainingWeekReader {
         let entries = (try? await store.plannedDays(from: first, to: last)) ?? []
         let workouts = (try? await store.nativeWorkouts(from: from, to: now + 8 * 86_400)) ?? []
         let planned = PlannedWeek.resolve(containing: first, weekStart: weekStart, plan: plan, programKinds: kinds,
-                                          entries: entries, workouts: workouts)
+                                          entries: entries, workouts: workouts, today: today)
 
         // The lanes exactly as Training Load reads them, through this week's reading day.
+        let laneHistory = await TrainingLoadLanes.history(reader: reader, days: lookback, now: now)
         let cardio = TrainingLoadLanes.cardioSeries(sessions: fusion.sessions, resolution: resolution,
-                                                    tzOffsetSeconds: offset)
+                                                    tzOffsetSeconds: offset, history: laneHistory)
         let strengthByDay = TrainingLoadLanes.strengthByDay(strength.workouts, tzOffsetSeconds: offset)
-        let strengthActivity = TrainingLoadLanes.strengthActivity(strength.workouts, tzOffsetSeconds: offset)
+        let strengthActivity = TrainingLoadLanes.strengthActivity(strength.workouts, tzOffsetSeconds: offset,
+                                                                  history: laneHistory)
         let strengthDay = TrainingWeek.readingDay(weekStart: first, today: today,
                                                   hasActivityToday: (strengthActivity.sessionsByDay[today] ?? 0) > 0)
         let cardioDay = TrainingWeek.readingDay(weekStart: first, today: today,

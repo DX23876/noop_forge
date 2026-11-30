@@ -58,11 +58,12 @@ enum TrainingHistoryPreparation {
                                    sessions: [UnifiedTrainingSession], resolution: TrainingCardioLoadResolution,
                                    ratings: [SessionRPEEntry], vo2Estimates: [(day: String, value: Double)],
                                    vo2Apple: [(day: String, value: Double)], today: String,
-                                   offset: Int) -> (Source, [LiftChoice]) {
+                                   offset: Int, laneHistory: TrainingLoadLanes.History) -> (Source, [LiftChoice]) {
         let strengthByDay = TrainingLoadLanes.strengthByDay(workouts, tzOffsetSeconds: offset)
-        let strengthActivity = TrainingLoadLanes.strengthActivity(workouts, tzOffsetSeconds: offset)
+        let strengthActivity = TrainingLoadLanes.strengthActivity(workouts, tzOffsetSeconds: offset,
+                                                                  history: laneHistory)
         let cardio = TrainingLoadLanes.cardioSeries(sessions: sessions, resolution: resolution,
-                                                    tzOffsetSeconds: offset)
+                                                    tzOffsetSeconds: offset, history: laneHistory)
         let session = TrainingLoadPreparation.sessionSeries(unified: sessions, strengthWorkouts: workouts,
                                                       rpeEntries: ratings, offset: offset)
         // The same daily series with the estimates admitted: whatever it knows that the measured series

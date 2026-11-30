@@ -41,7 +41,7 @@ final class CoreTrainingHistoryTests: XCTestCase {
         return TrainingHistoryPreparation.source(workouts: workouts, templates: [:], sessions: runs,
             resolution: resolution, ratings: ratings,
             vo2Estimates: [("2026-10-20", 42), ("2026-10-22", 43)], vo2Apple: [("2026-10-21", 44)],
-            today: today, offset: 0)
+            today: today, offset: 0, laneHistory: .none)
     }
 
     func testThreeLanesKeepUnknownAndEstimatedDaysSeparate() throws {
@@ -65,6 +65,8 @@ final class CoreTrainingHistoryTests: XCTestCase {
         XCTAssertEqual(result.lifts.map(\.id), ["bench"])
         XCTAssertTrue(result.lifts[0].values.contains { $0.value != nil })
         let lane = TrainingLoadLanes.strengthLane(workouts: source.workouts, byDay: source.strengthByDay,
+                                                 activity: TrainingLoadLanes.strengthActivity(source.workouts,
+                                                     tzOffsetSeconds: 0, history: .none),
                                                  through: source.strengthDay, tzOffsetSeconds: 0)
         let first = WeeklyDigestEngine.addDays(source.strengthDay, -6)
         XCTAssertEqual(result.strength.filter { $0.start >= first }.compactMap(\.total).reduce(0, +), lane.sevenDayTotal)

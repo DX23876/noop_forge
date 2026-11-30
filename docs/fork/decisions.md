@@ -2796,3 +2796,14 @@ week), computed on read; it advises easing off only within two weeks of a goal d
 
 Analysis migration required: yes (AI-40, the walking rule). No for the plan table, the learning and the phases.
 
+**Review fixes, same day.** The diet plan now reads the plan's routines as training days, not only the coach's
+sessions; a routine counts only from today, or from its plan's activation day when that is later, so a weekday is
+never projected into the past, where the logged workouts say what happened. A past routine nothing was run from reads
+as missed (`.skipped`), never as still to do. A routine sets only the title for the morning guidance, as before the
+one plan; an entry whose planner chose the intent (coach, run and walk plan) carries it. Every reader takes the
+training week start from one resolver (`TrainingWeekStart`, the `training.weekStartsOn` setting, Monday unless the
+wearer chose Sunday), never from the device calendar. A run- or walk-plan entry moved to another day becomes `.moved`
+and accepts only planned, done, skipped and moved. The week strip's minutes per day are the ones "enough?" counted,
+so they add up to its total. The plan book keeps a change made while it is being attached to the table, and a removal
+made before the table was reachable.
+

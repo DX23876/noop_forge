@@ -34,13 +34,14 @@ enum DietDayContext {
 
     /// The strength days the plan counts as training: logged strength work and the planner's strength or hard sessions.
     static func trainingDays(reader: StoreReader, dismissed: [String], now: Int,
-                             history known: ResolvedStrengthHistory? = nil) async -> DietTrainingDays {
+                             history known: ResolvedStrengthHistory? = nil,
+                             weekStart: TrainingWeekStart = DietTrainingPlan.weekStart()) async -> DietTrainingDays {
         let history: ResolvedStrengthHistory
         if let known { history = known } else { history = await strengthHistory(reader: reader, dismissed: dismissed, now: now) }
         let offset = TimeZone.current.secondsFromGMT()
         let logged = Set(TrainingLoadLanes.strengthByDay(history.workouts, tzOffsetSeconds: offset).filter { $0.value > 0 }.keys)
         let planned = await DietTrainingPlan.days(store: reader.store, today: StoreReader.localDayKey(Date()),
-                                                  weekStart: DietTrainingPlan.weekStart())
+                                                  weekStart: weekStart)
         return DietTrainingDays(planned: planned, logged: logged)
     }
 

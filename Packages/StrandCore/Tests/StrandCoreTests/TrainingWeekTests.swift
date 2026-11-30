@@ -18,7 +18,7 @@ final class TrainingWeekTests: XCTestCase {
         let plan = TrainingPlan(routines: [routine], schedule: [.friday: [routine.id]])
         let walk = PlannedDay(id: "w", day: "2026-12-01", source: .walkPlan, intent: .easy, family: .walking,
                               title: "Walk", createdAt: 1, updatedAt: 1)
-        let planned = PlannedWeek.resolve(containing: today, weekStart: .monday, plan: plan, entries: [walk])
+        let planned = PlannedWeek.resolve(containing: today, weekStart: .monday, plan: plan, entries: [walk], today: today)
         var cardio = cardioHistory()
         cardio["2026-12-01"] = 45
         let unknown: Set<String> = ["2026-11-30"]
@@ -59,7 +59,7 @@ final class TrainingWeekTests: XCTestCase {
     }
 
     func testEnoughOfAnotherWeekIsNotShown() {
-        let planned = PlannedWeek.resolve(containing: today, weekStart: .monday, plan: TrainingPlan(), entries: [])
+        let planned = PlannedWeek.resolve(containing: today, weekStart: .monday, plan: TrainingPlan(), entries: [], today: today)
         let reading = LaneEngine.reading(dailyByDay: [:], activity: .none, lane: .cardio, through: today)
         let other = EnoughWeek(start: "2026-11-23", equivalentMinutes: 80, everydayMinutes: 0, ratedMinutes: 0,
                                strengthDays: 0, target: .guideline, isComplete: true)
@@ -75,5 +75,22 @@ final class TrainingWeekTests: XCTestCase {
         XCTAssertEqual(TrainingWeek.readingDay(weekStart: "2026-11-30", today: today, hasActivityToday: true), today)
         XCTAssertEqual(TrainingWeek.readingDay(weekStart: "2026-12-07", today: today, hasActivityToday: false),
                        "2026-12-01")
+    }
+
+    func testDayMinutesAddUpToTheEnoughTotal() {
+        let planned = PlannedWeek.resolve(containing: today, weekStart: .monday, plan: TrainingPlan(), entries: [],
+                                          today: today)
+        let reading = LaneEngine.reading(dailyByDay: [:], activity: .none, lane: .cardio, through: today)
+        // The stored series says 35 on Tuesday, but "enough?" counted 50 there (a watch trace while the strap was
+        // off): the day shows what "enough?" counted, and the days add up to its total.
+        let enough = EnoughWeek(start: "2026-11-30", equivalentMinutes: 80, everydayMinutes: 0, ratedMinutes: 0,
+                                strengthDays: 0, target: .guideline, isComplete: false,
+                                minutesByDay: ["2026-11-30": 30, "2026-12-01": 50, "2026-12-02": 0])
+        let week = TrainingWeek.build(planned: planned, today: today, sessions: [], strengthByDay: [:],
+                                      cardioByDay: [:], cardioUnknownDays: [],
+                                      activeMinutes: ["2026-12-01": ActiveMinutesDay(sessionModerate: 35)],
+                                      strengthReading: reading, cardioReading: reading, enough: enough)
+        XCTAssertEqual(week.days[1].whoMinutes, 50)
+        XCTAssertEqual(week.days.compactMap(\.whoMinutes).reduce(0, +), enough.equivalentMinutes)
     }
 }

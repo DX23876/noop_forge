@@ -444,11 +444,11 @@ public enum StrainScorer {
     ///   exists to capture.
     static func banisterTRIMP(_ hr: [HRSample], restingHR: Double, hrReserve: Double,
                               durations: [Double], _ c: BanisterCoefficients,
-                              floorRatePerMinute: Double = 0.0, minimumReserveShare: Double = 0.0) -> Double {
+                              floorRatePerMinute: Double = 0.0) -> Double {
         var acc = 0.0
         for i in hr.indices {
             let x = pctHRR(Double(hr[i].bpm), restingHR: restingHR, hrReserve: hrReserve) / 100.0
-            if x > 0, x >= minimumReserveShare {
+            if x > 0 {
                 let rate = x * c.scale * exp(c.b * x)
                 acc += durations[i] * max(rate - floorRatePerMinute, 0.0)
             }
@@ -581,19 +581,23 @@ public enum StrainScorer {
     /// than two minutes contributes nothing rather than two minutes. `effort` is the result
     /// mapped onto Effort's Banister axis for this pair.
     ///
-    /// `minimumReserveShare` leaves out every reading below that share of the reserve, reading by reading, so a
-    /// session is never cut whole at an edge. Walking is priced from `ActiveMinutes.moderateReserve` (Training Load
-    /// plan Q69): its moderate minutes are training, a stroll below them is light movement and carries no load.
+    /// `countedMinutes`, when given, keeps only the readings inside those wall-clock minutes (`ts / 60`), whole
+    /// minute by whole minute, so a session is never cut whole at an edge. Walking passes its moderate minutes
+    /// (`ActiveMinutes.moderateMinutes`, Training Load plan Q69): those are training, a stroll below them is light
+    /// movement and carries no load. Gaps are still measured on the whole trace.
     public static func banisterTrainingLoad(_ hr: [HRSample], maxHR: Double, restingHR: Double,
-                                            sex: String, minimumReserveShare: Double = 0) -> CardioLoadResult? {
+                                            sex: String, countedMinutes: Set<Int>? = nil) -> CardioLoadResult? {
         let reserve = maxHR - restingHR
         guard maxHR > 0, restingHR > 0, reserve > 0 else { return nil }
         let ordered = hr.sorted { $0.ts < $1.ts }
         let span = max(0, (ordered.last?.ts ?? 0) - (ordered.first?.ts ?? 0))
         guard hasEnoughReadings(ordered, span: span) else { return nil }
+        var durations = laneDurations(ordered)
+        if let countedMinutes {
+            for i in ordered.indices where !countedMinutes.contains(ordered[i].ts / 60) { durations[i] = 0 }
+        }
         let trimp = banisterTRIMP(ordered, restingHR: restingHR, hrReserve: reserve,
-                                  durations: laneDurations(ordered), banisterCoefficients(sex: sex),
-                                  minimumReserveShare: minimumReserveShare)
+                                  durations: durations, banisterCoefficients(sex: sex))
         return CardioLoadResult(trimp: trimp, effort: banisterLaneEffort(trimp, sex: sex),
                                 sampleCount: ordered.count, spanSeconds: span)
     }

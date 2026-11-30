@@ -48,7 +48,9 @@ public struct TrainingWeek: Equatable, Sendable {
         public let strengthLoad: Double?
         /// The day's cardio load (TRIMP); nil for a future day or a day the heart rate could not price.
         public let cardioLoad: Double?
-        /// Moderate-equivalent WHO minutes from the stored series; nil when the day was not scored (or is ahead).
+        /// Moderate-equivalent WHO minutes the day added to "enough?" (`EnoughWeek.minutesByDay`), so the days add
+        /// up to the week's total; the stored series when "enough?" did not break the week down. Nil when the day was
+        /// not scored (or is ahead).
         public let whoMinutes: Int?
     }
 
@@ -101,6 +103,10 @@ public struct TrainingWeek: Equatable, Sendable {
                              strengthReading: LaneReading, cardioReading: LaneReading,
                              enough: EnoughWeek?) -> TrainingWeek {
         let byDay = Dictionary(grouping: sessions, by: \.day)
+        // Each day's minutes are the ones "enough?" counted that day, so the days add up to the week's total; the
+        // stored series is the fallback only for a week "enough?" did not break down.
+        let week = enough?.start == planned.start ? enough : nil
+        let counted = week?.minutesByDay ?? [:]
         let days = planned.days.map { d -> Day in
             let future = d.day > today
             let done = (byDay[d.day] ?? []).sorted { $0.startTs < $1.startTs }
@@ -108,12 +114,12 @@ public struct TrainingWeek: Equatable, Sendable {
                        planned: d.items, primary: d.primary, done: done,
                        strengthLoad: future ? nil : (strengthByDay[d.day] ?? 0),
                        cardioLoad: future || cardioUnknownDays.contains(d.day) ? nil : (cardioByDay[d.day] ?? 0),
-                       whoMinutes: future ? nil : activeMinutes[d.day]?.equivalentMinutes)
+                       whoMinutes: future ? nil : (counted[d.day] ?? activeMinutes[d.day]?.equivalentMinutes))
         }
         return TrainingWeek(start: planned.start, weekStart: planned.weekStart, days: days,
                             strength: LaneUsual(lane: .strength, reading: strengthReading),
                             cardio: LaneUsual(lane: .cardio, reading: cardioReading),
-                            enough: enough?.start == planned.start ? enough : nil)
+                            enough: week)
     }
 
     /// The day a lane of this week is read through: the week's last day once it is over, else the lane's own

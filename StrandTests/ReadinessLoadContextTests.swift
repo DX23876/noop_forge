@@ -14,8 +14,8 @@ final class ReadinessLoadContextTests: XCTestCase {
         TrainingLoadLanes.readinessContext(
             strengthWorkouts: fixture.strength.workouts,
             cardio: TrainingLoadLanes.cardioSeries(sessions: fixture.sessions, resolution: fixture.cardio,
-                                                   tzOffsetSeconds: 0),
-            today: F.today, tzOffsetSeconds: 0)
+                                                   tzOffsetSeconds: 0, history: .none),
+            today: F.today, tzOffsetSeconds: 0, history: .none)
     }
 
     func testContextCarriesTheScreensReadings() {
@@ -42,8 +42,8 @@ final class ReadinessLoadContextTests: XCTestCase {
         let context = TrainingLoadLanes.readinessContext(
             strengthWorkouts: [],
             cardio: TrainingLoadLanes.cardioSeries(sessions: [], resolution: TrainingCardioLoadResolution(),
-                                                   tzOffsetSeconds: 0),
-            today: F.today, tzOffsetSeconds: 0)
+                                                   tzOffsetSeconds: 0, history: .none),
+            today: F.today, tzOffsetSeconds: 0, history: .none)
         XCTAssertTrue(context.lanes.allSatisfy { $0.band == nil })
         let readiness = ReadinessEngine.evaluate(days: [], loadContext: context)
         XCTAssertNil(readiness.signals.first { $0.key == "trainingLoad" })

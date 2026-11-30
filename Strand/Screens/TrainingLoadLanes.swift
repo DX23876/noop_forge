@@ -25,22 +25,54 @@ enum TrainingLoadLanes {
         let activity: LaneActivity
     }
 
+    /// What the lanes' guards read from the store beyond the sessions of the window: the WHO minutes "enough?"
+    /// counts (`WHOGuideline.minutes` over the stored `active_min_*` series, Q69), which the cardio low-volume guard
+    /// reads too, and the first day of each lane's whole history, which the learning phase counts from (Q10). Read
+    /// once through `history(reader:fromDay:toDay:)`, the one resolver every reader uses.
+    struct History: Sendable, Equatable {
+        var whoMinutesByDay: [String: Double]?
+        var start: LaneHistoryStart
+
+        init(whoMinutesByDay: [String: Double]?, start: LaneHistoryStart) {
+            self.whoMinutesByDay = whoMinutesByDay
+            self.start = start
+        }
+
+        /// Nothing read from the store: guards fall back to session minutes and the series' own first day.
+        static let none = History(whoMinutesByDay: nil, start: .unknown)
+    }
+
+    /// The lanes' store reads for a window from `fromDay` through `toDay`.
+    static func history(reader: StoreReader, fromDay: String, toDay: String,
+                        tzOffsetSeconds: Int = TimeZone.current.secondsFromGMT()) async -> History {
+        let stored = await reader.storedActiveMinutesByDay(fromDay: fromDay, toDay: toDay)
+        return History(whoMinutesByDay: WHOGuideline.minutes(stored),
+                       start: await reader.laneHistoryStart(tzOffsetSeconds: tzOffsetSeconds))
+    }
+
+    /// `history(reader:fromDay:toDay:)` over the `days` days up to `now`, the window the lanes are read over.
+    static func history(reader: StoreReader, days: Int, now: Int = Int(Date().timeIntervalSince1970)) async -> History {
+        await history(reader: reader,
+                      fromDay: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now - days * 86_400))),
+                      toDay: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now))))
+    }
+
     static func strengthByDay(_ workouts: [HevyWorkout], tzOffsetSeconds: Int) -> [String: Double] {
         StrengthSession.weightedSetsByDay(workouts, tzOffsetSeconds: tzOffsetSeconds)
     }
 
     static func cardioSeries(sessions: [UnifiedTrainingSession], resolution: TrainingCardioLoadResolution,
-                             tzOffsetSeconds: Int) -> CardioSeries {
+                             tzOffsetSeconds: Int, history: History) -> CardioSeries {
         let series = TrainingLoadPreparation.cardioDailyLoad(sessions: sessions, loads: resolution.loads,
                                                        duplicates: resolution.duplicateSessionIds,
                                                        tzOffsetSeconds: tzOffsetSeconds)
         return CardioSeries(byDay: series.byDay, unknownDays: series.unknownDays, measured: series.measured,
                             activity: cardioActivity(sessions: sessions, duplicates: resolution.duplicateSessionIds,
-                                                     tzOffsetSeconds: tzOffsetSeconds))
+                                                     tzOffsetSeconds: tzOffsetSeconds, history: history))
     }
 
-    /// Strength sessions per day and their minutes, for the lane's guards.
-    static func strengthActivity(_ workouts: [HevyWorkout], tzOffsetSeconds: Int) -> LaneActivity {
+    /// Strength sessions per day and their minutes, for the lane's guards, and the lane's first history day.
+    static func strengthActivity(_ workouts: [HevyWorkout], tzOffsetSeconds: Int, history: History) -> LaneActivity {
         var sessions: [String: Int] = [:]
         var minutes: [String: Double] = [:]
         for workout in workouts {
@@ -48,13 +80,15 @@ enum TrainingLoadLanes {
             sessions[day, default: 0] += 1
             minutes[day, default: 0] += Double(max(0, workout.endTs - workout.startTs)) / 60
         }
-        return LaneActivity(sessionsByDay: sessions, minutesByDay: minutes)
+        return LaneActivity(sessionsByDay: sessions, minutesByDay: minutes, firstHistoryDay: history.start.strength)
     }
 
     /// Cardio sessions per day and their minutes, for the lane's guards: every non-strength session long
-    /// enough to be priced, whether or not its heart rate could be, and each bout counted once.
+    /// enough to be priced, whether or not its heart rate could be, and each bout counted once. The low-volume
+    /// guard reads the WHO minutes of `history` instead of session length when they were read, the same series
+    /// "enough?" counts, so a slow stroll below the moderate edge never lifts the cap (Q69).
     static func cardioActivity(sessions: [UnifiedTrainingSession], duplicates: Set<String>,
-                               tzOffsetSeconds: Int) -> LaneActivity {
+                               tzOffsetSeconds: Int, history: History) -> LaneActivity {
         var count: [String: Int] = [:]
         var minutes: [String: Double] = [:]
         for session in sessions where session.kind != .strength && !duplicates.contains(session.id) {
@@ -64,16 +98,16 @@ enum TrainingLoadLanes {
             count[day, default: 0] += 1
             minutes[day, default: 0] += (session.row.durationS ?? Double(window)) / 60
         }
-        return LaneActivity(sessionsByDay: count, minutesByDay: minutes)
+        return LaneActivity(sessionsByDay: count, minutesByDay: minutes, whoMinutesByDay: history.whoMinutesByDay,
+                            firstHistoryDay: history.start.cardio)
     }
 
-    static func strengthLane(workouts: [HevyWorkout], byDay: [String: Double], through day: String,
-                             tzOffsetSeconds: Int) -> TrainingLoadPreparation.Lane {
+    /// `activity` is the lane's `strengthActivity`, read with the store's `History`.
+    static func strengthLane(workouts: [HevyWorkout], byDay: [String: Double], activity: LaneActivity,
+                             through day: String, tzOffsetSeconds: Int) -> TrainingLoadPreparation.Lane {
         let recent = inLastSeven(workouts, through: day, tzOffsetSeconds: tzOffsetSeconds) { $0.startTs }
         let pooled = StrengthSession.strengthLoad(recent)
-        let reading = LaneEngine.reading(dailyByDay: byDay,
-                                         activity: strengthActivity(workouts, tzOffsetSeconds: tzOffsetSeconds),
-                                         lane: .strength, through: day)
+        let reading = LaneEngine.reading(dailyByDay: byDay, activity: activity, lane: .strength, through: day)
         return TrainingLoadPreparation.Lane(
             sevenDayTotal: lastSeven(byDay, through: day),
             sevenDayWorkingSets: recent.flatMap { $0.exercises.flatMap(\.workingSets) }.count,
@@ -141,9 +175,9 @@ enum TrainingLoadLanes {
     /// name two different bands. Session Load stays out: it is not a heart-rate or set measure and has
     /// no guard of its own (Q18).
     static func readinessContext(strengthWorkouts: [HevyWorkout], cardio: CardioSeries, today: String,
-                                 tzOffsetSeconds: Int) -> ReadinessLoadContext {
+                                 tzOffsetSeconds: Int, history: History) -> ReadinessLoadContext {
         let strengthByDay = strengthByDay(strengthWorkouts, tzOffsetSeconds: tzOffsetSeconds)
-        let strengthActivity = strengthActivity(strengthWorkouts, tzOffsetSeconds: tzOffsetSeconds)
+        let strengthActivity = strengthActivity(strengthWorkouts, tzOffsetSeconds: tzOffsetSeconds, history: history)
         let strengthDay = LaneEngine.readingDay(today: today,
                                                 hasActivityToday: (strengthActivity.sessionsByDay[today] ?? 0) > 0)
         let cardioDay = LaneEngine.readingDay(today: today,

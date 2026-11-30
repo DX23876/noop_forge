@@ -148,6 +148,8 @@ final class StrengthModel: ObservableObject {
     private var bodyweight = BodyweightTimeline(points: [])
     /// Workouts over the history window plus the lane lookback.
     private var laneWorkouts: [HevyWorkout] = []
+    /// The lanes' store reads for the lane window (`TrainingLoadLanes.history`), read with `laneWorkouts`.
+    private var laneHistory: TrainingLoadLanes.History = .none
     /// Week-scoped results, keyed by the week's Monday. The bands and the usual week depend on nothing
     /// the stepper changes except this key, so stepping back and forward again is free.
     private var weekCache: [String: WeekBundle] = [:]
@@ -173,6 +175,7 @@ final class StrengthModel: ObservableObject {
         let catalogue = history.templates
         let fused = await fusedRead
         let laneWorkouts = await laneHistoryRead.workouts
+        let laneHistory = await repo.trainingLaneHistory(days: historyDays + TrainingLoadLanes.lookbackDays)
         let observations = ((try? await store.muscleRecoveryFeedback()) ?? []).compactMap { row in
             MuscleRecovery.Feeling(rawValue: row.feeling).map {
                 MuscleRecovery.Observation(group: row.muscleGroup, ts: row.ts, feeling: $0)
@@ -192,6 +195,7 @@ final class StrengthModel: ObservableObject {
 
         index = prepared.index
         self.laneWorkouts = laneWorkouts
+        self.laneHistory = laneHistory
         laneByDay = prepared.laneByDay
         bodyweight = BodyweightTimeline(points: weighIns)
         weekCache.removeAll()
@@ -275,7 +279,8 @@ final class StrengthModel: ObservableObject {
         let anchor = weekAnchorDay
         let laneWorkouts = self.laneWorkouts
         let laneByDay = self.laneByDay
-        let laneActivity = TrainingLoadLanes.strengthActivity(laneWorkouts, tzOffsetSeconds: tzOffset)
+        let laneActivity = TrainingLoadLanes.strengthActivity(laneWorkouts, tzOffsetSeconds: tzOffset,
+                                                              history: laneHistory)
         let today = Repository.localDayKey(Date())
         let laneDay = TrainingLoadLanes.readingDay(monday: monday, today: today,
                                                    hasActivityToday: (laneActivity.sessionsByDay[today] ?? 0) > 0)
