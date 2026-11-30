@@ -124,17 +124,16 @@ private enum class Outcome(
 
 // MARK: - Computed shapes (plain data; behaviour effects come from the analytics package)
 
-/** A curated metric relationship plus its computed Pearson correlation. */
+/** A curated metric relationship plus its correlation from the core (`CoreStats`). */
 private data class Relationship(
     val id: String,
     val title: String,
     val blurb: String,
     val r: Double,
     val n: Int,
-) {
-    /** Crude significance flag for |r| with n pairs (rough p < 0.05 threshold). */
-    val significant: Boolean get() = n >= 4 && abs(r) >= significanceThreshold(n)
-}
+    /** Clear under the app's one significance rule (Q53): the curated pairs are one family. */
+    val clear: Boolean,
+)
 
 /** The fully-computed insight inputs for the current data, recomputed off recentDays. */
 private data class InsightModel(
@@ -1543,8 +1542,8 @@ private fun RelationshipRow(rel: Relationship) {
                 color = strength,
             )
             StatePill(
-                if (rel.significant) "p < 0.05" else "n.s.",
-                tone = if (rel.significant) StrandTone.Accent else StrandTone.Neutral,
+                if (rel.clear) stringResource(R.string.forge_in_clear_pattern) else stringResource(R.string.forge_in_still_exploring),
+                tone = if (rel.clear) StrandTone.Accent else StrandTone.Neutral,
                 showsDot = false,
             )
         }
@@ -1638,95 +1637,27 @@ private fun rankEffects(model: InsightModel, outcome: Outcome): List<BehaviorEff
     return EffectRanker.rankNoLag(model.behaviours, model.controls, outcomeDays, outcome.outcomeName)
 }
 
-/** The curated metric relationships, computed via Pearson r over aligned day pairs. */
+/**
+ * The curated metric relationships, through the core's one correlation and significance rule (`CoreStats`), the
+ * pairs as one family. "Charge → next-day charge" reads the next calendar day, as the iPhone does.
+ */
 private fun computeRelationships(model: InsightModel): List<Relationship> {
     fun series(o: Outcome) = model.seriesByOutcome[o] ?: emptyList()
-    val out = mutableListOf<Relationship>()
-
-    pearsonAligned(series(Outcome.Hrv), series(Outcome.Recovery))?.let { (r, n) ->
-        out.add(
-            Relationship(
-                "hrv-rec", "HRV ↔ Charge",
-                "Heart-rate variability as the engine behind your charge score.", r, n,
-            ),
-        )
+    val specs = listOf(
+        Triple("hrv-rec", "HRV ↔ Charge", "Heart-rate variability as the engine behind your charge score.") to
+            com.noop.core.CoreStats.Item.Series(series(Outcome.Hrv), series(Outcome.Recovery)),
+        Triple("sleep-rec", "Rest ↔ Charge", "How closely a good night tracks next-morning charge.") to
+            com.noop.core.CoreStats.Item.Series(series(Outcome.Sleep), series(Outcome.Recovery)),
+        Triple("rhr-rec", "Resting HR ↔ Charge", "A lower resting heart rate usually means a higher charge.") to
+            com.noop.core.CoreStats.Item.Series(series(Outcome.Rhr), series(Outcome.Recovery)),
+        Triple("rec-lag", "Charge → Next-day charge", "How much one day's charge carries into the next.") to
+            com.noop.core.CoreStats.Item.Series(series(Outcome.Recovery), series(Outcome.Recovery), lag = 1),
+    )
+    val results = com.noop.core.CoreStats.correlate(specs.map { it.second })
+    return specs.zip(results).mapNotNull { (spec, c) ->
+        c?.let { Relationship(spec.first.first, spec.first.second, spec.first.third, it.r, it.n, it.clear) }
     }
-    pearsonAligned(series(Outcome.Sleep), series(Outcome.Recovery))?.let { (r, n) ->
-        out.add(
-            Relationship(
-                "sleep-rec", "Rest ↔ Charge",
-                "How closely a good night tracks next-morning charge.", r, n,
-            ),
-        )
-    }
-    pearsonAligned(series(Outcome.Rhr), series(Outcome.Recovery))?.let { (r, n) ->
-        out.add(
-            Relationship(
-                "rhr-rec", "Resting HR ↔ Charge",
-                "A lower resting heart rate usually means a higher charge.", r, n,
-            ),
-        )
-    }
-    pearsonLagged(series(Outcome.Recovery), lagDays = 1)?.let { (r, n) ->
-        out.add(
-            Relationship(
-                "rec-lag", "Charge → Next-day charge",
-                "How much one day's charge carries into the next.", r, n,
-            ),
-        )
-    }
-
-    return out
 }
-
-// MARK: - Statistics (pooled-SD Cohen's d, Pearson r)
-
-/** Pearson r over two (day,value) series aligned on shared days. Returns (r, n) or
- *  null if fewer than 3 overlapping pairs or no variance. */
-private fun pearsonAligned(
-    xs: List<Pair<String, Double>>,
-    ys: List<Pair<String, Double>>,
-): Pair<Double, Int>? {
-    val ym = ys.toMap()
-    val pairs = xs.mapNotNull { (day, x) -> ym[day]?.let { x to it } }
-    return pearson(pairs)
-}
-
-/** Pearson r of a series against itself shifted forward by [lagDays] days.
- *  Uses index offset on the ordered series (days are oldest → newest). */
-private fun pearsonLagged(series: List<Pair<String, Double>>, lagDays: Int): Pair<Double, Int>? {
-    if (series.size <= lagDays) return null
-    val pairs = (0 until series.size - lagDays).map { i ->
-        series[i].second to series[i + lagDays].second
-    }
-    return pearson(pairs)
-}
-
-/** Pearson correlation of paired samples. Null with <3 pairs or no variance. */
-private fun pearson(pairs: List<Pair<Double, Double>>): Pair<Double, Int>? {
-    val n = pairs.size
-    if (n < 3) return null
-    val mx = pairs.sumOf { it.first } / n
-    val my = pairs.sumOf { it.second } / n
-    var sxy = 0.0
-    var sxx = 0.0
-    var syy = 0.0
-    for ((x, y) in pairs) {
-        val dx = x - mx
-        val dy = y - my
-        sxy += dx * dy
-        sxx += dx * dx
-        syy += dy * dy
-    }
-    val denom = sqrt(sxx * syy)
-    if (denom <= 0.0 || !denom.isFinite()) return null
-    return (sxy / denom).coerceIn(-1.0, 1.0) to n
-}
-
-/** Rough |r| threshold for "p < 0.05" at n pairs (critical r for a two-tailed test,
- *  approximated by 2 / sqrt(n), a standard rule-of-thumb). Honest, not exact. */
-private fun significanceThreshold(n: Int): Double =
-    if (n < 4) 1.1 else (2.0 / sqrt(n.toDouble())).coerceAtMost(1.0)
 
 // MARK: - Text + colour helpers
 

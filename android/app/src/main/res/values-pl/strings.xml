@@ -8516,4 +8516,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_cy_coach_consent_detail">Domyślnie wyłączone. Faza trafia razem z pytaniem do dostawcy AI twojego coacha.</string>
     <string name="illness_probably_cycle">Prawdopodobnie twój cykl. Twój własny wzrost w drugiej połowie cyklu wyjaśnia część tych sygnałów.</string>
     <string name="forge_vo2_no_measurement">Brak pomiaru</string>
+    <string name="forge_in_clear_pattern">Wyraźny wzorzec</string>
+    <string name="forge_in_still_exploring">Jeszcze niepewne</string>
 </resources>

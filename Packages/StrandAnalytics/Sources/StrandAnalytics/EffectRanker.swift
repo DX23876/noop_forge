@@ -104,7 +104,7 @@ public enum EffectRanker {
     /// False-discovery rate for the Benjamini–Hochberg correction over one `rank` run. Every habit is
     /// tested at three lags, so without it a single "clear" row among many habits can still be chance.
     /// From bitsandben/zoop (e6764c16d).
-    public static let fdrQ: Double = 0.10
+    public static let fdrQ: Double = SignificanceRule.fdrQ
 
     // MARK: - Rank
 
@@ -161,35 +161,13 @@ public enum EffectRanker {
     /// group, so equal p-values are never split. Non-finite p-values are never rejected but still
     /// count towards m.
     public static func benjaminiHochberg(pValues: [Double], q: Double) -> [Bool] {
-        let m = pValues.count
-        guard m > 0 else { return [] }
-        let order = pValues.indices.sorted { pValues[$0] < pValues[$1] }
-        var cutoff = -1   // largest 0-based sorted position that passes
-        for (pos, i) in order.enumerated() where pValues[i].isFinite {
-            if pValues[i] <= Double(pos + 1) / Double(m) * q { cutoff = pos }
-        }
-        var out = [Bool](repeating: false, count: m)
-        guard cutoff >= 0 else { return out }
-        let cutP = pValues[order[cutoff]]
-        for i in pValues.indices where pValues[i].isFinite && pValues[i] <= cutP { out[i] = true }
-        return out
+        SignificanceRule.benjaminiHochberg(pValues, q: q)
     }
 
     /// BH-adjusted p-values (q-values), same order as the input, monotone and capped at 1. A test is
     /// rejected at level q exactly when its adjusted value is <= q.
     public static func benjaminiHochbergAdjusted(_ pValues: [Double]) -> [Double] {
-        let m = pValues.count
-        guard m > 0 else { return [] }
-        let order = pValues.indices.sorted { pValues[$0] < pValues[$1] }
-        var out = [Double](repeating: 1, count: m)
-        var running = 1.0
-        for pos in stride(from: m - 1, through: 0, by: -1) {
-            let i = order[pos]
-            guard pValues[i].isFinite else { continue }
-            running = Swift.min(running, pValues[i] * Double(m) / Double(pos + 1))
-            out[i] = Swift.min(1, running)
-        }
-        return out
+        SignificanceRule.adjusted(pValues)
     }
 
     /// Find the best-lag RankedEffect for ONE behaviour against ONE outcome, or nil when no

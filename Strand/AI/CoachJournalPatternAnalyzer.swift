@@ -5,9 +5,10 @@ import WhoopStore
 /// Conservative, local journal→outcome analysis for Coach context.
 ///
 /// A missing journal row is never placed in the "No" group. Each question is evaluated only on days
-/// where that exact question has an explicit Yes or No answer. Three short lags are explored and the
-/// reported p-value is Bonferroni-adjusted for every question×lag comparison in that window. These
-/// safeguards make the result deliberately harder to surface than the exploratory Insights cards.
+/// where that exact question has an explicit Yes or No answer. Three short lags are explored, and every
+/// question×lag comparison of a window is one family under the app's one significance rule
+/// (`SignificanceRule`, Benjamini–Hochberg at q 0.10, Training Load plan Q53); the reported value is the
+/// comparison's adjusted p (q-value).
 enum CoachJournalPatternAnalyzer {
     struct WindowEvidence: Equatable {
         let identifier: String
@@ -52,8 +53,7 @@ enum CoachJournalPatternAnalyzer {
             cutoffDay.map { entry.day >= $0 } ?? true
         }
         let byQuestion = Dictionary(grouping: relevant, by: \.question)
-        let comparisonCount = max(1, byQuestion.count * EffectRanker.lagSet.count)
-        var candidates: [Candidate] = []
+        var tests: [(question: String, lag: Int, effect: BehaviorEffect)] = []
 
         for question in byQuestion.keys.sorted() {
             guard let responses = byQuestion[question] else { continue }
@@ -76,15 +76,19 @@ enum CoachJournalPatternAnalyzer {
                                                            behavior: question,
                                                            outcome: outcomeName)
                 else { continue }
-                let corrected = min(1, effect.pApprox * Double(comparisonCount))
-                let enough = min(effect.nWith, effect.nWithout)
-                    >= BehaviorInsights.minGroupForSignificance
-                guard enough, corrected < BehaviorInsights.alpha else { continue }
-                candidates.append(Candidate(question: question,
-                                            lag: lag,
-                                            effect: effect,
-                                            correctedP: corrected))
+                tests.append((question, lag, effect))
             }
+        }
+        // One family per window, decided by the one rule; the q-value is what the coach is told.
+        let groups = tests.map { min($0.effect.nWith, $0.effect.nWithout) }
+        let clear = SignificanceRule.clear(pValues: tests.map(\.effect.pApprox), pairs: groups,
+                                           minimum: BehaviorInsights.minGroupForSignificance)
+        let eligible = tests.indices.filter { groups[$0] >= BehaviorInsights.minGroupForSignificance }
+        let qValues = SignificanceRule.adjusted(eligible.map { tests[$0].effect.pApprox })
+        var candidates: [Candidate] = []
+        for (k, i) in eligible.enumerated() where clear[i] {
+            candidates.append(Candidate(question: tests[i].question, lag: tests[i].lag, effect: tests[i].effect,
+                                        correctedP: qValues[k]))
         }
 
         guard let best = candidates.sorted(by: {

@@ -8445,4 +8445,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_cy_coach_consent_detail">Desligado por omissão. A fase segue com a tua pergunta para o fornecedor de IA do teu coach.</string>
     <string name="illness_probably_cycle">Provavelmente o teu ciclo. A tua própria subida na segunda metade do ciclo explica parte destes sinais.</string>
     <string name="forge_vo2_no_measurement">Ainda sem medição</string>
+    <string name="forge_in_clear_pattern">Padrão claro</string>
+    <string name="forge_in_still_exploring">Ainda a explorar</string>
 </resources>

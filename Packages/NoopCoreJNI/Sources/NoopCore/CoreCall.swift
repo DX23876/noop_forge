@@ -1003,6 +1003,10 @@ public enum CoreCall {
                                                   customUntil: (args["until"] as? NSNumber)?.intValue))
         case "safety.update":
             return CoreTrainingSafety.update(args, today: StoreReader.localDayKey(Date()))
+        case "stats.correlate":
+            return CoreRead.json(CoreStats.correlate(args))
+        case "training.texts":
+            return CoreRead.json(CoreTrainingSafety.texts())
         case "ladder.make":
             return CoreTrainingSafety.make(args, today: StoreReader.localDayKey(Date())) ?? "null"
         case "ladder.state":

@@ -94,6 +94,9 @@ struct ForgeTrainingView: View {
                         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits in
                         // "Your week" under the goals (Q33), so the week is told in one section, not three.
                         if let guidance = repo.trainingGuidance { TrainingAdviceCard(guidance: guidance, showPlanned: false) }
+                        // Phase 3 (§9.7): the safety notes, the way back after a break, today's moments and the
+                        // walking and running plans, with "Not feeling well?" always in reach.
+                        ForgeTrainingFlagship(guidance: repo.trainingGuidance)
                         startRow
                         todayPlan
                         yourWeek

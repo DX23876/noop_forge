@@ -40,9 +40,16 @@ object CoreTrainingGuidance {
     data class Food(val ateTooLittle: Boolean, val ateOverPlan: Boolean, val proteinLow: Boolean)
     data class Rating(val sessionId: String, val sport: String, val startTs: Long, val endTs: Long)
     data class Movable(val id: String, val title: String, val tomorrow: String)
+    /** The safety layer's constraints and notes (`TrainingSafety.Constraints` in the core). */
+    data class Safety(val stop: Boolean = false, val noProgression: Boolean = false, val doctorNote: Boolean = false,
+                      val clearanceNote: Boolean = false, val showWarningSigns: Boolean = false,
+                      val professionalNote: Boolean = false, val askPulseMedication: Boolean = false,
+                      val postpartum: Boolean = false)
     data class Snapshot(val today: String, val advice: Advice, val offers: List<Offer>, val cardioFocus: String,
                         val strengthFocus: String, val weeks: List<Week>, val carried: Boolean, val askRating: Rating?,
-                        val food: Food, val movablePlan: Movable? = null) {
+                        val food: Food, val movablePlan: Movable? = null, val safety: Safety = Safety(),
+                        val away: Boolean = false, val comebackText: String? = null,
+                        val momentTexts: List<String> = emptyList()) {
         val thisWeek: Week? get() = weeks.lastOrNull()
     }
     data class GoalReading(val note: String?, val noteIsHeadline: Boolean)
@@ -155,9 +162,18 @@ object CoreTrainingGuidance {
         val movable = o.optJSONObject("movablePlan")?.let {
             Movable(it.optString("id"), it.optString("title"), it.optString("tomorrow"))
         }
+        val safety = o.optJSONObject("safety")?.let { s ->
+            val reasons = s.optJSONArray("reasons")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+            Safety(s.optBoolean("stop"), s.optBoolean("noProgression"), s.optBoolean("doctorNote"),
+                   s.optBoolean("clearanceNote"), s.optBoolean("showWarningSigns"), s.optBoolean("professionalNote"),
+                   s.optBoolean("askPulseMedication"), "postpartum" in reasons)
+        } ?: Safety()
+        val moments = o.optJSONArray("momentTexts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
         Snapshot(o.optString("today"), advice, offers, o.getJSONObject("cardioFocus").optString("focus"),
                  o.getJSONObject("strengthFocus").optString("focus"), weeks, o.optBoolean("carried"), rating,
-                 food(o.getJSONObject("food")), movable)
+                 food(o.getJSONObject("food")), movable, safety,
+                 o.optJSONObject("comeback")?.optBoolean("away") ?: false,
+                 if (o.isNull("comebackText")) null else o.optString("comebackText").takeIf { it.isNotEmpty() }, moments)
     }.getOrNull()
 }
 

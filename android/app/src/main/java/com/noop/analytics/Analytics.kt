@@ -38,4 +38,27 @@ object Hrv {
  * pct >= 0.9 → 5, >= 0.8 → 4, >= 0.7 → 3, >= 0.6 → 2, else 1.
  */
 object Zones {
-    
+    /**
+     * Zone (1..5) for a heart rate given an estimated maximum heart rate.
+     *
+     * Mirrors the Swift `pct = hr / maxHR` ladder. If [hrMax] is non-positive the
+     * percentage is undefined, so we fall back to the lowest zone.
+     */
+    fun zone(hr: Int, hrMax: Int): Int {
+        if (hrMax <= 0) return 1
+        val pct = hr.toDouble() / hrMax.toDouble()
+        return when {
+            pct >= 0.9 -> 5
+            pct >= 0.8 -> 4
+            pct >= 0.7 -> 3
+            pct >= 0.6 -> 2
+            else -> 1
+        }
+    }
+
+    /**
+     * Tanaka maximum-heart-rate estimate: round(208 - 0.7 * age).
+     */
+    fun hrMaxTanaka(age: Int): Int = (208.0 - 0.7 * age).roundToInt()
+}
+

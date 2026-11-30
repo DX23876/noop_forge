@@ -1,0 +1,130 @@
+package com.noop.core
+
+import android.content.Context
+import com.noop.ui.NoopPrefs
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Fork (DX23876), Training Load plan §9.7: the safety record (`TrainingSafety`) and the walking and running plans
+ * (`LadderPlan`) through the core. Every change is made there (`safety.update`, `ladder.make`, `ladder.answer`,
+ * `ladder.end`); this keeps only the stored strings, under the iPhone's keys, and parses what the screens show.
+ * The words come from the core too (`training.texts`), so both apps say the same.
+ */
+object CoreTrainingFlagship {
+    const val KEY_WALK_PLAN = "training.walkPlan"
+    const val KEY_RUN_PLAN = "training.runPlan"
+
+    data class Texts(val unwellTitle: String, val unwellPrompt: String, val doctorNoteTitle: String,
+                     val doctorNoteBody: String, val clearWarnings: String, val signs: List<Pair<String, String>>,
+                     val pregnancyTitle: String, val postpartumTitle: String, val pregnancyWarningSigns: String,
+                     val pregnancyHolds: String, val clearanceNote: String, val postpartumClearance: String,
+                     val professionalNoteTitle: String, val professionalNoteBody: String,
+                     val pulseQuestionTitle: String, val pulseQuestionBody: String, val markDone: String,
+                     val markPainful: String, val markSkipped: String, val undo: String, val painNote: String,
+                     val startWalkPlan: String, val startRunPlan: String, val endPlan: String, val today: String,
+                     val days: String, val startAt: String, val startPlan: String, val cancel: String, val save: String,
+                     val healthAndSafety: String, val pregnancy: String, val notPregnant: String, val pregnant: String,
+                     val afterBirth: String, val knownCondition: String, val knownConditionCaption: String,
+                     val pulseCaption: String, val notAnswered: String, val yes: String, val no: String,
+                     val tierBeginner: String, val tierLeisure: String, val walkPlanName: String, val runPlanName: String)
+
+    data class Day(val id: String, val day: String, val status: String, val text: String)
+    data class Plan(val kind: String, val tier: String, val step: Int, val stepCount: Int, val name: String,
+                    val stepText: String, val texts: List<String>, val days: List<Day>)
+
+    /** The order the iPhone lists the warning signs in. */
+    private val signOrder = listOf("chestPain", "dizziness", "palpitations", "breathlessness", "fainting", "swollenCalf")
+
+    fun texts(): Texts? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("training.texts", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val signs = o.optJSONObject("signs")
+        fun s(k: String) = o.optString(k)
+        return Texts(s("unwellTitle"), s("unwellPrompt"), s("doctorNoteTitle"), s("doctorNoteBody"), s("clearWarnings"),
+                     signOrder.mapNotNull { k -> signs?.optString(k)?.takeIf { it.isNotEmpty() }?.let { k to it } },
+                     s("pregnancyTitle"), s("postpartumTitle"), s("pregnancyWarningSigns"), s("pregnancyHolds"),
+                     s("clearanceNote"), s("postpartumClearance"), s("professionalNoteTitle"), s("professionalNoteBody"),
+                     s("pulseQuestionTitle"), s("pulseQuestionBody"), s("markDone"), s("markPainful"), s("markSkipped"),
+                     s("undo"), s("painNote"), s("startWalkPlan"), s("startRunPlan"), s("endPlan"), s("today"),
+                     s("days"), s("startAt"), s("startPlan"), s("cancel"), s("save"), s("healthAndSafety"), s("pregnancy"),
+                     s("notPregnant"), s("pregnant"), s("afterBirth"), s("knownCondition"), s("knownConditionCaption"),
+                     s("pulseCaption"), s("notAnswered"), s("yes"), s("no"), s("tierBeginner"), s("tierLeisure"),
+                     s("walkPlanName"), s("runPlanName"))
+    }
+
+    // MARK: Safety
+
+    private fun safety(context: Context): String = NoopPrefs.of(context).getString(TrainingGuidancePrefs.SAFETY, null) ?: "{}"
+
+    /** One change of the safety record ([args] as `safety.update` takes them), stored as the core returns it. */
+    fun updateSafety(context: Context, args: JSONObject) {
+        if (!SwiftCore.available) return
+        val next = SwiftCore.call("safety.update", args.put("settings", safety(context)).toString()) ?: return
+        NoopPrefs.of(context).edit().putString(TrainingGuidancePrefs.SAFETY, next).apply()
+    }
+
+    data class SafetyAnswers(val lifeState: String, val knownCondition: Boolean?, val pulseMedication: Boolean?)
+
+    fun safetyAnswers(context: Context): SafetyAnswers {
+        val o = runCatching { JSONObject(safety(context)) }.getOrNull() ?: JSONObject()
+        fun opt(k: String): Boolean? = if (o.has(k) && !o.isNull(k)) o.optBoolean(k) else null
+        return SafetyAnswers(o.optString("lifeState", "none").ifEmpty { "none" }, opt("knownCondition"), opt("pulseMedication"))
+    }
+
+    // MARK: Plans
+
+    private fun key(kind: String) = if (kind == "walk") KEY_WALK_PLAN else KEY_RUN_PLAN
+
+    fun plan(context: Context, kind: String, hold: Boolean): Plan? {
+        if (!SwiftCore.available) return null
+        val raw = NoopPrefs.of(context).getString(key(kind), null) ?: return null
+        val json = SwiftCore.call("ladder.state", JSONObject().put("plan", raw).put("hold", hold).toString()) ?: return null
+        if (json.trim() == "null") return null
+        return runCatching {
+            val o = JSONObject(json)
+            val texts = o.optJSONArray("texts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+            val days = o.optJSONArray("days")?.let { a ->
+                (0 until a.length()).map { i ->
+                    val d = a.getJSONObject(i)
+                    Day(d.optString("id"), d.optString("day"), d.optString("status"), d.optString("text"))
+                }
+            }.orEmpty()
+            Plan(o.optString("kind"), o.optString("tier"), o.optInt("step"), o.optInt("stepCount"), o.optString("name"),
+                 o.optString("stepText"), texts, days)
+        }.getOrNull()
+    }
+
+    /** A new plan from the wearer's choices, made in the core and stored under the iPhone's key. */
+    fun start(context: Context, kind: String, tier: String, weekdays: List<Int>, startStep: Int): Boolean {
+        if (!SwiftCore.available) return false
+        val made = SwiftCore.call("ladder.make", JSONObject().put("kind", kind).put("tier", tier)
+            .put("weekdays", JSONArray(weekdays)).put("startStep", startStep).toString()) ?: return false
+        if (made.trim() == "null") return false
+        NoopPrefs.of(context).edit().putString(key(kind), made).apply()
+        return true
+    }
+
+    fun answer(id: String, answer: String): Boolean {
+        if (!SwiftCore.available) return false
+        val reply = SwiftCore.call("ladder.answer", JSONObject().put("id", id).put("answer", answer).toString()) ?: return false
+        return runCatching { JSONObject(reply).optBoolean("ok") }.getOrDefault(false)
+    }
+
+    fun end(context: Context, kind: String) {
+        NoopPrefs.of(context).edit().remove(key(kind)).apply()
+        if (SwiftCore.available) SwiftCore.call("ladder.end", JSONObject().put("kind", kind).toString())
+    }
+
+    /** The ladder a new plan would climb, as text per step, for the setup's start picker. */
+    fun preview(kind: String, tier: String): List<String> {
+        if (!SwiftCore.available) return emptyList()
+        val made = SwiftCore.call("ladder.make", JSONObject().put("kind", kind).put("tier", tier)
+            .put("weekdays", JSONArray(listOf(1))).toString()) ?: return emptyList()
+        val json = SwiftCore.call("ladder.state", JSONObject().put("plan", made).toString()) ?: return emptyList()
+        return runCatching {
+            val a = JSONObject(json).optJSONArray("texts")
+            (0 until (a?.length() ?: 0)).map { a!!.optString(it) }
+        }.getOrDefault(emptyList())
+    }
+}

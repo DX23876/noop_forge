@@ -8467,4 +8467,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_cy_coach_consent_detail">Standardmäßig aus. Die Phase geht mit deiner Frage an den KI-Anbieter deines Coaches.</string>
     <string name="illness_probably_cycle">Wahrscheinlich dein Zyklus. Dein eigener Anstieg in der zweiten Zyklushälfte erklärt einen Teil dieser Signale.</string>
     <string name="forge_vo2_no_measurement">Noch keine Messung</string>
+    <string name="forge_in_clear_pattern">Klares Muster</string>
+    <string name="forge_in_still_exploring">Noch unsicher</string>
 </resources>

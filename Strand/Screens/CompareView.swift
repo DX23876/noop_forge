@@ -475,8 +475,8 @@ struct CompareView: View {
 
     private func forgeSentence(_ p: PairResult) -> String {
         let a = p.a.metric.title, b = p.b.metric.title
+        guard p.clear else { return String(localized: "\(a) and \(b) move largely on their own.") }
         switch (abs(p.r), p.r >= 0) {
-        case (..<0.3, _): return String(localized: "\(a) and \(b) move largely on their own.")
         case (..<0.5, true): return String(localized: "When \(a) rises, \(b) tends to rise a little. A link, not proof of cause.")
         case (..<0.5, false): return String(localized: "When \(a) rises, \(b) tends to fall a little. A link, not proof of cause.")
         case (_, true): return String(localized: "When \(a) rises, \(b) tends to rise. A clear link, not proof of cause.")
@@ -651,6 +651,9 @@ struct CompareView: View {
         let b: CompareSeries
         let r: Double
         let n: Int
+        /// Whether the link is clear under the app's one rule (`SignificanceRule`): every pair the screen scans is
+        /// one family.
+        var clear = false
     }
 
     /// A stable fingerprint of the inputs the correlation scan depends on: the
@@ -688,6 +691,10 @@ struct CompareView: View {
                 ))
             }
         }
+        // One family: every pair this screen scans (Q53).
+        let clear = SignificanceRule.clear(pValues: out.map { CorrelationEngine.pValue(r: $0.r, n: $0.n) },
+                                           pairs: out.map(\.n))
+        for i in out.indices { out[i].clear = clear[i] }
         // Strongest relationships first.
         out.sort { abs($0.r) > abs($1.r) }
         return out
@@ -799,7 +806,7 @@ struct CompareView: View {
     /// conclusion when |r| is notable.
     private func insightSentence(_ p: PairResult) -> String {
         let head = String(localized: "\(p.a.metric.title) ↔ \(p.b.metric.title): r = \(signedR(p.r)) (\(strengthWord(p.r)) \(directionWord(p.r))) over \(p.n) shared days.")
-        guard abs(p.r) >= 0.3 else {
+        guard p.clear else {
             return String(localized: "\(head) No clear relationship. They move largely independently.")
         }
         let aT = p.a.metric.title.lowercased()

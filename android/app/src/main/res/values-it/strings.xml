@@ -8420,4 +8420,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_cy_coach_consent_detail">Disattivato di default. La fase viene inviata con la tua domanda al fornitore di IA del coach.</string>
     <string name="illness_probably_cycle">Probabilmente il tuo ciclo. Il tuo aumento nella seconda metà del ciclo spiega parte di questi segnali.</string>
     <string name="forge_vo2_no_measurement">Ancora nessuna misurazione</string>
+    <string name="forge_in_clear_pattern">Schema chiaro</string>
+    <string name="forge_in_still_exploring">Ancora da capire</string>
 </resources>

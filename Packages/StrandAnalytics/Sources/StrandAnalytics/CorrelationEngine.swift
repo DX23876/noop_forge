@@ -133,7 +133,7 @@ public enum CorrelationEngine {
 
     /// Two-sided p-value for H0: r = 0 via t = r·sqrt((n−2)/(1−r²)) and a normal
     /// approximation of the t tail. n ≤ 2 → 1.0 (no evidence); |r| = 1 → 0.0.
-    static func pValue(r: Double, n: Int) -> Double {
+    public static func pValue(r: Double, n: Int) -> Double {
         guard n > 2 else { return 1.0 }
         let oneMinusR2 = 1.0 - r * r
         if oneMinusR2 <= 0 { return 0.0 }  // |r| == 1

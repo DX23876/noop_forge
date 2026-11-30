@@ -374,6 +374,7 @@ struct TrainingLoadView: View {
             TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
         }
         TrainingGuidanceSettings()
+        TrainingSafetySettings()
         explainers.id("method")
     }
 

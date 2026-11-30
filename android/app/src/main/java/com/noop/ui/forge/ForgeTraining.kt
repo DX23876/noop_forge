@@ -276,8 +276,12 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (ForgeDesign.preview) TrainingWeekHero(s.week, viewModel)
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
-        val guidance = rememberTrainingGuidance()
+        var flagshipKey by remember { mutableIntStateOf(0) }
+        val guidance = rememberTrainingGuidance(flagshipKey)
         guidance?.let { ForgeAdviceCard(it, showPlanned = false) }
+        // Phase 3 (§9.7): the safety notes, the way back after a break, today's moments and the walking and running
+        // plans, with "Not feeling well?" always in reach, as iOS's Training tab.
+        ForgeTrainingFlagship(guidance) { flagshipKey++ }
         val live = activeWorkout
         if (s.hasDraft || live != null) {
             InProgressCard(subtitle = live?.sport?.name, onResume = {

@@ -44,6 +44,50 @@ enum CoreTrainingSafety {
         var step: Int
         var stepCount: Int
         var steps: [LadderStep]
+        /// Each step's session in words (`TrainingFlagshipText.session`).
+        var texts: [String]
+        var name: String
+        var stepText: String
+        /// The plan's days from three days back to six ahead, with their session in words.
+        var days: [DayWire]
+    }
+
+    struct DayWire: Encodable {
+        var id: String, day: String, status: String, text: String
+    }
+
+    struct Texts: Encodable {
+        var unwellTitle, unwellPrompt, doctorNoteTitle, doctorNoteBody, clearWarnings: String
+        var signs: [String: String]
+        var pregnancyTitle, postpartumTitle, pregnancyWarningSigns, pregnancyHolds, clearanceNote: String
+        var postpartumClearance, professionalNoteTitle, professionalNoteBody: String
+        var pulseQuestionTitle, pulseQuestionBody: String
+        var markDone, markPainful, markSkipped, undo, painNote: String
+        var startWalkPlan, startRunPlan, endPlan, today, days, startAt, startPlan, cancel, save: String
+        var healthAndSafety, pregnancy, notPregnant, pregnant, afterBirth, knownCondition, knownConditionCaption: String
+        var pulseCaption, notAnswered, yes, no, tierBeginner, tierLeisure, walkPlanName, runPlanName: String
+    }
+
+    /// `training.texts`: the safety and plan words both apps show (`TrainingFlagshipText`).
+    static func texts() -> Texts {
+        typealias T = TrainingFlagshipText
+        return Texts(unwellTitle: T.unwellTitle, unwellPrompt: T.unwellPrompt, doctorNoteTitle: T.doctorNoteTitle,
+                     doctorNoteBody: T.doctorNoteBody, clearWarnings: T.clearWarnings,
+                     signs: Dictionary(uniqueKeysWithValues: TrainingSafety.WarningSign.allCases.map { ($0.rawValue, T.warningSign($0)) }),
+                     pregnancyTitle: T.pregnancyTitle, postpartumTitle: T.postpartumTitle,
+                     pregnancyWarningSigns: T.pregnancyWarningSigns, pregnancyHolds: T.pregnancyHolds,
+                     clearanceNote: T.clearanceNote, postpartumClearance: T.postpartumClearance,
+                     professionalNoteTitle: T.professionalNoteTitle, professionalNoteBody: T.professionalNoteBody,
+                     pulseQuestionTitle: T.pulseQuestionTitle, pulseQuestionBody: T.pulseQuestionBody,
+                     markDone: T.markDone, markPainful: T.markPainful, markSkipped: T.markSkipped, undo: T.undo,
+                     painNote: T.painNote, startWalkPlan: T.startWalkPlan, startRunPlan: T.startRunPlan,
+                     endPlan: T.endPlan, today: T.today, days: T.days, startAt: T.startAt, startPlan: T.startPlan,
+                     cancel: T.cancel, save: T.save, healthAndSafety: T.healthAndSafety, pregnancy: T.pregnancy,
+                     notPregnant: T.notPregnant, pregnant: T.pregnant, afterBirth: T.afterBirth,
+                     knownCondition: T.knownCondition, knownConditionCaption: T.knownConditionCaption,
+                     pulseCaption: T.pulseCaption, notAnswered: T.notAnswered, yes: T.yes, no: T.no,
+                     tierBeginner: T.tierName(.beginner), tierLeisure: T.tierName(.leisure),
+                     walkPlanName: T.planName(.walk), runPlanName: T.planName(.run))
     }
 
     /// `ladder.make`: a new plan's stored JSON from its choices.
@@ -62,9 +106,18 @@ enum CoreTrainingSafety {
         guard let raw = args["plan"] as? String, let plan = LadderPlan.decode(raw) else { return nil }
         let done = (try? await store.plannedDays(from: plan.startedOn, to: today, source: plan.kind.source)) ?? []
         let step = LadderProgress.currentStep(plan: plan, done: done, today: today, holdProgression: holdProgression)
+        let week = (try? await store.plannedDays(from: PlannedWeek.addDays(today, -3), to: PlannedWeek.addDays(today, 6),
+                                                 source: plan.kind.source)) ?? []
+        let days = week.compactMap { e in
+            LadderProgress.step(of: e).map { DayWire(id: e.id, day: e.day, status: e.status.rawValue,
+                                                     text: TrainingFlagshipText.session($0)) }
+        }
         return LadderWire(plan: raw, kind: plan.kind.rawValue, tier: plan.tier.rawValue,
                           weekdays: plan.weekdays.map(\.rawValue), startedOn: plan.startedOn, step: step,
-                          stepCount: plan.ladder.count, steps: plan.ladder)
+                          stepCount: plan.ladder.count, steps: plan.ladder,
+                          texts: plan.ladder.map(TrainingFlagshipText.session),
+                          name: TrainingFlagshipText.planName(plan.kind),
+                          stepText: TrainingFlagshipText.stepOf(step, plan.ladder.count), days: days)
     }
 
     /// `ladder.answer`: the wearer's answer for one plan day (`LadderPlanSync.answer`): "done", "painful",

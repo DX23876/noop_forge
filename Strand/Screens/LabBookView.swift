@@ -1034,7 +1034,7 @@ private struct MarkerDetailView: View {
             }
             Text(LabBookSignals.insightSentence(markerName: displayName,
                                                  signalName: signal?.title ?? String(localized: "the signal"),
-                                                 r: c.r))
+                                                 r: c.r, clear: SignificanceRule.isClear(c)))
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1203,8 +1203,10 @@ enum LabBookSignals {
 
     /// "When LDL is higher, HRV tends to be lower." — descriptive, no causal language.
     /// Whole-phrase variants per direction so translators never see a stitched verb fragment.
-    static func insightSentence(markerName: String, signalName: String, r: Double) -> String {
-        guard abs(r) >= 0.3 else {
+    /// Whether a relationship is said to be there at all is the app's one rule (`SignificanceRule`, Q53), passed in
+    /// as `clear`; only its direction comes from `r`.
+    static func insightSentence(markerName: String, signalName: String, r: Double, clear: Bool) -> String {
+        guard clear else {
             return String(localized: "Over your readings, \(markerName) and \(signalName.lowercased()) move largely independently. No clear relationship.")
         }
         return r < 0

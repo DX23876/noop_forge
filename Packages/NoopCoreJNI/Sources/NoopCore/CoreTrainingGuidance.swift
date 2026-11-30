@@ -97,6 +97,9 @@ enum CoreTrainingGuidance {
         var comeback: TrainingComeback.Reading
         /// Moments celebrated today (`TrainingMoments`), each once.
         var moments: [TrainingMoments.Moment]
+        /// The words for the comeback line and each moment (`TrainingFlagshipText`), as the iPhone shows them.
+        var comebackText: String?
+        var momentTexts: [String]
     }
 
     struct Movable: Encodable {
@@ -179,7 +182,9 @@ enum CoreTrainingGuidance {
             food: Food(ateTooLittle: s.food.ateTooLittle, ateOverPlan: s.food.ateOverPlan,
                        proteinLow: s.food.proteinLow, completeDays: s.food.completeDays),
             movablePlan: s.movablePlan.map { Movable(id: $0.id.uuidString, title: $0.title, tomorrow: $0.tomorrow) },
-            safety: s.safety, comeback: s.comeback, moments: TrainingMoments.today(s.today))
+            safety: s.safety, comeback: s.comeback, moments: TrainingMoments.today(s.today),
+            comebackText: TrainingFlagshipText.comeback(s.comeback),
+            momentTexts: TrainingMoments.today(s.today).map(TrainingFlagshipText.moment))
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

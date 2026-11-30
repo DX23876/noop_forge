@@ -1225,6 +1225,8 @@ private data class PairResult(
     val b: CompareSeries,
     val r: Double,
     val n: Int,
+    /** Clear under the app's one significance rule (Q53, `CoreStats`): every pair of the scan is one family. */
+    val clear: Boolean = false,
 ) {
     val id: String get() = "${a.id}~${b.id}"
 }
@@ -1233,14 +1235,12 @@ private data class PairResult(
 private fun computePairResults(series: List<CompareSeries>): List<PairResult> {
     val s = series.filter { it.rows.isNotEmpty() }
     if (s.size < 2) return emptyList()
+    // The core's one correlation and significance rule (`CoreStats`), the whole scan as one family.
+    val pairs = (0 until s.size - 1).flatMap { i -> (i + 1 until s.size).map { j -> i to j } }
+    val results = com.noop.core.CoreStats.correlate(pairs.map { (i, j) -> com.noop.core.CoreStats.Item.Series(s[i].rows, s[j].rows) })
     val out = ArrayList<PairResult>()
-    for (i in 0 until s.size - 1) {
-        for (j in i + 1 until s.size) {
-            val pairs = CorrelationEngine.alignByDay(s[i].rows, s[j].rows)
-            if (pairs.size < 3) continue
-            val c = CorrelationEngine.pearson(pairs) ?: continue
-            out.add(PairResult(a = s[i], b = s[j], r = c.r, n = c.n))
-        }
+    pairs.zip(results).forEach { (ij, c) ->
+        if (c != null) out.add(PairResult(a = s[ij.first], b = s[ij.second], r = c.r, n = c.n, clear = c.clear))
     }
     out.sortByDescending { abs(it.r) }
     return out
@@ -1342,7 +1342,7 @@ private fun insightSentence(p: PairResult): String {
     val head = ("${p.a.metric.title} ↔ ${p.b.metric.title}: r = ${signedR(p.r)} " +
         "(${strengthWord(p.r)} ${directionWord(p.r)}) over ${p.n} shared days.")
         .replace("  ", " ").replace(" )", ")")
-    if (abs(p.r) < 0.3) {
+    if (!p.clear) {
         return "$head No clear relationship - they move largely independently."
     }
     val aT = p.a.metric.title.lowercase()

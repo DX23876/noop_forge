@@ -1386,7 +1386,7 @@ struct InsightsView: View {
                     VStack(spacing: 0) {
                         ForEach(Array(rels.enumerated()), id: \.element.id) { idx, rel in
                             if NoopVisualStyle.skin == .forge {
-                                ForgeEffectRow(title: rel.title, note: rel.corr.pApprox < 0.05 ? String(localized: "Clear pattern") : String(localized: "Still exploring"),
+                                ForgeEffectRow(title: rel.title, note: rel.clear ? String(localized: "Clear pattern") : String(localized: "Still exploring"),
                                                value: UnitFormatter.correlation(rel.corr.r), fraction: rel.corr.r,
                                                tint: correlationColor(rel.corr.r)) {
                                     Text(relationshipSentence(rel))
@@ -1414,6 +1414,8 @@ struct InsightsView: View {
         let title: String        // "Sleep → Recovery"
         let blurb: String        // what the pairing probes
         let corr: Correlation
+        /// Clear under the app's one rule (`SignificanceRule`, Q53): the curated pairs are one family.
+        var clear = false
     }
 
     private func computeRelationships() -> [Relationship] {
@@ -1454,6 +1456,8 @@ struct InsightsView: View {
                              corr: c))
         }
 
+        let clear = SignificanceRule.clear(out.map(\.corr))
+        for k in out.indices { out[k].clear = clear[k] }
         return out
     }
 
@@ -1478,8 +1482,8 @@ struct InsightsView: View {
                 Text(verbatim: UnitFormatter.correlation(r))
                     .font(StrandFont.number(16))
                     .foregroundStyle(strength)
-                StatePill(rel.corr.pApprox < 0.05 ? "p < 0.05" : "n.s.",
-                          tone: rel.corr.pApprox < 0.05 ? .accent : .neutral,
+                StatePill(rel.clear ? "Clear pattern" : "Still exploring",
+                          tone: rel.clear ? .accent : .neutral,
                           showsDot: false)
             }
 

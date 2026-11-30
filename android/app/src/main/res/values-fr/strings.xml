@@ -8450,4 +8450,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_cy_coach_consent_detail">Désactivé par défaut. La phase est envoyée avec ta question au fournisseur d’IA de ton coach.</string>
     <string name="illness_probably_cycle">Probablement ton cycle. Ta propre hausse dans la seconde moitié du cycle explique une partie de ces signaux.</string>
     <string name="forge_vo2_no_measurement">Pas encore de mesure</string>
+    <string name="forge_in_clear_pattern">Tendance nette</string>
+    <string name="forge_in_still_exploring">Encore à confirmer</string>
 </resources>

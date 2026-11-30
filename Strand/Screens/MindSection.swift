@@ -16,8 +16,8 @@ import WhoopStore
 //
 //  2. INSIGHTS — once ≥ 7 mood days exist, up to three plain-English lines
 //     correlating mood against the body's signals (HRV, recovery, sleep
-//     duration) via CorrelationEngine. Gated at |r| ≥ 0.3 and n ≥ 7 so the
-//     section never over-claims from noise.
+//     duration) via CorrelationEngine. Gated by the app's one significance rule (`SignificanceRule`,
+//     every candidate one family) and n ≥ 7, so the section never over-claims from noise.
 //
 // Guardrails (non-negotiable, from the design doc): non-clinical framing with a
 // standing footnote, NEUTRAL palette — no red for low mood, no streaks, no guilt
@@ -38,8 +38,6 @@ struct MindSection: View {
 
     /// Minimum mood days AND minimum paired observations before any line shows.
     private static let minDays = 7
-    /// Minimum correlation magnitude worth a sentence (matches Explore's gate).
-    private static let minAbsR = 0.3
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
@@ -219,11 +217,12 @@ struct MindSection: View {
             for c in candidates {
                 guard let corr = CorrelationEngine.pearson(
                         CorrelationEngine.alignByDay(c.series, mood)),
-                      corr.n >= Self.minDays,
-                      abs(corr.r) >= Self.minAbsR else { continue }
+                      corr.n >= Self.minDays else { continue }
                 scored.append((c.id, c.name, corr))
             }
-            built = scored
+            // Every candidate is one family under the app's one rule (Q53).
+            let clear = SignificanceRule.clear(scored.map(\.corr))
+            built = scored.indices.filter { clear[$0] }.map { scored[$0] }
                 .sorted { abs($0.corr.r) > abs($1.corr.r) }
                 .prefix(3)
                 .map { Self.moodLine(id: $0.id, metric: $0.name, corr: $0.corr) }

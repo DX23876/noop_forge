@@ -8476,4 +8476,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_cy_coach_consent_detail">По умолчанию выключено. Фаза передаётся вместе с вопросом поставщику ИИ вашего коуча.</string>
     <string name="illness_probably_cycle">Вероятно, это ваш цикл. Ваш собственный подъём во второй половине цикла объясняет часть этих сигналов.</string>
     <string name="forge_vo2_no_measurement">Пока нет измерения</string>
+    <string name="forge_in_clear_pattern">Чёткая закономерность</string>
+    <string name="forge_in_still_exploring">Пока неясно</string>
 </resources>
