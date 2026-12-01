@@ -219,7 +219,33 @@ enum TrainingFlagshipText {
     }
 
     static func tierName(_ tier: LadderPlan.Tier) -> String {
-        tier == .beginner ? String(localized: "Run and walk") : String(localized: "Easy runs")
+        switch tier {
+        case .beginner: return String(localized: "Run and walk")
+        case .leisure: return String(localized: "Easy runs")
+        case .ambitious: return String(localized: "Towards a race")
+        }
+    }
+
+    // MARK: The race plan (release B)
+
+    static var raceDay: String { String(localized: "Race day") }
+    static var raceDistanceTitle: String { String(localized: "Distance") }
+    static var weeklyMinutesNow: String { String(localized: "Running minutes a week now") }
+    static func weeklyMinutes(_ m: Int) -> String { String(localized: "\(m) min a week") }
+    static var raceIntro: String {
+        String(localized: "Weeks built towards your race: mostly easy runs, one or two harder sessions, a long run, and two lighter weeks before the start.")
+    }
+    static func weeksToRace(_ n: Int) -> String {
+        n == 0 ? String(localized: "Race week") : String(localized: "\(n) weeks to your race")
+    }
+    static var howItGrowsRace: String {
+        String(localized: "Each week grows by about a tenth and never by more than a fifth. Every fourth week is lighter. No run is more than a tenth longer than your longest of the last month. The last two weeks get shorter so you start fresh.")
+    }
+
+    /// The plan's line under its name: the stage on a ladder, the weeks to the race on the race plan.
+    static func planProgress(_ plan: LadderPlan, step: Int, today: String) -> String {
+        if plan.tier == .ambitious { return weeksToRace(plan.weeksToRace(from: today) ?? 0) }
+        return stepOf(step, plan.ladder.count)
     }
 
     static func stepOf(_ step: Int, _ count: Int) -> String {
@@ -238,6 +264,7 @@ enum TrainingFlagshipText {
         case .incline: return String(localized: "\(m) min uphill")
         case .easyRun: return String(localized: "\(m) min easy running")
         case .steadyRun: return String(localized: "\(m) min steady running")
+        case .hardRun: return String(localized: "\(m) min hard running")
         }
     }
 
@@ -298,6 +325,11 @@ enum TrainingFlagshipText {
     /// "Walking plan · Stage 2 of 12".
     static func planStage(_ kind: LadderPlan.Kind, _ step: Int, _ count: Int) -> String {
         "\(planName(kind)) · \(stepOf(step, count))"
+    }
+
+    /// "Running plan · 9 weeks to your race" or "Walking plan · Stage 2 of 12".
+    static func planLine(_ plan: LadderPlan, step: Int, today: String) -> String {
+        "\(planName(plan.kind)) · \(planProgress(plan, step: step, today: today))"
     }
 
     static var startWalkPlan: String { String(localized: "Start a walking plan") }

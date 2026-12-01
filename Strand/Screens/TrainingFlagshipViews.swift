@@ -204,8 +204,16 @@ struct TrainingLadderSetupSheet: View {
     @State private var tier: LadderPlan.Tier = .beginner
     @State private var days: Set<TrainingWeekday> = [.monday, .wednesday, .saturday]
     @State private var startStep = 0
+    @State private var raceDate = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date()) ?? Date()
+    @State private var raceDistance: RunAnchor.RaceDistance = .tenK
+    @State private var weekMinutes = 120
 
     private var ladder: [LadderStep] { LadderCatalog.ladder(kind: kind, tier: tier) }
+    /// The tiers offered: the race tier stays out while the safety layer bars it (under 18, pregnancy, Q67).
+    private var tiers: [LadderPlan.Tier] {
+        LadderPlan.Tier.allCases.filter { $0 != .ambitious || !(repo.trainingGuidance?.safety.noAmbitiousTier ?? false) }
+    }
+    private var earliestRace: Date { Calendar.current.date(byAdding: .weekOfYear, value: 4, to: Date()) ?? Date() }
 
     /// The weekday's name in the app's language (`TrainingFlagshipText.weekdayName`).
     static func weekdayName(_ day: TrainingWeekday) -> String { TrainingFlagshipText.weekdayName(day) }
@@ -221,9 +229,27 @@ struct TrainingLadderSetupSheet: View {
                 if kind == .run {
                     Section {
                         Picker(TrainingFlagshipText.planKind, selection: $tier) {
-                            ForEach(LadderPlan.Tier.allCases, id: \.self) { Text(TrainingFlagshipText.tierName($0)).tag($0) }
+                            ForEach(tiers, id: \.self) { Text(TrainingFlagshipText.tierName($0)).tag($0) }
                         }
                         .pickerStyle(.segmented)
+                    }
+                }
+                if kind == .run && tier == .ambitious {
+                    Section {
+                        Text(TrainingFlagshipText.raceIntro).font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
+                        DatePicker(TrainingFlagshipText.raceDay, selection: $raceDate, in: earliestRace...,
+                                   displayedComponents: .date)
+                        Picker(TrainingFlagshipText.raceDistanceTitle, selection: $raceDistance) {
+                            ForEach(RunAnchor.RaceDistance.allCases, id: \.self) { Text(RunTimesText.distance($0)).tag($0) }
+                        }
+                        Stepper(value: $weekMinutes, in: 60...600, step: 15) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(TrainingFlagshipText.weeklyMinutesNow)
+                                Text(TrainingFlagshipText.weeklyMinutes(weekMinutes)).font(StrandFont.caption)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
+                        }
                     }
                 }
                 Section {
@@ -249,6 +275,7 @@ struct TrainingLadderSetupSheet: View {
                 } footer: {
                     Text(TrainingFlagshipText.daysCaption)
                 }
+                if !ladder.isEmpty {
                 Section {
                     Picker(TrainingFlagshipText.startAt, selection: $startStep) {
                         ForEach(ladder.indices, id: \.self) { i in
@@ -262,15 +289,20 @@ struct TrainingLadderSetupSheet: View {
                 } footer: {
                     Text(TrainingFlagshipText.painNote)
                 }
+                }
             }
             .navigationTitle(TrainingFlagshipText.planName(kind))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(TrainingFlagshipText.startPlan) {
+                        let race = kind == .run && tier == .ambitious
                         let plan = LadderPlan(kind: kind, tier: tier,
                                               weekdays: TrainingWeekday.allCases.filter(days.contains),
-                                              startedOn: Repository.localDayKey(Date()), startStep: startStep)
+                                              startedOn: Repository.localDayKey(Date()), startStep: startStep,
+                                              raceDay: race ? Repository.localDayKey(raceDate) : nil,
+                                              raceDistance: race ? raceDistance.rawValue : nil,
+                                              startMinutes: race ? weekMinutes : nil)
                         UserDefaults.standard.set(plan.encoded(), forKey: kind.settingsKey)
                         Task {
                             await repo.refreshTrainingGuidance()

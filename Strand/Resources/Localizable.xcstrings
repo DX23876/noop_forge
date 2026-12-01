@@ -193,6 +193,70 @@
         }
       }
     },
+    "%@ min hard running" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min hard running"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min hart laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min de carrera intensa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min de course intense"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min di corsa intensa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min mocnego biegu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min de corrida intensa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ мин интенсивного бега"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 分钟高强度跑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 分鐘高強度跑"
+          }
+        }
+      }
+    },
     "%@ min steady running" : {
       "localizations" : {
         "en" : {
@@ -381,6 +445,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@：肌力%2$@，有氧%3$@"
+          }
+        }
+      }
+    },
+    "%lld min a week" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min a week"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Min. pro Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min a la semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min par semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min a settimana"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min tygodniowo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min por semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld мин в неделю"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周 %lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "%lld weeks to your race" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weeks to your race"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %lld Wochen bis zu deinem Wettkampf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld semanas para tu carrera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus que %lld semaines avant ta course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld settimane alla tua gara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tygodni do zawodów"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld semanas até à tua prova"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld недель до старта"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距比赛还有 %lld 周"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距比賽還有 %lld 週"
           }
         }
       }
@@ -2365,6 +2557,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成了，但有疼痛"
+          }
+        }
+      }
+    },
+    "Each week grows by about a tenth and never by more than a fifth. Every fourth week is lighter. No run is more than a tenth longer than your longest of the last month. The last two weeks get shorter so you start fresh." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each week grows by about a tenth and never by more than a fifth. Every fourth week is lighter. No run is more than a tenth longer than your longest of the last month. The last two weeks get shorter so you start fresh."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Woche wächst um etwa ein Zehntel und nie um mehr als ein Fünftel. Jede vierte Woche ist leichter. Kein Lauf ist mehr als ein Zehntel länger als dein längster des letzten Monats. Die letzten zwei Wochen werden kürzer, damit du frisch startest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana crece alrededor de una décima parte y nunca más de una quinta. Cada cuarta semana es más ligera. Ninguna carrera supera en más de una décima a la más larga del último mes. Las dos últimas semanas se acortan para que salgas fresco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque semaine augmente d'environ un dixième et jamais de plus d'un cinquième. Une semaine sur quatre est plus légère. Aucune sortie ne dépasse de plus d'un dixième ta plus longue du dernier mois. Les deux dernières semaines raccourcissent pour que tu partes frais."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni settimana cresce di circa un decimo e mai più di un quinto. Ogni quarta settimana è più leggera. Nessuna corsa supera di più di un decimo la più lunga dell'ultimo mese. Le ultime due settimane si accorciano perché tu parta fresco."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy tydzień rośnie o około jedną dziesiątą i nigdy o więcej niż jedną piątą. Co czwarty tydzień jest lżejszy. Żaden bieg nie jest dłuższy o więcej niż jedną dziesiątą od najdłuższego z ostatniego miesiąca. Ostatnie dwa tygodnie są krótsze, żebyś wystartował wypoczęty."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana cresce cerca de um décimo e nunca mais de um quinto. Uma em cada quatro semanas é mais leve. Nenhuma corrida é mais de um décimo mais longa do que a tua mais longa do último mês. As duas últimas semanas encurtam para começares fresco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая неделя растёт примерно на десятую часть и никогда больше чем на пятую. Каждая четвёртая неделя легче. Ни одна пробежка не длиннее твоей самой длинной за месяц больше чем на десятую часть. Последние две недели короче, чтобы ты стартовал свежим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周增加约十分之一，最多不超过五分之一。每第四周较轻松。任何一次跑步都不会比你上个月最长的一次长出十分之一以上。最后两周缩短，让你精力充沛地出发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每週增加約十分之一，最多不超過五分之一。每第四週較輕鬆。任何一次跑步都不會比你上個月最長的一次長出十分之一以上。最後兩週縮短，讓你精力充沛地出發。"
           }
         }
       }
@@ -6273,6 +6529,70 @@
         }
       }
     },
+    "Race week" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Race week"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wettkampfwoche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana de la carrera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine de course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settimana della gara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tydzień zawodów"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana da prova"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неделя старта"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比赛周"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比賽週"
+          }
+        }
+      }
+    },
     "Regular or unknown" : {
       "localizations" : {
         "en" : {
@@ -6653,6 +6973,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在平地上 12 分鐘內盡可能跑遠。記下距離。"
+          }
+        }
+      }
+    },
+    "Running minutes a week now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running minutes a week now"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufminuten pro Woche bisher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de carrera por semana ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes de course par semaine actuellement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuti di corsa a settimana ora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuty biegania tygodniowo teraz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de corrida por semana agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минут бега в неделю сейчас"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前每周跑步分钟数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前每週跑步分鐘數"
           }
         }
       }
@@ -10311,6 +10695,70 @@
         }
       }
     },
+    "Towards a race" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Towards a race"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einen Wettkampf hin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacia una carrera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vers une course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verso una gara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pod zawody"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rumo a uma prova"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "К старту"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备战比赛"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備戰比賽"
+          }
+        }
+      }
+    },
     "trained" : {
       "localizations" : {
         "en" : {
@@ -11075,6 +11523,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步行計畫：進入第 %lld 級，共 %lld 級"
+          }
+        }
+      }
+    },
+    "Weeks built towards your race: mostly easy runs, one or two harder sessions, a long run, and two lighter weeks before the start." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weeks built towards your race: mostly easy runs, one or two harder sessions, a long run, and two lighter weeks before the start."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochen, die auf deinen Wettkampf hinführen: vor allem lockere Läufe, ein bis zwei härtere Einheiten, ein langer Lauf und zwei leichtere Wochen vor dem Start."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanas pensadas para tu carrera: sobre todo rodajes suaves, una o dos sesiones más duras, una tirada larga y dos semanas más ligeras antes de la salida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des semaines construites vers ta course : surtout des sorties faciles, une ou deux séances plus dures, une sortie longue et deux semaines plus légères avant le départ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settimane costruite verso la tua gara: soprattutto corse facili, una o due sedute più dure, un lungo e due settimane più leggere prima della partenza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tygodnie budowane pod twoje zawody: głównie spokojne biegi, jedna lub dwie mocniejsze sesje, długie wybieganie i dwa lżejsze tygodnie przed startem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanas construídas rumo à tua prova: sobretudo corridas fáceis, uma ou duas sessões mais duras, um longo e duas semanas mais leves antes da partida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недели, выстроенные к твоему старту: в основном лёгкий бег, одна-две более тяжёлые тренировки, длительная пробежка и две более лёгкие недели перед стартом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "围绕比赛安排的周计划：以轻松跑为主，一到两次较难的训练，一次长距离跑，赛前两周减量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圍繞比賽安排的週計畫：以輕鬆跑為主，一到兩次較難的訓練，一次長距離跑，賽前兩週減量。"
           }
         }
       }

@@ -211,7 +211,7 @@ struct ForgePlanTodayCard: View {
                             Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
                             Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(TrainingFlagshipText.planStage(state.plan.kind, state.step, state.plan.ladder.count))
+                            Text(TrainingFlagshipText.planLine(state.plan, step: state.step, today: today))
                                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }
                         Spacer(minLength: 0)
@@ -302,7 +302,8 @@ struct ForgeLadderPlanPage: View {
                     days(state)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(TrainingFlagshipText.howItGrowsTitle).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
-                        Text(TrainingFlagshipText.howItGrows).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                        Text(state.plan.tier == .ambitious ? TrainingFlagshipText.howItGrowsRace
+                                                           : TrainingFlagshipText.howItGrows).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -335,10 +336,19 @@ struct ForgeLadderPlanPage: View {
 
     private func header(_ s: TrainingLadderState) -> some View {
         let count = max(1, s.plan.ladder.count)
+        let today = Repository.localDayKey(Date())
+        let race = s.plan.tier == .ambitious
+        // The race plan fills its ring with the weeks gone; a ladder with its stages.
+        let share: Double = {
+            guard race else { return Double(s.step + 1) / Double(count) }
+            let total = s.plan.weeksToRace(from: s.plan.startedOn) ?? 1
+            let left = s.plan.weeksToRace(from: today) ?? 0
+            return total > 0 ? Double(total - left) / Double(total) : 1
+        }()
         return HStack(spacing: 16) {
             ZStack {
                 Circle().stroke(ForgeColor.fill, lineWidth: 8)
-                Circle().trim(from: 0, to: Double(s.step + 1) / Double(count))
+                Circle().trim(from: 0, to: max(0.03, share))
                     .stroke(ForgeColor.trainingAccent, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Image(systemName: kind == .walk ? "figure.walk" : "figure.run")
@@ -347,8 +357,13 @@ struct ForgeLadderPlanPage: View {
             .frame(width: 84, height: 84)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(TrainingFlagshipText.stepOf(s.step, count)).font(.system(.title3, weight: .bold))
-                    .foregroundStyle(ForgeColor.text)
+                Text(TrainingFlagshipText.planProgress(s.plan, step: s.step, today: today))
+                    .font(.system(.title3, weight: .bold)).foregroundStyle(ForgeColor.text)
+                if race, let raw = s.plan.raceDistance, let d = RunAnchor.RaceDistance(rawValue: raw),
+                   let day = s.plan.raceDay {
+                    Text("\(RunTimesText.distance(d)) · \(TrainingFlagshipText.shortDate(day))").font(ForgeFont.body)
+                        .foregroundStyle(ForgeColor.secondary)
+                }
                 if s.plan.ladder.indices.contains(s.step) {
                     Text(TrainingFlagshipText.session(s.plan.ladder[s.step])).font(ForgeFont.body)
                         .foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
