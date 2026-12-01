@@ -30,6 +30,8 @@ struct TrainingPlanBuilderView: View {
     @State private var important = false
     @State private var cue: PlanIntent.Cue?
     @State private var place: PlanIntent.Place?
+    /// The experience the log suggests (Q16), preset once and shown with its reason.
+    @State private var experienceHint: ExperienceCheck.Suggestion?
 
     private var intent: PlanIntent {
         PlanIntent(goal: goal, dueDay: hasDate ? Repository.localDayKey(dueDate) : nil, important: important,
@@ -114,13 +116,25 @@ struct TrainingPlanBuilderView: View {
             Text("The sessions are spread through the week, with rest days between them where the number allows.")
         }
 
-        Section("How long you have been training") {
+        Section {
             Picker("Experience", selection: $experience) {
                 Text("New to this").tag(TrainingExperience.beginner)
                 Text("A while").tag(TrainingExperience.intermediate)
                 Text("Years").tag(TrainingExperience.advanced)
             }
             .pickerStyle(.segmented)
+        } header: {
+            Text("How long you have been training")
+        } footer: {
+            if let hint = experienceHint { Text(ExperienceCheckText.line(hint)) }
+        }
+        .task {
+            guard experienceHint == nil else { return }
+            let days = model.workouts.map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt))) }
+            if let hint = ExperienceCheck.suggest(sessionDays: days, today: Repository.localDayKey(Date())) {
+                experienceHint = hint
+                experience = hint.experience
+            }
         }
 
         Section {

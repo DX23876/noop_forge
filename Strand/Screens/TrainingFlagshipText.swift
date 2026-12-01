@@ -870,3 +870,10 @@ enum JointPainText {
     static var library: String { String(localized: "Pick from the library") }
     static var keep: String { String(localized: "Keep it for today") }
 }
+
+/// The builder's experience preset from the log (Q16), shared with the Android core.
+enum ExperienceCheckText {
+    static func line(_ s: ExperienceCheck.Suggestion) -> String {
+        String(localized: "Preset from your log. Weeks with at least two sessions: \(s.regularWeeks).")
+    }
+}

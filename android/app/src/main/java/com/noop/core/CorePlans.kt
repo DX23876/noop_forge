@@ -249,6 +249,12 @@ object CorePlans {
             o.optJSONArray("weekReview")?.strings().orEmpty())
     }
 
+    /** The builder's experience preset from the strength log (Q16): the level and the sentence that says why. */
+    fun experienceSuggestion(): Pair<String, String>? =
+        call("plans.experienceSuggestion", JSONObject().put("day", today()))?.takeIf { it != "null" }?.let { json ->
+            runCatching { JSONObject(json).let { it.getString("experience") to it.getString("line") } }.getOrNull()
+        }
+
     /** The builder's goal, cue and place choices, as (raw, words); a goal also carries the emphasis it suggests. */
     data class IntentChoices(val goalTitle: String, val whenTitle: String, val note: String,
                              val goals: List<List<String>>, val cues: List<List<String>>, val places: List<List<String>>)

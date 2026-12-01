@@ -545,6 +545,11 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
     var days by remember { mutableStateOf(3) }
     var minutes by remember { mutableStateOf(60) }
     var experience by remember { mutableStateOf("beginner") }
+    // The experience the log suggests (Q16), preset once with its reason.
+    var experienceHint by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        core(context) { CorePlans.experienceSuggestion() }?.let { (level, line) -> experience = level; experienceHint = line }
+    }
     var emphasis by remember { mutableStateOf("balanced") }
     var hasBlock by remember { mutableStateOf(false) }
     var blockWeeks by remember { mutableStateOf(8) }
@@ -652,6 +657,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                               "intermediate" to stringResource(R.string.forge_plan_experience_while),
                               "advanced" to stringResource(R.string.forge_plan_experience_years)),
                        experience) { experience = it }
+            experienceHint?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
             ChoiceCard(stringResource(R.string.forge_plan_lean),
                        listOf("balanced" to stringResource(R.string.forge_plan_lean_balanced),
                               "strength" to stringResource(R.string.forge_plan_lean_strength),

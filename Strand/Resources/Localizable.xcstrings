@@ -12281,6 +12281,70 @@
         }
       }
     },
+    "Preset from your log. Weeks with at least two sessions: %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preset from your log. Weeks with at least two sessions: %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinem Log vorausgewählt. Wochen mit mindestens zwei Einheiten: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preseleccionado según tu registro. Semanas con al menos dos sesiones: %lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Présélectionné d’après ton journal. Semaines avec au moins deux séances : %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preimpostato dal tuo registro. Settimane con almeno due sessioni: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawione na podstawie twojego dziennika. Tygodnie z co najmniej dwoma treningami: %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pré-selecionado a partir do teu registo. Semanas com pelo menos duas sessões: %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано по твоему журналу. Недель хотя бы с двумя занятиями: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你的记录预选。至少训练两次的周数：%lld。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你的記錄預選。至少訓練兩次的週數：%lld。"
+          }
+        }
+      }
+    },
     "Protein over the block: about %@ g per kg of body weight a day on the days you logged food. Protein works over weeks, not single days." : {
       "localizations" : {
         "en" : {

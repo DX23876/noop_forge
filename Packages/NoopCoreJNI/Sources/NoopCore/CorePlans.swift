@@ -63,6 +63,18 @@ public enum CorePlans {
         public var goals: [[String]], cues: [[String]], places: [[String]]
     }
 
+    /// `plans.experienceSuggestion`: the builder's experience preset from the strength log (Q16) and its reason.
+    public struct ExperienceHint: Encodable { public var experience: String; public var line: String }
+
+    public static func experienceSuggestion(store: WhoopStore, today: String) async -> ExperienceHint? {
+        let now = Int(Date().timeIntervalSince1970)
+        let days = ((try? await store.nativeWorkouts(from: now - 3 * 366 * 86_400, to: now + 86_400, limit: 5_000)) ?? [])
+            .map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt))) }
+        return ExperienceCheck.suggest(sessionDays: days, today: today).map {
+            ExperienceHint(experience: $0.experience.rawValue, line: ExperienceCheckText.line($0))
+        }
+    }
+
     public static func intentChoices() -> IntentChoices {
         IntentChoices(goalTitle: PlanIntentText.goalTitle, whenTitle: PlanIntentText.whenTitle,
                       note: PlanIntentText.ifThenNote,
