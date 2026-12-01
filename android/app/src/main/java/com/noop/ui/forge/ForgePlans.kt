@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.TrendingDown
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -163,7 +169,7 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             it.isActive && it.id != planId && it.kind == plan?.kind
         }?.title
         review = core(context) { CorePlans.review(planId) }
-        runs = core(context) { CorePlans.blockRuns(planId) }
+        runs = core(context) { CorePlans.blockRuns(planId, com.noop.ui.ProfileStore.from(context).weightKg) }
     }
     BackHandler { onBack() }
 
@@ -338,7 +344,46 @@ private fun RunCard(title: String, run: CorePlans.BlockRun) {
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
         }
+        run.strength?.let { BlockStrengthSection(it) }
     }
+}
+
+/** The strength half of a block's report (Q27), as the iPhone's `strengthSection`. */
+@Composable
+private fun BlockStrengthSection(s: CorePlans.BlockStrength) {
+    val colors = Forge.colors
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    Spacer(Modifier.height(ForgeMetrics.space2))
+    Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+    Spacer(Modifier.height(ForgeMetrics.space2))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(when (s.direction) {
+                "stronger" -> androidx.compose.material.icons.Icons.Rounded.TrendingUp
+                "weaker" -> androidx.compose.material.icons.Icons.Rounded.TrendingDown
+                "same" -> androidx.compose.material.icons.Icons.Rounded.DragHandle
+                else -> androidx.compose.material.icons.Icons.Rounded.HelpOutline
+            }, contentDescription = null, tint = if (s.direction == "stronger") green else colors.textSecondary,
+            modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Column {
+            Text(s.title, style = Forge.type.caption, color = colors.textSecondary)
+            Text(s.headline, style = Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                 color = colors.text)
+        }
+    }
+    s.lifts.forEach { l ->
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.FitnessCenter, null,
+                tint = colors.textTertiary, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(l.name, style = Forge.type.subhead, color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+            Text(l.text, style = Forge.type.caption, color = if (l.direction == "stronger") green else colors.textSecondary)
+        }
+    }
+    Spacer(Modifier.height(ForgeMetrics.space2))
+    Text(s.suggestion, style = Forge.type.caption, color = colors.text)
+    s.protein?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.padding(top = 4.dp)) }
 }
 
 // MARK: - What a week adds up to

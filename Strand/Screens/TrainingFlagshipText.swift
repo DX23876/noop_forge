@@ -653,3 +653,65 @@ enum WhatWorksText {
         return seen + " " + trust
     }
 }
+
+/// The strength half of the block report in words (Q27, Q46, Q50): how the main lifts moved from the block's start
+/// to its end, the suggestion for the next block, and protein over the block. One readout for both apps: iOS calls
+/// `readout` with its strength history, the Android core calls it with the same history read in the core.
+enum BlockStrengthText {
+    struct Lift: Encodable, Equatable { var name: String, text: String, direction: String }
+    struct Readout: Encodable, Equatable {
+        var title: String, headline: String, direction: String, lifts: [Lift], suggestion: String, protein: String?
+    }
+
+    static func readout(history: ResolvedStrengthHistory, from: String, to: String, done: Int, planned: Int?,
+                        proteinPerKg: Double?) -> Readout {
+        let ids = Set(history.workouts.flatMap { $0.exercises.compactMap(\.templateId) }).sorted()
+        let offset = TimeZone.current.secondsFromGMT()
+        let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
+                                                              templates: history.templates, tzOffsetSeconds: offset) }
+        let verdict = BlockStrength.verdict(lifts, from: from, to: to)
+        let suggestion = BlockStrength.suggestion(verdict, done: done, planned: planned)
+        return Readout(title: String(localized: "Strength in this block"), headline: headline(verdict.direction),
+                       direction: verdict.direction.rawValue,
+                       lifts: verdict.lifts.map { l in
+                           Lift(name: history.templates[ids[l.index]]?.title ?? ids[l.index], text: liftText(l),
+                                direction: l.direction.rawValue)
+                       },
+                       suggestion: self.suggestion(suggestion), protein: proteinPerKg.map(protein))
+    }
+
+    static func headline(_ d: BlockStrength.Direction) -> String {
+        switch d {
+        case .stronger: return String(localized: "Stronger than at the start of the block")
+        case .same: return String(localized: "About as strong as at the start of the block")
+        case .weaker: return String(localized: "Weaker than at the start of the block")
+        case .unclear: return String(localized: "Unclear: too few sessions with weight and repetitions")
+        }
+    }
+
+    static func liftText(_ l: BlockStrength.Lift) -> String {
+        guard let r = l.relative else { return String(localized: "Unclear") }
+        let n = Int((abs(r) * 100).rounded())
+        switch l.direction {
+        case .stronger: return String(localized: "About \(n)% stronger")
+        case .weaker: return String(localized: "About \(n)% weaker")
+        default: return String(localized: "About the same")
+        }
+    }
+
+    static func suggestion(_ s: BlockStrength.Suggestion) -> String {
+        switch s {
+        case .carryOn: return String(localized: "Next block: carry on with this plan. The weights keep stepping up as before.")
+        case .adjustWeek: return String(localized: "Next block: plan fewer days. A plan that fits your real week beats one that gets skipped.")
+        case .adjustStimulus: return String(localized: "Next block: change one thing, a few more sets or a new variation of a main lift.")
+        case .adjustRecovery: return String(localized: "Next block: start a little lighter and look at your sleep and rest days.")
+        case .measure: return String(localized: "Next block: log weight and repetitions on the main lifts, so the next report can tell.")
+        case .newGoal: return String(localized: "Your strength goal is reached. Time to set a new one.")
+        }
+    }
+
+    static func protein(_ perKg: Double) -> String {
+        let value = perKg.formatted(.number.precision(.fractionLength(1)))
+        return String(localized: "Protein over the block: about \(value) g per kg of body weight a day on the days you logged food. Protein works over weeks, not single days.")
+    }
+}

@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandTraining
 import WhoopStore
@@ -94,6 +95,8 @@ public enum CorePlans {
         /// How this run compared with the one before it, when there was one.
         public var deltaWorkSets: Int?
         public var deltaLoadKg: Double?
+        /// The strength half of the report (Q27), the iPhone's `BlockStrengthText.readout`.
+        var strength: BlockStrengthText.Readout?
     }
 
     public struct Snapshot: Encodable {
@@ -213,7 +216,8 @@ public enum CorePlans {
 
     /// The blocks a plan has run, newest first, each with what the workout log says about its own
     /// window and how it compared with the block before it.
-    public static func blockRuns(store: WhoopStore, planId: String, today: String) async -> [BlockRun] {
+    public static func blockRuns(store: WhoopStore, planId: String, today: String, reader: StoreReader? = nil,
+                                 weightKg: Double? = nil) async -> [BlockRun] {
         guard let id = UUID(uuidString: planId) else { return [] }
         let runs = (try? await store.trainingBlockRuns(programId: id)) ?? []
         guard !runs.isEmpty else { return [] }
@@ -225,6 +229,17 @@ public enum CorePlans {
             BlockReport.make(run: $0, workouts: workouts, exercises: exercises,
                              sessionsPerWeek: program?.targets.sessionsPerWeek, today: today)
         }
+        var history: ResolvedStrengthHistory?
+        var protein: [(day: String, grams: Double)] = []
+        if let reader {
+            let now = Int(Date().timeIntervalSince1970)
+            let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 400 * 86_400, to: now + 86_400,
+                                                            dismissedDetectedSpans: [])
+            history = await StrengthHistoryReader.read(store: store, days: 400, now: now) { fusion }
+            if let first = runs.map(\.startedOn).min() {
+                protein = FoodCarbIntake.dailyProtein((try? await store.foodLogEntries(from: first, to: today)) ?? [])
+            }
+        }
         return reports.enumerated().reversed().map { index, report in
             let previous = index > 0 ? BlockReport.compare(previous: reports[index - 1], current: report) : nil
             return BlockRun(id: report.run.id.uuidString, startedOn: report.run.startedOn,
@@ -232,7 +247,14 @@ public enum CorePlans {
                             plannedSessions: report.plannedSessions, doneSessions: report.doneSessions,
                             daysTrained: report.daysTrained, workSets: report.workSets,
                             loadKg: report.loadKg, unpricedWorkSets: report.unpricedWorkSets,
-                            deltaWorkSets: previous?.workSets, deltaLoadKg: previous?.loadKg)
+                            deltaWorkSets: previous?.workSets, deltaLoadKg: previous?.loadKg,
+                            strength: history.map { h in
+                                let w = BlockReport.window(report.run, today: today)
+                                return BlockStrengthText.readout(history: h, from: w.from, to: w.to,
+                                    done: report.doneSessions, planned: report.plannedSessions,
+                                    proteinPerKg: BlockStrength.proteinPerKg(protein, weightKg: weightKg,
+                                                                             from: w.from, to: w.to))
+                            })
         }
     }
 

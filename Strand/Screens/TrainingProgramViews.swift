@@ -1,4 +1,6 @@
 import SwiftUI
+import StrandAnalytics
+import StrandCore
 import StrandDesign
 import StrandTraining
 
@@ -162,6 +164,8 @@ struct TrainingProgramDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var routines: [TrainingRoutine] = []
     @State private var runs: [TrainingBlockRun] = []
+    /// Each day's logged protein, for the block report's "works over weeks" line.
+    @State private var dailyProtein: [(day: String, grams: Double)] = []
     @State private var editing = false
     @State private var confirmingDelete = false
 
@@ -225,6 +229,58 @@ struct TrainingProgramDetailView: View {
         routines = TrainingProgramEditing.inWeekOrder(
             await model.routines(ofProgram: program.id, repo: repo), schedule: current.schedule)
         runs = await repo.nativeTrainingBlockRuns(programId: program.id)
+        if let store = await repo.storeHandle(), let first = runs.map(\.startedOn).min() {
+            let entries = (try? await store.foodLogEntries(from: first, to: Repository.localDayKey(Date()))) ?? []
+            dailyProtein = FoodCarbIntake.dailyProtein(entries)
+        }
+    }
+
+    /// The strength half of a block's report (Q27): the main lifts from start to end, the suggestion for the next
+    /// block and protein over it, in the words both apps share (`BlockStrengthText`).
+    private func strengthReadout(_ run: TrainingBlockRun, _ report: BlockReport) -> BlockStrengthText.Readout {
+        let window = BlockReport.window(run, today: Repository.localDayKey(Date()))
+        let weight = UserDefaults.standard.double(forKey: "profile.weightKg")
+        return BlockStrengthText.readout(history: model.resolvedHistory, from: window.from, to: window.to,
+                                         done: report.doneSessions, planned: report.plannedSessions,
+                                         proteinPerKg: BlockStrength.proteinPerKg(dailyProtein, weightKg: weight > 0 ? weight : nil,
+                                                                                  from: window.from, to: window.to))
+    }
+
+    private func strengthSection(_ readout: BlockStrengthText.Readout) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            HStack(spacing: NoopMetrics.space2) {
+                Image(systemName: readout.direction == "stronger" ? "arrow.up.right.circle.fill"
+                      : readout.direction == "weaker" ? "arrow.down.right.circle.fill"
+                      : readout.direction == "same" ? "equal.circle.fill" : "questionmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(readout.direction == "stronger" ? StrandPalette.statusPositive : StrandPalette.textSecondary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(readout.title).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    Text(readout.headline).font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            ForEach(readout.lifts, id: \.name) { lift in
+                HStack(alignment: .firstTextBaseline) {
+                    Image(systemName: "dumbbell.fill").font(.caption).foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                    Text(lift.name).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
+                    Spacer(minLength: NoopMetrics.space2)
+                    Text(lift.text).font(StrandFont.caption)
+                        .foregroundStyle(lift.direction == "stronger" ? StrandPalette.statusPositive : StrandPalette.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Label(readout.suggestion, systemImage: "arrow.forward.circle")
+                .font(StrandFont.caption).foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let protein = readout.protein {
+                Label(protein, systemImage: "fork.knife")
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     // MARK: Cards
@@ -379,6 +435,8 @@ struct TrainingProgramDetailView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text("This block so far").font(StrandFont.headline)
                     figures(report)
+                    Divider().overlay(StrandPalette.hairline)
+                    strengthSection(strengthReadout(run, report))
                 }
             }
         }
@@ -424,6 +482,7 @@ struct TrainingProgramDetailView: View {
                                     .foregroundStyle(StrandPalette.textSecondary)
                             }
                             figures(report(run))
+                            strengthSection(strengthReadout(run, report(run))).padding(.top, 4)
                             if let line = comparisonLine(at: index) {
                                 Text(line).font(StrandFont.caption)
                                     .foregroundStyle(StrandPalette.textTertiary)

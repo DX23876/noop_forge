@@ -1721,6 +1721,198 @@
         }
       }
     },
+    "About %lld%% stronger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %lld%% stronger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %lld %% stärker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un %lld %% más fuerte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld %% plus fort"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa il %lld%% più forte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %lld%% silniej"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %lld%% mais forte"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно на %lld%% сильнее"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强了约 %lld%%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強了約 %lld%%"
+          }
+        }
+      }
+    },
+    "About %lld%% weaker" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %lld%% weaker"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %lld %% schwächer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un %lld %% más débil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %lld %% moins fort"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa il %lld%% più debole"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Około %lld%% słabiej"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %lld%% mais fraco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно на %lld%% слабее"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弱了约 %lld%%"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弱了約 %lld%%"
+          }
+        }
+      }
+    },
+    "About as strong as at the start of the block" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About as strong as at the start of the block"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa so stark wie zu Beginn des Blocks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más o menos igual de fuerte que al inicio del bloque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À peu près aussi fort qu’au début du bloc"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più o meno forte come all’inizio del blocco"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej więcej tak samo silnie jak na początku bloku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais ou menos tão forte como no início do bloco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно так же сильно, как в начале блока"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与周期开始时差不多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與週期開始時差不多"
+          }
+        }
+      }
+    },
     "About the same" : {
       "localizations" : {
         "en" : {
@@ -8441,6 +8633,326 @@
         }
       }
     },
+    "Next block: carry on with this plan. The weights keep stepping up as before." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next block: carry on with this plan. The weights keep stepping up as before."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Block: mach mit diesem Plan weiter. Die Gewichte steigen weiter wie bisher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente bloque: sigue con este plan. Los pesos siguen subiendo como hasta ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc suivant : continue avec ce plan. Les charges continuent d’augmenter comme avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocco successivo: continua con questo piano. I pesi salgono come finora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny blok: kontynuuj ten plan. Ciężary dalej rosną jak dotąd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo bloco: continua com este plano. Os pesos continuam a subir como até agora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий блок: продолжай по этому плану. Веса растут, как и раньше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个周期：继续这个计划，重量照常递增。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個週期：繼續這個計畫，重量照常遞增。"
+          }
+        }
+      }
+    },
+    "Next block: change one thing, a few more sets or a new variation of a main lift." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next block: change one thing, a few more sets or a new variation of a main lift."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Block: ändere eine Sache, ein paar Sätze mehr oder eine neue Variante einer Hauptübung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente bloque: cambia una cosa, unas series más o una nueva variante de un ejercicio principal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc suivant : change une chose, quelques séries de plus ou une nouvelle variante d’un exercice principal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocco successivo: cambia una cosa, qualche serie in più o una nuova variante di un esercizio principale."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny blok: zmień jedną rzecz, kilka serii więcej albo nowy wariant głównego ćwiczenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo bloco: muda uma coisa, mais algumas séries ou uma nova variante de um exercício principal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий блок: измени одно, несколько подходов больше или новый вариант основного упражнения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个周期：改变一件事，多几组或换一个主要动作的变式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個週期：改變一件事，多幾組或換一個主要動作的變式。"
+          }
+        }
+      }
+    },
+    "Next block: log weight and repetitions on the main lifts, so the next report can tell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next block: log weight and repetitions on the main lifts, so the next report can tell."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Block: trag bei den Hauptübungen Gewicht und Wiederholungen ein, damit der nächste Bericht es sagen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente bloque: registra peso y repeticiones en los ejercicios principales para que el próximo informe pueda decirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc suivant : note poids et répétitions sur les exercices principaux, pour que le prochain bilan puisse le dire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocco successivo: registra peso e ripetizioni negli esercizi principali, così il prossimo resoconto potrà dirlo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny blok: zapisuj ciężar i powtórzenia w głównych ćwiczeniach, żeby następny raport mógł to ocenić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo bloco: regista peso e repetições nos exercícios principais, para que o próximo relatório o possa dizer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий блок: записывай вес и повторения в основных упражнениях, чтобы следующий отчёт мог это оценить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个周期：在主要动作上记录重量和次数，下次报告才能判断。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個週期：在主要動作上記錄重量和次數，下次報告才能判斷。"
+          }
+        }
+      }
+    },
+    "Next block: plan fewer days. A plan that fits your real week beats one that gets skipped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next block: plan fewer days. A plan that fits your real week beats one that gets skipped."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Block: plane weniger Tage. Ein Plan, der zu deiner echten Woche passt, schlägt einen, der ausfällt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente bloque: planifica menos días. Un plan que encaja en tu semana real gana a uno que se salta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc suivant : prévois moins de jours. Un plan adapté à ta vraie semaine vaut mieux qu’un plan qu’on saute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocco successivo: pianifica meno giorni. Un piano che si adatta alla tua settimana reale batte uno che salti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny blok: zaplanuj mniej dni. Plan dopasowany do prawdziwego tygodnia jest lepszy niż pomijany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo bloco: planeia menos dias. Um plano que encaixa na tua semana real vale mais do que um que falhas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий блок: запланируй меньше дней. План под твою реальную неделю лучше, чем пропускаемый."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个周期：少安排几天。适合你真实一周的计划，胜过常被跳过的计划。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個週期：少安排幾天。適合你真實一週的計畫，勝過常被跳過的計畫。"
+          }
+        }
+      }
+    },
+    "Next block: start a little lighter and look at your sleep and rest days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next block: start a little lighter and look at your sleep and rest days."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Block: starte etwas leichter und achte auf Schlaf und Ruhetage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente bloque: empieza un poco más ligero y fíjate en tu sueño y tus días de descanso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc suivant : commence un peu plus léger et regarde ton sommeil et tes jours de repos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocco successivo: parti un po’ più leggero e guarda sonno e giorni di riposo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny blok: zacznij trochę lżej i zwróć uwagę na sen oraz dni odpoczynku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo bloco: começa um pouco mais leve e olha para o sono e os dias de descanso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий блок: начни чуть легче и обрати внимание на сон и дни отдыха."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个周期：起始稍轻一些，留意睡眠和休息日。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個週期：起始稍輕一些，留意睡眠和休息日。"
+          }
+        }
+      }
+    },
     "No clear difference yet" : {
       "localizations" : {
         "en" : {
@@ -9845,6 +10357,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "懷孕中"
+          }
+        }
+      }
+    },
+    "Protein over the block: about %@ g per kg of body weight a day on the days you logged food. Protein works over weeks, not single days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein over the block: about %@ g per kg of body weight a day on the days you logged food. Protein works over weeks, not single days."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein im Block: etwa %@ g pro kg Körpergewicht am Tag an den Tagen mit Ernährungseintrag. Protein wirkt über Wochen, nicht an einzelnen Tagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteína en el bloque: unos %@ g por kg de peso al día en los días con comida registrada. La proteína actúa a lo largo de semanas, no en días sueltos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protéines sur le bloc : environ %@ g par kg de poids corporel par jour les jours où tu as noté tes repas. Les protéines agissent sur des semaines, pas sur un seul jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteine nel blocco: circa %@ g per kg di peso al giorno nei giorni con cibo registrato. Le proteine agiscono nell’arco di settimane, non di singoli giorni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Białko w bloku: około %@ g na kg masy ciała dziennie w dni z zapisanym jedzeniem. Białko działa w skali tygodni, nie pojedynczych dni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteína no bloco: cerca de %@ g por kg de peso por dia nos dias com comida registada. A proteína atua ao longo de semanas, não em dias isolados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок за блок: около %@ г на кг массы тела в день в дни с записями еды. Белок действует неделями, а не за отдельные дни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周期蛋白质：在记录饮食的日子里，每天约每公斤体重 %@ 克。蛋白质的作用以周计，而非单日。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本週期蛋白質：在記錄飲食的日子裡，每天約每公斤體重 %@ 克。蛋白質的作用以週計，而非單日。"
           }
         }
       }
@@ -13789,6 +14365,70 @@
         }
       }
     },
+    "Strength in this block" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength in this block"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraft in diesem Block"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerza en este bloque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Force dans ce bloc"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza in questo blocco"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siła w tym bloku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força neste bloco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сила в этом блоке"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周期的力量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本週期的力量"
+          }
+        }
+      }
+    },
     "Strength, three days" : {
       "localizations" : {
         "en" : {
@@ -13913,6 +14553,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "力量：正在了解你，第 %lld 天，共 %lld 天"
+          }
+        }
+      }
+    },
+    "Stronger than at the start of the block" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stronger than at the start of the block"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärker als zu Beginn des Blocks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más fuerte que al inicio del bloque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus fort qu’au début du bloc"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più forte che all’inizio del blocco"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silniej niż na początku bloku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais forte do que no início do bloco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильнее, чем в начале блока"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比周期开始时更强"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比週期開始時更強"
           }
         }
       }
@@ -15871,6 +16575,70 @@
         }
       }
     },
+    "Unclear: too few sessions with weight and repetitions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unclear: too few sessions with weight and repetitions"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unklar: zu wenige Einheiten mit Gewicht und Wiederholungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está claro: pocas sesiones con peso y repeticiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas clair : trop peu de séances avec poids et répétitions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non chiaro: troppe poche sessioni con peso e ripetizioni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niejasne: za mało treningów z ciężarem i powtórzeniami"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pouco claro: poucas sessões com peso e repetições"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неясно: мало занятий с весом и повторениями"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明确：记录重量和次数的训练太少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明確：記錄重量和次數的訓練太少"
+          }
+        }
+      }
+    },
     "Until I remove it" : {
       "localizations" : {
         "en" : {
@@ -16443,6 +17211,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步行計畫：進入第 %lld 級，共 %lld 級"
+          }
+        }
+      }
+    },
+    "Weaker than at the start of the block" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weaker than at the start of the block"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwächer als zu Beginn des Blocks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más débil que al inicio del bloque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins fort qu’au début du bloc"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più debole che all’inizio del blocco"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słabiej niż na początku bloku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais fraco do que no início do bloco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слабее, чем в начале блока"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比周期开始时更弱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比週期開始時更弱"
           }
         }
       }
@@ -20369,6 +21201,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "腕帶負責測量，NOOP Forge 告訴你怎麼用。所有資料都留在%@。"
+          }
+        }
+      }
+    },
+    "Your strength goal is reached. Time to set a new one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strength goal is reached. Time to set a new one."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kraftziel ist erreicht. Zeit für ein neues."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has alcanzado tu objetivo de fuerza. Es hora de fijar uno nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif de force est atteint. Il est temps d’en fixer un nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai raggiunto il tuo obiettivo di forza. È ora di fissarne uno nuovo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cel siłowy osiągnięty. Czas wyznaczyć nowy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atingiste o teu objetivo de força. Está na hora de definir um novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель по силе достигнута. Пора поставить новую."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量目标已达成，是时候设定新目标了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量目標已達成，是時候設定新目標了。"
           }
         }
       }

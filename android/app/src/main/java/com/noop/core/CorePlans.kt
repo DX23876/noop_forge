@@ -49,7 +49,12 @@ object CorePlans {
     data class BlockRun(val id: String, val startedOn: String, val endedOn: String?, val outcome: String,
                         val plannedSessions: Int?, val doneSessions: Int, val daysTrained: Int,
                         val workSets: Int, val loadKg: Double, val unpricedWorkSets: Int,
-                        val deltaWorkSets: Int?, val deltaLoadKg: Double?)
+                        val deltaWorkSets: Int?, val deltaLoadKg: Double?, val strength: BlockStrength? = null)
+
+    /** The strength half of a block's report (Q27), the iPhone's `BlockStrengthText.readout`. */
+    data class BlockStrength(val title: String, val headline: String, val direction: String,
+                             val lifts: List<BlockLift>, val suggestion: String, val protein: String?)
+    data class BlockLift(val name: String, val text: String, val direction: String)
 
 
     data class SetPlan(val id: String, val phase: String, val weightKg: Double?, val repsMin: Int?,
@@ -106,8 +111,9 @@ object CorePlans {
             .apply { if (minutes != null) put("minutes", minutes) })
             ?.let { json -> runCatching { parseReview(JSONObject(json)) }.getOrNull() }
 
-    fun blockRuns(planId: String): List<BlockRun> =
-        call("plans.blockRuns", JSONObject().put("id", planId).put("day", today()))
+    fun blockRuns(planId: String, weightKg: Double? = null): List<BlockRun> =
+        call("plans.blockRuns", JSONObject().put("id", planId).put("day", today())
+            .apply { if (weightKg != null && weightKg > 0) put("weightKg", weightKg) })
             ?.let { json ->
                 runCatching { JSONArray(json).objects().map(::parseRun) }.getOrNull()
             } ?: emptyList()
@@ -253,7 +259,13 @@ object CorePlans {
         o.getString("id"), o.optString("startedOn"), o.optStringOrNull("endedOn"),
         o.optString("outcome", "running"), o.optIntOrNull("plannedSessions"), o.optInt("doneSessions"),
         o.optInt("daysTrained"), o.optInt("workSets"), o.optDouble("loadKg", 0.0),
-        o.optInt("unpricedWorkSets"), o.optIntOrNull("deltaWorkSets"), o.optDoubleOrNull("deltaLoadKg"))
+        o.optInt("unpricedWorkSets"), o.optIntOrNull("deltaWorkSets"), o.optDoubleOrNull("deltaLoadKg"),
+        o.optJSONObject("strength")?.let { st ->
+            BlockStrength(st.optString("title"), st.optString("headline"), st.optString("direction"),
+                          st.optJSONArray("lifts")?.objects()?.map { BlockLift(it.optString("name"), it.optString("text"),
+                                                                                 it.optString("direction")) }.orEmpty(),
+                          st.optString("suggestion"), st.optStringOrNull("protein"))
+        })
 
     // MARK: One routine, in full
 

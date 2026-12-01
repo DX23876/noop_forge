@@ -15,3 +15,18 @@ final class CoreWhatWorksTests: XCTestCase {
         XCTAssertTrue(json.contains("\"stageText\":\"Too early\""))
     }
 }
+
+/// The block report's strength half reads the same words on both platforms.
+final class CoreBlockStrengthTests: XCTestCase {
+    func testAnEmptyLogSaysUnclearAndAsksToMeasure() {
+        let empty = ResolvedStrengthHistory(sessions: [], workouts: [], templates: [:], historyAvailableFrom: nil)
+        let r = BlockStrengthText.readout(history: empty, from: "2026-10-05", to: "2026-11-29", done: 20, planned: 24,
+                                          proteinPerKg: 1.6)
+        XCTAssertEqual(r.direction, "unclear")
+        XCTAssertEqual(r.headline, "Unclear: too few sessions with weight and repetitions")
+        XCTAssertTrue(r.suggestion.hasPrefix("Next block: log weight"))
+        // The figure follows the device's number format (1.6 or 1,6).
+        XCTAssertTrue(r.protein?.contains(" g per kg") == true, r.protein ?? "nil")
+        XCTAssertTrue(r.protein?.contains("1.6") == true || r.protein?.contains("1,6") == true, r.protein ?? "nil")
+    }
+}

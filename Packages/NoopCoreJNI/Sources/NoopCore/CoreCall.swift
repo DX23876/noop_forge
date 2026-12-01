@@ -974,8 +974,10 @@ public enum CoreCall {
             else { return ok(false) }
             return CoreRead.json(["id": id])
         case "plans.blockRuns":
+            let weight = (args["weightKg"] as? NSNumber)?.doubleValue
             return CoreRead.json(await CorePlans.blockRuns(store: store, planId: string("id"),
-                                                           today: string("day")))
+                                                           today: string("day"), reader: reader,
+                                                           weightKg: weight.flatMap { $0 > 0 ? $0 : nil }))
         case "plans.routine":
             guard let detail = await CorePlans.routine(store: store, id: string("id"))
             else { return #"{"error":"noRoutine"}"# }
