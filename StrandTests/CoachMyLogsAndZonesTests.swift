@@ -112,11 +112,15 @@ final class CoachMyLogsAndZonesTests: XCTestCase {
         // had been the one thing the user logs that the coach could write but not read; without it a question
         // about what was eaten, protein or the diet goal is answered from nothing, or from the expenditure tool,
         // which is told never to stand in for intake.
-        XCTAssertEqual(engine.coachTools.count, 38,
+        //
+        // 38 → 39: `get_training_plan` (Training Load plan §9, release B). Reviewed and intended. Without it the
+        // coach could not see the wearer's own NOOP programme or the planned days, so a question about this week's
+        // training was answered from past workouts alone and could contradict the plan page.
+        XCTAssertEqual(engine.coachTools.count, 39,
                        "tool count changed — confirm the added per-round cost is intended")
 
         engine.toolConsent.enabled.insert(.patterns)
-        XCTAssertEqual(engine.coachTools.count, 40,
+        XCTAssertEqual(engine.coachTools.count, 41,
                        "the second opt-in adds personal patterns and training preferences")
     }
 
