@@ -62,4 +62,55 @@ final class WhatWorksFeedTests: XCTestCase {
         // The first sessions have no course yet and sit on neither side.
         XCTAssertFalse(strength.sessions.contains { $0.day == day(28) })
     }
+
+    func lift(_ back: Int, e1rm: Double, volume: Double = 1000, hour: Int = 9) -> ExercisePerformancePoint {
+        let ts = 1_764_547_200 - back * 86_400 + hour * 3600   // 2026-12-01 00:00 UTC
+        return .init(day: day(back), startTs: ts, workoutId: "w\(back)", bestE1RMKg: e1rm, heaviestSetKg: nil,
+                     workingSetCount: 3, totalReps: 15, volumeLoadKg: volume, meanRpe: 7, rpeSetCount: 3)
+    }
+
+    func testCaffeineOnTheSessionDayIsPairedWithThatSessionsStrength() {
+        let points = [12, 8, 4, 0].map { lift($0, e1rm: $0 == 0 ? 105 : 100) }
+        let journal = [(day: day(0), question: "Coffee before training", notes: String?.none)]
+        let caffeine = WhatWorksFeed.pairs(days: [], journal: journal, lifts: [points])
+            .first { $0.id == "caffeine.strength" }!
+        XCTAssertEqual(caffeine.factorDays, [today])
+        XCTAssertEqual(caffeine.sessions.map(\.day), [today])
+    }
+
+    func testLateTrainingIsPairedWithThatNightsSleepAgainstItsMonth() {
+        var days: [WhatWorksFeed.Day] = []
+        for back in (-1..<40).reversed() { days.append(.init(day: day(back), recovery: nil, sleepMinutes: back == -1 ? 400 : 460)) }
+        let points = [lift(10, e1rm: 100, hour: 8), lift(0, e1rm: 100, hour: 21)]
+        let pair = WhatWorksFeed.pairs(days: days, journal: [], lifts: [points]).first { $0.id == "lateTraining.sleep" }!
+        XCTAssertEqual(pair.factorDays, [today])
+        XCTAssertEqual(pair.sessions.first { $0.day == today }!.value, -60, accuracy: 0.001)
+        XCTAssertEqual(pair.sessions.first { $0.day == day(10) }!.value, 0, accuracy: 0.001)
+    }
+
+    func testALighterWeeksSessionsAreLeftOut() {
+        // Weekly sessions of 1000 kg volume, then one week at 300.
+        let points = stride(from: 35, through: 0, by: -7).map { lift($0, e1rm: 100, volume: $0 == 0 ? 300 : 1000) }
+        let strength = WhatWorksFeed.pairs(days: [], journal: [], lifts: [points]).first { $0.id == "caffeine.strength" }!
+        XCTAssertFalse(strength.sessions.contains { $0.day == today })
+        XCTAssertTrue(strength.sessions.contains { $0.day == day(7) })
+    }
+
+    func testTheShownDifferenceIsShrunkTowardsNoEffect() {
+        let f = WhatWorks.Finding(id: "x", stage: .firstImpression, difference: -10, low: -20, high: 0,
+                                  sessionsWith: 8, sessionsWithout: 20)
+        let s = WhatWorksFeed.shrunk(f)
+        XCTAssertEqual(s.difference!, -5, accuracy: 0.001)
+        XCTAssertEqual(s.stage, .firstImpression)
+    }
+}
+
+extension WhatWorksFeedTests {
+    func testWeeksStartOnMonday() {
+        XCTAssertEqual(WhatWorksFeed.week("1970-01-05"), 0)
+        XCTAssertEqual(WhatWorksFeed.week("1970-01-11"), 0)
+        XCTAssertEqual(WhatWorksFeed.week("1970-01-12"), 1)
+        XCTAssertEqual(WhatWorksFeed.week("2026-11-30"), WhatWorksFeed.week("2026-12-06"))   // Monday to Sunday
+        XCTAssertEqual(WhatWorksFeed.week("2026-12-07"), WhatWorksFeed.week("2026-12-06") + 1)
+    }
 }

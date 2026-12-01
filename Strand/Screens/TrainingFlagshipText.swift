@@ -574,6 +574,8 @@ enum WhatWorksText {
         case .alcoholRecovery: return String(localized: "Alcohol the evening before")
         case .sleepDebtStrength: return String(localized: "Three short nights in a row")
         case .sleepEffort: return String(localized: "A short night")
+        case .caffeineStrength: return String(localized: "Caffeine on the day")
+        case .lateTrainingSleep: return String(localized: "Training from 8 pm")
         }
     }
 
@@ -582,6 +584,8 @@ enum WhatWorksText {
         case .alcoholRecovery: return String(localized: "Your Charge the next morning")
         case .sleepDebtStrength: return String(localized: "Your strength in the session")
         case .sleepEffort: return String(localized: "How hard the sets felt")
+        case .caffeineStrength: return String(localized: "Your strength in the session")
+        case .lateTrainingSleep: return String(localized: "Your sleep that night")
         }
     }
 
@@ -609,11 +613,14 @@ enum WhatWorksText {
             case .alcoholRecovery:
                 seen = diff < 0 ? String(localized: "Your Charge was about \(n) lower the morning after.")
                                 : String(localized: "Your Charge was about \(n) higher the morning after.")
-            case .sleepDebtStrength:
+            case .sleepDebtStrength, .caffeineStrength:
                 seen = diff < 0 ? String(localized: "Your strength was about \(n)% lower.")
                                 : String(localized: "Your strength was about \(n)% higher.")
             case .sleepEffort:
                 seen = diff < 0 ? String(localized: "The sets felt harder.") : String(localized: "The sets felt easier.")
+            case .lateTrainingSleep:
+                seen = diff < 0 ? String(localized: "Your sleep was about \(n) min shorter.")
+                                : String(localized: "Your sleep was about \(n) min longer.")
             }
         }
         let trust: String

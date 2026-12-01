@@ -1,7 +1,7 @@
 import Foundation
 
 // JournalCauseMatch.swift — which causes a journal day names (being unwell, alcohol, travel, stress, a hard
-// workout), in the core so the body-signal notice on iOS and "What works for you" on both platforms read the
+// workout, caffeine), in the core so the body-signal notice on iOS and "What works for you" on both platforms read the
 // same answer (2026-12-01; before, the rule lived only in the iOS app as `JournalCause`).
 //
 // A cause the app writes itself carries a fixed key in the entry's notes, so it reads the same in every language.
@@ -11,7 +11,7 @@ import Foundation
 // Analysis migration required: no. The rule moved without changing what it finds.
 
 public enum JournalCauseMatch: String, CaseIterable, Sendable {
-    case sick, alcohol, travel, stress, hardWorkout
+    case sick, alcohol, travel, stress, hardWorkout, caffeine
 
     /// The key written into the entry's notes.
     public var key: String { "noop.cause.\(rawValue)" }
@@ -24,6 +24,7 @@ public enum JournalCauseMatch: String, CaseIterable, Sendable {
         case .travel: return ["travel", "travelled", "traveled", "travelling", "traveling", "jet lag", "jetlag"]
         case .stress: return ["stress", "stressed", "stressful"]
         case .hardWorkout: return ["workout", "training", "exercise", "exercised"]
+        case .caffeine: return ["caffeine", "caffeinated", "coffee", "espresso"]
         }
     }
 

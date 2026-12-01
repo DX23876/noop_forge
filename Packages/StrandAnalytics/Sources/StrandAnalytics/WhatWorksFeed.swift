@@ -1,8 +1,8 @@
 import Foundation
 
-// WhatWorksFeed.swift — the first pairs of "What works for you" (Training Load plan §9.3 Paket 5, Q50), built from
-// the wearer's own data for `WhatWorks.evaluate`. Every outcome is against the wearer's own course, every factor is
-// from before the morning or session it is paired with, and days the journal names being unwell are left out.
+// WhatWorksFeed.swift — the pairs of "What works for you" (Training Load plan §9.3 Paket 5, Q50, Q66, Q75), built
+// from the wearer's own data for `WhatWorks.evaluate`. Every outcome is against the wearer's own course, every factor
+// is from before the morning or session it is paired with, and days the journal names being unwell are left out.
 //
 //   - `alcohol.recovery`: alcohol logged on the evening before (journal day D − 1) against the morning's Charge on
 //     day D minus the mean of the 28 days before it (at least 14 of them).
@@ -12,10 +12,19 @@ import Foundation
 //     session's lifts.
 //   - `sleep.effort`: a night under seven hours before the session, against how hard the sets felt: the wearer's
 //     own mean effort rating of the 56 days before minus this session's (so a set that felt easier is positive).
+//   - `caffeine.strength`: caffeine logged on the session's day, against the session's strength as above. The plan
+//     names repetitions at the same weight; the estimated maximum is that same quantity (weight and repetitions
+//     of the best set), so one strength outcome serves both pairs.
+//   - `lateTraining.sleep` (Q66, a personal observation, never advice): a strength session starting at 20:00 or
+//     later, against that night's sleep minus the mean of the 28 nights before (at least 14).
 //
-// Seven hours is the adult minimum of the AASM/SRS consensus (Watson et al. 2015). Lighter weeks are not yet left
-// out (no stored mark says which weeks were lighter); the four-week hold in `WhatWorks` is what guards against a
-// one-off week.
+// Lighter weeks are left out of the strength and effort pairs: a week whose lifted volume is under 60 % of the mean
+// of the four weeks before it (at least two of them with lifting) is a lighter week, and its sessions say nothing
+// about a factor. Seven hours is the adult minimum of the AASM/SRS consensus (Watson et al. 2015).
+//
+// The difference shown is shrunk towards no effect (Q75's cautious prior): shown = w · seen, w = n / (n + k), with n
+// the sessions with the factor and k the same pseudo-count `DoseResponseEngine` uses. The stage itself is decided
+// by `WhatWorks` on the unshrunk test, so shrinking only keeps an early number from claiming more than it holds.
 //
 // Analysis migration required: no. Nothing is stored; the finding is worked out from stored inputs when read.
 
@@ -25,10 +34,16 @@ public enum WhatWorksFeed {
         case alcoholRecovery = "alcohol.recovery"
         case sleepDebtStrength = "sleepDebt.strength"
         case sleepEffort = "sleep.effort"
+        case caffeineStrength = "caffeine.strength"
+        case lateTrainingSleep = "lateTraining.sleep"
     }
 
     /// A night under this many minutes counts as short.
     public static let shortNightMinutes = 420.0
+    /// A session starting at this local hour or later counts as late.
+    public static let lateHour = 20
+    /// A week under this share of the four weeks before it counts as lighter.
+    public static let lighterWeekShare = 0.6
 
     public struct Day: Sendable {
         public let day: String
@@ -41,30 +56,70 @@ public enum WhatWorksFeed {
 
     static func add(_ day: String, _ n: Int) -> String { WeeklyDigestEngine.addDays(day, n) }
 
+    /// The Monday-based week a day falls in, counted from 1970-01-05 (a Monday).
+    static func week(_ day: String) -> Int {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return 0 }
+        // Days since 1970-01-01 from the civil date (Hinnant's days_from_civil), with no calendar object per call.
+        let y = parts[1] <= 2 ? parts[0] - 1 : parts[0]
+        let era = (y >= 0 ? y : y - 399) / 400
+        let yoe = y - era * 400
+        let mp = (parts[1] + 9) % 12
+        let doy = (153 * mp + 2) / 5 + parts[2] - 1
+        let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+        let days = era * 146_097 + doe - 719_468 - 4
+        return days >= 0 ? days / 7 : (days - 6) / 7
+    }
+
+    /// The weeks whose lifted volume is under `lighterWeekShare` of the mean of the four weeks before.
+    static func lighterWeeks(_ lifts: [[ExercisePerformancePoint]]) -> Set<Int> {
+        var volume: [Int: Double] = [:]
+        for p in lifts.joined() { volume[week(p.day), default: 0] += p.volumeLoadKg }
+        return Set(volume.keys.filter { w in
+            let before = (1...4).compactMap { volume[w - $0] }.filter { $0 > 0 }
+            guard before.count >= 2 else { return false }
+            return volume[w]! < lighterWeekShare * before.reduce(0, +) / Double(before.count)
+        })
+    }
+
+    /// One morning's or night's value against the mean of the 28 before it, nil with fewer than 14.
+    static func againstMonth(_ d: String, _ value: (String) -> Double?) -> Double? {
+        guard let v = value(d) else { return nil }
+        let prior = (1...28).compactMap { value(add(d, -$0)) }
+        guard prior.count >= 14 else { return nil }
+        return v - prior.reduce(0, +) / Double(prior.count)
+    }
+
     /// Every pair from the wearer's days, yes-answers of the journal and lift histories (one list per exercise).
+    /// `tzOffsetSeconds` places a session's start on the local clock.
     public static func pairs(days: [Day], journal: [(day: String, question: String, notes: String?)],
-                             lifts: [[ExercisePerformancePoint]]) -> [WhatWorks.Pair] {
+                             lifts: [[ExercisePerformancePoint]], tzOffsetSeconds: Int = 0) -> [WhatWorks.Pair] {
         let alcohol = JournalCauseMatch.days(of: .alcohol, in: journal)
+        let caffeine = JournalCauseMatch.days(of: .caffeine, in: journal)
         let unwell = JournalCauseMatch.days(of: .sick, in: journal)
         func ill(_ d: String) -> Bool { unwell.contains(d) || unwell.contains(add(d, -1)) }
         let byDay = Dictionary(days.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+        func sleep(_ d: String) -> Double? { byDay[d]?.sleepMinutes }
 
         // Alcohol the evening before and the morning's Charge against its own month.
         var recoverySessions: [WhatWorks.Session] = []
         var alcoholMornings = Set<String>()
         for d in days.map(\.day).sorted() where !ill(d) {
-            guard let r = byDay[d]?.recovery else { continue }
-            let prior = (1...28).compactMap { byDay[add(d, -$0)]?.recovery }
-            guard prior.count >= 14 else { continue }
-            recoverySessions.append(.init(day: d, value: r - prior.reduce(0, +) / Double(prior.count)))
+            guard let v = againstMonth(d, { byDay[$0]?.recovery }) else { continue }
+            recoverySessions.append(.init(day: d, value: v))
             if alcohol.contains(add(d, -1)) { alcoholMornings.insert(d) }
         }
 
-        // Strength sessions: one value per session day, from each lift against its own course.
+        // Strength sessions: one value per session day, from each lift against its own course; lighter weeks out.
+        let lighter = lighterWeeks(lifts)
         var strength: [String: [Double]] = [:]
         var effort: [String: [Double]] = [:]
+        var lateDays = Set<String>(), sessionDays = Set<String>()
         for points in lifts {
             for p in points {
+                sessionDays.insert(p.day)
+                if ((p.startTs + tzOffsetSeconds) % 86_400 + 86_400) % 86_400 >= lateHour * 3600 { lateDays.insert(p.day) }
+                guard !lighter.contains(week(p.day)) else { continue }
                 let before = points.filter { $0.day < p.day && $0.day >= add(p.day, -56) }
                 if let e = p.bestE1RMKg {
                     let course = before.compactMap(\.bestE1RMKg).sorted()
@@ -85,25 +140,43 @@ public enum WhatWorksFeed {
         }
         let strengthSessions = sessions(strength), effortSessions = sessions(effort)
 
-        let debtDays = Set(strengthSessions.map(\.day).filter { d in
-            let nights = (0...2).compactMap { byDay[add(d, -$0)]?.sleepMinutes }
-            return nights.count == 3 && nights.reduce(0, +) / 3 < shortNightMinutes
+        // A session without the nights its factor needs cannot sit on either side.
+        let knownThree = strengthSessions.filter { s in (0...2).allSatisfy { sleep(add(s.day, -$0)) != nil } }
+        let debtDays = Set(knownThree.map(\.day).filter { d in
+            (0...2).compactMap { sleep(add(d, -$0)) }.reduce(0, +) / 3 < shortNightMinutes
         })
-        let shortDays = Set(effortSessions.map(\.day).filter { (byDay[$0]?.sleepMinutes ?? .infinity) < shortNightMinutes })
-        // A session without a known night cannot sit on either side.
-        let knownNight = effortSessions.filter { byDay[$0.day]?.sleepMinutes != nil }
-        let knownThree = strengthSessions.filter { d in (0...2).allSatisfy { byDay[add(d.day, -$0)]?.sleepMinutes != nil } }
+        let knownNight = effortSessions.filter { sleep($0.day) != nil }
+        let shortDays = Set(knownNight.map(\.day).filter { sleep($0)! < shortNightMinutes })
+
+        // Late training and that night's sleep (the night ending the next morning).
+        let nightSessions: [WhatWorks.Session] = sessionDays.sorted().filter { !ill($0) }.compactMap { d in
+            againstMonth(add(d, 1), sleep).map { .init(day: d, value: $0) }
+        }
 
         return [
             .init(id: PairId.alcoholRecovery.rawValue, factorDays: alcoholMornings, sessions: recoverySessions),
             .init(id: PairId.sleepDebtStrength.rawValue, factorDays: debtDays, sessions: knownThree),
             .init(id: PairId.sleepEffort.rawValue, factorDays: shortDays, sessions: knownNight),
+            .init(id: PairId.caffeineStrength.rawValue, factorDays: caffeine.intersection(strengthSessions.map(\.day)),
+                  sessions: strengthSessions),
+            .init(id: PairId.lateTrainingSleep.rawValue, factorDays: lateDays, sessions: nightSessions),
         ]
     }
 
-    /// The findings on `today`, in the order of `PairId`.
+    /// The findings on `today`, in the order of `PairId`, with the shown difference shrunk towards no effect.
     public static func findings(days: [Day], journal: [(day: String, question: String, notes: String?)],
-                                lifts: [[ExercisePerformancePoint]], today: String) -> [WhatWorks.Finding] {
-        WhatWorks.evaluate(pairs(days: days, journal: journal, lifts: lifts), today: today)
+                                lifts: [[ExercisePerformancePoint]], tzOffsetSeconds: Int = 0,
+                                today: String) -> [WhatWorks.Finding] {
+        WhatWorks.evaluate(pairs(days: days, journal: journal, lifts: lifts, tzOffsetSeconds: tzOffsetSeconds),
+                           today: today).map(shrunk)
+    }
+
+    /// Q75's cautious prior on the number shown (see the header).
+    static func shrunk(_ f: WhatWorks.Finding) -> WhatWorks.Finding {
+        guard let d = f.difference else { return f }
+        let w = Double(f.sessionsWith) / (Double(f.sessionsWith) + DoseResponseEngine.shrinkageK)
+        return WhatWorks.Finding(id: f.id, stage: f.stage, difference: w * d, low: f.low.map { w * $0 },
+                                 high: f.high.map { w * $0 }, sessionsWith: f.sessionsWith,
+                                 sessionsWithout: f.sessionsWithout)
     }
 }

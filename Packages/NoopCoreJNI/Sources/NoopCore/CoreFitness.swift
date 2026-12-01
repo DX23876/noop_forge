@@ -199,7 +199,8 @@ public enum CoreFitness {
         let offset = TimeZone.current.secondsFromGMT()
         let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
                                                               templates: history.templates, tzOffsetSeconds: offset) }
-        return whatWorksWire(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, today: today))
+        return whatWorksWire(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts,
+                                                         tzOffsetSeconds: offset, today: today))
     }
 
     // MARK: Strength and running in one week (Q73)

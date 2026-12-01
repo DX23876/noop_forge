@@ -594,6 +594,7 @@ struct ForgeWhatWorksCard: View {
         let offset = TimeZone.current.secondsFromGMT()
         let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
                                                               templates: history.templates, tzOffsetSeconds: offset) }
-        findings = WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, today: today)
+        findings = WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, tzOffsetSeconds: offset,
+                                          today: today)
     }
 }
