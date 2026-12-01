@@ -291,8 +291,8 @@ struct TrainingTemplateListView: View {
 
     private func row(_ template: TrainingProgramCatalog.Template) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            Text(template.title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-            Text(template.summary).font(StrandFont.subhead)
+            Text(LocalizedStringKey(template.title)).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+            Text(LocalizedStringKey(template.summary)).font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
             if let days = weeks[template.id] {
                 TrainingWeekStrip(days: days, height: TrainingWeekStrip.compact)
