@@ -705,8 +705,8 @@ private fun PlanStartRow(kind: String, title: String, subtitle: String, divider:
 /** The race day, at least four weeks ahead, as iOS's `DatePicker(in: earliestRace...)`. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun RaceDatePicker(initial: LocalDate, confirm: String, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
-    val earliest = LocalDate.now().plusWeeks(4)
+internal fun RaceDatePicker(initial: LocalDate, confirm: String, onDismiss: () -> Unit,
+                            earliest: LocalDate = LocalDate.now().plusWeeks(4), onPick: (LocalDate) -> Unit) {
     val zone = java.time.ZoneOffset.UTC
     val state = androidx.compose.material3.rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(zone).toInstant().toEpochMilli())

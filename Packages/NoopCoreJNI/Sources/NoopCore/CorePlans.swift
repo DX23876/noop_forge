@@ -50,6 +50,24 @@ public enum CorePlans {
         public var routines: [Routine]
         /// Weekday (ISO, Monday 1) to the routine ids planned on it.
         public var days: [String: [String]]
+        /// The goal with its urgency and the if-then plan (Q46), in words; nil when the plan has none.
+        public var goalLine: String? = nil
+        public var ifThenLine: String? = nil
+    }
+
+    /// The choices of the builder's goal, cue and place, in words, so Android lists what the iPhone lists.
+    public struct IntentChoices: Encodable {
+        public var goalTitle: String, whenTitle: String, note: String
+        public var goals: [[String]], cues: [[String]], places: [[String]]
+    }
+
+    public static func intentChoices() -> IntentChoices {
+        IntentChoices(goalTitle: PlanIntentText.goalTitle, whenTitle: PlanIntentText.whenTitle,
+                      note: PlanIntentText.ifThenNote,
+                      goals: PlanIntent.Goal.allCases.map { [$0.rawValue, PlanIntentText.goal($0),
+                                                             PlanIntent.emphasis(for: $0).rawValue] },
+                      cues: PlanIntent.Cue.allCases.map { [$0.rawValue, PlanIntentText.cue($0)] },
+                      places: PlanIntent.Place.allCases.map { [$0.rawValue, PlanIntentText.place($0)] })
     }
 
     public struct Finding: Encodable {
@@ -160,7 +178,9 @@ public enum CorePlans {
             },
             days: program.schedule.reduce(into: [String: [String]]()) { out, entry in
                 out[String(entry.key.rawValue)] = entry.value.map(\.uuidString)
-            })
+            },
+            goalLine: program.targets.intent.map(PlanIntentText.goalLine),
+            ifThenLine: program.targets.intent.flatMap(PlanIntentText.ifThen))
     }
 
     static func template(_ entry: TrainingProgramCatalog.Template) -> Template {
@@ -370,6 +390,12 @@ public enum CorePlans {
             minutesPerSession: (args["minutes"] as? NSNumber)?.intValue ?? 60,
             weightStepKg: (args["weightStepKg"] as? NSNumber)?.doubleValue ?? 2.5,
             title: args["title"] as? String)
+        if let goal = PlanIntent.Goal(rawValue: args["goal"] as? String ?? "") {
+            request.intent = PlanIntent(goal: goal, dueDay: args["dueDay"] as? String,
+                                        important: args["important"] as? Bool ?? false,
+                                        cue: PlanIntent.Cue(rawValue: args["cue"] as? String ?? ""),
+                                        place: PlanIntent.Place(rawValue: args["place"] as? String ?? ""))
+        }
         if let weeks = (args["blockWeeks"] as? NSNumber)?.intValue, weeks > 0 {
             request.block = TrainingProgramBlock(weeks: weeks)
         }

@@ -1,5 +1,6 @@
 import XCTest
 import StrandAnalytics
+import StrandTraining
 @testable import NoopCore
 
 /// `fitness.whatWorks` carries one row per pair, in the pair order, with the shared words.
@@ -28,5 +29,19 @@ final class CoreBlockStrengthTests: XCTestCase {
         // The figure follows the device's number format (1.6 or 1,6).
         XCTAssertTrue(r.protein?.contains(" g per kg") == true, r.protein ?? "nil")
         XCTAssertTrue(r.protein?.contains("1.6") == true || r.protein?.contains("1,6") == true, r.protein ?? "nil")
+    }
+}
+
+/// The plan's goal and if-then plan read the same on both platforms.
+final class CorePlanIntentTests: XCTestCase {
+    func testTheChoicesAndTheSentences() {
+        let c = CorePlans.intentChoices()
+        XCTAssertEqual(c.goals.first, ["stronger", "Get stronger", "strength"])
+        XCTAssertEqual(c.cues.count, 5)
+        let i = PlanIntent(goal: .stronger, dueDay: "2027-03-01", important: true, cue: .afterWork, place: .home)
+        XCTAssertEqual(PlanIntentText.ifThen(i), "After work, I train at home.")
+        XCTAssertTrue(PlanIntentText.goalLine(i).hasPrefix("Get stronger, by "))
+        XCTAssertTrue(PlanIntentText.goalLine(i).hasSuffix(", important to you"))
+        XCTAssertEqual(PlanIntentText.goalLine(PlanIntent(goal: .healthy)), "Stay fit and healthy, long-term")
     }
 }

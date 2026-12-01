@@ -8489,4 +8489,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="gp_pacer">Ritmo objetivo</string>
     <string name="gp_pacer_note">Un tiempo objetivo para una distancia. En un entrenamiento con GPS muestra si vas por delante o por detrás.</string>
     <string name="forge_session_recorded_route">De la ruta registrada</string>
+    <string name="forge_plan_by_date">Para una fecha</string>
+    <string name="forge_plan_date_matters">La fecha me importa</string>
+    <string name="forge_plan_urgency_note">Un objetivo a largo plazo mantiene un ritmo tranquilo. Una fecha importante hace que el plan diga más a menudo cómo va.</string>
+    <string name="forge_plan_not_yet">Todavía no</string>
 </resources>

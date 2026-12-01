@@ -29,7 +29,9 @@ object CorePlans {
                     val originKind: String, val originName: String?, val originAttribution: String?,
                     val block: Block?, val routines: List<Routine>,
                     /** Weekday (ISO, Monday 1) to the routine ids planned on it. */
-                    val days: Map<Int, List<String>>) {
+                    val days: Map<Int, List<String>>,
+                    /** The goal with its urgency and the if-then plan (Q46), in the core's words. */
+                    val goalLine: String? = null, val ifThenLine: String? = null) {
         val dayCount get() = days.count { it.value.isNotEmpty() }
     }
 
@@ -172,7 +174,8 @@ object CorePlans {
      */
     fun build(daysPerWeek: Int, equipment: List<String>, experience: String, emphasis: String,
               minutes: Int, weightStepKg: Double, blockWeeks: Int? = null, title: String? = null,
-              save: Boolean = false, activate: Boolean = false): Preview? {
+              save: Boolean = false, activate: Boolean = false, goal: String? = null, dueDay: String? = null,
+              important: Boolean = false, cue: String? = null, place: String? = null): Preview? {
         val args = JSONObject()
             .put("daysPerWeek", daysPerWeek).put("equipment", JSONArray(equipment))
             .put("experience", experience).put("emphasis", emphasis)
@@ -180,6 +183,10 @@ object CorePlans {
             .put("save", save).put("activate", activate).put("day", today())
         if (blockWeeks != null) args.put("blockWeeks", blockWeeks)
         if (title != null) args.put("title", title)
+        goal?.let { args.put("goal", it).put("important", important) }
+        dueDay?.let { args.put("dueDay", it) }
+        cue?.let { args.put("cue", it) }
+        place?.let { args.put("place", it) }
         return call("plans.build", args)?.let { json ->
             runCatching {
                 val o = JSONObject(json)
@@ -232,7 +239,20 @@ object CorePlans {
                 Routine(it.getString("id"), it.optString("title"), it.optInt("exerciseCount"),
                         it.optInt("minutes"), it.optJSONArray("weekdays").ints())
             },
-            days)
+            days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"))
+    }
+
+    /** The builder's goal, cue and place choices, as (raw, words); a goal also carries the emphasis it suggests. */
+    data class IntentChoices(val goalTitle: String, val whenTitle: String, val note: String,
+                             val goals: List<List<String>>, val cues: List<List<String>>, val places: List<List<String>>)
+
+    fun intentChoices(): IntentChoices? = call("plans.intentChoices", JSONObject())?.let { json ->
+        runCatching {
+            val o = JSONObject(json)
+            fun lists(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getJSONArray(it).strings() } }.orEmpty()
+            IntentChoices(o.optString("goalTitle"), o.optString("whenTitle"), o.optString("note"),
+                          lists("goals"), lists("cues"), lists("places"))
+        }.getOrNull()
     }
 
     private fun parseTemplate(o: JSONObject) = Template(

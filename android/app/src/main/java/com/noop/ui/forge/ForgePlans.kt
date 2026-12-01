@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.HelpOutline
@@ -219,6 +220,12 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             }
         }
 
+        if (current.goalLine != null || current.ifThenLine != null) {
+            ForgeCard(Modifier.fillMaxWidth()) {
+                current.goalLine?.let { Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }
+                current.ifThenLine?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.text) }
+            }
+        }
         current.block?.let { block -> BlockCard(block) }
         runs.firstOrNull { it.endedOn == null }?.let { RunCard(stringResource(R.string.forge_plan_this_block), it) }
 
@@ -520,7 +527,19 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
     var preview by remember { mutableStateOf<CorePlans.Preview?>(null) }
     var failed by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    // The goal, its urgency and the if-then plan (Q46, Q61), with the words and choices from the core.
+    val choices by produceState<CorePlans.IntentChoices?>(null) { value = core(context) { CorePlans.intentChoices() } }
+    var goal by remember { mutableStateOf("stronger") }
+    var dueDay by remember { mutableStateOf<java.time.LocalDate?>(null) }
+    var picking by remember { mutableStateOf(false) }
+    var important by remember { mutableStateOf(false) }
+    var cue by remember { mutableStateOf("") }
+    var place by remember { mutableStateOf("") }
     BackHandler { if (preview != null) preview = null else onBack() }
+    if (picking) RaceDatePicker(dueDay ?: java.time.LocalDate.now().plusMonths(3), stringResource(R.string.forge_th_done),
+                                { picking = false }, earliest = java.time.LocalDate.now().plusDays(1)) {
+        dueDay = it; picking = false
+    }
 
     fun build() {
         scope.launch {
@@ -528,7 +547,9 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
             val result = core(context) {
                 CorePlans.build(days, equipment = equipment, experience = experience,
                                 emphasis = emphasis, minutes = minutes, weightStepKg = weightStepKg,
-                                blockWeeks = if (hasBlock) blockWeeks else null)
+                                blockWeeks = if (hasBlock) blockWeeks else null, goal = goal,
+                                dueDay = dueDay?.toString(), important = important,
+                                cue = cue.ifEmpty { null }, place = place.ifEmpty { null })
             }
             busy = false
             failed = result == null
@@ -543,7 +564,8 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                 CorePlans.build(days, equipment = equipment, experience = experience,
                                 emphasis = emphasis, minutes = minutes, weightStepKg = weightStepKg,
                                 blockWeeks = if (hasBlock) blockWeeks else null,
-                                save = true, activate = follow)
+                                save = true, activate = follow, goal = goal, dueDay = dueDay?.toString(),
+                                important = important, cue = cue.ifEmpty { null }, place = place.ifEmpty { null })
             }
             busy = false
             if (result != null) {
@@ -565,6 +587,35 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
         })
         val shown = preview
         if (shown == null) {
+            choices?.let { ch ->
+                ChoiceCard(ch.goalTitle, ch.goals.map { it[0] to it[1] }, goal) { picked ->
+                    goal = picked
+                    ch.goals.firstOrNull { it[0] == picked }?.getOrNull(2)?.let { emphasis = it }
+                }
+                ForgeCard(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.forge_plan_by_date), style = Forge.type.subhead,
+                             color = Forge.colors.text, modifier = Modifier.weight(1f))
+                        Switch(checked = dueDay != null, onCheckedChange = {
+                            if (it) picking = true else { dueDay = null; important = false }
+                        })
+                    }
+                    dueDay?.let { d ->
+                        HubDivider()
+                        TextButton(onClick = { picking = true }) {
+                            Text(d.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
+                                 color = Forge.colors.text)
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.forge_plan_date_matters), style = Forge.type.subhead,
+                                 color = Forge.colors.text, modifier = Modifier.weight(1f))
+                            Switch(checked = important, onCheckedChange = { important = it })
+                        }
+                    }
+                    Text(stringResource(R.string.forge_plan_urgency_note), style = Forge.type.caption,
+                         color = Forge.colors.textSecondary)
+                }
+            }
             ForgeCard(Modifier.fillMaxWidth()) {
                 StepperRow(pluralStringResource(R.plurals.forge_plan_days_a_week, days, days), days > 2, days < 6,
                            { days-- }, { days++ })
@@ -595,6 +646,12 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                     StepperRow(stringResource(R.string.forge_plan_weeks_last_lighter, blockWeeks),
                                blockWeeks > 4, blockWeeks < 16, { blockWeeks-- }, { blockWeeks++ })
                 }
+            }
+            choices?.let { ch ->
+                val notYet = stringResource(R.string.forge_plan_not_yet)
+                ChoiceCard(ch.whenTitle, listOf("" to notYet) + ch.cues.map { it[0] to it[1] }, cue) { cue = it }
+                ChoiceCard(ch.whenTitle, listOf("" to notYet) + ch.places.map { it[0] to it[1] }, place) { place = it }
+                Text(ch.note, style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
             if (failed) {
                 Text(stringResource(R.string.forge_plan_build_failed), style = Forge.type.caption,

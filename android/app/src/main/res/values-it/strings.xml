@@ -8456,4 +8456,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="gp_pacer">Obiettivo di passo</string>
     <string name="gp_pacer_note">Un tempo obiettivo per una distanza. Durante un allenamento con GPS mostra se sei avanti o indietro.</string>
     <string name="forge_session_recorded_route">Dal percorso registrato</string>
+    <string name="forge_plan_by_date">Entro una data</string>
+    <string name="forge_plan_date_matters">La data è importante per me</string>
+    <string name="forge_plan_urgency_note">Un obiettivo a lungo termine mantiene un ritmo tranquillo. Una data importante fa sì che il piano dica più spesso come va.</string>
+    <string name="forge_plan_not_yet">Non ancora</string>
 </resources>

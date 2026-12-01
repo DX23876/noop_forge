@@ -963,6 +963,8 @@ public enum CoreCall {
             guard let id = await CorePlans.duplicate(store: store, id: string("id"),
                                                      title: string("title")) else { return ok(false) }
             return CoreRead.json(["id": id])
+        case "plans.intentChoices":
+            return CoreRead.json(CorePlans.intentChoices())
         case "plans.build":
             guard let preview = await CorePlans.build(store: store, args: args, today: string("day"))
             else { return #"{"error":"noPlan"}"# }

@@ -32,12 +32,15 @@ public struct PlanRequest: Equatable, Sendable {
     public var title: String?
     /// A block, when the wearer wants the plan to run for a fixed number of weeks.
     public var block: TrainingProgramBlock?
+    /// The goal, its urgency and the if-then plan, kept with the plan (Q46).
+    public var intent: PlanIntent?
 
     public init(daysPerWeek: Int = 3, equipment: Set<String> = [],
                 experience: TrainingExperience = .beginner,
                 emphasis: TrainingEmphasis = .balanced, minutesPerSession: Int = 60,
                 weightStepKg: Double = 2.5, title: String? = nil,
-                block: TrainingProgramBlock? = nil) {
+                block: TrainingProgramBlock? = nil, intent: PlanIntent? = nil) {
+        self.intent = intent
         self.daysPerWeek = min(6, max(2, daysPerWeek))
         self.equipment = equipment
         self.experience = experience
@@ -264,7 +267,8 @@ public enum PlanBuilder {
 
         var program = TrainingProgram(
             title: request.title ?? defaultTitle(request),
-            kind: .strength, targets: TrainingProgramTargets(sessionsPerWeek: request.daysPerWeek),
+            kind: .strength, targets: TrainingProgramTargets(sessionsPerWeek: request.daysPerWeek,
+                                                             intent: request.intent),
             block: request.block, isActive: false, origin: .builder,
             createdAt: now, updatedAt: now)
         var routines: [TrainingRoutine] = []

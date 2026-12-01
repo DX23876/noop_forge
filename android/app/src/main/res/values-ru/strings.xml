@@ -8512,4 +8512,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="gp_pacer">Целевой темп</string>
     <string name="gp_pacer_note">Целевое время на дистанцию. Во время тренировки с GPS показывает, опережаешь ты или отстаёшь.</string>
     <string name="forge_session_recorded_route">По записанному маршруту</string>
+    <string name="forge_plan_by_date">К определённой дате</string>
+    <string name="forge_plan_date_matters">Эта дата для меня важна</string>
+    <string name="forge_plan_urgency_note">Долгосрочная цель держит спокойный темп. Важная дата заставляет план чаще говорить, как идут дела.</string>
+    <string name="forge_plan_not_yet">Пока нет</string>
 </resources>

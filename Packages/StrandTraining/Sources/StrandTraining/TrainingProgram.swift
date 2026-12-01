@@ -16,13 +16,16 @@ public struct TrainingProgramTargets: Codable, Equatable, Sendable {
     /// An effort window for the week's sessions, as the lower and upper bound of the scale in use.
     public var effortLow: Double?
     public var effortHigh: Double?
+    /// The goal, its urgency and the if-then plan (Q46, Q61), nil for a plan saved without them.
+    public var intent: PlanIntent?
 
     public var isEmpty: Bool {
         sessionsPerWeek == nil && cardioMinutesPerWeek == nil && effortLow == nil && effortHigh == nil
     }
 
     public init(sessionsPerWeek: Int? = nil, cardioMinutesPerWeek: Int? = nil,
-                effortLow: Double? = nil, effortHigh: Double? = nil) {
+                effortLow: Double? = nil, effortHigh: Double? = nil, intent: PlanIntent? = nil) {
+        self.intent = intent
         self.sessionsPerWeek = sessionsPerWeek.map { max(0, $0) }
         self.cardioMinutesPerWeek = cardioMinutesPerWeek.map { max(0, $0) }
         // A window with its bounds the wrong way round is a typing slip, not a window; order them.

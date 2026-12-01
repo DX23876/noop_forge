@@ -8486,4 +8486,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="gp_pacer">Objectif d’allure</string>
     <string name="gp_pacer_note">Un temps cible pour une distance. Pendant une séance avec GPS, il montre si tu es en avance ou en retard.</string>
     <string name="forge_session_recorded_route">D’après le parcours enregistré</string>
+    <string name="forge_plan_by_date">Pour une date</string>
+    <string name="forge_plan_date_matters">La date compte pour moi</string>
+    <string name="forge_plan_urgency_note">Un objectif à long terme garde un rythme calme. Une date importante fait que le plan dit plus souvent où tu en es.</string>
+    <string name="forge_plan_not_yet">Pas encore</string>
 </resources>

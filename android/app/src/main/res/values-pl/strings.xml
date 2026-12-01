@@ -8552,4 +8552,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="gp_pacer">Cel tempa</string>
     <string name="gp_pacer_note">Docelowy czas na dystans. Podczas treningu z GPS pokazuje, czy jesteś przed, czy za.</string>
     <string name="forge_session_recorded_route">Z zapisanej trasy</string>
+    <string name="forge_plan_by_date">Do określonej daty</string>
+    <string name="forge_plan_date_matters">Ta data jest dla mnie ważna</string>
+    <string name="forge_plan_urgency_note">Cel długoterminowy utrzymuje spokojne tempo. Ważna data sprawia, że plan częściej mówi, jak idzie.</string>
+    <string name="forge_plan_not_yet">Jeszcze nie</string>
 </resources>

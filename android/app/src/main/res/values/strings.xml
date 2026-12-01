@@ -8530,4 +8530,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="gp_pacer">Pacer</string>
     <string name="gp_pacer_note">A goal time for a distance. During a GPS workout it shows whether you are ahead or behind.</string>
     <string name="forge_session_recorded_route">From the recorded route</string>
+    <string name="forge_plan_by_date">By a date</string>
+    <string name="forge_plan_date_matters">The date matters to me</string>
+    <string name="forge_plan_urgency_note">A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.</string>
+    <string name="forge_plan_not_yet">Not yet</string>
 </resources>

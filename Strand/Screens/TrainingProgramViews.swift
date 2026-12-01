@@ -176,6 +176,7 @@ struct TrainingProgramDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 stateCard
+                if let intent = current.targets.intent { intentCard(intent) }
                 if let state = blockState { blockCard(state) }
                 runningBlockCard
                 targetsCard
@@ -232,6 +233,21 @@ struct TrainingProgramDetailView: View {
         if let store = await repo.storeHandle(), let first = runs.map(\.startedOn).min() {
             let entries = (try? await store.foodLogEntries(from: first, to: Repository.localDayKey(Date()))) ?? []
             dailyProtein = FoodCarbIntake.dailyProtein(entries)
+        }
+    }
+
+    /// The plan's goal with its urgency and the if-then plan (Q46), as the builder saved them.
+    private func intentCard(_ intent: PlanIntent) -> some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                Label(PlanIntentText.goalLine(intent), systemImage: "target")
+                    .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                if let sentence = PlanIntentText.ifThen(intent) {
+                    Label(sentence, systemImage: "calendar.badge.clock")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

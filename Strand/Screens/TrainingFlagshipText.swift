@@ -773,3 +773,58 @@ enum GuidedWorkoutText {
         }
     }
 }
+
+/// The words of a plan's goal, urgency and if-then plan (Q46, Q61), shared with the Android core.
+enum PlanIntentText {
+    static var goalTitle: String { String(localized: "Your goal") }
+    static var whenTitle: String { String(localized: "When and where") }
+
+    static func goal(_ g: PlanIntent.Goal) -> String {
+        switch g {
+        case .stronger: return String(localized: "Get stronger")
+        case .muscle: return String(localized: "Build muscle")
+        case .healthy: return String(localized: "Stay fit and healthy")
+        case .sport: return String(localized: "Support my sport")
+        case .everyday: return String(localized: "Move easier in everyday life")
+        }
+    }
+
+    static func cue(_ c: PlanIntent.Cue) -> String {
+        switch c {
+        case .beforeWork: return String(localized: "Before work")
+        case .lunchBreak: return String(localized: "In my lunch break")
+        case .afterWork: return String(localized: "After work")
+        case .evening: return String(localized: "In the evening")
+        case .weekendMorning: return String(localized: "On weekend mornings")
+        }
+    }
+
+    static func place(_ p: PlanIntent.Place) -> String {
+        switch p {
+        case .home: return String(localized: "at home")
+        case .gym: return String(localized: "at the gym")
+        case .outside: return String(localized: "outside")
+        }
+    }
+
+    /// The if-then plan as one sentence, "After work, I train at home.", nil until both parts are chosen.
+    static func ifThen(_ i: PlanIntent) -> String? {
+        guard let c = i.cue, let p = i.place else { return nil }
+        return String(localized: "\(cue(c)), I train \(place(p)).")
+    }
+
+    /// The goal with its urgency, "Get stronger, by 1 Mar 2027, important to you".
+    static func goalLine(_ i: PlanIntent) -> String {
+        guard let day = i.dueDay, let date = TrainingBlockState.date(day) else {
+            return String(localized: "\(goal(i.goal)), long-term")
+        }
+        // The day key is read in UTC, so it is shown in UTC too and cannot slip a day west of Greenwich.
+        let d = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: TimeZone(identifier: "UTC")!))
+        return i.important ? String(localized: "\(goal(i.goal)), by \(d), important to you")
+                           : String(localized: "\(goal(i.goal)), by \(d)")
+    }
+
+    static var ifThenNote: String {
+        String(localized: "Naming when and where you train makes a session more likely to happen.")
+    }
+}

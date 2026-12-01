@@ -23,6 +23,18 @@ struct TrainingPlanBuilderView: View {
     @State private var blockWeeks = 8
     @State private var built: Built?
     @State private var saving = false
+    // The goal, its urgency and the if-then plan (Q46, Q61), kept with the plan.
+    @State private var goal = PlanIntent.Goal.stronger
+    @State private var hasDate = false
+    @State private var dueDate = Calendar.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
+    @State private var important = false
+    @State private var cue: PlanIntent.Cue?
+    @State private var place: PlanIntent.Place?
+
+    private var intent: PlanIntent {
+        PlanIntent(goal: goal, dueDay: hasDate ? Repository.localDayKey(dueDate) : nil, important: important,
+                   cue: cue, place: place)
+    }
 
     /// What came out of the builder, kept so the preview and the save use the same plan rather than
     /// building twice and showing one while saving the other.
@@ -61,6 +73,21 @@ struct TrainingPlanBuilderView: View {
     }
 
     @ViewBuilder private var questions: some View {
+        Section {
+            Picker(PlanIntentText.goalTitle, selection: $goal) {
+                ForEach(PlanIntent.Goal.allCases, id: \.self) { Text(PlanIntentText.goal($0)).tag($0) }
+            }
+            Toggle("By a date", isOn: $hasDate.animation())
+            if hasDate {
+                DatePicker("Date", selection: $dueDate, in: Date()..., displayedComponents: .date)
+                Toggle("The date matters to me", isOn: $important)
+            }
+        } header: {
+            Text(PlanIntentText.goalTitle)
+        } footer: {
+            Text("A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.")
+        }
+        .onChangeCompat(of: goal) { _ in emphasis = PlanIntent.emphasis(for: goal) }
         Section {
             // The answers as a picture: a plan is a shape in a week before it is a list of exercises,
             // and these questions used to produce nothing to look at until the whole plan appeared.
@@ -117,6 +144,25 @@ struct TrainingPlanBuilderView: View {
         }
 
         Section {
+            Picker("When", selection: $cue) {
+                Text("Not yet").tag(PlanIntent.Cue?.none)
+                ForEach(PlanIntent.Cue.allCases, id: \.self) { Text(PlanIntentText.cue($0)).tag(PlanIntent.Cue?.some($0)) }
+            }
+            Picker("Where", selection: $place) {
+                Text("Not yet").tag(PlanIntent.Place?.none)
+                ForEach(PlanIntent.Place.allCases, id: \.self) { Text(PlanIntentText.place($0)).tag(PlanIntent.Place?.some($0)) }
+            }
+            if let sentence = PlanIntentText.ifThen(intent) {
+                Label(sentence, systemImage: "calendar.badge.clock")
+                    .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+            }
+        } header: {
+            Text(PlanIntentText.whenTitle)
+        } footer: {
+            Text(PlanIntentText.ifThenNote)
+        }
+
+        Section {
             Toggle("Run for a set number of weeks", isOn: $hasBlock)
             if hasBlock {
                 Stepper("\(blockWeeks) weeks, the last one lighter", value: $blockWeeks, in: 4...16)
@@ -141,6 +187,14 @@ struct TrainingPlanBuilderView: View {
             Text(built.program.title).font(StrandFont.headline)
             Text("\(built.routines.count) sessions a week")
                 .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+            if let i = built.program.targets.intent {
+                Label(PlanIntentText.goalLine(i), systemImage: "target")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                if let sentence = PlanIntentText.ifThen(i) {
+                    Label(sentence, systemImage: "calendar.badge.clock")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                }
+            }
         }
         ForEach(built.routines) { routine in
             Section {
@@ -217,6 +271,7 @@ struct TrainingPlanBuilderView: View {
             experience: experience, emphasis: emphasis, minutesPerSession: minutes,
             weightStepKg: TrainingPreferences.weightStep(for: ["barbell"]))
         if hasBlock { request.block = TrainingProgramBlock(weeks: blockWeeks) }
+        request.intent = intent
         let result = PlanBuilder.build(request, exercises: model.exercises,
                                        now: Int(Date().timeIntervalSince1970))
         guard !result.routines.isEmpty else {

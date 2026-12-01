@@ -8481,4 +8481,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="gp_pacer">Ritmo-alvo</string>
     <string name="gp_pacer_note">Um tempo-alvo para uma distância. Num treino com GPS mostra se vais à frente ou atrás.</string>
     <string name="forge_session_recorded_route">Do percurso registado</string>
+    <string name="forge_plan_by_date">Até uma data</string>
+    <string name="forge_plan_date_matters">A data é importante para mim</string>
+    <string name="forge_plan_urgency_note">Um objetivo a longo prazo mantém um ritmo calmo. Uma data importante faz o plano dizer mais vezes como está a correr.</string>
+    <string name="forge_plan_not_yet">Ainda não</string>
 </resources>
