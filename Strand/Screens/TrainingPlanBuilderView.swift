@@ -130,8 +130,9 @@ struct TrainingPlanBuilderView: View {
         }
         .task {
             guard experienceHint == nil else { return }
-            let days = model.workouts.map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt))) }
-            if let hint = ExperienceCheck.suggest(sessionDays: days, today: Repository.localDayKey(Date())) {
+            // Native and imported sessions alike, the same days the Android core reads.
+            if let hint = ExperienceCheck.suggest(sessionDays: model.resolvedHistory.sessionDays,
+                                                  today: Repository.localDayKey(Date())) {
                 experienceHint = hint
                 experience = hint.experience
             }

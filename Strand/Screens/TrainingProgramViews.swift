@@ -247,13 +247,11 @@ struct TrainingProgramDetailView: View {
     private var weekReview: WeekReview.Review? {
         let today = Repository.localDayKey(Date())
         let week = WeekReviewText.lastWeek(today: today)
-        guard current.isActive,
+        guard current.isActive, current.kind == .strength,
               TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval(current.createdAt))) <= week.to
         else { return nil }
-        let done = model.workouts.filter {
-            let day = TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt)))
-            return day >= week.from && day <= week.to
-        }.count
+        // Native and imported sessions alike, the same days the Android core counts.
+        let done = model.resolvedHistory.sessionDays.filter { $0 >= week.from && $0 <= week.to }.count
         return WeekReview.make(done: done, planned: current.targets.sessionsPerWeek, intent: current.targets.intent,
                                today: today)
     }
@@ -394,8 +392,8 @@ struct TrainingProgramDetailView: View {
                 if state.isFinished {
                     Text("Nothing has changed by itself. Run it again, build the next one, or follow another plan.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    // Q46: the three ways on from a block report, each one tap.
-                    HStack(spacing: NoopMetrics.space2) {
+                    // Q46: the three ways on from a block report, each one tap, for the plan being followed.
+                    if current.isActive { HStack(spacing: NoopMetrics.space2) {
                         Button {
                             Task {
                                 await model.restartBlock(current, repo: repo)
@@ -405,7 +403,7 @@ struct TrainingProgramDetailView: View {
                         Button { editing = true } label: { Label("Adjust", systemImage: "slider.horizontal.3") }
                         Button { buildingNext = true } label: { Label("New goal", systemImage: "target") }
                     }
-                    .buttonStyle(.bordered).font(StrandFont.caption)
+                    .buttonStyle(.bordered).font(StrandFont.caption) }
                 } else if state.isDeload {
                     Text("A lighter week: this week's sessions are prescribed at \(Int((state.loadFactor * 100).rounded())) % of their load.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

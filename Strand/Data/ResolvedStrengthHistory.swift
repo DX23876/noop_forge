@@ -299,3 +299,11 @@ enum StrengthHistoryReader {
             confidence: .sourceFallback)
     }
 }
+
+extension ResolvedStrengthHistory {
+    /// The local day of every resolved strength session, native and imported alike: what the builder's experience
+    /// preset and a plan's week review count (Q16, Q46), the same on both platforms.
+    var sessionDays: [String] {
+        sessions.map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs))) }
+    }
+}

@@ -204,6 +204,9 @@ class ProfileStore(private val prefs: SharedPreferences) {
         get() = prefs.getString(KEY_SEX, "male") ?: "male"
         set(v) = prefs.edit().putString(KEY_SEX, v).apply()
 
+    /** Whether the wearer entered a weight; [weightKg] reads 75 kg until they do. */
+    val hasWeight: Boolean get() = prefs.contains(KEY_WEIGHT)
+
     var weightKg: Double
         get() = prefs.getFloat(KEY_WEIGHT, 75f).toDouble().coerceIn(WEIGHT_MIN, WEIGHT_MAX)
         set(v) = prefs.edit().putFloat(KEY_WEIGHT, v.coerceIn(WEIGHT_MIN, WEIGHT_MAX).toFloat()).apply()

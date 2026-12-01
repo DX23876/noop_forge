@@ -24,8 +24,9 @@ public enum WeekReview {
             first = .unplanned(done: done)
         }
         let missed: Bool = { if case .some = first { return true }; if case .none = first { return true }; return false }()
-        let weeksLeft = intent?.dueDay.flatMap { TrainingBlockState.dayDifference(from: today, to: $0) }
-            .map { max(0, Int((Double($0) / 7).rounded(.up))) }
+        let daysLeft = intent?.dueDay.flatMap { TrainingBlockState.dayDifference(from: today, to: $0) }
+        // A date more than a week gone says nothing more about it; the review falls back to the calm sentence.
+        let weeksLeft = daysLeft.flatMap { $0 < -7 ? nil : max(0, Int((Double($0) / 7).rounded(.up))) }
         let second: Second
         switch (intent?.urgency ?? .longTerm, weeksLeft) {
         case (_, 0?): second = .dateReached

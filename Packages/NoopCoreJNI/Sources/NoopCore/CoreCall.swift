@@ -945,7 +945,7 @@ public enum CoreCall {
         // Plans (Apple: the Training page's plan list, the plan page, the builder and the ready-made
         // plans). The deciding and the counting stay in the core; Kotlin asks and draws.
         case "plans.snapshot":
-            return CoreRead.json(await CorePlans.snapshot(store: store, today: string("day")))
+            return CoreRead.json(await CorePlans.snapshot(store: store, today: string("day"), reader: reader))
         case "plans.review":
             let asked = (args["minutes"] as? NSNumber)?.intValue
             guard let review = await CorePlans.review(store: store, planId: string("id"),
@@ -966,7 +966,7 @@ public enum CoreCall {
                                                      title: string("title")) else { return ok(false) }
             return CoreRead.json(["id": id])
         case "plans.experienceSuggestion":
-            guard let hint = await CorePlans.experienceSuggestion(store: store, today: string("day"))
+            guard let hint = await CorePlans.experienceSuggestion(store: store, reader: reader, today: string("day"))
             else { return "null" }
             return CoreRead.json(hint)
         case "plans.intentChoices":

@@ -171,7 +171,11 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             it.isActive && it.id != planId && it.kind == plan?.kind
         }?.title
         review = core(context) { CorePlans.review(planId) }
-        runs = core(context) { CorePlans.blockRuns(planId, com.noop.ui.ProfileStore.from(context).weightKg) }
+        runs = core(context) {
+            // Protein per kilogram only against a weight the wearer set, as on the iPhone.
+            val profile = com.noop.ui.ProfileStore.from(context)
+            CorePlans.blockRuns(planId, if (profile.hasWeight) profile.weightKg else null)
+        }
     }
     BackHandler { onBack() }
 

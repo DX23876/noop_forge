@@ -22,5 +22,6 @@ final class WeekReviewTests: XCTestCase {
                        .missedImportant(weeksLeft: 4))
         XCTAssertEqual(WeekReview.make(done: 3, planned: 3, intent: important, today: today).second, .weeksLeft(4))
         XCTAssertEqual(WeekReview.make(done: 3, planned: 3, intent: important, today: "2026-12-29").second, .dateReached)
+        XCTAssertEqual(WeekReview.make(done: 3, planned: 3, intent: important, today: "2027-02-01").second, .keepGoing)
     }
 }

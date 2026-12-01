@@ -66,11 +66,12 @@ public enum CorePlans {
     /// `plans.experienceSuggestion`: the builder's experience preset from the strength log (Q16) and its reason.
     public struct ExperienceHint: Encodable { public var experience: String; public var line: String }
 
-    public static func experienceSuggestion(store: WhoopStore, today: String) async -> ExperienceHint? {
+    public static func experienceSuggestion(store: WhoopStore, reader: StoreReader, today: String) async -> ExperienceHint? {
         let now = Int(Date().timeIntervalSince1970)
-        let days = ((try? await store.nativeWorkouts(from: now - 3 * 366 * 86_400, to: now + 86_400, limit: 5_000)) ?? [])
-            .map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt))) }
-        return ExperienceCheck.suggest(sessionDays: days, today: today).map {
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 3 * 366 * 86_400, to: now + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: store, days: 3 * 366, now: now) { fusion }
+        return ExperienceCheck.suggest(sessionDays: history.sessionDays, today: today).map {
             ExperienceHint(experience: $0.experience.rawValue, line: ExperienceCheckText.line($0))
         }
     }
@@ -155,20 +156,24 @@ public enum CorePlans {
 
     // MARK: - Reads
 
-    public static func snapshot(store: WhoopStore, today: String) async -> Snapshot {
+    public static func snapshot(store: WhoopStore, today: String, reader: StoreReader? = nil) async -> Snapshot {
         let programs = (try? await store.trainingPrograms()) ?? []
         let routines = (try? await store.trainingRoutines()) ?? []
         let exercises = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
                                    uniquingKeysWith: { first, _ in first })
         let week = WeekReviewText.lastWeek(today: today)
-        let nowTs = Int(Date().timeIntervalSince1970)
-        let lastWeek = ((try? await store.nativeWorkouts(from: nowTs - 21 * 86_400, to: nowTs + 86_400)) ?? [])
-            .map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt))) }
-            .filter { $0 >= week.from && $0 <= week.to }.count
+        var lastWeek = 0
+        if let reader, programs.contains(where: { $0.isActive && $0.kind == .strength }) {
+            let nowTs = Int(Date().timeIntervalSince1970)
+            let fusion = await TrainingSessionResolver.read(reader: reader, from: nowTs - 21 * 86_400, to: nowTs + 86_400,
+                                                            dismissedDetectedSpans: [])
+            let history = await StrengthHistoryReader.read(store: store, days: 21, now: nowTs) { fusion }
+            lastWeek = history.sessionDays.filter { $0 >= week.from && $0 <= week.to }.count
+        }
         return Snapshot(plans: programs.map { program in
                             var p = plan(program, routines: routines, today: today)
                             let created = TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval(program.createdAt)))
-                            if program.isActive, created <= week.to {
+                            if program.isActive, program.kind == .strength, created <= week.to {
                                 p.weekReview = WeekReviewText.lines(WeekReview.make(
                                     done: lastWeek, planned: program.targets.sessionsPerWeek,
                                     intent: program.targets.intent, today: today))

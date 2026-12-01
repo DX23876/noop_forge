@@ -20,8 +20,10 @@ public enum ExperienceCheck {
 
     /// The suggestion from the days with a strength session; nil without a single regular week.
     public static func suggest(sessionDays: [String], today: String) -> Suggestion? {
+        // One window for every caller (three years), so the preset cannot differ by how much history a host loaded.
+        let earliest = PlannedWeek.addDays(today, -3 * 366)
         var perWeek: [String: Int] = [:]
-        for day in sessionDays where day <= today {
+        for day in sessionDays where day <= today && day >= earliest {
             perWeek[PlannedWeek.weekStart(containing: day, weekStart: .monday), default: 0] += 1
         }
         let regular = perWeek.filter { $0.value >= 2 }
