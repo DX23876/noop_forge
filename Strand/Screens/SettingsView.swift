@@ -5472,10 +5472,43 @@ struct StepsCalibrationSheet: View {
 }
 
 private struct TrainingEquipmentSettingsView: View {
-    @State private var selected = TrainingPreferences.availableEquipment
+    @State private var selected = TrainingPreferences.usualEquipment
+    @State private var places = EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey))
+    private var today: String { TrainingBlockState.dayKey(Date()) }
+
+    private func savePlaces() { UserDefaults.standard.set(places.encode(), forKey: EquipmentProfiles.settingsKey) }
 
     var body: some View {
         List {
+            // Q73: today's other place, for one day, and the saved places, without typing.
+            Section {
+                Picker(EquipmentPlaceText.todayTitle, selection: Binding(
+                    get: { places.override(on: today) },
+                    set: { place in places.todayPlace = place; places.todayDay = place == nil ? nil : today; savePlaces() })) {
+                    Text(EquipmentPlaceText.usual).tag(EquipmentProfiles.Place?.none)
+                    ForEach(EquipmentProfiles.Place.allCases.filter { places.equipment($0) != nil }, id: \.self) {
+                        Text(EquipmentPlaceText.name($0)).tag(EquipmentProfiles.Place?.some($0))
+                    }
+                }
+            }
+            Section {
+                ForEach(EquipmentProfiles.Place.allCases, id: \.self) { place in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(EquipmentPlaceText.name(place))
+                            Text(places.equipment(place).map { "\($0.count)" } ?? EquipmentPlaceText.nothingSaved)
+                                .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        }
+                        Spacer()
+                        Button(EquipmentPlaceText.saveHere) { places.saved[place.rawValue] = selected.sorted(); savePlaces() }
+                            .buttonStyle(.borderless)
+                        if let set = places.equipment(place) {
+                            Button(EquipmentPlaceText.use) { selected = set; TrainingPreferences.setEquipment(set) }
+                                .buttonStyle(.borderless)
+                        }
+                    }
+                }
+            } header: { Text(EquipmentPlaceText.placesTitle) } footer: { Text(EquipmentPlaceText.note) }
             Section {
                 ForEach(TrainingPreferences.knownEquipment, id: \.self) { equipment in
                     Toggle(TrainingDisplayNames.equipment(equipment), isOn: Binding(

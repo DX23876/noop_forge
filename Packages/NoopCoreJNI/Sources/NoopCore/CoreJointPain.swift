@@ -27,3 +27,25 @@ enum CoreJointPain {
                       library: JointPainText.library, keep: JointPainText.keep)
     }
 }
+
+/// `training.equipment`: the equipment in effect today for Android (Q73), the iPhone's
+/// `TrainingPreferences.availableEquipment` from the same rule (`EquipmentProfiles.effective`), plus the place words.
+enum CoreEquipment {
+    struct Output: Encodable {
+        var effective: [String]
+        var todayPlace: String?
+        var places: [[String]]
+        var placesTitle: String, todayTitle: String, usual: String, saveHere: String, use: String, nothingSaved: String, note: String
+    }
+
+    static func read(usual: [String], profiles: String?, today: String) -> Output {
+        let p = EquipmentProfiles.decode(profiles)
+        return Output(effective: p.effective(usual: Set(usual.map { $0.lowercased() }), today: today).sorted(),
+                      todayPlace: p.override(on: today)?.rawValue,
+                      places: EquipmentProfiles.Place.allCases.map { [$0.rawValue, EquipmentPlaceText.name($0),
+                                                                     p.equipment($0).map { "\($0.count)" } ?? ""] },
+                      placesTitle: EquipmentPlaceText.placesTitle, todayTitle: EquipmentPlaceText.todayTitle,
+                      usual: EquipmentPlaceText.usual, saveHere: EquipmentPlaceText.saveHere, use: EquipmentPlaceText.use,
+                      nothingSaved: EquipmentPlaceText.nothingSaved, note: EquipmentPlaceText.note)
+    }
+}

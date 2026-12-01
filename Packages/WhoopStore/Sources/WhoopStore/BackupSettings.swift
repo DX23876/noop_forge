@@ -144,6 +144,7 @@ public enum BackupSettings {
         "fitness.fieldTests": .string,
         "training.jointPainReports": .string,
         "fitness.selfTests": .string,
+        "training.equipmentProfiles": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -195,6 +196,7 @@ public enum BackupSettings {
         "fitness.fieldTests": "fitness.fieldTests",
         "training.jointPainReports": "training.jointPainReports",
         "fitness.selfTests": "fitness.selfTests",
+        "training.equipmentProfiles": "training.equipmentProfiles",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

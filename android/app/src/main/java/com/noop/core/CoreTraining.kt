@@ -369,7 +369,7 @@ object CoreTraining {
 
     fun jointPain(context: android.content.Context, exerciseId: String): JointPain? {
         val prefs = com.noop.ui.NoopPrefs.of(context)
-        val equipment = prefs.getString("training.availableEquipment", "").orEmpty().lineSequence().filter { it.isNotBlank() }.toList()
+        val equipment = effectiveEquipment(context).toList()
         val args = JSONObject().put("exerciseId", exerciseId).put("day", java.time.LocalDate.now().toString())
             .put("equipment", org.json.JSONArray(equipment))
             .apply { prefs.getString("training.jointPainReports", null)?.let { put("reports", it) } }
@@ -379,5 +379,24 @@ object CoreTraining {
         return JointPain(o.optString("reports"), o.optString("title"),
                          (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } },
                          o.optString("library"), o.optString("keep"))
+    }
+
+    /** The equipment in effect today (Q73) from the core: today's other place, or the usual selection. */
+    fun effectiveEquipment(context: android.content.Context, usualPayload: String? = null): Set<String> {
+        val prefs = com.noop.ui.NoopPrefs.of(context)
+        val usual = (usualPayload ?: prefs.getString("training.availableEquipment", "").orEmpty())
+            .lineSequence().filter { it.isNotBlank() }.toList()
+        val o = equipmentRead(context, usual) ?: return usual.toSet()
+        val a = o.optJSONArray("effective") ?: return usual.toSet()
+        return (0 until a.length()).map(a::getString).toSet()
+    }
+
+    /** The places, today's choice and their words, as the core reads them (`training.equipment`). */
+    fun equipmentRead(context: android.content.Context, usual: List<String>? = null): JSONObject? {
+        val prefs = com.noop.ui.NoopPrefs.of(context)
+        val list = usual ?: prefs.getString("training.availableEquipment", "").orEmpty().lineSequence().filter { it.isNotBlank() }.toList()
+        val args = JSONObject().put("usual", org.json.JSONArray(list)).put("day", java.time.LocalDate.now().toString())
+            .apply { prefs.getString("training.equipmentProfiles", null)?.let { put("profiles", it) } }
+        return call("training.equipment", args)?.let { runCatching { JSONObject(it) }.getOrNull() }
     }
 }

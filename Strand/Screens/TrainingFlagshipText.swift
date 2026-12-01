@@ -937,3 +937,23 @@ enum SelfTestText {
     static var enter: String { String(localized: "Enter result") }
     static var save: String { String(localized: "Save") }
 }
+
+/// The words of equipment places (Q73), shared with the Android core.
+enum EquipmentPlaceText {
+    static func name(_ p: EquipmentProfiles.Place) -> String {
+        switch p {
+        case .gym: return String(localized: "Gym")
+        case .home: return String(localized: "Home")
+        case .away: return String(localized: "Away")
+        }
+    }
+    static var placesTitle: String { String(localized: "Places") }
+    static var todayTitle: String { String(localized: "Today") }
+    static var usual: String { String(localized: "Usual equipment") }
+    static var saveHere: String { String(localized: "Save current") }
+    static var use: String { String(localized: "Use") }
+    static var nothingSaved: String { String(localized: "Nothing saved yet") }
+    static var note: String {
+        String(localized: "Save your selection for each place. Today's choice lasts until midnight; the plan, the swaps and the exercise list follow it.")
+    }
+}

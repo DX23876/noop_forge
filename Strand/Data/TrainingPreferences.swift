@@ -144,11 +144,18 @@ enum TrainingPreferences {
         return "\(whole.formatted(.number.precision(.fractionLength(0)))) \(selected.symbol)"
     }
 
-    /// An empty selection means that no equipment filter is active.
-    static var availableEquipment: Set<String> {
+    /// The usual selection, as chosen in Settings › Training.
+    static var usualEquipment: Set<String> {
         Set((UserDefaults.standard.stringArray(forKey: equipmentKey) ?? []).map {
             $0.lowercased()
         })
+    }
+
+    /// The equipment in effect today: today's other place (Q73, `EquipmentProfiles`) when one was chosen, else the
+    /// usual selection. An empty selection means that no equipment filter is active.
+    static var availableEquipment: Set<String> {
+        EquipmentProfiles.decode(UserDefaults.standard.string(forKey: EquipmentProfiles.settingsKey))
+            .effective(usual: usualEquipment, today: TrainingBlockState.dayKey(Date()))
     }
 
     /// Whether every piece of equipment the exercise lists is available. An empty selection disables

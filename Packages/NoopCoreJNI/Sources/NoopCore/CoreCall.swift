@@ -1125,6 +1125,9 @@ public enum CoreCall {
         case "training.hybridWeek":
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
+        case "training.equipment":
+            return CoreRead.json(CoreEquipment.read(usual: args["usual"] as? [String] ?? [],
+                                                    profiles: args["profiles"] as? String, today: string("day")))
         case "training.jointPain":
             return CoreRead.json(await CoreJointPain.report(store: store, exerciseId: string("exerciseId"),
                                                             reports: args["reports"] as? String,

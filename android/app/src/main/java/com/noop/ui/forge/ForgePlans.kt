@@ -542,8 +542,8 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
     // the exercise library already knows about, and the wearer's own weight step (Settings › Training).
     val prefs = remember(context) { NoopPrefs.of(context) }
     val equipment = remember(prefs) {
-        prefs.getString(AVAILABLE_EQUIPMENT, "").orEmpty()
-            .lineSequence().filter { it.isNotBlank() }.toList()
+        // Today's equipment (Q73), from the core, as the iPhone's builder reads it.
+        com.noop.core.CoreTraining.effectiveEquipment(context).toList()
     }
     val weightStepKg = remember(prefs) { TrainingStepPrefs.weightIncrementKg(context) }
     var days by remember { mutableStateOf(3) }

@@ -113,6 +113,7 @@ object BackupSettingsCodec {
         "fitness.fieldTests" to Kind.STRING,
         "training.jointPainReports" to Kind.STRING,
         "fitness.selfTests" to Kind.STRING,
+        "training.equipmentProfiles" to Kind.STRING,
     )
 
     /**
@@ -185,7 +186,7 @@ object BackupSettingsBridge {
                                             "notif.quietTimes", "cycle.context", "training.safety",
                                             "training.walkPlan", "training.runPlan", "training.detailMode",
                                             "training.bodyCare", "fitness.fieldTests", "training.jointPainReports",
-                                            "fitness.selfTests")
+                                            "fitness.selfTests", "training.equipmentProfiles")
     /** Whitelisted numbers `noop_prefs` keeps as floats under their canonical names (the Food page's goal). */
     internal val FLOAT_KEYS = listOf("food.goal.kcal", "food.goal.proteinPercent", "food.goal.carbsPercent",
                                      "food.goal.fatPercent")

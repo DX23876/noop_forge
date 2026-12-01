@@ -100,7 +100,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     var importFailed by remember { mutableStateOf(false) }
     LaunchedEffect(revision, availablePayload) {
         loaded = false
-        catalog = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrainingLibrary.catalog(available.toList()) }
+        catalog = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrainingLibrary.catalog(com.noop.core.CoreTraining.effectiveEquipment(context, availablePayload).toList()) }
         loaded = true
     }
     fun toggleFavorite(id: String) {

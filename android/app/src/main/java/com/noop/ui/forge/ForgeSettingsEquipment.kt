@@ -33,8 +33,64 @@ internal fun EquipmentSettingsPage(onBack: () -> Unit) {
     LaunchedEffect(Unit) { choices = withContext(Dispatchers.IO) { CoreProfile.equipmentChoices() }.orEmpty() }
     BackHandler(onBack = onBack)
 
+    // Q73: today's other place and the saved places, with the core's words.
+    var profiles by remember { mutableStateOf(prefs.getString("training.equipmentProfiles", null)) }
+    var places by remember { mutableStateOf<org.json.JSONObject?>(null) }
+    LaunchedEffect(profiles, selected) {
+        places = withContext(Dispatchers.IO) { com.noop.core.CoreTraining.equipmentRead(context, selected.toList()) }
+    }
+    fun editPlaces(change: (org.json.JSONObject) -> Unit) {
+        val o = runCatching { org.json.JSONObject(profiles ?: "{}") }.getOrDefault(org.json.JSONObject())
+        if (!o.has(EQ_SAVED)) o.put(EQ_SAVED, org.json.JSONObject())
+        change(o)
+        profiles = o.toString()
+        prefs.edit().putString("training.equipmentProfiles", profiles).apply()
+    }
+
     SettingsColumn {
         PageTitle(stringResource(R.string.fsp1_equipment_title), onBack)
+        places?.let { p ->
+            val today = java.time.LocalDate.now().toString()
+            val list = p.optJSONArray(EQ_PLACES)
+            SettingsCard(p.optString(EQ_TODAY_TITLE), null) {
+                val current = if (p.has(EQ_TODAY_PLACE) && !p.isNull(EQ_TODAY_PLACE)) p.optString(EQ_TODAY_PLACE) else null
+                ToggleRow(p.optString(EQ_USUAL), null, current == null) { on ->
+                    if (on) editPlaces { it.remove(EQ_TODAY_PLACE); it.remove(EQ_TODAY_DAY) }
+                }
+                if (list != null) for (i in 0 until list.length()) {
+                    val row = list.getJSONArray(i)
+                    if (row.optString(2).isEmpty()) continue
+                    RowDivider()
+                    ToggleRow(row.optString(1), null, current == row.optString(0)) { on ->
+                        editPlaces { if (on) it.put(EQ_TODAY_PLACE, row.optString(0)).put(EQ_TODAY_DAY, today) else { it.remove(EQ_TODAY_PLACE); it.remove(EQ_TODAY_DAY) } }
+                    }
+                }
+            }
+            SettingsCard(p.optString(EQ_PLACES_TITLE), null) {
+                if (list != null) for (i in 0 until list.length()) {
+                    val row = list.getJSONArray(i)
+                    if (i > 0) RowDivider()
+                    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f)) {
+                            androidx.compose.material3.Text(row.optString(1), style = Forge.type.body, color = Forge.colors.text)
+                            androidx.compose.material3.Text(row.optString(2).ifEmpty { p.optString(EQ_NOTHING_SAVED) },
+                                style = Forge.type.caption, color = Forge.colors.textSecondary)
+                        }
+                        androidx.compose.material3.TextButton(onClick = {
+                            editPlaces { it.getJSONObject(EQ_SAVED).put(row.optString(0), org.json.JSONArray(selected.sorted())) }
+                        }) { androidx.compose.material3.Text(p.optString(EQ_SAVE_HERE)) }
+                        if (row.optString(2).isNotEmpty()) androidx.compose.material3.TextButton(onClick = {
+                            val saved = org.json.JSONObject(profiles ?: "{}").optJSONObject(EQ_SAVED)?.optJSONArray(row.optString(0))
+                            if (saved != null) {
+                                selected = (0 until saved.length()).map(saved::getString).toSet()
+                                prefs.edit().putString(AVAILABLE_EQUIPMENT_KEY, selected.sorted().joinToString("\n")).apply()
+                            }
+                        }) { androidx.compose.material3.Text(p.optString(EQ_USE)) }
+                    }
+                }
+                androidx.compose.material3.Text(p.optString(EQ_NOTE), style = Forge.type.caption, color = Forge.colors.textTertiary)
+            }
+        }
         SettingsCard(null, null) {
             choices.forEachIndexed { index, id ->
                 if (index > 0) RowDivider()
@@ -48,3 +104,16 @@ internal fun EquipmentSettingsPage(onBack: () -> Unit) {
         }
     }
 }
+
+/** Field names of the core's `training.equipment` answer and of the stored places (`EquipmentProfiles`). */
+private const val EQ_TODAY_TITLE = "todayTitle"
+private const val EQ_PLACES_TITLE = "placesTitle"
+private const val EQ_SAVE_HERE = "saveHere"
+private const val EQ_USUAL = "usual"
+private const val EQ_USE = "use"
+private const val EQ_NOTHING_SAVED = "nothingSaved"
+private const val EQ_NOTE = "note"
+private const val EQ_TODAY_PLACE = "todayPlace"
+private const val EQ_TODAY_DAY = "todayDay"
+private const val EQ_PLACES = "places"
+private const val EQ_SAVED = "saved"
