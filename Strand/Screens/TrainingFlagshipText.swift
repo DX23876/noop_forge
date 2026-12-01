@@ -494,16 +494,23 @@ enum FitnessTestText {
     static var walkName: String { String(localized: "Walk a mile") }
     static var runName: String { String(localized: "Run 12 minutes") }
     static var walkHow: String {
-        String(localized: "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. Note the time and your pulse right at the end.")
+        String(localized: "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. NOOP measures the mile, takes your pulse at the end and buzzes.")
     }
     static var runHow: String {
-        String(localized: "Run as far as you can in 12 minutes on flat ground. Note the distance.")
+        String(localized: "Run as far as you can in 12 minutes on flat ground. NOOP measures the distance and buzzes when the time is up.")
     }
-    static var minutes: String { String(localized: "Minutes") }
-    static var seconds: String { String(localized: "Seconds") }
-    static var endPulse: String { String(localized: "Pulse at the end") }
-    static var meters: String { String(localized: "Metres") }
-    static var yourFitness: String { String(localized: "Your fitness (VO₂max)") }
+    static var strapNeeded: String { String(localized: "Wear your strap and allow your location.") }
+    static var start: String { String(localized: "Start the test") }
+    static func done(_ v: Double) -> String {
+        let value = v.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale))
+        return String(localized: "Fitness test done: \(value). Carry on or end the workout.")
+    }
+    static var noPulse: String {
+        String(localized: "No pulse at the end, so the walk test could not be counted. Wear your strap and try again.")
+    }
+    static var noRoute: String { String(localized: "No route was recorded, so the test could not be counted.") }
+    static func metersLeft(_ m: Int) -> String { String(localized: "Fitness test: \(m) m to go") }
+    static func timeLeft(_ t: String) -> String { String(localized: "Fitness test: \(t) to go") }
     static var warning: String {
         String(localized: "Stop if you feel dizzy, sick or pain in your chest. With a known heart condition, ask your doctor first. The walk test tends to read high when fitness is low.")
     }

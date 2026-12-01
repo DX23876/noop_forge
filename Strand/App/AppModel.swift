@@ -133,6 +133,10 @@ final class AppModel: ObservableObject {
     /// since; on End the window is scored via `StrainScorer` and saved as a `WorkoutRow` (source
     /// "manual"), which then shows in the Workouts view. The day's strain already counts this HR (it's
     /// the same live stream the store persists), so this is a per-session annotation, not a double-count.
+    /// The fitness test running inside the active workout (`AppModel+FitnessTest`, Q78), nil otherwise.
+    @Published var fitnessTest: FitnessTestRun?
+    /// Ticks the fitness test once a second, so the 12-minute run ends on time without a pulse arriving.
+    var fitnessTestTimer: Timer?
     @Published var activeWorkout: ActiveWorkout? {
         didSet { workoutSpeedDisplay.update(workoutID: activeWorkout?.id, speedMps: nil) }
     }
@@ -1194,6 +1198,7 @@ final class AppModel: ObservableObject {
         let ceilingCue = evaluateHRCeiling(smoothed, at: now)
         evaluateHRZoneTraining(smoothed, at: now, ceilingCue: ceilingCue)
         captureWorkoutSample()
+        evaluateFitnessTest(now: now, bpm: smoothed)
         evaluateStress()
     }
 

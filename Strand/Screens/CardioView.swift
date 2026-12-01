@@ -1177,38 +1177,17 @@ struct CardioView: View {
     }
 }
 
-/// The fitness test with the strap (Training Load plan §9.8, Q78): the one-mile walk or the 12-minute run,
-/// entered after it was done, turned into a VO₂max that heads the measured value for three months. The warnings
-/// come first; while the safety layer pauses tests, nothing can be saved.
+/// Starting the fitness test (Training Load plan §9.8, Q78; owner 2026-12-01: nothing typed): the one-mile walk
+/// or the 12-minute run, how to do it, the warnings, and one Start. The logger then measures the test itself
+/// (`AppModel.startFitnessTest`). While the safety layer pauses tests, or a workout already runs, it cannot start.
 struct FitnessTestSheet: View {
     var onSaved: () -> Void = {}
     @EnvironmentObject private var repo: Repository
-    @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var kind: FitnessFieldTests.Kind = .walkMile
-    @State private var minutes = ""
-    @State private var seconds = ""
-    @State private var pulse = ""
-    @State private var meters = ""
 
     private var paused: Bool { repo.trainingGuidance?.safety.noTests ?? false }
-    private var male: Bool {
-        profile.sex == "male" || (profile.sex != "female" && profile.bodyFormulaSex == "male")
-    }
-
-    private var result: Double? {
-        switch kind {
-        case .walkMile:
-            guard let m = Int(minutes), let p = Double(pulse) else { return nil }
-            let total = Double(m) + Double(Int(seconds) ?? 0) / 60
-            return FitnessFieldTests.walkMile(weightKg: profile.weightKg, age: profile.age, male: male,
-                                              minutes: total, endHeartRate: p)
-        case .cooper12:
-            return Double(meters).flatMap { FitnessFieldTests.cooper12(meters: $0) }
-        case .race:
-            return nil
-        }
-    }
 
     var body: some View {
         NavigationStack {
@@ -1221,40 +1200,26 @@ struct FitnessTestSheet: View {
                     .pickerStyle(.segmented)
                     Text(kind == .walkMile ? FitnessTestText.walkHow : FitnessTestText.runHow)
                         .font(StrandFont.subhead).fixedSize(horizontal: false, vertical: true)
-                }
-                Section {
-                    if kind == .walkMile {
-                        HStack {
-                            TextField(FitnessTestText.minutes, text: $minutes)
-                            Text(":")
-                            TextField(FitnessTestText.seconds, text: $seconds)
-                        }
-                        TextField(FitnessTestText.endPulse, text: $pulse)
-                    } else {
-                        TextField(FitnessTestText.meters, text: $meters)
-                    }
-                    if let result {
-                        LabeledContent(FitnessTestText.yourFitness, value: result.formatted(.number.precision(.fractionLength(1))))
-                    }
+                    Label(FitnessTestText.strapNeeded, systemImage: "applewatch.radiowaves.left.and.right")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 } footer: {
                     Text(paused ? FitnessTestText.paused : FitnessTestText.warning)
                 }
-                #if os(iOS)
-                .keyboardType(.numberPad)
-                #endif
+                Section {
+                    Button {
+                        model.startFitnessTest(kind)
+                        onSaved()
+                        dismiss()
+                    } label: {
+                        Label(FitnessTestText.start, systemImage: "play.fill")
+                            .font(StrandFont.body.weight(.semibold)).frame(maxWidth: .infinity)
+                    }
+                    .disabled(paused || model.activeWorkout != nil)
+                }
             }
             .navigationTitle(FitnessTestText.title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(TrainingFlagshipText.save) {
-                        guard let result else { return }
-                        FitnessFieldTests.record(.init(kind: kind, day: Repository.localDayKey(Date()), vo2max: result))
-                        onSaved()
-                        dismiss()
-                    }
-                    .disabled(result == nil || paused)
-                }
             }
         }
     }

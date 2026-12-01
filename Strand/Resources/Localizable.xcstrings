@@ -3137,6 +3137,198 @@
         }
       }
     },
+    "Fitness test done: %@. Carry on or end the workout." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness test done: %@. Carry on or end the workout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitnesstest fertig: %@. Mach weiter oder beende das Training."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba terminada: %@. Sigue o termina el entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test terminé : %@. Continue ou termine la séance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test completato: %@. Continua o termina l'allenamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test zakończony: %@. Kontynuuj lub zakończ trening."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste concluído: %@. Continua ou termina o treino."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тест завершён: %@. Продолжай или закончи тренировку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体能测试完成：%@。继续或结束训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "體能測試完成：%@。繼續或結束訓練。"
+          }
+        }
+      }
+    },
+    "Fitness test: %@ to go" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness test: %@ to go"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitnesstest: noch %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba: faltan %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test : encore %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test: mancano %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test: zostało %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste: faltam %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тест: осталось %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体能测试：还剩 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "體能測試：還剩 %@"
+          }
+        }
+      }
+    },
+    "Fitness test: %lld m to go" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness test: %lld m to go"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitnesstest: noch %lld m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba: faltan %lld m"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test : encore %lld m"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test: mancano %lld m"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test: zostało %lld m"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste: faltam %lld m"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тест: осталось %lld м"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体能测试：还剩 %lld 米"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "體能測試：還剩 %lld 公尺"
+          }
+        }
+      }
+    },
     "Follow my sleep window" : {
       "localizations" : {
         "en" : {
@@ -5569,6 +5761,134 @@
         }
       }
     },
+    "No pulse at the end, so the walk test could not be counted. Wear your strap and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pulse at the end, so the walk test could not be counted. Wear your strap and try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Ende fehlte der Puls, deshalb zählt der Gehtest nicht. Trag deinen Strap und versuch es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hubo pulso al final, así que la prueba no cuenta. Lleva tu Strap e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de pouls à la fin, le test de marche ne compte donc pas. Porte ton Strap et réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun polso alla fine, quindi il test non conta. Indossa lo Strap e riprova."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na końcu zabrakło tętna, więc test się nie liczy. Załóż Strap i spróbuj ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não houve pulso no fim, por isso o teste não conta. Usa o teu Strap e tenta de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В конце не было пульса, поэтому тест не засчитан. Надень Strap и попробуй снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束时没有心率，因此本次步行测试无效。请戴上 Strap 再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束時沒有心率，因此本次步行測試無效。請戴上 Strap 再試一次。"
+          }
+        }
+      }
+    },
+    "No route was recorded, so the test could not be counted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No route was recorded, so the test could not be counted."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde keine Strecke aufgezeichnet, deshalb zählt der Test nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró ninguna ruta, así que la prueba no cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun parcours n'a été enregistré, le test ne compte donc pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun percorso registrato, quindi il test non conta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano trasy, więc test się nie liczy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi registado nenhum percurso, por isso o teste não conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут не записан, поэтому тест не засчитан."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未记录到路线，因此测试无效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未記錄到路線，因此測試無效。"
+          }
+        }
+      }
+    },
     "No session in the coming days" : {
       "localizations" : {
         "en" : {
@@ -6909,6 +7229,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跑走結合"
+          }
+        }
+      }
+    },
+    "Run as far as you can in 12 minutes on flat ground. NOOP measures the distance and buzzes when the time is up." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run as far as you can in 12 minutes on flat ground. NOOP measures the distance and buzzes when the time is up."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lauf in 12 Minuten auf ebenem Weg so weit du kannst. NOOP misst die Strecke und vibriert, wenn die Zeit um ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corre lo más lejos que puedas en 12 minutos en terreno llano. NOOP mide la distancia y vibra cuando se acaba el tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cours le plus loin possible en 12 minutes sur terrain plat. NOOP mesure la distance et vibre quand le temps est écoulé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corri il più lontano possibile in 12 minuti in piano. NOOP misura la distanza e vibra allo scadere del tempo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biegnij jak najdalej przez 12 minut po płaskim terenie. NOOP zmierzy dystans i zawibruje, gdy czas minie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corre o mais longe que conseguires em 12 minutos em terreno plano. O NOOP mede a distância e vibra quando o tempo acabar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пробеги как можно дальше за 12 минут по ровной дороге. NOOP измерит дистанцию и завибрирует, когда время выйдет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在平地上 12 分钟内尽可能跑远。NOOP 会测量距离，并在时间到时振动提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在平地上 12 分鐘內盡可能跑遠。NOOP 會測量距離，並在時間到時振動提醒。"
           }
         }
       }
@@ -9765,6 +10149,70 @@
         }
       }
     },
+    "Start the test" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the test"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la prueba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer le test"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia il test"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij test"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar o teste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать тест"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始测试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始測試"
+          }
+        }
+      }
+    },
     "Stop and call your doctor or midwife if you notice bleeding, fluid leaking, regular painful contractions, dizziness, chest pain, a headache, breathlessness before you start, calf pain or swelling, or muscle weakness that affects your balance." : {
       "localizations" : {
         "en" : {
@@ -11335,6 +11783,70 @@
         }
       }
     },
+    "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. NOOP measures the mile, takes your pulse at the end and buzzes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. NOOP measures the mile, takes your pulse at the end and buzzes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh eine Meile (1,6 km) auf ebenem Weg so zügig wie möglich, ohne zu laufen. NOOP misst die Meile, nimmt am Ende deinen Puls und vibriert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camina una milla (1,6 km) en terreno llano lo más rápido que puedas, sin correr. NOOP mide la milla, toma tu pulso al final y vibra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche un mile (1,6 km) sur terrain plat aussi vite que possible, sans courir. NOOP mesure le mile, prend ton pouls à la fin et vibre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cammina un miglio (1,6 km) in piano il più velocemente possibile, senza correre. NOOP misura il miglio, rileva il polso alla fine e vibra."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przejdź milę (1,6 km) po płaskim terenie tak szybko, jak potrafisz, bez biegania. NOOP zmierzy milę, odczyta tętno na końcu i zawibruje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminha uma milha (1,6 km) em terreno plano o mais depressa que conseguires, sem correr. O NOOP mede a milha, regista o pulso no fim e vibra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пройди милю (1,6 км) по ровной дороге как можно быстрее, не переходя на бег. NOOP измерит милю, возьмёт пульс в конце и завибрирует."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在平地上尽可能快地步行一英里（1.6 公里），不要跑。NOOP 会测量这一英里，在结束时记录心率并振动提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在平地上盡可能快地步行一英里（1.6 公里），不要跑。NOOP 會測量這一英里，在結束時記錄心率並振動提醒。"
+          }
+        }
+      }
+    },
     "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. Note the time and your pulse right at the end." : {
       "localizations" : {
         "en" : {
@@ -11523,6 +12035,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步行計畫：進入第 %lld 級，共 %lld 級"
+          }
+        }
+      }
+    },
+    "Wear your strap and allow your location." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wear your strap and allow your location."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag deinen Strap und erlaube deinen Standort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva tu Strap y permite tu ubicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porte ton Strap et autorise ta position."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indossa lo Strap e consenti la posizione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Załóż Strap i zezwól na lokalizację."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa o teu Strap e permite a localização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надень Strap и разреши доступ к местоположению."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戴上你的 Strap，并允许使用位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戴上你的 Strap，並允許使用位置。"
           }
         }
       }
