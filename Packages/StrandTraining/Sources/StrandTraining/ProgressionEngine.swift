@@ -100,7 +100,9 @@ public enum TrainingProgressionEngine {
         guard [.successfulSession, .topOfRepRange].contains(p.reason),
               let weight = p.weightKg, let current = currentWeightKg, weight > current,
               let last, !last.targetReps.isEmpty, last.completedReps.count >= last.targetReps.count,
-              zip(last.completedReps, last.targetReps).allSatisfy({ $0 >= $1 + 2 }) else { return p }
+              // "Easy" is measured against the top of the rep range: in a double progression reaching the top is
+              // the ordinary step up, so only two past the top (or past a higher target) counts as clearly easy.
+              zip(last.completedReps, last.targetReps).allSatisfy({ $0 >= max($1, c.repsMax) + 2 }) else { return p }
         return ProgressionPrescription(weightKg: weight + c.weightIncrementKg, reps: p.reps, setCount: p.setCount,
                                        durationS: p.durationS, reason: .importantDate)
     }

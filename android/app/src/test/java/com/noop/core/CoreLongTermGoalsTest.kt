@@ -29,7 +29,7 @@ class CoreLongTermGoalsTest {
         assertTrue(page.band!!.points.isNotEmpty())
         assertTrue(page.statusText.isNotEmpty())
         assertTrue(page.insights.isNotEmpty())
-        assertEquals(24, page.raise.size)
+        assertEquals(48, page.raise.size)
         assertEquals(page.raise.map { it.value }.sorted(), page.raise.map { it.value })
         assertFalse(page.reached)
     }

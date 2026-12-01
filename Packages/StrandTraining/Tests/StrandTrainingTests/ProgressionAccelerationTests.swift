@@ -27,3 +27,16 @@ final class ProgressionAccelerationTests: XCTestCase {
         XCTAssertEqual(held.weightKg, 60)
     }
 }
+
+extension ProgressionAccelerationTests {
+    /// A double progression reaching the top of its range is the ordinary step, never a doubled one.
+    func testTheTopOfARepRangeIsNotClearlyEasy() {
+        let range = ProgressionConfiguration(policy: .doubleProgression, weightIncrementKg: 2.5, repsMin: 6, repsMax: 10)
+        let top = ProgressionPrescription(weightKg: 62.5, reps: 6, setCount: 3, reason: .topOfRepRange)
+        let atTop = ProgressionSession(weightKg: 60, completedReps: [10, 10, 10], targetReps: [6, 6, 6])
+        XCTAssertEqual(TrainingProgressionEngine.accelerated(top, last: atTop, configuration: range, currentWeightKg: 60), top)
+        let wellPast = ProgressionSession(weightKg: 60, completedReps: [12, 12, 13], targetReps: [6, 6, 6])
+        XCTAssertEqual(TrainingProgressionEngine.accelerated(top, last: wellPast, configuration: range,
+                                                             currentWeightKg: 60).weightKg, 65)
+    }
+}
