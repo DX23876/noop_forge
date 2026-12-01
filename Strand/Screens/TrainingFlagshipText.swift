@@ -549,6 +549,16 @@ enum FitnessProfileText {
         case .unknown: return String(localized: "Not enough measurements yet")
         }
     }
+    /// The short word on a dimension's chip; the card says once what it is compared with (`comparedWith`).
+    static func shortDirection(_ d: FitnessProfile.Direction) -> String {
+        switch d {
+        case .better: return String(localized: "Better")
+        case .same: return String(localized: "About the same")
+        case .worse: return String(localized: "Lower")
+        case .unknown: return String(localized: "Too few measurements")
+        }
+    }
+    static var comparedWith: String { String(localized: "Compared with 8 weeks ago") }
     /// The headline: the change that leads, or that nothing moved beyond what can be told apart.
     static func headline(_ p: FitnessProfile.Profile) -> String {
         guard let h = p.headline else {
@@ -568,6 +578,10 @@ enum WhatWorksText {
     static var intro: String {
         String(localized: "NOOP compares sessions with and without something, each against your own usual level. Most comparisons stay unclear for a long time. A clear answer needs about 40 sessions.")
     }
+
+    /// The two ends of the scale under a finding.
+    static var worseEnd: String { String(localized: "Worse") }
+    static var betterEnd: String { String(localized: "Better") }
 
     static func factor(_ id: WhatWorksFeed.PairId) -> String {
         switch id {

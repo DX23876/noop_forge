@@ -286,7 +286,7 @@ struct ForgeTrainingView: View {
             sectionHeader("Your week", link: "Goals", route: TabRoute.goals)
             GoalsContextCard(context: .training)
             // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
-            if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
+            if let guidance = repo.trainingGuidance { ForgeEnoughWeekCard(guidance: guidance) }
         }
     }
 

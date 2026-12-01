@@ -141,6 +141,8 @@ enum TrainingGuidanceText {
     // MARK: Enough
 
     static let enoughTitle = String(localized: "Enough this week")
+    static var activeMinutesLabel: String { String(localized: "Active minutes") }
+    static var strengthDaysLabel: String { String(localized: "Strength days") }
 
     static func minutesLine(_ week: EnoughWeek) -> String {
         String(localized: "\(week.equivalentMinutes) of \(week.target.minutesLow) active minutes")

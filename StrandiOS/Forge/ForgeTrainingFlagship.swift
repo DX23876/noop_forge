@@ -490,18 +490,17 @@ struct ForgeFitnessProfileCard: View {
                         Image(systemName: icon(profile.headline?.direction))
                             .font(.system(size: 24, weight: .semibold))
                             .foregroundStyle(tint(profile.headline?.direction)).accessibilityHidden(true)
-                        Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    ForEach(profile.changes, id: \.dimension) { c in
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(FitnessProfileText.name(c.dimension)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                            Spacer(minLength: 8)
-                            Text(FitnessProfileText.direction(c.direction)).font(ForgeFont.caption)
-                                .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent : ForgeColor.secondary)
-                                .multilineTextAlignment(.trailing)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(FitnessProfileText.comparedWith).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }
-                        .accessibilityElement(children: .combine)
+                    }
+                    VStack(spacing: 0) {
+                        ForEach(Array(profile.changes.enumerated()), id: \.element.dimension) { index, c in
+                            if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 44) }
+                            dimensionRow(c).padding(.vertical, 8)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -509,6 +508,46 @@ struct ForgeFitnessProfileCard: View {
             }
         }
         .task(id: "\(repo.refreshSeq)|\(history.workouts.count)") { await load() }
+    }
+
+    /// The dimension's symbol and the colour of its measure.
+    static func look(_ d: FitnessProfile.Dimension) -> (symbol: String, tint: Color) {
+        switch d {
+        case .endurance: return ("heart.fill", ForgeColor.effort)
+        case .strength: return ("dumbbell.fill", ForgeColor.trainingAccent)
+        case .movement: return ("figure.walk", ForgeColor.trainingData)
+        case .body: return ("ruler", ForgeColor.secondary)
+        }
+    }
+
+    private func dimensionRow(_ c: FitnessProfile.Change) -> some View {
+        let look = Self.look(c.dimension)
+        return HStack(spacing: 12) {
+            ForgeSymbolTile(symbol: look.symbol, tint: look.tint, size: 32)
+            Text(FitnessProfileText.name(c.dimension)).font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 8)
+            HStack(spacing: 4) {
+                Image(systemName: chipSymbol(c.direction)).font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
+                Text(FitnessProfileText.shortDirection(c.direction)).lineLimit(1)
+            }
+            .font(.system(.caption, design: .rounded, weight: .semibold))
+            .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
+                             : (c.direction == .worse ? ForgeColor.effort : ForgeColor.secondary))
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(Capsule().fill(ForgeColor.fill))
+            .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func chipSymbol(_ d: FitnessProfile.Direction) -> String {
+        switch d {
+        case .better: return "arrow.up.right"
+        case .worse: return "arrow.down.right"
+        case .same: return "equal"
+        case .unknown: return "hourglass"
+        }
     }
 
     private func icon(_ d: FitnessProfile.Direction?) -> String {
@@ -542,25 +581,42 @@ extension LadderPlan.Kind: @retroactive Identifiable {
 }
 #endif
 
-/// "What works for you" (Paket 5, Q50 to Q52): one row per pair, its factor and outcome, where it stands and what
-/// was seen. The findings come from `WhatWorksFeed`, the words from `WhatWorksText`, both shared with Android.
+/// "What works for you" (Paket 5, Q50 to Q52): one row per pair with its symbol, where it stands as a capsule and,
+/// once there is a finding, a scale from worse to better with the difference and its range; before that a line
+/// counting towards the first impression. The findings come from `WhatWorksFeed`, the words from `WhatWorksText`,
+/// both shared with Android.
 struct ForgeWhatWorksCard: View {
     let history: ResolvedStrengthHistory
     @EnvironmentObject private var repo: Repository
     @State private var findings: [WhatWorks.Finding] = []
+    @State private var explaining = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !findings.isEmpty {
-                Text(WhatWorksText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 4).padding(.top, 12)
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(findings, id: \.id) { f in
-                        if let id = WhatWorksFeed.PairId(rawValue: f.id) { row(id, f) }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(WhatWorksText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button { explaining.toggle() } label: {
+                        Image(systemName: "info.circle").font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(ForgeColor.secondary).frame(width: 44, height: 44)
                     }
-                    Text(WhatWorksText.intro).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("About this"))
+                    .popover(isPresented: $explaining) {
+                        Text(WhatWorksText.intro).font(ForgeFont.body).padding(16).frame(maxWidth: 320)
+                            .fixedSize(horizontal: false, vertical: true).presentationCompactAdaptation(.popover)
+                    }
+                }
+                .padding(.leading, 4).padding(.top, 4)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(findings.enumerated()), id: \.element.id) { index, f in
+                        if let id = WhatWorksFeed.PairId(rawValue: f.id) {
+                            if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 48) }
+                            row(id, f).padding(.vertical, 12)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -569,20 +625,112 @@ struct ForgeWhatWorksCard: View {
         .task(id: "\(repo.refreshSeq)|\(history.workouts.count)") { await load() }
     }
 
+    /// The pair's symbol and the colour of the measure it is about (Charge, training, sleep).
+    static func look(_ id: WhatWorksFeed.PairId) -> (symbol: String, tint: Color) {
+        switch id {
+        case .alcoholRecovery: return ("wineglass.fill", ForgeColor.charge)
+        case .sleepDebtStrength: return ("bed.double.fill", ForgeColor.trainingAccent)
+        case .sleepEffort: return ("moon.zzz.fill", ForgeColor.trainingAccent)
+        case .caffeineStrength: return ("cup.and.saucer.fill", ForgeColor.trainingAccent)
+        case .lateTrainingSleep: return ("moon.stars.fill", ForgeColor.rest)
+        }
+    }
+
     private func row(_ id: WhatWorksFeed.PairId, _ f: WhatWorks.Finding) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(WhatWorksText.factor(id)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                Spacer(minLength: 8)
-                Text(WhatWorksText.stage(f.stage)).font(ForgeFont.caption)
-                    .foregroundStyle(f.stage == .clear ? ForgeColor.trainingAccent : ForgeColor.secondary)
-                    .multilineTextAlignment(.trailing)
+        let look = Self.look(id)
+        return HStack(alignment: .top, spacing: 12) {
+            ForgeSymbolTile(symbol: look.symbol, tint: look.tint, size: 36)
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(WhatWorksText.factor(id)).font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(ForgeColor.text)
+                    Label(WhatWorksText.outcome(id), systemImage: "arrow.turn.down.right")
+                        .labelStyle(OutcomeLabel())
+                }
+                stageCapsule(f.stage, tint: look.tint)
+                if f.stage == .notEnough {
+                    CountLine(done: min(f.sessionsWith, f.sessionsWithout), of: WhatWorks.minimumPerSide, tint: look.tint)
+                } else if let d = f.difference, let lo = f.low, let hi = f.high {
+                    EffectScale(difference: d, low: lo, high: hi, tint: f.stage == .clear ? look.tint : ForgeColor.secondary)
+                }
+                Text(WhatWorksText.detail(f)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Text(WhatWorksText.outcome(id)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            Text(WhatWorksText.detail(f)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func stageCapsule(_ stage: WhatWorks.Stage, tint: Color) -> some View {
+        let clear = stage == .clear
+        let symbol: String = {
+            switch stage {
+            case .notEnough: return "hourglass"
+            case .firstImpression: return "eye"
+            case .unclear: return "equal"
+            case .clear: return "checkmark.seal.fill"
+            }
+        }()
+        return Label(WhatWorksText.stage(stage), systemImage: symbol)
+            .font(.system(.caption, design: .rounded, weight: .semibold))
+            .labelStyle(.titleAndIcon)
+            .lineLimit(1)
+            .foregroundStyle(clear ? ForgeSymbolTile.glyph(on: tint, dark: true) : ForgeColor.text.opacity(0.75))
+            .padding(.horizontal, 8).frame(minHeight: 24)
+            .background(Capsule().fill(clear ? AnyShapeStyle(tint) : AnyShapeStyle(ForgeColor.fill)))
+    }
+
+    private struct OutcomeLabel: LabelStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            HStack(spacing: 4) {
+                configuration.icon.font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
+                configuration.title.font(ForgeFont.caption)
+            }
+            .foregroundStyle(ForgeColor.secondary)
+        }
+    }
+
+    /// Counting towards the first impression: the smaller side against the eight each side needs.
+    private struct CountLine: View {
+        let done: Int, of: Int, tint: Color
+        var body: some View {
+            HStack(spacing: 4) {
+                ForEach(0..<of, id: \.self) { i in
+                    Capsule().fill(i < done ? AnyShapeStyle(tint) : AnyShapeStyle(ForgeColor.fill)).frame(height: 6)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// A scale from worse to better: the zero line in the middle, the range as a band, the difference as a dot.
+    private struct EffectScale: View {
+        let difference: Double, low: Double, high: Double, tint: Color
+        var body: some View {
+            VStack(spacing: 4) {
+                GeometryReader { geo in
+                    let span = max(abs(low), abs(high), abs(difference), 0.5) * 1.15
+                    let w = geo.size.width
+                    let x: (Double) -> CGFloat = { CGFloat(($0 / span + 1) / 2) * w }
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(ForgeColor.fill).frame(height: 6)
+                        Capsule().fill(tint.opacity(0.35))
+                            .frame(width: max(x(high) - x(low), 6), height: 6).offset(x: x(low))
+                        Rectangle().fill(ForgeColor.secondary).frame(width: 2, height: 14).offset(x: w / 2 - 1)
+                        Circle().fill(tint).overlay(Circle().stroke(ForgeColor.card, lineWidth: 2))
+                            .frame(width: 14, height: 14).offset(x: x(difference) - 7)
+                    }
+                    .frame(height: 14)
+                }
+                .frame(height: 14)
+                HStack {
+                    Text(WhatWorksText.worseEnd)
+                    Spacer()
+                    Text(WhatWorksText.betterEnd)
+                }
+                .font(.system(.caption2, weight: .medium)).foregroundStyle(ForgeColor.tertiary)
+            }
+            .accessibilityHidden(true)
+        }
     }
 
     private func load() async {
@@ -596,5 +744,100 @@ struct ForgeWhatWorksCard: View {
                                                               templates: history.templates, tzOffsetSeconds: offset) }
         findings = WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, tzOffsetSeconds: offset,
                                           today: today)
+    }
+}
+
+/// "Enough this week" in the Forge look (Q6, Q20, Q33): the week's active minutes as a bar towards the target and
+/// its strength days as one dot per day, each with its symbol; the counting rule sits behind the info button.
+/// The macOS screen keeps `TrainingEnoughCard`; both read the same `EnoughWeek` and the same words.
+struct ForgeEnoughWeekCard: View {
+    let guidance: TrainingGuidanceReader.Snapshot
+    @State private var showsRule = false
+
+    var body: some View {
+        if let week = guidance.thisWeek {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(TrainingGuidanceText.enoughTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                    Spacer(minLength: 8)
+                    Button { withAnimation(.snappy) { showsRule.toggle() } } label: {
+                        Image(systemName: showsRule ? "info.circle.fill" : "info.circle")
+                            .font(.body).foregroundStyle(ForgeColor.secondary)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).padding(.vertical, -12)
+                    .accessibilityLabel(Text("What this means"))
+                }
+                HStack(alignment: .top, spacing: 16) {
+                    measure(symbol: "figure.run", tint: ForgeColor.trainingAccent,
+                            value: week.equivalentMinutes, target: week.target.minutesLow, unit: String(localized: "min"),
+                            label: TrainingGuidanceText.activeMinutesLabel,
+                            spoken: TrainingGuidanceText.minutesLine(week)) {
+                        bar(Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)), tint: ForgeColor.trainingAccent)
+                    }
+                    measure(symbol: "dumbbell.fill", tint: ForgeColor.effort,
+                            value: week.strengthDays, target: week.target.strengthDaysLow, unit: nil,
+                            label: TrainingGuidanceText.strengthDaysLabel,
+                            spoken: TrainingGuidanceText.strengthLine(week)) {
+                        dots(week.strengthDays, of: max(1, week.target.strengthDaysLow), tint: ForgeColor.effort)
+                    }
+                }
+                let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
+                             week.target.balanceHint ? TrainingGuidanceText.balanceHint : nil].compactMap { $0 }
+                if !notes.isEmpty || guidance.carried {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if guidance.carried {
+                            Label(TrainingGuidanceText.carried, systemImage: "checkmark.circle.fill")
+                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.trainingAccent)
+                        }
+                        ForEach(notes, id: \.self) { Text($0).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+                    }
+                }
+                if showsRule {
+                    Text(TrainingGuidanceText.enoughCaption).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .forgeCard(radius: ForgeRadius.card, padding: 16)
+        }
+    }
+
+    private func measure<Meter: View>(symbol: String, tint: Color, value: Int, target: Int, unit: String?,
+                                      label: String, spoken: String, @ViewBuilder meter: () -> Meter) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                ForgeSymbolTile(symbol: symbol, tint: tint, size: 28)
+                Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: "\(value)").font(.system(.title2, design: .rounded, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text).contentTransition(.numericText())
+                Text(verbatim: "/ \(target)" + (unit.map { " " + $0 } ?? ""))
+                    .font(.system(.subheadline, design: .rounded)).foregroundStyle(ForgeColor.secondary)
+            }
+            meter()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(spoken))
+    }
+
+    private func bar(_ fraction: Double, tint: Color) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(ForgeColor.fill)
+                Capsule().fill(tint).frame(width: max(fraction > 0 ? 6 : 0, geo.size.width * min(1, fraction)))
+            }
+        }
+        .frame(height: 6)
+    }
+
+    private func dots(_ done: Int, of target: Int, tint: Color) -> some View {
+        HStack(spacing: 4) {
+            ForEach(0..<target, id: \.self) { i in
+                Capsule().fill(i < done ? AnyShapeStyle(tint) : AnyShapeStyle(ForgeColor.fill)).frame(height: 6)
+            }
+        }
     }
 }
