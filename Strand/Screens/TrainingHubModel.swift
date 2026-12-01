@@ -102,6 +102,12 @@ final class TrainingHubModel: ObservableObject {
         return plan.routines(day: day, weekday: weekday)
     }
 
+    /// The block report's "carry on" (Q46): the followed plan's block runs again from today.
+    func restartBlock(_ program: TrainingProgram, repo: Repository) async {
+        _ = try? await repo.restartNativeTrainingBlock(programId: program.id, day: Repository.localDayKey(Date()))
+        await refreshPlans(repo: repo)
+    }
+
     /// What is followed and what is held, read again after any write that can change either. One
     /// helper rather than two lines at every call site, so a mutator cannot refresh one and forget
     /// the other and leave the plan list disagreeing with the week.

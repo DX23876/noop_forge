@@ -1098,6 +1098,12 @@ final class Repository: ObservableObject {
         try await store.finishTrainingBlockRun(programId: programId, day: day)
     }
 
+    /// Runs a followed plan's block again from `day` (the block report's "carry on").
+    func restartNativeTrainingBlock(programId: UUID, day: String) async throws -> Bool {
+        guard let store = await ensureStore() else { throw RepositoryTrainingError.storeUnavailable }
+        return try await store.restartTrainingBlock(programId: programId, day: day, now: Int(Date().timeIntervalSince1970))
+    }
+
     func nativeTrainingBlockRuns(programId: UUID? = nil) async -> [TrainingBlockRun] {
         guard let store = await ensureStore() else { return [] }
         return (try? await store.trainingBlockRuns(programId: programId)) ?? []

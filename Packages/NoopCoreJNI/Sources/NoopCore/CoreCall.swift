@@ -975,6 +975,10 @@ public enum CoreCall {
                 weightStepKg: (args["weightStepKg"] as? NSNumber)?.doubleValue ?? 2.5)
             else { return ok(false) }
             return CoreRead.json(["id": id])
+        case "plans.restartBlock":
+            guard let id = UUID(uuidString: string("id")) else { return ok(false) }
+            return ok((try? await store.restartTrainingBlock(programId: id, day: string("day"),
+                                                              now: Int(Date().timeIntervalSince1970))) ?? false)
         case "plans.blockRuns":
             let weight = (args["weightKg"] as? NSNumber)?.doubleValue
             return CoreRead.json(await CorePlans.blockRuns(store: store, planId: string("id"),

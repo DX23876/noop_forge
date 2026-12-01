@@ -153,7 +153,8 @@ private fun planSubtitle(plan: CorePlans.Plan): String {
 // MARK: - One plan
 
 @Composable
-internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePlans.Plan) -> Unit) {
+internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePlans.Plan) -> Unit,
+                             onNewGoal: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<CorePlans.Plan?>(null) }
@@ -233,7 +234,23 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                 current.ifThenLine?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.text) }
             }
         }
-        current.block?.let { block -> BlockCard(block) }
+        current.block?.let { block ->
+            BlockCard(block)
+            // Q46: the three ways on from a finished block, as the iPhone's block card offers them.
+            if (block.isFinished && current.isActive) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    androidx.compose.material3.OutlinedButton(onClick = {
+                        scope.launch { core(context) { CorePlans.restartBlock(current.id) }; reload++ }
+                    }) { Text(stringResource(R.string.forge_plan_carry_on)) }
+                    androidx.compose.material3.OutlinedButton(onClick = { onEdit(current) }) {
+                        Text(stringResource(R.string.forge_plan_adjust))
+                    }
+                    androidx.compose.material3.OutlinedButton(onClick = onNewGoal) {
+                        Text(stringResource(R.string.forge_plan_new_goal))
+                    }
+                }
+            }
+        }
         runs.firstOrNull { it.endedOn == null }?.let { RunCard(stringResource(R.string.forge_plan_this_block), it) }
 
         if (current.notes != null || current.sessionsPerWeek != null || current.cardioMinutesPerWeek != null) {

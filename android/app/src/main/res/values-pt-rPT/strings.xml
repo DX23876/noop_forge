@@ -8486,4 +8486,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_plan_urgency_note">Um objetivo a longo prazo mantém um ritmo calmo. Uma data importante faz o plano dizer mais vezes como está a correr.</string>
     <string name="forge_plan_not_yet">Ainda não</string>
     <string name="forge_plan_last_week">Semana passada</string>
+    <string name="forge_plan_carry_on">Continuar</string>
+    <string name="forge_plan_adjust">Ajustar</string>
+    <string name="forge_plan_new_goal">Novo objetivo</string>
 </resources>

@@ -8557,4 +8557,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_plan_urgency_note">Cel długoterminowy utrzymuje spokojne tempo. Ważna data sprawia, że plan częściej mówi, jak idzie.</string>
     <string name="forge_plan_not_yet">Jeszcze nie</string>
     <string name="forge_plan_last_week">Zeszły tydzień</string>
+    <string name="forge_plan_carry_on">Kontynuuj</string>
+    <string name="forge_plan_adjust">Dostosuj</string>
+    <string name="forge_plan_new_goal">Nowy cel</string>
 </resources>

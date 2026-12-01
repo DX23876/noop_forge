@@ -8491,4 +8491,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_plan_urgency_note">Un objectif à long terme garde un rythme calme. Une date importante fait que le plan dit plus souvent où tu en es.</string>
     <string name="forge_plan_not_yet">Pas encore</string>
     <string name="forge_plan_last_week">La semaine dernière</string>
+    <string name="forge_plan_carry_on">Continuer</string>
+    <string name="forge_plan_adjust">Ajuster</string>
+    <string name="forge_plan_new_goal">Nouvel objectif</string>
 </resources>

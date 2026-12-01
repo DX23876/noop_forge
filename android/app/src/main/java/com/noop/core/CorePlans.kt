@@ -159,6 +159,10 @@ object CorePlans {
     fun activate(id: String): Boolean =
         call("plans.activate", JSONObject().put("id", id).put("day", today()))?.contains("true") == true
 
+    /** Runs a followed plan's block again from today (the block report's "carry on", Q46). */
+    fun restartBlock(id: String): Boolean =
+        call("plans.restartBlock", JSONObject().put("id", id).put("day", today()))?.contains("true") == true
+
     fun deactivate(id: String): Boolean =
         call("plans.deactivate", JSONObject().put("id", id).put("day", today()))?.contains("true") == true
 

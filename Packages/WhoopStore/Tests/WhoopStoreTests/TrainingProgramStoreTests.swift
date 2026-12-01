@@ -119,6 +119,29 @@ final class TrainingProgramStoreTests: XCTestCase {
         XCTAssertEqual(runs[0].outcome, .abandoned)
     }
 
+    /// "Carry on" after a block report runs the block again from today; the finished run stays as it was.
+    func testRestartingABlockOpensANewRunFromToday() async throws {
+        let store = try await WhoopStore.inMemory()
+        let plan = TrainingProgram(title: "Eight weeks", block: TrainingProgramBlock(weeks: 8))
+        try await store.upsertTrainingProgram(plan)
+        try await store.activateTrainingProgram(id: plan.id, day: "2026-10-01", now: 1_000)
+        try await store.finishTrainingBlockRun(programId: plan.id, day: "2026-11-26")
+
+        let restarted = try await store.restartTrainingBlock(programId: plan.id, day: "2026-12-01", now: 2_000)
+        XCTAssertTrue(restarted)
+        let runs = try await store.trainingBlockRuns(programId: plan.id)
+        XCTAssertEqual(runs.map(\.startedOn), ["2026-10-01", "2026-12-01"])
+        XCTAssertEqual(runs[0].outcome, .finished)
+        XCTAssertNil(runs[1].endedOn)
+        let saved = try await store.trainingPrograms().first { $0.id == plan.id }
+        XCTAssertEqual(saved?.block?.startedOn, "2026-12-01")
+
+        let resting = TrainingProgram(title: "Resting", block: TrainingProgramBlock(weeks: 4))
+        try await store.upsertTrainingProgram(resting)
+        let ignored = try await store.restartTrainingBlock(programId: resting.id, day: "2026-12-01", now: 2_000)
+        XCTAssertFalse(ignored)
+    }
+
     /// Deleting a plan takes its routines and its week with it. Logged workouts are a different
     /// thing entirely and stay, which is what the delete dialog has always promised for a routine.
     func testDeletingAPlanRemovesItsRoutinesAndDaysAndLeavesTheOtherPlanAlone() async throws {

@@ -8517,4 +8517,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_plan_urgency_note">Долгосрочная цель держит спокойный темп. Важная дата заставляет план чаще говорить, как идут дела.</string>
     <string name="forge_plan_not_yet">Пока нет</string>
     <string name="forge_plan_last_week">Прошлая неделя</string>
+    <string name="forge_plan_carry_on">Продолжить</string>
+    <string name="forge_plan_adjust">Изменить</string>
+    <string name="forge_plan_new_goal">Новая цель</string>
 </resources>

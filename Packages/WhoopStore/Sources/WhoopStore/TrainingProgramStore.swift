@@ -157,6 +157,24 @@ extension WhoopStore {
         }
     }
 
+    /// Runs a followed plan's block again from `day` (Q46's "carry on" after a block report): the block starts
+    /// counting anew and a new run opens; the run before it stays closed as it was. Nothing happens for a plan that
+    /// is resting or has no block.
+    @discardableResult
+    public func restartTrainingBlock(programId: UUID, day: String, now: Int) async throws -> Bool {
+        try syncWrite { db in
+            guard var program = try Self.readPrograms(db).first(where: { $0.id == programId }),
+                  program.isActive, var block = program.block else { return false }
+            try Self.closeBlockRun(programId: program.id, day: day, outcome: .finished, in: db)
+            block.startedOn = day
+            program.block = block
+            program.updatedAt = now
+            try Self.writeProgram(program, in: db)
+            try Self.openBlockRun(program: program, block: block, day: day, in: db)
+            return true
+        }
+    }
+
     @discardableResult
     public func deactivateTrainingProgram(id: UUID, day: String, now: Int) async throws -> Bool {
         try syncWrite { db in

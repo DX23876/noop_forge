@@ -168,6 +168,8 @@ struct TrainingProgramDetailView: View {
     @State private var dailyProtein: [(day: String, grams: Double)] = []
     @State private var editing = false
     @State private var confirmingDelete = false
+    /// The block report's "new goal": the plan builder, opened from here.
+    @State private var buildingNext = false
 
     /// The plan as the model holds it now, so activating or editing it updates this page.
     private var current: TrainingProgram { model.program(program.id) ?? program }
@@ -201,6 +203,9 @@ struct TrainingProgramDetailView: View {
             }
         }
         .task(id: plansFingerprint) { await reload() }
+        .sheet(isPresented: $buildingNext) {
+            NavigationStack { TrainingPlanBuilderView(model: model) { _ in buildingNext = false } }
+        }
         .sheet(isPresented: $editing) {
             NavigationStack {
                 TrainingProgramEditorView(program: current) { updated in
@@ -389,6 +394,18 @@ struct TrainingProgramDetailView: View {
                 if state.isFinished {
                     Text("Nothing has changed by itself. Run it again, build the next one, or follow another plan.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    // Q46: the three ways on from a block report, each one tap.
+                    HStack(spacing: NoopMetrics.space2) {
+                        Button {
+                            Task {
+                                await model.restartBlock(current, repo: repo)
+                                await reload()
+                            }
+                        } label: { Label("Carry on", systemImage: "arrow.clockwise") }
+                        Button { editing = true } label: { Label("Adjust", systemImage: "slider.horizontal.3") }
+                        Button { buildingNext = true } label: { Label("New goal", systemImage: "target") }
+                    }
+                    .buttonStyle(.bordered).font(StrandFont.caption)
                 } else if state.isDeload {
                     Text("A lighter week: this week's sessions are prescribed at \(Int((state.loadFactor * 100).rounded())) % of their load.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)

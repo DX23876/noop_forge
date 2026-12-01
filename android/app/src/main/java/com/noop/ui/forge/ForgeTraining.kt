@@ -530,7 +530,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         onNewPlan = { page = TrainingPage.PlanEditor(null) })
                     is TrainingPage.PlanDetail -> ForgePlanDetail(
                         open.id, onBack = { page = TrainingPage.Plans },
-                        onEdit = { page = TrainingPage.PlanEditor(it) })
+                        onEdit = { page = TrainingPage.PlanEditor(it) },
+                        onNewGoal = { page = TrainingPage.PlanBuilder })
                     TrainingPage.PlanBuilder -> ForgePlanBuilder(
                         onBack = { page = TrainingPage.Plans },
                         onSaved = { page = TrainingPage.PlanDetail(it) })

@@ -8508,4 +8508,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_plan_urgency_note">Ein langfristiges Ziel hält ein ruhiges Tempo. Ein wichtiges Datum lässt den Plan öfter sagen, wie es läuft.</string>
     <string name="forge_plan_not_yet">Noch nicht</string>
     <string name="forge_plan_last_week">Letzte Woche</string>
+    <string name="forge_plan_carry_on">Weitermachen</string>
+    <string name="forge_plan_adjust">Anpassen</string>
+    <string name="forge_plan_new_goal">Neues Ziel</string>
 </resources>
