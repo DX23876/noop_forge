@@ -4097,6 +4097,134 @@
         }
       }
     },
+    "Heavy legs on %@ come close before your key run on %@. %@ would suit better." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy legs on %@ come close before your key run on %@. %@ would suit better."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwere Beine am %1$@ liegen kurz vor deinem wichtigen Lauf am %2$@. Der %3$@ passt besser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las piernas pesadas del %1$@ quedan cerca de tu carrera clave del %2$@. El %3$@ encajaría mejor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jambes lourdes du %1$@ tombent juste avant ta sortie clé du %2$@. Le %3$@ conviendrait mieux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le gambe pesanti di %1$@ arrivano poco prima della tua corsa chiave di %2$@. %3$@ andrebbe meglio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciężkie nogi w %1$@ wypadają tuż przed kluczowym biegiem w %2$@. %3$@ pasowałby lepiej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As pernas pesadas de %1$@ ficam perto da tua corrida principal de %2$@. %3$@ seria melhor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тяжёлые ноги в %1$@ стоят прямо перед ключевой пробежкой в %2$@. %3$@ подойдёт лучше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的腿部重训离 %2$@ 的关键跑太近。%3$@ 会更合适。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的腿部重訓離 %2$@ 的關鍵跑太近。%3$@ 會更合適。"
+          }
+        }
+      }
+    },
+    "Heavy legs on %@ come close before your key run on %@. Two days between them suit your legs better." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy legs on %@ come close before your key run on %@. Two days between them suit your legs better."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwere Beine am %1$@ liegen kurz vor deinem wichtigen Lauf am %2$@. Zwei Tage dazwischen tun deinen Beinen besser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las piernas pesadas del %1$@ quedan cerca de tu carrera clave del %2$@. Dos días entre ambos sientan mejor a tus piernas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jambes lourdes du %1$@ tombent juste avant ta sortie clé du %2$@. Deux jours entre les deux conviennent mieux à tes jambes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le gambe pesanti di %1$@ arrivano poco prima della tua corsa chiave di %2$@. Due giorni in mezzo fanno meglio alle gambe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciężkie nogi w %1$@ wypadają tuż przed kluczowym biegiem w %2$@. Dwa dni przerwy lepiej służą nogom."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As pernas pesadas de %1$@ ficam perto da tua corrida principal de %2$@. Dois dias entre elas fazem melhor às pernas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тяжёлые ноги в %1$@ стоят прямо перед ключевой пробежкой в %2$@. Два дня между ними лучше для ног."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的腿部重训离 %2$@ 的关键跑太近。两者之间隔两天对腿更好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 的腿部重訓離 %2$@ 的關鍵跑太近。兩者之間隔兩天對腿更好。"
+          }
+        }
+      }
+    },
     "Hip" : {
       "localizations" : {
         "en" : {

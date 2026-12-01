@@ -47,3 +47,16 @@ final class HybridWeekTests: XCTestCase {
         XCTAssertEqual(HybridWeek.taperedSets(10, weeksToRace: nil), 10)
     }
 }
+
+final class HybridWeekPlanTests: XCTestCase {
+    func testRunDaysBecomeKeyByLongOrHarder() {
+        let long = PlannedDay(id: "a", day: "2026-12-06", source: .runPlan, intent: .easy, family: .running,
+                              title: "race-long", durationMin: 70, detail: nil, createdAt: 0, updatedAt: 0)
+        let easy = PlannedDay(id: "b", day: "2026-12-03", source: .runPlan, intent: .easy, family: .running,
+                              title: "race-easy", durationMin: 40, detail: nil, createdAt: 0, updatedAt: 0)
+        let week = HybridWeek.planned(routines: [:], exercises: [:], runs: [long, easy])
+        XCTAssertEqual(week.map(\.weekday), [.thursday, .sunday])
+        XCTAssertEqual(week.last?.item, .run(key: true, minutes: 70))
+        XCTAssertEqual(week.first?.item, .run(key: false, minutes: 40))
+    }
+}

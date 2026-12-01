@@ -20,6 +20,8 @@ struct ForgeWeekPlanView: View {
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
     @State private var rows: [WorkoutRow] = []
     @State private var scrolledPast = false
+    /// Heavy leg days too close before a key run (Q73), each with the day that would suit better.
+    @State private var conflicts: [HybridWeek.Conflict] = []
 
     private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
@@ -67,6 +69,17 @@ struct ForgeWeekPlanView: View {
                 ForgeDetailHeader(overline: nil, title: String(localized: "This week's plan"),
                                   scrolledPast: $scrolledPast, picture: PagePicture(symbol: "calendar", accent: "checkmark", tint: .blue))
                 effortColumns(week)
+                if !conflicts.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(conflicts.enumerated()), id: \.offset) { _, c in
+                            Label(HybridWeekText.conflict(c), systemImage: "figure.run")
+                                .font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+                }
                 ForgeSectionTitle(title: "This week")
                 ForgeGroup {
                     ForEach(Array(week.enumerated()), id: \.element.id) { index, day in
@@ -95,7 +108,20 @@ struct ForgeWeekPlanView: View {
         .task(id: repo.refreshSeq) {
             await hub.load(repo: repo, session: session, weekStartsOn: weekStart)
             rows = await repo.workoutRows(days: 8, reconcileHrCap: 0)
+            await loadConflicts()
         }
+    }
+
+    /// Strength and running together (Q73): the week's routines and running-plan days through `HybridWeek`.
+    private func loadConflicts() async {
+        guard let store = await repo.storeHandle(), let first = days.first, let last = days.last else { return }
+        let runs = (try? await store.plannedDays(from: Repository.localDayKey(first), to: Repository.localDayKey(last),
+                                                 source: .runPlan)) ?? []
+        let byDay = Dictionary(days.map { (PlannedWeek.weekday(of: Repository.localDayKey($0)), hub.routines(on: $0)) },
+                               uniquingKeysWith: { a, _ in a })
+        let exercises = Dictionary(hub.exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        conflicts = HybridWeek.conflicts(HybridWeek.planned(routines: byDay, exercises: exercises,
+                                                            runs: runs.filter { $0.status == .planned || $0.status == .moved }))
     }
 
     // MARK: Effort per day

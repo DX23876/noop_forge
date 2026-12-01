@@ -81,4 +81,33 @@ public enum HybridWeek {
         }
         return max(1, Int((Double(sets) * share).rounded()))
     }
+
+    // MARK: From the plan
+
+    /// Whether a day's routines lean on the legs: more than half their sets work leg muscles (the rule
+    /// `PlanReview` uses for heavy days back to back).
+    public static func leansOnLegs(_ routines: [TrainingRoutine], exercises: [String: TrainingExercise]) -> Bool {
+        var legs = 0.0, total = 0.0
+        for routine in routines {
+            for (muscleId, sets) in TrainingMuscleProjection.routine(routine, exercises: exercises) {
+                total += sets
+                if TrainingBodyRegion.forMuscle(muscleId) == .legs { legs += sets }
+            }
+        }
+        return total > 0 && legs / total > 0.5
+    }
+
+    /// The week as the conflict check reads it: each weekday's routines and the running plan's days. A run is key
+    /// when it is the long run or a harder session (`LadderProgress` steps "race-long", or an intent above easy).
+    public static func planned(routines: [TrainingWeekday: [TrainingRoutine]], exercises: [String: TrainingExercise],
+                               runs: [PlannedDay]) -> [Planned] {
+        let strength = routines.filter { !$0.value.isEmpty }.map { day, list in
+            Planned(weekday: day, item: .strength(legsHeavy: leansOnLegs(list, exercises: exercises), minutes: 0))
+        }
+        let running = runs.map { r in
+            Planned(weekday: PlannedWeek.weekday(of: r.day),
+                    item: .run(key: r.intent != .easy || r.title.hasSuffix("long"), minutes: r.durationMin ?? 0))
+        }
+        return (strength + running).sorted { $0.weekday.rawValue < $1.weekday.rawValue }
+    }
 }

@@ -518,3 +518,14 @@ enum FitnessTestText {
         String(localized: "Tests pause while a warning sign is open, during pregnancy and after the birth.")
     }
 }
+
+/// The words of the strength-and-running week (Q73), shared with the Android core.
+enum HybridWeekText {
+    static func conflict(_ c: HybridWeek.Conflict) -> String {
+        let heavy = TrainingFlagshipText.weekdayName(c.strengthDay), run = TrainingFlagshipText.weekdayName(c.runDay)
+        if let to = c.moveTo {
+            return String(localized: "Heavy legs on \(heavy) come close before your key run on \(run). \(TrainingFlagshipText.weekdayName(to)) would suit better.")
+        }
+        return String(localized: "Heavy legs on \(heavy) come close before your key run on \(run). Two days between them suit your legs better.")
+    }
+}
