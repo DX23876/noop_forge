@@ -2,6 +2,10 @@
   "averageHr" : 130,
   "distanceM" : 30000,
   "energyKcal" : 0,
+  "fitnessTest" : {
+    "subtitle" : "Walk a mile or run 12 minutes to measure your fitness",
+    "title" : "Fitness test"
+  },
   "lane" : {
     "daysBelowUsual" : 0,
     "guardState" : "none",
