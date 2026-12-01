@@ -450,3 +450,32 @@ enum RunTimesText {
         String(localized: "\(fast) to \(slow)")
     }
 }
+
+/// The words of the fitness test with the strap (Q78), shared with the Android core.
+enum FitnessTestText {
+    static var title: String { String(localized: "Fitness test") }
+    static var offer: String { String(localized: "Walk a mile or run 12 minutes to measure your fitness") }
+    static func last(_ r: FitnessFieldTests.Result) -> String {
+        let value = r.vo2max.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale))
+        return String(localized: "Last test on \(TrainingFlagshipText.shortDate(r.day)): \(value)")
+    }
+    static var walkName: String { String(localized: "Walk a mile") }
+    static var runName: String { String(localized: "Run 12 minutes") }
+    static var walkHow: String {
+        String(localized: "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. Note the time and your pulse right at the end.")
+    }
+    static var runHow: String {
+        String(localized: "Run as far as you can in 12 minutes on flat ground. Note the distance.")
+    }
+    static var minutes: String { String(localized: "Minutes") }
+    static var seconds: String { String(localized: "Seconds") }
+    static var endPulse: String { String(localized: "Pulse at the end") }
+    static var meters: String { String(localized: "Metres") }
+    static var yourFitness: String { String(localized: "Your fitness (VO₂max)") }
+    static var warning: String {
+        String(localized: "Stop if you feel dizzy, sick or pain in your chest. With a known heart condition, ask your doctor first. The walk test tends to read high when fitness is low.")
+    }
+    static var paused: String {
+        String(localized: "Tests pause while a warning sign is open, during pregnancy and after the birth.")
+    }
+}

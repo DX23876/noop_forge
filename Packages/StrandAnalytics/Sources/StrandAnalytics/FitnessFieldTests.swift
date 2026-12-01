@@ -18,6 +18,10 @@ public enum FitnessFieldTests {
         public let kind: Kind
         public let day: String
         public let vo2max: Double
+
+        public init(kind: Kind, day: String, vo2max: Double) {
+            self.kind = kind; self.day = day; self.vo2max = vo2max
+        }
     }
 
     /// How long a test result heads the VO₂max, and when the test is offered again.
@@ -42,6 +46,31 @@ public enum FitnessFieldTests {
     public static func cooper12(meters: Double) -> Double? {
         let v = 0.02235 * meters - 11.29
         return meters > 0 && v > 0 ? v : nil
+    }
+
+    /// The setting both platforms keep the test results under, as a JSON list.
+    public static let settingsKey = "fitness.fieldTests"
+
+    public static func decode(_ raw: String?) -> [Result] {
+        guard let raw, let data = raw.data(using: .utf8),
+              let list = try? JSONDecoder().decode([Result].self, from: data) else { return [] }
+        return list
+    }
+
+    public static func encode(_ results: [Result]) -> String {
+        let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]
+        return (try? e.encode(results)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+    }
+
+    /// The stored results (the iPhone's settings; on Android the host passes them).
+    public static func stored(_ defaults: UserDefaults = .standard) -> [Result] {
+        decode(defaults.string(forKey: settingsKey))
+    }
+
+    /// Stores a new result; one per day and kind, the newest kept.
+    public static func record(_ result: Result, defaults: UserDefaults = .standard) {
+        let kept = stored(defaults).filter { !($0.day == result.day && $0.kind == result.kind) } + [result]
+        defaults.set(encode(kept.sorted { $0.day < $1.day }), forKey: settingsKey)
     }
 
     /// The newest test still valid on `day`, nil without one.

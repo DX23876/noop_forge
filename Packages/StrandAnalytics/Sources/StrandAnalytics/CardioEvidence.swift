@@ -112,18 +112,20 @@ public enum CardioEvidence {
 
     // MARK: - Display
 
-    /// The headline VO₂max (`MeasuredVO2`: entered, else Apple Health, else Health Connect), the Apple reading
+    /// The headline VO₂max (`MeasuredVO2`: entered, else a strap test, else Apple Health, else Health Connect), the Apple reading
     /// beside an entered headline, and NOOP's estimate kept for the Lab.
     public static func display(estimates: [VO2maxReading], apple: [VO2maxReading],
                                manual: (day: String, value: Double)? = nil,
                                healthConnect: [VO2maxReading] = [],
+                               strapTests: [FitnessFieldTests.Result] = FitnessFieldTests.stored(),
                                through day: String) -> VO2maxDisplay {
         let appleKnown = apple.filter { $0.day <= day && $0.value > 0 }.sorted { $0.day < $1.day }
         let applePoints = appleKnown.map { (day: $0.day, value: $0.value) }
         let hcPoints = healthConnect.map { (day: $0.day, value: $0.value) }
         let measured = MeasuredVO2.resolve(manual: manual, appleHealth: applePoints, healthConnect: hcPoints,
-                                           through: day)
-        let line = MeasuredVO2.line(for: measured, appleHealth: applePoints, healthConnect: hcPoints, through: day)
+                                           strapTests: strapTests, through: day)
+        let line = MeasuredVO2.line(for: measured, appleHealth: applePoints, strapTests: strapTests,
+                                    healthConnect: hcPoints, through: day)
         let labEstimate = estimates.filter { $0.day <= day && $0.value > 0 }.max(by: { $0.day < $1.day })
         return VO2maxDisplay(primary: measured.map { VO2maxReading(day: $0.day, value: $0.value, segment: $0.segment) },
                              line: TrainingStatusModel.vo2maxResponse(readings: line, through: day),

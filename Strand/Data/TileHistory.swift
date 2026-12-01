@@ -169,9 +169,11 @@ extension StoreReader {
             }
             let apple = await points(MetricResolver.appleHealthSource)
             let healthConnect = await points(MetricResolver.healthConnectSource)
+            let tests = FitnessFieldTests.stored()
             let reading = MeasuredVO2.resolve(manual: manualVO2, appleHealth: apple, healthConnect: healthConnect,
-                                              through: to)
-            let line = MeasuredVO2.line(for: reading, appleHealth: apple, healthConnect: healthConnect, through: to)
+                                              strapTests: tests, through: to)
+            let line = MeasuredVO2.line(for: reading, appleHealth: apple, strapTests: tests,
+                                        healthConnect: healthConnect, through: to)
             // The window's readings, and the headline itself even when it was measured before the window opened.
             let shown = line.filter { $0.day >= from }
             let kept = shown.isEmpty ? Array(line.suffix(1)) : shown

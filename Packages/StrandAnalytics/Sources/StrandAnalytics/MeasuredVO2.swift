@@ -115,12 +115,14 @@ public enum MeasuredVO2 {
     /// The readings of the headline's source up to `day`, oldest first, for a line: the one entered value, or
     /// every reading of the health store the headline came from.
     public static func line(for reading: Reading?, appleHealth: [(day: String, value: Double)],
+                            strapTests: [FitnessFieldTests.Result] = [],
                             healthConnect: [(day: String, value: Double)] = [],
                             through day: String) -> [VO2maxReading] {
         guard let reading else { return [] }
         let points: [(day: String, value: Double)]
         switch reading.source {
-        case .lab, .strapTest: points = [(reading.day, reading.value)]
+        case .lab: points = [(reading.day, reading.value)]
+        case .strapTest: points = strapTests.map { (day: $0.day, value: $0.vo2max) }
         case .appleHealth: points = appleHealth
         case .healthConnect: points = healthConnect
         }

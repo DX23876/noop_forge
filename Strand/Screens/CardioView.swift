@@ -41,6 +41,9 @@ struct CardioView: View {
     @State private var openDetail: DetailTarget?
     /// The measured VO₂max (`MeasuredVO2`), the running anchor's last resort (Q35).
     @State private var measuredVO2: MeasuredVO2Point?
+    @State private var testing = false
+    /// Bumped when a test is saved, so the page reads the stored tests again.
+    @State private var testsSeq = 0
 
     struct MeasuredVO2Point: Equatable { let day: String; let value: Double }
 
@@ -91,6 +94,9 @@ struct CardioView: View {
             ToolbarItem(placement: .primaryAction) {
                 if let context = coachContext { CoachCardButton(context: context) }
             }
+        }
+        .sheet(isPresented: $testing) {
+            FitnessTestSheet { testsSeq += 1; Task { await repo.refresh() } }
         }
         .sheet(item: $openDetail) { target in
             NavigationStack {
@@ -163,6 +169,7 @@ struct CardioView: View {
         sportProgress.id("progress")
         forgeBests
         forgeRunTimes
+        forgeFitnessTest
         forgeSessions
         TrainingHistoryLink(focus: .cardio) {
             TrainingHistoryRow(subtitle: String(localized: "See how heart-rate load and estimated fitness changed over time"))
@@ -285,6 +292,22 @@ struct CardioView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    /// The fitness test with the strap (Q78): when the last one is, or the offer to take one.
+    private var forgeFitnessTest: some View {
+        let _ = testsSeq
+        let today = Repository.localDayKey(Date())
+        let current = FitnessFieldTests.current(FitnessFieldTests.stored(), on: today)
+        return NoopCard {
+            Button { testing = true } label: {
+                ForgeTileRow(symbol: "stopwatch.fill", tint: StrandPalette.cardioColor, title: FitnessTestText.title,
+                             subtitle: current.map { FitnessTestText.last($0) } ?? FitnessTestText.offer,
+                             showsChevron: true) { EmptyView() }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -1151,5 +1174,88 @@ struct CardioView: View {
                 String(localized: "How should I split easy and hard sessions?"),
             ],
             requiredPurposes: [.workouts])
+    }
+}
+
+/// The fitness test with the strap (Training Load plan §9.8, Q78): the one-mile walk or the 12-minute run,
+/// entered after it was done, turned into a VO₂max that heads the measured value for three months. The warnings
+/// come first; while the safety layer pauses tests, nothing can be saved.
+struct FitnessTestSheet: View {
+    var onSaved: () -> Void = {}
+    @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var profile: ProfileStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var kind: FitnessFieldTests.Kind = .walkMile
+    @State private var minutes = ""
+    @State private var seconds = ""
+    @State private var pulse = ""
+    @State private var meters = ""
+
+    private var paused: Bool { repo.trainingGuidance?.safety.noTests ?? false }
+    private var male: Bool {
+        profile.sex == "male" || (profile.sex != "female" && profile.bodyFormulaSex == "male")
+    }
+
+    private var result: Double? {
+        switch kind {
+        case .walkMile:
+            guard let m = Int(minutes), let p = Double(pulse) else { return nil }
+            let total = Double(m) + Double(Int(seconds) ?? 0) / 60
+            return FitnessFieldTests.walkMile(weightKg: profile.weightKg, age: profile.age, male: male,
+                                              minutes: total, endHeartRate: p)
+        case .cooper12:
+            return Double(meters).flatMap { FitnessFieldTests.cooper12(meters: $0) }
+        case .race:
+            return nil
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(FitnessTestText.title, selection: $kind) {
+                        Text(FitnessTestText.walkName).tag(FitnessFieldTests.Kind.walkMile)
+                        Text(FitnessTestText.runName).tag(FitnessFieldTests.Kind.cooper12)
+                    }
+                    .pickerStyle(.segmented)
+                    Text(kind == .walkMile ? FitnessTestText.walkHow : FitnessTestText.runHow)
+                        .font(StrandFont.subhead).fixedSize(horizontal: false, vertical: true)
+                }
+                Section {
+                    if kind == .walkMile {
+                        HStack {
+                            TextField(FitnessTestText.minutes, text: $minutes)
+                            Text(":")
+                            TextField(FitnessTestText.seconds, text: $seconds)
+                        }
+                        TextField(FitnessTestText.endPulse, text: $pulse)
+                    } else {
+                        TextField(FitnessTestText.meters, text: $meters)
+                    }
+                    if let result {
+                        LabeledContent(FitnessTestText.yourFitness, value: result.formatted(.number.precision(.fractionLength(1))))
+                    }
+                } footer: {
+                    Text(paused ? FitnessTestText.paused : FitnessTestText.warning)
+                }
+                #if os(iOS)
+                .keyboardType(.numberPad)
+                #endif
+            }
+            .navigationTitle(FitnessTestText.title)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(TrainingFlagshipText.save) {
+                        guard let result else { return }
+                        FitnessFieldTests.record(.init(kind: kind, day: Repository.localDayKey(Date()), vo2max: result))
+                        onSaved()
+                        dismiss()
+                    }
+                    .disabled(result == nil || paused)
+                }
+            }
+        }
     }
 }

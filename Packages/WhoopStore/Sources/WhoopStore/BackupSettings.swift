@@ -140,6 +140,8 @@ public enum BackupSettings {
         // The training view the wearer chose (simple, detailed) and the body parts spared (`BodyCare`, JSON).
         "training.detailMode": .string,
         "training.bodyCare": .string,
+        // The fitness tests with the strap (`FitnessFieldTests`, Q78) as a JSON list of kind, day and VO2max.
+        "fitness.fieldTests": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -188,6 +190,7 @@ public enum BackupSettings {
         "training.runPlan": "training.runPlan",
         "training.detailMode": "training.detailMode",
         "training.bodyCare": "training.bodyCare",
+        "fitness.fieldTests": "fitness.fieldTests",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)
