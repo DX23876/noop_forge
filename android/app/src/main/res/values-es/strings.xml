@@ -8488,4 +8488,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="gp_pace_range_mi">%1$s a %2$s /mi</string>
     <string name="gp_pacer">Ritmo objetivo</string>
     <string name="gp_pacer_note">Un tiempo objetivo para una distancia. En un entrenamiento con GPS muestra si vas por delante o por detrás.</string>
+    <string name="forge_session_recorded_route">De la ruta registrada</string>
 </resources>

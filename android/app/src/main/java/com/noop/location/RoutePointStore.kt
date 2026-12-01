@@ -35,6 +35,12 @@ object RoutePointStore {
         if (file.exists()) decode(file.readText()).takeIf { it.size >= 2 } else null
     }.getOrNull()
 
+    /** The points of the workout that started at [startTs], whatever its sport was named; null without a file. */
+    fun loadAny(context: Context, startTs: Long): List<RoutePoint>? = runCatching {
+        File(context.filesDir, DIR).listFiles()?.firstOrNull { it.name.startsWith("$startTs-") }
+            ?.let { decode(it.readText()).takeIf { p -> p.size >= 2 } }
+    }.getOrNull()
+
     /** The file for one workout. The sport is reduced to letters and digits so any name is a safe path. */
     fun fileName(startTs: Long, sport: String): String =
         "$startTs-${sport.filter { it.isLetterOrDigit() }.lowercase()}.csv"

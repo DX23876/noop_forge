@@ -65,4 +65,24 @@ object CoreTrainingSession {
     private fun JSONObject.integer(key: String): Int? = if (isNull(key)) null else getInt(key)
     private fun JSONObject.long(key: String): Long? = if (isNull(key)) null else getLong(key)
     private fun JSONObject.text(key: String): String? = if (isNull(key)) null else getString(key)
+
+    data class SplitRow(val index: Int, val distance: String, val time: String, val pace: String?, val bpm: String?,
+                        val note: String?)
+    data class Splits(val title: String, val rows: List<SplitRow>)
+
+    /** Distance splits of a stored GPS workout, from the core (`workout.splits`), as iOS's recorded sections. */
+    fun splits(points: List<com.noop.location.RoutePoint>, heartRate: List<HeartPoint>, imperial: Boolean): Splits? {
+        if (points.size < 2) return null
+        val args = JSONObject()
+            .put("points", JSONArray(points.map { JSONArray(listOf(it.tMs.toDouble(), it.lat, it.lon)) }))
+            .put("heartRate", JSONArray(heartRate.map { JSONArray(listOf(it.ts.toDouble(), it.bpm.toInt())) }))
+            .put("imperial", imperial)
+        val o = SwiftCore.call("workout.splits", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val a = o.optJSONArray("rows") ?: return null
+        fun JSONObject.s(k: String) = optString(k).takeIf { has(k) && !isNull(k) }
+        val rows = (0 until a.length()).map { a.getJSONObject(it) }.map {
+            SplitRow(it.optInt("index"), it.optString("distance"), it.optString("time"), it.s("pace"), it.s("bpm"), it.s("note"))
+        }
+        return if (rows.isEmpty()) null else Splits(o.optString("title"), rows)
+    }
 }

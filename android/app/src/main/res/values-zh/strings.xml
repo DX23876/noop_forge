@@ -8420,4 +8420,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="gp_pace_range_mi">%1$s 至 %2$s /英里</string>
     <string name="gp_pacer">配速目标</string>
     <string name="gp_pacer_note">为某段距离设定目标时间。在 GPS 训练中显示你是领先还是落后。</string>
+    <string name="forge_session_recorded_route">来自记录的路线</string>
 </resources>

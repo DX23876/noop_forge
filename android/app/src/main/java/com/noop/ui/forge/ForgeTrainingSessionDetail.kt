@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
@@ -39,6 +42,7 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
     val distanceUnits = UnitPrefs.distanceSystem(context)
     var output by remember { mutableStateOf<CoreTrainingSession.Output?>(null) }
     var goalLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var splits by remember { mutableStateOf<CoreTrainingSession.Splits?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -55,6 +59,14 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
             CoreTrainingSession.read(id, maxHR, edges, dismissedTrainingWorkouts(context))
         }
         withContext(Dispatchers.IO) { com.noop.notif.SessionRatingReminderWorker.synchronize(context) }
+        // The distance splits of a GPS workout this phone recorded, from its stored route (iOS's recorded sections).
+        splits = output?.let { o ->
+            withContext(Dispatchers.IO) {
+                com.noop.location.RoutePointStore.loadAny(context, o.startTs)?.let { pts ->
+                    CoreTrainingSession.splits(pts, o.heartRate, distanceUnits == UnitSystem.IMPERIAL)
+                }
+            }
+        }
         loaded = true
         goalLines = withContext(Dispatchers.IO) {
             CoreGoals.lines(context, dismissedTrainingWorkouts(context), workoutId = id)?.workout.orEmpty()
@@ -104,6 +116,28 @@ fun ForgeTrainingSessionDetailPage(id: String, onClose: () -> Unit) {
         // sets of ours to turn into a prescription.
         if (s.source == "noop_native") {
             KeepSessionAsRoutineCard(s.id, s.title)
+        }
+        splits?.let { sp ->
+            OverlineHeader(sp.title, stringResource(R.string.forge_session_recorded_route))
+            ForgeCard(Modifier.fillMaxWidth()) {
+                sp.rows.forEachIndexed { i, r ->
+                    if (i > 0) androidx.compose.material3.HorizontalDivider(color = Forge.colors.divider)
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(r.index.toString(), style = Forge.type.subhead, color = Forge.colors.textSecondary,
+                             modifier = Modifier.width(28.dp))
+                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                            Text(r.distance, style = Forge.type.body, color = Forge.colors.text)
+                            r.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
+                        }
+                        androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                            Text(r.pace ?: r.time, style = Forge.type.body, color = Forge.colors.text)
+                            Text(listOfNotNull(r.time.takeIf { r.pace != null }, r.bpm).joinToString(" · "),
+                                 style = Forge.type.caption, color = Forge.colors.textSecondary)
+                        }
+                    }
+                }
+            }
         }
         OverlineHeader(stringResource(R.string.forge_session_heart_rate), stringResource(R.string.forge_session_body_response))
         ForgeCard(Modifier.fillMaxWidth()) {

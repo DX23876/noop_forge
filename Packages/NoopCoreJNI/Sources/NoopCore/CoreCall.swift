@@ -1106,6 +1106,15 @@ public enum CoreCall {
         case "training.hybridWeek":
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
+        case "workout.splits":
+            let points = (args["points"] as? [[NSNumber]] ?? []).compactMap { p -> (ms: Double, lat: Double, lon: Double)? in
+                p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil
+            }
+            let hr = (args["heartRate"] as? [[NSNumber]] ?? []).compactMap { p -> (seconds: Double, bpm: Int)? in
+                p.count >= 2 ? (seconds: p[0].doubleValue, bpm: p[1].intValue) : nil
+            }
+            return CoreRead.json(CoreWorkoutSplits.splits(points: points, heartRate: hr,
+                                                          imperial: args["imperial"] as? Bool ?? false))
         case "workout.guide":
             return CoreRead.json(CoreWorkoutGuide.step(
                 guidance: args["guidance"] as? String, phases: args["phases"] as? String, coach: args["coach"] as? String,

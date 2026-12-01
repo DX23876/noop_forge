@@ -8455,4 +8455,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="gp_pace_range_mi">da %1$s a %2$s /mi</string>
     <string name="gp_pacer">Obiettivo di passo</string>
     <string name="gp_pacer_note">Un tempo obiettivo per una distanza. Durante un allenamento con GPS mostra se sei avanti o indietro.</string>
+    <string name="forge_session_recorded_route">Dal percorso registrato</string>
 </resources>

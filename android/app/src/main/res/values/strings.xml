@@ -8529,4 +8529,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="gp_pace_range_mi">%1$s to %2$s /mi</string>
     <string name="gp_pacer">Pacer</string>
     <string name="gp_pacer_note">A goal time for a distance. During a GPS workout it shows whether you are ahead or behind.</string>
+    <string name="forge_session_recorded_route">From the recorded route</string>
 </resources>

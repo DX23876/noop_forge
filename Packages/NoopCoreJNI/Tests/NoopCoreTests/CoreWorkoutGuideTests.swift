@@ -52,3 +52,21 @@ extension CoreWorkoutGuideTests {
         XCTAssertEqual(stale.pacerLine, "Pacer waiting for fresh GPS.")
     }
 }
+
+extension CoreWorkoutGuideTests {
+    func testSplitsFromAStoredRoute() {
+        var pts: [(ms: Double, lat: Double, lon: Double)] = []
+        for i in 0...600 {
+            let ms: Double = Double(1_000_000 + i) * 1000
+            let lat: Double = 50 + Double(i) * 4 / 111_195
+            pts.append((ms: ms, lat: lat, lon: 8.0))
+        }
+        let out = CoreWorkoutSplits.splits(points: pts, heartRate: [(seconds: 1_000_100, bpm: 150)], imperial: false)
+        XCTAssertEqual(out.title, "Distance splits")
+        XCTAssertEqual(out.rows.count, 3)
+        XCTAssertEqual(out.rows[0].distance, "1 km")
+        XCTAssertEqual(out.rows[0].pace, "4:10 /km")
+        XCTAssertEqual(out.rows[0].bpm, "150 bpm")
+        XCTAssertEqual(out.rows[2].note, "Last section")
+    }
+}

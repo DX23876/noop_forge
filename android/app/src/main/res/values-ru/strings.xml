@@ -8511,4 +8511,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="gp_pace_range_mi">от %1$s до %2$s /ми</string>
     <string name="gp_pacer">Целевой темп</string>
     <string name="gp_pacer_note">Целевое время на дистанцию. Во время тренировки с GPS показывает, опережаешь ты или отстаёшь.</string>
+    <string name="forge_session_recorded_route">По записанному маршруту</string>
 </resources>

@@ -758,6 +758,13 @@ enum GuidedWorkoutText {
     }
     static var pacerWaiting: String { String(localized: "Pacer waiting for fresh GPS.") }
 
+    // MARK: Distance splits, the same keys as the iPhone's `WorkoutRecordingSectionsView`
+
+    static var splitsTitle: String { String(localized: "Distance splits") }
+    static var measurementGap: String { String(localized: "Measurement gap") }
+    static var lastSection: String { String(localized: "Last section") }
+    static func bpm(_ value: Int) -> String { String(localized: "\(value) bpm") }
+
     /// The pace coach's words.
     static func cue(_ c: WorkoutPaceCoach.Cue) -> String {
         switch c {

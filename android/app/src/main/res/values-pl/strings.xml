@@ -8551,4 +8551,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="gp_pace_range_mi">%1$s do %2$s /mi</string>
     <string name="gp_pacer">Cel tempa</string>
     <string name="gp_pacer_note">Docelowy czas na dystans. Podczas treningu z GPS pokazuje, czy jesteś przed, czy za.</string>
+    <string name="forge_session_recorded_route">Z zapisanej trasy</string>
 </resources>
