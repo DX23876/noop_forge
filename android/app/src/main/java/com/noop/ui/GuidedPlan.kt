@@ -168,6 +168,19 @@ fun GuidedPlanDialog(gpsEnabled: Boolean, onDismiss: () -> Unit) {
                 if (phases.size < 64) TextButton(onClick = { update(phases + GuidedPhase()) }) {
                     Text(stringResource(R.string.gp_add), color = Palette.accent)
                 }
+                // Q41: repeat the last two phases as a block, as the iPhone's editor does, through the core.
+                if (phases.size >= 2) {
+                    var repeats by remember { mutableStateOf(6) }
+                    StepLine(stringResource(R.string.gp_repeat_times, repeats),
+                             { repeats = (repeats - 1).coerceAtLeast(2) }, { repeats = (repeats + 1).coerceAtMost(20) })
+                    TextButton(onClick = {
+                        val args = JSONObject().put("phases", JSONArray(phases.map { it.json() }).toString())
+                            .put("block", 2).put("times", repeats)
+                        com.noop.core.SwiftCore.call("workout.repeatBlock", args.toString())
+                            ?.let { runCatching { JSONArray(it) }.getOrNull() }
+                            ?.let { a -> update((0 until a.length()).map { GuidedPhase.from(a.getJSONObject(it)) }) }
+                    }) { Text(stringResource(R.string.gp_repeat_block), color = Palette.accent) }
+                }
                 if (gpsEnabled) {
                     HorizontalDivider()
                     var pacer by remember { mutableStateOf(GuidedPlanPrefs.pacerOn(c)) }

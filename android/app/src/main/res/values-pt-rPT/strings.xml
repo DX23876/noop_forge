@@ -8490,4 +8490,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_plan_adjust">Ajustar</string>
     <string name="forge_plan_new_goal">Novo objetivo</string>
     <string name="forge_lg_joint_hurts">Dói-me a articulação</string>
+    <string name="gp_repeat_times">Repetições das duas últimas: %1$d</string>
+    <string name="gp_repeat_block">Repetir como bloco</string>
 </resources>

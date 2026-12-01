@@ -88,6 +88,24 @@ public struct WorkoutGuidance: Codable, Equatable, Sendable {
 
     public init(phases: [Phase]) { self.phases = phases }
 
+    /// A fresh copy of a phase with a new identity: the same kind, target, zone and pace.
+    public static func copy(_ p: Phase) -> Phase {
+        Phase(kind: p.kind, seconds: p.seconds, meters: p.meters, targetZone: p.targetZone, targetPace: p.targetPace)
+    }
+
+    /// A repetition block (Training Load plan Q41): the last `block` phases repeated until they appear `times`
+    /// times in all ("6 × 400 m fast, 200 m easy"), each copy with its own identity, never past 64 phases.
+    public static func repeated(_ phases: [Phase], block: Int, times: Int) -> [Phase] {
+        guard block > 0, block <= phases.count, times > 1 else { return phases }
+        let unit = Array(phases.suffix(block))
+        var out = phases
+        for _ in 1..<times {
+            guard out.count + unit.count <= 64 else { break }
+            out += unit.map(copy)
+        }
+        return out
+    }
+
     /// Active time advances timed phases. Missing GPS stalls distance phases, never converts them to time.
     @discardableResult
     public mutating func update(seconds: Double, meters: Double, distanceFresh: Bool, paused: Bool) -> Bool {

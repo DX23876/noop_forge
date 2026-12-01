@@ -46,3 +46,20 @@ final class WorkoutPaceCoachTests: XCTestCase {
                                            targetPace: .init(fastSecPerKm: 400, slowSecPerKm: 300)).targetPace)
     }
 }
+
+extension WorkoutPaceCoachTests {
+    func testARepetitionBlockCopiesTheLastPhasesWithNewIdentities() {
+        let warm = WorkoutGuidance.Phase(kind: .warmup, seconds: 600)
+        let work = WorkoutGuidance.Phase(kind: .work, meters: 400, targetZone: 4,
+                                         targetPace: .init(fastSecPerKm: 240, slowSecPerKm: 260))
+        let easy = WorkoutGuidance.Phase(kind: .recovery, meters: 200)
+        let out = WorkoutGuidance.repeated([warm, work, easy], block: 2, times: 6)
+        XCTAssertEqual(out.count, 13)
+        XCTAssertEqual(out.filter { $0.kind == .work }.count, 6)
+        XCTAssertEqual(Set(out.map(\.id)).count, 13)
+        XCTAssertEqual(out.last?.kind, .recovery)
+        XCTAssertEqual(out[3].targetPace, work.targetPace)
+        XCTAssertTrue(WorkoutGuidance(phases: out).isValid)
+        XCTAssertEqual(WorkoutGuidance.repeated([warm], block: 2, times: 6), [warm])
+    }
+}

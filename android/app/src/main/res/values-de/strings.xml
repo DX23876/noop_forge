@@ -8512,4 +8512,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_plan_adjust">Anpassen</string>
     <string name="forge_plan_new_goal">Neues Ziel</string>
     <string name="forge_lg_joint_hurts">Das Gelenk tut weh</string>
+    <string name="gp_repeat_times">Wiederholungen der letzten zwei: %1$d</string>
+    <string name="gp_repeat_block">Als Block wiederholen</string>
 </resources>

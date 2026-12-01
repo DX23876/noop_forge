@@ -8430,4 +8430,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_plan_adjust">调整</string>
     <string name="forge_plan_new_goal">新目标</string>
     <string name="forge_lg_joint_hurts">关节疼</string>
+    <string name="gp_repeat_times">最后两个的重复次数：%1$d</string>
+    <string name="gp_repeat_block">作为整组重复</string>
 </resources>

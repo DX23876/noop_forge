@@ -8495,4 +8495,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_plan_adjust">Ajuster</string>
     <string name="forge_plan_new_goal">Nouvel objectif</string>
     <string name="forge_lg_joint_hurts">Cette articulation me fait mal</string>
+    <string name="gp_repeat_times">Répétitions des deux dernières : %1$d</string>
+    <string name="gp_repeat_block">Répéter en bloc</string>
 </resources>

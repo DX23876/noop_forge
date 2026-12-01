@@ -40,6 +40,13 @@ enum CoreWorkoutGuide {
         (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? ""
     }
 
+    /// `workout.repeatBlock`: the plan editor's repetition block (`WorkoutGuidance.repeated`), so Android repeats
+    /// phases exactly as the iPhone does; phases in and out as the editor's JSON array.
+    static func repeatBlock(phases: String?, block: Int, times: Int) -> String {
+        let list = decode([WorkoutGuidance.Phase].self, phases) ?? []
+        return encode(WorkoutGuidance.repeated(list, block: block, times: times))
+    }
+
     /// `phases` starts a new plan (a JSON array of phases, as the editor saved it); otherwise `guidance` continues one.
     static func step(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
                      distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool,

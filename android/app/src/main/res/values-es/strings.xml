@@ -8498,4 +8498,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_plan_adjust">Ajustar</string>
     <string name="forge_plan_new_goal">Nuevo objetivo</string>
     <string name="forge_lg_joint_hurts">Me duele la articulación</string>
+    <string name="gp_repeat_times">Repeticiones de las dos últimas: %1$d</string>
+    <string name="gp_repeat_block">Repetir como bloque</string>
 </resources>

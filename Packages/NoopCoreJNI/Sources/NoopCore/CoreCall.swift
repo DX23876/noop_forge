@@ -1132,6 +1132,10 @@ public enum CoreCall {
             }
             return CoreRead.json(CoreWorkoutSplits.splits(points: points, heartRate: hr,
                                                           imperial: args["imperial"] as? Bool ?? false))
+        case "workout.repeatBlock":
+            return CoreWorkoutGuide.repeatBlock(phases: args["phases"] as? String,
+                                                block: (args["block"] as? NSNumber)?.intValue ?? 2,
+                                                times: (args["times"] as? NSNumber)?.intValue ?? 1)
         case "workout.guide":
             return CoreRead.json(CoreWorkoutGuide.step(
                 guidance: args["guidance"] as? String, phases: args["phases"] as? String, coach: args["coach"] as? String,

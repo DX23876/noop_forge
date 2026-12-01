@@ -36,7 +36,8 @@ struct WorkoutPlanEditorView: View {
                             ForEach(templates) { template in
                                 Button(template.name) {
                                     // Fresh identities reset each editor row's local target state.
-                                    phases = template.phases.map { .init(kind: $0.kind, seconds: $0.seconds, meters: $0.meters) }
+                                    // A copy of every phase as saved, with its zone and pace.
+                                    phases = template.phases.map(WorkoutGuidance.copy)
                                 }
                                     .disabled(!gpsEnabled && template.phases.contains { $0.meters != nil })
                             }
@@ -49,6 +50,14 @@ struct WorkoutPlanEditorView: View {
                             .onMove(perform: movePhases)
                         Button("Add work and recovery", systemImage: "plus", action: addIntervals)
                             .disabled(phases.count > 62)
+                        // Q41: repeat the last work and recovery as a block, "6 × 400 m fast, 200 m easy".
+                        if phases.count >= 2 {
+                            Stepper(value: $repeats, in: 2...20) { Text("Repeats of the last two: \(repeats)") }
+                            Button("Repeat as a block", systemImage: "repeat") {
+                                phases = WorkoutGuidance.repeated(phases, block: 2, times: repeats)
+                            }
+                            .disabled(phases.count > 62)
+                        }
                     } header: { Text("Training phases") }
                     footer: { Text("Time targets use active workout time. Distance targets require GPS and wait during signal loss.") }
                     Section("Save template") {
@@ -89,6 +98,8 @@ struct WorkoutPlanEditorView: View {
             .task { load() }
         }
     }
+
+    @State private var repeats = 6
 
     private var valid: Bool {
         let plan = WorkoutGuidance(phases: phases)

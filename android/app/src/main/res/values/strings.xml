@@ -8539,4 +8539,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_plan_adjust">Adjust</string>
     <string name="forge_plan_new_goal">New goal</string>
     <string name="forge_lg_joint_hurts">This joint hurts</string>
+    <string name="gp_repeat_times">Repeats of the last two: %1$d</string>
+    <string name="gp_repeat_block">Repeat as a block</string>
 </resources>
