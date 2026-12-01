@@ -40,9 +40,47 @@ object CoreFitness {
         if (!SwiftCore.available) return
         val prefs = NoopPrefs.of(context)
         val args = JSONObject().put("kind", kind).put("vo2max", vo2max)
-            .apply { prefs.getString(KEY, null)?.let { put(KEY, it) } }
+            .apply { prefs.getString(KEY, null)?.let { put(KEY, it) }; prefs.getString(SELF_KEY, null)?.let { put(SELF_KEY, it) } }
         val list = SwiftCore.call("fitness.record", args.toString()) ?: return
         prefs.edit().putString(KEY, list).apply()
+        // The six-minute walk lands with the self tests in the core (`recordFinished`); keep that list too.
+        SwiftCore.call("fitness.selfRecord", JSONObject().toString())?.let { prefs.edit().putString(SELF_KEY, it).apply() }
+    }
+
+    /** The sport a test is recorded as, from the core (`FitnessFieldTests.Kind.sport`). */
+    fun sport(kind: String): String =
+        SwiftCore.call("fitness.sport", JSONObject().put("kind", kind).toString()) ?: "Running"
+
+    const val SELF_KEY = "fitness.selfTests"
+    data class SelfRow(val kind: String, val name: String, val how: String, val value: String?, val line: String,
+                       val offer: Boolean, val logger: Boolean)
+    data class SelfTestsView(val title: String, val note: String, val warning: String, val start: String,
+                             val enter: String, val save: String, val rows: List<SelfRow>)
+
+    /** The self tests (Q30, Q74) from the core: the three rows with the last result and how it compares. */
+    fun selfTests(context: Context): SelfTestsView? {
+        if (!SwiftCore.available) return null
+        val prefs = NoopPrefs.of(context)
+        val args = JSONObject().put("age", com.noop.ui.ProfileStore.from(context).age)
+            .apply { prefs.getString(SELF_KEY, null)?.let { put(SELF_KEY, it) } }
+        val o = SwiftCore.call("fitness.selfTests", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val a = o.optJSONArray("rows") ?: return null
+        val rows = (0 until a.length()).map { a.getJSONObject(it) }.map {
+            SelfRow(it.optString("kind"), it.optString("name"), it.optString("how"),
+                    it.optString("value").takeIf { v -> it.has("value") && !it.isNull("value") && v.isNotEmpty() },
+                    it.optString("line"), it.optBoolean("offer"), it.optBoolean("logger"))
+        }
+        return SelfTestsView(o.optString("title"), o.optString("note"), o.optString("warning"), o.optString("start"),
+                             o.optString("enter"), o.optString("save"), rows)
+    }
+
+    /** Stores a counted result through the core and keeps the list it returns. */
+    fun selfRecord(context: Context, kind: String, value: Int) {
+        if (!SwiftCore.available) return
+        val prefs = NoopPrefs.of(context)
+        val args = JSONObject().put("kind", kind).put("value", value)
+            .apply { prefs.getString(SELF_KEY, null)?.let { put(SELF_KEY, it) } }
+        SwiftCore.call("fitness.selfRecord", args.toString())?.let { prefs.edit().putString(SELF_KEY, it).apply() }
     }
 
     fun texts(): Texts? {

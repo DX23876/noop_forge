@@ -15,6 +15,9 @@ public enum CoreFitness {
         if let raw = args[FitnessFieldTests.settingsKey] as? String {
             UserDefaults.standard.set(raw, forKey: FitnessFieldTests.settingsKey)
         }
+        if let raw = args[SelfTests.settingsKey] as? String {
+            UserDefaults.standard.set(raw, forKey: SelfTests.settingsKey)
+        }
     }
 
     public struct Prediction: Encodable {
@@ -103,7 +106,7 @@ public enum CoreFitness {
         case .secondsLeft(let s):
             return Progress(state: "going", vo2max: nil, line: FitnessTestText.timeLeft(RunTimesText.time(s)))
         case .done(let v):
-            return Progress(state: "done", vo2max: v, line: FitnessTestText.done(v))
+            return Progress(state: "done", vo2max: v, line: FitnessTestText.finished(kind, v))
         case .failed:
             return Progress(state: "failed", vo2max: nil,
                             line: kind == .walkMile ? FitnessTestText.noPulse : FitnessTestText.noRoute)
@@ -116,8 +119,36 @@ public enum CoreFitness {
               let v = (args["vo2max"] as? NSNumber)?.doubleValue, v > 0 else {
             return FitnessFieldTests.encode(FitnessFieldTests.stored())
         }
-        FitnessFieldTests.record(.init(kind: kind, day: args["day"] as? String ?? today, vo2max: v))
+        FitnessFieldTests.recordFinished(kind: kind, value: v, day: args["day"] as? String ?? today)
         return FitnessFieldTests.encode(FitnessFieldTests.stored())
+    }
+
+    // MARK: Self tests (Q30, Q74)
+
+    struct SelfRow: Encodable { var kind: String, name: String, how: String, value: String?, line: String, offer: Bool, logger: Bool }
+    struct SelfWire: Encodable { var title: String, note: String, warning: String, start: String, enter: String, save: String, rows: [SelfRow] }
+
+    /// `fitness.selfTests`: the three tests with the last result and how it compares, the same as the iPhone shows.
+    static func selfTests(age: Int?, today: String) -> SelfWire {
+        let results = SelfTests.stored()
+        return SelfWire(title: SelfTestText.title, note: SelfTestText.note, warning: SelfTestText.warning,
+                        start: SelfTestText.start, enter: SelfTestText.enter, save: SelfTestText.save,
+                        rows: SelfTests.Kind.allCases.map { k in
+                            let last = SelfTests.latest(k, in: results)
+                            return SelfRow(kind: k.rawValue, name: SelfTestText.name(k, age: age), how: SelfTestText.how(k, age: age),
+                                           value: last.map { SelfTestText.value(k, $0.result.value) },
+                                           line: last.map { SelfTestText.direction($0.direction) } ?? SelfTestText.notYet,
+                                           offer: SelfTests.shouldOffer(k, in: results, on: today), logger: k == .sixMinuteWalk)
+                        })
+    }
+
+    /// `fitness.selfRecord`: stores a counted or walked result and returns the list as Android keeps it.
+    static func selfRecord(_ args: [String: Any], today: String) -> String {
+        if let kind = (args["kind"] as? String).flatMap(SelfTests.Kind.init(rawValue:)),
+           let v = (args["value"] as? NSNumber)?.doubleValue, v > 0 {
+            SelfTests.record(.init(kind: kind, day: args["day"] as? String ?? today, value: v))
+        }
+        return SelfTests.encode(SelfTests.stored())
     }
 
     struct Texts: Encodable {

@@ -850,3 +850,80 @@ struct ForgeEnoughWeekCard: View {
         }
     }
 }
+
+/// The self tests of "Your fitness" (Q30, Q74): a six-minute walk run in the logger, a chair stand and push-ups
+/// counted by the wearer with a stepper, each compared only with the wearer's own last time (`SelfTests`,
+/// `SelfTestText`, the same rows the Android core sends).
+struct ForgeSelfTestsCard: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var results = SelfTests.stored()
+    @State private var counting: SelfTests.Kind?
+    @State private var count = 10
+
+    private var age: Int? { let a = Int(ProfileStore.persistedAnalyticsProfile.age); return a > 0 ? a : nil }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(SelfTestText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                .accessibilityAddTraits(.isHeader).padding(.horizontal, 4).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(SelfTests.Kind.allCases.enumerated()), id: \.element) { index, kind in
+                    if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 44) }
+                    row(kind).padding(.vertical, 8)
+                }
+                Text(SelfTestText.note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .forgeCard(radius: ForgeRadius.card, padding: 16)
+        }
+        .onAppear { results = SelfTests.stored() }
+        .sheet(item: $counting) { kind in countSheet(kind) }
+    }
+
+    private func symbol(_ k: SelfTests.Kind) -> String {
+        switch k { case .sixMinuteWalk: return "figure.walk"; case .chairStand: return "chair.fill"; case .pushUps: return "figure.strengthtraining.functional" }
+    }
+
+    private func row(_ kind: SelfTests.Kind) -> some View {
+        let last = SelfTests.latest(kind, in: results)
+        return HStack(spacing: 12) {
+            ForgeSymbolTile(symbol: symbol(kind), tint: ForgeColor.trainingAccent, size: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(SelfTestText.name(kind, age: age)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                Text([last.map { SelfTestText.value(kind, $0.result.value) }, last.map { SelfTestText.direction($0.direction) }
+                      ?? SelfTestText.notYet].compactMap { $0 }.joined(separator: " · "))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            Spacer(minLength: 8)
+            Button(kind == .sixMinuteWalk ? SelfTestText.start : SelfTestText.enter) {
+                if kind == .sixMinuteWalk { model.startFitnessTest(.sixMinuteWalk) } else { count = Int(last?.result.value ?? 10); counting = kind }
+            }
+            .buttonStyle(.bordered).controlSize(.small)
+            .disabled(kind == .sixMinuteWalk && model.activeWorkout != nil)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func countSheet(_ kind: SelfTests.Kind) -> some View {
+        NavigationStack {
+            Form {
+                Section { Text(SelfTestText.how(kind, age: age)) }
+                Section { Stepper(value: $count, in: 0...200) { Text(verbatim: "\(count)").font(.title2.monospacedDigit()) } }
+                Section { Text(SelfTestText.warning).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+            }
+            .navigationTitle(SelfTestText.name(kind, age: age))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { counting = nil } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(SelfTestText.save) {
+                        SelfTests.record(.init(kind: kind, day: Repository.localDayKey(Date()), value: Double(count)))
+                        results = SelfTests.stored(); counting = nil
+                    }.disabled(count <= 0)
+                }
+            }
+        }
+    }
+}
+
+extension SelfTests.Kind: Identifiable { public var id: String { rawValue } }

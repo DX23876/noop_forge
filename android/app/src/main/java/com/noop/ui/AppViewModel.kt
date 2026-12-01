@@ -1838,7 +1838,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun startFitnessTest(kind: String) {
         if (_activeWorkout.value != null) return
-        val sportName = if (kind == "walkMile") "Walking" else "Running"
+        val sportName = com.noop.core.CoreFitness.sport(kind)
         val sport = WorkoutSport.all.firstOrNull { it.name == sportName } ?: WorkoutSport.default
         startWorkout(sport, gpsEnabled = true)
         val started = _activeWorkout.value ?: return

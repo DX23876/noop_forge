@@ -21,7 +21,7 @@ struct FitnessTestRun: Equatable {
 extension AppModel {
     /// The sport each test is recorded as.
     static func fitnessTestSport(_ kind: FitnessFieldTests.Kind) -> String {
-        kind == .walkMile ? "Walking" : "Running"
+        kind.sport
     }
 
     /// Starts the test: a route-recording workout of its sport, watched by `evaluateFitnessTest`.
@@ -60,7 +60,7 @@ extension AppModel {
         case .failed: test.failed = true
         }
         if let v = test.result {
-            FitnessFieldTests.record(.init(kind: test.kind, day: Repository.localDayKey(now), vo2max: v))
+            FitnessFieldTests.recordFinished(kind: test.kind, value: v, day: Repository.localDayKey(now))
         }
         fitnessTest = test
         fitnessTestTimer?.invalidate(); fitnessTestTimer = nil

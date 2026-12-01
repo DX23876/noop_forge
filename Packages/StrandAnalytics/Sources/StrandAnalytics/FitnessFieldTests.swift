@@ -12,7 +12,15 @@ import Foundation
 
 public enum FitnessFieldTests {
 
-    public enum Kind: String, Codable, CaseIterable, Sendable { case walkMile, cooper12, race }
+    public enum Kind: String, Codable, CaseIterable, Sendable {
+        case walkMile, cooper12, race
+        /// The six-minute walk of the self tests (`SelfTests`, Q30): run in the logger like the others, but its result
+        /// is metres, stored with the self tests, never a VO₂max.
+        case sixMinuteWalk
+
+        /// The sport a test is recorded as, the same on both platforms.
+        public var sport: String { self == .walkMile || self == .sixMinuteWalk ? "Walking" : "Running" }
+    }
 
     public struct Result: Codable, Equatable, Sendable {
         public let kind: Kind
@@ -68,6 +76,16 @@ public enum FitnessFieldTests {
     }
 
     /// Stores a new result; one per day and kind, the newest kept.
+    /// Stores a finished test where it belongs: the six-minute walk's metres with the self tests, every other
+    /// result as a VO₂max. One rule for both apps.
+    public static func recordFinished(kind: Kind, value: Double, day: String, defaults: UserDefaults = .standard) {
+        if kind == .sixMinuteWalk {
+            SelfTests.record(.init(kind: .sixMinuteWalk, day: day, value: value), defaults: defaults)
+        } else {
+            record(.init(kind: kind, day: day, vo2max: value), defaults: defaults)
+        }
+    }
+
     public static func record(_ result: Result, defaults: UserDefaults = .standard) {
         let kept = stored(defaults).filter { !($0.day == result.day && $0.kind == result.kind) } + [result]
         defaults.set(encode(kept.sorted { $0.day < $1.day }), forKey: settingsKey)
@@ -94,6 +112,8 @@ public enum FitnessFieldTests {
             guard let pulse, let v = walkMile(weightKg: weightKg, age: age, male: male, minutes: elapsedSeconds / 60,
                                               endHeartRate: pulse) else { return .failed }
             return .done(v)
+        case .sixMinuteWalk:
+            return SelfTests.walkProgress(elapsedSeconds: elapsedSeconds, meters: meters)
         case .cooper12, .race:
             guard elapsedSeconds >= 12 * 60 else { return .secondsLeft(12 * 60 - elapsedSeconds) }
             guard let v = cooper12(meters: meters) else { return .failed }

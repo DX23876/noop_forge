@@ -1025,6 +1025,70 @@
         }
       }
     },
+    "%lld m" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld м"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 米"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 公尺"
+          }
+        }
+      }
+    },
     "%lld min a week" : {
       "localizations" : {
         "en" : {
@@ -2617,6 +2681,70 @@
         }
       }
     },
+    "About the same as last time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the same as last time"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa gleich wie beim letzten Mal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más o menos igual que la última vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À peu près pareil que la dernière fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più o meno come l’ultima volta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej więcej tak samo jak ostatnio"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais ou menos igual à última vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно как в прошлый раз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和上次差不多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和上次差不多"
+          }
+        }
+      }
+    },
     "About the same so far." : {
       "localizations" : {
         "en" : {
@@ -3833,6 +3961,70 @@
         }
       }
     },
+    "Better than last time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Better than last time"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besser als beim letzten Mal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor que la última vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mieux que la dernière fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meglio dell’ultima volta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepiej niż ostatnio"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melhor do que da última vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучше, чем в прошлый раз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上次好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上次好"
+          }
+        }
+      }
+    },
     "Bigger step" : {
       "localizations" : {
         "en" : {
@@ -4345,6 +4537,70 @@
         }
       }
     },
+    "Chair stand, 30 seconds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chair stand, 30 seconds"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufstehtest, 30 Sekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levantarse de la silla, 30 segundos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lever de chaise, 30 secondes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alzate dalla sedia, 30 secondi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstawanie z krzesła, 30 sekund"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levantar da cadeira, 30 segundos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставание со стула, 30 секунд"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 秒坐站测试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 秒坐站測試"
+          }
+        }
+      }
+    },
     "Chest pain or pressure" : {
       "localizations" : {
         "en" : {
@@ -4725,6 +4981,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與 8 週前相比"
+          }
+        }
+      }
+    },
+    "Count clean push-ups until your form breaks. Knees on the floor is fine; keep the same way next time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Count clean push-ups until your form breaks. Knees on the floor is fine; keep the same way next time."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zähl saubere Liegestütze, bis die Haltung nachlässt. Auf den Knien ist in Ordnung, mach es beim nächsten Mal gleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta flexiones limpias hasta que pierdas la técnica. Con las rodillas en el suelo está bien; hazlo igual la próxima vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte les pompes propres jusqu’à ce que ta forme se dégrade. Sur les genoux, c’est bien ; fais pareil la prochaine fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta i piegamenti puliti finché la tecnica non cede. Sulle ginocchia va bene; la prossima volta fai allo stesso modo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licz czyste pompki, aż technika się posypie. Na kolanach też jest w porządku; następnym razem zrób tak samo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta flexões limpas até a técnica falhar. Com os joelhos no chão está bem; faz igual da próxima vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считай чистые отжимания, пока техника не нарушится. С колен тоже можно; в следующий раз делай так же."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数标准俯卧撑，直到动作走形。跪姿也可以，下次保持同样的方式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數標準伏地挺身，直到動作走形。跪姿也可以，下次保持同樣的方式。"
           }
         }
       }
@@ -5173,6 +5493,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成了，但有疼痛"
+          }
+        }
+      }
+    },
+    "Done: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschafft: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hechas: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites : %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatte: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrobione: %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feitas: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделано: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成：%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成：%lld"
           }
         }
       }
@@ -5817,6 +6201,70 @@
         }
       }
     },
+    "Enter result" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter result"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ergebnis eintragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introducir resultado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir le résultat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci risultato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz wynik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registar resultado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внести результат"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录结果"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄結果"
+          }
+        }
+      }
+    },
     "Entered by you from a test, on %@." : {
       "localizations" : {
         "en" : {
@@ -5877,6 +6325,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由你根據測試輸入，日期為 %@。"
+          }
+        }
+      }
+    },
+    "Every six to eight weeks, if you like. Each test is compared only with your own last time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every six to eight weeks, if you like. Each test is compared only with your own last time."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle sechs bis acht Wochen, wenn du magst. Jeder Test wird nur mit deinem eigenen letzten Mal verglichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada seis a ocho semanas, si quieres. Cada prueba se compara solo con tu última vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les six à huit semaines, si tu veux. Chaque test n’est comparé qu’à ta dernière fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni sei-otto settimane, se vuoi. Ogni test si confronta solo con la tua ultima volta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co sześć do ośmiu tygodni, jeśli chcesz. Każdy test porównujemy tylko z twoim ostatnim wynikiem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada seis a oito semanas, se quiseres. Cada teste é comparado apenas com a tua última vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в шесть–восемь недель, если хочешь. Каждый тест сравнивается только с твоим прошлым разом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你愿意，每六到八周做一次。每项测试只和你自己的上一次比较。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你願意，每六到八週做一次。每項測試只和你自己的上一次比較。"
           }
         }
       }
@@ -7285,6 +7797,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "半程馬拉松"
+          }
+        }
+      }
+    },
+    "Hands on the edge of a sturdy table, body straight. Count clean push-ups until your form breaks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hands on the edge of a sturdy table, body straight. Count clean push-ups until your form breaks."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hände auf die Kante eines stabilen Tisches, Körper gerade. Zähl saubere Liegestütze, bis die Haltung nachlässt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manos en el borde de una mesa firme, cuerpo recto. Cuenta flexiones limpias hasta que pierdas la técnica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mains sur le bord d’une table stable, corps droit. Compte les pompes propres jusqu’à ce que ta forme se dégrade."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mani sul bordo di un tavolo stabile, corpo dritto. Conta i piegamenti puliti finché la tecnica non cede."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dłonie na krawędzi stabilnego stołu, ciało proste. Licz czyste pompki, aż technika się posypie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mãos na beira de uma mesa firme, corpo direito. Conta flexões limpas até a técnica falhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Руки на краю устойчивого стола, тело прямое. Считай чистые отжимания, пока техника не нарушится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双手扶在稳固的桌边，身体挺直。数标准俯卧撑，直到动作走形。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雙手扶在穩固的桌邊，身體挺直。數標準伏地挺身，直到動作走形。"
           }
         }
       }
@@ -9589,6 +10165,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比 8 週前低"
+          }
+        }
+      }
+    },
+    "Lower than last time" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lower than last time"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger als beim letzten Mal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos que la última vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins que la dernière fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno dell’ultima volta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słabiej niż ostatnio"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos do que da última vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше, чем в прошлый раз"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上次低"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上次低"
           }
         }
       }
@@ -12857,6 +13497,134 @@
         }
       }
     },
+    "Push-ups" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-ups"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liegestütze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pompes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piegamenti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pompki"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexões"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отжимания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "俯卧撑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伏地挺身"
+          }
+        }
+      }
+    },
+    "Push-ups against a table edge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-ups against a table edge"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liegestütze an der Tischkante"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexiones contra el borde de una mesa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pompes contre le bord d’une table"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piegamenti sul bordo di un tavolo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pompki o krawędź stołu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flexões na beira de uma mesa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отжимания от края стола"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扶桌边俯卧撑"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扶桌邊伏地挺身"
+          }
+        }
+      }
+    },
     "Quiet from your usual bedtime to your usual wake time, as your nights show them." : {
       "localizations" : {
         "en" : {
@@ -15541,6 +16309,198 @@
         }
       }
     },
+    "Sit on a chair without armrests, arms crossed. Count how often you stand up fully and sit down again in 30 seconds." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sit on a chair without armrests, arms crossed. Count how often you stand up fully and sit down again in 30 seconds."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setz dich auf einen Stuhl ohne Armlehnen, Arme verschränkt. Zähl, wie oft du in 30 Sekunden ganz aufstehst und dich wieder setzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siéntate en una silla sin reposabrazos, con los brazos cruzados. Cuenta cuántas veces te levantas del todo y vuelves a sentarte en 30 segundos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assieds-toi sur une chaise sans accoudoirs, bras croisés. Compte combien de fois tu te lèves complètement et te rassieds en 30 secondes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siediti su una sedia senza braccioli, braccia incrociate. Conta quante volte ti alzi del tutto e ti risiedi in 30 secondi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usiądź na krześle bez podłokietników, ręce skrzyżowane. Policz, ile razy w 30 sekund wstaniesz całkiem i znów usiądziesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senta-te numa cadeira sem braços, de braços cruzados. Conta quantas vezes te levantas por completo e voltas a sentar em 30 segundos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сядь на стул без подлокотников, руки скрещены. Посчитай, сколько раз за 30 секунд ты полностью встанешь и снова сядешь."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "坐在没有扶手的椅子上，双臂交叉。数一数 30 秒内你完全站起再坐下的次数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "坐在沒有扶手的椅子上，雙臂交叉。數一數 30 秒內你完全站起再坐下的次數。"
+          }
+        }
+      }
+    },
+    "Six-minute walk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Six-minute walk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-Minuten-Gehtest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata de seis minutos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche de six minutes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cammino di sei minuti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sześciominutowy marsz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada de seis minutos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шестиминутная ходьба"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六分钟步行"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六分鐘步行"
+          }
+        }
+      }
+    },
+    "Six-minute walk done: %lld m. Carry on or end the workout." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Six-minute walk done: %lld m. Carry on or end the workout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-Minuten-Gehtest geschafft: %lld m. Mach weiter oder beende das Workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata de seis minutos hecha: %lld m. Sigue o termina el entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche de six minutes faite : %lld m. Continue ou termine la séance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cammino di sei minuti fatto: %lld m. Continua o chiudi l’allenamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sześciominutowy marsz zrobiony: %lld m. Kontynuuj albo zakończ trening."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada de seis minutos feita: %lld m. Continua ou termina o treino."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шестиминутная ходьба выполнена: %lld м. Продолжай или заверши тренировку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六分钟步行完成：%lld 米。继续或结束训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "六分鐘步行完成：%lld 公尺。繼續或結束訓練。"
+          }
+        }
+      }
+    },
     "Skipped today" : {
       "localizations" : {
         "en" : {
@@ -16665,6 +17625,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果出現出血、流液、規律性疼痛宮縮、胎動減少、頭暈、胸痛、頭痛、開始前就氣短、小腿疼痛或腫脹，或影響平衡的肌肉無力，請停止並聯絡醫生或助產士。"
+          }
+        }
+      }
+    },
+    "Stop if you feel dizzy, sick or pain in your chest. With a known heart condition, ask your doctor first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop if you feel dizzy, sick or pain in your chest. With a known heart condition, ask your doctor first."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hör auf, wenn dir schwindlig oder übel wird oder die Brust schmerzt. Mit einer bekannten Herzerkrankung frag vorher deinen Arzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para si te mareas, te sientes mal o te duele el pecho. Con una enfermedad cardíaca conocida, consulta antes a tu médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête si tu as des vertiges, la nausée ou une douleur dans la poitrine. Avec une maladie cardiaque connue, demande d’abord à ton médecin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermati se hai capogiri, nausea o dolore al petto. Con una malattia cardiaca nota, chiedi prima al medico."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerwij, jeśli masz zawroty głowy, mdłości lub ból w klatce piersiowej. Przy znanej chorobie serca najpierw zapytaj lekarza."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pára se sentires tonturas, enjoo ou dor no peito. Com uma doença cardíaca conhecida, pergunta primeiro ao teu médico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановись, если закружится голова, затошнит или заболит в груди. При известной болезни сердца сначала спроси врача."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果头晕、恶心或胸口疼痛，请立即停止。若已知患有心脏病，请先咨询医生。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果頭暈、噁心或胸口疼痛，請立即停止。若已知患有心臟病，請先諮詢醫生。"
           }
         }
       }
@@ -20095,6 +21119,70 @@
         }
       }
     },
+    "Walk as far as you can in six minutes at a pace you can hold. NOOP measures the distance with GPS and ends the test by itself." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk as far as you can in six minutes at a pace you can hold. NOOP measures the distance with GPS and ends the test by itself."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh in sechs Minuten so weit du kannst, in einem Tempo, das du halten kannst. NOOP misst die Strecke per GPS und beendet den Test selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camina lo más lejos que puedas en seis minutos a un ritmo que puedas mantener. NOOP mide la distancia con GPS y termina la prueba solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche aussi loin que possible en six minutes à une allure que tu peux tenir. NOOP mesure la distance par GPS et termine le test tout seul."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cammina il più lontano possibile in sei minuti a un ritmo che riesci a mantenere. NOOP misura la distanza con il GPS e chiude il test da solo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idź jak najdalej przez sześć minut w tempie, które utrzymasz. NOOP mierzy dystans przez GPS i sam kończy test."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminha o mais longe que conseguires em seis minutos a um ritmo que aguentes. O NOOP mede a distância por GPS e termina o teste sozinho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пройди как можно дальше за шесть минут в темпе, который сможешь держать. NOOP измеряет дистанцию по GPS и сам завершает тест."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以你能保持的速度在六分钟内尽量走远。NOOP 用 GPS 测量距离并自动结束测试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以你能保持的速度在六分鐘內盡量走遠。NOOP 用 GPS 測量距離並自動結束測試。"
+          }
+        }
+      }
+    },
     "Walk one mile (1.6 km) on flat ground as briskly as you can, without running. NOOP measures the mile, takes your pulse at the end and buzzes." : {
       "localizations" : {
         "en" : {
@@ -22887,6 +23975,70 @@
         }
       }
     },
+    "Your first time, the start to compare with" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first time, the start to compare with"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein erstes Mal, der Startwert für den Vergleich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primera vez, el punto de partida para comparar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta première fois, le point de départ pour comparer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prima volta, il punto di partenza per il confronto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój pierwszy raz, punkt odniesienia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua primeira vez, o ponto de partida para comparar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первый раз, отправная точка для сравнения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的第一次，作为比较的起点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的第一次，作為比較的起點"
+          }
+        }
+      }
+    },
     "Your first week is done, with nights recorded: %lld. NOOP knows your usual values now. From here on Charge, Rest and Effort measure you against yourself." : {
       "localizations" : {
         "en" : {
@@ -25297,6 +26449,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的力量低了約 %lld%%。"
+          }
+        }
+      }
+    },
+    "Your tests" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tests"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Tests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus pruebas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes tests"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi test"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje testy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus testes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои тесты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的测试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的測試"
           }
         }
       }

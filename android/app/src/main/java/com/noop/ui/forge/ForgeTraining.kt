@@ -334,6 +334,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 guidance?.let { ForgeEnoughCard(it) }
                 // Release C (Q74): your fitness against your own eight weeks ago, as iOS.
                 ForgeFitnessProfileCard(flagshipKey)
+                ForgeSelfTestsCard(flagshipKey, onStartWalk = { pendingTest = "sixMinuteWalk"; startWithGps() })
                 ForgeWhatWorksCard(flagshipKey)
             }
         } else {

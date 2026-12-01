@@ -143,6 +143,7 @@ public enum BackupSettings {
         // The fitness tests with the strap (`FitnessFieldTests`, Q78) as a JSON list of kind, day and VO2max.
         "fitness.fieldTests": .string,
         "training.jointPainReports": .string,
+        "fitness.selfTests": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -193,6 +194,7 @@ public enum BackupSettings {
         "training.bodyCare": "training.bodyCare",
         "fitness.fieldTests": "fitness.fieldTests",
         "training.jointPainReports": "training.jointPainReports",
+        "fitness.selfTests": "fitness.selfTests",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

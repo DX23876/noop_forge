@@ -85,7 +85,7 @@ struct FitnessTestBanner: View {
     }
 
     private func line(_ now: Date) -> String {
-        if let v = test.result { return FitnessTestText.done(v) }
+        if let v = test.result { return FitnessTestText.finished(test.kind, v) }
         if test.failed { return test.kind == .walkMile ? FitnessTestText.noPulse : FitnessTestText.noRoute }
         guard let w = model.activeWorkout else { return FitnessTestText.title }
         let paused = w.pausedDuration + (w.pausedAt.map { now.timeIntervalSince($0) } ?? 0)

@@ -1113,6 +1113,13 @@ public enum CoreCall {
             return CoreRead.json(CoreFitness.progress(args))
         case "fitness.record":
             return CoreFitness.record(args, today: StoreReader.localDayKey(Date()))
+        case "fitness.selfTests":
+            return CoreRead.json(CoreFitness.selfTests(age: (args["age"] as? NSNumber)?.intValue,
+                                                       today: StoreReader.localDayKey(Date())))
+        case "fitness.selfRecord":
+            return CoreFitness.selfRecord(args, today: StoreReader.localDayKey(Date()))
+        case "fitness.sport":
+            return (args["kind"] as? String).flatMap(FitnessFieldTests.Kind.init(rawValue:))?.sport ?? "Running"
         case "fitness.texts":
             return CoreRead.json(CoreFitness.texts())
         case "training.hybridWeek":

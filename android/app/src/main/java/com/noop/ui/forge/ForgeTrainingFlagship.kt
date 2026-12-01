@@ -906,3 +906,61 @@ private fun EffectScale(difference: Double, low: Double, high: Double, tint: and
         }
     }
 }
+
+/** The self tests (Q30, Q74), as iOS's `ForgeSelfTestsCard`: the walk starts in the logger, the counted tests take a
+ *  stepper; every row and word from the core (`fitness.selfTests`). */
+@Composable
+internal fun ForgeSelfTestsCard(revision: Int, onStartWalk: () -> Unit) {
+    val context = LocalContext.current
+    var bump by remember { mutableStateOf(0) }
+    val data by produceState<com.noop.core.CoreFitness.SelfTestsView?>(null, revision, bump) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.selfTests(context) }
+    }
+    val v = data ?: return
+    val colors = Forge.colors
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    var counting by remember { mutableStateOf<com.noop.core.CoreFitness.SelfRow?>(null) }
+    var count by remember { mutableStateOf(10) }
+    SectionTitle(v.title)
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column {
+            v.rows.forEachIndexed { i, r ->
+                if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PlanSymbolTile(if (r.logger) Icons.Rounded.DirectionsWalk else Icons.Rounded.FitnessCenter, green, 32.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.text)
+                        Text(listOfNotNull(r.value, r.line).joinToString(" · "), style = Forge.type.footnote, color = colors.textSecondary)
+                    }
+                    TextButton(onClick = { if (r.logger) onStartWalk() else { count = 10; counting = r } }) {
+                        Text(if (r.logger) v.start else v.enter)
+                    }
+                }
+            }
+            Text(v.note, style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+    counting?.let { r ->
+        AlertDialog(
+            onDismissRequest = { counting = null },
+            title = { Text(r.name) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(r.how, style = Forge.type.body, color = colors.text)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { count = (count - 1).coerceAtLeast(0) }) { Text(stringResource(R.string.gp_minus)) }
+                        Text(count.toString(), style = Forge.type.title2, color = colors.text)
+                        TextButton(onClick = { count = (count + 1).coerceAtMost(200) }) { Text(stringResource(R.string.gp_plus)) }
+                    }
+                    Text(v.warning, style = Forge.type.footnote, color = colors.textSecondary)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = count > 0, onClick = {
+                    com.noop.core.CoreFitness.selfRecord(context, r.kind, count); counting = null; bump++
+                }) { Text(v.save) }
+            },
+            dismissButton = { TextButton(onClick = { counting = null }) { Text(stringResource(R.string.forge_th_done)) } })
+    }
+}

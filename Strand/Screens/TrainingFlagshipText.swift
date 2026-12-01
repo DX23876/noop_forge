@@ -510,6 +510,14 @@ enum FitnessTestText {
     }
     static var noRoute: String { String(localized: "No route was recorded, so the test could not be counted.") }
     static func metersLeft(_ m: Int) -> String { String(localized: "Fitness test: \(m) m to go") }
+    /// The six-minute walk's result line in the logger.
+    static func walkDone(_ meters: Double) -> String {
+        String(localized: "Six-minute walk done: \(Int(meters.rounded())) m. Carry on or end the workout.")
+    }
+    /// A finished test's line, by its kind.
+    static func finished(_ kind: FitnessFieldTests.Kind, _ value: Double) -> String {
+        kind == .sixMinuteWalk ? walkDone(value) : done(value)
+    }
     static func timeLeft(_ t: String) -> String { String(localized: "Fitness test: \(t) to go") }
     static var warning: String {
         String(localized: "Stop if you feel dizzy, sick or pain in your chest. With a known heart condition, ask your doctor first. The walk test tends to read high when fitness is low.")
@@ -876,4 +884,56 @@ enum ExperienceCheckText {
     static func line(_ s: ExperienceCheck.Suggestion) -> String {
         String(localized: "Preset from your log. Weeks with at least two sessions: \(s.regularWeeks).")
     }
+}
+
+/// The words of the self tests (Q30, Q74), shared with the Android core. Only ever against the wearer's own last time.
+enum SelfTestText {
+    static var title: String { String(localized: "Your tests") }
+    static var note: String {
+        String(localized: "Every six to eight weeks, if you like. Each test is compared only with your own last time.")
+    }
+    static var warning: String {
+        String(localized: "Stop if you feel dizzy, sick or pain in your chest. With a known heart condition, ask your doctor first.")
+    }
+
+    static func name(_ k: SelfTests.Kind, age: Int?) -> String {
+        switch k {
+        case .sixMinuteWalk: return String(localized: "Six-minute walk")
+        case .chairStand: return String(localized: "Chair stand, 30 seconds")
+        case .pushUps:
+            return (age ?? 0) >= SelfTests.tableVariantAge ? String(localized: "Push-ups against a table edge")
+                                                           : String(localized: "Push-ups")
+        }
+    }
+
+    static func how(_ k: SelfTests.Kind, age: Int?) -> String {
+        switch k {
+        case .sixMinuteWalk:
+            return String(localized: "Walk as far as you can in six minutes at a pace you can hold. NOOP measures the distance with GPS and ends the test by itself.")
+        case .chairStand:
+            return String(localized: "Sit on a chair without armrests, arms crossed. Count how often you stand up fully and sit down again in 30 seconds.")
+        case .pushUps:
+            return (age ?? 0) >= SelfTests.tableVariantAge
+                ? String(localized: "Hands on the edge of a sturdy table, body straight. Count clean push-ups until your form breaks.")
+                : String(localized: "Count clean push-ups until your form breaks. Knees on the floor is fine; keep the same way next time.")
+        }
+    }
+
+    static func value(_ k: SelfTests.Kind, _ v: Double) -> String {
+        k == .sixMinuteWalk ? String(localized: "\(Int(v.rounded())) m") : String(localized: "Done: \(Int(v.rounded()))")
+    }
+
+    static func direction(_ d: SelfTests.Direction) -> String {
+        switch d {
+        case .better: return String(localized: "Better than last time")
+        case .same: return String(localized: "About the same as last time")
+        case .lower: return String(localized: "Lower than last time")
+        case .first: return String(localized: "Your first time, the start to compare with")
+        }
+    }
+
+    static var notYet: String { String(localized: "Not done yet") }
+    static var start: String { String(localized: "Start") }
+    static var enter: String { String(localized: "Enter result") }
+    static var save: String { String(localized: "Save") }
 }
