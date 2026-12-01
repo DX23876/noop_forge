@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 
 /// The causes a journal day can name that explain raised body signals: being unwell, alcohol, travel,
 /// stress, a hard workout (2026-11-07).
@@ -13,8 +14,8 @@ import Foundation
 enum JournalCause: String, CaseIterable {
     case sick, alcohol, travel, stress, hardWorkout
 
-    /// The key written into the entry's notes.
-    var key: String { "noop.cause.\(rawValue)" }
+    /// The key written into the entry's notes (`JournalCauseMatch.key`).
+    var key: String { JournalCauseMatch(rawValue: rawValue)!.key }
 
     /// The causes offered as chips under a notice. A hard workout is already known from the workouts.
     static let chips: [JournalCause] = [.sick, .alcohol, .travel, .stress]
@@ -41,30 +42,8 @@ enum JournalCause: String, CaseIterable {
         }
     }
 
-    /// Whole English words of imported questions, per cause.
-    private var words: [String] {
-        switch self {
-        case .sick: return ["sick", "ill", "unwell", "illness"]
-        case .alcohol: return ["alcohol", "alcoholic", "drink", "drinks", "drank"]
-        case .travel: return ["travel", "travelled", "traveled", "travelling", "traveling", "jet lag", "jetlag"]
-        case .stress: return ["stress", "stressed", "stressful"]
-        case .hardWorkout: return ["workout", "training", "exercise", "exercised"]
-        }
-    }
-
-    /// The causes named by these yes-answers.
+    /// The causes named by these yes-answers, by the one core rule (`JournalCauseMatch`).
     static func present(in answers: [(question: String, notes: String?)]) -> Set<JournalCause> {
-        var found = Set<JournalCause>()
-        for answer in answers {
-            if let notes = answer.notes, let keyed = allCases.first(where: { notes.contains($0.key) }) {
-                found.insert(keyed)
-                continue
-            }
-            let q = answer.question.lowercased()
-            for cause in allCases where cause.words.contains(where: { q.range(of: "\\b\($0)\\b", options: .regularExpression) != nil }) {
-                found.insert(cause)
-            }
-        }
-        return found
+        Set(JournalCauseMatch.present(in: answers).compactMap { JournalCause(rawValue: $0.rawValue) })
     }
 }

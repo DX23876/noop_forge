@@ -541,3 +541,59 @@ extension LadderPlan.Kind: @retroactive Identifiable {
     public var id: String { rawValue }
 }
 #endif
+
+/// "What works for you" (Paket 5, Q50 to Q52): one row per pair, its factor and outcome, where it stands and what
+/// was seen. The findings come from `WhatWorksFeed`, the words from `WhatWorksText`, both shared with Android.
+struct ForgeWhatWorksCard: View {
+    let history: ResolvedStrengthHistory
+    @EnvironmentObject private var repo: Repository
+    @State private var findings: [WhatWorks.Finding] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !findings.isEmpty {
+                Text(WhatWorksText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, 4).padding(.top, 12)
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(findings, id: \.id) { f in
+                        if let id = WhatWorksFeed.PairId(rawValue: f.id) { row(id, f) }
+                    }
+                    Text(WhatWorksText.intro).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
+        }
+        .task(id: "\(repo.refreshSeq)|\(history.workouts.count)") { await load() }
+    }
+
+    private func row(_ id: WhatWorksFeed.PairId, _ f: WhatWorks.Finding) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(WhatWorksText.factor(id)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Spacer(minLength: 8)
+                Text(WhatWorksText.stage(f.stage)).font(ForgeFont.caption)
+                    .foregroundStyle(f.stage == .clear ? ForgeColor.trainingAccent : ForgeColor.secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+            Text(WhatWorksText.outcome(id)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            Text(WhatWorksText.detail(f)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func load() async {
+        let today = Repository.localDayKey(Date())
+        let days = repo.days.map { WhatWorksFeed.Day(day: $0.day, recovery: $0.recovery, sleepMinutes: $0.totalSleepMin) }
+        let journal = await repo.journalEntries(days: 365).filter(\.answeredYes)
+            .map { (day: $0.day, question: $0.question, notes: $0.notes) }
+        let ids = Set(history.workouts.flatMap { $0.exercises.compactMap(\.templateId) })
+        let offset = TimeZone.current.secondsFromGMT()
+        let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
+                                                              templates: history.templates, tzOffsetSeconds: offset) }
+        findings = WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, today: today)
+    }
+}

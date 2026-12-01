@@ -631,6 +631,12 @@ solange kein Testbuild mit AI-39 erschienen ist (ein Testbuild zählt als ausgel
 Zyklus-Kontext werden beim Lesen gerechnet, nicht gespeichert. Sätze je Muskel und die Kraft-Formkurve bleiben
 beim Lesen abgeleitet (kein Schritt in B). „Was wirkt“ wird in C gespeichert und braucht einen eigenen
 `RebuildStep` mit Test plus Neuberechnung je Tag, wenn ein Eingabewert (Tagebuch, Alkohol, Koffein) sich ändert.
+**Geändert 2026-12-01:** „Was wirkt“ wird beim Lesen gerechnet, nicht gespeichert (`WhatWorksFeed`, `WhatWorks`).
+Seine Eingaben sind schon gespeicherte Tageswerte, Tagebuch-Antworten und Kraftverläufe, keine Rohdaten; so zeigt
+eine Tagebuch-Änderung sofort, ohne `RebuildStep` und ohne Rezept-Schritt. Gespeichert wird erst, wenn das Lesen
+auf einem Gerät messbar zu langsam ist. Gebaut sind die ersten drei Paare (Alkohol am Vorabend und Charge, drei
+kurze Nächte und Kraft, kurze Nacht und empfundene Härte); offen sind Puls bei gleichem Tempo, Koffein,
+Kohlenhydrate, spätes Training, das Auslassen leichter Wochen und das Schrumpfen zur Studienlage.
 Jede neue Einstellung kommt im selben Schritt in die `BackupSettings`-Liste.
 
 Bauweise je Paket in Runden: Kern mit Tests (nur das betroffene Paket per `swift test`), Oberfläche iOS und

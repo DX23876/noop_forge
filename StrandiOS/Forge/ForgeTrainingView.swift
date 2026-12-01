@@ -102,6 +102,8 @@ struct ForgeTrainingView: View {
                         yourWeek
                         // Release C (Q74): your fitness against your own eight weeks ago.
                         ForgeFitnessProfileCard(history: hub.resolvedHistory)
+                        // Release C (Q50 to Q52): what works for you, against your own usual level.
+                        ForgeWhatWorksCard(history: hub.resolvedHistory)
                         routines
                         recentActivities
                         analysis

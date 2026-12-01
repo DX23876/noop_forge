@@ -736,3 +736,34 @@ internal fun ForgeFitnessProfileCard(revision: Int) {
         }
     }
 }
+
+/** "What works for you" (Q50 to Q52), as iOS's `ForgeWhatWorksCard`: one row per pair with where it stands. */
+@Composable
+internal fun ForgeWhatWorksCard(revision: Int) {
+    val data by produceState<com.noop.core.CoreFitness.WhatWorks?>(null, revision) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.whatWorks() }
+    }
+    val w = data ?: return
+    if (w.rows.isEmpty()) return
+    val colors = Forge.colors
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    SectionTitle(w.title)
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            w.rows.forEach { r ->
+                Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                       verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text(r.factor, style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
+                        Text(r.stageText, style = Forge.type.footnote,
+                             color = if (r.stage == "clear") green else colors.textSecondary)
+                    }
+                    Text(r.outcome, style = Forge.type.footnote, color = colors.textSecondary)
+                    Text(r.detail, style = Forge.type.body, color = colors.text)
+                }
+            }
+            Text(w.intro, style = Forge.type.footnote, color = colors.textSecondary)
+        }
+    }
+}

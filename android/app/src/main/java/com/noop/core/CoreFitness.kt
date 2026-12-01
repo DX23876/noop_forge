@@ -73,4 +73,21 @@ object CoreFitness {
         return Profile(o.optString("title"), o.optString("headline"),
                        o.optString("headlineDirection").takeIf { o.has("headlineDirection") && !o.isNull("headlineDirection") }, rows)
     }
+
+    data class WhatWorksRow(val id: String, val factor: String, val outcome: String, val stage: String,
+                            val stageText: String, val detail: String)
+    data class WhatWorks(val title: String, val intro: String, val rows: List<WhatWorksRow>)
+
+    /** "What works for you" (Q50 to Q52) from the core (`fitness.whatWorks`), the same findings and words as the iPhone. */
+    fun whatWorks(): WhatWorks? {
+        if (!SwiftCore.available) return null
+        val o = SwiftCore.call("fitness.whatWorks", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val rows = o.optJSONArray("rows")?.let { a ->
+            (0 until a.length()).map { i -> a.getJSONObject(i).let {
+                WhatWorksRow(it.optString("id"), it.optString("factor"), it.optString("outcome"), it.optString("stage"),
+                             it.optString("stageText"), it.optString("detail"))
+            } }
+        }.orEmpty()
+        return WhatWorks(o.optString("title"), o.optString("intro"), rows)
+    }
 }

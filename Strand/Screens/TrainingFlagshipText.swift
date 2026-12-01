@@ -560,3 +560,69 @@ enum FitnessProfileText {
                                       : String(localized: "\(name(h.dimension)) is lower than 8 weeks ago")
     }
 }
+
+/// The words of "What works for you" (Paket 5, Q50 to Q52): each pair's factor and outcome, where it stands and what
+/// was seen, in everyday words. Shared with the Android core.
+enum WhatWorksText {
+    static var title: String { String(localized: "What works for you") }
+    static var intro: String {
+        String(localized: "NOOP compares sessions with and without something, each against your own usual level. Most comparisons stay unclear for a long time. A clear answer needs about 40 sessions.")
+    }
+
+    static func factor(_ id: WhatWorksFeed.PairId) -> String {
+        switch id {
+        case .alcoholRecovery: return String(localized: "Alcohol the evening before")
+        case .sleepDebtStrength: return String(localized: "Three short nights in a row")
+        case .sleepEffort: return String(localized: "A short night")
+        }
+    }
+
+    static func outcome(_ id: WhatWorksFeed.PairId) -> String {
+        switch id {
+        case .alcoholRecovery: return String(localized: "Your Charge the next morning")
+        case .sleepDebtStrength: return String(localized: "Your strength in the session")
+        case .sleepEffort: return String(localized: "How hard the sets felt")
+        }
+    }
+
+    static func stage(_ s: WhatWorks.Stage) -> String {
+        switch s {
+        case .notEnough: return String(localized: "Too early")
+        case .firstImpression: return String(localized: "First impression")
+        case .unclear: return String(localized: "No clear difference yet")
+        case .clear: return String(localized: "Clear for you")
+        }
+    }
+
+    /// What was seen, then how far it can be trusted.
+    static func detail(_ f: WhatWorks.Finding) -> String {
+        guard let id = WhatWorksFeed.PairId(rawValue: f.id) else { return "" }
+        guard let diff = f.difference, f.stage != .notEnough else {
+            return String(localized: "Counted so far: \(f.sessionsWith) with, \(f.sessionsWithout) without. Each side needs at least 8.")
+        }
+        let n = Int(abs(diff).rounded())
+        let seen: String
+        if n == 0 {
+            seen = String(localized: "About the same so far.")
+        } else {
+            switch id {
+            case .alcoholRecovery:
+                seen = diff < 0 ? String(localized: "Your Charge was about \(n) lower the morning after.")
+                                : String(localized: "Your Charge was about \(n) higher the morning after.")
+            case .sleepDebtStrength:
+                seen = diff < 0 ? String(localized: "Your strength was about \(n)% lower.")
+                                : String(localized: "Your strength was about \(n)% higher.")
+            case .sleepEffort:
+                seen = diff < 0 ? String(localized: "The sets felt harder.") : String(localized: "The sets felt easier.")
+            }
+        }
+        let trust: String
+        switch f.stage {
+        case .firstImpression: trust = String(localized: "Not certain yet.")
+        case .unclear: trust = String(localized: "Too small to tell apart from chance.")
+        case .clear: trust = String(localized: "This has held for four weeks.")
+        case .notEnough: trust = ""
+        }
+        return seen + " " + trust
+    }
+}

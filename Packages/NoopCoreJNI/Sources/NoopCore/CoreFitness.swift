@@ -169,6 +169,39 @@ public enum CoreFitness {
                                                             text: FitnessProfileText.direction($0.direction)) })
     }
 
+    // MARK: What works for you (Q50 to Q52)
+
+    public struct WhatWorksRow: Encodable { var id: String, factor: String, outcome: String, stage: String, stageText: String, detail: String }
+    public struct WhatWorksWire: Encodable { var title: String, intro: String, rows: [WhatWorksRow] }
+
+    /// The rows of "What works for you" from the findings, the same on both platforms.
+    static func whatWorksWire(_ findings: [WhatWorks.Finding]) -> WhatWorksWire {
+        WhatWorksWire(title: WhatWorksText.title, intro: WhatWorksText.intro, rows: findings.compactMap { f in
+            guard let id = WhatWorksFeed.PairId(rawValue: f.id) else { return nil }
+            return WhatWorksRow(id: f.id, factor: WhatWorksText.factor(id), outcome: WhatWorksText.outcome(id),
+                                stage: f.stage.rawValue, stageText: WhatWorksText.stage(f.stage), detail: WhatWorksText.detail(f))
+        })
+    }
+
+    /// `fitness.whatWorks`: the iPhone's `ForgeWhatWorksCard` from the same inputs, for Android: a year of days, the
+    /// journal's yes-answers and the lift histories.
+    static func whatWorks(reader: StoreReader, today: String, now: Int) async -> WhatWorksWire {
+        let from = WeeklyDigestEngine.addDays(today, -365)
+        let merged = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today),
+                                            computed: await reader.unionComputedDailyMetrics(from: from, to: today))
+        let days = merged.map { WhatWorksFeed.Day(day: $0.day, recovery: $0.recovery, sleepMinutes: $0.totalSleepMin) }
+        let journal = await JournalRead.entries(reader: reader, from: from, to: today, aliases: [:], aliasOrder: [:])
+            .filter(\.answeredYes).map { (day: $0.day, question: $0.question, notes: $0.notes) }
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 365 * 86_400, to: now + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: reader.store, days: 365, now: now) { fusion }
+        let ids = Set(history.workouts.flatMap { $0.exercises.compactMap(\.templateId) })
+        let offset = TimeZone.current.secondsFromGMT()
+        let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
+                                                              templates: history.templates, tzOffsetSeconds: offset) }
+        return whatWorksWire(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, today: today))
+    }
+
     // MARK: Strength and running in one week (Q73)
 
     /// `training.hybridWeek`: the iPhone's week-plan hint for Android: each heavy leg day too close before a key
