@@ -100,6 +100,8 @@ struct ForgeTrainingView: View {
                         startRow
                         todayPlan
                         yourWeek
+                        // Release C (Q74): your fitness against your own eight weeks ago.
+                        ForgeFitnessProfileCard(history: hub.resolvedHistory)
                         routines
                         recentActivities
                         analysis

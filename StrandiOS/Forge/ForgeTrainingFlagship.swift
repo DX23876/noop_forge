@@ -472,6 +472,71 @@ struct ForgePlanPhoto: View {
     }
 }
 
+/// "Your fitness" (Training Load plan Q74): each dimension against the wearer's own value of about eight weeks
+/// ago (`FitnessProfile`), the biggest real change as the headline, no total and no comparison with others.
+struct ForgeFitnessProfileCard: View {
+    let history: ResolvedStrengthHistory
+    @EnvironmentObject private var repo: Repository
+    @State private var profile: FitnessProfile.Profile?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(FitnessProfileText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 4).padding(.top, 12)
+            if let profile {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        Image(systemName: icon(profile.headline?.direction))
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(tint(profile.headline?.direction)).accessibilityHidden(true)
+                        Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(profile.changes, id: \.dimension) { c in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(FitnessProfileText.name(c.dimension)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                            Spacer(minLength: 8)
+                            Text(FitnessProfileText.direction(c.direction)).font(ForgeFont.caption)
+                                .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent : ForgeColor.secondary)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
+        }
+        .task(id: "\(repo.refreshSeq)|\(history.workouts.count)") { await load() }
+    }
+
+    private func icon(_ d: FitnessProfile.Direction?) -> String {
+        switch d {
+        case .better?: return "arrow.up.right.circle.fill"
+        case .worse?: return "arrow.down.right.circle.fill"
+        default: return "equal.circle.fill"
+        }
+    }
+
+    private func tint(_ d: FitnessProfile.Direction?) -> Color {
+        d == .better ? ForgeColor.trainingAccent : (d == .worse ? ForgeColor.effort : ForgeColor.secondary)
+    }
+
+    private func load() async {
+        let today = Repository.localDayKey(Date())
+        let vo2 = await repo.measuredVO2Series(days: 120)
+        let steps = repo.days.compactMap { d in d.steps.map { (day: d.day, value: Double($0)) } }
+        let ids = Set(history.workouts.flatMap { $0.exercises.compactMap(\.templateId) })
+        let offset = TimeZone.current.secondsFromGMT()
+        let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
+                                                              templates: history.templates, tzOffsetSeconds: offset) }
+        profile = FitnessProfile.profile([FitnessProfile.endurance(vo2, today: today),
+                                          FitnessProfile.strength(lifts, today: today),
+                                          FitnessProfile.movement(steps, today: today)])
+    }
+}
+
 extension LadderPlan.Kind: @retroactive Identifiable {
     public var id: String { rawValue }
 }

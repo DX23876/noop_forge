@@ -529,3 +529,34 @@ enum HybridWeekText {
         return String(localized: "Heavy legs on \(heavy) come close before your key run on \(run). Two days between them suit your legs better.")
     }
 }
+
+/// The words of "Your fitness" (Q74), shared with the Android core.
+enum FitnessProfileText {
+    static var title: String { String(localized: "Your fitness") }
+    static func name(_ d: FitnessProfile.Dimension) -> String {
+        switch d {
+        case .endurance: return String(localized: "Endurance")
+        case .strength: return String(localized: "Strength")
+        case .movement: return String(localized: "Everyday movement")
+        case .body: return String(localized: "Body")
+        }
+    }
+    static func direction(_ d: FitnessProfile.Direction) -> String {
+        switch d {
+        case .better: return String(localized: "Better than 8 weeks ago")
+        case .same: return String(localized: "About the same as 8 weeks ago")
+        case .worse: return String(localized: "Lower than 8 weeks ago")
+        case .unknown: return String(localized: "Not enough measurements yet")
+        }
+    }
+    /// The headline: the change that leads, or that nothing moved beyond what can be told apart.
+    static func headline(_ p: FitnessProfile.Profile) -> String {
+        guard let h = p.headline else {
+            return p.changes.contains { $0.direction != .unknown }
+                ? String(localized: "Steady: nothing moved more than can be measured")
+                : String(localized: "Your fitness shows here once there are measurements from eight weeks ago")
+        }
+        return h.direction == .better ? String(localized: "\(name(h.dimension)) is better than 8 weeks ago")
+                                      : String(localized: "\(name(h.dimension)) is lower than 8 weeks ago")
+    }
+}

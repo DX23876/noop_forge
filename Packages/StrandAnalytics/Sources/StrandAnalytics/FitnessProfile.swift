@@ -85,4 +85,47 @@ public enum FitnessProfile {
             .max { abs($0.relative ?? 0) < abs($1.relative ?? 0) }
         return Profile(changes: changes, headline: headline)
     }
+
+    // MARK: Readings from the wearer's data
+
+    /// The days that count as "now" (the last four weeks) and "before" (four weeks around eight weeks ago).
+    static func windows(today: String) -> (now: ClosedRange<String>, before: ClosedRange<String>) {
+        func back(_ n: Int) -> String { WeeklyDigestEngine.addDays(today, -n) }
+        return (back(27)...today, back(69)...back(42))
+    }
+
+    /// Endurance from the measured VO₂max series: the latest reading now, and the latest one at least eight
+    /// weeks old (within four weeks of that).
+    public static func endurance(_ series: [(day: String, value: Double)], today: String) -> Reading {
+        let w = windows(today: today)
+        let now = series.filter { w.now.contains($0.day) }.max { $0.day < $1.day }?.value
+        let before = series.filter { w.before.contains($0.day) }.max { $0.day < $1.day }?.value
+        return Reading(dimension: .endurance, now: now, before: before)
+    }
+
+    /// Everyday movement: average daily steps now against before, each from at least two weeks of days.
+    public static func movement(_ steps: [(day: String, value: Double)], today: String) -> Reading {
+        let w = windows(today: today)
+        func average(_ r: ClosedRange<String>) -> Double? {
+            let v = steps.filter { r.contains($0.day) && $0.value > 0 }.map(\.value)
+            return v.count >= 14 ? v.reduce(0, +) / Double(v.count) : nil
+        }
+        return Reading(dimension: .movement, now: average(w.now), before: average(w.before))
+    }
+
+    /// Strength: for each exercise lifted in both windows, its best estimated maximum now against before; the
+    /// median of those ratios, from at least two exercises, as a change on a base of 100.
+    public static func strength(_ histories: [[ExercisePerformancePoint]], today: String) -> Reading {
+        let w = windows(today: today)
+        let ratios = histories.compactMap { points -> Double? in
+            let now = points.filter { w.now.contains($0.day) }.compactMap(\.bestE1RMKg).max()
+            let before = points.filter { w.before.contains($0.day) }.compactMap(\.bestE1RMKg).max()
+            guard let now, let before, before > 0 else { return nil }
+            return now / before
+        }.sorted()
+        guard ratios.count >= 2 else { return Reading(dimension: .strength, now: nil, before: nil) }
+        let mid = ratios.count / 2
+        let median = ratios.count % 2 == 0 ? (ratios[mid - 1] + ratios[mid]) / 2 : ratios[mid]
+        return Reading(dimension: .strength, now: 100 * median, before: 100)
+    }
 }
