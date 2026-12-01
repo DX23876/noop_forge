@@ -546,14 +546,14 @@ private fun CardioFitnessTestRow(row: com.noop.core.CoreTrainingReports.TestRow,
 @Composable
 private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) {
     val t = remember { com.noop.core.CoreFitness.texts() } ?: return
-    var kind by remember { mutableStateOf("walkMile") }
+    var kind by remember { mutableStateOf(com.noop.core.CoreFitness.WALK_MILE) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(t.title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    listOf("walkMile" to t.walkName, "cooper12" to t.runName).forEach { (k, label) ->
+                    listOf(com.noop.core.CoreFitness.WALK_MILE to t.walkName, com.noop.core.CoreFitness.COOPER_12 to t.runName).forEach { (k, label) ->
                         val on = kind == k
                         Box(Modifier.weight(1f).heightIn(min = ForgeMetrics.minHitTarget)
                                 .background(if (on) Forge.colors.inset else Color.Transparent, RoundedCornerShape(10.dp))
@@ -564,7 +564,7 @@ private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) 
                         }
                     }
                 }
-                Text(if (kind == "walkMile") t.walkHow else t.runHow, style = Forge.type.body, color = Forge.colors.text)
+                Text(if (kind == com.noop.core.CoreFitness.WALK_MILE) t.walkHow else t.runHow, style = Forge.type.body, color = Forge.colors.text)
                 Text(t.strapNeeded, style = Forge.type.footnote, color = Forge.colors.textSecondary)
                 Text(t.warning, style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }

@@ -8499,4 +8499,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_lg_swap">Change</string>
     <string name="forge_lg_superset_next">Superset with next exercise</string>
     <string name="forge_lg_superset_remove">Remove superset</string>
+    <string name="forge_race_minutes_a_week">%1$d min a week</string>
 </resources>

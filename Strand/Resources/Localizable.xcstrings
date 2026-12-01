@@ -649,7 +649,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "One week to your race"
+                  "value" : "%lld week to your race"
                 }
               },
               "other" : {
@@ -667,7 +667,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Noch eine Woche bis zu deinem Wettkampf"
+                  "value" : "Noch %lld Woche bis zu deinem Wettkampf"
                 }
               },
               "other" : {
@@ -685,7 +685,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Una semana para tu carrera"
+                  "value" : "%lld semana para tu carrera"
                 }
               },
               "other" : {
@@ -703,7 +703,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Plus qu'une semaine avant ta course"
+                  "value" : "Plus que %lld semaine avant ta course"
                 }
               },
               "other" : {
@@ -721,7 +721,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Una settimana alla tua gara"
+                  "value" : "%lld settimana alla tua gara"
                 }
               },
               "other" : {
@@ -739,7 +739,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tydzień do zawodów"
+                  "value" : "%lld tydzień do zawodów"
                 }
               },
               "other" : {
@@ -757,7 +757,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Uma semana até à tua prova"
+                  "value" : "%lld semana até à tua prova"
                 }
               },
               "other" : {
@@ -775,7 +775,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Неделя до старта"
+                  "value" : "%lld неделя до старта"
                 }
               },
               "other" : {
@@ -793,7 +793,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "距比赛还有 1 周"
+                  "value" : "距比赛还有 %lld 周"
                 }
               },
               "other" : {
@@ -811,7 +811,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "距比賽還有 1 週"
+                  "value" : "距比賽還有 %lld 週"
                 }
               },
               "other" : {

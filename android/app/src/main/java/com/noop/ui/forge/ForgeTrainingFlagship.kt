@@ -498,7 +498,7 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
                         androidx.compose.material3.IconButton(enabled = weekMinutes > 60, onClick = { weekMinutes -= 15 }) {
                             Icon(Icons.Rounded.Remove, contentDescription = t.more.weeklyMinutesNow)
                         }
-                        Text("$weekMinutes min", style = Forge.type.body, color = Forge.colors.text)
+                        Text(androidx.compose.ui.res.stringResource(com.noop.R.string.forge_race_minutes_a_week, weekMinutes), style = Forge.type.body, color = Forge.colors.text)
                         androidx.compose.material3.IconButton(enabled = weekMinutes < 600, onClick = { weekMinutes += 15 }) {
                             Icon(Icons.Rounded.Add, contentDescription = t.more.weeklyMinutesNow)
                         }

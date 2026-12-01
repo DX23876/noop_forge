@@ -11,6 +11,9 @@ import org.json.JSONObject
  */
 object CoreFitness {
     const val KEY = "fitness.fieldTests"
+    /** The test kinds as the core names them (`FitnessFieldTests.Kind`). */
+    const val WALK_MILE = "walkMile"
+    const val COOPER_12 = "cooper12"
 
     data class Progress(val state: String, val vo2max: Double?, val line: String)
     data class Texts(val title: String, val walkName: String, val runName: String, val walkHow: String,
