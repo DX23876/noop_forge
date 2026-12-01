@@ -114,3 +114,61 @@ extension WhatWorksFeedTests {
         XCTAssertEqual(WhatWorksFeed.week("2026-12-07"), WhatWorksFeed.week("2026-12-06") + 1)
     }
 }
+
+extension WhatWorksFeedTests {
+    func run(_ back: Int, beatsPerKm: Double, sport: String = "running") -> CardioSessionMetrics {
+        // 5 km in 30 minutes: beats per km = avgHr × 30 / 5.
+        .init(startTs: 0, endTs: 1800, day: day(back), sport: sport, source: "test", modality: .foot,
+              durationS: 1800, distanceM: 5000, avgHr: Int(beatsPerKm * 5 / 30), maxHr: nil, energyKcal: nil,
+              strain: nil, steps: nil)
+    }
+
+    func testHeartCostIsAgainstTheSportsOwnCourseAfterAShortNight() {
+        var days: [WhatWorksFeed.Day] = []
+        for back in (0..<30).reversed() { days.append(.init(day: day(back), recovery: nil, sleepMinutes: back == 0 ? 360 : 480)) }
+        let cardio = [run(12, beatsPerKm: 900), run(8, beatsPerKm: 900), run(4, beatsPerKm: 900), run(0, beatsPerKm: 990),
+                      run(2, beatsPerKm: 500, sport: "walking")]
+        let pair = WhatWorksFeed.pairs(days: days, journal: [], lifts: [], cardio: cardio)
+            .first { $0.id == "sleep.heartCost" }!
+        XCTAssertEqual(pair.factorDays, [today])
+        XCTAssertEqual(pair.sessions.first { $0.day == today }!.value, -10, accuracy: 0.001)
+        // A sport with no course of its own sits on neither side.
+        XCTAssertFalse(pair.sessions.contains { $0.day == day(2) })
+    }
+}
+
+extension WhatWorksFeedTests {
+    func longRun(_ back: Int, beatsPerKm: Double, start: Int) -> CardioSessionMetrics {
+        .init(startTs: start, endTs: start + 4200, day: day(back), sport: "running", source: "test", modality: .foot,
+              durationS: 4200, distanceM: 12_000, avgHr: Int(beatsPerKm * 12 / 70), maxHr: nil, energyKcal: nil,
+              strain: nil, steps: nil)
+    }
+
+    func testCarbsLoggedBeforeALongSessionArePairedWithItsHeartCost() {
+        let start = 1_764_547_200 + 10 * 3600
+        let cardio = [12, 8, 4, 0].map { longRun($0, beatsPerKm: $0 == 0 ? 810 : 900, start: start - $0 * 86_400) }
+        let carbs = [WhatWorksFeed.CarbIntake(loggedAt: start - 2 * 3600, day: today, grams: 60),
+                     WhatWorksFeed.CarbIntake(loggedAt: start - 4 * 86_400 + 3600, day: day(4), grams: 80)]
+        let pair = WhatWorksFeed.pairs(days: [], journal: [], lifts: [], cardio: cardio, carbs: carbs)
+            .first { $0.id == "carbs.longSession" }!
+        // Day 4's food was logged after its session started, so it does not count as eaten before; day 4 has only
+        // two sessions before it, too few for a course, so only today sits in the pair.
+        XCTAssertEqual(pair.factorDays, [today])
+        XCTAssertEqual(pair.sessions.map(\.day), [today])
+        XCTAssertEqual(pair.sessions.last!.value, 10, accuracy: 0.5)
+        let early = WhatWorksFeed.pairs(days: [], journal: [], lifts: [], cardio: cardio,
+                                        carbs: carbs + [.init(loggedAt: start - 5 * 86_400, day: day(5), grams: 10)])
+        XCTAssertEqual(early.first { $0.id == "carbs.longSession" }!.factorDays, [today])
+    }
+}
+
+extension WhatWorksFeedTests {
+    func testFindingsWithAnAnswerComeFirst() {
+        func f(_ id: String, _ s: WhatWorks.Stage) -> WhatWorks.Finding {
+            .init(id: id, stage: s, difference: nil, low: nil, high: nil, sessionsWith: 0, sessionsWithout: 0)
+        }
+        let order = WhatWorksFeed.displayOrder([f("alcohol.recovery", .notEnough), f("sleep.effort", .unclear),
+                                                f("caffeine.strength", .clear), f("sleepDebt.strength", .firstImpression)])
+        XCTAssertEqual(order.map(\.id), ["caffeine.strength", "sleepDebt.strength", "sleep.effort", "alcohol.recovery"])
+    }
+}

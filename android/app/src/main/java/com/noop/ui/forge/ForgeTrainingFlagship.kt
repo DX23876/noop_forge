@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Restaurant
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.outlined.Info
@@ -832,6 +833,8 @@ internal fun ForgeWhatWorksCard(revision: Int) {
                     "sleepDebt.strength" -> Icons.Rounded.Bed to green
                     "sleep.effort" -> Icons.Rounded.Bedtime to green
                     "caffeine.strength" -> Icons.Rounded.Coffee to green
+                    "sleep.heartCost" -> Icons.Rounded.Favorite to colors.effort
+                    "carbs.longSession" -> Icons.Rounded.Restaurant to colors.carbs
                     else -> Icons.Rounded.NightsStay to colors.rest
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}) {

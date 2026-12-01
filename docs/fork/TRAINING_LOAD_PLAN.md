@@ -634,9 +634,14 @@ beim Lesen abgeleitet (kein Schritt in B). „Was wirkt“ wird in C gespeichert
 **Geändert 2026-12-01:** „Was wirkt“ wird beim Lesen gerechnet, nicht gespeichert (`WhatWorksFeed`, `WhatWorks`).
 Seine Eingaben sind schon gespeicherte Tageswerte, Tagebuch-Antworten und Kraftverläufe, keine Rohdaten; so zeigt
 eine Tagebuch-Änderung sofort, ohne `RebuildStep` und ohne Rezept-Schritt. Gespeichert wird erst, wenn das Lesen
-auf einem Gerät messbar zu langsam ist. Gebaut sind die ersten drei Paare (Alkohol am Vorabend und Charge, drei
-kurze Nächte und Kraft, kurze Nacht und empfundene Härte); offen sind Puls bei gleichem Tempo, Koffein,
-Kohlenhydrate, spätes Training, das Auslassen leichter Wochen und das Schrumpfen zur Studienlage.
+auf einem Gerät messbar zu langsam ist. Gebaut sind sieben Paare: Alkohol am Vorabend und Charge, drei kurze
+Nächte und Kraft, kurze Nacht und empfundene Härte, Koffein und Kraft (die geschätzte Maximalkraft ist Gewicht und
+Wiederholungen des besten Satzes, also dieselbe Größe wie „Wiederholungen bei gleichem Gewicht“), Training ab 20 Uhr
+und Schlaf (nur Beobachtung, Q66), kurze Nacht und Herzschläge pro Kilometer (Puls beim tatsächlich gelaufenen Tempo,
+je Sportart gegen 56 Tage), Kohlenhydrate in den vier Stunden vor einer Einheit ab einer Stunde und deren
+Herzschläge pro Kilometer (die Uhrzeit ist die des Eintrags). Leichtere Wochen (unter 60 % der vier Wochen davor)
+fallen aus den Kraftpaaren; die gezeigte Zahl schrumpft mit der Pseudo-Anzahl von `DoseResponseEngine` zur Null
+(Q75). Offen: Anpassung an Wochentag und Vorwert (Q75), Protein „wirkt über Wochen“ im Blockbericht.
 Jede neue Einstellung kommt im selben Schritt in die `BackupSettings`-Liste.
 
 Bauweise je Paket in Runden: Kern mit Tests (nur das betroffene Paket per `swift test`), Oberfläche iOS und

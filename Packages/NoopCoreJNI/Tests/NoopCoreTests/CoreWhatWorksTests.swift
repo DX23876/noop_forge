@@ -7,7 +7,7 @@ final class CoreWhatWorksTests: XCTestCase {
     func testRowsFollowThePairsWithTheSharedWords() throws {
         let findings = WhatWorksFeed.findings(days: [], journal: [], lifts: [], today: "2026-12-01")
         let wire = CoreFitness.whatWorksWire(findings)
-        XCTAssertEqual(wire.rows.map(\.id), WhatWorksFeed.PairId.allCases.map(\.rawValue))
+        XCTAssertEqual(wire.rows.map(\.id), WhatWorksFeed.PairId.allCases.map(\.rawValue))   // all still counting: PairId order
         XCTAssertTrue(wire.rows.allSatisfy { $0.stage == "notEnough" })
         XCTAssertEqual(wire.rows[0].factor, "Alcohol the evening before")
         XCTAssertEqual(wire.rows[0].detail, "Counted so far: 0 with, 0 without. Each side needs at least 8.")

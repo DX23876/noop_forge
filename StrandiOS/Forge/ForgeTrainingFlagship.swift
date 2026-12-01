@@ -633,6 +633,8 @@ struct ForgeWhatWorksCard: View {
         case .sleepEffort: return ("moon.zzz.fill", ForgeColor.trainingAccent)
         case .caffeineStrength: return ("cup.and.saucer.fill", ForgeColor.trainingAccent)
         case .lateTrainingSleep: return ("moon.stars.fill", ForgeColor.rest)
+        case .sleepHeartCost: return ("heart.fill", ForgeColor.effort)
+        case .carbsLongSession: return ("fork.knife", ForgeColor.carbs)
         }
     }
 
@@ -742,8 +744,15 @@ struct ForgeWhatWorksCard: View {
         let offset = TimeZone.current.secondsFromGMT()
         let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
                                                               templates: history.templates, tzOffsetSeconds: offset) }
-        findings = WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, tzOffsetSeconds: offset,
-                                          today: today)
+        let cardio = CardioSession.sessions(await repo.workoutRows(days: 365), tzOffsetSeconds: offset)
+        var carbs: [WhatWorksFeed.CarbIntake] = []
+        if let store = await repo.storeHandle() {
+            let from = WeeklyDigestEngine.addDays(today, -365)
+            carbs = FoodCarbIntake.intakes((try? await store.foodLogEntries(from: from, to: today)) ?? [])
+        }
+        findings = WhatWorksFeed.displayOrder(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts,
+                                                                      cardio: cardio, carbs: carbs,
+                                                                      tzOffsetSeconds: offset, today: today))
     }
 }
 

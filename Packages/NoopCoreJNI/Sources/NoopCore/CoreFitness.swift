@@ -184,7 +184,7 @@ public enum CoreFitness {
     /// The rows of "What works for you" from the findings, the same on both platforms.
     static func whatWorksWire(_ findings: [WhatWorks.Finding]) -> WhatWorksWire {
         WhatWorksWire(title: WhatWorksText.title, intro: WhatWorksText.intro, worseEnd: WhatWorksText.worseEnd,
-                      betterEnd: WhatWorksText.betterEnd, rows: findings.compactMap { f in
+                      betterEnd: WhatWorksText.betterEnd, rows: WhatWorksFeed.displayOrder(findings).compactMap { f in
             guard let id = WhatWorksFeed.PairId(rawValue: f.id) else { return nil }
             return WhatWorksRow(id: f.id, factor: WhatWorksText.factor(id), outcome: WhatWorksText.outcome(id),
                                 stage: f.stage.rawValue, stageText: WhatWorksText.stage(f.stage), detail: WhatWorksText.detail(f),
@@ -209,8 +209,11 @@ public enum CoreFitness {
         let offset = TimeZone.current.secondsFromGMT()
         let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
                                                               templates: history.templates, tzOffsetSeconds: offset) }
-        return whatWorksWire(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts,
-                                                         tzOffsetSeconds: offset, today: today))
+        let cardio = CardioSession.sessions(fusion.sessions.filter { $0.kind != .strength }.map(\.row),
+                                                   tzOffsetSeconds: offset)
+        let food = FoodCarbIntake.intakes((try? await reader.store.foodLogEntries(from: from, to: today)) ?? [])
+        return whatWorksWire(WhatWorksFeed.findings(days: days, journal: journal, lifts: lifts, cardio: cardio,
+                                                         carbs: food, tzOffsetSeconds: offset, today: today))
     }
 
     // MARK: Strength and running in one week (Q73)

@@ -590,6 +590,8 @@ enum WhatWorksText {
         case .sleepEffort: return String(localized: "A short night")
         case .caffeineStrength: return String(localized: "Caffeine on the day")
         case .lateTrainingSleep: return String(localized: "Training from 8 pm")
+        case .sleepHeartCost: return String(localized: "A short night")
+        case .carbsLongSession: return String(localized: "Carbohydrates before a long session")
         }
     }
 
@@ -600,6 +602,7 @@ enum WhatWorksText {
         case .sleepEffort: return String(localized: "How hard the sets felt")
         case .caffeineStrength: return String(localized: "Your strength in the session")
         case .lateTrainingSleep: return String(localized: "Your sleep that night")
+        case .sleepHeartCost, .carbsLongSession: return String(localized: "Your heartbeats per kilometre")
         }
     }
 
@@ -632,6 +635,9 @@ enum WhatWorksText {
                                 : String(localized: "Your strength was about \(n)% higher.")
             case .sleepEffort:
                 seen = diff < 0 ? String(localized: "The sets felt harder.") : String(localized: "The sets felt easier.")
+            case .sleepHeartCost, .carbsLongSession:
+                seen = diff < 0 ? String(localized: "Each kilometre cost about \(n)% more heartbeats.")
+                                : String(localized: "Each kilometre cost about \(n)% fewer heartbeats.")
             case .lateTrainingSleep:
                 seen = diff < 0 ? String(localized: "Your sleep was about \(n) min shorter.")
                                 : String(localized: "Your sleep was about \(n) min longer.")
