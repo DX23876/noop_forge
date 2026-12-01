@@ -128,4 +128,43 @@ public enum CoreFitness {
         return Texts(title: T.title, walkName: T.walkName, runName: T.runName, walkHow: T.walkHow, runHow: T.runHow,
                      strapNeeded: T.strapNeeded, start: T.start, warning: T.warning, paused: T.paused)
     }
+
+    // MARK: Your fitness (Q74)
+
+    public struct ProfileRow: Encodable { var dimension: String, name: String, direction: String, text: String }
+    public struct ProfileWire: Encodable { var title: String, headline: String, headlineDirection: String?, rows: [ProfileRow] }
+
+    /// `fitness.profile`: the iPhone's `ForgeFitnessProfileCard` from the same readings, for Android.
+    static func profile(reader: StoreReader, manualVO2: (day: String, value: Double)?, today: String,
+                        now: Int) async -> ProfileWire {
+        let store = reader.store
+        let readings = await CoreTrainingLoad.vo2maxReadings(reader: reader, now: now)
+        let apple = readings.apple.map { (day: $0.day, value: $0.value) }
+        let hc = readings.healthConnect.map { (day: $0.day, value: $0.value) }
+        let tests = FitnessFieldTests.stored()
+        let measured = MeasuredVO2.resolve(manual: manualVO2, appleHealth: apple, healthConnect: hc, strapTests: tests,
+                                           through: today)
+        let vo2 = MeasuredVO2.line(for: measured, appleHealth: apple, strapTests: tests, healthConnect: hc, through: today)
+            .map { (day: $0.day, value: $0.value) }
+        let from = WeeklyDigestEngine.addDays(today, -90)
+        let steps = await MetricResolver.resolvedSteps(store: store, actualWhoopSource: reader.activeDeviceId,
+                                                       from: from, to: today).points.map { (day: $0.day, value: $0.value) }
+        let t = now
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: t - 90 * 86_400, to: t + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: store, days: 90, now: t) { fusion }
+        let ids = Set(history.workouts.flatMap { $0.exercises.compactMap(\.templateId) })
+        let offset = TimeZone.current.secondsFromGMT()
+        let lifts = ids.map { StrengthSession.exerciseHistory(templateId: $0, workouts: history.workouts,
+                                                              templates: history.templates, tzOffsetSeconds: offset) }
+        let p = FitnessProfile.profile([FitnessProfile.endurance(vo2, today: today),
+                                        FitnessProfile.strength(lifts, today: today),
+                                        FitnessProfile.movement(steps, today: today)])
+        return ProfileWire(title: FitnessProfileText.title, headline: FitnessProfileText.headline(p),
+                           headlineDirection: p.headline?.direction.rawValue,
+                           rows: p.changes.map { ProfileRow(dimension: $0.dimension.rawValue,
+                                                            name: FitnessProfileText.name($0.dimension),
+                                                            direction: $0.direction.rawValue,
+                                                            text: FitnessProfileText.direction($0.direction)) })
+    }
 }

@@ -52,4 +52,25 @@ object CoreFitness {
         return Texts(s("title"), s("walkName"), s("runName"), s("walkHow"), s("runHow"), s("strapNeeded"), s("start"),
                      s("warning"), s("paused"))
     }
+
+    data class ProfileRow(val name: String, val direction: String, val text: String)
+    data class Profile(val title: String, val headline: String, val headlineDirection: String?, val rows: List<ProfileRow>)
+
+    /** "Your fitness" (Q74) from the core (`fitness.profile`), the same readings and words as the iPhone. */
+    fun profile(context: Context): Profile? {
+        if (!SwiftCore.available) return null
+        val p = com.noop.ui.ProfileStore.from(context)
+        val args = JSONObject().apply {
+            if (p.vo2maxManual > 0 && p.vo2maxManualDay.length == 10)
+                put("manualVO2max", p.vo2maxManual).put("manualVO2maxDay", p.vo2maxManualDay)
+            stored(context)?.let { put(KEY, it) }
+        }
+        val o = SwiftCore.call("fitness.profile", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() }
+            ?: return null
+        val rows = o.optJSONArray("rows")?.let { a ->
+            (0 until a.length()).map { i -> a.getJSONObject(i).let { ProfileRow(it.optString("name"), it.optString("direction"), it.optString("text")) } }
+        }.orEmpty()
+        return Profile(o.optString("title"), o.optString("headline"),
+                       o.optString("headlineDirection").takeIf { o.has("headlineDirection") && !o.isNull("headlineDirection") }, rows)
+    }
 }

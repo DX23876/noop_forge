@@ -1101,6 +1101,10 @@ public enum CoreCall {
             return CoreFitness.record(args, today: StoreReader.localDayKey(Date()))
         case "fitness.texts":
             return CoreRead.json(CoreFitness.texts())
+        case "fitness.profile":
+            return CoreRead.json(await CoreFitness.profile(reader: reader, manualVO2: manualVO2(args),
+                                                           today: StoreReader.localDayKey(Date()),
+                                                           now: Int(Date().timeIntervalSince1970)))
         case "training.sessionDetail":
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
             let edges = (args["zoneBpmEdges"] as? [NSNumber])?.map(\.doubleValue)

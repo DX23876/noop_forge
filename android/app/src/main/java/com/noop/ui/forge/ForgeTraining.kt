@@ -332,6 +332,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 ForgeGoalsContextCard("training")
                 // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
                 guidance?.let { ForgeEnoughCard(it) }
+                // Release C (Q74): your fitness against your own eight weeks ago, as iOS.
+                ForgeFitnessProfileCard(flagshipKey)
             }
         } else {
             ForgeGoalsContextCard("training")

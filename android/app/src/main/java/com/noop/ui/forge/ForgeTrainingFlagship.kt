@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.DragHandle
+
+import androidx.compose.material.icons.rounded.TrendingDown
+
+import androidx.compose.material.icons.rounded.TrendingUp
+
 import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.ui.draw.clip
@@ -695,4 +701,38 @@ private fun RaceDatePicker(initial: LocalDate, confirm: String, onDismiss: () ->
             }) { Text(confirm) }
         },
     ) { androidx.compose.material3.DatePicker(state) }
+}
+
+/** "Your fitness" (Q74), as iOS's `ForgeFitnessProfileCard`: the headline with its direction, then one row each. */
+@Composable
+internal fun ForgeFitnessProfileCard(revision: Int) {
+    val context = LocalContext.current
+    val profile by produceState<com.noop.core.CoreFitness.Profile?>(null, revision) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.profile(context) }
+    }
+    val p = profile ?: return
+    val colors = Forge.colors
+    val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    SectionTitle(p.title)
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(when (p.headlineDirection) {
+                        "better" -> Icons.Rounded.TrendingUp
+                        "worse" -> Icons.Rounded.TrendingDown
+                        else -> Icons.Rounded.DragHandle
+                     }, contentDescription = null,
+                     tint = when (p.headlineDirection) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
+                     modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(p.headline, style = Forge.type.headline, color = colors.text)
+            }
+            p.rows.forEach { r ->
+                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                    Text(r.name, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                    Text(r.text, style = Forge.type.footnote, color = if (r.direction == "better") green else colors.textSecondary)
+                }
+            }
+        }
+    }
 }
