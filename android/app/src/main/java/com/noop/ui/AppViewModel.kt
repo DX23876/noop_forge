@@ -69,6 +69,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -1760,7 +1761,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val targetZone: Int? = null,
         /** Paused by auto-pause rather than by the wearer, so moving again may resume it. */
         val autoPaused: Boolean = false,
+        /** The guided plan's state as the core keeps it (`workout.guide`), null without a plan. */
+        val guidance: String? = null,
+        val guideCoach: String? = null,
+        val guide: GuideView? = null,
     )
+
+    /** What the live screen shows of the guided plan, all from the core. */
+    data class GuideView(val title: String?, val index: Int, val count: Int, val remaining: Double?,
+                         val remainingIsMeters: Boolean, val paceText: String?, val complete: Boolean)
 
     private val _activeWorkout = MutableStateFlow<ActiveWorkout?>(null)
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
@@ -1871,6 +1880,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         runCatching { RawDonationRecorder.begin(sport.name) }
         buzz(1, HapticPrefs.WORKOUT)
         startWorkoutVoice()
+        // The guided plan, when the wearer switched it on: its first phase is announced from the core.
+        GuidedPlanPrefs.startJson(appContext, gpsEnabled)?.let { plan ->
+            viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                _activeWorkout.value?.let { runCatching { guideTick(it, skip = false, start = plan) } }
+            }
+        }
         // Workouts & GPS test mode (Test Centre): one session-start line tagged .workouts. Zero-cost when off.
         emitWorkoutsTrace {
             com.noop.analytics.WorkoutsTrace.sessionLine(
@@ -1919,6 +1934,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 kotlinx.coroutines.delay(1_000)
                 val w = _activeWorkout.value ?: break
                 workoutVoice.tick(workoutVoiceSnapshot(w, System.currentTimeMillis()))
+                runCatching { guideTick(w, skip = false) }
                 runCatching { zoneTrainingTick(w) }
                 runCatching {
                     RawDonationRecorder.tick((System.currentTimeMillis() - w.startMs) / 1000.0,
@@ -1932,6 +1948,61 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** Skips the current guided phase, as iOS's `skipWorkoutPhase`. */
+    fun skipWorkoutPhase() {
+        val w = _activeWorkout.value ?: return
+        if (w.pausedAtMs != null || w.guidance == null) return
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) { runCatching { guideTick(w, skip = true) } }
+    }
+
+    /**
+     * One second of the guided plan (Training Load plan §9.3 Paket 3), as iOS's `advanceWorkoutGuidance`: the core
+     * (`workout.guide`) moves through the phases and decides when to say "faster" or "slower"; here the answer is
+     * kept, spoken, and the strap buzzes twice at a phase change, which also hands the phase's zone to the zone coach.
+     * With `start` the saved phases begin a new plan.
+     */
+    private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null) {
+        if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null)) return
+        val nowMs = System.currentTimeMillis()
+        val pausedNow = w.pausedAtMs?.let { nowMs - it } ?: 0L
+        val seconds = ((nowMs - w.startMs - w.pausedDurationMs - pausedNow) / 1000.0).coerceAtLeast(0.0)
+        val fresh = w.gpsEnabled && w.track.size > 1 && w.paceSecPerKm != null
+        val args = org.json.JSONObject().put("seconds", seconds).put("meters", w.distanceM).put("distanceFresh", fresh)
+            .put("paused", w.pausedAtMs != null).put("skip", skip)
+            .put("imperial", UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)
+            .apply {
+                start?.let { put("phases", it) } ?: put("guidance", w.guidance)
+                w.guideCoach?.let { put("coach", it) }
+                if (fresh) w.paceSecPerKm?.takeIf { it > 0 }?.let { put("speedMps", 1000.0 / it) }
+            }
+        val o = com.noop.core.SwiftCore.call("workout.guide", args.toString())
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
+        val guidance = o.optString("guidance").takeIf { o.has("guidance") && !o.isNull("guidance") }
+        val view = guidance?.let {
+            GuideView(o.optString("phaseTitle").takeIf { o.has("phaseTitle") && !o.isNull("phaseTitle") },
+                      o.optInt("phaseIndex"), o.optInt("phaseCount"),
+                      if (o.has("remaining") && !o.isNull("remaining")) o.optDouble("remaining") else null,
+                      o.optBoolean("remainingIsMeters"),
+                      o.optString("paceText").takeIf { o.has("paceText") && !o.isNull("paceText") },
+                      o.optBoolean("complete"))
+        }
+        val changed = o.optBoolean("changed")
+        val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
+        _activeWorkout.update { cur ->
+            if (cur == null || cur.startMs != w.startMs) cur
+            else cur.copy(guidance = guidance, guideCoach = o.optString("coach"), guide = view,
+                          targetZone = if (changed && start == null) (zone ?: WorkoutVoicePrefs.targetZone(appContext)) else cur.targetZone)
+        }
+        if (changed) {
+            o.optString("announcement").takeIf { it.isNotEmpty() && !o.isNull("announcement") }?.let { workoutVoice.guidance(it) }
+            if (start == null) buzzStrapPhase()
+        }
+        o.optString("cue").takeIf { o.has("cue") && !o.isNull("cue") && it.isNotEmpty() }?.let { workoutVoice.guidance(it) }
+    }
+
+    /** Two buzzes on the strap at a phase change, under the intervals cue, as iOS's `buzz(loops: 2)`. */
+    private fun buzzStrapPhase() { buzz(2, HapticPrefs.INTERVALS) }
 
     /** The buzzes of the last target-zone cue, cancelled when a newer cue or the ceiling takes over. */
     private var zoneHapticJob: kotlinx.coroutines.Job? = null

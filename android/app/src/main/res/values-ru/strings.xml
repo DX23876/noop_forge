@@ -8486,4 +8486,27 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tg_strength_days_label">Силовые дни</string>
     <string name="forge_tg_of_target">/ %1$d</string>
     <string name="forge_tg_of_target_min">/ %1$d мин</string>
+    <string name="gp_title">План с подсказками</string>
+    <string name="gp_use">Вести тренировку по фазам</string>
+    <string name="gp_note">Каждая тренировка получает свою копию плана. Голос называет каждую фазу в начале и подсказывает, когда чуть ускориться или замедлиться.</string>
+    <string name="gp_warmup">Разминка</string>
+    <string name="gp_work">Рабочий интервал</string>
+    <string name="gp_recovery">Интервал восстановления</string>
+    <string name="gp_cooldown">Заминка</string>
+    <string name="gp_remove">Удалить</string>
+    <string name="gp_duration">Время</string>
+    <string name="gp_distance">Дистанция</string>
+    <string name="gp_zone">Зона %1$d</string>
+    <string name="gp_no_zone">Без зоны</string>
+    <string name="gp_pace">Целевой темп</string>
+    <string name="gp_pace_range">от %1$s до %2$s /км</string>
+    <string name="gp_add">Добавить фазу</string>
+    <string name="gp_minus">Меньше</string>
+    <string name="gp_plus">Больше</string>
+    <string name="gp_skip">Пропустить фазу</string>
+    <string name="gp_phase_of">Фаза %1$d из %2$d</string>
+    <string name="gp_left">осталось %1$s</string>
+    <string name="gp_complete">План выполнен</string>
+    <string name="gp_edit">План с подсказками</string>
+    <string name="gp_pace_range_mi">от %1$s до %2$s /ми</string>
 </resources>

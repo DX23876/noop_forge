@@ -8504,4 +8504,27 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tg_strength_days_label">Strength days</string>
     <string name="forge_tg_of_target">/ %1$d</string>
     <string name="forge_tg_of_target_min">/ %1$d min</string>
+    <string name="gp_title">Guided plan</string>
+    <string name="gp_use">Guide workouts through phases</string>
+    <string name="gp_note">Each workout gets its own copy of this plan. The voice names each phase as it starts and says when to go a little faster or slower.</string>
+    <string name="gp_warmup">Warm-up</string>
+    <string name="gp_work">Work interval</string>
+    <string name="gp_recovery">Recovery interval</string>
+    <string name="gp_cooldown">Cool-down</string>
+    <string name="gp_remove">Remove</string>
+    <string name="gp_duration">Duration</string>
+    <string name="gp_distance">Distance</string>
+    <string name="gp_zone">Zone %1$d</string>
+    <string name="gp_no_zone">No zone</string>
+    <string name="gp_pace">Pace target</string>
+    <string name="gp_pace_range">%1$s to %2$s /km</string>
+    <string name="gp_add">Add phase</string>
+    <string name="gp_minus">Less</string>
+    <string name="gp_plus">More</string>
+    <string name="gp_skip">Skip phase</string>
+    <string name="gp_phase_of">Phase %1$d of %2$d</string>
+    <string name="gp_left">%1$s left</string>
+    <string name="gp_complete">Plan complete</string>
+    <string name="gp_edit">Guided plan</string>
+    <string name="gp_pace_range_mi">%1$s to %2$s /mi</string>
 </resources>

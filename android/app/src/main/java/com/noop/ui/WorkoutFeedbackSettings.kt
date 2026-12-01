@@ -53,6 +53,8 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
     // Auto-pause is offered only where iOS offers it: GPS running and cycling (`supportsAutoPause`).
     val offersAutoPause = gpsEnabled && sportInfo?.optBoolean("autoPause") == true
     var notifyDenied by remember { mutableStateOf(false) }
+    var editingPlan by remember { mutableStateOf(false) }
+    if (editingPlan) GuidedPlanDialog(gpsEnabled) { editingPlan = false }
     val hasTarget = WorkoutVoicePrefs.targetZone(c) != null
     var fast by remember { mutableDoubleStateOf(WorkoutVoicePrefs.fastPace(c)) }
     var slow by remember { mutableDoubleStateOf(WorkoutVoicePrefs.slowPace(c)) }
@@ -78,6 +80,7 @@ fun WorkoutFeedbackDialog(sport: Sport, gpsEnabled: Boolean, onDismiss: () -> Un
                     SwitchLine(stringResource(R.string.wv_speaker), speaker) { speaker = it; WorkoutVoicePrefs.setBool(c, WorkoutVoicePrefs.SPEAKER, it) }
                 }
                 Text(stringResource(R.string.wv_voice_note), style = NoopType.caption, color = Palette.textSecondary)
+                TextButton(onClick = { editingPlan = true }) { Text(stringResource(R.string.gp_edit)) }
                 Text(stringResource(R.string.wv_warnings), style = NoopType.headline, color = Palette.textPrimary,
                      modifier = Modifier.padding(top = 8.dp))
                 // Zone warnings need a target zone, as on iOS.

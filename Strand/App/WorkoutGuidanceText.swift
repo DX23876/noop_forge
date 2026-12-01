@@ -1,19 +1,17 @@
 import Foundation
 import StrandAnalytics
 
+/// The iPhone's door to `GuidedWorkoutText` (shared with the Android core): it adds the wearer's distance unit.
 enum WorkoutGuidanceText {
-    static func title(_ kind: WorkoutGuidance.Phase.Kind) -> String {
-        switch kind {
-        case .warmup: String(localized: "Warm-up")
-        case .work: String(localized: "Work interval")
-        case .recovery: String(localized: "Recovery interval")
-        case .cooldown: String(localized: "Cool-down")
-        }
+    static func title(_ kind: WorkoutGuidance.Phase.Kind) -> String { GuidedWorkoutText.title(kind) }
+
+    static func announcement(_ phase: WorkoutGuidance.Phase, system: UnitSystem = .metric) -> String {
+        GuidedWorkoutText.announcement(phase, imperial: system == .imperial)
     }
 
-    /// What the voice says at a phase's start: its name, and its zone when it has one.
-    static func announcement(_ phase: WorkoutGuidance.Phase) -> String {
-        guard let z = phase.targetZone else { return title(phase.kind) }
-        return String(localized: "\(title(phase.kind)), zone \(z)")
+    static func paceRange(_ p: WorkoutGuidance.PaceTarget, system: UnitSystem) -> String {
+        GuidedWorkoutText.paceRange(p, imperial: system == .imperial)
     }
+
+    static func cue(_ c: WorkoutPaceCoach.Cue) -> String { GuidedWorkoutText.cue(c) }
 }

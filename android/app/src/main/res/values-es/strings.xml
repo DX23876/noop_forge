@@ -8463,4 +8463,27 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_tg_strength_days_label">Días de fuerza</string>
     <string name="forge_tg_of_target">/ %1$d</string>
     <string name="forge_tg_of_target_min">/ %1$d min</string>
+    <string name="gp_title">Plan guiado</string>
+    <string name="gp_use">Guiar entrenamientos por fases</string>
+    <string name="gp_note">Cada entrenamiento recibe su propia copia de este plan. La voz nombra cada fase al empezar y dice cuándo ir un poco más rápido o más despacio.</string>
+    <string name="gp_warmup">Calentamiento</string>
+    <string name="gp_work">Intervalo de trabajo</string>
+    <string name="gp_recovery">Intervalo de recuperación</string>
+    <string name="gp_cooldown">Vuelta a la calma</string>
+    <string name="gp_remove">Quitar</string>
+    <string name="gp_duration">Duración</string>
+    <string name="gp_distance">Distancia</string>
+    <string name="gp_zone">Zona %1$d</string>
+    <string name="gp_no_zone">Sin zona</string>
+    <string name="gp_pace">Ritmo objetivo</string>
+    <string name="gp_pace_range">%1$s a %2$s /km</string>
+    <string name="gp_add">Añadir fase</string>
+    <string name="gp_minus">Menos</string>
+    <string name="gp_plus">Más</string>
+    <string name="gp_skip">Saltar fase</string>
+    <string name="gp_phase_of">Fase %1$d de %2$d</string>
+    <string name="gp_left">quedan %1$s</string>
+    <string name="gp_complete">Plan completado</string>
+    <string name="gp_edit">Plan guiado</string>
+    <string name="gp_pace_range_mi">%1$s a %2$s /mi</string>
 </resources>

@@ -8460,4 +8460,27 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_tg_strength_days_label">Jours de force</string>
     <string name="forge_tg_of_target">/ %1$d</string>
     <string name="forge_tg_of_target_min">/ %1$d min</string>
+    <string name="gp_title">Plan guidé</string>
+    <string name="gp_use">Guider les séances par phases</string>
+    <string name="gp_note">Chaque séance reçoit sa propre copie de ce plan. La voix annonce chaque phase à son début et dit quand aller un peu plus vite ou plus lentement.</string>
+    <string name="gp_warmup">Échauffement</string>
+    <string name="gp_work">Intervalle d’effort</string>
+    <string name="gp_recovery">Intervalle de récupération</string>
+    <string name="gp_cooldown">Retour au calme</string>
+    <string name="gp_remove">Retirer</string>
+    <string name="gp_duration">Durée</string>
+    <string name="gp_distance">Distance</string>
+    <string name="gp_zone">Zone %1$d</string>
+    <string name="gp_no_zone">Pas de zone</string>
+    <string name="gp_pace">Allure cible</string>
+    <string name="gp_pace_range">%1$s à %2$s /km</string>
+    <string name="gp_add">Ajouter une phase</string>
+    <string name="gp_minus">Moins</string>
+    <string name="gp_plus">Plus</string>
+    <string name="gp_skip">Passer la phase</string>
+    <string name="gp_phase_of">Phase %1$d sur %2$d</string>
+    <string name="gp_left">encore %1$s</string>
+    <string name="gp_complete">Plan terminé</string>
+    <string name="gp_edit">Plan guidé</string>
+    <string name="gp_pace_range_mi">%1$s à %2$s /mi</string>
 </resources>

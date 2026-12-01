@@ -181,6 +181,35 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 }
             }
 
+            // The guided plan (Training Load plan §9.3 Paket 3), as iOS's `LiveWorkoutGuidanceView`: the phase, what is
+            // left of it, its pace range and a skip button; every value comes from the core.
+            w.guide?.let { g ->
+                Column(Modifier.fillMaxWidth().background(Palette.surfaceRaised, RoundedCornerShape(12.dp)).padding(12.dp),
+                       verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(if (g.complete) Icons.Rounded.CheckCircle else Icons.Rounded.Timer, contentDescription = null,
+                             tint = Palette.recovery100, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(if (g.complete) uiString(R.string.gp_complete) else (g.title ?: ""),
+                                 style = NoopType.headline, color = Palette.textPrimary)
+                            if (!g.complete) Text(uiString(R.string.gp_phase_of, g.index + 1, g.count),
+                                                  style = NoopType.caption, color = Palette.textSecondary)
+                        }
+                        if (!g.complete) androidx.compose.material3.TextButton(onClick = { vm.skipWorkoutPhase() }) {
+                            Text(uiString(R.string.gp_skip))
+                        }
+                    }
+                    g.remaining?.takeIf { !g.complete }?.let { left ->
+                        val text = if (g.remainingIsMeters)
+                            UnitFormatter.distanceFromMeters(left, UnitPrefs.distanceSystem(LocalContext.current))
+                        else elapsedClock(left.toLong())
+                        Text(uiString(R.string.gp_left, text), style = NoopType.subhead, color = Palette.textPrimary)
+                    }
+                    g.paceText?.takeIf { !g.complete }?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+                }
+            }
+
             // Centered TIME hero — the elapsed clock, promoted out of the header into the glanceable stack.
             Column(
                 modifier = Modifier.fillMaxWidth(),

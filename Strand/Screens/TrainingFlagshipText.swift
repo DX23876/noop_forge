@@ -715,3 +715,40 @@ enum BlockStrengthText {
         return String(localized: "Protein over the block: about \(value) g per kg of body weight a day on the days you logged food. Protein works over weeks, not single days.")
     }
 }
+
+/// The words of a guided workout (phases, their zone and pace, the pace coach), shared with the Android core so a
+/// phase is announced the same on both phones. `imperial` picks minutes per mile.
+enum GuidedWorkoutText {
+    static func title(_ kind: WorkoutGuidance.Phase.Kind) -> String {
+        switch kind {
+        case .warmup: String(localized: "Warm-up")
+        case .work: String(localized: "Work interval")
+        case .recovery: String(localized: "Recovery interval")
+        case .cooldown: String(localized: "Cool-down")
+        }
+    }
+
+    /// What the voice says at a phase's start: its name, its zone when it has one, then its pace.
+    static func announcement(_ phase: WorkoutGuidance.Phase, imperial: Bool) -> String {
+        let named = phase.targetZone.map { String(localized: "\(title(phase.kind)), zone \($0)") } ?? title(phase.kind)
+        guard let pace = phase.targetPace else { return named }
+        return String(localized: "\(named), pace \(paceRange(pace, imperial: imperial))")
+    }
+
+    /// A pace range in the wearer's unit, "5:00 to 5:20 /km".
+    static func paceRange(_ p: WorkoutGuidance.PaceTarget, imperial: Bool) -> String {
+        let factor = imperial ? 1.609344 : 1
+        return RunTimesText.paceRange(fast: RunTimesText.time(p.fastSecPerKm * factor),
+                                      slow: RunTimesText.time(p.slowSecPerKm * factor) + (imperial ? " /mi" : " /km"))
+    }
+
+    static var planComplete: String { String(localized: "Plan complete. End the workout when ready.") }
+
+    /// The pace coach's words.
+    static func cue(_ c: WorkoutPaceCoach.Cue) -> String {
+        switch c {
+        case .faster: return String(localized: "A little faster.")
+        case .slower: return String(localized: "A little slower.")
+        }
+    }
+}

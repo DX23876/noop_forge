@@ -8395,4 +8395,27 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_tg_strength_days_label">力量训练日</string>
     <string name="forge_tg_of_target">/ %1$d</string>
     <string name="forge_tg_of_target_min">/ %1$d 分钟</string>
+    <string name="gp_title">引导计划</string>
+    <string name="gp_use">按阶段引导训练</string>
+    <string name="gp_note">每次训练都会获得此计划的副本。语音会在每个阶段开始时播报，并提示何时稍快或稍慢。</string>
+    <string name="gp_warmup">热身</string>
+    <string name="gp_work">训练间歇</string>
+    <string name="gp_recovery">恢复间歇</string>
+    <string name="gp_cooldown">放松</string>
+    <string name="gp_remove">移除</string>
+    <string name="gp_duration">时长</string>
+    <string name="gp_distance">距离</string>
+    <string name="gp_zone">区间 %1$d</string>
+    <string name="gp_no_zone">无区间</string>
+    <string name="gp_pace">目标配速</string>
+    <string name="gp_pace_range">%1$s 至 %2$s /公里</string>
+    <string name="gp_add">添加阶段</string>
+    <string name="gp_minus">减少</string>
+    <string name="gp_plus">增加</string>
+    <string name="gp_skip">跳过阶段</string>
+    <string name="gp_phase_of">第 %1$d 阶段，共 %2$d 个</string>
+    <string name="gp_left">剩余 %1$s</string>
+    <string name="gp_complete">计划完成</string>
+    <string name="gp_edit">引导计划</string>
+    <string name="gp_pace_range_mi">%1$s 至 %2$s /英里</string>
 </resources>

@@ -88,6 +88,14 @@ final class WorkoutVoiceCoach {
         if Self.isEnabled { say(text) }
     }
 
+    /// A pace cue from `WorkoutPaceCoach`: spoken like a phase cue, so a split line does not talk over it. The
+    /// coach itself already waits and rate-limits.
+    func paceCue(_ text: String, at now: Date) {
+        guard Self.isEnabled else { return }
+        decider.phaseCue(at: now.timeIntervalSince1970)
+        say(text)
+    }
+
     /// Speaks the recap and stops. `elapsedSeconds` is active time.
     func ended(workoutID: UUID, elapsedSeconds: Int, distanceMeters: Double?, sport: String = "Running", averageBpm: Int? = nil,
                personalBest: WorkoutPersonalBest.Result? = nil) {

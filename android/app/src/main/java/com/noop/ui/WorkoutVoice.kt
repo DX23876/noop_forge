@@ -136,6 +136,10 @@ class WorkoutVoice(context: Context) {
             ?.let { runCatching { JSONObject(it).optString("action").ifEmpty { null } }.getOrNull() }
     }
 
+    /** A guided-plan line from the core (a phase starting, "a little faster"): spoken over anything queued, as
+     *  iOS's `phaseChanged` and `paceCue`. */
+    fun guidance(text: String) { if (WorkoutVoicePrefs.enabled(app)) say(text) }
+
     fun paused() { stop(); if (WorkoutVoicePrefs.enabled(app)) say(words().getString(R.string.wv_paused)) }
     fun resumed() { if (WorkoutVoicePrefs.enabled(app)) say(words().getString(R.string.wv_resumed)) }
 

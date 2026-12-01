@@ -1671,7 +1671,16 @@ final class AppModel: ObservableObject {
             workoutRecording.guidance = guidance
             workoutPhaseChanged(guidance, at: now)
         }
+        // Pace targets per phase: the coach waits, rate-limits and stays silent without a fresh speed.
+        if !workout.isPaused, let cue = workoutPaceCoach.update(target: guidance.current?.targetPace,
+                                                                speedMps: workoutCurrentSpeed(at: now),
+                                                                seconds: workout.elapsed(at: now)) {
+            voiceCoach.paceCue(WorkoutGuidanceText.cue(cue), at: now)
+        }
     }
+
+    /// The pace coach of the running guided workout (`WorkoutPaceCoach`), reset at every phase change.
+    private var workoutPaceCoach = WorkoutPaceCoach()
 
     func skipWorkoutPhase() {
         guard let workout = activeWorkout, !workout.isPaused, var guidance = workoutRecording.guidance else { return }
@@ -1695,8 +1704,11 @@ final class AppModel: ObservableObject {
     private func workoutPhaseChanged(_ guidance: WorkoutGuidance, at now: Date) {
         objectWillChange.send()
         persistActiveWorkout()
-        let text = guidance.current.map { WorkoutGuidanceText.announcement($0) }
-            ?? String(localized: "Plan complete. End the workout when ready.")
+        workoutPaceCoach.reset()
+        let system = UnitPrefs.resolveDistance(system: UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric,
+                                               override: UserDefaults.standard.string(forKey: UnitPrefs.distanceSystemKey) ?? "")
+        let text = guidance.current.map { WorkoutGuidanceText.announcement($0, system: system) }
+            ?? GuidedWorkoutText.planComplete
         voiceCoach.phaseChanged(text, at: now)
         StrandHaptic.commit.play()
         // Q41: the strap marks the change too, under the intervals cue, and the phase's zone becomes the zone
