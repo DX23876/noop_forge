@@ -67,3 +67,20 @@ final class CoreGoalLadderTests: XCTestCase {
         XCTAssertEqual(LongTermFormat.nextRung(.distanceTotal, 500), 550, accuracy: 0.001)
     }
 }
+
+/// Strength goals (Q26): one template per main lift, read as a target value, held back by the safety layer.
+final class CoreLiftGoalTests: XCTestCase {
+    func testLiftTemplatesReadTheirLiftAndRespectSafety() {
+        XCTAssertEqual(GoalTemplateID.liftSquat.metric, .liftSquat)
+        XCTAssertEqual(LongTermMetric.liftSquat.liftExerciseId, "back-squat")
+        XCTAssertEqual(LongTermMetric.liftBench.baseShape, .target)
+        XCTAssertEqual(GoalTemplateID.liftDeadlift.kind, .strength)
+        XCTAssertEqual(LongTermGoalReader.levelRule(.liftPress).resolution, 2.5)
+        XCTAssertTrue(GoalCatalog.noMaxStrength(safetyJSON: nil, age: 16))
+        XCTAssertFalse(GoalCatalog.noMaxStrength(safetyJSON: nil, age: 30))
+        let held = GoalCatalog.availability(.liftRow, inputs: PeriodGoalInputs(), series: [.liftRow: []],
+                                            hasWeight: true, noMaxStrength: true)
+        XCTAssertNotEqual(held, .available)
+        XCTAssertTrue(["102.5 kg", "102,5 kg"].contains(LongTermFormat.value(102.5, .liftSquat)))
+    }
+}

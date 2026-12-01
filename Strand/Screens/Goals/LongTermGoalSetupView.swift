@@ -108,8 +108,8 @@ struct LongTermGoalSetupView: View {
         loaded = true
         inputs = await tracking.loadFullPeriodInputs(repo: repo)
         importedQuestions = Array(Set(await repo.importedJournalEntries().map(\.question))).sorted()
-        series = await tracking.loadLevelSeries(repo: repo, metrics: [.restingHr, .sleepHeartRate, .vo2max, .bodyFat,
-                                                                      .leanMass, .waist, .sleepConsistency])
+        series = await tracking.loadLevelSeries(repo: repo, metrics: Set<LongTermMetric>([.restingHr, .sleepHeartRate, .vo2max, .bodyFat,
+                                                                      .leanMass, .waist, .sleepConsistency]).union(LongTermMetric.lifts))
         let weights = await repo.weightDailyValues(days: GoalMeasure.weightWindowDays)
         // The last weigh-in, the same number the goal page will show as its start: a trend lags the scale.
         currentWeight = weights.last { GoalMeasure.isPlausible($0.value, cfg: GoalMeasure.weightTrend) }?.value
@@ -341,7 +341,10 @@ struct LongTermGoalSetupView: View {
         VStack(spacing: 10) {
             ForEach(GoalCatalog.offered.filter { $0.area == area }) { item in
                 let availability = GoalCatalog.availability(item.id, inputs: inputs, series: series,
-                                                            hasWeight: currentWeight != nil || ProfileStore.persistedWeightKg > 0)
+                                                            hasWeight: currentWeight != nil || ProfileStore.persistedWeightKg > 0,
+                                                            noMaxStrength: GoalCatalog.noMaxStrength(
+                                                                safetyJSON: UserDefaults.standard.string(forKey: TrainingSafety.settingsKey),
+                                                                age: Int(ProfileStore.persistedAnalyticsProfile.age)))
                 Button {
                     guard availability == .available else { return }
                     template = item

@@ -502,7 +502,9 @@ public enum CoreCall {
                 switch op {
                 case "goals.catalog":
                     return CoreRead.json(try await CoreLongTermGoals.catalog(reader: reader, settings: settings,
-                                                                             profileWeightKg: weight))
+                        profileWeightKg: weight,
+                        noMaxStrength: GoalCatalog.noMaxStrength(safetyJSON: args["safety"] as? String,
+                                                                 age: (args["age"] as? NSNumber)?.intValue)))
                 case "goals.ltDraft":
                     return CoreRead.json(try await CoreLongTermGoals.draft(reader: reader, settings: settings,
                         profileWeightKg: weight, state: state, action: string("action")))

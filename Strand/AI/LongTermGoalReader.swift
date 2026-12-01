@@ -174,7 +174,8 @@ enum LongTermGoalReader {
                            samples: inputs.series[spec.metric] ?? [], now: now, calendar: calendar)
         case .paceAverage:
             return pace(goal: goal, workouts: inputs.workouts, now: now)
-        case .bodyFat, .leanMass, .waist, .vo2max, .restingHr, .sleepHeartRate:
+        case .bodyFat, .leanMass, .waist, .vo2max, .restingHr, .sleepHeartRate,
+             .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
             return level(goal: goal, metric: spec.metric, samples: inputs.series[spec.metric] ?? [], now: now,
                          calendar: calendar)
         }
@@ -299,6 +300,11 @@ enum LongTermGoalReader {
             return LevelRule(windowDays: 21, minValues: 2, rateWindowDays: 84, rateMinPoints: 4, resolution: 0.5)
         case .waist:
             return LevelRule(windowDays: 30, minValues: 2, rateWindowDays: 90, rateMinPoints: 3, resolution: 1,
+                             countsReadings: true)
+        // Q26: a lift's estimate is a reading from one session; the best of four weeks is the level, the course
+        // over twelve weeks gives the forecast, and a change under one plate step is not told apart.
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
+            return LevelRule(windowDays: 28, minValues: 1, rateWindowDays: 84, rateMinPoints: 3, resolution: 2.5,
                              countsReadings: true)
         default:
             return LevelRule(windowDays: 30, minValues: 2, rateWindowDays: 90, rateMinPoints: 3, resolution: 0.5,

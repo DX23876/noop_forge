@@ -107,6 +107,22 @@ enum GoalCatalog {
         .init(id: .setsWeekly, area: .training, title: "Working sets per week",
               blurb: "Training volume from your lifting log.",
               icon: "square.3.layers.3d", sportChoices: [], inWalkthrough: true),
+        // Q26: a stronger main lift, by the estimated maximum from the lifting log.
+        .init(id: .liftSquat, area: .training, title: "Stronger squat",
+              blurb: "Your estimated maximum in the back squat, from your lifting log.",
+              icon: "figure.strengthtraining.traditional", sportChoices: [], inWalkthrough: false),
+        .init(id: .liftBench, area: .training, title: "Stronger bench press",
+              blurb: "Your estimated maximum in the bench press, from your lifting log.",
+              icon: "figure.strengthtraining.traditional", sportChoices: [], inWalkthrough: false),
+        .init(id: .liftDeadlift, area: .training, title: "Stronger deadlift",
+              blurb: "Your estimated maximum in the deadlift, from your lifting log.",
+              icon: "figure.strengthtraining.traditional", sportChoices: [], inWalkthrough: false),
+        .init(id: .liftPress, area: .training, title: "Stronger overhead press",
+              blurb: "Your estimated maximum in the overhead press, from your lifting log.",
+              icon: "figure.strengthtraining.traditional", sportChoices: [], inWalkthrough: false),
+        .init(id: .liftRow, area: .training, title: "Stronger row",
+              blurb: "Your estimated maximum in the barbell row, from your lifting log.",
+              icon: "figure.strengthtraining.traditional", sportChoices: [], inWalkthrough: false),
         .init(id: .vo2max, area: .fitness, title: "Raise VO2max",
               blurb: "Your aerobic fitness, measured: a lab value you entered or Apple Watch's readings.",
               icon: "lungs.fill", sportChoices: [], inWalkthrough: true),
@@ -202,9 +218,20 @@ enum GoalCatalog {
     /// Whether the data a template reads has arrived. A template is never hidden for lack of data, only
     /// greyed with the reason, so the wearer knows what would switch it on. Weekly-goal templates follow
     /// the weekly goals' own rule; the long-term readings add the series they need.
+    /// Whether the safety layer holds back maximum-strength goals (Q67), from its stored record and the age.
+    static func noMaxStrength(safetyJSON: String?, age: Int?) -> Bool {
+        TrainingSafety.constraints(TrainingSafety.Settings.decode(safetyJSON),
+                                   TrainingSafety.Inputs(age: age)).noMaxStrengthGoals
+    }
+
     static func availability(_ id: GoalTemplateID, inputs: PeriodGoalInputs,
                              series: [LongTermMetric: [GoalMilestones.Sample]], hasWeight: Bool,
+                             noMaxStrength: Bool = false,
                              now: Date = Date(), calendar: Calendar = .autoupdatingCurrent) -> Availability {
+        // Q67: no maximum-strength goals under 18 or in pregnancy and after birth (`TrainingSafety`).
+        if noMaxStrength, LongTermMetric.lifts.contains(id.metric) {
+            return .unavailable("Not offered while the safety settings hold back maximum-strength goals")
+        }
         if let weekly = id.weeklyMetric {
             switch PeriodGoalTracker.availability(weekly, inputs: inputs, now: now, calendar: calendar) {
             case .available: return .available
@@ -252,6 +279,9 @@ enum GoalCatalog {
             return hasWeight ? .available : .unavailable("Needs a weigh-in or a weight in your profile")
         case .trainingDays:
             return .unavailable("Comes with a later update")
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
+            return (series[id.metric] ?? []).isEmpty
+                ? .unavailable("Needs this lift logged with weight and repetitions") : .available
         default:
             return .available
         }

@@ -173,6 +173,9 @@ object CoreLongTermGoals {
         return JSONObject().withGoalProfile(profile).withGoalHostSettings(context).put("sex", profile.sex).put("lastSync", goalLastSync(context))
             .put("ageless", CoreFeatures.healthspan(context)).put("profileWeightKg", profile.weightKg)
             .put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+            // The safety layer's record and the age, so the catalog can hold back maximum-strength goals (Q67).
+            .put("age", profile.age)
+            .apply { com.noop.ui.NoopPrefs.of(context).getString(TrainingGuidancePrefs.SAFETY, null)?.let { put("safety", it) } }
     }
 
     internal fun encode(s: State): JSONObject = JSONObject()

@@ -61,8 +61,8 @@ public enum CoreLongTermGoals {
         let periods = try await CoreGoalState.read(store: reader.store) { $0.periods.goals }
         let host = CoreGoals.Host(reader: reader, settings: settings, motivationEnabled: false, now: now)
         let inputs = await GoalInputLoader.fullPeriodInputs(reader: host, goals: periods, now: now)
-        let series = await host.goalLevelSeries(metrics: [.restingHr, .sleepHeartRate, .vo2max, .bodyFat, .leanMass,
-                                                          .waist, .sleepConsistency])
+        let series = await host.goalLevelSeries(metrics: Set<LongTermMetric>([.restingHr, .sleepHeartRate, .vo2max, .bodyFat, .leanMass,
+                                                          .waist, .sleepConsistency]).union(LongTermMetric.lifts))
         let weights = await host.goalWeightDailyValues(days: GoalMeasure.weightWindowDays)
         let weight = weights.last { GoalMeasure.isPlausible($0.value, cfg: GoalMeasure.weightTrend) }?.value
         return (inputs, series, weight)
@@ -70,13 +70,14 @@ public enum CoreLongTermGoals {
 
     @MainActor
     public static func catalog(reader: StoreReader, settings: CoreGoals.Settings, profileWeightKg: Double,
-                               now: Date = Date()) async throws -> Catalog {
+                               noMaxStrength: Bool = false, now: Date = Date()) async throws -> Catalog {
         let (inputs, series, weight) = try await context(reader: reader, settings: settings, now: now)
         let offered = GoalCatalog.offered
         let areas = GoalCatalogArea.allCases.filter { a in offered.contains { $0.area == a } }.map(\.rawValue)
         let templates = offered.map { item -> Template in
             let availability = GoalCatalog.availability(item.id, inputs: inputs, series: series,
-                                                        hasWeight: weight != nil || profileWeightKg > 0)
+                                                        hasWeight: weight != nil || profileWeightKg > 0,
+                                                        noMaxStrength: noMaxStrength)
             var reason: String?
             if case .unavailable(let why) = availability { reason = why }
             return Template(id: item.id.rawValue, area: item.area.rawValue, title: item.title, blurb: item.blurb,

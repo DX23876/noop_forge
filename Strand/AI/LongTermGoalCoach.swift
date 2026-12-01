@@ -18,7 +18,7 @@ extension LongTermMetric {
         case .hrvAverage: return "ms"
         case .sleepAverage: return "h"
         case .recoveryAverage, .bodyFat, .sleepConsistency: return "%"
-        case .weight, .leanMass: return "kg"
+        case .weight, .leanMass, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return "kg"
         case .waist: return "cm"
         case .vo2max: return "ml/kg/min"
         case .restingHr, .sleepHeartRate: return "bpm"

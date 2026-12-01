@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// Sources for target-value goals. The same reader assembles their windows and readings on Apple and Android.
@@ -11,6 +12,7 @@ protocol GoalLevelReading: AnyObject {
     func goalComputedSleepSessions(from: Int, to: Int, limit: Int) async -> [CachedSleepSession]
     func goalVO2Inputs(days: Int) async -> (manual: (day: String, value: Double)?, appleHealth: [(day: String, value: Double)])
     func goalBodyMetrics(days: Int) async -> BodyMetrics
+    func goalStrengthHistory(days: Int) async -> ResolvedStrengthHistory
 }
 
 @MainActor
@@ -51,6 +53,27 @@ enum GoalLevelReader {
             let body = await reader.goalBodyMetrics(days: 400)
             for (metric, key) in bodyKeys where metrics.contains(metric) {
                 out[metric] = samples(body.series(key).map { ($0.day, $0.value) })
+            }
+        }
+        // Q26: each main lift's best estimated maximum per day, from every logged exercise the reviewed catalogue
+        // resolves to that lift (native and imported alike).
+        let lifts = LongTermMetric.lifts.filter { metrics.contains($0) }
+        if !lifts.isEmpty {
+            let history = await reader.goalStrengthHistory(days: 400)
+            let offset = TimeZone.current.secondsFromGMT(for: now)
+            for metric in lifts {
+                guard let target = metric.liftExerciseId else { continue }
+                let ids = history.templates.filter {
+                    ExerciseAnatomyCatalog.resolve(title: $0.value.title)?.id == target
+                }.map(\.key)
+                var best: [String: Double] = [:]
+                for id in ids {
+                    for p in StrengthSession.exerciseHistory(templateId: id, workouts: history.workouts,
+                                                             templates: history.templates, tzOffsetSeconds: offset) {
+                        if let e = p.bestE1RMKg, e > 0 { best[p.day] = max(best[p.day] ?? 0, e) }
+                    }
+                }
+                out[metric] = samples(best.keys.sorted().map { (day: $0, value: best[$0]!) })
             }
         }
         return out

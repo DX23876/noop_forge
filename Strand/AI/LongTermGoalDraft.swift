@@ -110,7 +110,7 @@ struct LongTermGoalDraft {
         guard let metric else { return nil }
         switch metric {
         case .weight: return currentWeight ?? profileWeightKg
-        case .bodyFat, .leanMass, .waist, .vo2max, .restingHr, .sleepHeartRate:
+        case .bodyFat, .leanMass, .waist, .vo2max, .restingHr, .sleepHeartRate, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
             let rule = LongTermGoalReader.levelRule(metric)
             return LongTermGoalMath.level(samples: series[metric] ?? [], now: now, windowDays: rule.windowDays,
                                           minValues: rule.minValues)?.value
@@ -158,6 +158,7 @@ struct LongTermGoalDraft {
         case .hrvAverage?: return (1, 10...250)
         case .recoveryAverage?: return (1, 10...99)
         case .paceAverage?: return (5, 150...900)
+        case .liftSquat?, .liftBench?, .liftDeadlift?, .liftPress?, .liftRow?: return (2.5, 10...500)
         default: return (1, 0...10_000)
         }
     }
@@ -180,6 +181,8 @@ struct LongTermGoalDraft {
         case .hrvAverage: return (current * 1.05).rounded()
         case .recoveryAverage: return min(99, (current + 5).rounded())
         case .paceAverage: return round(current - 15, 5)
+        // Q26: about 5 % more on the lift's own estimate, in plate steps; the page's forecast says how likely.
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return max(current + 2.5, round(current * 1.05, 2.5))
         default: return current
         }
     }
@@ -301,6 +304,8 @@ struct LongTermGoalDraft {
             weeklyTarget = 3
         case .weightGain, .leanMass:
             weeklyTarget = hasLiftingLog ? 40 : 3
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
+            weeklyTarget = hasLiftingLog ? 30 : 2
         case .bodyFat, .waist:
             weeklyTarget = 3
         case .vo2max, .restingHr, .sleepHeartRate:
@@ -400,7 +405,7 @@ struct LongTermGoalDraft {
                 ? PeriodGoal(metric: .workouts, period: .week, target: weeklyTarget, parentGoalId: parentId)
                 : PeriodGoal(metric: .stepDays, period: .week, target: weeklyTarget,
                              threshold: PeriodMetric.stepDays.defaultThreshold, parentGoalId: parentId)
-        case .weightGain, .leanMass:
+        case .weightGain, .leanMass, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
             return PeriodGoal(metric: hasLiftingLog ? .workingSets : .workouts, period: .week, target: weeklyTarget,
                               parentGoalId: parentId)
         case .bodyFat, .waist:

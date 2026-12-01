@@ -31,6 +31,22 @@ enum LongTermMetric: String, Codable, CaseIterable {
     case stepsAverage, sleepHeartRate
     /// Sleep consistency by timing (`SleepTimingConsistency`), the nightly score AgeLess averages (stage 3).
     case sleepConsistency
+    /// The estimated maximum of one main lift (Training Load plan Q26), best of the day, from the strength log.
+    case liftSquat, liftBench, liftDeadlift, liftPress, liftRow
+
+    /// The reviewed exercise a lift goal reads (`ExerciseAnatomyCatalog`), nil for every other metric.
+    var liftExerciseId: String? {
+        switch self {
+        case .liftSquat: return "back-squat"
+        case .liftBench: return "barbell-bench-press"
+        case .liftDeadlift: return "deadlift"
+        case .liftPress: return "overhead-press"
+        case .liftRow: return "barbell-row"
+        default: return nil
+        }
+    }
+
+    static let lifts: [LongTermMetric] = [.liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow]
 
     /// The shape before the maintain variant, which `GoalMeasureSpec.shape` adds from its band.
     var baseShape: GoalShape {
@@ -40,6 +56,7 @@ enum LongTermMetric: String, Codable, CaseIterable {
         case .paceAverage, .hrvAverage, .sleepAverage, .recoveryAverage, .stepsAverage, .sleepConsistency:
             return .average
         case .weight, .bodyFat, .leanMass, .waist, .vo2max, .restingHr, .sleepHeartRate: return .target
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return .target
         case .weeklyAdherence: return .consistency
         }
     }
@@ -162,6 +179,12 @@ enum GoalTemplateID: String, CaseIterable {
     case restDays = "recovery.restDays"
     case hydration = "habit.hydration"
     case journalHabit = "habit.journal"
+    /// Q26: a stronger main lift by its estimated maximum.
+    case liftSquat = "strength.max.squat"
+    case liftBench = "strength.max.bench"
+    case liftDeadlift = "strength.max.deadlift"
+    case liftPress = "strength.max.press"
+    case liftRow = "strength.max.row"
 
     /// The kind the coach, the safety gates and the copy work with.
     var kind: CoachGoal.Kind {
@@ -172,7 +195,7 @@ enum GoalTemplateID: String, CaseIterable {
         case .setsWeekly: return .hardSets
         case .vo2max, .restingHr, .sleepHeartRate, .hrvAverage, .zoneWeekly, .moderateWeekly, .vigorousWeekly:
             return .fitness
-        case .strengthMinutesWeekly: return .strength
+        case .strengthMinutesWeekly, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return .strength
         case .stepDays, .stepsTotal, .stepsAverage, .activeEnergyWeekly, .trainingDays: return .activity
         // All three stay `.weight` so `GoalSafetyGate` judges their rate.
         case .weightLose, .weightGain, .weightMaintain: return .weight
@@ -201,6 +224,11 @@ enum GoalTemplateID: String, CaseIterable {
         case .vo2max: return .vo2max
         case .restingHr: return .restingHr
         case .weightLose, .weightGain, .weightMaintain: return .weight
+        case .liftSquat: return .liftSquat
+        case .liftBench: return .liftBench
+        case .liftDeadlift: return .liftDeadlift
+        case .liftPress: return .liftPress
+        case .liftRow: return .liftRow
         case .bodyFat: return .bodyFat
         case .leanMass: return .leanMass
         case .waist: return .waist

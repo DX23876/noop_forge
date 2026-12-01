@@ -83,7 +83,7 @@ enum LongTermFormat {
             return Int(value.rounded()).formatted()
         case .stepsTotal, .stepsAverage:
             return Int(value.rounded()).formatted()
-        case .weight, .leanMass:
+        case .weight, .leanMass, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
             return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) kg")
         case .bodyFat:
             return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) %")
