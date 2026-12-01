@@ -8497,4 +8497,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_plan_carry_on">Seguir</string>
     <string name="forge_plan_adjust">Ajustar</string>
     <string name="forge_plan_new_goal">Nuevo objetivo</string>
+    <string name="forge_lg_joint_hurts">Me duele la articulación</string>
 </resources>

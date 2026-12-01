@@ -861,3 +861,12 @@ enum WeekReviewText {
         return (PlannedWeek.addDays(monday, -7), PlannedWeek.addDays(monday, -1))
     }
 }
+
+/// The words of "this joint hurts" (Q24, Q73), shared with the Android core.
+enum JointPainText {
+    static var action: String { String(localized: "This joint hurts") }
+    static var offer: String { String(localized: "Swap it for one that spares the joint?") }
+    static var recurring: String { String(localized: "This has hurt twice in two weeks. It is worth having it looked at.") }
+    static var library: String { String(localized: "Pick from the library") }
+    static var keep: String { String(localized: "Keep it for today") }
+}

@@ -8560,4 +8560,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_plan_carry_on">Kontynuuj</string>
     <string name="forge_plan_adjust">Dostosuj</string>
     <string name="forge_plan_new_goal">Nowy cel</string>
+    <string name="forge_lg_joint_hurts">Boli mnie staw</string>
 </resources>

@@ -1452,6 +1452,8 @@ struct NativeWorkoutLoggerView: View {
     @State private var showingExercises = false
     @State private var plateRequest: TrainingPlateRequest?
     @State private var replacementExerciseId: UUID?
+    /// "This joint hurts" (Q24): the entry it was said for and the swaps the core suggests for it.
+    @State private var painSwap: PainSwap?
     @State private var confirmingPartialFinish = false
     /// The finish sheet, where the session is rated before it is saved. Android has asked since its
     /// logger was written; this screen saved with no rating at all, and the only screen that did ask
@@ -1602,6 +1604,21 @@ struct NativeWorkoutLoggerView: View {
                 }
             }
             .sheet(isPresented: $showingExercises) { exercisePicker }
+            .confirmationDialog(painSwap?.recurring == true
+                                ? JointPainText.recurring
+                                : JointPainText.offer,
+                                isPresented: Binding(get: { painSwap != nil }, set: { if !$0 { painSwap = nil } }),
+                                titleVisibility: .visible) {
+                if let swap = painSwap {
+                    ForEach(swap.suggestions, id: \.id) { other in
+                        Button(other.title) { model.replaceExercise(swap.entryId, with: other); painSwap = nil }
+                    }
+                    Button(JointPainText.library) {
+                        replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
+                    }
+                    Button(JointPainText.keep, role: .cancel) { painSwap = nil }
+                }
+            }
             .sheet(item: $plateRequest) { request in
                 NavigationStack { TrainingPlateCalculatorView(targetKg: request.targetKg) }
             }
@@ -2117,6 +2134,9 @@ struct NativeWorkoutLoggerView: View {
                             }
                         }
                         Button("Change") { replacementExerciseId = exercise.id; showingExercises = true }
+                        if let definition {
+                            Button(JointPainText.action) { reportJointPain(entryId: exercise.id, definition: definition) }
+                        }
                         Button("Remove", role: .destructive) { model.removeExercise(exercise.id) }
                     }
                          label: {
@@ -3122,6 +3142,23 @@ struct NativeWorkoutLoggerView: View {
                 session.strengthDiscarded()
             }
         }
+    }
+
+    struct PainSwap { let entryId: UUID; let suggestions: [TrainingExercise]; let recurring: Bool }
+
+    /// Records "this joint hurts" for the exercise (`ExerciseSwap`, Q24, Q73) and offers swaps that leave it out.
+    private func reportJointPain(entryId: UUID, definition: TrainingExercise) {
+        let today = Repository.localDayKey(Date())
+        let defaults = UserDefaults.standard
+        let reports = ExerciseSwap.report(definition.id, on: today,
+                                          to: ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)))
+        defaults.set(ExerciseSwap.encode(reports), forKey: ExerciseSwap.settingsKey)
+        let library = session.context.exercises.isEmpty ? exercises : session.context.exercises
+        painSwap = PainSwap(entryId: entryId,
+                            suggestions: ExerciseSwap.suggestions(for: definition, library: library,
+                                                                  equipment: TrainingPreferences.availableEquipment,
+                                                                  held: ExerciseSwap.held(reports, today: today)),
+                            recurring: ExerciseSwap.recurring(definition.id, in: reports, today: today))
     }
 
     /// The one exercise library, in the mode this sheet was opened for: adding to the session or swapping

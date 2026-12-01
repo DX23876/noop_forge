@@ -362,4 +362,22 @@ object CoreTraining {
     private fun JSONObject?.doubles(): Map<String, Double> =
         if (this == null) emptyMap() else keys().asSequence().associateWith { getDouble(it) }
     private fun JSONArray?.ints(): List<Int> = if (this == null) emptyList() else (0 until length()).map { getInt(it) }
+
+    /** "This joint hurts" (Q24, Q73) from the core: the reports to keep, the dialog title and up to five swaps. */
+    data class JointPain(val reports: String, val title: String, val suggestions: List<Pair<String, String>>,
+                         val library: String, val keep: String)
+
+    fun jointPain(context: android.content.Context, exerciseId: String): JointPain? {
+        val prefs = com.noop.ui.NoopPrefs.of(context)
+        val equipment = prefs.getString("training.availableEquipment", "").orEmpty().lineSequence().filter { it.isNotBlank() }.toList()
+        val args = JSONObject().put("exerciseId", exerciseId).put("day", java.time.LocalDate.now().toString())
+            .put("equipment", org.json.JSONArray(equipment))
+            .apply { prefs.getString("training.jointPainReports", null)?.let { put("reports", it) } }
+        val o = call("training.jointPain", args)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        prefs.edit().putString("training.jointPainReports", o.optString("reports", "[]")).apply()
+        val a = o.optJSONArray("suggestions") ?: org.json.JSONArray()
+        return JointPain(o.optString("reports"), o.optString("title"),
+                         (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } },
+                         o.optString("library"), o.optString("keep"))
+    }
 }

@@ -8511,4 +8511,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_plan_carry_on">Weitermachen</string>
     <string name="forge_plan_adjust">Anpassen</string>
     <string name="forge_plan_new_goal">Neues Ziel</string>
+    <string name="forge_lg_joint_hurts">Das Gelenk tut weh</string>
 </resources>

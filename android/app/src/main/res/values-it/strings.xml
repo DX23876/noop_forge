@@ -8464,4 +8464,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_plan_carry_on">Continua</string>
     <string name="forge_plan_adjust">Modifica</string>
     <string name="forge_plan_new_goal">Nuovo obiettivo</string>
+    <string name="forge_lg_joint_hurts">Mi fa male l’articolazione</string>
 </resources>

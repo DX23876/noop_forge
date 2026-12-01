@@ -8520,4 +8520,5 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_plan_carry_on">Продолжить</string>
     <string name="forge_plan_adjust">Изменить</string>
     <string name="forge_plan_new_goal">Новая цель</string>
+    <string name="forge_lg_joint_hurts">Болит сустав</string>
 </resources>

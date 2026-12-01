@@ -8538,4 +8538,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_plan_carry_on">Carry on</string>
     <string name="forge_plan_adjust">Adjust</string>
     <string name="forge_plan_new_goal">New goal</string>
+    <string name="forge_lg_joint_hurts">This joint hurts</string>
 </resources>

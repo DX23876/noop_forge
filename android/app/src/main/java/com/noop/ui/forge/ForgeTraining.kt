@@ -1046,6 +1046,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     var picking by remember { mutableStateOf(false) }
     /** The exercise being swapped (Q29); the picker then replaces it instead of adding one. */
     var swapping by remember { mutableStateOf<String?>(null) }
+    /** "This joint hurts" (Q24): the entry and the core's answer, shown as a choice of swaps. */
+    var painFor by remember { mutableStateOf<Pair<String, CoreTraining.JointPain>?>(null) }
     // The plate calculator's starting total, while it is open (`TrainingPlateRequest`).
     var plateTarget by remember { mutableStateOf<Double?>(null) }
     var finishing by remember { mutableStateOf(false) }
@@ -1150,6 +1152,20 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             ids.firstOrNull()?.let { id -> change { CoreTraining.replaceExercise(target, id) } }
         }
         return
+    }
+    painFor?.let { (entry, pain) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { painFor = null },
+            title = { Text(pain.title) },
+            text = {
+                Column {
+                    pain.suggestions.forEach { (id, title) ->
+                        TextButton(onClick = { painFor = null; change { CoreTraining.replaceExercise(entry, id) } }) { Text(title) }
+                    }
+                    TextButton(onClick = { painFor = null; swapping = entry }) { Text(pain.library) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { painFor = null }) { Text(pain.keep) } })
     }
     plateTarget?.let { kg ->
         ForgePlateCalculator(kg, onClose = { plateTarget = null })
@@ -1278,6 +1294,15 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                             // Swap and superset (Q29), as the iPhone's exercise menu.
                             DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_swap)) },
                                              onClick = { menu = false; swapping = exercise.id })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_joint_hurts)) },
+                                             onClick = {
+                                                 menu = false
+                                                 val entry = exercise.id; val exId = exercise.exerciseId
+                                                 scope.launch {
+                                                     val answer = withContext(Dispatchers.IO) { CoreTraining.jointPain(context, exId) }
+                                                     if (answer != null) painFor = entry to answer
+                                                 }
+                                             })
                             if (exercise.supersetId != null) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.forge_lg_superset_remove)) },
                                 onClick = { menu = false; change { CoreTraining.dissolveSuperset(exercise.id) } })

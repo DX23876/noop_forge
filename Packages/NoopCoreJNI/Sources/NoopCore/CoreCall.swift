@@ -1112,6 +1112,11 @@ public enum CoreCall {
         case "training.hybridWeek":
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
+        case "training.jointPain":
+            return CoreRead.json(await CoreJointPain.report(store: store, exerciseId: string("exerciseId"),
+                                                            reports: args["reports"] as? String,
+                                                            equipment: args["equipment"] as? [String] ?? [],
+                                                            today: string("day")))
         case "workout.splits":
             let points = (args["points"] as? [[NSNumber]] ?? []).compactMap { p -> (ms: Double, lat: Double, lon: Double)? in
                 p.count >= 3 ? (ms: p[0].doubleValue, lat: p[1].doubleValue, lon: p[2].doubleValue) : nil
