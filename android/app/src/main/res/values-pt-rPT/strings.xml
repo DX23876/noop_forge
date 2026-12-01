@@ -8451,4 +8451,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_lg_superset_next">Supersérie com o exercício seguinte</string>
     <string name="forge_lg_superset_remove">Remover supersérie</string>
     <string name="forge_race_minutes_a_week">%1$d min por semana</string>
+    <string name="forge_tg_active_minutes">Minutos ativos</string>
+    <string name="forge_tg_strength_days_label">Dias de força</string>
+    <string name="forge_tg_of_target">/ %1$d</string>
+    <string name="forge_tg_of_target_min">/ %1$d min</string>
 </resources>

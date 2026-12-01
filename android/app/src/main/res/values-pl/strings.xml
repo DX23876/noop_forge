@@ -8522,4 +8522,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_lg_superset_next">Superseria z następnym ćwiczeniem</string>
     <string name="forge_lg_superset_remove">Usuń superserię</string>
     <string name="forge_race_minutes_a_week">%1$d min tygodniowo</string>
+    <string name="forge_tg_active_minutes">Aktywne minuty</string>
+    <string name="forge_tg_strength_days_label">Dni siłowe</string>
+    <string name="forge_tg_of_target">/ %1$d</string>
+    <string name="forge_tg_of_target_min">/ %1$d min</string>
 </resources>

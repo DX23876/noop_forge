@@ -8456,4 +8456,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_lg_superset_next">Supersérie avec l\'exercice suivant</string>
     <string name="forge_lg_superset_remove">Retirer le superset</string>
     <string name="forge_race_minutes_a_week">%1$d min par semaine</string>
+    <string name="forge_tg_active_minutes">Minutes actives</string>
+    <string name="forge_tg_strength_days_label">Jours de force</string>
+    <string name="forge_tg_of_target">/ %1$d</string>
+    <string name="forge_tg_of_target_min">/ %1$d min</string>
 </resources>

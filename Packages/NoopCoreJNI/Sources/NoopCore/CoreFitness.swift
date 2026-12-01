@@ -132,8 +132,10 @@ public enum CoreFitness {
 
     // MARK: Your fitness (Q74)
 
-    public struct ProfileRow: Encodable { var dimension: String, name: String, direction: String, text: String }
-    public struct ProfileWire: Encodable { var title: String, headline: String, headlineDirection: String?, rows: [ProfileRow] }
+    public struct ProfileRow: Encodable { var dimension: String, name: String, direction: String, text: String, shortText: String }
+    public struct ProfileWire: Encodable {
+        var title: String, headline: String, headlineDirection: String?, comparedWith: String, rows: [ProfileRow]
+    }
 
     /// `fitness.profile`: the iPhone's `ForgeFitnessProfileCard` from the same readings, for Android.
     static func profile(reader: StoreReader, manualVO2: (day: String, value: Double)?, today: String,
@@ -162,24 +164,32 @@ public enum CoreFitness {
                                         FitnessProfile.strength(lifts, today: today),
                                         FitnessProfile.movement(steps, today: today)])
         return ProfileWire(title: FitnessProfileText.title, headline: FitnessProfileText.headline(p),
-                           headlineDirection: p.headline?.direction.rawValue,
+                           headlineDirection: p.headline?.direction.rawValue, comparedWith: FitnessProfileText.comparedWith,
                            rows: p.changes.map { ProfileRow(dimension: $0.dimension.rawValue,
                                                             name: FitnessProfileText.name($0.dimension),
                                                             direction: $0.direction.rawValue,
-                                                            text: FitnessProfileText.direction($0.direction)) })
+                                                            text: FitnessProfileText.direction($0.direction),
+                                                            shortText: FitnessProfileText.shortDirection($0.direction)) })
     }
 
     // MARK: What works for you (Q50 to Q52)
 
-    public struct WhatWorksRow: Encodable { var id: String, factor: String, outcome: String, stage: String, stageText: String, detail: String }
-    public struct WhatWorksWire: Encodable { var title: String, intro: String, rows: [WhatWorksRow] }
+    public struct WhatWorksRow: Encodable {
+        var id: String, factor: String, outcome: String, stage: String, stageText: String, detail: String
+        /// The scale's numbers (shrunk difference and its range) once there is a finding; the count otherwise.
+        var difference: Double?, low: Double?, high: Double?, counted: Int, needed: Int
+    }
+    public struct WhatWorksWire: Encodable { var title: String, intro: String, worseEnd: String, betterEnd: String, rows: [WhatWorksRow] }
 
     /// The rows of "What works for you" from the findings, the same on both platforms.
     static func whatWorksWire(_ findings: [WhatWorks.Finding]) -> WhatWorksWire {
-        WhatWorksWire(title: WhatWorksText.title, intro: WhatWorksText.intro, rows: findings.compactMap { f in
+        WhatWorksWire(title: WhatWorksText.title, intro: WhatWorksText.intro, worseEnd: WhatWorksText.worseEnd,
+                      betterEnd: WhatWorksText.betterEnd, rows: findings.compactMap { f in
             guard let id = WhatWorksFeed.PairId(rawValue: f.id) else { return nil }
             return WhatWorksRow(id: f.id, factor: WhatWorksText.factor(id), outcome: WhatWorksText.outcome(id),
-                                stage: f.stage.rawValue, stageText: WhatWorksText.stage(f.stage), detail: WhatWorksText.detail(f))
+                                stage: f.stage.rawValue, stageText: WhatWorksText.stage(f.stage), detail: WhatWorksText.detail(f),
+                                difference: f.difference, low: f.low, high: f.high,
+                                counted: min(f.sessionsWith, f.sessionsWithout), needed: WhatWorks.minimumPerSide)
         })
     }
 

@@ -37,6 +37,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.noop.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.SubdirectoryArrowRight
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.Coffee
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Bed
+import androidx.compose.material.icons.rounded.WineBar
+import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.SouthEast
+import androidx.compose.material.icons.rounded.NorthEast
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Remove
@@ -703,7 +720,32 @@ private fun RaceDatePicker(initial: LocalDate, confirm: String, onDismiss: () ->
     ) { androidx.compose.material3.DatePicker(state) }
 }
 
-/** "Your fitness" (Q74), as iOS's `ForgeFitnessProfileCard`: the headline with its direction, then one row each. */
+/** A rounded tile carrying a symbol on its measure's colour, as iOS's `ForgeSymbolTile`. */
+@Composable
+internal fun PlanSymbolTile(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color,
+                            size: androidx.compose.ui.unit.Dp = 34.dp) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.24f))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tint.copy(alpha = 0.85f), tint))),
+        contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+/** A capsule with a small symbol and a short word, as iOS's chips on the training cards. */
+@Composable
+private fun PlanChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String,
+                     color: androidx.compose.ui.graphics.Color, fill: androidx.compose.ui.graphics.Color) {
+    Row(Modifier.clip(CircleShape).background(fill).padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(text, style = Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+             color = color, maxLines = 1)
+    }
+}
+
+/** "Your fitness" (Q74), as iOS's `ForgeFitnessProfileCard`: the headline with its direction and what it is compared
+ *  with, then one row per dimension with its symbol tile and a short direction chip. */
 @Composable
 internal fun ForgeFitnessProfileCard(revision: Int) {
     val context = LocalContext.current
@@ -725,19 +767,44 @@ internal fun ForgeFitnessProfileCard(revision: Int) {
                      tint = when (p.headlineDirection) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
                      modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(p.headline, style = Forge.type.headline, color = colors.text)
+                Column {
+                    Text(p.headline, style = Forge.type.headline, color = colors.text)
+                    Text(p.comparedWith, style = Forge.type.footnote, color = colors.textSecondary)
+                }
             }
-            p.rows.forEach { r ->
-                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-                    Text(r.name, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                    Text(r.text, style = Forge.type.footnote, color = if (r.direction == "better") green else colors.textSecondary)
+            Column {
+                p.rows.forEachIndexed { i, r ->
+                    if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                    val (icon, tint) = when (r.dimension) {
+                        "endurance" -> Icons.Rounded.Favorite to colors.effort
+                        "strength" -> Icons.Rounded.FitnessCenter to green
+                        "movement" -> Icons.Rounded.DirectionsWalk to ForgeTokens.StrandPalette.trainingData.resolve()
+                        else -> Icons.Rounded.Straighten to colors.textSecondary
+                    }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
+                        verticalAlignment = Alignment.CenterVertically) {
+                        PlanSymbolTile(icon, tint, 32.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                             color = colors.text, maxLines = 1, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
+                        PlanChip(when (r.direction) {
+                                     "better" -> Icons.Rounded.NorthEast
+                                     "worse" -> Icons.Rounded.SouthEast
+                                     "same" -> Icons.Rounded.DragHandle
+                                     else -> Icons.Rounded.HourglassEmpty
+                                 }, r.shortText,
+                                 when (r.direction) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
+                                 colors.inset)
+                    }
                 }
             }
         }
     }
 }
 
-/** "What works for you" (Q50 to Q52), as iOS's `ForgeWhatWorksCard`: one row per pair with where it stands. */
+/** "What works for you" (Q50 to Q52), as iOS's `ForgeWhatWorksCard`: one row per pair with its symbol tile, a stage
+ *  capsule and either a scale from worse to better or a count towards the first impression. */
 @Composable
 internal fun ForgeWhatWorksCard(revision: Int) {
     val data by produceState<com.noop.core.CoreFitness.WhatWorks?>(null, revision) {
@@ -747,23 +814,92 @@ internal fun ForgeWhatWorksCard(revision: Int) {
     if (w.rows.isEmpty()) return
     val colors = Forge.colors
     val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
-    SectionTitle(w.title)
+    var explaining by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { SectionTitle(w.title) }
+        androidx.compose.material3.IconButton(onClick = { explaining = !explaining }, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.forge_ex_what_this_means), tint = colors.textSecondary)
+        }
+    }
     ForgeCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            w.rows.forEach { r ->
-                Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-                       verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Text(r.factor, style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
-                        Spacer(Modifier.width(8.dp))
-                        Text(r.stageText, style = Forge.type.footnote,
-                             color = if (r.stage == "clear") green else colors.textSecondary)
+        Column {
+            if (explaining) Text(w.intro, style = Forge.type.footnote, color = colors.textSecondary,
+                                 modifier = Modifier.padding(bottom = 12.dp))
+            w.rows.forEachIndexed { i, r ->
+                if (i > 0) Box(Modifier.padding(start = 48.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                val (icon, tint) = when (r.id) {
+                    "alcohol.recovery" -> Icons.Rounded.WineBar to colors.charge
+                    "sleepDebt.strength" -> Icons.Rounded.Bed to green
+                    "sleep.effort" -> Icons.Rounded.Bedtime to green
+                    "caffeine.strength" -> Icons.Rounded.Coffee to green
+                    else -> Icons.Rounded.NightsStay to colors.rest
+                }
+                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {}) {
+                    PlanSymbolTile(icon, tint, 36.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(r.factor, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                                 color = colors.text)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.SubdirectoryArrowRight, null, tint = colors.textSecondary, modifier = Modifier.size(12.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(r.outcome, style = Forge.type.footnote, color = colors.textSecondary)
+                            }
+                        }
+                        val clear = r.stage == "clear"
+                        PlanChip(when (r.stage) {
+                                     "notEnough" -> Icons.Rounded.HourglassEmpty
+                                     "firstImpression" -> Icons.Rounded.Visibility
+                                     "clear" -> Icons.Rounded.Verified
+                                     else -> Icons.Rounded.DragHandle
+                                 }, r.stageText, if (clear) androidx.compose.ui.graphics.Color.White else colors.text.copy(alpha = 0.75f),
+                                 if (clear) tint else colors.inset)
+                        val d = r.difference; val lo = r.low; val hi = r.high
+                        if (r.stage == "notEnough" || d == null || lo == null || hi == null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                repeat(r.needed) { k ->
+                                    Box(Modifier.weight(1f).height(6.dp).clip(CircleShape)
+                                            .background(if (k < r.counted) tint else colors.inset))
+                                }
+                            }
+                        } else {
+                            EffectScale(d, lo, hi, if (clear) tint else colors.textSecondary, w.worseEnd, w.betterEnd)
+                        }
+                        Text(r.detail, style = Forge.type.footnote, color = colors.textSecondary)
                     }
-                    Text(r.outcome, style = Forge.type.footnote, color = colors.textSecondary)
-                    Text(r.detail, style = Forge.type.body, color = colors.text)
                 }
             }
-            Text(w.intro, style = Forge.type.footnote, color = colors.textSecondary)
+        }
+    }
+}
+
+/** The scale from worse to better: the zero line in the middle, the range as a band, the difference as a dot. */
+@Composable
+private fun EffectScale(difference: Double, low: Double, high: Double, tint: androidx.compose.ui.graphics.Color,
+                        worse: String, better: String) {
+    val colors = Forge.colors
+    val card = colors.surface
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(14.dp)) {
+            val span = maxOf(kotlin.math.abs(low), kotlin.math.abs(high), kotlin.math.abs(difference), 0.5) * 1.15
+            fun x(v: Double) = ((v / span + 1) / 2 * size.width).toFloat()
+            val mid = size.height / 2
+            val r = 3.dp.toPx()
+            drawRoundRect(colors.inset, topLeft = androidx.compose.ui.geometry.Offset(0f, mid - r),
+                          size = androidx.compose.ui.geometry.Size(size.width, 2 * r),
+                          cornerRadius = androidx.compose.ui.geometry.CornerRadius(r))
+            drawRoundRect(tint.copy(alpha = 0.35f), topLeft = androidx.compose.ui.geometry.Offset(x(low), mid - r),
+                          size = androidx.compose.ui.geometry.Size(maxOf(x(high) - x(low), 2 * r), 2 * r),
+                          cornerRadius = androidx.compose.ui.geometry.CornerRadius(r))
+            drawRect(colors.textSecondary, topLeft = androidx.compose.ui.geometry.Offset(size.width / 2 - 1.dp.toPx(), 0f),
+                     size = androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height))
+            drawCircle(card, radius = 7.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x(difference), mid))
+            drawCircle(tint, radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x(difference), mid))
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Text(worse, style = Forge.type.caption, color = colors.textTertiary, modifier = Modifier.weight(1f))
+            Text(better, style = Forge.type.caption, color = colors.textTertiary)
         }
     }
 }

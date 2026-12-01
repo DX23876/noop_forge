@@ -1,5 +1,15 @@
 package com.noop.ui.forge
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -170,11 +180,29 @@ internal fun ForgeEnoughCard(guidance: CoreTrainingGuidance.Snapshot) {
                          contentDescription = stringResource(R.string.forge_ex_what_this_means), tint = colors.textSecondary)
                 }
             }
-            LinearProgressIndicator(progress = { (week.minutes.toFloat() / maxOf(1, week.targetLow)).coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth())
-            Text(stringResource(R.string.forge_tg_minutes, week.minutes, week.targetLow), style = Forge.type.body, color = colors.text)
-            Text(stringResource(R.string.forge_tg_strength_days, week.strengthDays, week.strengthDaysLow),
-                 style = Forge.type.body, color = colors.text)
+            val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+            val minutesSpoken = stringResource(R.string.forge_tg_minutes, week.minutes, week.targetLow)
+            val daysSpoken = stringResource(R.string.forge_tg_strength_days, week.strengthDays, week.strengthDaysLow)
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                EnoughMeasure(Icons.Rounded.DirectionsRun, green, stringResource(R.string.forge_tg_active_minutes),
+                              week.minutes, stringResource(R.string.forge_tg_of_target_min, week.targetLow), minutesSpoken,
+                              Modifier.weight(1f)) {
+                    val f = (week.minutes.toFloat() / maxOf(1, week.targetLow)).coerceIn(0f, 1f)
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(colors.inset)) {
+                        if (f > 0f) Box(Modifier.fillMaxWidth(f).height(6.dp).clip(CircleShape).background(green))
+                    }
+                }
+                EnoughMeasure(Icons.Rounded.FitnessCenter, colors.effort, stringResource(R.string.forge_tg_strength_days_label),
+                              week.strengthDays, stringResource(R.string.forge_tg_of_target, week.strengthDaysLow), daysSpoken,
+                              Modifier.weight(1f)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        repeat(maxOf(1, week.strengthDaysLow)) { k ->
+                            Box(Modifier.weight(1f).height(6.dp).clip(CircleShape)
+                                    .background(if (k < week.strengthDays) colors.effort else colors.inset))
+                        }
+                    }
+                }
+            }
             if (week.everydayMinutes > 0) Text(stringResource(R.string.forge_tg_everyday, week.everydayMinutes),
                                                style = Forge.type.footnote, color = colors.textSecondary)
             if (week.ratedMinutes > 0) Text(stringResource(R.string.forge_tg_rated, week.ratedMinutes),
@@ -314,4 +342,26 @@ internal fun todayEffortTarget(charge: Double?): ClosedFloatingPointRange<Double
     val low = advice?.effortLow
     val high = advice?.effortHigh
     return if (low != null && high != null) low..high else effortTargetStored(charge)
+}
+
+/** One measure of "Enough this week": its symbol tile and label, the number against its target, then its meter. */
+@Composable
+private fun EnoughMeasure(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color,
+                          label: String, value: Int, target: String, spoken: String, modifier: Modifier,
+                          meter: @Composable () -> Unit) {
+    val colors = Forge.colors
+    Column(modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
+           verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PlanSymbolTile(icon, tint, 28.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = Forge.type.footnote, color = colors.textSecondary, maxLines = 1)
+        }
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(value.toString(), style = Forge.type.title2, color = colors.text)
+            Spacer(Modifier.width(4.dp))
+            Text(target, style = Forge.type.body, color = colors.textSecondary, modifier = Modifier.padding(bottom = 2.dp))
+        }
+        meter()
+    }
 }

@@ -53,8 +53,9 @@ object CoreFitness {
                      s("warning"), s("paused"))
     }
 
-    data class ProfileRow(val name: String, val direction: String, val text: String)
-    data class Profile(val title: String, val headline: String, val headlineDirection: String?, val rows: List<ProfileRow>)
+    data class ProfileRow(val dimension: String, val name: String, val direction: String, val text: String, val shortText: String)
+    data class Profile(val title: String, val headline: String, val headlineDirection: String?, val comparedWith: String,
+                       val rows: List<ProfileRow>)
 
     /** "Your fitness" (Q74) from the core (`fitness.profile`), the same readings and words as the iPhone. */
     fun profile(context: Context): Profile? {
@@ -68,15 +69,19 @@ object CoreFitness {
         val o = SwiftCore.call("fitness.profile", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() }
             ?: return null
         val rows = o.optJSONArray("rows")?.let { a ->
-            (0 until a.length()).map { i -> a.getJSONObject(i).let { ProfileRow(it.optString("name"), it.optString("direction"), it.optString("text")) } }
+            (0 until a.length()).map { i -> a.getJSONObject(i).let { ProfileRow(it.optString("dimension"), it.optString("name"), it.optString("direction"),
+                                                                    it.optString("text"), it.optString("shortText")) } }
         }.orEmpty()
         return Profile(o.optString("title"), o.optString("headline"),
-                       o.optString("headlineDirection").takeIf { o.has("headlineDirection") && !o.isNull("headlineDirection") }, rows)
+                       o.optString("headlineDirection").takeIf { o.has("headlineDirection") && !o.isNull("headlineDirection") },
+                       o.optString("comparedWith"), rows)
     }
 
     data class WhatWorksRow(val id: String, val factor: String, val outcome: String, val stage: String,
-                            val stageText: String, val detail: String)
-    data class WhatWorks(val title: String, val intro: String, val rows: List<WhatWorksRow>)
+                            val stageText: String, val detail: String, val difference: Double?, val low: Double?,
+                            val high: Double?, val counted: Int, val needed: Int)
+    data class WhatWorks(val title: String, val intro: String, val worseEnd: String, val betterEnd: String,
+                         val rows: List<WhatWorksRow>)
 
     /** "What works for you" (Q50 to Q52) from the core (`fitness.whatWorks`), the same findings and words as the iPhone. */
     fun whatWorks(): WhatWorks? {
@@ -84,10 +89,12 @@ object CoreFitness {
         val o = SwiftCore.call("fitness.whatWorks", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
         val rows = o.optJSONArray("rows")?.let { a ->
             (0 until a.length()).map { i -> a.getJSONObject(i).let {
+                fun num(k: String) = if (it.has(k) && !it.isNull(k)) it.optDouble(k) else null
                 WhatWorksRow(it.optString("id"), it.optString("factor"), it.optString("outcome"), it.optString("stage"),
-                             it.optString("stageText"), it.optString("detail"))
+                             it.optString("stageText"), it.optString("detail"), num("difference"), num("low"), num("high"),
+                             it.optInt("counted"), it.optInt("needed", 8))
             } }
         }.orEmpty()
-        return WhatWorks(o.optString("title"), o.optString("intro"), rows)
+        return WhatWorks(o.optString("title"), o.optString("intro"), o.optString("worseEnd"), o.optString("betterEnd"), rows)
     }
 }

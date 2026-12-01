@@ -8473,4 +8473,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_lg_superset_next">Supersatz mit der nächsten Übung</string>
     <string name="forge_lg_superset_remove">Supersatz auflösen</string>
     <string name="forge_race_minutes_a_week">%1$d Min. pro Woche</string>
+    <string name="forge_tg_active_minutes">Aktive Minuten</string>
+    <string name="forge_tg_strength_days_label">Krafttage</string>
+    <string name="forge_tg_of_target">/ %1$d</string>
+    <string name="forge_tg_of_target_min">/ %1$d min</string>
 </resources>
