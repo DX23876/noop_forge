@@ -650,7 +650,14 @@ Lastband für Gehen, keine dritte Wahrheit für Pläne, Phasen oder VO₂max. Ke
 
 - Quellen jeder in der App gezeigten Zahl vor dem Bau erneut prüfen (einige Recherchezitate waren unbestätigt,
   darunter die Richtung der Apple-VO₂max-Abweichung, Stutz 2019 und Goom 2019).
-- Simulation der Fehlerquote des Statistikmodells bei 20 und 40 Einheiten, bevor Paket 5 gebaut wird.
+- Simulation der Fehlerquote des Statistikmodells bei 20 und 40 Einheiten, bevor Paket 5 gebaut wird. **Erledigt
+  2026-12-01** (`Tools/what_works_simulation.py`, 4000 simulierte Personen je Fall, sechs Faktoren je Person, Faktor in
+  etwa 40 % der Einheiten, Welch-Test je Paar, Benjamini-Hochberg q 0,10, mindestens 8 Einheiten je Seite): Ohne echten
+  Effekt sieht bei 20 wie bei 40 Einheiten etwa 9 % der Personen mindestens einen falschen „deutlichen“ Befund, mit
+  der Bedingung „hält vier Wochen“ (deutlich bei 40, 43, 46 und 49 Einheiten) 4,4 %. Ein mittlerer echter Effekt
+  (d = 0,5) wird bei 40 Einheiten nur in 19 % gefunden (15 % mit Halten), ein großer (d = 0,8) in etwa der Hälfte.
+  Folgen für Paket 5: „bei dir deutlich“ nur mit der Halte-Bedingung; der erste Eindruck ab 20 Einheiten bleibt eine
+  Spanne ohne „deutlich“; der Text sagt offen, dass meist „noch unklar“ herauskommt.
 - Wörter und Bildsprache werden in der echten App entworfen, nicht als HTML.
 
 ### 9.7 Nach der kritischen Prüfung (2026-11-30, Q67 bis Q77)
