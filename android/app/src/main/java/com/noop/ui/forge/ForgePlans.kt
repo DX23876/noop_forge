@@ -220,6 +220,13 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             }
         }
 
+        if (current.weekReview.isNotEmpty()) {
+            ForgeCard(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.forge_plan_last_week), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                     color = Forge.colors.textSecondary)
+                current.weekReview.forEach { Text(it, style = Forge.type.subhead, color = Forge.colors.text) }
+            }
+        }
         if (current.goalLine != null || current.ifThenLine != null) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 current.goalLine?.let { Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }

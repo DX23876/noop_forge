@@ -53,6 +53,8 @@ public enum CorePlans {
         /// The goal with its urgency and the if-then plan (Q46), in words; nil when the plan has none.
         public var goalLine: String? = nil
         public var ifThenLine: String? = nil
+        /// Last week in two sentences (Q46), for a followed plan that existed then.
+        public var weekReview: [String]? = nil
     }
 
     /// The choices of the builder's goal, cue and place, in words, so Android lists what the iPhone lists.
@@ -146,7 +148,21 @@ public enum CorePlans {
         let routines = (try? await store.trainingRoutines()) ?? []
         let exercises = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
                                    uniquingKeysWith: { first, _ in first })
-        return Snapshot(plans: programs.map { plan($0, routines: routines, today: today) },
+        let week = WeekReviewText.lastWeek(today: today)
+        let nowTs = Int(Date().timeIntervalSince1970)
+        let lastWeek = ((try? await store.nativeWorkouts(from: nowTs - 21 * 86_400, to: nowTs + 86_400)) ?? [])
+            .map { TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt))) }
+            .filter { $0 >= week.from && $0 <= week.to }.count
+        return Snapshot(plans: programs.map { program in
+                            var p = plan(program, routines: routines, today: today)
+                            let created = TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval(program.createdAt)))
+                            if program.isActive, created <= week.to {
+                                p.weekReview = WeekReviewText.lines(WeekReview.make(
+                                    done: lastWeek, planned: program.targets.sessionsPerWeek,
+                                    intent: program.targets.intent, today: today))
+                            }
+                            return p
+                        },
                         templates: TrainingProgramCatalog.templates(exercises: Array(exercises.values))
                             .map(template))
     }

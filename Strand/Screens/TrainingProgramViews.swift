@@ -176,6 +176,7 @@ struct TrainingProgramDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 stateCard
+                if let review = weekReview { reviewCard(review) }
                 if let intent = current.targets.intent { intentCard(intent) }
                 if let state = blockState { blockCard(state) }
                 runningBlockCard
@@ -233,6 +234,36 @@ struct TrainingProgramDetailView: View {
         if let store = await repo.storeHandle(), let first = runs.map(\.startedOn).min() {
             let entries = (try? await store.foodLogEntries(from: first, to: Repository.localDayKey(Date()))) ?? []
             dailyProtein = FoodCarbIntake.dailyProtein(entries)
+        }
+    }
+
+    /// Last week of a followed plan in two sentences (Q46), toned by its urgency (Q61); nil for a resting plan or
+    /// one started after last week ended.
+    private var weekReview: WeekReview.Review? {
+        let today = Repository.localDayKey(Date())
+        let week = WeekReviewText.lastWeek(today: today)
+        guard current.isActive,
+              TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval(current.createdAt))) <= week.to
+        else { return nil }
+        let done = model.workouts.filter {
+            let day = TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval($0.startedAt)))
+            return day >= week.from && day <= week.to
+        }.count
+        return WeekReview.make(done: done, planned: current.targets.sessionsPerWeek, intent: current.targets.intent,
+                               today: today)
+    }
+
+    private func reviewCard(_ review: WeekReview.Review) -> some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                Label(WeekReviewText.title, systemImage: "calendar")
+                    .font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
+                ForEach(WeekReviewText.lines(review), id: \.self) { line in
+                    Text(line).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

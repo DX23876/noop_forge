@@ -8493,4 +8493,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_plan_date_matters">La fecha me importa</string>
     <string name="forge_plan_urgency_note">Un objetivo a largo plazo mantiene un ritmo tranquilo. Una fecha importante hace que el plan diga más a menudo cómo va.</string>
     <string name="forge_plan_not_yet">Todavía no</string>
+    <string name="forge_plan_last_week">La semana pasada</string>
 </resources>

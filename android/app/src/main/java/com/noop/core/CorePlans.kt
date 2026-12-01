@@ -31,7 +31,9 @@ object CorePlans {
                     /** Weekday (ISO, Monday 1) to the routine ids planned on it. */
                     val days: Map<Int, List<String>>,
                     /** The goal with its urgency and the if-then plan (Q46), in the core's words. */
-                    val goalLine: String? = null, val ifThenLine: String? = null) {
+                    val goalLine: String? = null, val ifThenLine: String? = null,
+                    /** Last week in two sentences (Q46), for a followed plan. */
+                    val weekReview: List<String> = emptyList()) {
         val dayCount get() = days.count { it.value.isNotEmpty() }
     }
 
@@ -239,7 +241,8 @@ object CorePlans {
                 Routine(it.getString("id"), it.optString("title"), it.optInt("exerciseCount"),
                         it.optInt("minutes"), it.optJSONArray("weekdays").ints())
             },
-            days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"))
+            days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"),
+            o.optJSONArray("weekReview")?.strings().orEmpty())
     }
 
     /** The builder's goal, cue and place choices, as (raw, words); a goal also carries the emphasis it suggests. */

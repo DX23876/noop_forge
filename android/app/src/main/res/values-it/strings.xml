@@ -8460,4 +8460,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_plan_date_matters">La data è importante per me</string>
     <string name="forge_plan_urgency_note">Un obiettivo a lungo termine mantiene un ritmo tranquillo. Una data importante fa sì che il piano dica più spesso come va.</string>
     <string name="forge_plan_not_yet">Non ancora</string>
+    <string name="forge_plan_last_week">La settimana scorsa</string>
 </resources>

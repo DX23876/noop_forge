@@ -828,3 +828,36 @@ enum PlanIntentText {
         String(localized: "Naming when and where you train makes a session more likely to happen.")
     }
 }
+
+/// Last week of a plan in two sentences (Q46), toned by the plan's urgency (Q61). Shared with the Android core.
+enum WeekReviewText {
+    static var title: String { String(localized: "Last week") }
+
+    static func first(_ f: WeekReview.First) -> String {
+        switch f {
+        case .all: return String(localized: "Last week went to plan.")
+        case .some(let done, let planned): return String(localized: "Last week: \(done) of \(planned) done.")
+        case .none: return String(localized: "Last week had no session from the plan.")
+        case .unplanned(let done): return String(localized: "Last week: \(done) done.")
+        }
+    }
+
+    static func second(_ s: WeekReview.Second) -> String {
+        switch s {
+        case .keepGoing: return String(localized: "Keep the same rhythm this week.")
+        case .weeksLeft(let w): return String(localized: "Weeks left until your date: \(w).")
+        case .missedImportant(let w):
+            return String(localized: "Weeks left until your date: \(w). It matters to you, so fit the plan to the days you really have.")
+        case .fitToWeek: return String(localized: "If the week is full, plan fewer days. A smaller plan that happens beats a bigger one that does not.")
+        case .dateReached: return String(localized: "Your date is here. Time to look back and set the next goal.")
+        }
+    }
+
+    static func lines(_ r: WeekReview.Review) -> [String] { [first(r.first), second(r.second)] }
+
+    /// The Monday-to-Sunday days of the week before `today`.
+    static func lastWeek(today: String) -> (from: String, to: String) {
+        let monday = PlannedWeek.weekStart(containing: today, weekStart: .monday)
+        return (PlannedWeek.addDays(monday, -7), PlannedWeek.addDays(monday, -1))
+    }
+}

@@ -8425,4 +8425,5 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_plan_date_matters">这个日期对我很重要</string>
     <string name="forge_plan_urgency_note">长期目标保持平稳节奏。重要的日期会让计划更常告诉你进展。</string>
     <string name="forge_plan_not_yet">暂不</string>
+    <string name="forge_plan_last_week">上周</string>
 </resources>

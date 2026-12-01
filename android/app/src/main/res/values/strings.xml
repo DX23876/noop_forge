@@ -8534,4 +8534,5 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_plan_date_matters">The date matters to me</string>
     <string name="forge_plan_urgency_note">A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.</string>
     <string name="forge_plan_not_yet">Not yet</string>
+    <string name="forge_plan_last_week">Last week</string>
 </resources>

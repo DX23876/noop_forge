@@ -8507,4 +8507,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_plan_date_matters">Das Datum ist mir wichtig</string>
     <string name="forge_plan_urgency_note">Ein langfristiges Ziel hält ein ruhiges Tempo. Ein wichtiges Datum lässt den Plan öfter sagen, wie es läuft.</string>
     <string name="forge_plan_not_yet">Noch nicht</string>
+    <string name="forge_plan_last_week">Letzte Woche</string>
 </resources>

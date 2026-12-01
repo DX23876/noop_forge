@@ -45,3 +45,15 @@ final class CorePlanIntentTests: XCTestCase {
         XCTAssertEqual(PlanIntentText.goalLine(PlanIntent(goal: .healthy)), "Stay fit and healthy, long-term")
     }
 }
+
+/// Last week's two sentences read the same on both platforms.
+final class CoreWeekReviewTests: XCTestCase {
+    func testTheSentences() {
+        let r = WeekReview.make(done: 1, planned: 3, intent: PlanIntent(goal: .stronger, dueDay: "2026-12-29", important: true),
+                                today: "2026-12-01")
+        XCTAssertEqual(WeekReviewText.lines(r), ["Last week: 1 of 3 done.",
+            "Weeks left until your date: 4. It matters to you, so fit the plan to the days you really have."])
+        XCTAssertEqual(WeekReviewText.lastWeek(today: "2026-12-03").from, "2026-11-23")
+        XCTAssertEqual(WeekReviewText.lastWeek(today: "2026-12-03").to, "2026-11-29")
+    }
+}
