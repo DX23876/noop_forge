@@ -8,12 +8,17 @@ public struct WorkoutGuidance: Codable, Equatable, Sendable {
         public var kind: Kind
         public var seconds: Double?
         public var meters: Double?
+        /// The heart-rate zone (1 to 5) the phase aims for (Training Load plan Q41), nil without one. The zone
+        /// coach takes it over at the phase's start, so its cues say when the wearer is above or below it.
+        public var targetZone: Int?
 
-        public init(kind: Kind, seconds: Double? = nil, meters: Double? = nil) {
+        public init(kind: Kind, seconds: Double? = nil, meters: Double? = nil, targetZone: Int? = nil) {
             id = UUID(); self.kind = kind; self.seconds = seconds; self.meters = meters
+            self.targetZone = targetZone.flatMap { (1...5).contains($0) ? $0 : nil }
         }
 
         public var isValid: Bool {
+            if let z = targetZone, !(1...5).contains(z) { return false }
             if let seconds { return meters == nil && seconds.isFinite && (1...86400).contains(seconds) }
             if let meters { return meters.isFinite && (10...100000).contains(meters) }
             return false

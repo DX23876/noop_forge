@@ -34,6 +34,10 @@ struct WorkoutPhaseEditorRow: View {
                     Text("Distance").tag(true).disabled(!gpsEnabled)
                 }.pickerStyle(.segmented)
             }
+            Picker("Heart-rate zone", selection: $phase.targetZone) {
+                Text("No zone").tag(Int?.none)
+                ForEach(1...5, id: \.self) { z in Text("Zone \(z)").tag(Int?.some(z)) }
+            }
             Stepper(value: $amount, in: usesDistance ? 50...10000 : 30...3600, step: usesDistance ? 50 : 30) {
                 Text(usesDistance ? UnitFormatter.distanceFromMeters(amount, system: system) : ActiveWorkoutClock.clock(Int(amount)))
                     .font(StrandFont.headline).monospacedDigit()

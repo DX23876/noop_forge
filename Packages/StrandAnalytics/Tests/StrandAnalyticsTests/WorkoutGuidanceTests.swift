@@ -105,3 +105,18 @@ final class WorkoutGuidanceTests: XCTestCase {
         }
     }
 }
+
+/// A phase's heart-rate zone (Q41): optional, 1 to 5, and old saved plans without it still read.
+final class WorkoutGuidanceZoneTests: XCTestCase {
+    func testAZoneOutsideOneToFiveIsDropped() {
+        XCTAssertEqual(WorkoutGuidance.Phase(kind: .work, seconds: 60, targetZone: 4).targetZone, 4)
+        XCTAssertNil(WorkoutGuidance.Phase(kind: .work, seconds: 60, targetZone: 9).targetZone)
+    }
+
+    func testAPlanSavedBeforeZonesStillDecodes() throws {
+        let old = #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","kind":"work","seconds":60}"#
+        let phase = try JSONDecoder().decode(WorkoutGuidance.Phase.self, from: Data(old.utf8))
+        XCTAssertNil(phase.targetZone)
+        XCTAssertTrue(phase.isValid)
+    }
+}

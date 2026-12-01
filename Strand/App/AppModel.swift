@@ -1695,10 +1695,19 @@ final class AppModel: ObservableObject {
     private func workoutPhaseChanged(_ guidance: WorkoutGuidance, at now: Date) {
         objectWillChange.send()
         persistActiveWorkout()
-        let text = guidance.current.map { WorkoutGuidanceText.title($0.kind) }
+        let text = guidance.current.map { WorkoutGuidanceText.announcement($0) }
             ?? String(localized: "Plan complete. End the workout when ready.")
         voiceCoach.phaseChanged(text, at: now)
         StrandHaptic.commit.play()
+        // Q41: the strap marks the change too, under the intervals cue, and the phase's zone becomes the zone
+        // coach's target (back to the workout's own target once the plan is done).
+        buzz(loops: 2, gate: HapticPrefs.intervals)
+        let zone = guidance.current?.targetZone ?? activeWorkout?.targetZone
+        if zone != zoneTrainingTargetZone {
+            zoneTrainingTargetZone = zone
+            zoneTrainingEngine.reset()
+            zoneTrainingState = nil
+        }
     }
 
     /// One supplied-clock resolver for distance guidance, the pacer and distance announcements.
