@@ -275,7 +275,7 @@ struct CardioView: View {
                         HStack {
                             Text(RunTimesText.zone(zone)).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                             Spacer()
-                            Text(RunTimesText.paceRange(fast: UnitFormatter.paceFromSecPerKm(pace.lowerBound, system: units),
+                            Text(RunTimesText.paceRange(fast: Self.paceNumber(UnitFormatter.paceFromSecPerKm(pace.lowerBound, system: units)),
                                                                   slow: UnitFormatter.paceFromSecPerKm(pace.upperBound, system: units)))
                                 .font(StrandFont.body.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
                         }
@@ -286,6 +286,12 @@ struct CardioView: View {
                 }
             }
         }
+    }
+
+    /// A formatted pace without its unit ("6:45 /km" to "6:45"), for the first half of a range that names the
+    /// unit once at its end.
+    static func paceNumber(_ pace: String) -> String {
+        pace.split(separator: " ").first.map(String.init) ?? pace
     }
 
     private func forgeBestRow(_ title: String, _ symbol: String, _ value: String, _ day: String) -> some View {
