@@ -72,7 +72,34 @@ struct GoalStatusWord {
 /// Android core (parity plan 2.3) with the long-term goal page below.
 enum LongTermFormat {
 
+    /// Whether a mass metric is shown in pounds: a lift by the training weight unit, body weight and lean mass by
+    /// the body-measurement unit (`UnitPrefs.systemKey`). Values are stored in kilograms either way; only the
+    /// display and the stepper's step follow the unit, so no goal ever works in kilograms alone.
+    static func pounds(_ metric: LongTermMetric) -> Bool {
+        switch metric {
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return TrainingPreferences.weightUnit == .pounds
+        case .weight, .leanMass:
+            return UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") == .imperial
+        default: return false
+        }
+    }
+
+    static let poundKg = 0.45359237
+
+    /// The kilograms one stepper step moves for a mass metric in its unit: 2.5 kg or 5 lb for a lift, 0.5 kg or
+    /// 1 lb for body weight; nil for every other metric.
+    static func massStep(_ metric: LongTermMetric) -> Double? {
+        switch metric {
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return pounds(metric) ? 5 * poundKg : 2.5
+        case .weight, .leanMass: return pounds(metric) ? poundKg : 0.5
+        default: return nil
+        }
+    }
+
     static func value(_ value: Double, _ metric: LongTermMetric) -> String {
+        if pounds(metric) {
+            return String(localized: "\((value / poundKg).formatted(.number.precision(.fractionLength(0...1)))) lb")
+        }
         switch metric {
         case .distanceTotal, .longestDistance:
             let digits = value < 100 ? 1 : 0
@@ -496,6 +523,7 @@ extension LongTermFormat {
     }
 
     static func raiseStep(_ metric: LongTermMetric, _ value: Double) -> Double {
+        if let step = massStep(metric), metric != .weight { return step }
         switch metric {
         case .distanceTotal: return value >= 200 ? 50 : 10
         case .longestDistance, .weight: return 0.5

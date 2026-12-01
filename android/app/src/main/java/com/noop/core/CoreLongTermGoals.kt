@@ -169,6 +169,8 @@ object CoreLongTermGoals {
     }
 
     private fun args(context: Context, dismissedWorkouts: List<String>): JSONObject {
+        // The body-measurement unit, so the core shows weight goals in kg or lb as this phone does.
+        CorePrefs.write(context, "units.system", com.noop.ui.UnitPrefs.system(context).raw)
         val profile = ProfileStore.from(context)
         return JSONObject().withGoalProfile(profile).withGoalHostSettings(context).put("sex", profile.sex).put("lastSync", goalLastSync(context))
             .put("ageless", CoreFeatures.healthspan(context)).put("profileWeightKg", profile.weightKg)

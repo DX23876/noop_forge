@@ -146,6 +146,9 @@ struct LongTermGoalDraft {
 
     /// How a target-value or average metric moves in the stepper, and its sensible range.
     var levelStep: (step: Double, range: ClosedRange<Double>) {
+        if let m = metric, let step = LongTermFormat.massStep(m) {
+            return (step, LongTermMetric.lifts.contains(m) ? 10...500 : 30...400)
+        }
         switch metric {
         case .weight?, .leanMass?: return (0.5, 30...400)
         case .bodyFat?: return (0.5, 3...60)
@@ -182,7 +185,10 @@ struct LongTermGoalDraft {
         case .recoveryAverage: return min(99, (current + 5).rounded())
         case .paceAverage: return round(current - 15, 5)
         // Q26: about 5 % more on the lift's own estimate, in plate steps; the page's forecast says how likely.
-        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow: return max(current + 2.5, round(current * 1.05, 2.5))
+        case .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
+            // In the wearer's unit's plate steps (2.5 kg or 5 lb), so the suggestion is a weight they can load.
+            let step = LongTermFormat.massStep(template.id.metric) ?? 2.5
+            return max(current + step, round(current * 1.05, step))
         default: return current
         }
     }

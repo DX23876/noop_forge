@@ -84,3 +84,23 @@ final class CoreLiftGoalTests: XCTestCase {
         XCTAssertTrue(["102.5 kg", "102,5 kg"].contains(LongTermFormat.value(102.5, .liftSquat)))
     }
 }
+
+/// Mass goals follow the wearer's units (never kilograms alone): lifts the training unit, body weight the body unit.
+final class CoreGoalUnitTests: XCTestCase {
+    override func tearDown() {
+        UserDefaults.standard.removeObject(forKey: TrainingPreferences.weightUnitKey)
+        UserDefaults.standard.removeObject(forKey: UnitPrefs.systemKey)
+        super.tearDown()
+    }
+
+    func testLiftsAndBodyWeightFollowTheirUnits() {
+        UserDefaults.standard.set("pounds", forKey: TrainingPreferences.weightUnitKey)
+        XCTAssertTrue(LongTermFormat.pounds(.liftSquat))
+        XCTAssertEqual(LongTermFormat.value(100 * LongTermFormat.poundKg * 2.25, .liftSquat), "225 lb")
+        XCTAssertEqual(LongTermFormat.massStep(.liftBench)!, 5 * LongTermFormat.poundKg, accuracy: 1e-9)
+        XCTAssertFalse(LongTermFormat.pounds(.weight))
+        UserDefaults.standard.set("imperial", forKey: UnitPrefs.systemKey)
+        XCTAssertTrue(LongTermFormat.pounds(.weight))
+        XCTAssertEqual(LongTermFormat.massStep(.weight)!, LongTermFormat.poundKg, accuracy: 1e-9)
+    }
+}

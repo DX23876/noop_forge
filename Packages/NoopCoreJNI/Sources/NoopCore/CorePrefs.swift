@@ -19,6 +19,8 @@ enum CorePrefs {
         "training.defaultRestSeconds": .int(0...600),
         "training.warmupRestSeconds": .int(0...300),
         "training.weightUnit": .string(["kilograms", "pounds"]),
+        // The body-measurement unit, read by the goal pages to show weight in kg or lb (`LongTermFormat.pounds`).
+        "units.system": .string(["metric", "imperial"]),
         "training.effortScale": .string(["off", "rir", "rpe"]),
         StepsSource.defaultsKey: .string(Set(StepsSource.allCases.map(\.rawValue))),
     ]
