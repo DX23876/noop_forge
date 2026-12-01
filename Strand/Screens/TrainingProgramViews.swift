@@ -622,6 +622,9 @@ struct PlanReviewCard: View {
     let review: PlanReview
     /// Routine titles, for a finding that names a session.
     let routineTitles: [UUID: String]
+    /// The experience the plan is built for: each group's sets then sit on a bar against its weekly range
+    /// (`VolumeTargets`, Q21, Q22). Nil where the plan does not know it.
+    var experience: TrainingExperience? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
@@ -629,13 +632,23 @@ struct PlanReviewCard: View {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     ForEach(regions, id: \.0) { region, sets in
-                        HStack {
-                            Text(Self.regionName(region)).font(StrandFont.subhead)
-                            Spacer()
-                            Text("\(sets.formatted(.number.precision(.fractionLength(0...1)))) sets")
-                                .font(StrandFont.subhead.monospacedDigit())
-                                .foregroundStyle(StrandPalette.textSecondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(Self.regionName(region)).font(StrandFont.subhead)
+                                Spacer()
+                                Text("\(sets.formatted(.number.precision(.fractionLength(0...1)))) sets")
+                                    .font(StrandFont.subhead.monospacedDigit())
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
+                            if let experience { VolumeBar(sets: sets, range: VolumeTargets.range(experience)) }
                         }
+                        .accessibilityElement(children: .combine)
+                    }
+                    if let experience {
+                        let r = VolumeTargets.range(experience)
+                        Text("The green band is \(r.lowerBound) to \(r.upperBound) hard sets a week, the usual range for your experience.")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     if !review.sessionMinutes.isEmpty {
                         Divider().overlay(StrandPalette.hairline)
@@ -719,5 +732,28 @@ struct PlanReviewCard: View {
     static func dayName(_ day: TrainingWeekday) -> String {
         // TrainingWeekday counts Monday as 1; the calendar's symbols start on Sunday.
         Calendar.autoupdatingCurrent.standaloneWeekdaySymbols[day.rawValue % 7]
+    }
+}
+
+/// One group's weekly sets against its range (Q22): the range as a green band, the sets as a bar.
+struct VolumeBar: View {
+    let sets: Double
+    let range: ClosedRange<Int>
+
+    var body: some View {
+        GeometryReader { geo in
+            let top = max(Double(range.upperBound) * 1.25, sets)
+            let w = geo.size.width
+            ZStack(alignment: .leading) {
+                Capsule().fill(StrandPalette.textSecondary.opacity(0.12))
+                Capsule().fill(StrandPalette.forgeTrainingAccent.opacity(0.25))
+                    .frame(width: w * CGFloat(Double(range.upperBound - range.lowerBound) / top))
+                    .offset(x: w * CGFloat(Double(range.lowerBound) / top))
+                Capsule().fill(StrandPalette.strengthColor)
+                    .frame(width: max(6, w * CGFloat(min(sets, top) / top)), height: 6)
+            }
+        }
+        .frame(height: 10)
+        .accessibilityHidden(true)
     }
 }

@@ -182,7 +182,8 @@ struct TrainingPlanBuilderView: View {
             PlanReviewCard(review: model.review(of: built.program, routines: built.routines,
                                                 askedMinutesPerSession: minutes),
                            routineTitles: Dictionary(built.routines.map { ($0.id, $0.title) },
-                                                     uniquingKeysWith: { first, _ in first }))
+                                                     uniquingKeysWith: { first, _ in first }),
+                           experience: experience)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
         }

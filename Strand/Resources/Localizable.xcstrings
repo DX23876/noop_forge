@@ -10899,6 +10899,70 @@
         }
       }
     },
+    "The green band is %lld to %lld hard sets a week, the usual range for your experience." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The green band is %lld to %lld hard sets a week, the usual range for your experience."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das grüne Band sind %1$lld bis %2$lld harte Sätze pro Woche, der übliche Bereich für deine Erfahrung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La franja verde son de %1$lld a %2$lld series duras por semana, el rango habitual para tu experiencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bande verte va de %1$lld à %2$lld séries difficiles par semaine, la fourchette habituelle pour ton expérience."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia verde va da %1$lld a %2$lld serie dure a settimana, l'intervallo abituale per la tua esperienza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zielony pas to od %1$lld do %2$lld ciężkich serii tygodniowo, zwykły zakres dla twojego doświadczenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa verde vai de %1$lld a %2$lld séries duras por semana, o intervalo habitual para a tua experiência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зелёная полоса: от %1$lld до %2$lld тяжёлых подходов в неделю, обычный диапазон для твоего опыта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绿色区间为每周 %1$lld 到 %2$lld 组高强度组，是你这个经验水平的常见范围。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "綠色區間為每週 %1$lld 到 %2$lld 組高強度組，是你這個經驗水平的常見範圍。"
+          }
+        }
+      }
+    },
     "The planned days ahead are removed. The sessions you did stay in your history." : {
       "localizations" : {
         "en" : {
