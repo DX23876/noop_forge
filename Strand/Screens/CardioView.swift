@@ -274,24 +274,67 @@ struct CardioView: View {
                     }
                 }
             }
-            NoopCard {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Text(RunTimesText.pacesTitle).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    ForEach(RunAnchor.Zone.allCases, id: \.self) { zone in
-                        let pace = RunAnchor.pace(zone, vdot: anchor.vdot)
-                        HStack {
-                            Text(RunTimesText.zone(zone)).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            Spacer()
-                            Text(RunTimesText.paceRange(fast: Self.paceNumber(UnitFormatter.paceFromSecPerKm(pace.lowerBound, system: units)),
-                                                                  slow: UnitFormatter.paceFromSecPerKm(pace.upperBound, system: units)))
-                                .font(StrandFont.body.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
+            pacesCard(vdot: anchor.vdot)
+        }
+    }
+
+    /// Each pace zone with its symbol on its intensity's colour and a band on one shared scale, slow on the left
+    /// and fast on the right, so the four ranges read as one ladder instead of a table of numbers.
+    private func pacesCard(vdot: Double) -> some View {
+        let zones = RunAnchor.Zone.allCases.map { ($0, RunAnchor.pace($0, vdot: vdot)) }
+        let slowest = zones.map(\.1.upperBound).max() ?? 1, fastest = zones.map(\.1.lowerBound).min() ?? 0
+        let span = max(1, slowest - fastest)
+        return NoopCard {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                Text(RunTimesText.pacesTitle).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                ForEach(zones, id: \.0) { zone, pace in
+                    let look = Self.paceLook(zone)
+                    HStack(alignment: .center, spacing: 12) {
+                        Image(systemName: look.symbol)
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.forgeOnAccent)
+                            .frame(width: 40, height: 40)
+                            .background(look.tint, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(RunTimesText.zone(zone)).font(.system(.subheadline, weight: .semibold))
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                                Spacer(minLength: 8)
+                                Text(RunTimesText.paceRange(fast: Self.paceNumber(UnitFormatter.paceFromSecPerKm(pace.lowerBound, system: units)),
+                                                            slow: UnitFormatter.paceFromSecPerKm(pace.upperBound, system: units)))
+                                    .font(.system(.subheadline, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
+                            GeometryReader { geo in
+                                let w = geo.size.width
+                                // Slow on the left: a pace's position is how far it is below the slowest.
+                                let left = CGFloat((slowest - pace.upperBound) / span) * w
+                                let right = CGFloat((slowest - pace.lowerBound) / span) * w
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(StrandPalette.hairline).frame(height: 6)
+                                    Capsule().fill(look.tint).frame(width: max(6, right - left), height: 6).offset(x: left)
+                                }
+                            }
+                            .frame(height: 6)
+                            .accessibilityHidden(true)
                         }
-                        .accessibilityElement(children: .combine)
                     }
-                    Text(RunTimesText.pacesCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
                 }
+                Text(RunTimesText.pacesCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// A pace zone's symbol and the heart-rate zone colour it sits in.
+    static func paceLook(_ zone: RunAnchor.Zone) -> (symbol: String, tint: Color) {
+        switch zone {
+        case .easy: return ("leaf.fill", StrandPalette.zone2)
+        case .marathon: return ("figure.run", StrandPalette.zone3)
+        case .threshold: return ("flame.fill", StrandPalette.zone4)
+        case .interval: return ("bolt.fill", StrandPalette.zone5)
         }
     }
 
