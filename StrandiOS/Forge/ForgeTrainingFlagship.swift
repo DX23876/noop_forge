@@ -487,9 +487,9 @@ struct ForgeFitnessProfileCard: View {
             if let profile {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
-                        Image(systemName: icon(profile.headline?.direction))
+                        Image(systemName: icon(FitnessProfileText.headlineDirection(profile)))
                             .font(.system(size: 24, weight: .semibold))
-                            .foregroundStyle(tint(profile.headline?.direction)).accessibilityHidden(true)
+                            .foregroundStyle(tint(FitnessProfileText.headlineDirection(profile))).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -502,6 +502,9 @@ struct ForgeFitnessProfileCard: View {
                             dimensionRow(c).padding(.vertical, 8)
                         }
                     }
+                    // The self tests belong to the profile they feed (critique 2026-12-01), not to a card of their own.
+                    Divider().overlay(ForgeColor.separator)
+                    ForgeSelfTestsSection()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -554,6 +557,7 @@ struct ForgeFitnessProfileCard: View {
         switch d {
         case .better?: return "arrow.up.right.circle.fill"
         case .worse?: return "arrow.down.right.circle.fill"
+        case .unknown?: return "hourglass.circle.fill"
         default: return "equal.circle.fill"
         }
     }
@@ -590,6 +594,7 @@ struct ForgeWhatWorksCard: View {
     @EnvironmentObject private var repo: Repository
     @State private var findings: [WhatWorks.Finding] = []
     @State private var explaining = false
+    @State private var expanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -611,11 +616,25 @@ struct ForgeWhatWorksCard: View {
                 }
                 .padding(.leading, 4).padding(.top, 4)
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(findings.enumerated()), id: \.element.id) { index, f in
+                    // Compact until opened (critique 2026-12-01): the first ones, which `displayOrder` puts as the
+                    // comparisons with an answer, then the rest on request.
+                    let shown = expanded ? findings : Array(findings.prefix(WhatWorksText.compactCount))
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, f in
                         if let id = WhatWorksFeed.PairId(rawValue: f.id) {
                             if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 48) }
                             row(id, f).padding(.vertical, 12)
                         }
+                    }
+                    if findings.count > WhatWorksText.compactCount {
+                        Button {
+                            withAnimation(.snappy) { expanded.toggle() }
+                        } label: {
+                            Label(expanded ? WhatWorksText.showFewer : WhatWorksText.showAll(findings.count),
+                                  systemImage: expanded ? "chevron.up" : "chevron.down")
+                                .font(.system(.subheadline, weight: .semibold))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.plain).foregroundStyle(ForgeColor.trainingAccent)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -854,7 +873,7 @@ struct ForgeEnoughWeekCard: View {
 /// The self tests of "Your fitness" (Q30, Q74): a six-minute walk run in the logger, a chair stand and push-ups
 /// counted by the wearer with a stepper, each compared only with the wearer's own last time (`SelfTests`,
 /// `SelfTestText`, the same rows the Android core sends).
-struct ForgeSelfTestsCard: View {
+struct ForgeSelfTestsSection: View {
     @EnvironmentObject private var model: AppModel
     @State private var results = SelfTests.stored()
     @State private var counting: SelfTests.Kind?
@@ -863,19 +882,19 @@ struct ForgeSelfTestsCard: View {
     private var age: Int? { let a = Int(ProfileStore.persistedAnalyticsProfile.age); return a > 0 ? a : nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(SelfTestText.title).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
-                .accessibilityAddTraits(.isHeader).padding(.horizontal, 4).padding(.top, 12)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(SelfTests.Kind.allCases.enumerated()), id: \.element) { index, kind in
-                    if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 44) }
-                    row(kind).padding(.vertical, 8)
-                }
-                Text(SelfTestText.note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(SelfTestText.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .accessibilityAddTraits(.isHeader).padding(.bottom, 4)
+            ForEach(Array(SelfTests.Kind.allCases.enumerated()), id: \.element) { index, kind in
+                if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 44) }
+                row(kind).padding(.vertical, 8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            if model.activeWorkout != nil {
+                Text(SelfTestText.finishWorkoutFirst).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(SelfTestText.note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
         }
         .onAppear { results = SelfTests.stored() }
         .sheet(item: $counting) { kind in countSheet(kind) }
@@ -899,7 +918,7 @@ struct ForgeSelfTestsCard: View {
             Button(kind == .sixMinuteWalk ? SelfTestText.start : SelfTestText.enter) {
                 if kind == .sixMinuteWalk { model.startFitnessTest(.sixMinuteWalk) } else { count = Int(last?.result.value ?? 10); counting = kind }
             }
-            .buttonStyle(.bordered).controlSize(.small)
+            .buttonStyle(.bordered).controlSize(.small).lineLimit(1).fixedSize()
             .disabled(kind == .sixMinuteWalk && model.activeWorkout != nil)
         }
         .accessibilityElement(children: .combine)

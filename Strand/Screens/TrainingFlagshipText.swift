@@ -568,9 +568,16 @@ enum FitnessProfileText {
     }
     static var comparedWith: String { String(localized: "Compared with 8 weeks ago") }
     /// The headline: the change that leads, or that nothing moved beyond what can be told apart.
+    /// The direction the headline stands for, so its symbol and its words come from one decision: "steady" needs at
+    /// least two measured dimensions, since one alone says too little to call the whole steady (critique 2026-12-01).
+    static func headlineDirection(_ p: FitnessProfile.Profile) -> FitnessProfile.Direction {
+        if let h = p.headline { return h.direction }
+        return p.changes.filter { $0.direction != .unknown }.count >= 2 ? .same : .unknown
+    }
+
     static func headline(_ p: FitnessProfile.Profile) -> String {
         guard let h = p.headline else {
-            return p.changes.contains { $0.direction != .unknown }
+            return headlineDirection(p) == .same
                 ? String(localized: "Steady: nothing moved more than can be measured")
                 : String(localized: "Your fitness shows here once there are measurements from eight weeks ago")
         }
@@ -595,10 +602,10 @@ enum WhatWorksText {
         switch id {
         case .alcoholRecovery: return String(localized: "Alcohol the evening before")
         case .sleepDebtStrength: return String(localized: "Three short nights in a row")
-        case .sleepEffort: return String(localized: "A short night")
+        case .sleepEffort: return String(localized: "A short night before strength training")
         case .caffeineStrength: return String(localized: "Caffeine on the day")
         case .lateTrainingSleep: return String(localized: "Training from 8 pm")
-        case .sleepHeartCost: return String(localized: "A short night")
+        case .sleepHeartCost: return String(localized: "A short night before endurance training")
         case .carbsLongSession: return String(localized: "Carbohydrates before a long session")
         }
     }
@@ -613,6 +620,11 @@ enum WhatWorksText {
         case .sleepHeartCost, .carbsLongSession: return String(localized: "Your heartbeats per kilometre")
         }
     }
+
+    /// The card shows this many comparisons until it is opened (the plan's "compact plus own page").
+    static let compactCount = 2
+    static func showAll(_ n: Int) -> String { String(localized: "Show all (\(n))") }
+    static var showFewer: String { String(localized: "Show fewer") }
 
     static func stage(_ s: WhatWorks.Stage) -> String {
         switch s {
@@ -934,7 +946,8 @@ enum SelfTestText {
 
     static var notYet: String { String(localized: "Not done yet") }
     static var start: String { String(localized: "Start") }
-    static var enter: String { String(localized: "Enter result") }
+    static var enter: String { String(localized: "Enter") }
+    static var finishWorkoutFirst: String { String(localized: "Finish the running workout first to start the walk.") }
     static var save: String { String(localized: "Save") }
 }
 

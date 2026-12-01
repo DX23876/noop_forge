@@ -126,13 +126,14 @@ public enum CoreFitness {
     // MARK: Self tests (Q30, Q74)
 
     struct SelfRow: Encodable { var kind: String, name: String, how: String, value: String?, line: String, offer: Bool, logger: Bool }
-    struct SelfWire: Encodable { var title: String, note: String, warning: String, start: String, enter: String, save: String, rows: [SelfRow] }
+    struct SelfWire: Encodable { var title: String, note: String, warning: String, start: String, enter: String, save: String, finishWorkoutFirst: String, rows: [SelfRow] }
 
     /// `fitness.selfTests`: the three tests with the last result and how it compares, the same as the iPhone shows.
     static func selfTests(age: Int?, today: String) -> SelfWire {
         let results = SelfTests.stored()
         return SelfWire(title: SelfTestText.title, note: SelfTestText.note, warning: SelfTestText.warning,
                         start: SelfTestText.start, enter: SelfTestText.enter, save: SelfTestText.save,
+                        finishWorkoutFirst: SelfTestText.finishWorkoutFirst,
                         rows: SelfTests.Kind.allCases.map { k in
                             let last = SelfTests.latest(k, in: results)
                             return SelfRow(kind: k.rawValue, name: SelfTestText.name(k, age: age), how: SelfTestText.how(k, age: age),
@@ -195,7 +196,7 @@ public enum CoreFitness {
                                         FitnessProfile.strength(lifts, today: today),
                                         FitnessProfile.movement(steps, today: today)])
         return ProfileWire(title: FitnessProfileText.title, headline: FitnessProfileText.headline(p),
-                           headlineDirection: p.headline?.direction.rawValue, comparedWith: FitnessProfileText.comparedWith,
+                           headlineDirection: FitnessProfileText.headlineDirection(p).rawValue, comparedWith: FitnessProfileText.comparedWith,
                            rows: p.changes.map { ProfileRow(dimension: $0.dimension.rawValue,
                                                             name: FitnessProfileText.name($0.dimension),
                                                             direction: $0.direction.rawValue,
@@ -210,18 +211,23 @@ public enum CoreFitness {
         /// The scale's numbers (shrunk difference and its range) once there is a finding; the count otherwise.
         var difference: Double?, low: Double?, high: Double?, counted: Int, needed: Int
     }
-    public struct WhatWorksWire: Encodable { var title: String, intro: String, worseEnd: String, betterEnd: String, rows: [WhatWorksRow] }
+    public struct WhatWorksWire: Encodable {
+        var title: String, intro: String, worseEnd: String, betterEnd: String, compactCount: Int, showAll: String, showFewer: String
+        var rows: [WhatWorksRow]
+    }
 
     /// The rows of "What works for you" from the findings, the same on both platforms.
     static func whatWorksWire(_ findings: [WhatWorks.Finding]) -> WhatWorksWire {
-        WhatWorksWire(title: WhatWorksText.title, intro: WhatWorksText.intro, worseEnd: WhatWorksText.worseEnd,
-                      betterEnd: WhatWorksText.betterEnd, rows: WhatWorksFeed.displayOrder(findings).compactMap { f in
+        let rows: [WhatWorksRow] = WhatWorksFeed.displayOrder(findings).compactMap { f in
             guard let id = WhatWorksFeed.PairId(rawValue: f.id) else { return nil }
             return WhatWorksRow(id: f.id, factor: WhatWorksText.factor(id), outcome: WhatWorksText.outcome(id),
                                 stage: f.stage.rawValue, stageText: WhatWorksText.stage(f.stage), detail: WhatWorksText.detail(f),
                                 difference: f.difference, low: f.low, high: f.high,
                                 counted: min(f.sessionsWith, f.sessionsWithout), needed: WhatWorks.minimumPerSide)
-        })
+        }
+        return WhatWorksWire(title: WhatWorksText.title, intro: WhatWorksText.intro, worseEnd: WhatWorksText.worseEnd,
+                             betterEnd: WhatWorksText.betterEnd, compactCount: WhatWorksText.compactCount,
+                             showAll: WhatWorksText.showAll(rows.count), showFewer: WhatWorksText.showFewer, rows: rows)
     }
 
     /// `fitness.whatWorks`: the iPhone's `ForgeWhatWorksCard` from the same inputs, for Android: a year of days, the

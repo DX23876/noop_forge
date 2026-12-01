@@ -55,7 +55,7 @@ object CoreFitness {
     data class SelfRow(val kind: String, val name: String, val how: String, val value: String?, val line: String,
                        val offer: Boolean, val logger: Boolean)
     data class SelfTestsView(val title: String, val note: String, val warning: String, val start: String,
-                             val enter: String, val save: String, val rows: List<SelfRow>)
+                             val enter: String, val save: String, val finishWorkoutFirst: String, val rows: List<SelfRow>)
 
     /** The self tests (Q30, Q74) from the core: the three rows with the last result and how it compares. */
     fun selfTests(context: Context): SelfTestsView? {
@@ -71,7 +71,7 @@ object CoreFitness {
                     it.optString("line"), it.optBoolean("offer"), it.optBoolean("logger"))
         }
         return SelfTestsView(o.optString("title"), o.optString("note"), o.optString("warning"), o.optString("start"),
-                             o.optString("enter"), o.optString("save"), rows)
+                             o.optString("enter"), o.optString("save"), o.optString("finishWorkoutFirst"), rows)
     }
 
     /** Stores a counted result through the core and keeps the list it returns. */
@@ -119,7 +119,7 @@ object CoreFitness {
                             val stageText: String, val detail: String, val difference: Double?, val low: Double?,
                             val high: Double?, val counted: Int, val needed: Int)
     data class WhatWorks(val title: String, val intro: String, val worseEnd: String, val betterEnd: String,
-                         val rows: List<WhatWorksRow>)
+                         val compactCount: Int, val showAll: String, val showFewer: String, val rows: List<WhatWorksRow>)
 
     /** "What works for you" (Q50 to Q52) from the core (`fitness.whatWorks`), the same findings and words as the iPhone. */
     fun whatWorks(): WhatWorks? {
@@ -133,6 +133,7 @@ object CoreFitness {
                              it.optInt("counted"), it.optInt("needed", 8))
             } }
         }.orEmpty()
-        return WhatWorks(o.optString("title"), o.optString("intro"), o.optString("worseEnd"), o.optString("betterEnd"), rows)
+        return WhatWorks(o.optString("title"), o.optString("intro"), o.optString("worseEnd"), o.optString("betterEnd"),
+                         o.optInt("compactCount", 2), o.optString("showAll"), o.optString("showFewer"), rows)
     }
 }

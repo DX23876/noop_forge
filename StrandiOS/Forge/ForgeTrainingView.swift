@@ -100,13 +100,13 @@ struct ForgeTrainingView: View {
                         startRow
                         todayPlan
                         yourWeek
-                        // Release C (Q74): your fitness against your own eight weeks ago.
-                        ForgeFitnessProfileCard(history: hub.resolvedHistory)
-                        // Release C (Q50 to Q52): what works for you, against your own usual level.
-                        ForgeSelfTestsCard()
-                        ForgeWhatWorksCard(history: hub.resolvedHistory)
+                        // What is used every day comes first (critique 2026-12-01); the reflective cards follow.
                         routines
                         recentActivities
+                        // Release C (Q74, Q30): your fitness against your own eight weeks ago, with the self tests.
+                        ForgeFitnessProfileCard(history: hub.resolvedHistory)
+                        // Release C (Q50 to Q52): what works for you, compact until opened.
+                        ForgeWhatWorksCard(history: hub.resolvedHistory)
                         analysis
                         tools
                     }

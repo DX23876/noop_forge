@@ -26,4 +26,16 @@ final class CoreFitnessTests: XCTestCase {
         XCTAssertEqual(CoreFitness.testRow(today: "2026-12-01").subtitle,
                        FitnessTestText.last(FitnessFieldTests.stored()[0]))
     }
+
+    /// One measured dimension is not enough to call the whole fitness steady; two are (critique 2026-12-01).
+    func testSteadyNeedsTwoMeasuredDimensions() {
+        let one = FitnessProfile.profile([.init(dimension: .strength, now: 100, before: 100),
+                                          .init(dimension: .endurance, now: nil, before: 40)])
+        XCTAssertNil(one.headline)
+        XCTAssertEqual(FitnessProfileText.headlineDirection(one), .unknown)
+        let two = FitnessProfile.profile([.init(dimension: .strength, now: 100, before: 100),
+                                          .init(dimension: .endurance, now: 40, before: 40)])
+        XCTAssertEqual(FitnessProfileText.headlineDirection(two), .same)
+        XCTAssertEqual(FitnessProfileText.headline(two), String(localized: "Steady: nothing moved more than can be measured"))
+    }
 }

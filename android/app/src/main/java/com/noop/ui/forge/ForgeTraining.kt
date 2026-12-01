@@ -332,10 +332,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 ForgeGoalsContextCard("training")
                 // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
                 guidance?.let { ForgeEnoughCard(it) }
-                // Release C (Q74): your fitness against your own eight weeks ago, as iOS.
-                ForgeFitnessProfileCard(flagshipKey)
-                ForgeSelfTestsCard(flagshipKey, onStartWalk = { pendingTest = "sixMinuteWalk"; startWithGps() })
-                ForgeWhatWorksCard(flagshipKey)
             }
         } else {
             ForgeGoalsContextCard("training")
@@ -417,6 +413,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     }
                 }
             }
+        }
+
+        // What is used every day comes first, the reflective cards follow (critique 2026-12-01), as iOS orders them:
+        // your fitness with the self tests, then what works for you, compact until opened.
+        if (ForgeDesign.preview) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+            ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
+                                    onStartWalk = { pendingTest = "sixMinuteWalk"; startWithGps() })
+            ForgeWhatWorksCard(flagshipKey)
         }
 
         // The new design's Key metrics after the recent sessions, as iOS orders them.

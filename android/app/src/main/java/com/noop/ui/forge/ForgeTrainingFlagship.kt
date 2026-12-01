@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.DragHandle
 
 import androidx.compose.material.icons.rounded.TrendingDown
@@ -748,7 +750,7 @@ private fun PlanChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text
 /** "Your fitness" (Q74), as iOS's `ForgeFitnessProfileCard`: the headline with its direction and what it is compared
  *  with, then one row per dimension with its symbol tile and a short direction chip. */
 @Composable
-internal fun ForgeFitnessProfileCard(revision: Int) {
+internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onStartWalk: () -> Unit) {
     val context = LocalContext.current
     val profile by produceState<com.noop.core.CoreFitness.Profile?>(null, revision) {
         value = withContext(Dispatchers.IO) { com.noop.core.CoreFitness.profile(context) }
@@ -763,6 +765,7 @@ internal fun ForgeFitnessProfileCard(revision: Int) {
                 Icon(when (p.headlineDirection) {
                         "better" -> Icons.Rounded.TrendingUp
                         "worse" -> Icons.Rounded.TrendingDown
+                        "unknown" -> Icons.Rounded.HourglassEmpty
                         else -> Icons.Rounded.DragHandle
                      }, contentDescription = null,
                      tint = when (p.headlineDirection) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
@@ -800,6 +803,9 @@ internal fun ForgeFitnessProfileCard(revision: Int) {
                     }
                 }
             }
+            // The self tests belong to the profile they feed (critique 2026-12-01), as iOS's `ForgeSelfTestsSection`.
+            Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+            ForgeSelfTestsSection(revision, workoutRunning, onStartWalk)
         }
     }
 }
@@ -816,6 +822,7 @@ internal fun ForgeWhatWorksCard(revision: Int) {
     val colors = Forge.colors
     val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
     var explaining by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { SectionTitle(w.title) }
         androidx.compose.material3.IconButton(onClick = { explaining = !explaining }, modifier = Modifier.size(44.dp)) {
@@ -826,7 +833,9 @@ internal fun ForgeWhatWorksCard(revision: Int) {
         Column {
             if (explaining) Text(w.intro, style = Forge.type.footnote, color = colors.textSecondary,
                                  modifier = Modifier.padding(bottom = 12.dp))
-            w.rows.forEachIndexed { i, r ->
+            // Compact until opened (critique 2026-12-01): the first ones, which the core orders answers first.
+            val shown = if (expanded) w.rows else w.rows.take(w.compactCount)
+            shown.forEachIndexed { i, r ->
                 if (i > 0) Box(Modifier.padding(start = 48.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
                 val (icon, tint) = when (r.id) {
                     "alcohol.recovery" -> Icons.Rounded.WineBar to colors.charge
@@ -873,6 +882,16 @@ internal fun ForgeWhatWorksCard(revision: Int) {
                     }
                 }
             }
+            if (w.rows.size > w.compactCount) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { expanded = !expanded },
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (expanded) w.showFewer else w.showAll,
+                         style = Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = green)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null, tint = green,
+                         modifier = Modifier.size(18.dp))
+                }
+            }
         }
     }
 }
@@ -907,10 +926,10 @@ private fun EffectScale(difference: Double, low: Double, high: Double, tint: and
     }
 }
 
-/** The self tests (Q30, Q74), as iOS's `ForgeSelfTestsCard`: the walk starts in the logger, the counted tests take a
- *  stepper; every row and word from the core (`fitness.selfTests`). */
+/** The self tests (Q30, Q74) inside "Your fitness", as iOS's `ForgeSelfTestsSection`: the walk starts in the logger,
+ *  the counted tests take a stepper; every row and word from the core (`fitness.selfTests`). */
 @Composable
-internal fun ForgeSelfTestsCard(revision: Int, onStartWalk: () -> Unit) {
+private fun ForgeSelfTestsSection(revision: Int, workoutRunning: Boolean, onStartWalk: () -> Unit) {
     val context = LocalContext.current
     var bump by remember { mutableStateOf(0) }
     val data by produceState<com.noop.core.CoreFitness.SelfTestsView?>(null, revision, bump) {
@@ -921,25 +940,26 @@ internal fun ForgeSelfTestsCard(revision: Int, onStartWalk: () -> Unit) {
     val green = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
     var counting by remember { mutableStateOf<com.noop.core.CoreFitness.SelfRow?>(null) }
     var count by remember { mutableStateOf(10) }
-    SectionTitle(v.title)
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Column {
-            v.rows.forEachIndexed { i, r ->
-                if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PlanSymbolTile(if (r.logger) Icons.Rounded.DirectionsWalk else Icons.Rounded.FitnessCenter, green, 32.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.text)
-                        Text(listOfNotNull(r.value, r.line).joinToString(" · "), style = Forge.type.footnote, color = colors.textSecondary)
-                    }
-                    TextButton(onClick = { if (r.logger) onStartWalk() else { count = 10; counting = r } }) {
-                        Text(if (r.logger) v.start else v.enter)
-                    }
+    Column {
+        Text(v.title, style = Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+             color = colors.textSecondary, modifier = Modifier.padding(bottom = 4.dp).semantics { heading() })
+        v.rows.forEachIndexed { i, r ->
+            if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PlanSymbolTile(if (r.logger) Icons.Rounded.DirectionsWalk else Icons.Rounded.FitnessCenter, green, 32.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(r.name, style = Forge.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = colors.text)
+                    Text(listOfNotNull(r.value, r.line).joinToString(" · "), style = Forge.type.footnote, color = colors.textSecondary)
+                }
+                TextButton(enabled = !(r.logger && workoutRunning),
+                           onClick = { if (r.logger) onStartWalk() else { count = 10; counting = r } }) {
+                    Text(if (r.logger) v.start else v.enter, maxLines = 1)
                 }
             }
-            Text(v.note, style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
         }
+        if (workoutRunning) Text(v.finishWorkoutFirst, style = Forge.type.footnote, color = colors.textSecondary)
+        Text(v.note, style = Forge.type.footnote, color = colors.textSecondary, modifier = Modifier.padding(top = 8.dp))
     }
     counting?.let { r ->
         AlertDialog(
