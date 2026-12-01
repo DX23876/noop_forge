@@ -79,6 +79,15 @@ public enum WhatWorksFeed {
 
     /// The Monday-based week a day falls in, counted from 1970-01-05 (a Monday).
     static func week(_ day: String) -> Int {
+        let days = daysSinceMonday(day)
+        return days >= 0 ? days / 7 : (days - 6) / 7
+    }
+
+    /// The weekday, 0 for Monday to 6 for Sunday.
+    static func weekday(_ day: String) -> Int { ((daysSinceMonday(day) % 7) + 7) % 7 }
+
+    /// Days since 1970-01-05, a Monday.
+    static func daysSinceMonday(_ day: String) -> Int {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return 0 }
         // Days since 1970-01-01 from the civil date (Hinnant's days_from_civil), with no calendar object per call.
@@ -88,8 +97,29 @@ public enum WhatWorksFeed {
         let mp = (parts[1] + 9) % 12
         let doy = (153 * mp + 2) / 5 + parts[2] - 1
         let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
-        let days = era * 146_097 + doe - 719_468 - 4
-        return days >= 0 ? days / 7 : (days - 6) / 7
+        return era * 146_097 + doe - 719_468 - 4
+    }
+
+    /// Q75's adjustment for weekday and the value before: each session's value minus its weekday's own offset (the
+    /// mean of that weekday's sessions minus the mean of all, once the weekday has three or more), then minus the
+    /// part the previous session's value explains (the least-squares slope of value on previous value, from ten
+    /// pairs, kept between 0 and 1 so it never overcorrects). Fitted on all sessions of the pair together, with and
+    /// without the factor, so it cannot carry the factor's own effect into the slope more than the share it is in.
+    static func adjusted(_ sessions: [WhatWorks.Session]) -> [WhatWorks.Session] {
+        guard sessions.count >= 10 else { return sessions }
+        let mean = sessions.map(\.value).reduce(0, +) / Double(sessions.count)
+        var byDay: [Int: [Double]] = [:]
+        for s in sessions { byDay[weekday(s.day), default: []].append(s.value) }
+        let offset = byDay.mapValues { $0.count >= 3 ? $0.reduce(0, +) / Double($0.count) - mean : 0 }
+        let step1 = sessions.map { WhatWorks.Session(day: $0.day, value: $0.value - (offset[weekday($0.day)] ?? 0)) }
+        let pairs = zip(step1, step1.dropFirst()).map { ($0.value, $1.value) }
+        let mx = pairs.map(\.0).reduce(0, +) / Double(pairs.count), my = pairs.map(\.1).reduce(0, +) / Double(pairs.count)
+        let sxx = pairs.map { ($0.0 - mx) * ($0.0 - mx) }.reduce(0, +)
+        let sxy = pairs.map { ($0.0 - mx) * ($0.1 - my) }.reduce(0, +)
+        let slope = sxx > 0 ? min(1, max(0, sxy / sxx)) : 0
+        return step1.enumerated().map { i, s in
+            i == 0 ? s : WhatWorks.Session(day: s.day, value: s.value - slope * (step1[i - 1].value - mx))
+        }
     }
 
     /// The weeks whose lifted volume is under `lighterWeekShare` of the mean of the four weeks before.

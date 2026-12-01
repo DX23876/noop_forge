@@ -641,7 +641,8 @@ und Schlaf (nur Beobachtung, Q66), kurze Nacht und Herzschläge pro Kilometer (P
 je Sportart gegen 56 Tage), Kohlenhydrate in den vier Stunden vor einer Einheit ab einer Stunde und deren
 Herzschläge pro Kilometer (die Uhrzeit ist die des Eintrags). Leichtere Wochen (unter 60 % der vier Wochen davor)
 fallen aus den Kraftpaaren; die gezeigte Zahl schrumpft mit der Pseudo-Anzahl von `DoseResponseEngine` zur Null
-(Q75). Offen: Anpassung an Wochentag und Vorwert (Q75), Protein „wirkt über Wochen“ im Blockbericht.
+(Q75). Jede Prüfung bereinigt die Werte vorher um den eigenen Wochentag und den Vorwert, nur mit den Einheiten bis
+zum jeweiligen Prüftag (`WhatWorksFeed.adjusted`). Offen: Protein „wirkt über Wochen“ im Blockbericht.
 Jede neue Einstellung kommt im selben Schritt in die `BackupSettings`-Liste.
 
 Bauweise je Paket in Runden: Kern mit Tests (nur das betroffene Paket per `swift test`), Oberfläche iOS und

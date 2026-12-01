@@ -172,3 +172,23 @@ extension WhatWorksFeedTests {
         XCTAssertEqual(order.map(\.id), ["caffeine.strength", "sleepDebt.strength", "sleep.effort", "alcohol.recovery"])
     }
 }
+
+extension WhatWorksFeedTests {
+    func testAWeekdayPatternIsTakenOut() {
+        // Mondays run 10 higher than every other day; nothing else moves.
+        let sessions = (0..<28).reversed().map { back -> WhatWorks.Session in
+            let d = day(back)
+            return .init(day: d, value: WhatWorksFeed.weekday(d) == 0 ? 10 : 0)
+        }
+        let adjusted = WhatWorksFeed.adjusted(sessions)
+        let spread = (adjusted.map(\.value).max() ?? 0) - (adjusted.map(\.value).min() ?? 0)
+        XCTAssertLessThan(spread, 0.001)
+        XCTAssertEqual(WhatWorksFeed.weekday("2026-11-30"), 0)   // a Monday
+        XCTAssertEqual(WhatWorksFeed.weekday("2026-12-06"), 6)   // a Sunday
+    }
+
+    func testFewSessionsAreLeftAsTheyAre() {
+        let s = [WhatWorks.Session(day: day(1), value: 3), .init(day: day(0), value: 5)]
+        XCTAssertEqual(WhatWorksFeed.adjusted(s), s)
+    }
+}

@@ -15,7 +15,8 @@ import Foundation
 // 4 % of wearers would see one wrong clear finding; a medium effect is found about one time in six. So "still
 // unclear" is the usual answer, and the words say so.
 // Outcomes must be against the wearer's own trend and factors from before the session; illness and lighter weeks
-// are left out by the caller (Q50).
+// are left out by the caller (Q50). Each test first adjusts the outcomes for weekday and the value before
+// (`WhatWorksFeed.adjusted`, Q75), fitted only on the sessions up to the evaluation's own day.
 
 public enum WhatWorks {
 
@@ -67,7 +68,8 @@ public enum WhatWorks {
     struct Test { let p: Double; let diff: Double; let low: Double; let high: Double; let nWith: Int; let nWithout: Int }
 
     static func test(_ pair: Pair, through day: String) -> Test? {
-        let s = pair.sessions.filter { $0.day <= day }
+        // Adjusted for weekday and the value before with the sessions up to `day` only (Q75: the past alone).
+        let s = WhatWorksFeed.adjusted(pair.sessions.filter { $0.day <= day })
         let with = s.filter { pair.factorDays.contains($0.day) }.map(\.value)
         let without = s.filter { !pair.factorDays.contains($0.day) }.map(\.value)
         guard with.count >= minimumPerSide, without.count >= minimumPerSide else { return nil }
