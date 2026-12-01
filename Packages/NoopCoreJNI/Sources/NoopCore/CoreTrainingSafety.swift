@@ -48,8 +48,12 @@ enum CoreTrainingSafety {
         var texts: [String]
         var name: String
         var stepText: String
-        /// "Walking plan · Stage 2 of 12" (`TrainingFlagshipText.planStage`).
+        /// "Walking plan · Stage 2 of 12" (`TrainingFlagshipText.planLine`).
         var stageLine: String
+        /// The race plan: whether it is one, its distance and day in words, and how it grows.
+        var race: Bool = false
+        var raceLine: String?
+        var growsText: String = ""
         /// The plan's days from three days back to six ahead, with their session in words.
         var days: [DayWire]
     }
@@ -77,6 +81,8 @@ enum CoreTrainingSafety {
         var yourPlan, yourBody, walkPlanPitch, runPlanPitch, walkPlanIntro, runPlanIntro, planKind, daysCaption: String
         var otherAnswer, doneToday, skippedToday, noSessionThisWeek, comingDays, howItGrowsTitle, howItGrows: String
         var endPlanQuestion, endPlanDetail, unwellRowCaption, goEasyRowCaption, bodyPart, howLong: String
+        var tierAmbitious, raceDay, raceDistanceTitle, weeklyMinutesNow, raceIntro: String
+        var distances: [String: String]
     }
 
     /// `training.texts`: the safety and plan words both apps show (`TrainingFlagshipText`).
@@ -117,7 +123,19 @@ enum CoreTrainingSafety {
                      comingDays: T.comingDays, howItGrowsTitle: T.howItGrowsTitle, howItGrows: T.howItGrows,
                      endPlanQuestion: T.endPlanQuestion, endPlanDetail: T.endPlanDetail,
                      unwellRowCaption: T.unwellRowCaption, goEasyRowCaption: T.goEasyRowCaption,
-                     bodyPart: T.bodyPart, howLong: T.howLong)
+                     bodyPart: T.bodyPart, howLong: T.howLong, tierAmbitious: T.tierName(.ambitious),
+                     raceDay: T.raceDay, raceDistanceTitle: T.raceDistanceTitle, weeklyMinutesNow: T.weeklyMinutesNow,
+                     raceIntro: T.raceIntro,
+                     distances: Dictionary(uniqueKeysWithValues: RunAnchor.RaceDistance.allCases.map {
+                         ($0.rawValue, RunTimesText.distance($0))
+                     }))
+    }
+
+    /// "Half marathon · 28 Feb" for a race plan.
+    static func raceLine(_ plan: LadderPlan) -> String? {
+        guard plan.tier == .ambitious, let raw = plan.raceDistance, let d = RunAnchor.RaceDistance(rawValue: raw),
+              let day = plan.raceDay else { return nil }
+        return "\(RunTimesText.distance(d)) · \(TrainingFlagshipText.shortDate(day))"
     }
 
     /// `ladder.make`: a new plan's stored JSON from its choices.
@@ -127,8 +145,11 @@ enum CoreTrainingSafety {
         let days = (args["weekdays"] as? [NSNumber] ?? []).compactMap { TrainingWeekday(rawValue: $0.intValue) }
         guard !days.isEmpty else { return nil }
         let start = (args["startStep"] as? NSNumber)?.intValue ?? 0
+        let race = kind == .run && tier == .ambitious
         return LadderPlan(kind: kind, tier: tier, weekdays: days, startedOn: args["startedOn"] as? String ?? today,
-                          startStep: start).encoded()
+                          startStep: start, raceDay: race ? args["raceDay"] as? String : nil,
+                          raceDistance: race ? args["raceDistance"] as? String : nil,
+                          startMinutes: race ? (args["startMinutes"] as? NSNumber)?.intValue : nil).encoded()
     }
 
     /// `ladder.state`: the plan with its ladder and the step the wearer is on, read from the entries marked done.
@@ -147,8 +168,11 @@ enum CoreTrainingSafety {
                           stepCount: plan.ladder.count, steps: plan.ladder,
                           texts: plan.ladder.map(TrainingFlagshipText.session),
                           name: TrainingFlagshipText.planName(plan.kind),
-                          stepText: TrainingFlagshipText.stepOf(step, plan.ladder.count),
-                          stageLine: TrainingFlagshipText.planStage(plan.kind, step, plan.ladder.count), days: days)
+                          stepText: TrainingFlagshipText.planProgress(plan, step: step, today: today),
+                          stageLine: TrainingFlagshipText.planLine(plan, step: step, today: today),
+                          race: plan.tier == .ambitious, raceLine: raceLine(plan),
+                          growsText: plan.tier == .ambitious ? TrainingFlagshipText.howItGrowsRace
+                                                             : TrainingFlagshipText.howItGrows, days: days)
     }
 
     /// `ladder.answer`: the wearer's answer for one plan day (`LadderPlanSync.answer`): "done", "painful",

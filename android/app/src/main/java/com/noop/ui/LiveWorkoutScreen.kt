@@ -1,5 +1,15 @@
 package com.noop.ui
 
+import androidx.compose.material3.Icon
+
+import androidx.compose.material.icons.rounded.Timer
+
+import androidx.compose.material.icons.rounded.CheckCircle
+
+import androidx.compose.material.icons.rounded.ErrorOutline
+
+import androidx.compose.material.icons.Icons
+
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -155,6 +165,19 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                         else uiString(R.string.workout_action_recording),
                         color = Palette.metricRose,
                     )
+                }
+            }
+            // The fitness test inside this workout (Q78), as iOS's `FitnessTestBanner`: what is left, then the result.
+            val test by vm.fitnessTest.collectAsStateWithLifecycle()
+            test?.takeIf { it.startMs == w.startMs && it.line.isNotEmpty() }?.let { t ->
+                Row(Modifier.fillMaxWidth().background(Palette.surfaceRaised, RoundedCornerShape(12.dp)).padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (t.failed) Icons.Rounded.ErrorOutline else if (t.finished) Icons.Rounded.CheckCircle
+                         else Icons.Rounded.Timer, contentDescription = null,
+                         tint = if (t.failed) Palette.statusWarning else Palette.recovery100,
+                         modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(t.line, style = NoopType.subhead, color = Palette.textPrimary)
                 }
             }
 

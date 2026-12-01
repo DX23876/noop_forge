@@ -73,6 +73,34 @@ public enum FitnessFieldTests {
         defaults.set(encode(kept.sorted { $0.day < $1.day }), forKey: settingsKey)
     }
 
+    /// Where a test running inside a workout stands.
+    public enum Progress: Equatable, Sendable {
+        /// Still going: metres or seconds left.
+        case metersLeft(Double)
+        case secondsLeft(Double)
+        /// Done, with the VO₂max.
+        case done(Double)
+        /// Ended without what it needs (no pulse at the end of the walk, no route).
+        case failed
+    }
+
+    /// The one rule both apps run every second of a test workout: the walk ends at a mile with the elapsed time
+    /// and the pulse at that moment, the run at twelve minutes with the distance.
+    public static func progress(kind: Kind, elapsedSeconds: Double, meters: Double, pulse: Double?,
+                                weightKg: Double, age: Int, male: Bool) -> Progress {
+        switch kind {
+        case .walkMile:
+            guard meters >= mileMeters else { return .metersLeft(mileMeters - meters) }
+            guard let pulse, let v = walkMile(weightKg: weightKg, age: age, male: male, minutes: elapsedSeconds / 60,
+                                              endHeartRate: pulse) else { return .failed }
+            return .done(v)
+        case .cooper12, .race:
+            guard elapsedSeconds >= 12 * 60 else { return .secondsLeft(12 * 60 - elapsedSeconds) }
+            guard let v = cooper12(meters: meters) else { return .failed }
+            return .done(v)
+        }
+    }
+
     /// The newest test still valid on `day`, nil without one.
     public static func current(_ results: [Result], on day: String) -> Result? {
         results.filter { $0.day <= day && StrengthSession.daysBetween($0.day, and: day) <= validDays }

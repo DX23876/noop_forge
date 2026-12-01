@@ -78,7 +78,11 @@ object CoreTrainingReports {
                        * (`CardioLoadReadout`) so this card and iOS's cannot say different things:
                        * "comparison", "noHeartRate", "notEnoughWeeks" or "tooFewMeasured".
                        */
-                      val loadReadout: String?, val loadReadsLow: Boolean)
+                      val loadReadout: String?, val loadReadsLow: Boolean,
+                      /** "Your running times" (`CoreFitness.runTimes` in the core), null without an anchor. */
+                      val runTimes: RunTimes? = null,
+                      /** The fitness test row: the last valid test, or the offer. */
+                      val fitnessTest: TestRow? = null)
 
     /** Blocking JNI call; callers open the core store and run this on Dispatchers.IO. */
     fun strength(days: Int = 120, weekOffset: Int = 0, exerciseId: String? = null,
@@ -93,10 +97,14 @@ object CoreTrainingReports {
     /** Pass the profile's five zone starts plus HRmax as six edges, matching HRZoneSet on iOS. */
     fun cardio(maxHR: Double, sex: String, zoneBpmEdges: List<Double>?, days: Int = 120,
                weekOffset: Int = 0, sport: String? = null,
-               dismissedWorkouts: List<String> = emptyList()): Cardio? {
+               dismissedWorkouts: List<String> = emptyList(), manualVO2: Double? = null, manualVO2Day: String? = null,
+               fitnessTests: String? = null): Cardio? {
         if (!SwiftCore.available) return null
         val args = JSONObject().put("maxHR", maxHR).put("sex", sex).put("days", days)
             .put("weekOffset", weekOffset).put("dismissedWorkouts", JSONArray(dismissedWorkouts))
+        // The measured VO2max's sources the core cannot read itself: an entered value and the fitness tests.
+        if (manualVO2 != null && manualVO2 > 0 && manualVO2Day != null) args.put("manualVO2max", manualVO2).put("manualVO2maxDay", manualVO2Day)
+        fitnessTests?.let { args.put(CoreFitness.KEY, it) }
         sport?.let { args.put("sport", it) }
         zoneBpmEdges?.takeIf { it.size == 6 }?.let { args.put("zoneBpmEdges", JSONArray(it)) }
         return SwiftCore.call("training.cardio", args.toString())?.let(::parseCardio)
@@ -187,8 +195,22 @@ object CoreTrainingReports {
                 p.objectOrNull("longest")?.let(::best), p.objectOrNull("paceBests")?.let { bests ->
                     bests.keys().asSequence().associateWith { key -> best(bests.getJSONObject(key)) }
                 }.orEmpty()),
-            o.string("loadReadout"), o.optBoolean("loadReadsLow", false))
+            o.string("loadReadout"), o.optBoolean("loadReadsLow", false),
+            o.objectOrNull("runTimes")?.let { t ->
+                RunTimes(t.getString("title"), t.getString("source"),
+                    t.array("predictions").map { RunPrediction(it.getString("name"), it.getString("time"),
+                        it.getString("range"), it.string("note")) },
+                    t.string("agedNote"), t.getString("pacesTitle"), t.getString("pacesCaption"),
+                    t.array("paces").map { RunPace(it.getString("name"), it.getString("rangeKm"), it.getString("rangeMi")) })
+            },
+            o.objectOrNull("fitnessTest")?.let { TestRow(it.getString("title"), it.getString("subtitle")) })
     }
+
+    data class RunPrediction(val name: String, val time: String, val range: String, val note: String?)
+    data class RunPace(val name: String, val rangeKm: String, val rangeMi: String)
+    data class RunTimes(val title: String, val source: String, val predictions: List<RunPrediction>,
+                        val agedNote: String?, val pacesTitle: String, val pacesCaption: String, val paces: List<RunPace>)
+    data class TestRow(val title: String, val subtitle: String)
 
     private fun loggedSession(session: JSONObject) = LoggedSession(session.getString("id"),
         session.getString("title"), session.getLong("startTs"), session.double("durationS"),

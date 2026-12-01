@@ -44,7 +44,8 @@ object CoreTrainingGuidance {
     data class Safety(val stop: Boolean = false, val noProgression: Boolean = false, val doctorNote: Boolean = false,
                       val clearanceNote: Boolean = false, val showWarningSigns: Boolean = false,
                       val professionalNote: Boolean = false, val askPulseMedication: Boolean = false,
-                      val postpartum: Boolean = false)
+                      val postpartum: Boolean = false, val noAmbitiousTier: Boolean = false,
+                      val noTests: Boolean = false)
     data class Snapshot(val today: String, val advice: Advice, val offers: List<Offer>, val cardioFocus: String,
                         val strengthFocus: String, val weeks: List<Week>, val carried: Boolean, val askRating: Rating?,
                         val food: Food, val movablePlan: Movable? = null, val safety: Safety = Safety(),
@@ -171,7 +172,8 @@ object CoreTrainingGuidance {
             val reasons = s.optJSONArray("reasons")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
             Safety(s.optBoolean("stop"), s.optBoolean("noProgression"), s.optBoolean("doctorNote"),
                    s.optBoolean("clearanceNote"), s.optBoolean("showWarningSigns"), s.optBoolean("professionalNote"),
-                   s.optBoolean("askPulseMedication"), "postpartum" in reasons)
+                   s.optBoolean("askPulseMedication"), "postpartum" in reasons, s.optBoolean("noAmbitiousTier"),
+                   s.optBoolean("noTests"))
         } ?: Safety()
         val moments = o.optJSONArray("momentTexts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
         Snapshot(o.optString("today"), advice, offers, o.getJSONObject("cardioFocus").optString("focus"),

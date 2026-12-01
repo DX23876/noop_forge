@@ -39,4 +39,21 @@ final class FitnessFieldTestsTests: XCTestCase {
         let old = MeasuredVO2.resolve(manual: nil, appleHealth: apple, strapTests: [test], through: "2027-03-01")!
         XCTAssertEqual(old.source, .appleHealth, "a test older than three months gives way to the watch")
     }
+
+    func testTheLoggerRuleEndsTheWalkAtAMileAndTheRunAtTwelveMinutes() {
+        let going = FitnessFieldTests.progress(kind: .walkMile, elapsedSeconds: 600, meters: 1_000, pulse: 120,
+                                               weightKg: 80, age: 40, male: true)
+        XCTAssertEqual(going, .metersLeft(FitnessFieldTests.mileMeters - 1_000))
+        let walked = FitnessFieldTests.progress(kind: .walkMile, elapsedSeconds: 900, meters: 1_610, pulse: 120,
+                                                weightKg: 80, age: 40, male: true)
+        XCTAssertEqual(walked, .done(FitnessFieldTests.walkMile(weightKg: 80, age: 40, male: true, minutes: 15,
+                                                                endHeartRate: 120)!))
+        XCTAssertEqual(FitnessFieldTests.progress(kind: .walkMile, elapsedSeconds: 900, meters: 1_610, pulse: nil,
+                                                  weightKg: 80, age: 40, male: true), .failed, "no pulse, no result")
+        XCTAssertEqual(FitnessFieldTests.progress(kind: .cooper12, elapsedSeconds: 300, meters: 900, pulse: nil,
+                                                  weightKg: 0, age: 0, male: false), .secondsLeft(420))
+        XCTAssertEqual(FitnessFieldTests.progress(kind: .cooper12, elapsedSeconds: 720, meters: 2_400, pulse: nil,
+                                                  weightKg: 0, age: 0, male: false),
+                       .done(FitnessFieldTests.cooper12(meters: 2_400)!))
+    }
 }

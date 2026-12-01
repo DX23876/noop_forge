@@ -1,5 +1,7 @@
 package com.noop.ui
 
+import com.noop.core.CoreFitness
+
 import com.noop.core.CoreHevyImport
 import com.noop.core.CoreSourceRefresh
 import kotlinx.coroutines.async
@@ -1804,6 +1806,55 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .active(com.noop.testcentre.TestDomain.WORKOUTS)
         ) {
             ble.externalLog(build(), com.noop.testcentre.TestDomain.WORKOUTS)
+        }
+    }
+
+    /** The fitness test running inside the active workout (Q78), as iOS's `AppModel.fitnessTest`. */
+    data class FitnessTestRun(val kind: String, val startMs: Long, val line: String = "", val vo2max: Double? = null,
+                              val failed: Boolean = false) {
+        val finished: Boolean get() = vo2max != null || failed
+    }
+
+    private val _fitnessTest = MutableStateFlow<FitnessTestRun?>(null)
+    val fitnessTest: StateFlow<FitnessTestRun?> = _fitnessTest.asStateFlow()
+    private var fitnessTestJob: Job? = null
+
+    /**
+     * Starts the fitness test (Q78, owner 2026-12-01: nothing typed): a walking or running workout with its route,
+     * then once a second the core's rule (`fitness.progress`) reads the elapsed time, the route's distance and the
+     * pulse until the walk reaches a mile or the run twelve minutes. The result is stored and the strap buzzes; the
+     * workout goes on until the wearer ends it.
+     */
+    fun startFitnessTest(kind: String) {
+        if (_activeWorkout.value != null) return
+        val sportName = if (kind == "walkMile") "Walking" else "Running"
+        val sport = WorkoutSport.all.firstOrNull { it.name == sportName } ?: WorkoutSport.default
+        startWorkout(sport, gpsEnabled = true)
+        val started = _activeWorkout.value ?: return
+        _fitnessTest.value = FitnessTestRun(kind, started.startMs)
+        fitnessTestJob?.cancel()
+        fitnessTestJob = viewModelScope.launch {
+            val profile = ProfileStore.from(appContext)
+            while (true) {
+                val w = _activeWorkout.value
+                val test = _fitnessTest.value
+                if (w == null || test == null || w.startMs != test.startMs || test.finished) break
+                val now = System.currentTimeMillis()
+                val paused = w.pausedDurationMs + (w.pausedAtMs?.let { now - it } ?: 0L)
+                val p = withContext(Dispatchers.IO) {
+                    CoreFitness.progress(kind, (now - w.startMs - paused) / 1000.0, w.distanceM, _bpm.value,
+                                         profile.weightKg, profile.age, profile.bodyEquation == "male")
+                }
+                if (p != null) {
+                    _fitnessTest.value = test.copy(line = p.line, vo2max = p.vo2max, failed = p.state == "failed")
+                    if (p.state != "going") {
+                        p.vo2max?.let { v -> withContext(Dispatchers.IO) { CoreFitness.record(appContext, kind, v) } }
+                        buzz(3)
+                        break
+                    }
+                }
+                delay(1000)
+            }
         }
     }
 

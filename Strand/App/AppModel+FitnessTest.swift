@@ -52,21 +52,12 @@ extension AppModel {
             return
         }
         let elapsed = fitnessTestElapsed(workout, now: now)
-        switch test.kind {
-        case .walkMile:
-            guard gpsRecorder.distanceM >= FitnessFieldTests.mileMeters else { return }
-            if let bpm, let v = FitnessFieldTests.walkMile(weightKg: profile.weightKg, age: profile.age,
-                                                         male: fitnessTestMale, minutes: elapsed / 60,
-                                                         endHeartRate: Double(bpm)) {
-                test.result = v
-            } else {
-                test.failed = true
-            }
-        case .cooper12:
-            guard elapsed >= 12 * 60 else { return }
-            if let v = FitnessFieldTests.cooper12(meters: gpsRecorder.distanceM) { test.result = v } else { test.failed = true }
-        case .race:
-            return
+        switch FitnessFieldTests.progress(kind: test.kind, elapsedSeconds: elapsed, meters: gpsRecorder.distanceM,
+                                          pulse: bpm.map(Double.init), weightKg: profile.weightKg, age: profile.age,
+                                          male: fitnessTestMale) {
+        case .metersLeft, .secondsLeft: return
+        case .done(let v): test.result = v
+        case .failed: test.failed = true
         }
         if let v = test.result {
             FitnessFieldTests.record(.init(kind: test.kind, day: Repository.localDayKey(now), vo2max: v))

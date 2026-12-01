@@ -87,17 +87,14 @@ struct FitnessTestBanner: View {
     private func line(_ now: Date) -> String {
         if let v = test.result { return FitnessTestText.done(v) }
         if test.failed { return test.kind == .walkMile ? FitnessTestText.noPulse : FitnessTestText.noRoute }
-        switch test.kind {
-        case .walkMile:
-            let left = max(0, FitnessFieldTests.mileMeters - model.gpsRecorder.distanceM)
-            return FitnessTestText.metersLeft(Int(left.rounded()))
-        case .cooper12:
-            guard let w = model.activeWorkout else { return FitnessTestText.title }
-            let paused = w.pausedDuration + (w.pausedAt.map { now.timeIntervalSince($0) } ?? 0)
-            let left = max(0, 720 - (now.timeIntervalSince(w.start) - paused))
-            return FitnessTestText.timeLeft(RunTimesText.time(left))
-        case .race:
-            return FitnessTestText.title
+        guard let w = model.activeWorkout else { return FitnessTestText.title }
+        let paused = w.pausedDuration + (w.pausedAt.map { now.timeIntervalSince($0) } ?? 0)
+        switch FitnessFieldTests.progress(kind: test.kind, elapsedSeconds: now.timeIntervalSince(w.start) - paused,
+                                          meters: model.gpsRecorder.distanceM, pulse: nil, weightKg: 0, age: 0,
+                                          male: false) {
+        case .metersLeft(let m): return FitnessTestText.metersLeft(Int(m.rounded()))
+        case .secondsLeft(let s): return FitnessTestText.timeLeft(RunTimesText.time(s))
+        case .done, .failed: return FitnessTestText.title
         }
     }
 }

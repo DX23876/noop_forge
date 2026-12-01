@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+import androidx.compose.ui.draw.clip
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -140,10 +144,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             }
             plans.forEach { p -> PlanTodayCard(p, t, onOpen = { openPlan = p.kind }, onAnswer = ::answer) }
             if (("walk" !in kinds || "run" !in kinds) && !stopped) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                if ("walk" !in kinds) TrainingGroupRow(Icons.Rounded.DirectionsWalk, green, t.startWalkPlan, m.walkPlanPitch,
-                                                       false) { setup = "walk" }
-                if ("run" !in kinds) TrainingGroupRow(Icons.Rounded.DirectionsRun, green, t.startRunPlan, m.runPlanPitch,
-                                                      "walk" !in kinds) { setup = "run" }
+                if ("walk" !in kinds) PlanStartRow("walk", t.startWalkPlan, m.walkPlanPitch, false) { setup = "walk" }
+                if ("run" !in kinds) PlanStartRow("run", t.startRunPlan, m.runPlanPitch, "walk" !in kinds) { setup = "run" }
             }
         }
         SectionTitle(m.yourBody)
@@ -202,10 +204,13 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
         }
     }
     setup?.let { kind ->
-        PlanSetupDialog(kind, t, onDismiss = { setup = null }) { tier, days, start ->
+        PlanSetupDialog(kind, t, allowRace = guidance?.safety?.noAmbitiousTier != true,
+                        onDismiss = { setup = null }) { tier, days, start, race ->
             setup = null
             scope.launch {
-                withContext(Dispatchers.IO) { CoreTrainingFlagship.start(context, kind, tier, days, start) }
+                withContext(Dispatchers.IO) {
+                    CoreTrainingFlagship.start(context, kind, tier, days, start, race?.day, race?.distance, race?.minutes)
+                }
                 changed()
             }
         }
@@ -296,11 +301,9 @@ private fun PlanTodayCard(p: CoreTrainingFlagship.Plan, t: CoreTrainingFlagship.
     var menu by remember { mutableStateOf(false) }
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            PlanPhoto(p.kind, 168.dp, Modifier.clickable(role = Role.Button, onClick = onOpen))
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen),
                 verticalAlignment = Alignment.CenterVertically) {
-                ForgeCoachPicture(if (p.kind == "walk") Icons.Rounded.DirectionsWalk else Icons.Rounded.DirectionsRun,
-                                  Icons.Rounded.Star, green, Modifier.size(64.dp))
-                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(overline, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = green)
                     Text(headline, style = Forge.type.headline, color = colors.text)
@@ -360,6 +363,7 @@ private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Text
     SettingsColumn {
         PageTitle(p?.name, onBack)
         if (p == null) return@SettingsColumn
+        PlanPhoto(p.kind, 200.dp)
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val track = colors.inset
@@ -371,8 +375,8 @@ private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Text
                         val arc = androidx.compose.ui.geometry.Size(size.width - 2 * inset, size.height - 2 * inset)
                         val at = androidx.compose.ui.geometry.Offset(inset, inset)
                         drawArc(track, 0f, 360f, false, topLeft = at, size = arc, style = stroke)
-                        drawArc(green, -90f, 360f * (p.step + 1f) / p.stepCount.coerceAtLeast(1), false,
-                                topLeft = at, size = arc, style = stroke)
+                        drawArc(green, -90f, 360f * (if (p.race) 0.5f else (p.step + 1f) / p.stepCount.coerceAtLeast(1)),
+                                false, topLeft = at, size = arc, style = stroke)
                     }
                     Icon(if (p.kind == "walk") Icons.Rounded.DirectionsWalk else Icons.Rounded.DirectionsRun,
                          contentDescription = null, tint = green, modifier = Modifier.size(28.dp))
@@ -380,6 +384,7 @@ private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Text
                 Spacer(Modifier.width(ForgeMetrics.space4))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(p.stepText, style = Forge.type.title2, color = colors.text)
+                    p.raceLine?.let { Text(it, style = Forge.type.body, color = colors.textSecondary) }
                     p.texts.getOrNull(p.step)?.let { Text(it, style = Forge.type.body, color = colors.textSecondary) }
                 }
             }
@@ -406,7 +411,7 @@ private fun PlanPage(p: CoreTrainingFlagship.Plan?, t: CoreTrainingFlagship.Text
         ForgeCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(m.howItGrowsTitle, style = Forge.type.headline, color = colors.text)
-                Text(m.howItGrows, style = Forge.type.body, color = colors.textSecondary)
+                Text(p.growsText.ifEmpty { m.howItGrows }, style = Forge.type.body, color = colors.textSecondary)
             }
         }
         TextButton(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2)) {
@@ -451,9 +456,13 @@ private fun UnwellDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit, o
 }
 
 @Composable
-private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit,
-                            onStart: (tier: String, days: List<Int>, start: Int) -> Unit) {
+private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRace: Boolean = true, onDismiss: () -> Unit,
+                            onStart: (tier: String, days: List<Int>, start: Int, race: RaceChoice?) -> Unit) {
     var tier by remember { mutableStateOf("beginner") }
+    var raceDay by remember { mutableStateOf(LocalDate.now().plusWeeks(12)) }
+    var raceDistance by remember { mutableStateOf("tenK") }
+    var weekMinutes by remember { mutableIntStateOf(120) }
+    var pickingDate by remember { mutableStateOf(false) }
     var days by remember { mutableStateOf(setOf(1, 3, 6)) }
     var start by remember { mutableIntStateOf(0) }
     val steps by produceState(emptyList<String>(), tier) {
@@ -472,6 +481,28 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, onDismi
                          modifier = Modifier.padding(top = ForgeMetrics.space2))
                     ChoiceCheckRow(t.tierBeginner, tier == "beginner") { tier = "beginner" }
                     ChoiceCheckRow(t.tierLeisure, tier == "leisure") { tier = "leisure" }
+                    if (allowRace) ChoiceCheckRow(t.more.tierAmbitious, tier == "ambitious") { tier = "ambitious" }
+                }
+                if (kind == "run" && tier == "ambitious") {
+                    Text(t.more.raceIntro, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                            .clickable(role = Role.Button) { pickingDate = true }, verticalAlignment = Alignment.CenterVertically) {
+                        Text(t.more.raceDay, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                        Text(raceDay.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
+                             style = Forge.type.body, color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
+                    }
+                    Text(t.more.raceDistanceTitle, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    t.more.distances.forEach { (k, label) -> ChoiceCheckRow(label, raceDistance == k) { raceDistance = k } }
+                    Text(t.more.weeklyMinutesNow, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.IconButton(enabled = weekMinutes > 60, onClick = { weekMinutes -= 15 }) {
+                            Icon(Icons.Rounded.Remove, contentDescription = t.more.weeklyMinutesNow)
+                        }
+                        Text("$weekMinutes min", style = Forge.type.body, color = Forge.colors.text)
+                        androidx.compose.material3.IconButton(enabled = weekMinutes < 600, onClick = { weekMinutes += 15 }) {
+                            Icon(Icons.Rounded.Add, contentDescription = t.more.weeklyMinutesNow)
+                        }
+                    }
                 }
                 Text(t.days, style = Forge.type.footnote, color = Forge.colors.textSecondary,
                      modifier = Modifier.padding(top = ForgeMetrics.space2))
@@ -508,10 +539,14 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, onDismi
             }
         },
         confirmButton = {
-            TextButton(enabled = days.isNotEmpty(), onClick = { onStart(tier, days.sorted(), start) }) { Text(t.startPlan) }
+            TextButton(enabled = days.isNotEmpty(), onClick = {
+                onStart(tier, days.sorted(), start,
+                        if (kind == "run" && tier == "ambitious") RaceChoice(raceDay.toString(), raceDistance, weekMinutes) else null)
+            }) { Text(t.startPlan) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(t.cancel) } },
     )
+    if (pickingDate) RaceDatePicker(raceDay, t.save, onDismiss = { pickingDate = false }) { raceDay = it; pickingDate = false }
 }
 
 /**
@@ -605,4 +640,59 @@ private fun BodyCareDialog(t: CoreTrainingFlagship.Texts, onDismiss: () -> Unit,
         confirmButton = { TextButton(onClick = { onSave(part, days) }) { Text(t.save) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(t.cancel) } },
     )
+}
+
+/** The race the setup chose: its day, distance and the running minutes a week now. */
+private data class RaceChoice(val day: String, val distance: String, val minutes: Int)
+
+/** The plan's photo, as iOS's `ForgePlanPhoto`: a woman for a profile set to female, cropped from the top. */
+@Composable
+private fun PlanPhoto(kind: String, height: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val female = remember { com.noop.ui.ProfileStore.from(context).sex.lowercase() == "female" }
+    val res = when {
+        kind == "walk" && female -> com.noop.R.drawable.training_plan_walk_female
+        kind == "walk" -> com.noop.R.drawable.training_plan_walk
+        female -> com.noop.R.drawable.training_plan_run_female
+        else -> com.noop.R.drawable.training_plan_run
+    }
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(res), contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
+        modifier = modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(10.dp)))
+}
+
+/** A plan not started, as iOS's `startRow`: its photo small beside what it is for. */
+@Composable
+private fun PlanStartRow(kind: String, title: String, subtitle: String, divider: Boolean, onClick: () -> Unit) {
+    val colors = Forge.colors
+    if (divider) Box(Modifier.padding(start = 88.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(60.dp)) { PlanPhoto(kind, 60.dp) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            Text(subtitle, style = Forge.type.footnote, color = colors.textSecondary)
+        }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** The race day, at least four weeks ahead, as iOS's `DatePicker(in: earliestRace...)`. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun RaceDatePicker(initial: LocalDate, confirm: String, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit) {
+    val earliest = LocalDate.now().plusWeeks(4)
+    val zone = java.time.ZoneOffset.UTC
+    val state = androidx.compose.material3.rememberDatePickerState(
+        initialSelectedDateMillis = initial.atStartOfDay(zone).toInstant().toEpochMilli())
+    androidx.compose.material3.DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                val picked = state.selectedDateMillis?.let { java.time.Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+                onPick(maxOf(picked ?: initial, earliest))
+            }) { Text(confirm) }
+        },
+    ) { androidx.compose.material3.DatePicker(state) }
 }

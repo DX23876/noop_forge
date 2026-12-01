@@ -219,6 +219,10 @@ public enum CoreTrainingReports {
         public var loadReadout: String?
         /// True when a comparison rests on so few measured sessions that it understates the week.
         public var loadReadsLow: Bool = false
+        /// "Your running times" (`CoreFitness.runTimes`), nil without an anchor.
+        public var runTimes: CoreFitness.RunTimes?
+        /// The fitness test row (`CoreFitness.testRow`).
+        public var fitnessTest: CoreFitness.TestRow?
     }
 
     /// Reads the same Strength inputs as `StrengthModel.load`, with one supplied clock per request.
@@ -312,7 +316,8 @@ public enum CoreTrainingReports {
     /// wearer's supplied zone set. Measured zone minutes are never inferred from average heart rate.
     public static func cardio(reader: StoreReader, maxHR: Double, sex: String, days: Int = 120,
                               weekOffset: Int = 0, sport: String? = nil, zoneSet: HRZoneSet? = nil,
-                              dismissedWorkouts: [String] = [], now: Int = Int(Date().timeIntervalSince1970)) async -> Cardio {
+                              dismissedWorkouts: [String] = [], manualVO2: (day: String, value: Double)? = nil,
+                              now: Int = Int(Date().timeIntervalSince1970)) async -> Cardio {
         let days = historyDays(days)
         let offset = TimeZone.current.secondsFromGMT()
         let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
@@ -395,7 +400,10 @@ public enum CoreTrainingReports {
             }, loadShares: week.shares.map {
                 SportShare(sport: $0.sport, modality: $0.modality.rawValue, load: $0.load, share: $0.share)
             }, zones: week.zones.map(Zones.init), progress: sportProgress,
-            loadReadout: readout?.kind, loadReadsLow: readsLow)
+            loadReadout: readout?.kind, loadReadsLow: readsLow,
+            runTimes: await CoreFitness.runTimes(reader: reader, sessions: sessions, manualVO2: manualVO2, today: today,
+                                                 now: now),
+            fitnessTest: CoreFitness.testRow(today: today))
     }
 
     public static func session(reader: StoreReader, id: String,

@@ -1,5 +1,39 @@
 package com.noop.ui.forge
 
+import androidx.compose.runtime.remember
+
+import androidx.compose.runtime.mutableStateOf
+
+import androidx.compose.runtime.setValue
+
+import androidx.compose.runtime.getValue
+
+import androidx.compose.foundation.layout.fillMaxWidth
+
+import androidx.compose.foundation.layout.padding
+
+import androidx.compose.foundation.layout.Arrangement
+
+import androidx.compose.foundation.layout.Column
+
+import androidx.compose.foundation.layout.Row
+
+import androidx.compose.foundation.layout.Spacer
+
+import androidx.compose.foundation.layout.width
+
+import androidx.compose.foundation.layout.size
+
+import androidx.compose.foundation.layout.Box
+
+import androidx.compose.material3.Icon
+
+import androidx.compose.foundation.layout.heightIn
+
+import androidx.compose.material.icons.rounded.Timer
+
+import androidx.compose.material.icons.rounded.Flag
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -244,7 +278,7 @@ private fun cardioStatement(r: CoreTrainingReports.Cardio, lane: CoreTrainingLoa
 
 /** Cardio keeps measured zone time separate from average-HR estimates. */
 @Composable
-fun ForgeCardioPage(onClose: () -> Unit) {
+fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null) {
     val context = LocalContext.current
     val units = UnitPrefs.distanceSystem(context)
     var history by rememberSaveable { mutableStateOf(false) }
@@ -263,7 +297,8 @@ fun ForgeCardioPage(onClose: () -> Unit) {
             val maxHR = profile.hrMax.toDouble()
             val edges = profile.hrZoneLowerBounds?.let { it + maxOf(maxHR, it.last()) }
             CoreTrainingReports.cardio(maxHR, profile.sex, edges, days, weekOffset, sport,
-                dismissedTrainingWorkouts(context))
+                dismissedTrainingWorkouts(context), profile.vo2maxManual, profile.vo2maxManualDay,
+                com.noop.core.CoreFitness.stored(context))
         }
         loaded = true
     }
@@ -417,6 +452,9 @@ fun ForgeCardioPage(onClose: () -> Unit) {
                 }
             }
             }
+        // "Your running times" and the fitness test (Q35, Q40, Q78), as iOS's `forgeRunTimes` and `forgeFitnessTest`.
+        r.runTimes?.let { CardioRunTimes(it, units) }
+        if (onStartTest != null) r.fitnessTest?.let { row -> CardioFitnessTestRow(row, onStartTest) }
         if (forge) {
             // As iOS's `forgeSessions`: one heading and card per family, each session a tile row that opens it.
             listOf("endurance", "conditioning", "other").forEach { family ->
@@ -444,6 +482,100 @@ fun ForgeCardioPage(onClose: () -> Unit) {
         }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
+}
+
+/** "Your running times" as iOS's `forgeRunTimes`: the likely times with their range, then the paces. */
+@Composable
+private fun CardioRunTimes(t: com.noop.core.CoreTrainingReports.RunTimes, units: UnitSystem) {
+    val colors = Forge.colors
+    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space3), verticalAlignment = Alignment.Bottom) {
+        Text(t.title, style = Forge.type.title2, color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
+        Text(t.source, style = Forge.type.footnote, color = colors.textSecondary)
+    }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            t.predictions.forEachIndexed { i, p ->
+                if (i > 0) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2).semantics(mergeDescendants = true) {},
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(40.dp).background(TrainingLane.Cardio.color, RoundedCornerShape(11.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Flag, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.width(ForgeMetrics.space3))
+                    Column(Modifier.weight(1f)) {
+                        Text(p.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+                        p.note?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(p.time, style = Forge.type.headline, color = colors.text)
+                        Text(p.range, style = Forge.type.caption, color = colors.textSecondary)
+                    }
+                }
+            }
+            t.agedNote?.let { ReportNote(it) }
+        }
+    }
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            ReportHeading(t.pacesTitle)
+            t.paces.forEach { pace ->
+                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                    Text(pace.name, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                    Text(if (units == UnitSystem.IMPERIAL) pace.rangeMi else pace.rangeKm,
+                         style = Forge.type.body, color = colors.textSecondary)
+                }
+            }
+            ReportNote(t.pacesCaption)
+        }
+    }
+}
+
+/** The fitness test row as iOS's `forgeFitnessTest`: the last test or the offer; tapping it opens the start. */
+@Composable
+private fun CardioFitnessTestRow(row: com.noop.core.CoreTrainingReports.TestRow, onStart: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        HealthLinkRow(Icons.Rounded.Timer, TrainingLane.Cardio.color, row.title, row.subtitle) { open = true }
+    }
+    if (open) FitnessTestDialog(onDismiss = { open = false }) { kind -> open = false; onStart(kind) }
+}
+
+/** Starting the fitness test (Q78), as iOS's `FitnessTestSheet`: the two tests, how to do them, the warnings and
+ *  one Start; the logger then measures the test itself. */
+@Composable
+private fun FitnessTestDialog(onDismiss: () -> Unit, onStart: (String) -> Unit) {
+    val t = remember { com.noop.core.CoreFitness.texts() } ?: return
+    var kind by remember { mutableStateOf("walkMile") }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(t.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    listOf("walkMile" to t.walkName, "cooper12" to t.runName).forEach { (k, label) ->
+                        val on = kind == k
+                        Box(Modifier.weight(1f).heightIn(min = ForgeMetrics.minHitTarget)
+                                .background(if (on) Forge.colors.inset else Color.Transparent, RoundedCornerShape(10.dp))
+                                .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) { kind = k },
+                            contentAlignment = Alignment.Center) {
+                            Text(label, style = Forge.type.subhead.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal),
+                                 color = Forge.colors.text)
+                        }
+                    }
+                }
+                Text(if (kind == "walkMile") t.walkHow else t.runHow, style = Forge.type.body, color = Forge.colors.text)
+                Text(t.strapNeeded, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                Text(t.warning, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { onStart(kind) }) {
+                Text(t.start, color = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve(), fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(android.R.string.cancel)) } },
+    )
 }
 
 /** One best as iOS's `forgeBestRow`: a tile in the Effort colour, the title over its day, the figure at the end. */

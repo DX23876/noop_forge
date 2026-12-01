@@ -237,9 +237,13 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         page = TrainingPage.Session
     }
     var pendingSport by remember { mutableStateOf<Sport?>(null) }
+    // The fitness test (Q78) waits for the same location answer as a route workout; it needs the route.
+    var pendingTest by remember { mutableStateOf<String?>(null) }
     val startWithGps = rememberRequestLocation { granted ->
-        pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) }
-        showLive = true
+        val test = pendingTest
+        pendingTest = null
+        if (test != null) { if (granted) { viewModel.startFitnessTest(test); showLive = true } }
+        else { pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) }; showLive = true }
     }
     fun startCardio(sport: Sport, gps: Boolean) {
         RecentSportsPrefs.record(context, sport.name)
@@ -539,7 +543,9 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                                onCardio = { page = TrainingPage.Cardio })
                     TrainingPage.Strength -> ForgeStrengthHub(onClose = close, onStart = { start(listOf(it)) },
                                                               onOpenPlan = { page = TrainingPage.PlanLibrary })
-                    TrainingPage.Cardio -> ForgeCardioPage(onClose = close)
+                    TrainingPage.Cardio -> ForgeCardioPage(onClose = close, onStartTest = { kind ->
+                        pendingTest = kind; close(); startWithGps()
+                    })
                     TrainingPage.HevyRoutines -> ForgeHevyRoutines(onClose = close, onConnect = { page = TrainingPage.Import })
                     TrainingPage.Import -> ForgeLiftingImport(onClose = close)
                     TrainingPage.History -> ForgeTrainingHistoryPage(onClose = close)

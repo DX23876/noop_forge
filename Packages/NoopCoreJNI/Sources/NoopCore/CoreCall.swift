@@ -152,6 +152,8 @@ public enum CoreCall {
             return #"{"ok":true}"#
         }
         let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+        // The fitness tests (`FitnessFieldTests`) as Android stores them, so every read sees the same list (Q78).
+        CoreFitness.sync(args)
         if op.hasPrefix("math."), let answer = CoreMath.run(op, args) { return answer }
         if op.hasPrefix("workout.voice."), let answer = CoreWorkoutVoice.run(op, args) { return answer }
         // The Roadmap page needs no store and no session: it reads two files from the repository.
@@ -1091,7 +1093,14 @@ public enum CoreCall {
             let zones = edges.map { HRZones.zones(bpmEdges: $0, maxHR: maxHR) } ?? HRZones.zones(maxHR: maxHR)
             return CoreRead.json(await CoreTrainingReports.cardio(reader: reader, maxHR: maxHR, sex: string("sex"),
                 days: int("days", 120), weekOffset: int("weekOffset", 0), sport: args["sport"] as? String,
-                zoneSet: zones, dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+                zoneSet: zones, dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? [],
+                manualVO2: manualVO2(args)))
+        case "fitness.progress":
+            return CoreRead.json(CoreFitness.progress(args))
+        case "fitness.record":
+            return CoreFitness.record(args, today: StoreReader.localDayKey(Date()))
+        case "fitness.texts":
+            return CoreRead.json(CoreFitness.texts())
         case "training.sessionDetail":
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
             let edges = (args["zoneBpmEdges"] as? [NSNumber])?.map(\.doubleValue)
