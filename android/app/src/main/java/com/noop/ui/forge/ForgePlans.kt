@@ -350,7 +350,8 @@ private fun RunCard(title: String, run: CorePlans.BlockRun) {
  * rather than a verdict nobody can check. It warns and never blocks.
  */
 @Composable
-internal fun PlanReviewCard(review: CorePlans.Review, routineTitles: Map<String, String>) {
+internal fun PlanReviewCard(review: CorePlans.Review, routineTitles: Map<String, String>,
+                            volumeRange: IntRange? = null, volumeNote: String? = null) {
     Section(stringResource(R.string.forge_plan_a_week), null) {
         ForgeCard(Modifier.fillMaxWidth()) {
             review.setsByRegion.entries.filter { it.value > 0 }.sortedByDescending { it.value }
@@ -361,7 +362,13 @@ internal fun PlanReviewCard(review: CorePlans.Review, routineTitles: Map<String,
                         Text(stringResource(R.string.forge_plan_sets, formatSets(sets)),
                              style = Forge.type.subhead, color = Forge.colors.textSecondary)
                     }
+                    // As iOS's `VolumeBar`: the usual range as a green band, the week's sets as a bar.
+                    volumeRange?.let { r -> VolumeBar(sets, r) }
                 }
+            volumeNote?.let {
+                Spacer(Modifier.height(ForgeMetrics.space2))
+                Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary)
+            }
             val minutes = review.minutesByRoutine.values.sorted()
             if (minutes.isNotEmpty()) {
                 Spacer(Modifier.height(ForgeMetrics.space2))
@@ -564,7 +571,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                     }
                 }
             }
-            PlanReviewCard(shown.review, emptyMap())
+            PlanReviewCard(shown.review, emptyMap(), shown.volumeRange, shown.volumeNote)
             Text(stringResource(R.string.forge_plan_saved_resting), style = Forge.type.caption,
                  color = Forge.colors.textTertiary)
             PanelButton(stringResource(R.string.forge_plan_save_and_follow), Icons.Rounded.PlayArrow) { save(true) }
@@ -817,5 +824,24 @@ internal fun KeepSessionAsRoutineCard(workoutId: String, suggestedTitle: String)
                 }
             }
         }
+    }
+}
+
+/** One group's weekly sets against its range (Q22), as iOS's `VolumeBar`. */
+@Composable
+private fun VolumeBar(sets: Double, range: IntRange) {
+    val track = Forge.colors.inset
+    val band = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve().copy(alpha = 0.25f)
+    val bar = TrainingLane.Strength.color
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp).padding(top = 2.dp)) {
+        val top = maxOf(range.last * 1.25, sets)
+        val w = size.width; val h = size.height
+        val r = androidx.compose.ui.geometry.CornerRadius(h / 2, h / 2)
+        drawRoundRect(track, cornerRadius = r)
+        drawRoundRect(band, topLeft = androidx.compose.ui.geometry.Offset((w * range.first / top).toFloat(), 0f),
+                      size = androidx.compose.ui.geometry.Size((w * (range.last - range.first) / top).toFloat(), h), cornerRadius = r)
+        drawRoundRect(bar, topLeft = androidx.compose.ui.geometry.Offset(0f, h * 0.2f),
+                      size = androidx.compose.ui.geometry.Size(maxOf(6f, (w * minOf(sets, top) / top).toFloat()), h * 0.6f),
+                      cornerRadius = r)
     }
 }

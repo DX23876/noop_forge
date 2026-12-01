@@ -80,7 +80,9 @@ object CorePlans {
     data class PreviewRoutine(val title: String, val minutes: Int, val lines: List<String>)
 
     /** A plan the builder produced that nobody has saved yet. */
-    data class Preview(val title: String, val routines: List<PreviewRoutine>, val review: Review)
+    data class Preview(val title: String, val routines: List<PreviewRoutine>, val review: Review,
+                       /** The weekly hard-set range for the plan's experience and its sentence (Q21, Q22). */
+                       val volumeRange: IntRange? = null, val volumeNote: String? = null)
 
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
@@ -181,7 +183,9 @@ object CorePlans {
                             PreviewRoutine(it.optString("title"), it.optInt("minutes"),
                                            it.optJSONArray("lines").strings())
                         },
-                        parseReview(o.getJSONObject("review")))
+                        parseReview(o.getJSONObject("review")),
+                        o.optJSONArray("volumeRange")?.takeIf { it.length() == 2 }?.let { it.getInt(0)..it.getInt(1) },
+                        o.optString("volumeNote").takeIf { o.has("volumeNote") && !o.isNull("volumeNote") })
             }.getOrNull()
         }
     }

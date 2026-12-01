@@ -106,6 +106,10 @@ public enum CorePlans {
         public var title: String
         public var routines: [PreviewRoutine]
         public var review: Review
+        /// The weekly hard-set range for the plan's experience (`VolumeTargets`, Q21, Q22) and the sentence
+        /// naming it, when the builder knows the experience.
+        public var volumeRange: [Int]? = nil
+        public var volumeNote: String? = nil
     }
 
     public struct PreviewRoutine: Encodable {
@@ -354,8 +358,12 @@ public enum CorePlans {
             _ = await write(built.program, routines: built.routines, store: store,
                             activate: args["activate"] as? Bool == true, day: today)
         }
-        return preview(built.program, routines: built.routines, exercises: exercises,
-                       askedMinutes: request.minutesPerSession, store: store)
+        var shown = preview(built.program, routines: built.routines, exercises: exercises,
+                            askedMinutes: request.minutesPerSession, store: store)
+        let range = VolumeTargets.range(request.experience)
+        shown.volumeRange = [range.lowerBound, range.upperBound]
+        shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
+        return shown
     }
 
     /// Writes one of the ready-made plans, resting, and returns its id.
