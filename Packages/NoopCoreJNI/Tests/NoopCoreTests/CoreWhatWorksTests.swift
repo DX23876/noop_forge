@@ -57,3 +57,13 @@ final class CoreWeekReviewTests: XCTestCase {
         XCTAssertEqual(WeekReviewText.lastWeek(today: "2026-12-03").to, "2026-11-29")
     }
 }
+
+/// The goal ladder's next rung (Q46).
+final class CoreGoalLadderTests: XCTestCase {
+    func testRaceDistancesThenTenPercent() {
+        XCTAssertEqual(LongTermFormat.nextRung(.longestDistance, 5), 10)
+        XCTAssertEqual(LongTermFormat.nextRung(.longestDistance, 10), 21.1)
+        XCTAssertEqual(LongTermFormat.nextRung(.longestDistance, 42.2), 42.2 * 1.1, accuracy: 0.001)
+        XCTAssertEqual(LongTermFormat.nextRung(.distanceTotal, 500), 550, accuracy: 0.001)
+    }
+}

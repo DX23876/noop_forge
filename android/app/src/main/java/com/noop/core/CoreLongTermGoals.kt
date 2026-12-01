@@ -53,6 +53,8 @@ object CoreLongTermGoals {
         val keepWeightAt: Double?, val raise: List<Option>, val pinned: Boolean,
         /** What the target is worth in AgeLess while it is on, and a note on a goal measuring the same thing. */
         val ageless: String? = null, val conflict: String? = null,
+        /** Where the goal ladder's next rung sits in [raise] (Q46), so "aim higher" opens on it. */
+        val raiseSuggested: Int = 0,
     )
 
     fun page(context: Context, dismissedWorkouts: List<String>, id: String): Page? {
@@ -85,6 +87,7 @@ object CoreLongTermGoals {
             reached = o.optBoolean("reached"), keepWeightAt = o.dbl("keepWeightAt"),
             raise = o.optJSONArray("raise").objects().map { Option(it.getDouble("value"), it.getString("text")) },
             pinned = o.optBoolean("pinned"), ageless = o.str("ageless"), conflict = o.str("conflict"),
+            raiseSuggested = o.optInt("raiseSuggested"),
         )
     }
 

@@ -485,6 +485,16 @@ struct LongTermGoalContent {
 
 extension LongTermFormat {
     /// The step "Aim higher" moves a reached goal's target by.
+    /// The next rung of the goal ladder (Training Load plan Q46): after a reached goal, the one the app suggests.
+    /// A longest distance climbs the race distances (5, 10, 21.1, 42.2 km); everything else about 10 % on. NOOP's own
+    /// round figures, only a starting point for "aim higher", which the wearer still sets.
+    static func nextRung(_ metric: LongTermMetric, _ target: Double) -> Double {
+        if metric == .longestDistance, let rung = [5.0, 10.0, 21.1, 42.2].first(where: { $0 > target + 1e-9 }) {
+            return rung
+        }
+        return target * 1.1
+    }
+
     static func raiseStep(_ metric: LongTermMetric, _ value: Double) -> Double {
         switch metric {
         case .distanceTotal: return value >= 200 ? 50 : 10

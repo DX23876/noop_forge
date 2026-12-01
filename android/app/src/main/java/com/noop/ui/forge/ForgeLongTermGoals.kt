@@ -652,7 +652,8 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, periods: List<CoreGoals
     }
     val p = page
     if (raising && p != null && p.raise.isNotEmpty()) {
-        var index by remember { mutableIntStateOf(0) }
+        // Opens on the goal ladder's next rung (Q46).
+        var index by remember { mutableIntStateOf(p.raiseSuggested.coerceIn(0, p.raise.lastIndex)) }
         AlertDialog(
             onDismissRequest = { raising = false },
             title = { Text(stringResource(R.string.forge_ltp_aim_higher)) },

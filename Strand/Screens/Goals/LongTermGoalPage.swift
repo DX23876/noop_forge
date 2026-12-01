@@ -217,7 +217,9 @@ struct LongTermGoalPage: View {
                     }
                     .buttonStyle(.noopProminent)
                     Button("Aim higher") {
-                        raisedTarget = snapshot.goal.target ?? 0
+                        // Opens on the goal ladder's next rung (Q46), which the wearer can still change.
+                        raisedTarget = snapshot.goal.measure.map { LongTermFormat.nextRung($0.metric, snapshot.goal.target ?? 0) }
+                            ?? (snapshot.goal.target ?? 0)
                         showRaise = true
                     }
                     .buttonStyle(.bordered)

@@ -159,6 +159,8 @@ public enum CoreLongTermGoals {
         public var heroValue: String, heroCaption: String?, figures: [Figure]
         public var bandTitle: String, band: Band?, insights: [Insight]
         public var reached: Bool, keepWeightAt: Double?, raise: [Option], pinned: Bool
+        /// Where the goal ladder's next rung sits in `raise` (Q46), so "aim higher" opens on it.
+        public var raiseSuggested: Int = 0
         /// What reaching the target is worth in AgeLess (only while AgeLess is on), and a note when another goal
         /// measures the same thing with a different number (`GoalConflicts`).
         public var ageless: String?, conflict: String?
@@ -198,12 +200,16 @@ public enum CoreLongTermGoals {
             var keepAt: Double?
             if template == .weightLose, case .target(let data)? = snapshot.reading { keepAt = data.current }
             var raise: [Page.Option] = []
+            var raiseSuggested = 0
             if let metric = snapshot.goal.measure?.metric, var value = snapshot.goal.target {
-                // "Aim higher" offers the next targets up, each one step on as Apple's stepper takes it.
-                for _ in 0..<24 {
+                // "Aim higher" offers the next targets up, each one step on as Apple's stepper takes it, and opens
+                // on the ladder's next rung.
+                let rung = LongTermFormat.nextRung(metric, value)
+                for _ in 0..<48 {
                     value += LongTermFormat.raiseStep(metric, value)
                     raise.append(Page.Option(value: value, text: LongTermFormat.value(value, metric)))
                 }
+                raiseSuggested = raise.firstIndex { $0.value >= rung - 1e-9 } ?? 0
             }
             return Page(id: id, title: content.title, goalStatus: snapshot.goal.status.rawValue,
                         statusText: content.status.text, statusSymbol: content.status.symbol,
@@ -217,6 +223,7 @@ public enum CoreLongTermGoals {
                         },
                         reached: snapshot.reading?.state == .achieved && snapshot.goal.status == .active,
                         keepWeightAt: keepAt, raise: raise, pinned: GoalPrefs.pinnedLongTermIds.contains(uuid),
+                        raiseSuggested: raiseSuggested,
                         ageless: week.flatMap { AgeLessGoalLink.years(goal: snapshot.goal, week: $0) }
                             .map { AgeLessGoalLink.worthLine(years: $0) },
                         conflict: GoalConflicts.longTermNotes(context.goals.goals).first { $0.goalId == uuid }?.text)
