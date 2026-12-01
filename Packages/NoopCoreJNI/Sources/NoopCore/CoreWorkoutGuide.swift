@@ -24,6 +24,11 @@ enum CoreWorkoutGuide {
         var targetZone: Int?
         var paceText: String?
         var complete: Bool
+        /// The pacer's goal and where the wearer stands against it, when a goal was given.
+        var pacerTitle: String?
+        var pacerGoal: String?
+        var pacerLine: String?
+        var pacerAhead: Double?
     }
 
     static func decode<T: Decodable>(_ type: T.Type, _ json: String?) -> T? {
@@ -37,7 +42,26 @@ enum CoreWorkoutGuide {
 
     /// `phases` starts a new plan (a JSON array of phases, as the editor saved it); otherwise `guidance` continues one.
     static func step(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
-                     distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool) -> Output {
+                     distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool,
+                     pacerMeters: Double? = nil, pacerSeconds: Double? = nil) -> Output {
+        var out = guide(guidance: guidance, phases: phases, coach: coach, seconds: seconds, meters: meters,
+                        distanceFresh: distanceFresh, paused: paused, speedMps: speedMps, skip: skip, imperial: imperial)
+        if let m = pacerMeters, let s = pacerSeconds {
+            let pacer = WorkoutPacer(meters: m, seconds: s)
+            if pacer.isValid {
+                let ahead = pacer.aheadSeconds(distanceM: meters, activeSeconds: seconds, fresh: distanceFresh,
+                                               uninterrupted: distanceFresh)
+                out.pacerTitle = GuidedWorkoutText.pacerTitle
+                out.pacerGoal = GuidedWorkoutText.pacerGoal(meters: m, seconds: s, imperial: imperial)
+                out.pacerLine = ahead.map(GuidedWorkoutText.pacerDelta) ?? GuidedWorkoutText.pacerWaiting
+                out.pacerAhead = ahead
+            }
+        }
+        return out
+    }
+
+    static func guide(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
+                      distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool) -> Output {
         var g: WorkoutGuidance? = decode(WorkoutGuidance.self, guidance)
         var started = false
         if let list = decode([WorkoutGuidance.Phase].self, phases) {
@@ -48,7 +72,8 @@ enum CoreWorkoutGuide {
         guard var plan = g, plan.isValid else {
             return Output(guidance: nil, coach: encode(c), changed: false, announcement: nil, cue: nil, phaseTitle: nil,
                           phaseIndex: 0, phaseCount: 0, remaining: nil, remainingIsMeters: false, targetZone: nil,
-                          paceText: nil, complete: false)
+                          paceText: nil, complete: false, pacerTitle: nil, pacerGoal: nil, pacerLine: nil,
+                          pacerAhead: nil)
         }
         var changed = started
         if skip { changed = plan.skip(seconds: seconds, meters: meters) || changed }
@@ -65,6 +90,6 @@ enum CoreWorkoutGuide {
                       remainingIsMeters: current?.seconds == nil && current?.meters != nil,
                       targetZone: current?.targetZone,
                       paceText: current?.targetPace.map { GuidedWorkoutText.paceRange($0, imperial: imperial) },
-                      complete: plan.isComplete)
+                      complete: plan.isComplete, pacerTitle: nil, pacerGoal: nil, pacerLine: nil, pacerAhead: nil)
     }
 }

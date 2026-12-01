@@ -1769,7 +1769,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** What the live screen shows of the guided plan, all from the core. */
     data class GuideView(val title: String?, val index: Int, val count: Int, val remaining: Double?,
-                         val remainingIsMeters: Boolean, val paceText: String?, val complete: Boolean)
+                         val remainingIsMeters: Boolean, val paceText: String?, val complete: Boolean,
+                         val hasPlan: Boolean = true, val pacerTitle: String? = null, val pacerGoal: String? = null,
+                         val pacerLine: String? = null, val pacerAhead: Double? = null)
 
     private val _activeWorkout = MutableStateFlow<ActiveWorkout?>(null)
     val activeWorkout: StateFlow<ActiveWorkout?> = _activeWorkout.asStateFlow()
@@ -1963,7 +1965,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * With `start` the saved phases begin a new plan.
      */
     private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null) {
-        if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null)) return
+        val pacer = GuidedPlanPrefs.pacer(appContext, w.gpsEnabled)
+        if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null && pacer == null)) return
         val nowMs = System.currentTimeMillis()
         val pausedNow = w.pausedAtMs?.let { nowMs - it } ?: 0L
         val seconds = ((nowMs - w.startMs - w.pausedDurationMs - pausedNow) / 1000.0).coerceAtLeast(0.0)
@@ -1974,19 +1977,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             .apply {
                 start?.let { put("phases", it) } ?: put("guidance", w.guidance)
                 w.guideCoach?.let { put("coach", it) }
+                pacer?.let { put("pacerMeters", it.first).put("pacerSeconds", it.second) }
                 if (fresh) w.paceSecPerKm?.takeIf { it > 0 }?.let { put("speedMps", 1000.0 / it) }
             }
         val o = com.noop.core.SwiftCore.call("workout.guide", args.toString())
             ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
         val guidance = o.optString("guidance").takeIf { o.has("guidance") && !o.isNull("guidance") }
-        val view = guidance?.let {
-            GuideView(o.optString("phaseTitle").takeIf { o.has("phaseTitle") && !o.isNull("phaseTitle") },
-                      o.optInt("phaseIndex"), o.optInt("phaseCount"),
+        fun str(k: String) = o.optString(k).takeIf { o.has(k) && !o.isNull(k) }
+        val pacerLine = str("pacerLine")
+        val view = if (guidance == null && pacerLine == null) null else
+            GuideView(str("phaseTitle"), o.optInt("phaseIndex"), o.optInt("phaseCount"),
                       if (o.has("remaining") && !o.isNull("remaining")) o.optDouble("remaining") else null,
-                      o.optBoolean("remainingIsMeters"),
-                      o.optString("paceText").takeIf { o.has("paceText") && !o.isNull("paceText") },
-                      o.optBoolean("complete"))
-        }
+                      o.optBoolean("remainingIsMeters"), str("paceText"), o.optBoolean("complete"),
+                      hasPlan = guidance != null, pacerTitle = str("pacerTitle"), pacerGoal = str("pacerGoal"),
+                      pacerLine = pacerLine,
+                      pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null)
         val changed = o.optBoolean("changed")
         val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
         _activeWorkout.update { cur ->

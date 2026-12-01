@@ -8472,7 +8472,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="gp_distance">Distance</string>
     <string name="gp_zone">Zone %1$d</string>
     <string name="gp_no_zone">Pas de zone</string>
-    <string name="gp_pace">Allure cible</string>
+    <string name="gp_pace">Allure de la phase</string>
     <string name="gp_pace_range">%1$s à %2$s /km</string>
     <string name="gp_add">Ajouter une phase</string>
     <string name="gp_minus">Moins</string>
@@ -8483,4 +8483,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="gp_complete">Plan terminé</string>
     <string name="gp_edit">Plan guidé</string>
     <string name="gp_pace_range_mi">%1$s à %2$s /mi</string>
+    <string name="gp_pacer">Objectif d’allure</string>
+    <string name="gp_pacer_note">Un temps cible pour une distance. Pendant une séance avec GPS, il montre si tu es en avance ou en retard.</string>
 </resources>

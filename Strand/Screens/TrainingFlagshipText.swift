@@ -744,6 +744,20 @@ enum GuidedWorkoutText {
 
     static var planComplete: String { String(localized: "Plan complete. End the workout when ready.") }
 
+    // MARK: Pacer (a goal time for a distance), the same keys as the iPhone's `LiveWorkoutPacerView`
+
+    static var pacerTitle: String { String(localized: "Pacer") }
+    static func pacerGoal(meters: Double, seconds: Double, imperial: Bool) -> String {
+        let distance = imperial ? meters / 1609.344 : meters / 1000
+        let d = distance.formatted(.number.precision(.fractionLength(0...1))) + (imperial ? " mi" : " km")
+        return String(localized: "\(d) in \(RunTimesText.time(seconds))")
+    }
+    static func pacerDelta(_ ahead: Double) -> String {
+        ahead >= 0 ? String(localized: "Ahead by \(RunTimesText.time(ahead))")
+                   : String(localized: "Behind by \(RunTimesText.time(-ahead))")
+    }
+    static var pacerWaiting: String { String(localized: "Pacer waiting for fresh GPS.") }
+
     /// The pace coach's words.
     static func cue(_ c: WorkoutPaceCoach.Cue) -> String {
         switch c {

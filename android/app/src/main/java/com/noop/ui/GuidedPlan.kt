@@ -63,6 +63,22 @@ data class GuidedPhase(
 object GuidedPlanPrefs {
     const val ENABLED = "workout.guidance.enabled"
     const val PHASES = "workout.guidance.phases"
+    /** The pacer: a goal time for a distance, the same keys as iOS's `WorkoutGuidancePreferences`. */
+    const val PACER = "workout.pacer.enabled"
+    const val PACER_METERS = "workout.pacer.meters"
+    const val PACER_SECONDS = "workout.pacer.seconds"
+
+    fun pacerOn(c: Context) = NoopPrefs.of(c).getBoolean(PACER, false)
+    fun pacerMeters(c: Context) = NoopPrefs.of(c).getFloat(PACER_METERS, 5000f).toDouble()
+    fun pacerSeconds(c: Context) = NoopPrefs.of(c).getFloat(PACER_SECONDS, 1800f).toDouble()
+    fun setPacer(c: Context, on: Boolean? = null, meters: Double? = null, seconds: Double? = null) =
+        NoopPrefs.of(c).edit().apply {
+            on?.let { putBoolean(PACER, it) }; meters?.let { putFloat(PACER_METERS, it.toFloat()) }
+            seconds?.let { putFloat(PACER_SECONDS, it.toFloat()) }
+        }.apply()
+    /** The pacer for a workout that records GPS, as (meters, seconds); null when off or without GPS. */
+    fun pacer(c: Context, gpsEnabled: Boolean): Pair<Double, Double>? =
+        if (gpsEnabled && pacerOn(c)) pacerMeters(c) to pacerSeconds(c) else null
 
     fun enabled(c: Context) = NoopPrefs.of(c).getBoolean(ENABLED, false)
     fun setEnabled(c: Context, on: Boolean) = NoopPrefs.of(c).edit().putBoolean(ENABLED, on).apply()
@@ -151,6 +167,25 @@ fun GuidedPlanDialog(gpsEnabled: Boolean, onDismiss: () -> Unit) {
                 }
                 if (phases.size < 64) TextButton(onClick = { update(phases + GuidedPhase()) }) {
                     Text(stringResource(R.string.gp_add), color = Palette.accent)
+                }
+                if (gpsEnabled) {
+                    HorizontalDivider()
+                    var pacer by remember { mutableStateOf(GuidedPlanPrefs.pacerOn(c)) }
+                    var pm by remember { mutableStateOf(GuidedPlanPrefs.pacerMeters(c)) }
+                    var ps by remember { mutableStateOf(GuidedPlanPrefs.pacerSeconds(c)) }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.gp_pacer), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                        Switch(checked = pacer, onCheckedChange = { pacer = it; GuidedPlanPrefs.setPacer(c, on = it) })
+                    }
+                    Text(stringResource(R.string.gp_pacer_note), style = NoopType.caption, color = Palette.textSecondary)
+                    if (pacer) {
+                        StepLine(UnitFormatter.distanceFromMeters(pm, UnitPrefs.distanceSystem(c)),
+                                 { pm = (pm - 1000).coerceIn(1000.0, 100_000.0); GuidedPlanPrefs.setPacer(c, meters = pm) },
+                                 { pm = (pm + 1000).coerceIn(1000.0, 100_000.0); GuidedPlanPrefs.setPacer(c, meters = pm) })
+                        StepLine(clock(ps).let { if (ps >= 3600) "%d:%02d:%02d".format(ps.toInt() / 3600, ps.toInt() % 3600 / 60, ps.toInt() % 60) else it },
+                                 { ps = (ps - 60).coerceIn(600.0, 21_600.0); GuidedPlanPrefs.setPacer(c, seconds = ps) },
+                                 { ps = (ps + 60).coerceIn(600.0, 21_600.0); GuidedPlanPrefs.setPacer(c, seconds = ps) })
+                    }
                 }
             }
         },

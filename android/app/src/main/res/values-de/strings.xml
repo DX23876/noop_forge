@@ -8489,7 +8489,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="gp_distance">Strecke</string>
     <string name="gp_zone">Zone %1$d</string>
     <string name="gp_no_zone">Keine Zone</string>
-    <string name="gp_pace">Tempoziel</string>
+    <string name="gp_pace">Tempo der Phase</string>
     <string name="gp_pace_range">%1$s bis %2$s /km</string>
     <string name="gp_add">Phase hinzufügen</string>
     <string name="gp_minus">Weniger</string>
@@ -8500,4 +8500,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="gp_complete">Plan geschafft</string>
     <string name="gp_edit">Geführter Plan</string>
     <string name="gp_pace_range_mi">%1$s bis %2$s /mi</string>
+    <string name="gp_pacer">Tempo-Ziel</string>
+    <string name="gp_pacer_note">Eine Zielzeit für eine Strecke. Bei einem Workout mit GPS zeigt er, ob du vorne oder hinten liegst.</string>
 </resources>

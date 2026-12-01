@@ -1112,7 +1112,9 @@ public enum CoreCall {
                 seconds: (args["seconds"] as? NSNumber)?.doubleValue ?? 0, meters: (args["meters"] as? NSNumber)?.doubleValue ?? 0,
                 distanceFresh: args["distanceFresh"] as? Bool ?? false, paused: args["paused"] as? Bool ?? false,
                 speedMps: (args["speedMps"] as? NSNumber)?.doubleValue, skip: args["skip"] as? Bool ?? false,
-                imperial: args["imperial"] as? Bool ?? false))
+                imperial: args["imperial"] as? Bool ?? false,
+                pacerMeters: (args["pacerMeters"] as? NSNumber)?.doubleValue,
+                pacerSeconds: (args["pacerSeconds"] as? NSNumber)?.doubleValue))
         case "fitness.whatWorks":
             return CoreRead.json(await CoreFitness.whatWorks(reader: reader, today: StoreReader.localDayKey(Date()),
                                                              now: Int(Date().timeIntervalSince1970)))

@@ -8442,7 +8442,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="gp_distance">Distanza</string>
     <string name="gp_zone">Zona %1$d</string>
     <string name="gp_no_zone">Nessuna zona</string>
-    <string name="gp_pace">Ritmo obiettivo</string>
+    <string name="gp_pace">Passo della fase</string>
     <string name="gp_pace_range">da %1$s a %2$s /km</string>
     <string name="gp_add">Aggiungi fase</string>
     <string name="gp_minus">Meno</string>
@@ -8453,4 +8453,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="gp_complete">Piano completato</string>
     <string name="gp_edit">Piano guidato</string>
     <string name="gp_pace_range_mi">da %1$s a %2$s /mi</string>
+    <string name="gp_pacer">Obiettivo di passo</string>
+    <string name="gp_pacer_note">Un tempo obiettivo per una distanza. Durante un allenamento con GPS mostra se sei avanti o indietro.</string>
 </resources>

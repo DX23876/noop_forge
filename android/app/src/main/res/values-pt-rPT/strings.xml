@@ -8467,7 +8467,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="gp_distance">Distância</string>
     <string name="gp_zone">Zona %1$d</string>
     <string name="gp_no_zone">Sem zona</string>
-    <string name="gp_pace">Ritmo-alvo</string>
+    <string name="gp_pace">Ritmo da fase</string>
     <string name="gp_pace_range">%1$s a %2$s /km</string>
     <string name="gp_add">Adicionar fase</string>
     <string name="gp_minus">Menos</string>
@@ -8478,4 +8478,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="gp_complete">Plano concluído</string>
     <string name="gp_edit">Plano guiado</string>
     <string name="gp_pace_range_mi">%1$s a %2$s /mi</string>
+    <string name="gp_pacer">Ritmo-alvo</string>
+    <string name="gp_pacer_note">Um tempo-alvo para uma distância. Num treino com GPS mostra se vais à frente ou atrás.</string>
 </resources>

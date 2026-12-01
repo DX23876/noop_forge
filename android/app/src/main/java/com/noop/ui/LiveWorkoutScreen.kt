@@ -183,7 +183,17 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
 
             // The guided plan (Training Load plan §9.3 Paket 3), as iOS's `LiveWorkoutGuidanceView`: the phase, what is
             // left of it, its pace range and a skip button; every value comes from the core.
-            w.guide?.let { g ->
+            w.guide?.takeIf { it.pacerLine != null }?.let { g ->
+                // The pacer, as iOS's `LiveWorkoutPacerView`: the goal, then ahead or behind it from the core.
+                Column(Modifier.fillMaxWidth().background(Palette.surfaceRaised, RoundedCornerShape(12.dp)).padding(12.dp),
+                       verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(g.pacerTitle ?: "", style = NoopType.headline, color = Palette.textPrimary)
+                    g.pacerGoal?.let { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+                    Text(g.pacerLine ?: "", style = NoopType.subhead,
+                         color = if ((g.pacerAhead ?: -1.0) >= 0) Palette.recovery100 else Palette.textPrimary)
+                }
+            }
+            w.guide?.takeIf { it.hasPlan }?.let { g ->
                 Column(Modifier.fillMaxWidth().background(Palette.surfaceRaised, RoundedCornerShape(12.dp)).padding(12.dp),
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

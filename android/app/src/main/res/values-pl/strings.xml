@@ -8538,7 +8538,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="gp_distance">Dystans</string>
     <string name="gp_zone">Strefa %1$d</string>
     <string name="gp_no_zone">Bez strefy</string>
-    <string name="gp_pace">Docelowe tempo</string>
+    <string name="gp_pace">Tempo fazy</string>
     <string name="gp_pace_range">%1$s do %2$s /km</string>
     <string name="gp_add">Dodaj fazę</string>
     <string name="gp_minus">Mniej</string>
@@ -8549,4 +8549,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="gp_complete">Plan ukończony</string>
     <string name="gp_edit">Plan prowadzony</string>
     <string name="gp_pace_range_mi">%1$s do %2$s /mi</string>
+    <string name="gp_pacer">Cel tempa</string>
+    <string name="gp_pacer_note">Docelowy czas na dystans. Podczas treningu z GPS pokazuje, czy jesteś przed, czy za.</string>
 </resources>

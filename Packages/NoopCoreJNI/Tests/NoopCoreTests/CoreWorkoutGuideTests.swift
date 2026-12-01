@@ -36,3 +36,19 @@ final class CoreWorkoutGuideTests: XCTestCase {
         XCTAssertNil(out.announcement)
     }
 }
+
+extension CoreWorkoutGuideTests {
+    func testThePacerSaysAheadOrBehindOnlyWithFreshDistance() {
+        // 5 km in 25:00 is 5:00 per km; 1 km in 4:40 is 20 seconds ahead.
+        let out = CoreWorkoutGuide.step(guidance: nil, phases: nil, coach: nil, seconds: 280, meters: 1000,
+                                        distanceFresh: true, paused: false, speedMps: nil, skip: false, imperial: false,
+                                        pacerMeters: 5000, pacerSeconds: 1500)
+        XCTAssertEqual(out.pacerAhead!, 20, accuracy: 0.001)
+        XCTAssertEqual(out.pacerLine, "Ahead by 0:20")
+        XCTAssertEqual(out.pacerGoal, "5 km in 25:00")
+        let stale = CoreWorkoutGuide.step(guidance: nil, phases: nil, coach: nil, seconds: 280, meters: 1000,
+                                          distanceFresh: false, paused: false, speedMps: nil, skip: false, imperial: false,
+                                          pacerMeters: 5000, pacerSeconds: 1500)
+        XCTAssertEqual(stale.pacerLine, "Pacer waiting for fresh GPS.")
+    }
+}

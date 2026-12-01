@@ -10372,55 +10372,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempoziel"
+            "value" : "Tempo der Phase"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ritmo objetivo"
+            "value" : "Ritmo de la fase"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allure cible"
+            "value" : "Allure de la phase"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ritmo obiettivo"
+            "value" : "Passo della fase"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Docelowe tempo"
+            "value" : "Tempo fazy"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ritmo-alvo"
+            "value" : "Ritmo da fase"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Целевой темп"
+            "value" : "Темп фазы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目标配速"
+            "value" : "阶段配速"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目標配速"
+            "value" : "階段配速"
           }
         }
       }

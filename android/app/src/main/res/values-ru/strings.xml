@@ -8498,7 +8498,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="gp_distance">Дистанция</string>
     <string name="gp_zone">Зона %1$d</string>
     <string name="gp_no_zone">Без зоны</string>
-    <string name="gp_pace">Целевой темп</string>
+    <string name="gp_pace">Темп фазы</string>
     <string name="gp_pace_range">от %1$s до %2$s /км</string>
     <string name="gp_add">Добавить фазу</string>
     <string name="gp_minus">Меньше</string>
@@ -8509,4 +8509,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="gp_complete">План выполнен</string>
     <string name="gp_edit">План с подсказками</string>
     <string name="gp_pace_range_mi">от %1$s до %2$s /ми</string>
+    <string name="gp_pacer">Целевой темп</string>
+    <string name="gp_pacer_note">Целевое время на дистанцию. Во время тренировки с GPS показывает, опережаешь ты или отстаёшь.</string>
 </resources>

@@ -8407,7 +8407,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="gp_distance">距离</string>
     <string name="gp_zone">区间 %1$d</string>
     <string name="gp_no_zone">无区间</string>
-    <string name="gp_pace">目标配速</string>
+    <string name="gp_pace">阶段配速</string>
     <string name="gp_pace_range">%1$s 至 %2$s /公里</string>
     <string name="gp_add">添加阶段</string>
     <string name="gp_minus">减少</string>
@@ -8418,4 +8418,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="gp_complete">计划完成</string>
     <string name="gp_edit">引导计划</string>
     <string name="gp_pace_range_mi">%1$s 至 %2$s /英里</string>
+    <string name="gp_pacer">配速目标</string>
+    <string name="gp_pacer_note">为某段距离设定目标时间。在 GPS 训练中显示你是领先还是落后。</string>
 </resources>
