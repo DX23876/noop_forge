@@ -1,5 +1,9 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.DirectionsRun
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.runtime.remember
 
 import androidx.compose.runtime.mutableStateOf
@@ -519,11 +523,39 @@ private fun CardioRunTimes(t: com.noop.core.CoreTrainingReports.RunTimes, units:
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             ReportHeading(t.pacesTitle)
+            // One ladder, as iOS's `pacesCard`: each zone's symbol on its heart-rate zone colour, and a band on one
+            // shared scale with slow on the left and fast on the right.
+            val slowest = t.paces.maxOfOrNull { it.slowSecPerKm } ?: 1.0
+            val fastest = t.paces.minOfOrNull { it.fastSecPerKm } ?: 0.0
+            val span = maxOf(1.0, slowest - fastest)
             t.paces.forEach { pace ->
-                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-                    Text(pace.name, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                    Text(if (units == UnitSystem.IMPERIAL) pace.rangeMi else pace.rangeKm,
-                         style = Forge.type.body, color = colors.textSecondary)
+                val (icon, tint) = when (pace.zone) {
+                    "easy" -> Icons.Rounded.Spa to ForgeTokens.StrandPalette.zone2.resolve()
+                    "marathon" -> Icons.Rounded.DirectionsRun to ForgeTokens.StrandPalette.zone3.resolve()
+                    "threshold" -> Icons.Rounded.LocalFireDepartment to ForgeTokens.StrandPalette.zone4.resolve()
+                    else -> Icons.Rounded.Bolt to ForgeTokens.StrandPalette.zone5.resolve()
+                }
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics(mergeDescendants = true) {},
+                    verticalAlignment = Alignment.CenterVertically) {
+                    PlanSymbolTile(icon, tint, 40.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row {
+                            Text(pace.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                                 modifier = Modifier.weight(1f))
+                            Text(if (units == UnitSystem.IMPERIAL) pace.rangeMi else pace.rangeKm,
+                                 style = Forge.type.body, color = colors.textSecondary)
+                        }
+                        val left = ((slowest - pace.slowSecPerKm) / span).toFloat()
+                        val right = ((slowest - pace.fastSecPerKm) / span).toFloat()
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(6.dp)) {
+                            val r = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+                            drawRoundRect(colors.inset, cornerRadius = r)
+                            drawRoundRect(tint, topLeft = androidx.compose.ui.geometry.Offset(left * size.width, 0f),
+                                          size = androidx.compose.ui.geometry.Size(maxOf((right - left) * size.width, size.height), size.height),
+                                          cornerRadius = r)
+                        }
+                    }
                 }
             }
             ReportNote(t.pacesCaption)

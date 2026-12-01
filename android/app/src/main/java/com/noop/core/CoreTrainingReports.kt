@@ -201,13 +201,16 @@ object CoreTrainingReports {
                     t.array("predictions").map { RunPrediction(it.getString("name"), it.getString("time"),
                         it.getString("range"), it.string("note")) },
                     t.string("agedNote"), t.getString("pacesTitle"), t.getString("pacesCaption"),
-                    t.array("paces").map { RunPace(it.getString("name"), it.getString("rangeKm"), it.getString("rangeMi")) })
+                    t.array("paces").map { RunPace(it.optString("zone"), it.getString("name"), it.getString("rangeKm"),
+                                                    it.getString("rangeMi"), it.optDouble("fastSecPerKm"),
+                                                    it.optDouble("slowSecPerKm")) })
             },
             o.objectOrNull("fitnessTest")?.let { TestRow(it.getString("title"), it.getString("subtitle")) })
     }
 
     data class RunPrediction(val name: String, val time: String, val range: String, val note: String?)
-    data class RunPace(val name: String, val rangeKm: String, val rangeMi: String)
+    data class RunPace(val zone: String, val name: String, val rangeKm: String, val rangeMi: String,
+                       val fastSecPerKm: Double, val slowSecPerKm: Double)
     data class RunTimes(val title: String, val source: String, val predictions: List<RunPrediction>,
                         val agedNote: String?, val pacesTitle: String, val pacesCaption: String, val paces: List<RunPace>)
     data class TestRow(val title: String, val subtitle: String)
