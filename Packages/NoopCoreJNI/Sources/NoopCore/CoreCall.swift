@@ -1101,6 +1101,9 @@ public enum CoreCall {
             return CoreFitness.record(args, today: StoreReader.localDayKey(Date()))
         case "fitness.texts":
             return CoreRead.json(CoreFitness.texts())
+        case "training.hybridWeek":
+            return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
+                                                              firstWeekday: int("firstWeekday", 2)))
         case "fitness.profile":
             return CoreRead.json(await CoreFitness.profile(reader: reader, manualVO2: manualVO2(args),
                                                            today: StoreReader.localDayKey(Date()),

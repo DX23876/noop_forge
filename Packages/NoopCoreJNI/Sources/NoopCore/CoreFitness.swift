@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import StrandTraining
 import WhoopStore
 
 /// Android's doors to the running times and the fitness test (Training Load plan Q35, Q36, Q40, Q78): the same
@@ -166,5 +167,26 @@ public enum CoreFitness {
                                                             name: FitnessProfileText.name($0.dimension),
                                                             direction: $0.direction.rawValue,
                                                             text: FitnessProfileText.direction($0.direction)) })
+    }
+
+    // MARK: Strength and running in one week (Q73)
+
+    /// `training.hybridWeek`: the iPhone's week-plan hint for Android: each heavy leg day too close before a key
+    /// run of this week, in words (`HybridWeekText`). `firstWeekday` 1 starts the week on Sunday.
+    static func hybridWeek(store: WhoopStore, today: String, firstWeekday: Int) async -> [String] {
+        let weekStart: TrainingWeekStart = firstWeekday == 1 ? .sunday : .monday
+        let first = PlannedWeek.weekStart(containing: today, weekStart: weekStart)
+        let last = PlannedWeek.addDays(first, 6)
+        let programs = (try? await store.trainingPrograms()) ?? []
+        guard let active = programs.first(where: \.isActive) else { return [] }
+        let routines = Dictionary(((try? await store.trainingRoutines(programId: active.id)) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { a, _ in a })
+        let byDay = active.schedule.mapValues { ids in ids.compactMap { routines[$0] } }
+        let exercises = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
+                                   uniquingKeysWith: { a, _ in a })
+        let runs = ((try? await store.plannedDays(from: first, to: last, source: .runPlan)) ?? [])
+            .filter { $0.status == .planned || $0.status == .moved }
+        return HybridWeek.conflicts(HybridWeek.planned(routines: byDay, exercises: exercises, runs: runs))
+            .map(HybridWeekText.conflict)
     }
 }

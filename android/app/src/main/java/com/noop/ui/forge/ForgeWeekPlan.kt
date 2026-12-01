@@ -1,5 +1,13 @@
 package com.noop.ui.forge
 
+import org.json.JSONArray
+
+import org.json.JSONObject
+
+import com.noop.ui.NoopPrefs
+
+import com.noop.core.SwiftCore
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -123,6 +131,20 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
                              color = if (d == today) colors.effort else colors.textSecondary, modifier = Modifier.padding(top = 6.dp))
                     }
                 }
+            }
+        }
+        // Strength and running together (Q73), as iOS: heavy leg days too close before a key run, from the core.
+        val hints by produceState(emptyList<String>(), coreRevision) {
+            value = withContext(Dispatchers.IO) {
+                val first = if (NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday") 1 else 2
+                SwiftCore.call("training.hybridWeek", JSONObject().put("firstWeekday", first).toString())
+                    ?.let { runCatching { JSONArray(it) }.getOrNull() }
+                    ?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+            }
+        }
+        if (hints.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                hints.forEach { Text(it, style = Forge.type.body, color = colors.text) }
             }
         }
         SleepSectionTitle(stringResource(R.string.forge_wr_this_week))

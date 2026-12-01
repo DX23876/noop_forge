@@ -157,8 +157,8 @@ public enum CorePlans {
     }
 
     static func template(_ entry: TrainingProgramCatalog.Template) -> Template {
-        Template(id: entry.id, title: String(localized: String.LocalizationValue(entry.title)),
-                 summary: String(localized: String.LocalizationValue(entry.summary)),
+        Template(id: entry.id, title: entry.title.localizedCatalogValue,
+                 summary: entry.summary.localizedCatalogValue,
                  daysPerWeek: entry.daysPerWeek,
                  requiredEquipment: entry.requiredEquipment.sorted(),
                  sourceName: entry.origin.name, sourceAttribution: entry.origin.attribution)
