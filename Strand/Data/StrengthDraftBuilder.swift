@@ -63,8 +63,12 @@ enum StrengthDraftBuilder {
         let selfProgressing = Set(prescribed.filter { routine in
             context.program(of: routine)?.block?.progression ?? .none != BlockProgressionPolicy.none
         }.map(\.id))
+        // Q61: routines of a plan whose goal has a date that matters may take a bigger step when it was easy.
+        let important = Set(prescribed.filter {
+            context.program(of: $0)?.targets.intent?.urgency == .datedImportant
+        }.map(\.id))
         applyProgression(to: &draft, routines: prescribed.filter { !selfProgressing.contains($0.id) },
-                         definitions: definitions, performance: context.performance)
+                         definitions: definitions, performance: context.performance, important: important)
         return draft
     }
 
@@ -134,7 +138,8 @@ enum StrengthDraftBuilder {
 
     private static func applyProgression(to draft: inout WorkoutDraft, routines: [TrainingRoutine],
                                          definitions: [String: TrainingExercise],
-                                         performance: TrainingPerformanceHistory) {
+                                         performance: TrainingPerformanceHistory,
+                                         important: Set<UUID> = []) {
         // Today's limits from the guidance read: the safety layer's hold and the light week after a break.
         let limits = TrainingDayLimits.load(day: dayString(Date()))
         let routineExercises = routines.flatMap { routine in
@@ -166,12 +171,17 @@ enum StrengthDraftBuilder {
             }
             let currentWork = draft.exercises[index].sets.filter { $0.phase == .work }
             let reference = ProgressionReference(workingSets: currentWork)
-            let computed = TrainingProgressionEngine.next(
+            var computed = TrainingProgressionEngine.next(
                 configuration: configuration, history: history, mode: definition.mode,
                 currentWeightKg: reference.weightKg,
                 currentReps: reference.reps,
                 currentSets: currentWork.count,
                 currentDurationS: reference.durationS)
+            if important.contains(routineId) {
+                computed = TrainingProgressionEngine.accelerated(computed, last: history.last,
+                                                                 configuration: configuration,
+                                                                 currentWeightKg: reference.weightKg)
+            }
             // The safety layer and the light week after a break never let a session ask for more (Q67, Q73).
             // A spared body part (Q73) holds the exercises that work its muscles.
             let spared = !(limits?.sparedMuscles.isEmpty ?? true)

@@ -45,6 +45,8 @@ public enum ProgressionReason: String, Codable, CaseIterable, Sendable {
     case heldBySafety = "held_by_safety"
     /// The light week after a break (Q28, Q73): fewer sets at the last weight.
     case lightWeek = "light_week"
+    /// A date that matters (Q61): the last session was clearly easy, so the weight goes up two steps instead of one.
+    case importantDate = "important_date"
 }
 
 public struct ProgressionPrescription: Codable, Equatable, Sendable {
@@ -86,6 +88,21 @@ public enum TrainingProgressionEngine {
                                        reps: atMost(p.reps, currentReps), setCount: sets,
                                        durationS: atMost(p.durationS, currentDurationS),
                                        reason: lightWeek ? .lightWeek : .heldBySafety)
+    }
+
+    /// Q61: a plan whose goal has a date that matters may move faster, but only where it is plainly safe to: when the
+    /// engine already steps the weight up and every working set of the last session went at least two repetitions
+    /// past its target, the step is doubled. Never on a hold, a light week or a deload (`limited` runs after this
+    /// and still caps everything), never for time or repetition steps, never more than two increments.
+    public static func accelerated(_ p: ProgressionPrescription, last: ProgressionSession?,
+                                   configuration c: ProgressionConfiguration,
+                                   currentWeightKg: Double?) -> ProgressionPrescription {
+        guard [.successfulSession, .topOfRepRange].contains(p.reason),
+              let weight = p.weightKg, let current = currentWeightKg, weight > current,
+              let last, !last.targetReps.isEmpty, last.completedReps.count >= last.targetReps.count,
+              zip(last.completedReps, last.targetReps).allSatisfy({ $0 >= $1 + 2 }) else { return p }
+        return ProgressionPrescription(weightKg: weight + c.weightIncrementKg, reps: p.reps, setCount: p.setCount,
+                                       durationS: p.durationS, reason: .importantDate)
     }
 
     public static func next(configuration c: ProgressionConfiguration,

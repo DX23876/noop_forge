@@ -794,6 +794,7 @@ enum ProgressionReasonText {
         case .addTime: return String(localized: "Longer")
         case .heldBySafety: return String(localized: "Hold")
         case .lightWeek: return String(localized: "Light week")
+        case .importantDate: return String(localized: "Bigger step")
         }
     }
 
@@ -820,6 +821,7 @@ enum ProgressionReasonText {
         case .addTime: return String(localized: "A little longer than last time")
         case .heldBySafety: return String(localized: "Same as last time while your health comes first")
         case .lightWeek: return String(localized: "Welcome back: fewer sets this week, same weight")
+        case .importantDate: return String(localized: "Easy last time and your date matters, so two steps up")
         }
     }
 }
