@@ -17569,6 +17569,70 @@
         }
       }
     },
+    "Your programme and the planned days ahead" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your programme and the planned days ahead"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Programm und die geplanten Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu programa y los próximos días planificados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme et les prochains jours prévus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo programma e i prossimi giorni pianificati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój program i zaplanowane dni"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu programa e os próximos dias planeados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя программа и запланированные дни"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划方案和接下来安排的日子"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫方案和接下來安排的日子"
+          }
+        }
+      }
+    },
     "Your pulse during the day is often much higher than at night. Some medicines raise or lower the pulse. If you take one, NOOP counts your effort by how hard it feels and by your steps instead. The answer stays on this phone." : {
       "localizations" : {
         "en" : {

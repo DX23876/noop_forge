@@ -1089,6 +1089,7 @@ struct CoachView: View {
         case .sessionOutlook:          Text("What a session would cost, from your history")
         case .simulateDay:             Text("Tomorrow's Charge under a plan")
         case .planAdherence:           Text("How closely you've kept to your plan")
+        case .trainingPlan:            Text("Your programme and the planned days ahead")
         case .myLogs:                  Text("What you logged — caffeine, journal, lab, mood")
         case .sensitiveLogs:           Text("Only separately approved sensitive journal entries")
         case .zoneMinutes:             Text("Time spent in each heart-rate zone")

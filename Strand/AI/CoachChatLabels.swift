@@ -40,6 +40,7 @@ extension CoachTool {
         case .sessionOutlook: return "Session outlook"
         case .simulateDay: return "Simulation"
         case .planAdherence: return "Plan adherence"
+        case .trainingPlan: return "Training plan"
         case .myLogs: return "Your logs"
         case .sensitiveLogs: return "Sensitive journal"
         case .zoneMinutes: return "Zone minutes"

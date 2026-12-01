@@ -1,5 +1,6 @@
 import Foundation
 import StrandCore
+import StrandTraining
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -68,6 +69,9 @@ enum CoachTool: String, CaseIterable {
     case chargeDrivers = "get_charge_drivers"
     /// SUGGEST a session for a day. It lands as a proposal the USER must accept — never an active plan.
     case proposePlan = "propose_plan"
+    /// The NOOP plan as the app holds it (Training Load plan Q14, Q19): the active programme with its week and the
+    /// planned days ahead, walking and running plans included. Read only.
+    case trainingPlan = "get_training_plan"
     /// Prepare a goal plus reusable routines for explicit review. Never activates either directly.
     case proposeGoalSetup = "propose_goal_setup"
     /// What a session would cost, from the user's own history (+ what swapping it would change).
@@ -310,6 +314,12 @@ enum CoachTool: String, CaseIterable {
                 + "given number of hours' sleep tonight. Use for 'what if' questions ('can I go hard "
                 + "today and still be fresh?'). Returns nothing when there's too little history to "
                 + "project honestly."
+        case .trainingPlan:
+            return "Read the user's NOOP training plan: the active programme with its routines by weekday, "
+                + "and the planned days of the next two weeks (routines, the walking or running plan's "
+                + "sessions with their status, coach sessions). Read before suggesting changes to a week, "
+                + "so a proposal fits the plan the user already follows. Changes still go through "
+                + "propose_plan or propose_goal_setup; this tool changes nothing."
         case .planAdherence:
             return "Get what the user agreed to versus what actually happened over recent days, "
                 + "including WHY a session was skipped when they told us. Use it to open a check-in or "
@@ -875,6 +885,16 @@ enum CoachTool: String, CaseIterable {
                 ],
                 "required": ["sleep_hours"]
             ]
+        case .trainingPlan:
+            return [
+                "type": "object",
+                "properties": [
+                    "days": [
+                        "type": "integer",
+                        "description": "How many days ahead to list (1–28). Defaults to 14."
+                    ]
+                ]
+            ]
         case .planAdherence:
             return [
                 "type": "object",
@@ -1418,6 +1438,9 @@ extension AICoachEngine {
             return await simulateDayTool(
                 effort: (input["effort"] as? Double) ?? (input["effort"] as? Int).map(Double.init),
                 sleepHours: sleep)
+        case .trainingPlan:
+            let days = Self.intArg(input["days"]) ?? 14
+            return await trainingPlanTool(days: max(1, min(days, 28)))
         case .planAdherence:
             let days = Self.intArg(input["days"]) ?? 7
             return await planAdherenceBlock(days: max(1, min(days, 30)))
@@ -1450,5 +1473,41 @@ extension AICoachEngine {
         case .proposeHevyWorkout:
             return await proposeHevyWorkoutTool(input: input)
         }
+    }
+}
+
+extension AICoachEngine {
+    /// `get_training_plan`: the active programme's week and the planned days ahead, as the app holds them.
+    func trainingPlanTool(days: Int) async -> String {
+        guard let store = await repo.storeHandle() else { return "Couldn't open the local store." }
+        let today = StoreReader.localDayKey(Date())
+        var lines = ["NOOP TRAINING PLAN (read only; the user changes it in the app):"]
+        let programs = (try? await store.trainingPrograms()) ?? []
+        if let active = programs.first(where: \.isActive) {
+            let routines = Dictionary(((try? await store.trainingRoutines(programId: active.id)) ?? []).map { ($0.id, $0.title) },
+                                      uniquingKeysWith: { a, _ in a })
+            lines.append("  Active programme: \(active.title)")
+            for day in TrainingWeekday.allCases {
+                let titles = (active.schedule[day] ?? []).compactMap { routines[$0] }
+                if !titles.isEmpty { lines.append("    \(day): \(titles.joined(separator: ", "))") }
+            }
+            if let notes = active.notes, !notes.isEmpty { lines.append("    Notes: \(notes)") }
+        } else {
+            lines.append("  No active strength programme.")
+        }
+        let until = PlannedWeek.addDays(today, days - 1)
+        let entries = ((try? await store.plannedDays(from: today, to: until)) ?? [])
+            .filter { $0.status != .declined && $0.status != .proposed }
+            .sorted { $0.day < $1.day }
+        if entries.isEmpty {
+            lines.append("  No planned days in the next \(days) days.")
+        } else {
+            lines.append("  Planned days (next \(days)):")
+            for e in entries.prefix(40) {
+                let what = LadderProgress.step(of: e).map { TrainingFlagshipText.session($0) } ?? e.title
+                lines.append("    \(e.day) [\(e.source.rawValue), \(e.intent.rawValue)]: \(what) — \(e.status.rawValue)")
+            }
+        }
+        return lines.joined(separator: "\n")
     }
 }
