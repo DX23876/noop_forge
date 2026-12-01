@@ -92,7 +92,7 @@
   "goalStatus" : "active",
   "heroCaption" : "of 5",
   "heroValue" : "0",
-  "id" : "D592EC89-5D6E-4EEA-827B-EBAD628D50D3",
+  "id" : "F76B1274-FC2B-431C-A58D-043F0D6A27F0",
   "insights" : [
     {
       "caption" : "Behind",
@@ -107,10 +107,10 @@
       "value" : "1"
     },
     {
-      "caption" : "10 weeks left",
+      "caption" : "27 weeks left",
       "icon" : "calendar",
       "title" : "Needed per week",
-      "value" : "1"
+      "value" : "0"
     }
   ],
   "pinned" : false,
@@ -210,8 +210,105 @@
     {
       "text" : "29",
       "value" : 29
+    },
+    {
+      "text" : "30",
+      "value" : 30
+    },
+    {
+      "text" : "31",
+      "value" : 31
+    },
+    {
+      "text" : "32",
+      "value" : 32
+    },
+    {
+      "text" : "33",
+      "value" : 33
+    },
+    {
+      "text" : "34",
+      "value" : 34
+    },
+    {
+      "text" : "35",
+      "value" : 35
+    },
+    {
+      "text" : "36",
+      "value" : 36
+    },
+    {
+      "text" : "37",
+      "value" : 37
+    },
+    {
+      "text" : "38",
+      "value" : 38
+    },
+    {
+      "text" : "39",
+      "value" : 39
+    },
+    {
+      "text" : "40",
+      "value" : 40
+    },
+    {
+      "text" : "41",
+      "value" : 41
+    },
+    {
+      "text" : "42",
+      "value" : 42
+    },
+    {
+      "text" : "43",
+      "value" : 43
+    },
+    {
+      "text" : "44",
+      "value" : 44
+    },
+    {
+      "text" : "45",
+      "value" : 45
+    },
+    {
+      "text" : "46",
+      "value" : 46
+    },
+    {
+      "text" : "47",
+      "value" : 47
+    },
+    {
+      "text" : "48",
+      "value" : 48
+    },
+    {
+      "text" : "49",
+      "value" : 49
+    },
+    {
+      "text" : "50",
+      "value" : 50
+    },
+    {
+      "text" : "51",
+      "value" : 51
+    },
+    {
+      "text" : "52",
+      "value" : 52
+    },
+    {
+      "text" : "53",
+      "value" : 53
     }
   ],
+  "raiseSuggested" : 0,
   "reached" : false,
   "statusSymbol" : "arrow.down.right",
   "statusText" : "Behind",

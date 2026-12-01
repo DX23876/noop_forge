@@ -63,7 +63,7 @@ final class CoreLongTermGoalsTests: XCTestCase {
         XCTAssertFalse(page.insights.isEmpty)
         XCTAssertFalse(page.pinned)
         XCTAssertFalse(page.reached)
-        XCTAssertEqual(page.raise.count, 24)
+        XCTAssertEqual(page.raise.count, 48)
         XCTAssertEqual(page.raise.map(\.value), page.raise.map(\.value).sorted())
         let pageData = try encoder.encode(page)
         let pageFile = file.deletingLastPathComponent().appendingPathComponent("long-term-page.json")
