@@ -93,9 +93,11 @@ private fun dietProgressArt(context: android.content.Context, p: CoreDietPlan.Pr
     return named(name).takeIf { it != 0 } ?: path
 }
 
+@Composable
 private fun dietKg(v: Double): String {
-    val rounded = (v * 10).roundToInt() / 10.0
-    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(if (rounded == 0.0) 0.0 else rounded) + " kg"
+    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+    val rounded = (com.noop.ui.UnitFormatter.mass(v, units) * 10).roundToInt() / 10.0
+    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(if (rounded == 0.0) 0.0 else rounded) + " " + com.noop.ui.UnitFormatter.massUnit(units)
 }
 
 @Composable

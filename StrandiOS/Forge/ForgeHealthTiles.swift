@@ -107,6 +107,8 @@ struct ForgeHealthMeasureTile: View {
     @EnvironmentObject private var repo: Repository
     @State private var values: [Double] = []
     @State private var metric: MetricDescriptor?
+    /// Not read here: it redraws the tile when the wearer changes their units.
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
     var body: some View {
         let m = metric ?? ForgeWidgetMeasures.descriptor(key, source)

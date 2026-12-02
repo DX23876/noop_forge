@@ -548,13 +548,15 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
         }
     }
     val last = values.lastOrNull()
+    val units = UnitPrefs.system(context)
     val text = last?.let { v -> when (key) {
         "stress" -> stressWord(v)
         "steps" -> java.text.NumberFormat.getIntegerInstance().format(Math.round(v))
         "ageless" -> Math.round(v).toString()
+        "weight" -> "%.1f".format(java.util.Locale.getDefault(), com.noop.ui.UnitFormatter.mass(v, units))
         else -> "%.1f".format(java.util.Locale.getDefault(), v)
     } }
-    val unit = when (key) { "weight" -> "kg"; "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
+    val unit = when (key) { "weight" -> com.noop.ui.UnitFormatter.massUnit(units); "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
     MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
                modifier.clickable(role = Role.Button, onClick = onClick),

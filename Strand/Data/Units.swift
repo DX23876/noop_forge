@@ -115,6 +115,12 @@ enum UnitPrefs {
         return raw == EffortScale.whoop.rawValue ? 0.21 : 1.0
     }
 
+    /// The body-measure units, read straight from defaults, for text built outside a view. A view holds its own
+    /// `@AppStorage(systemKey)` so a change redraws it.
+    static func currentSystem() -> UnitSystem {
+        UnitSystem(rawValue: UserDefaults.standard.string(forKey: systemKey) ?? "") ?? .metric
+    }
+
     /// The chosen Effort scale, read straight from defaults — for the user-facing surfaces that are NOT
     /// SwiftUI views and so cannot hold an `@AppStorage`: notification bodies, the updates inbox, any
     /// string built outside a view's lifetime. A view must keep using `@AppStorage(effortScaleKey)` so
