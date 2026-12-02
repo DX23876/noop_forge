@@ -2382,51 +2382,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * is rethrown so a ViewModel teardown mid-edit isn't swallowed (matches the loop's #125 handling).
      */
     private suspend fun rescoreAfterEdit() {
-        runCatching {
-            // #1816: set the motion sink before the pass, clear it after (same pattern as the 15-min loop).
-            IntelligenceEngine.stepsHasMotionSink = { hasMotion ->
-                profileStore.stepsHasBankedMotion = hasMotion
-            }
-            IntelligenceEngine.analyzeRecent(
-                repo = repository,
-                profile = currentProfile(),
-                importedDeviceId = deviceId,
-                maxHROverride = profileStore.hrMaxOverride
-                    .takeIf { it > 0 }?.toDouble(),
-                ownerSource = RegistryDayOwnerSource(noopApp.deviceRegistry),
-                manualStepCoefficient = profileStore.stepsManualOverride,
-                persistStepsCalibration = { cal ->
-                    profileStore.stepsCalibrationCoefficient = cal.coefficient
-                    profileStore.stepsCalibrationSampleDays = cal.sampleDays
-                    profileStore.stepsCalibrationConfidence = cal.confidence
-                    profileStore.stepsCalibrationManual = cal.manual
-                },
-                // Persisted steps-calibration motion folds. The analytics layer is Context-free, so
-                // the payload is read and written here; without it the sixty-day fold is re-paid in
-                // full after every relaunch. A derived cache — a missing or unreadable payload just
-                // re-folds (see StepsMotionCache).
-                stepsMotionCacheGet = { NoopPrefs.stepsMotionCache(appContext) },
-                stepsMotionCacheSet = { NoopPrefs.setStepsMotionCache(appContext, it) },
-                baselineEpoch = NoopPrefs.of(appContext)
-                    .getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble(),
-                recoveryEpoch = NoopPrefs.of(appContext)
-                    .getLong(Baselines.recoveryBaselineEpochKey, 0L).toDouble(),
-                // #195/#141: keep the HRV window consistent with the 15-min loop — without this a sleep edit
-                // would re-score + persist every night's HRV over the WHOLE night, silently overwriting the
-                // deep-window value (the "deep sleep window changes nothing" bug).
-                deepHrvWindow = UnitPrefs.hrvWindow(appContext) == HrvWindow.DEEP_SLEEP,
-                // Experimental sleep staging (V2) — same flag the 15-min loop reads (default TRUE), so a
-                // manual re-score after an edit stages with the same engine the user chose. (V7 Pillar 3b)
-                useExperimentalSleepV2 = PuffinExperiment.from(appContext).experimentalSleepV2,
-                // Opt-in motion-aware wake refinement (#364 follow-up) — same flag the 15-min loop reads.
-                useMotionAwareWake = PuffinExperiment.from(appContext).motionAwareWake,
-                // #103: SpO₂ candidate @82 display toggle — same flag the 15-min loop reads.
-                spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
-                effortMethod = NoopPrefs.effortMethod(appContext),
-                dayCycleMode = NoopPrefs.dayCycleMode(appContext),
-            )
-        }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
-        IntelligenceEngine.stepsHasMotionSink = null
+        // The shared core scores the days. Until 2026-12-02 this called the Kotlin engine, which returns at once
+        // while the core owns the scores, so an edited night kept its old figures (DX23876/noop#67). Passes asked
+        // for in quick succession become one in the core (`AnalysisRuns`).
+        withContext(Dispatchers.IO) {
+            com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId)
+        }
     }
     fun loadWorkouts() {
         viewModelScope.launch {
@@ -3576,7 +3537,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
-            rescoreAfterEdit()
         }
     }
 
@@ -3606,7 +3566,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
-            rescoreAfterEdit()
         }
     }
 
@@ -3635,8 +3594,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext)))
                     com.noop.core.CoreShadow.awaitQueuedAnalysis()
                 }
-            }
-            rescoreAfterEdit()
+            } else rescoreAfterEdit()
         }
     }
 
