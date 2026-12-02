@@ -41,6 +41,7 @@ body:
         - iOS
         - iPadOS
         - watchOS companion
+        - Android
     validations:
       required: true
   - type: input

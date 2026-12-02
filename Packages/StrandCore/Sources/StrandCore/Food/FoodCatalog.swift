@@ -100,6 +100,8 @@ public actor FoodCatalog {
     private var queues: [String: DatabaseQueue] = [:]
     /// The BLS rows held for composition matching; 7,140 foods, read once.
     private var blsRows: [FoodItem]?
+    /// The language `blsRows` are named in: Android names it when the wearer changes it, without a restart.
+    private var blsRowsLanguage: String?
     private var blsMaxima: [FoodNutrient: Double]?
 
     public init(directory: URL? = nil) {
@@ -275,9 +277,9 @@ public actor FoodCatalog {
 
     /// The BLS rows, read once and held for composition matching.
     private func loadBLSRows() -> [FoodItem] {
-        if let blsRows { return blsRows }
+        if let blsRows, blsRowsLanguage == Self.nameLanguage { return blsRows }
         let rows = (try? queue(for: "bls").read { db in try Row.fetchAll(db, sql: "SELECT * FROM food").compactMap(Self.item) }) ?? []
-        if !rows.isEmpty { blsRows = rows }
+        if !rows.isEmpty { blsRows = rows; blsRowsLanguage = Self.nameLanguage }
         return rows
     }
 
