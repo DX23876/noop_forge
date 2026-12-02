@@ -93,6 +93,19 @@ public enum MetricResolver {
     /// its estimate); or the phone alone.
     public static func resolvedSteps(store: WhoopStore?, actualWhoopSource: String, from: String, to: String,
                                      source: StepsSource = .current) async -> MetricSeriesResolution {
+        mergedSteps(await stepsBySource(store: store, actualWhoopSource: actualWhoopSource, from: from, to: to),
+                    actualWhoopSource: actualWhoopSource, source: source)
+    }
+
+    /// The three readings a day's steps are taken from, before one of them is chosen.
+    struct StepsBySource: Sendable {
+        let strap: MetricSeriesResolution
+        let phone: MetricSeriesResolution
+        let estimate: MetricSeriesResolution
+    }
+
+    static func stepsBySource(store: WhoopStore?, actualWhoopSource: String,
+                              from: String, to: String) async -> StepsBySource {
         async let strap = resolve(store: store, key: "steps", preferredSource: whoopSource,
                                   actualWhoopSource: actualWhoopSource, from: from, to: to,
                                   suppressedSleepWakeDays: [])
@@ -100,11 +113,16 @@ public enum MetricResolver {
         async let estimate = resolve(store: store, key: "steps_est", preferredSource: whoopSource,
                                      actualWhoopSource: actualWhoopSource, from: from, to: to,
                                      suppressedSleepWakeDays: [])
+        return await StepsBySource(strap: strap, phone: phone, estimate: estimate)
+    }
+
+    static func mergedSteps(_ read: StepsBySource, actualWhoopSource: String,
+                            source: StepsSource) -> MetricSeriesResolution {
         let resolutions: [MetricSeriesResolution]
         switch source {
-        case .automatic: resolutions = await [strap, phone, estimate]
-        case .strap: resolutions = await [strap, estimate]
-        case .phone: resolutions = await [phone]
+        case .automatic: resolutions = [read.strap, read.phone, read.estimate]
+        case .strap: resolutions = [read.strap, read.estimate]
+        case .phone: resolutions = [read.phone]
         }
         // A strap's computed zero (`<strap>-noop`) is a WHOOP 5 or MG that banked no step data that day, not a day
         // of no steps: a later reading with a count takes the day from it (DX23876/noop#61).
@@ -121,6 +139,33 @@ public enum MetricResolver {
         return MetricSeriesResolution(requestedSource: source == .phone ? appleHealthSource : whoopSource,
                                       candidates: resolutions.flatMap(\.candidates),
                                       points: byDay.values.sorted { $0.day < $1.day })
+    }
+
+    /// One log line per day of `days`: the wearer's choice, what each source holds and which one is shown. A report
+    /// that "Apple Health steps do not sync" could not be told apart from a strap count standing in front of an
+    /// imported one, since no line said either. Read through the resolver the screens use, so it cannot differ.
+    public static func stepsSourceLines(store: WhoopStore?, actualWhoopSource: String, days: [String],
+                                        source: StepsSource = .current) async -> [String] {
+        guard let from = days.min(), let to = days.max() else { return [] }
+        let read = await stepsBySource(store: store, actualWhoopSource: actualWhoopSource, from: from, to: to)
+        let shown = mergedSteps(read, actualWhoopSource: actualWhoopSource, source: source)
+        // Named by role, never by id: a second strap's registry id is not for a shared log.
+        func label(_ id: String) -> String {
+            switch id {
+            case actualWhoopSource: return "strap"
+            case actualWhoopSource + "-noop": return "strap-computed"
+            case appleHealthSource, healthConnectSource: return id
+            default: return wearableImportSources.contains(id) || id == whoopSource ? id : "other"
+            }
+        }
+        func entry(_ resolution: MetricSeriesResolution, _ day: String) -> String {
+            guard let point = resolution.points.first(where: { $0.day == day }), point.value.isFinite else { return "none" }
+            return "\(Int(point.value.rounded()))(\(label(point.source)))"
+        }
+        return days.map { day in
+            "steps sources day=\(day) setting=\(source.rawValue) strap=\(entry(read.strap, day)) "
+                + "phone=\(entry(read.phone, day)) estimate=\(entry(read.estimate, day)) shown=\(entry(shown, day))"
+        }
     }
 
     /// The phone's daily steps: Apple Health's series (and Health Connect's, which `sourceCandidates` adds), then the

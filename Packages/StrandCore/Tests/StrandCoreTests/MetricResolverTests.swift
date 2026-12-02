@@ -58,4 +58,26 @@ final class MetricResolverTests: XCTestCase {
         XCTAssertEqual(r.values.map(\.value), [9000, 7000, 6000])
         XCTAssertEqual(r.usedSources, ["my-whoop", "apple-health", "my-whoop-noop"])
     }
+
+    /// The log names every source's count and the one shown, so a report about missing steps can be read from it.
+    func testTheStepsLogNamesEachSourceAndTheOneShown() async throws {
+        let s = try await store()
+        _ = try await s.upsertMetricSeries([MetricPoint(day: "2026-10-01", key: "steps", value: 808)],
+                                           deviceId: "strap-2-noop")
+        _ = try await s.upsertMetricSeries([MetricPoint(day: "2026-10-01", key: "steps", value: 4210)],
+                                           deviceId: "apple-health")
+        func lines(_ source: StepsSource) async -> [String] {
+            await MetricResolver.stepsSourceLines(store: s, actualWhoopSource: "strap-2",
+                                                  days: ["2026-09-30", "2026-10-01"], source: source)
+        }
+        let automatic = await lines(.automatic)
+        XCTAssertEqual(automatic, [
+            "steps sources day=2026-09-30 setting=automatic strap=none phone=none estimate=none shown=none",
+            "steps sources day=2026-10-01 setting=automatic strap=808(strap-computed) phone=4210(apple-health) "
+                + "estimate=none shown=808(strap-computed)",
+        ])
+        let phone = await lines(.phone)
+        XCTAssertTrue(phone[1].hasSuffix("shown=4210(apple-health)"), phone[1])
+        XCTAssertFalse((automatic + phone).contains { $0.contains("strap-2") }, "a registry id never reaches the log")
+    }
 }
