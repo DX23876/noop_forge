@@ -209,8 +209,10 @@ public struct EnoughTarget: Equatable, Sendable {
                                                strengthDaysHigh: WHOGuideline.strengthDaysPerWeek)
 
     /// The target for a focus, or nil under 18, where the WHO asks for 60 minutes a day and an adult target
-    /// would be wrong (Q21). `ownWeeklyMinutes` is a weekly-minutes goal the wearer set, which wins (Q33).
-    public static func forFocus(_ focus: TrainingFocus, age: Int?, ownWeeklyMinutes: Int? = nil) -> EnoughTarget? {
+    /// would be wrong (Q21). `ownWeeklyMinutes` and `ownStrengthDays` are the wearer's own weekly goal, which wins
+    /// over the focus (Q33); either may be set alone.
+    public static func forFocus(_ focus: TrainingFocus, age: Int?, ownWeeklyMinutes: Int? = nil,
+                                ownStrengthDays: Int? = nil) -> EnoughTarget? {
         if let age, age < 18 { return nil }
         let balance = (age ?? 0) >= 65
         var target: EnoughTarget
@@ -233,7 +235,42 @@ public struct EnoughTarget: Equatable, Sendable {
                                   strengthDaysLow: target.strengthDaysLow, strengthDaysHigh: target.strengthDaysHigh,
                                   balanceHint: balance, fromOwnGoal: true)
         }
+        if let days = ownStrengthDays, (0...7).contains(days) {
+            target = EnoughTarget(minutesLow: target.minutesLow, minutesHigh: target.minutesHigh,
+                                  strengthDaysLow: days, strengthDaysHigh: max(days, target.strengthDaysHigh),
+                                  balanceHint: balance, fromOwnGoal: true)
+        }
         return target
+    }
+}
+
+/// The wearer's own weekly goal for "Enough this week" (Q33): minutes, strength days or both, kept as one JSON
+/// string under one key on both platforms (and in the backup). An absent field leaves that part to the focus.
+public struct OwnWeeklyGoal: Codable, Equatable, Sendable {
+    public static let settingsKey = "trainingLoad.ownWeeklyGoal"
+    /// The steppers' ranges: from below the WHO floor (a start) to a high training week.
+    public static let minutesRange = 30...900
+    public static let minutesStep = 15
+    public static let strengthDaysRange = 0...7
+
+    public var minutes: Int?
+    public var strengthDays: Int?
+
+    public init(minutes: Int? = nil, strengthDays: Int? = nil) {
+        self.minutes = minutes; self.strengthDays = strengthDays
+    }
+
+    public var isEmpty: Bool { minutes == nil && strengthDays == nil }
+
+    public func encoded() -> String? {
+        guard !isEmpty, let data = try? JSONEncoder().encode(self) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    public static func decode(_ raw: String?) -> OwnWeeklyGoal {
+        guard let raw, let data = raw.data(using: .utf8),
+              let goal = try? JSONDecoder().decode(OwnWeeklyGoal.self, from: data) else { return OwnWeeklyGoal() }
+        return goal
     }
 }
 

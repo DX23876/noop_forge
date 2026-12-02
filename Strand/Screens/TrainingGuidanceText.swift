@@ -164,6 +164,29 @@ enum TrainingGuidanceText {
     static let balanceHint = String(localized: "From 65, the WHO also recommends balance and strength work on three days a week.")
     static let carried = String(localized: "You reached your minutes in three of the last four weeks.")
 
+    // MARK: Weekly goal sheet (design round 2026-12-02)
+
+    /// Where this week's target comes from, in one sentence, so the card's figures are never unexplained.
+    static func targetSource(_ target: EnoughTarget, focus: TrainingFocus) -> String {
+        if target.fromOwnGoal { return String(localized: "This is your own weekly goal.") }
+        switch focus {
+        case .loseWeight:
+            return String(localized: "Higher than the WHO recommendation, because your focus is losing weight.")
+        case .strength:
+            return String(localized: "The WHO recommendation for adults. With a strength focus a third strength day counts as well.")
+        case .fitness, .health:
+            return String(localized: "The WHO recommendation for adults.")
+        }
+    }
+    static var weeklyGoalTitle: String { String(localized: "Weekly goal") }
+    static var ownGoalToggle: String { String(localized: "Set my own goal") }
+    static var ownGoalCaption: String {
+        String(localized: "Your own goal replaces the recommendation in this card. Your focus still guides the advice.")
+    }
+    static func ownMinutes(_ m: Int) -> String { String(localized: "Active minutes a week: \(m)") }
+    static func ownStrengthDays(_ d: Int) -> String { String(localized: "Strength days a week: \(d)") }
+    static var done: String { String(localized: "Done") }
+
     // MARK: The verdict against the goal
 
     static func note(_ note: LaneGoalNote) -> String {

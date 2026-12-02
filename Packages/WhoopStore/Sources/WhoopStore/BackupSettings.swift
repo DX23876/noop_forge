@@ -145,6 +145,8 @@ public enum BackupSettings {
         "training.jointPainReports": .string,
         "fitness.selfTests": .string,
         "training.equipmentProfiles": .string,
+        // The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal`, Q33) as one JSON string.
+        "trainingLoad.ownWeeklyGoal": .string,
     ]
 
     /// Canonical JSON key → this platform's UserDefaults key. Identity everywhere except
@@ -197,6 +199,7 @@ public enum BackupSettings {
         "training.jointPainReports": "training.jointPainReports",
         "fitness.selfTests": "fitness.selfTests",
         "training.equipmentProfiles": "training.equipmentProfiles",
+        "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
     ]
 
     // MARK: - Snapshot / apply (UserDefaults boundary)

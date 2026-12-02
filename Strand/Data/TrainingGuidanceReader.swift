@@ -24,8 +24,9 @@ enum TrainingGuidanceReader {
         var goals: [TrainingFocusResolver.Goal] = []
         var dietDirection: TrainingFocusResolver.DietDirection? = nil
         var dietStartDay: String? = nil
-        /// A weekly-minutes goal the wearer set themselves, which wins over the focus target (Q33).
+        /// The wearer's own weekly goal (`OwnWeeklyGoal`), which wins over the focus target (Q33).
         var ownWeeklyMinutes: Int? = nil
+        var ownStrengthDays: Int? = nil
         /// Today's session from the plan, by its title (Q26).
         var plannedTitle: String? = nil
         /// Today's committed coach session and how hard it is, so a day held back can offer to move it (Q17, Q27).
@@ -356,7 +357,8 @@ enum TrainingGuidanceReader {
                             sessions: [UnifiedTrainingSession], resolution: TrainingCardioLoadResolution,
                             ratings: [SessionRPEEntry], strengthWorkouts: [HevyWorkout], offset: Int,
                             days: [DailyMetric] = []) async -> [EnoughWeek] {
-        guard let target = EnoughTarget.forFocus(focus, age: options.age, ownWeeklyMinutes: options.ownWeeklyMinutes)
+        guard let target = EnoughTarget.forFocus(focus, age: options.age, ownWeeklyMinutes: options.ownWeeklyMinutes,
+                                                 ownStrengthDays: options.ownStrengthDays)
         else { return [] }
         let thisStart = weekStart(today, firstWeekday: options.firstWeekday)
         let starts = (0..<weeksRead).reversed().map { WeeklyDigestEngine.addDays(thisStart, -7 * $0) }

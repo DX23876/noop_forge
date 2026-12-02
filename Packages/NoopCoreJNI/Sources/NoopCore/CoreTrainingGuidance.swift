@@ -125,6 +125,9 @@ enum CoreTrainingGuidance {
             maxHR: double("maxHR") ?? Double(StrainScorer.defaultMaxHR()), sex: args["sex"] as? String ?? "")
         o.dismissedWorkoutSpans = args["dismissedWorkouts"] as? [String] ?? []
         o.chosenFocus = (args["focus"] as? String).flatMap(TrainingFocus.init(rawValue:))
+        let own = OwnWeeklyGoal.decode(args[OwnWeeklyGoal.settingsKey] as? String)
+        o.ownWeeklyMinutes = own.minutes
+        o.ownStrengthDays = own.strengthDays
         o.age = (args["age"] as? NSNumber)?.intValue
         o.pulseUnreliable = args["pulseUnreliable"] as? Bool ?? false
         o.unwell = args["unwell"] as? Bool ?? false

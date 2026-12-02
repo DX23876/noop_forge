@@ -13,6 +13,8 @@ object TrainingGuidancePrefs {
     const val MORNING_ADVICE = "trainingLoad.morningAdvice"
     const val MORNING_ADVICE_DAY = "trainingLoad.morningAdviceDay"
     const val LAB_INSTRUMENTS = "trainingLoad.labInstruments"
+    /** The wearer's own weekly goal for "Enough this week" (`OwnWeeklyGoal` in the core), one JSON string. */
+    const val OWN_WEEKLY_GOAL = "trainingLoad.ownWeeklyGoal"
     /** The safety record (`TrainingSafety.settingsKey` in the core): warning signs, pregnancy, pulse medication. */
     const val SAFETY = "training.safety"
 
@@ -75,7 +77,7 @@ object CoreTrainingGuidance {
             .apply {
                 // The walking and running plans (`LadderPlan` in the core), synced into the one plan on each read.
                 listOf("training.walkPlan", "training.runPlan", "training.detailMode", "training.detailModeOffered",
-                       "training.bodyCare")
+                       "training.bodyCare", TrainingGuidancePrefs.OWN_WEEKLY_GOAL)
                     .forEach { k -> prefs.getString(k, null)?.let { put(k, it) } }
             }
             .put("firstWeekday", if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2)

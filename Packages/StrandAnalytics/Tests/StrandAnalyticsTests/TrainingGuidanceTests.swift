@@ -61,6 +61,18 @@ final class TrainingGuidanceTests: XCTestCase {
         let own = EnoughTarget.forFocus(.health, age: 40, ownWeeklyMinutes: 200)
         XCTAssertEqual(own?.minutesLow, 200)
         XCTAssertEqual(own?.fromOwnGoal, true)
+        // Own strength days alone keep the focus's minutes and replace its days.
+        let days = EnoughTarget.forFocus(.loseWeight, age: 40, ownStrengthDays: 3)
+        XCTAssertEqual(days?.minutesLow, 250)
+        XCTAssertEqual(days?.strengthDaysLow, 3)
+        XCTAssertEqual(days?.fromOwnGoal, true)
+    }
+
+    func testOwnWeeklyGoalRoundTripsAndEmptyIsNothing() {
+        let g = OwnWeeklyGoal(minutes: 180, strengthDays: nil)
+        XCTAssertEqual(OwnWeeklyGoal.decode(g.encoded()), g)
+        XCTAssertNil(OwnWeeklyGoal().encoded())
+        XCTAssertTrue(OwnWeeklyGoal.decode("not json").isEmpty)
     }
 
     /// A minute inside a session counts by heart rate; outside, only with steps in the same minute; a raised

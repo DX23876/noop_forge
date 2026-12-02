@@ -100,6 +100,9 @@ extension Repository {
         var o = TrainingGuidanceReader.Options(maxHR: cardioLoadMaxHR, sex: strainProfileSex)
         o.dismissedWorkoutSpans = dismissedDetectedWorkoutSpans
         o.chosenFocus = TrainingGuidancePrefs.chosenFocus(d)
+        let own = OwnWeeklyGoal.decode(d.string(forKey: OwnWeeklyGoal.settingsKey))
+        o.ownWeeklyMinutes = own.minutes
+        o.ownStrengthDays = own.strengthDays
         o.pulseUnreliable = d.bool(forKey: TrainingGuidancePrefs.pulseUnreliableKey)
         o.safety = TrainingSafety.Settings.decode(d.string(forKey: TrainingSafety.settingsKey))
         o.detailModeStored = d.string(forKey: TrainingDetailMode.settingKey)

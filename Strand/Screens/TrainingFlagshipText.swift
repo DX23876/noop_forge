@@ -332,6 +332,33 @@ enum TrainingFlagshipText {
         "\(planName(plan.kind)) · \(planProgress(plan, step: step, today: today))"
     }
 
+    // MARK: Your plans (design round 2026-12-02)
+
+    static var yourPlans: String { String(localized: "Your plans") }
+    static var startTraining: String { String(localized: "Start training") }
+    static var newPlan: String { String(localized: "New plan") }
+    static var newPlanQuestion: String { String(localized: "Which plan?") }
+    static var strengthPlan: String { String(localized: "Strength plan") }
+    static var strengthPlanPitch: String {
+        String(localized: "Exercises, sets and how they grow, built around your days")
+    }
+    static var planSettings: String { String(localized: "Plan settings") }
+    static var openWholePlan: String { String(localized: "Open the whole plan") }
+    static var changeDaysCaption: String {
+        String(localized: "Your stage stays. Only the coming days move.")
+    }
+
+    /// The strength plan's progress in words, from the one block rule (`TrainingBlockState`): the block's week, a
+    /// lighter week or a finished block; a plan without a block says how many days it trains.
+    static func strengthProgress(_ program: TrainingProgram, today: String) -> String {
+        if let state = TrainingBlockState.resolve(block: program.block, today: today) {
+            if state.isFinished { return String(localized: "Block finished") }
+            let week = String(localized: "Week \(state.week) of \(state.weeks)")
+            return state.isDeload ? "\(week) · \(String(localized: "lighter week"))" : week
+        }
+        return String(localized: "Training days a week: \(program.schedule.filter { !$0.value.isEmpty }.count)")
+    }
+
     static var startWalkPlan: String { String(localized: "Start a walking plan") }
     static var startRunPlan: String { String(localized: "Start a running plan") }
     static var endPlan: String { String(localized: "End the plan") }
