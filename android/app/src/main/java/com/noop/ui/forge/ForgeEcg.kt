@@ -1,5 +1,10 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.AlertDialog
@@ -46,6 +51,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.noop.ble.PuffinExperiment
 import com.noop.ui.AppViewModel
 import com.noop.ui.uiString
@@ -90,28 +97,25 @@ internal fun ForgeEcgPage(viewModel: AppViewModel, onBack: () -> Unit) {
     } else {
         SettingsColumn {
             PageTitle(stringResource(R.string.forge_ecg_title), onBack, infoButton)
-            if (enabled) EcgPrimaryButton(stringResource(R.string.forge_ecg_take)) { capture = true }
-            val list = readings ?: return@SettingsColumn
-            ForgeTitledCard(title = stringResource(R.string.forge_ecg_whoop_mg), blurb = null) {
-                if (list.isEmpty()) {
-                    Text(stringResource(R.string.forge_ecg_empty), style = Forge.type.body, color = Forge.colors.textSecondary)
-                    Text(stringResource(R.string.forge_ecg_needs), style = Forge.type.footnote, color = Forge.colors.textTertiary)
-                }
-                list.forEachIndexed { i, r ->
-                    Row(Modifier.fillMaxWidth().clickable { open = r }.padding(vertical = ForgeMetrics.space2),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        MiniTrace(r.excerpt, toneColor(r.tone))
-                        Column(Modifier.weight(1f)) {
-                            Text(r.title, style = Forge.type.body, color = Forge.colors.text)
-                            Text(dateTime(r.startTs), style = Forge.type.caption, color = Forge.colors.textSecondary)
-                        }
-                        r.averageHr?.let { Text(stringResource(R.string.forge_ecg_bpm, it), style = Forge.type.body, color = Forge.colors.textSecondary) }
-                        IconButton(onClick = { deleting = r }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.forge_ecg_delete),
-                                 tint = Forge.colors.textTertiary)
-                        }
+            if (enabled) {
+                ForgeCard(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).clickable { capture = true },
+                          radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = Forge.colors.accent)
+                        Text(stringResource(R.string.forge_ecg_take), style = Forge.type.headline, color = Forge.colors.accent)
                     }
-                    if (i < list.lastIndex) RowDivider()
+                }
+            }
+            val list = readings ?: return@SettingsColumn
+            EcgSection(stringResource(R.string.forge_ecg_whoop_mg)) {
+                if (list.isEmpty()) {
+                    EcgCard {
+                        Text(stringResource(R.string.forge_ecg_empty), style = Forge.type.body, color = Forge.colors.textSecondary)
+                        Text(stringResource(R.string.forge_ecg_needs), style = Forge.type.footnote, color = Forge.colors.textTertiary)
+                    }
+                } else {
+                    EcgReadingRows(list, onOpen = { open = it }, onDelete = { deleting = it })
                 }
             }
         }
@@ -134,20 +138,80 @@ internal fun ForgeEcgPage(viewModel: AppViewModel, onBack: () -> Unit) {
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.forge_bp_cancel)) } },
         )
     }
-    if (info) {
-        AlertDialog(
-            onDismissRequest = { info = false },
-            title = { Text(stringResource(R.string.forge_ecg_limits)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                    Text(stringResource(R.string.forge_ecg_experimental), style = Forge.type.caption,
-                         color = ForgeTokens.Color.systemOrange.resolve())
-                    EcgPoints()
+    if (info) EcgLimitsDialog { info = false }
+}
+
+/** The saved readings as iOS lists them; a long press deletes, as the swipe does there. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun EcgReadingRows(list: List<CoreEcg.Reading>, onOpen: (CoreEcg.Reading) -> Unit, onDelete: ((CoreEcg.Reading) -> Unit)? = null) {
+    val deleteLabel = stringResource(R.string.forge_ecg_delete)
+    EcgCard {
+        list.forEachIndexed { i, r ->
+            Row(Modifier.fillMaxWidth()
+                    .combinedClickable(onClick = { onOpen(r) }, onLongClickLabel = if (onDelete != null) deleteLabel else null,
+                                       onLongClick = onDelete?.let { delete -> { delete(r) } })
+                    .padding(vertical = ForgeMetrics.space3),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                MiniTrace(r.excerpt, toneColor(r.tone))
+                Column(Modifier.weight(1f)) {
+                    Text(r.title, style = Forge.type.body, color = Forge.colors.text)
+                    Text(dateTime(r.startTs), style = Forge.type.caption, color = Forge.colors.textSecondary)
                 }
-            },
-            confirmButton = { TextButton(onClick = { info = false }) { Text(stringResource(R.string.forge_ecg_done)) } },
-        )
+                r.averageHr?.let { Text(stringResource(R.string.forge_ecg_bpm, it), style = Forge.type.body, color = Forge.colors.textSecondary) }
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary)
+            }
+            if (i < list.lastIndex) RowDivider()
+        }
     }
+}
+
+/** A section as on the iOS pages: its small heading above the card, not inside it. */
+@Composable
+private fun EcgSection(title: String, content: @Composable () -> Unit) {
+    Column(Modifier.padding(top = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Text(title.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
+        content()
+    }
+}
+
+@Composable
+private fun EcgCard(content: @Composable ColumnScope.() -> Unit) =
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) { content() }
+
+/** The recording on its own, opened from the device menu as on iOS. */
+@Composable
+internal fun ForgeEcgCaptureDialog(viewModel: AppViewModel, onClose: () -> Unit) {
+    var info by remember { mutableStateOf(false) }
+    // Back is the page's: while a reading runs it must not close out of sight.
+    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+        ForgeTheme {
+            Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
+                ForgeEcgCapturePage(viewModel, onSaved = {}, onClose = onClose) {
+                    IconButton(onClick = { info = true }) {
+                        Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.forge_ecg_limits), tint = Forge.colors.accent)
+                    }
+                }
+            }
+            if (info) EcgLimitsDialog { info = false }
+        }
+    }
+}
+
+@Composable
+private fun EcgLimitsDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.forge_ecg_limits)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Text(stringResource(R.string.forge_ecg_experimental), style = Forge.type.caption,
+                     color = ForgeTokens.Color.systemOrange.resolve())
+                EcgPoints()
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_ecg_done)) } },
+    )
 }
 
 /** What a person confirms once before the first reading, and can read again behind the info button. */
@@ -156,8 +220,8 @@ internal fun EcgPoints() {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
         ECG_POINTS.forEach { (title, text) ->
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                Text(stringResource(title), style = Forge.type.headline)
-                Text(stringResource(text), style = Forge.type.footnote)
+                Text(stringResource(title), style = Forge.type.headline, color = Forge.colors.text)
+                Text(stringResource(text), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         }
     }
@@ -190,6 +254,14 @@ private fun EcgDetail(reading: CoreEcg.Reading, all: List<CoreEcg.Reading>, onBa
         EcgComparisonPage(reading, compared, onBack = { other = null }, infoButton)
         return
     }
+    if (choosing) {
+        androidx.activity.compose.BackHandler { choosing = false }
+        SettingsColumn {
+            PageTitle(stringResource(R.string.forge_ecg_choose), onBack = { choosing = false }, infoButton)
+            EcgReadingRows(all.filter { it.id != reading.id }, onOpen = { other = it })
+        }
+        return
+    }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_ecg_reading), onBack) {
             Row {
@@ -209,35 +281,25 @@ private fun EcgDetail(reading: CoreEcg.Reading, all: List<CoreEcg.Reading>, onBa
         Text(stringResource(R.string.forge_ecg_scale), style = Forge.type.caption, color = Forge.colors.textTertiary)
         EcgMeasurements(d.analysis)
         if (all.size > 1) {
-            ForgeTitledCard(title = null, blurb = null) {
-                ForgeLinkRow(stringResource(R.string.forge_ecg_compare), null) { choosing = true }
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(Forge.colors.inset)
+                    .clickable { choosing = true }.padding(ForgeMetrics.space4), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.forge_ecg_compare), style = Forge.type.body, color = Forge.colors.accent)
             }
         }
-        ForgeTitledCard(title = null, blurb = null) {
-            Fact(stringResource(R.string.forge_ecg_wrist),
-                 stringResource(if (reading.wrist == "right") R.string.forge_ecg_right else R.string.forge_ecg_left))
-            Fact(stringResource(R.string.forge_ecg_result_code), reading.resultCode.toString())
-            reading.quality?.let { Fact(stringResource(R.string.forge_ecg_quality), stringResource(R.string.forge_ecg_quality_of, it)) }
-            if (reading.missingSegments > 0) Fact(stringResource(R.string.forge_ecg_lost), reading.missingSegments.toString())
-            if (reading.interruptions > 0) Fact(stringResource(R.string.forge_ecg_contact), reading.interruptions.toString())
-            if (reading.status == "inconclusive") {
-                Fact(stringResource(R.string.forge_ecg_status), stringResource(R.string.forge_ecg_inconclusive_retry))
+        val facts = listOfNotNull(
+            stringResource(R.string.forge_ecg_wrist) to
+                stringResource(if (reading.wrist == "right") R.string.forge_ecg_right else R.string.forge_ecg_left),
+            stringResource(R.string.forge_ecg_result_code) to reading.resultCode.toString(),
+            reading.quality?.let { stringResource(R.string.forge_ecg_quality) to stringResource(R.string.forge_ecg_quality_of, it) },
+            if (reading.missingSegments > 0) stringResource(R.string.forge_ecg_lost) to reading.missingSegments.toString() else null,
+            if (reading.interruptions > 0) stringResource(R.string.forge_ecg_contact) to reading.interruptions.toString() else null,
+            if (reading.status == "inconclusive") stringResource(R.string.forge_ecg_status) to stringResource(R.string.forge_ecg_inconclusive_retry) else null)
+        EcgCard {
+            facts.forEachIndexed { i, (label, value) ->
+                if (i > 0) RowDivider()
+                Fact(label, value)
             }
         }
-    }
-    if (choosing) {
-        AlertDialog(
-            onDismissRequest = { choosing = false },
-            title = { Text(stringResource(R.string.forge_ecg_choose)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    all.filter { it.id != reading.id }.forEach { r ->
-                        ForgeLinkRow(r.title, dateTime(r.startTs)) { choosing = false; other = r }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.forge_bp_cancel)) } },
-        )
     }
 }
 
@@ -250,19 +312,17 @@ private fun EcgComparisonPage(reading: CoreEcg.Reading, other: CoreEcg.Reading, 
         PageTitle(stringResource(R.string.forge_ecg_compare_title), onBack, infoButton)
         val r = result ?: return@SettingsColumn
         val second = ForgeTokens.Color.systemOrange.resolve()
-        ForgeTitledCard(title = null, blurb = null) {
+        Column {
             Text(stringResource(R.string.forge_ecg_this, dateTime(reading.startTs)), style = Forge.type.footnote, color = Forge.colors.accent)
             Text(stringResource(R.string.forge_ecg_other, dateTime(other.startTs)), style = Forge.type.footnote, color = second)
         }
         val a = r.first.analysis
         val b = r.second.analysis
         if (a != null && b != null && a.template.isNotEmpty() && b.template.isNotEmpty()) {
-            ForgeTitledCard(title = stringResource(R.string.forge_ecg_avg_beat), blurb = null) {
-                AverageBeat(a, b.template, Forge.colors.accent, second)
-            }
+            AverageBeat(a, b.template, Forge.colors.accent, second)
         }
-        ForgeTitledCard(title = null, blurb = null) {
-            ComparisonRow("", stringResource(R.string.forge_ecg_first_short), stringResource(R.string.forge_ecg_second_short),
+        EcgCard {
+            ComparisonRow("" to "", stringResource(R.string.forge_ecg_first_short), stringResource(R.string.forge_ecg_second_short),
                           stringResource(R.string.forge_ecg_diff))
             r.rows.forEach { row ->
                 RowDivider()
@@ -275,22 +335,26 @@ private fun EcgComparisonPage(reading: CoreEcg.Reading, other: CoreEcg.Reading, 
 }
 
 @Composable
-private fun measureName(measure: String): String = when (measure) {
-    "heartRate" -> stringResource(R.string.forge_ecg_hr) + " (bpm)"
-    "pr" -> stringResource(R.string.forge_ecg_pr) + " (ms)"
-    "qrs" -> stringResource(R.string.forge_ecg_qrs) + " (ms)"
-    "qt" -> stringResource(R.string.forge_ecg_qt) + " (ms)"
-    "qtc" -> stringResource(R.string.forge_ecg_qtc) + " (ms)"
-    "rWave" -> stringResource(R.string.forge_ecg_rwave) + " (µV)"
-    else -> "RMSSD (ms)"
+private fun measureName(measure: String): Pair<String, String> = when (measure) {
+    "heartRate" -> stringResource(R.string.forge_ecg_hr) to "bpm"
+    "pr" -> stringResource(R.string.forge_ecg_pr) to "ms"
+    "qrs" -> stringResource(R.string.forge_ecg_qrs) to "ms"
+    "qt" -> stringResource(R.string.forge_ecg_qt) to "ms"
+    "qtc" -> stringResource(R.string.forge_ecg_qtc) to "ms"
+    "rWave" -> stringResource(R.string.forge_ecg_rwave) to "µV"
+    else -> "RMSSD" to "ms"
 }
 
 @Composable
-private fun ComparisonRow(label: String, first: String, second: String, difference: String) {
+private fun ComparisonRow(label: Pair<String, String>, first: String, second: String, difference: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-        listOf(first, second, difference).forEach {
-            Text(it, style = Forge.type.body, color = Forge.colors.textSecondary, maxLines = 1,
+        Column(Modifier.weight(1f)) {
+            if (label.first.isNotEmpty()) Text(label.first, style = Forge.type.body, color = Forge.colors.text)
+            if (label.second.isNotEmpty()) Text(label.second, style = Forge.type.caption, color = Forge.colors.textTertiary)
+        }
+        listOf(first, second, difference).forEachIndexed { i, it ->
+            Text(it, style = if (label.first.isEmpty()) Forge.type.caption else Forge.type.body, maxLines = 1,
+                 color = if (i == 2 || label.first.isEmpty()) Forge.colors.textSecondary else Forge.colors.text,
                  textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(62.dp))
         }
     }
@@ -298,8 +362,11 @@ private fun ComparisonRow(label: String, first: String, second: String, differen
 
 @Composable
 internal fun EcgResultHeader(reading: CoreEcg.Reading) {
-    ForgeTitledCard(title = null, blurb = null) {
-        Text(reading.title, style = Forge.type.headline, color = toneColor(reading.tone))
+    EcgCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Icon(Icons.Rounded.MonitorHeart, contentDescription = null, tint = toneColor(reading.tone))
+            Text(reading.title, style = Forge.type.headline, color = toneColor(reading.tone))
+        }
         Text(dateTime(reading.startTs), style = Forge.type.caption, color = Forge.colors.textSecondary)
         reading.unreadable.forEach { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
         Box(Modifier.padding(top = ForgeMetrics.space2)) {
@@ -324,31 +391,33 @@ internal fun EcgMeasurements(a: CoreEcg.Analysis?) {
         Text(stringResource(R.string.forge_ecg_too_few), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         return
     }
-    ForgeTitledCard(title = stringResource(R.string.forge_ecg_rhythm), blurb = null) {
+    EcgSection(stringResource(R.string.forge_ecg_rhythm)) { EcgCard {
         EcgStats(Triple(stringResource(R.string.forge_ecg_average), a.meanHeartRate.roundToInt().toString(), "bpm"),
                  Triple(stringResource(R.string.forge_ecg_lowest), a.minHeartRate.roundToInt().toString(), "bpm"),
                  Triple(stringResource(R.string.forge_ecg_highest), a.maxHeartRate.roundToInt().toString(), "bpm"))
+        Box(Modifier.padding(vertical = ForgeMetrics.space2)) { RowDivider() }
         Text(if (a.irregularBeats == 0) stringResource(R.string.forge_ecg_no_irregular)
              else stringResource(R.string.forge_ecg_irregular, a.irregularBeats),
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
-    }
+    } }
     if (a.intervals.size > 1) {
-        ForgeTitledCard(title = stringResource(R.string.forge_ecg_between), blurb = null) {
+        EcgSection(stringResource(R.string.forge_ecg_between)) { EcgCard {
             IntervalChart(a)
             Text(stringResource(R.string.forge_ecg_between_note), style = Forge.type.caption, color = Forge.colors.textTertiary)
-        }
+        } }
     }
-    ForgeTitledCard(title = stringResource(R.string.forge_ecg_variability), blurb = null) {
+    EcgSection(stringResource(R.string.forge_ecg_variability)) { EcgCard {
         EcgStats(Triple("RMSSD", a.rmssdMs?.roundToInt()?.toString() ?: "–", "ms"),
                  Triple("SDNN", a.sdnnMs?.roundToInt()?.toString() ?: "–", "ms"),
                  Triple("pNN50", a.pnn50?.roundToInt()?.toString() ?: "–", "%"))
-    }
+    } }
     if (a.template.isNotEmpty()) {
-        ForgeTitledCard(title = stringResource(R.string.forge_ecg_avg_beat),
-                        blurb = stringResource(R.string.forge_ecg_from_beats, a.beatsAveraged, a.beatsDetected)) {
+        EcgSection(stringResource(R.string.forge_ecg_avg_beat)) {
             AverageBeat(a)
+            Text(stringResource(R.string.forge_ecg_from_beats, a.beatsAveraged, a.beatsDetected), style = Forge.type.caption,
+                 color = Forge.colors.textTertiary)
         }
-        ForgeTitledCard(title = stringResource(R.string.forge_ecg_intervals), blurb = null) {
+        EcgSection(stringResource(R.string.forge_ecg_intervals)) { EcgCard {
             Interval(stringResource(R.string.forge_ecg_pr), a.prMs, stringResource(R.string.forge_ecg_pr_typ))
             RowDivider()
             Interval(stringResource(R.string.forge_ecg_qrs), a.qrsMs, stringResource(R.string.forge_ecg_qrs_typ))
@@ -356,7 +425,7 @@ internal fun EcgMeasurements(a: CoreEcg.Analysis?) {
             Interval(stringResource(R.string.forge_ecg_qt), a.qtMs, null)
             RowDivider()
             Interval(stringResource(R.string.forge_ecg_qtc), a.qtcFridericiaMs, stringResource(R.string.forge_ecg_qtc_typ))
-        }
+        } }
         Text(stringResource(R.string.forge_ecg_experimental_note), style = Forge.type.footnote, color = Forge.colors.textTertiary)
     }
 }
@@ -364,7 +433,7 @@ internal fun EcgMeasurements(a: CoreEcg.Analysis?) {
 @Composable
 private fun Stat(label: String, value: String, unit: String) {
     Column {
-        Text(label, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        Text(label.uppercase(), style = Forge.type.overline, color = Forge.colors.textSecondary)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, style = Forge.type.title2, color = Forge.colors.text)
             if (unit.isNotEmpty()) Text(stringResource(R.string.forge_join_space, "", unit), style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.padding(bottom = 3.dp))
@@ -526,8 +595,11 @@ private fun AverageBeat(a: CoreEcg.Analysis, other: List<Double>? = null, firstI
     val top = Math.ceil(maxOf(0.5, hi * 1.15) * 2) / 2; val bottom = Math.ceil(maxOf(0.5, -lo * 1.15) * 2) / 2
     val spanMm = a.template.size / 100f * 25
     val heightMm = ((top + bottom) * 10).toFloat()
-    Canvas(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(ForgeMetrics.groupedRadius))) {
-        val ppm = minOf(size.width / spanMm, size.height / heightMm)
+    val label = Forge.type.caption.copy(color = accent)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    Canvas(Modifier.fillMaxWidth().aspectRatio(spanMm / heightMm).clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
+               .background(Forge.colors.surface)) {
+        val ppm = size.width / spanMm
         paper(ppm, minor, major)
         val baseline = (top * 10 * ppm).toFloat()
         val pxPerSample = 25 * ppm / 100
@@ -542,14 +614,12 @@ private fun AverageBeat(a: CoreEcg.Analysis, other: List<Double>? = null, firstI
         if (other != null) beat(other, otherInk ?: ink)
         beat(a.template, ink)
         if (other != null) return@Canvas
-        a.fiducialsMs.forEach { (_, ms) ->
+        a.fiducialsMs.forEach { (name, ms) ->
             val x = ((a.templateRIndex + ms / 1000 * 100) * pxPerSample).toFloat()
-            drawLine(accent, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx(),
+            drawLine(accent, Offset(x, 18.dp.toPx()), Offset(x, size.height), strokeWidth = 1.dp.toPx(),
                      pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+            drawText(measurer, name, Offset(x - 4.dp.toPx(), 2.dp.toPx()), label)
         }
-    }
-    if (other == null) Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        a.fiducialsMs.forEach { (label, _) -> Text(label, style = Forge.type.caption, color = accent) }
     }
 }
 

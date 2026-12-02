@@ -24,7 +24,7 @@ internal object EcgReport {
     private const val MARGIN = 36f
 
     /** The page's strip geometry: whole seconds per row over the width. */
-    private const val SECONDS_PER_ROW = 8
+    private const val SECONDS_PER_ROW = 6
 
     fun write(context: Context, detail: CoreEcg.Detail, dateTime: String): File? = runCatching {
         val doc = PdfDocument()

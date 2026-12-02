@@ -234,7 +234,7 @@ struct EcgReportPage: View {
         .padding(Self.margin)
         .frame(width: Self.width, alignment: .topLeading)
         .frame(minHeight: 842, alignment: .topLeading)
-        .background(StrandPalette.surfaceBase)
+        .background(StrandPalette.surfaceRaised)
         .environment(\.colorScheme, .light)
         .environment(\.locale, AppLanguage.activeLocale)
     }
