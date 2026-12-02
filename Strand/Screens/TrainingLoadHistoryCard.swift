@@ -6,10 +6,11 @@ import StrandAnalytics
 // Analysis migration required: no. A new presentation of the same daily ratios and weekly bands the
 // Training Load page already reads; nothing is computed here beyond picking the lane to draw.
 
-/// "Last 8 weeks" in the new design (design round 2026-12-02). Two lane chips carry each lane's latest
-/// ratio and choose the line; the chart keeps one line in the lane's own colour against a quiet "usual"
-/// rule; below it, each week's band is a slim bar per lane, without symbols. It replaces a segmented
-/// picker over an amber line and a grid of symbol tiles, which the owner found ugly.
+/// "Last 8 weeks" in the new design (design round 2026-12-02, second pass). A native segmented control
+/// picks the lane; a Health-style header carries the touched day's ratio and the band its week was judged
+/// in; the chart is one plain line over quiet grid lines. The first pass (tinted lane boxes, a filled
+/// area, band capsules with a legend and a caption) read as generated, so each of those is gone: the band
+/// is named in words in the header instead of drawn a second time.
 struct ForgeLoadHistoryCard: View {
     let points: [TrainingLoadModel.RatioPoint]
     let history: [TrainingStatusModel.WeeklyLoadBands]
@@ -21,6 +22,7 @@ struct ForgeLoadHistoryCard: View {
     private static let ceiling = 1.8
 
     private struct Sample: Equatable {
+        let day: String
         let date: Date
         let value: Double
     }
@@ -36,7 +38,7 @@ struct ForgeLoadHistoryCard: View {
         points.compactMap { point in
             guard let date = Self.parser.date(from: point.day),
                   let value = lane == .strength ? point.strength : point.cardio else { return nil }
-            return Sample(date: date, value: value)
+            return Sample(day: point.day, date: date, value: value)
         }
     }
 
@@ -47,18 +49,25 @@ struct ForgeLoadHistoryCard: View {
             ForgeSectionHeading("Last 8 weeks")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                    HStack(spacing: NoopMetrics.space2) {
-                        chip(.strength, focus: lane == .strength ? focus : samples(.strength).last)
-                        chip(.cardio, focus: lane == .cardio ? focus : samples(.cardio).last)
+                    Picker(selection: Binding(get: { lane }, set: { next in
+                        withAnimation(NoopMotion.card) { lane = next; selection = nil }
+                    })) {
+                        Text(TrainingLane.strength.title).tag(TrainingLane.strength)
+                        Text(TrainingLane.cardio.title).tag(TrainingLane.cardio)
+                    } label: {
+                        Text("Last 8 weeks")
                     }
-                    chart(shown, focus: focus)
-                    if !history.isEmpty {
-                        weeks
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    header(focus)
+                    if shown.isEmpty {
+                        Text("No comparison yet")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 120)
+                    } else {
+                        chart(shown, focus: focus)
                     }
-                    Text("Each week is judged with that week's own data, as the screen would have shown it then.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -69,49 +78,38 @@ struct ForgeLoadHistoryCard: View {
         return samples.min { abs($0.date.timeIntervalSince(selection)) < abs($1.date.timeIntervalSince(selection)) }
     }
 
-    // MARK: Lane chips
+    /// The band the focused day's week was judged in: the first week ending on or after that day.
+    private func band(for focus: Sample) -> RelativeLoadBand? {
+        guard let week = history.first(where: { $0.day >= focus.day }) else { return nil }
+        return lane == .strength ? week.strength : week.cardio
+    }
 
-    /// One lane's latest ratio (or the touched day's, for the drawn lane). Tapping it draws that lane.
-    private func chip(_ chipLane: TrainingLane, focus: Sample?) -> some View {
-        let selected = lane == chipLane
-        return Button {
-            withAnimation(NoopMotion.card) { lane = chipLane; selection = nil }
-        } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Circle().fill(chipLane.color).frame(width: 8, height: 8)
-                    Text(chipLane.title)
-                        .font(StrandFont.caption.weight(.semibold))
-                        .foregroundStyle(selected ? StrandPalette.textPrimary : StrandPalette.textSecondary)
-                }
-                if let focus {
-                    Text(verbatim: LoadScale.ratioText(focus.value))
-                        .font(StrandFont.number(20, weight: .bold))
-                        .foregroundStyle(selected ? chipLane.color : StrandPalette.textSecondary)
+    // MARK: Header
+
+    private func header(_ focus: Sample?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let focus {
+                Text(focus.date, format: .dateTime.day().month(.wide))
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: focus.value.formatted(.number.precision(.fractionLength(2))))
+                        .font(StrandFont.number(34))
+                        .foregroundStyle(StrandPalette.textPrimary)
                         .contentTransition(.numericText())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    // The date once, on the drawn lane: both chips show the same day.
-                    Text(focus.date, format: .dateTime.day().month(.abbreviated))
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .opacity(selected ? 1 : 0)
-                } else {
-                    Text("No comparison yet")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                    Text("× usual (after a ratio)")
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+                if let band = band(for: focus) {
+                    Text(band.label)
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(band.color)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(NoopMetrics.space3)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(selected ? chipLane.color.opacity(0.14) : StrandPalette.surfaceInset))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(selected ? chipLane.color.opacity(0.55) : Color.clear, lineWidth: 1))
-            .animation(NoopMotion.value, value: focus?.date)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .animation(NoopMotion.value, value: focus?.date)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Chart
@@ -121,46 +119,33 @@ struct ForgeLoadHistoryCard: View {
     private func chart(_ samples: [Sample], focus: Sample?) -> some View {
         let tint = lane.color
         return Chart {
-            RuleMark(y: .value("Usual", 1.0))
-                .foregroundStyle(StrandPalette.textTertiary.opacity(0.8))
-                .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-            ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
-                AreaMark(x: .value("Day", sample.date), yStart: .value("Floor", Self.floor),
-                         yEnd: .value("Ratio", clamped(sample.value)))
-                    .foregroundStyle(LinearGradient(colors: [tint.opacity(0.32), tint.opacity(0)],
-                                                    startPoint: .top, endPoint: .bottom))
-                    .interpolationMethod(.monotone)
-            }
             ForEach(Array(samples.enumerated()), id: \.offset) { _, sample in
                 LineMark(x: .value("Day", sample.date), y: .value("Ratio", clamped(sample.value)))
                     .foregroundStyle(tint)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.linear)
             }
-            if let focus {
-                if selection != nil {
-                    RuleMark(x: .value("Day", focus.date))
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .lineStyle(StrokeStyle(lineWidth: 1))
-                }
+            if let focus, selection != nil {
+                RuleMark(x: .value("Day", focus.date))
+                    .foregroundStyle(StrandPalette.textTertiary.opacity(0.6))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
                 PointMark(x: .value("Day", focus.date), y: .value("Ratio", clamped(focus.value)))
-                    .symbol {
-                        Circle()
-                            .fill(tint)
-                            .frame(width: 11, height: 11)
-                            .overlay(Circle().strokeBorder(StrandPalette.surfaceRaised, lineWidth: 2.5))
-                    }
+                    .foregroundStyle(tint)
+                    .symbolSize(50)
             }
         }
         .chartYScale(domain: Self.floor...Self.ceiling)
-        .chartXScale(range: .plotDimension(startPadding: 2, endPadding: 10))
-        // The one reference the line needs, named outside the plot so no lane's line can run through it.
         .chartYAxis {
-            AxisMarks(position: .trailing, values: [1.0]) { _ in
+            AxisMarks(position: .trailing, values: [0.5, 1.0, 1.5]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: value.as(Double.self) == 1.0 ? 1 : 0.5))
+                    .foregroundStyle(StrandPalette.textTertiary.opacity(value.as(Double.self) == 1.0 ? 0.7 : 0.3))
                 AxisValueLabel {
-                    Text("Usual level (chart line)")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
+                    if let ratio = value.as(Double.self) {
+                        Text(ratio == 1.0 ? String(localized: "Usual level (chart line)")
+                             : ratio.formatted(.number.precision(.fractionLength(1))))
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
                 }
             }
         }
@@ -175,64 +160,7 @@ struct ForgeLoadHistoryCard: View {
         .trainingChartSelection($selection)
         .liquidSelectionHaptic(trigger: focus?.date)
         .animation(NoopMotion.card, value: lane)
-        .frame(height: 170)
+        .frame(height: 180)
         .accessibilityLabel(Text("Load against your usual"))
-    }
-
-    // MARK: Weekly bands
-
-    /// Each week's band per lane as one slim bar; this week at full strength, the bands named once below.
-    private var weeks: some View {
-        let seen = Self.bandOrder.filter { band in
-            history.contains { $0.strength == band || $0.cardio == band }
-        }
-        return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            weekRow(.strength) { $0.strength }
-            weekRow(.cardio) { $0.cardio }
-            if !seen.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading),
-                                    GridItem(.flexible(), alignment: .leading)],
-                          alignment: .leading, spacing: NoopMetrics.space1) {
-                    ForEach(seen, id: \.self) { band in
-                        HStack(spacing: 4) {
-                            Capsule().fill(band.color).frame(width: 12, height: 6)
-                            Text(band.label)
-                                .font(StrandFont.caption)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                .padding(.top, NoopMetrics.space1)
-            }
-        }
-    }
-
-    private static let bandOrder: [RelativeLoadBand] = [.below, .usual, .higher, .muchHigher]
-
-    private func weekRow(_ rowLane: TrainingLane,
-                         band: @escaping (TrainingStatusModel.WeeklyLoadBands) -> RelativeLoadBand?) -> some View {
-        HStack(spacing: NoopMetrics.space2) {
-            Text(rowLane.title)
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .frame(width: 52, alignment: .leading)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            HStack(spacing: 4) {
-                ForEach(Array(history.enumerated()), id: \.offset) { index, week in
-                    let isCurrent = index == history.count - 1
-                    Capsule()
-                        .fill(band(week)?.color ?? StrandPalette.surfaceInset)
-                        .opacity(band(week) == nil ? 1 : (isCurrent ? 1 : 0.55))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: isCurrent ? 10 : 6)
-                }
-            }
-            .frame(height: 10)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(rowLane.title))
-        .accessibilityValue(Text(history.map { band($0)?.label ?? "—" }.joined(separator: ", ")))
     }
 }
