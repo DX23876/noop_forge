@@ -22,7 +22,7 @@ final class CoreEcgTests: XCTestCase {
         XCTAssertTrue(list.contains(#""tone":"positive""#))
         let detail = await CoreEcg.run("ecg.reading", args: ["id": "r1"], store: store)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(detail.utf8)) as? [String: Any])
-        let samples = try XCTUnwrap(json["samples"] as? [Any])
+        let samples = try XCTUnwrap(json["trace"] as? [Any])
         XCTAssertEqual(samples.count, 3 * CoreEcg.sampleRate)
         XCTAssertTrue(samples[CoreEcg.sampleRate] is NSNull)
         XCTAssertNil(json["analysis"] as? [String: Any], "a flat strip has no beats to measure")

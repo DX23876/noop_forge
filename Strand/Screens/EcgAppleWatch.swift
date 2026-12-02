@@ -2,6 +2,7 @@
 import HealthKit
 import SwiftUI
 import StrandAnalytics
+import StrandCore
 import StrandDesign
 import WhoopStore
 
@@ -282,21 +283,8 @@ struct EcgComparisonCard: View {
                 .foregroundStyle(StrandPalette.textTertiary)
             if let results {
                 VStack(spacing: 0) {
-                    header
-                    Divider()
-                    row("Heart rate", results.noop?.meanHeartRate, results.apple?.meanHeartRate, unit: "bpm")
-                    Divider()
-                    row("PR interval", results.noop?.prMs, results.apple?.prMs, unit: "ms")
-                    Divider()
-                    row("QRS duration", results.noop?.qrsMs, results.apple?.qrsMs, unit: "ms")
-                    Divider()
-                    row("QT interval", results.noop?.qtMs, results.apple?.qtMs, unit: "ms")
-                    Divider()
-                    row("QTc (Fridericia)", results.noop?.qtcFridericiaMs, results.apple?.qtcFridericiaMs, unit: "ms")
-                    Divider()
-                    row("R wave", rAmplitude(results.noop), rAmplitude(results.apple), unit: "µV")
-                    Divider()
-                    row("RMSSD", results.noop?.rmssdMs, results.apple?.rmssdMs, unit: "ms")
+                    EcgComparisonHeader(first: "Strap", second: "Watch")
+                    EcgComparisonRows(first: results.noop, second: results.apple)
                 }
                 .padding(.horizontal, 16)
                 .background(StrandPalette.surfaceRaised)
@@ -315,46 +303,6 @@ struct EcgComparisonCard: View {
                 (EcgAnalysis.analyze(a, compensatingHighPassHz: EcgAnalysis.strapHighPassHz), EcgAnalysis.analyze(b))
             }.value
         }
-    }
-
-    private var header: some View {
-        HStack {
-            Spacer()
-            Text("Strap").frame(width: 64, alignment: .trailing)
-            Text("Watch").frame(width: 64, alignment: .trailing)
-            Text("Diff.").frame(width: 56, alignment: .trailing)
-        }
-        .font(StrandFont.caption)
-        .foregroundStyle(StrandPalette.textTertiary)
-        .padding(.vertical, 8)
-    }
-
-    private func row(_ label: LocalizedStringKey, _ a: Double?, _ b: Double?, unit: String) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).foregroundStyle(StrandPalette.textPrimary)
-                Text(verbatim: unit).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-            }
-            Spacer()
-            Text(verbatim: a.map { "\(Int($0.rounded()))" } ?? "–").frame(width: 64, alignment: .trailing)
-            Text(verbatim: b.map { "\(Int($0.rounded()))" } ?? "–").frame(width: 64, alignment: .trailing)
-            Text(verbatim: diff(a, b)).frame(width: 56, alignment: .trailing)
-                .foregroundStyle(StrandPalette.textSecondary)
-        }
-        .font(StrandFont.bodyNumber)
-        .padding(.vertical, 8)
-    }
-
-    private func diff(_ a: Double?, _ b: Double?) -> String {
-        guard let a, let b else { return "–" }
-        let d = Int((a - b).rounded())
-        return d > 0 ? "+\(d)" : "\(d)"
-    }
-
-    /// The R wave's height on the median beat, as a magnitude: its sign depends on how the lead is worn.
-    private func rAmplitude(_ result: EcgAnalysis.Result?) -> Double? {
-        guard let result, result.template.indices.contains(result.templateRIndex) else { return nil }
-        return abs(result.template[result.templateRIndex])
     }
 }
 #endif

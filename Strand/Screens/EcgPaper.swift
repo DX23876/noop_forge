@@ -61,7 +61,7 @@ struct EcgPaper {
 
     /// The trace with its baseline at `baselineY`, starting at `originX`. Nil samples break the line.
     func drawTrace(_ samples: ArraySlice<Double?>, in context: inout GraphicsContext, originX: CGFloat,
-                   baselineY: CGFloat) {
+                   baselineY: CGFloat, color: Color = StrandPalette.textPrimary) {
         var trace = Path()
         var penDown = false
         for (i, sample) in samples.enumerated() {
@@ -70,7 +70,7 @@ struct EcgPaper {
                                 y: baselineY - offset(microvolts: sample))
             if penDown { trace.addLine(to: point) } else { trace.move(to: point); penDown = true }
         }
-        context.stroke(trace, with: .color(StrandPalette.textPrimary),
+        context.stroke(trace, with: .color(color),
                        style: StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round))
     }
 }
@@ -103,7 +103,13 @@ struct EcgPrintout: View {
     let samples: [Int16?]
     /// One row in millimetres; 20 mm is ±1 mV, and a taller beat may reach into the next row, as on paper.
     var rowMillimeters: CGFloat = 20
-    @State private var width: CGFloat = 0
+    /// Beats found, in samples from the start: each gets a tick under its row.
+    var beats: [Double] = []
+    /// Set where nothing lays the view out first (the PDF page); otherwise the width is measured.
+    var fixedWidth: CGFloat?
+    @State private var measuredWidth: CGFloat = 0
+
+    private var width: CGFloat { fixedWidth ?? measuredWidth }
 
     struct Layout: Equatable {
         let paper: CGFloat
@@ -140,14 +146,23 @@ struct EcgPrintout: View {
                     .foregroundColor(StrandPalette.textTertiary)
                 context.draw(label, at: CGPoint(x: 4, y: top + 4), anchor: .topLeading)
             }
+            for beat in beats {
+                let row = Int(beat) / perRow
+                let x = CGFloat(beat - Double(row * perRow)) * paper.pointsPerSample
+                let bottom = CGFloat(row + 1) * rowHeight
+                var tick = Path()
+                tick.move(to: CGPoint(x: x, y: bottom - 2 * layout.paper))
+                tick.addLine(to: CGPoint(x: x, y: bottom - 0.5 * layout.paper))
+                context.stroke(tick, with: .color(StrandPalette.accent), lineWidth: 2)
+            }
         }
         .frame(height: width > 0 ? CGFloat(layout.rows) * rowHeight : 160)
         .frame(maxWidth: .infinity)
         .background(
             GeometryReader { proxy in
                 Color.clear
-                    .onAppear { width = proxy.size.width }
-                    .onChangeCompat(of: proxy.size.width) { width = $0 }
+                    .onAppear { measuredWidth = proxy.size.width }
+                    .onChangeCompat(of: proxy.size.width) { measuredWidth = $0 }
             }
         )
         .background(StrandPalette.surfaceRaised)

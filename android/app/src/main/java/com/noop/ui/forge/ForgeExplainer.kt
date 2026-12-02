@@ -300,3 +300,27 @@ internal fun ExplainerScoreInputs(score: ExplainedScore) {
         }
     }
 }
+
+/** iOS `ExplainerClaspFingers`: two fingers on the clasp's indents. */
+@Composable
+internal fun ExplainerClaspFingers() {
+    val c = Forge.colors
+    ExplainerPanel(c.accent, height = 170.dp) {
+        Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
+            val bandY = size.height * 0.68f
+            fun pill(x: Float, y: Float, w: Float, h: Float, r: Float, color: Color) =
+                drawRoundRect(color, Offset(x - w / 2, y - h / 2), Size(w, h), CornerRadius(r))
+            pill(size.width / 2, bandY, size.width, 44.dp.toPx(), 22.dp.toPx(), c.textTertiary.copy(alpha = 0.4f))
+            pill(size.width / 2, bandY, 112.dp.toPx(), 58.dp.toPx(), 12.dp.toPx(), c.textSecondary.copy(alpha = 0.75f))
+            listOf(-1, 1).forEach { side ->
+                val x = size.width / 2 + side * 28.dp.toPx()
+                drawCircle(c.accent.copy(alpha = 0.3f), 13.dp.toPx(), Offset(x, bandY))
+                drawCircle(c.accent, 9.dp.toPx(), Offset(x, bandY))
+                val w = 34.dp.toPx(); val h = bandY + 8.dp.toPx()
+                val top = Offset(x - w / 2, (bandY - 8.dp.toPx()) / 2 + 4.dp.toPx() - h / 2)
+                drawRoundRect(c.accent.copy(alpha = 0.32f), top, Size(w, h), CornerRadius(w / 2))
+                drawRoundRect(c.accent.copy(alpha = 0.7f), top, Size(w, h), CornerRadius(w / 2), style = Stroke(1.5.dp.toPx()))
+            }
+        }
+    }
+}

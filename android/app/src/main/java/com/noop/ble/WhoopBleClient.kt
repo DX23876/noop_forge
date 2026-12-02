@@ -2782,6 +2782,10 @@ class WhoopBleClient(
             )
             return false
         }
+        if (ecgReading.active) {
+            _groundTruthImuStatus.value = GroundTruthImuStatus(sessionId = sessionId, note = "An ECG reading is running")
+            return false
+        }
         if (connectedFamily != DeviceFamily.WHOOP5) {
             _groundTruthImuStatus.value = GroundTruthImuStatus(
                 sessionId = sessionId,
@@ -5595,6 +5599,46 @@ class WhoopBleClient(
         get() = ecgPrefs().getBoolean(ecgRunningKey(deviceId), false)
         private set(v) = ecgPrefs().edit().putBoolean(ecgRunningKey(deviceId), v).apply()
 
+    /** The transport of a full ECG reading (`EcgReadingSession`); the probe above is the research tool. */
+    val ecgReading: EcgReadingSession = EcgReadingSession(context, object : EcgReadingSession.Link {
+        override val ready: Boolean
+            get() = puffinExperiment.ecgEnabled && whoop5Variant().isMG && _state.value.connected &&
+                _state.value.encryptedBond && groundTruthImuSessionId == null && !ecgProbeListening
+        override val connected: Boolean get() = _state.value.connected
+        override val deviceId: String get() = this@WhoopBleClient.deviceId
+        override val identity: String
+            get() = "fw=${_state.value.strapFirmware ?: "unknown"} hw=${disHwRev ?: "unknown"} variant=${whoop5Variant().label}"
+        override fun mayBeRunning(deviceId: String) = ecgPrefs().getBoolean(ecgRunningKey(deviceId), false)
+        override fun setMayBeRunning(deviceId: String, value: Boolean) =
+            ecgPrefs().edit().putBoolean(ecgRunningKey(deviceId), value).apply()
+        override fun send(deviceId: String, opcode: Int, payload: ByteArray, cleanup: Boolean): Int? =
+            ecgReadingSend(deviceId, opcode, payload, cleanup)
+        override fun prepare() { if (backfilling) handler.post { if (backfilling) abortBackfill() } }
+        override fun finished(stopConfirmed: Boolean) {
+            val trigger = ecgDeferredSync
+            ecgDeferredSync = null
+            if (stopConfirmed && trigger != null) handler.post { requestSync(trigger) }
+        }
+        override fun log(line: String) = this@WhoopBleClient.log("ECG reading: $line")
+    })
+
+    /** A sync asked for during a reading, run once the strap confirmed the stop. */
+    @Volatile private var ecgDeferredSync: BackfillTrigger? = null
+
+    /**
+     * One command of a reading. Framed here rather than through [send], because the reply is matched by the sequence
+     * the command carried. Same gates as the probe, and a closed list of opcodes.
+     */
+    private fun ecgReadingSend(forDevice: String, opcode: Int, payload: ByteArray, cleanup: Boolean): Int? {
+        if (opcode !in EcgReadingSession.OPCODES || forDevice != deviceId || connectedFamily != DeviceFamily.WHOOP5) return null
+        if (!ecgGatesAllow(requiresOptIn = !cleanup) || gatt == null || cmdCharacteristic == null) return null
+        val cmd = CommandNumber.fromRaw(opcode) ?: return null
+        val sequence = seq.incrementAndGet() and 0xFF
+        enqueueWrite(PendingWrite(Framing.puffinCommandFrame(cmd = opcode, seq = sequence, payload = payload), false, cmd))
+        log("ECG reading: → opcode $opcode seq $sequence payload=${payload.toHex()}")
+        return sequence
+    }
+
     private fun ecgPrefs() =
         context.getSharedPreferences(PuffinExperiment.KEY, android.content.Context.MODE_PRIVATE)
 
@@ -5760,7 +5804,7 @@ class WhoopBleClient(
      * sent on EVERY run rather than only when an offload happens to be draining.
      */
     fun ecgStartCapture() {
-        if (!ecgGatesAllow()) return
+        if (!ecgGatesAllow() || ecgReading.active) return
         ecgMayBeRunning = true   // latched BEFORE the sends, so a mid-sequence drop still offers Stop
         beginEcgProbeRun()
         log("ECG probe: starting the ECG turn-on sequence on an MG (experimental, unvalidated instrumentation)")
@@ -5787,6 +5831,10 @@ class WhoopBleClient(
      * a partial startup leaves components enabled and there is no auto-rollback on the strap.
      */
     fun ecgStopCapture(reportsResult: Boolean = true) {
+        if (ecgReading.active) {
+            ecgReading.cancel()
+            return
+        }
         if (!ecgGatesAllow(requiresOptIn = false)) {
             if (ecgMayBeRunning) {
                 log("ECG probe: stop could not be sent (needs a connected MG) — the strap may still be " +
@@ -9131,6 +9179,7 @@ class WhoopBleClient(
         // window so an ordinary frame pays one boolean. Without this the probe reports zero packets
         // forever and every run reads as "accepted but silent" even while a trace is streaming.
         if (ecgProbeListening) noteEcgProbeCandidate(frame)
+        if (!replayedOffload) ecgReading.offer(frame)
 
         // Connection test mode: accumulate frames by type and flush ONE `frameTiming` SUMMARY line per
         // rolling window (#1151), instead of a line per frame-TYPE transition — during offloads/command
@@ -11939,6 +11988,12 @@ class WhoopBleClient(
      * `BLEManager.requestSync`, which recomputes inline the same way.
      */
     private fun requestSync(trigger: BackfillTrigger) {
+        // The link belongs to an ECG reading until its stop settled; a sync in between would tear its packets apart.
+        if (ecgReading.active) {
+            ecgDeferredSync = trigger
+            log("Backfill: waits ($trigger) - an ECG reading is running")
+            return
+        }
         val s = _state.value
         if (!canRequestSync(s.connected, s.bonded, backfilling)) return
         val clockUntrusted = isFutureDatedNewest(strapNewestTs, System.currentTimeMillis() / 1000L)
@@ -12701,6 +12756,7 @@ class WhoopBleClient(
 
     @SuppressLint("MissingPermission")
     private fun handleDisconnect(status: Int) {
+        ecgReading.disconnected()
         // ALWAYS-ON, and deliberately before every guard below. A link ending is rare-event evidence,
         // which the house rule keeps out of the Test Centre gate precisely because it is what is missing
         // when someone reports a problem without one enabled. It was missing anyway: the rich epitaph
