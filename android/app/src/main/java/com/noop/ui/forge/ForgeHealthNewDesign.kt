@@ -163,17 +163,18 @@ internal fun FocusArea.measures(): List<FocusMeasure> = when (this) {
 }
 
 /** A focus value as iOS's `ForgeFocusView.format`: minutes as h:mm, a change in skin temperature with its sign. */
-internal fun focusValue(v: Double, m: FocusMeasure): String {
+internal fun focusValue(v: Double, m: FocusMeasure, system: com.noop.ui.UnitSystem): String {
     if (m.unit == "min") { val t = v.roundToInt(); return "%d:%02d".format(t / 60, t % 60) }
     // Grouped as the reader's locale writes numbers ("10.445" steps), as iOS's `.number` format does.
     val text = java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply {
         val places = if (m.unit == "/100") 0 else m.decimals
         minimumFractionDigits = places; maximumFractionDigits = places
-    }.format(v)
+    }.format(if (m.unit == "kg") com.noop.ui.UnitFormatter.mass(v, system) else v)
     return if (m.key == "skin_temp" && v >= 0 && v < 20) "+$text" else text
 }
 
-internal fun focusUnit(m: FocusMeasure): String = when (m.unit) { "min" -> "h"; "/100" -> ""; else -> m.unit }
+internal fun focusUnit(m: FocusMeasure, system: com.noop.ui.UnitSystem): String = when (m.unit) {
+    "min" -> "h"; "/100" -> ""; "kg" -> com.noop.ui.UnitFormatter.massUnit(system); else -> m.unit }
 
 @Composable
 private fun focusLinks(area: FocusArea, context: android.content.Context): List<FocusLink> {
@@ -226,7 +227,7 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
     val colors = Forge.colors
     val tint = area.tint()
     val noData = stringResource(R.string.forge_no_data)
-    val series by produceState(emptyList<Pair<FocusMeasure, List<Double>>>(), area) {
+    val series by produceState(emptyList<Pair<FocusMeasure, List<Pair<String, Double>>>>(), area) {
         value = withContext(Dispatchers.IO) {
             val today = LocalDate.now()
             val from = today.minusDays(90).toString(); val to = today.toString()
@@ -234,10 +235,10 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
             area.measures().mapNotNull { m ->
                 if (m.key in seen) return@mapNotNull null
                 // Steps from the core's one steps reader and the wearer's chosen source (`StepsSource`), as Today reads.
-                val points = if (m.key == "steps") runCatching { CoreRead.open(context); CoreRead.series(CoreRead.Metric.Steps, from, to).map { it.value } }
+                val points = if (m.key == "steps") runCatching { CoreRead.open(context); CoreRead.series(CoreRead.Metric.Steps, from, to).map { it.day to it.value } }
                         .getOrDefault(emptyList())
                     else runCatching { viewModel.repo.resolvedSeries(m.key, m.source, from, to, strapDeviceId = viewModel.activeStrapId).points }
-                        .getOrDefault(emptyList()).map { it.value }.filter { it.isFinite() }
+                        .getOrDefault(emptyList()).filter { it.value.isFinite() }.map { it.day to it.value }
                 if (points.isEmpty()) null else { seen += m.key; m to points }
             }
         }
@@ -254,7 +255,13 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
     SettingsColumn {
         PageTitle(stringResource(area.titleRes), onBack)
         data class FocusTile(val key: String?, val label: String, val value: String, val unit: String, val values: List<Double>)
-        val tiles = series.map { (m, v) -> FocusTile(m.key, stringResource(m.titleRes), focusValue(v.last(), m), focusUnit(m), v.takeLast(30)) } +
+        val units = com.noop.ui.UnitPrefs.system(context)
+        val tiles = series.map { (m, points) ->
+            val v = points.map { it.second }
+            // Steps have no older figure to stand in for today's (DX23876/noop#63).
+            val figure = if (m.key == "steps" && !com.noop.ui.isRunningDay(points.last().first)) noData else focusValue(v.last(), m, units)
+            FocusTile(m.key, stringResource(m.titleRes), figure, focusUnit(m, units), v.takeLast(30))
+        } +
             (if (energy.isNotEmpty()) listOf(FocusTile("energy", stringResource(R.string.forge_fm_energy),
                 java.text.NumberFormat.getIntegerInstance(Locale.getDefault()).format(energy.last().roundToInt()), "kcal", energy.takeLast(30))) else emptyList())
         if (tiles.isNotEmpty()) {

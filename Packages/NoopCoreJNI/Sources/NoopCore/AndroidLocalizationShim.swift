@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// The wearer's language for text the shared code writes itself (a goal's reason, a Momentum line), read from the
 /// Apple String Catalog the Android build ships per language (`core-l10n/<language>.json`, generated from
@@ -29,6 +30,10 @@ public enum CoreLocalization {
         let decoded = url.flatMap { try? Data(contentsOf: $0) }
             .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
         lock.lock(); table = decoded; tag = language?.isEmpty == false ? language : nil; lock.unlock()
+        // The food catalogue names its German table by this, as the iPhone sets it at launch. Left at its German
+        // default, "steak" found only German names on an English phone (DX23876/noop discussion 70).
+        let code = language?.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { String($0).lowercased() }
+        FoodCatalog.nameLanguage = code ?? "en"
     }
 
     static func lookup(_ key: String) -> String? {

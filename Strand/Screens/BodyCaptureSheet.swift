@@ -51,7 +51,7 @@ struct BodyCaptureSheet: View {
                 }
 
                 Section("Weight") {
-                    field(key: WhoopStore.bodyWeightMetricKey, unit: "kg")
+                    field(key: WhoopStore.bodyWeightMetricKey, unit: UnitFormatter.massUnit(UnitPrefs.currentSystem()))
                 }
 
                 Section {
@@ -131,7 +131,12 @@ struct BodyCaptureSheet: View {
     /// The previous reading, shown as a reference. Never a default — see the file header.
     private func placeholder(for key: String) -> String {
         guard let reading = model.current(key) else { return "—" }
-        return reading.value.formatted(.number.precision(.fractionLength(1)))
+        return (reading.value * factor(key)).formatted(.number.precision(.fractionLength(1)))
+    }
+
+    /// Weight is typed in the wearer's unit and stored in kilograms; the tape readings are stored as typed.
+    private func factor(_ key: String) -> Double {
+        key == WhoopStore.bodyWeightMetricKey && UnitPrefs.currentSystem() == .imperial ? UnitFormatter.kgToPounds(1) : 1
     }
 
     private var hasAnything: Bool {
@@ -147,7 +152,7 @@ struct BodyCaptureSheet: View {
             guard !cleaned.isEmpty, let value = Double(cleaned), value > 0, value.isFinite else {
                 continue
             }
-            values[key] = value
+            values[key] = value / factor(key)
         }
         return values
     }

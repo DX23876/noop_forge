@@ -21,16 +21,16 @@ struct DietForecastChart: View {
     var body: some View {
         Chart {
             ForEach(shown, id: \.week) { w in
-                AreaMark(x: .value("Week", w.week), yStart: .value("Low", w.lowKg), yEnd: .value("High", w.highKg))
+                AreaMark(x: .value("Week", w.week), yStart: .value("Low", w.lowKg * massFactor), yEnd: .value("High", w.highKg * massFactor))
                     .foregroundStyle(ForgeColor.food.opacity(ForgeOpacity.band))
                     .interpolationMethod(.monotone)
-                LineMark(x: .value("Week", w.week), y: .value("Weight", w.midKg))
+                LineMark(x: .value("Week", w.week), y: .value("Weight", w.midKg * massFactor))
                     .foregroundStyle(ForgeColor.food)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .interpolationMethod(.monotone)
             }
             if let goalKg {
-                RuleMark(y: .value("Goal", goalKg))
+                RuleMark(y: .value("Goal", goalKg * massFactor))
                     .foregroundStyle(ForgeColor.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .annotation(position: .top, alignment: .leading) {
@@ -48,7 +48,7 @@ struct DietForecastChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine().foregroundStyle(ForgeColor.fill)
-                AxisValueLabel { if let kg = value.as(Double.self) { Text(DietText.kg(kg)) } }
+                AxisValueLabel { if let shown = value.as(Double.self) { Text(DietText.kg(shown / massFactor)) } }
             }
         }
         .frame(height: 200)
@@ -56,11 +56,14 @@ struct DietForecastChart: View {
         .accessibilityLabel(Text(summary))
     }
 
+    /// The axis counts in the wearer's own unit, so its steps are round there too.
+    private var massFactor: Double { UnitPrefs.currentSystem() == .imperial ? UnitFormatter.kgToPounds(1) : 1 }
+
     private var yDomain: ClosedRange<Double> {
         let values = shown.flatMap { [$0.lowKg, $0.highKg] } + (goalKg.map { [$0] } ?? [])
         let low = (values.min() ?? 0), high = (values.max() ?? 1)
         let pad = max(1, (high - low) * 0.1)
-        return (low - pad)...(high + pad)
+        return ((low - pad) * massFactor)...((high + pad) * massFactor)
     }
 
     private var summary: String {

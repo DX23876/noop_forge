@@ -296,7 +296,11 @@ public enum AnalysisRecipe {
     // itself had none, and every following night scored as nothing at all (`SleepStager.nightMotionRows`).
     // Nights that scored blank for that reason gain a heart-rate-staged night on the rebuild; a night with
     // motion of its own is untouched. It rides on AI-39, which is in no release or testing build yet.
-    public static let currentVersion = 39
+    // AI-40 (2026-12-02, fork, DX23876/noop#60): an evening block the strap itself scored awake, with a longer run
+    // soon after it that the strap scored asleep, is not kept as sleep, however close to the night it ends
+    // (`SleepStager.bandDeniesEvening`). Its own number because AI-39 shipped with 13.0.0. The full rebuild detects
+    // every night again; a night the wearer edited or deleted stays as it was.
+    public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
     /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).

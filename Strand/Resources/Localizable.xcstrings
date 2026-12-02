@@ -83880,64 +83880,6 @@
         }
       }
     },
-    "+0,5 kg/week" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 kg/Woche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 kg/semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 kg/semaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 kg/settimana"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 kg/tydzień"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 kg/semana"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 кг/неделю"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 公斤/周"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+0,5 公斤/周"
-          }
-        }
-      }
-    },
     "+10 s" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -84963,64 +84905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~第 %1$lld–%2$lld 天"
-          }
-        }
-      }
-    },
-    "−1,0 kg/week" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 kg/Woche"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 kg/semana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 kg/semaine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 kg/settimana"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 kg/tydzień"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 kg/semana"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 кг/неделю"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 公斤/周"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "−1,0 公斤/周"
           }
         }
       }
@@ -161834,7 +161718,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge-Basislinie wird kalibriert. %1$@, %2$@. %3$@."
+            "value" : "Basislinie der Erholung wird kalibriert. %1$@, %2$@. %3$@."
           }
         },
         "en" : {
@@ -161898,7 +161782,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge-Basislinie wird neu kalibriert"
+            "value" : "Basislinie der Erholung wird neu kalibriert"
           }
         },
         "es" : {
@@ -161957,7 +161841,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge-Basislinie, HRV und Schlafphasen"
+            "value" : "Basislinie der Erholung, HRV und Schlafphasen"
           }
         },
         "es" : {
@@ -162016,7 +161900,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge-Basiswert, HRV, Schlafphasen und Neuanalyse"
+            "value" : "Basislinie der Erholung, HRV, Schlafphasen und Neuanalyse"
           }
         },
         "es" : {
@@ -242268,60 +242152,60 @@
         }
       }
     },
-    "Gain %@ kg/week" : {
+    "Gain %@/week" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kg/Woche zunehmen"
+            "value" : "%@/Woche zunehmen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ganar %@ kg/semana"
+            "value" : "Ganar %@/semana"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prendre %@ kg/semaine"
+            "value" : "Prendre %@/semaine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aumentare %@ kg/settimana"
+            "value" : "Aumentare %@/settimana"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przybrać %@ kg/tydzień"
+            "value" : "Przybrać %@/tydzień"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ganhar %@ kg/semana"
+            "value" : "Ganhar %@/semana"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Набирать %@ кг/неделю"
+            "value" : "Набирать %@/неделю"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每周增重 %@ 公斤"
+            "value" : "每周增重 %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每週增重 %@ 公斤"
+            "value" : "每週增重 %@"
           }
         }
       }
@@ -324176,118 +324060,118 @@
         }
       }
     },
-    "Within a kilogram of %@ for %lld weeks." : {
+    "Within %@ of %@ for %lld weeks." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seit %2$lld Wochen innerhalb eines Kilos um %1$@."
+            "value" : "Seit %3$lld Wochen höchstens %1$@ von %2$@ entfernt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dentro de un kilo de %@ desde hace %lld semanas."
+            "value" : "A menos de %1$@ de %2$@ desde hace %3$lld semanas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À un kilo près de %@ depuis %lld semaines."
+            "value" : "À %1$@ près de %2$@ depuis %3$lld semaines."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entro un chilo da %@ da %lld settimane."
+            "value" : "Entro %1$@ da %2$@ da %3$lld settimane."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W granicach kilograma od %@ od %lld tygodni."
+            "value" : "W granicach %1$@ od %2$@ od %3$lld tygodni."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A menos de um quilo de %@ há %lld semanas."
+            "value" : "A menos de %1$@ de %2$@ há %3$lld semanas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В пределах килограмма от %@ уже %lld нед."
+            "value" : "В пределах %1$@ от %2$@ уже %3$lld нед."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld 周以来保持在 %1$@ 上下一公斤内。"
+            "value" : "%3$lld 周以来与 %2$@ 相差不到 %1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld 週以來保持在 %1$@ 上下一公斤內。"
+            "value" : "%3$lld 週以來與 %2$@ 相差不到 %1$@。"
           }
         }
       }
     },
-    "Within a kilogram of %@." : {
+    "Within %@ of %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Innerhalb eines Kilos um %@."
+            "value" : "Höchstens %1$@ von %2$@ entfernt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dentro de un kilo de %@."
+            "value" : "A menos de %1$@ de %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À un kilo près de %@."
+            "value" : "À %1$@ près de %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entro un chilo da %@."
+            "value" : "Entro %1$@ da %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W granicach kilograma od %@."
+            "value" : "W granicach %1$@ od %2$@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A menos de um quilo de %@."
+            "value" : "A menos de %1$@ de %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В пределах килограмма от %@."
+            "value" : "В пределах %1$@ от %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持在 %@ 上下一公斤内。"
+            "value" : "与 %2$@ 相差不到 %1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保持在 %@ 上下一公斤內。"
+            "value" : "與 %2$@ 相差不到 %1$@。"
           }
         }
       }
@@ -334567,60 +334451,60 @@
         }
       }
     },
-    "Lose %@ kg/week" : {
+    "Lose %@/week" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kg/Woche abnehmen"
+            "value" : "%@/Woche abnehmen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perder %@ kg/semana"
+            "value" : "Perder %@/semana"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perdre %@ kg/semaine"
+            "value" : "Perdre %@/semaine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perdere %@ kg/settimana"
+            "value" : "Perdere %@/settimana"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schudnąć %@ kg/tydzień"
+            "value" : "Schudnąć %@/tydzień"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perder %@ kg/semana"
+            "value" : "Perder %@/semana"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Терять %@ кг/неделю"
+            "value" : "Терять %@/неделю"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每周减重 %@ 公斤"
+            "value" : "每周减重 %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每週減重 %@ 公斤"
+            "value" : "每週減重 %@"
           }
         }
       }
@@ -432611,7 +432495,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge-Basislinie neu kalibrieren"
+            "value" : "Basislinie der Erholung neu kalibrieren"
           }
         },
         "es" : {
@@ -432669,7 +432553,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Charge-Basislinie neu kalibrieren?"
+            "value" : "Deine Basislinie der Erholung neu kalibrieren?"
           }
         },
         "es" : {
@@ -603599,582 +603483,582 @@
         }
       }
     },
-    "Your weight barely moved — %@ kg — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale." : {
+    "Your weight barely moved — %@ — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht hat sich kaum bewegt — %@ kg — aber das Maßband hat sich in beide Richtungen bewegt. An einer Stelle runter und an einer anderen hoch ist genau das, wonach Rekomposition aussieht, und auf einer Waage ist das unsichtbar."
+            "value" : "Dein Gewicht hat sich kaum bewegt — %@ — aber das Maßband hat sich in beide Richtungen bewegt. An einer Stelle runter und an einer anderen hoch ist genau das, wonach Rekomposition aussieht, und auf einer Waage ist das unsichtbar."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso apenas se movió — %@ kg — pero la cinta se movió en ambos sentidos. Bajar en un sitio mientras sube en otro es exactamente el aspecto de la recomposición, y en una báscula es invisible."
+            "value" : "Tu peso apenas se movió — %@ — pero la cinta se movió en ambos sentidos. Bajar en un sitio mientras sube en otro es exactamente el aspecto de la recomposición, y en una báscula es invisible."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a à peine bougé — %@ kg — mais le mètre a bougé dans les deux sens. Descendre à un endroit tout en montant à un autre, c'est exactement à quoi ressemble une recomposition, et c'est invisible sur une balance."
+            "value" : "Votre poids a à peine bougé — %@ — mais le mètre a bougé dans les deux sens. Descendre à un endroit tout en montant à un autre, c'est exactement à quoi ressemble une recomposition, et c'est invisible sur une balance."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso si è mosso appena — %@ kg — ma il metro si è mosso in entrambe le direzioni. Scendere in un punto mentre sale in un altro è esattamente l'aspetto di una ricomposizione, ed è invisibile su una bilancia."
+            "value" : "Il tuo peso si è mosso appena — %@ — ma il metro si è mosso in entrambe le direzioni. Scendere in un punto mentre sale in un altro è esattamente l'aspetto di una ricomposizione, ed è invisibile su una bilancia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga ledwie drgnęła — %@ kg — ale taśma poruszyła się w obie strony. Spadek w jednym miejscu przy wzroście w innym to dokładnie tak wygląda rekompozycja, a na wadze jest niewidoczna."
+            "value" : "Twoja waga ledwie drgnęła — %@ — ale taśma poruszyła się w obie strony. Spadek w jednym miejscu przy wzroście w innym to dokładnie tak wygląda rekompozycja, a na wadze jest niewidoczna."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso mal se mexeu — %@ kg — mas a fita mexeu-se nos dois sentidos. Descer num sítio enquanto sobe noutro é exatamente o aspeto de uma recomposição, e numa balança é invisível."
+            "value" : "O seu peso mal se mexeu — %@ — mas a fita mexeu-se nos dois sentidos. Descer num sítio enquanto sobe noutro é exatamente o aspeto de uma recomposição, e numa balança é invisível."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес почти не изменился — %@ кг — но лента сдвинулась в обе стороны. Уменьшение в одном месте при увеличении в другом — это ровно то, как выглядит рекомпозиция, и на весах она не видна."
+            "value" : "Ваш вес почти не изменился — %@ — но лента сдвинулась в обе стороны. Уменьшение в одном месте при увеличении в другом — это ровно то, как выглядит рекомпозиция, и на весах она не видна."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重几乎没变——%@ 公斤——但皮尺在两个方向上都动了。一处变小、另一处变大，正是身体重组的样子，而这在体重秤上是看不见的。"
+            "value" : "你的体重几乎没变——%@——但皮尺在两个方向上都动了。一处变小、另一处变大，正是身体重组的样子，而这在体重秤上是看不见的。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重幾乎沒變——%@ 公斤——但皮尺在兩個方向上都動了。一處變小、另一處變大，正是身體重組的樣子，而這在體重秤上是看不見的。"
+            "value" : "你的體重幾乎沒變——%@——但皮尺在兩個方向上都動了。一處變小、另一處變大，正是身體重組的樣子，而這在體重秤上是看不見的。"
           }
         }
       }
     },
-    "Your weight barely moved over this period — %@ kg — and the tape still came down. That is what a stalled scale looks like when something is in fact happening." : {
+    "Your weight barely moved over this period — %@ — and the tape still came down. That is what a stalled scale looks like when something is in fact happening." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %@ kg — und das Maßband ist trotzdem heruntergegangen. So sieht eine stehende Waage aus, wenn tatsächlich etwas passiert."
+            "value" : "Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %@ — und das Maßband ist trotzdem heruntergegangen. So sieht eine stehende Waage aus, wenn tatsächlich etwas passiert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso apenas se movió en este periodo — %@ kg — y aun así la cinta bajó. Así se ve una báscula estancada cuando en realidad está pasando algo."
+            "value" : "Tu peso apenas se movió en este periodo — %@ — y aun así la cinta bajó. Así se ve una báscula estancada cuando en realidad está pasando algo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a à peine bougé sur cette période — %@ kg — et le mètre est quand même descendu. Voilà à quoi ressemble une balance à l'arrêt quand il se passe en réalité quelque chose."
+            "value" : "Votre poids a à peine bougé sur cette période — %@ — et le mètre est quand même descendu. Voilà à quoi ressemble une balance à l'arrêt quand il se passe en réalité quelque chose."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso si è mosso appena in questo periodo — %@ kg — e il metro è comunque sceso. Ecco l'aspetto di una bilancia ferma quando qualcosa sta in realtà accadendo."
+            "value" : "Il tuo peso si è mosso appena in questo periodo — %@ — e il metro è comunque sceso. Ecco l'aspetto di una bilancia ferma quando qualcosa sta in realtà accadendo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga ledwie drgnęła w tym okresie — %@ kg — a taśma i tak zeszła. Tak wygląda stojąca waga, gdy coś jednak się dzieje."
+            "value" : "Twoja waga ledwie drgnęła w tym okresie — %@ — a taśma i tak zeszła. Tak wygląda stojąca waga, gdy coś jednak się dzieje."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso mal se mexeu neste período — %@ kg — e mesmo assim a fita desceu. É este o aspeto de uma balança parada quando algo está de facto a acontecer."
+            "value" : "O seu peso mal se mexeu neste período — %@ — e mesmo assim a fita desceu. É este o aspeto de uma balança parada quando algo está de facto a acontecer."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес за этот период почти не изменился — %@ кг — а лента всё равно уменьшилась. Так выглядят замершие весы, когда на деле что-то происходит."
+            "value" : "Ваш вес за этот период почти не изменился — %@ — а лента всё равно уменьшилась. Так выглядят замершие весы, когда на деле что-то происходит."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这段时间你的体重几乎没变——%@ 公斤——而皮尺仍然下降了。当事情其实在发生时，停滞的体重秤看起来就是这样。"
+            "value" : "这段时间你的体重几乎没变——%@——而皮尺仍然下降了。当事情其实在发生时，停滞的体重秤看起来就是这样。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這段時間你的體重幾乎沒變——%@ 公斤——而皮尺仍然下降了。當事情其實在發生時，停滯的體重秤看起來就是這樣。"
+            "value" : "這段時間你的體重幾乎沒變——%@——而皮尺仍然下降了。當事情其實在發生時，停滯的體重秤看起來就是這樣。"
           }
         }
       }
     },
-    "Your weight barely moved over this period — %@ kg — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on." : {
+    "Your weight barely moved over this period — %@ — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %@ kg — und das Maßband ist trotzdem hochgegangen. Umfang ohne Waagengewicht übersieht man leicht und gibt man leicht auf."
+            "value" : "Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %@ — und das Maßband ist trotzdem hochgegangen. Umfang ohne Waagengewicht übersieht man leicht und gibt man leicht auf."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso apenas se movió en este periodo — %@ kg — y aun así la cinta subió. El volumen ganado sin peso en la báscula es fácil de pasar por alto y fácil de abandonar."
+            "value" : "Tu peso apenas se movió en este periodo — %@ — y aun así la cinta subió. El volumen ganado sin peso en la báscula es fácil de pasar por alto y fácil de abandonar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a à peine bougé sur cette période — %@ kg — et le mètre est quand même monté. Du volume gagné sans poids sur la balance passe facilement inaperçu et se laisse facilement abandonner."
+            "value" : "Votre poids a à peine bougé sur cette période — %@ — et le mètre est quand même monté. Du volume gagné sans poids sur la balance passe facilement inaperçu et se laisse facilement abandonner."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso si è mosso appena in questo periodo — %@ kg — e il metro è comunque salito. Il volume guadagnato senza peso sulla bilancia è facile da non notare e facile da abbandonare."
+            "value" : "Il tuo peso si è mosso appena in questo periodo — %@ — e il metro è comunque salito. Il volume guadagnato senza peso sulla bilancia è facile da non notare e facile da abbandonare."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga ledwie drgnęła w tym okresie — %@ kg — a taśma i tak poszła w górę. Objętość zyskana bez wagi na wadze łatwo umyka i łatwo z niej zrezygnować."
+            "value" : "Twoja waga ledwie drgnęła w tym okresie — %@ — a taśma i tak poszła w górę. Objętość zyskana bez wagi na wadze łatwo umyka i łatwo z niej zrezygnować."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso mal se mexeu neste período — %@ kg — e mesmo assim a fita subiu. Volume ganho sem peso na balança passa facilmente despercebido e desiste-se dele com facilidade."
+            "value" : "O seu peso mal se mexeu neste período — %@ — e mesmo assim a fita subiu. Volume ganho sem peso na balança passa facilmente despercebido e desiste-se dele com facilidade."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес за этот период почти не изменился — %@ кг — а лента всё равно выросла. Объём, набранный без веса на весах, легко не заметить и легко бросить."
+            "value" : "Ваш вес за этот период почти не изменился — %@ — а лента всё равно выросла. Объём, набранный без веса на весах, легко не заметить и легко бросить."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这段时间你的体重几乎没变——%@ 公斤——而皮尺仍然上升了。体重没涨但围度增加，很容易被忽略，也很容易让人放弃。"
+            "value" : "这段时间你的体重几乎没变——%@——而皮尺仍然上升了。体重没涨但围度增加，很容易被忽略，也很容易让人放弃。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這段時間你的體重幾乎沒變——%@ 公斤——而皮尺仍然上升了。體重沒漲但圍度增加，很容易被忽略，也很容易讓人放棄。"
+            "value" : "這段時間你的體重幾乎沒變——%@——而皮尺仍然上升了。體重沒漲但圍度增加，很容易被忽略，也很容易讓人放棄。"
           }
         }
       }
     },
-    "Your weight goal needs about %@ kg a week to reach its date." : {
+    "Your weight goal needs about %@ a week to reach its date." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewichtsziel braucht etwa %@ kg pro Woche, um seinen Termin zu erreichen."
+            "value" : "Dein Gewichtsziel braucht etwa %@ pro Woche, um seinen Termin zu erreichen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu objetivo de peso necesita unos %@ kg por semana para llegar a su fecha."
+            "value" : "Tu objetivo de peso necesita unos %@ por semana para llegar a su fecha."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton objectif de poids demande environ %@ kg par semaine pour tenir sa date."
+            "value" : "Ton objectif de poids demande environ %@ par semaine pour tenir sa date."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo obiettivo di peso richiede circa %@ kg a settimana per rispettare la data."
+            "value" : "Il tuo obiettivo di peso richiede circa %@ a settimana per rispettare la data."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój cel wagi wymaga około %@ kg tygodniowo, by zdążyć na termin."
+            "value" : "Twój cel wagi wymaga około %@ tygodniowo, by zdążyć na termin."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O teu objetivo de peso precisa de cerca de %@ kg por semana para cumprir a data."
+            "value" : "O teu objetivo de peso precisa de cerca de %@ por semana para cumprir a data."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для цели по весу нужно около %@ кг в неделю, чтобы успеть к сроку."
+            "value" : "Для цели по весу нужно около %@ в неделю, чтобы успеть к сроку."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重目标需要每周约 %@ 公斤才能按期达成。"
+            "value" : "你的体重目标需要每周约 %@才能按期达成。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重目標需要每週約 %@ 公斤才能按期達成。"
+            "value" : "你的體重目標需要每週約 %@才能按期達成。"
           }
         }
       }
     },
-    "Your weight is down %@ kg over the same period." : {
+    "Your weight is down %@ over the same period." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht ist im selben Zeitraum um %@ kg gesunken."
+            "value" : "Dein Gewicht ist im selben Zeitraum um %@ gesunken."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso ha bajado %@ kg en el mismo periodo."
+            "value" : "Tu peso ha bajado %@ en el mismo periodo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a baissé de %@ kg sur la même période."
+            "value" : "Votre poids a baissé de %@ sur la même période."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso è calato di %@ kg nello stesso periodo."
+            "value" : "Il tuo peso è calato di %@ nello stesso periodo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga spadła o %@ kg w tym samym okresie."
+            "value" : "Twoja waga spadła o %@ w tym samym okresie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso desceu %@ kg no mesmo período."
+            "value" : "O seu peso desceu %@ no mesmo período."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес снизился на %@ кг за тот же период."
+            "value" : "Ваш вес снизился на %@ за тот же период."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同期你的体重下降了 %@ 公斤。"
+            "value" : "同期你的体重下降了 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同期你的體重下降了 %@ 公斤。"
+            "value" : "同期你的體重下降了 %@。"
           }
         }
       }
     },
-    "Your weight is down %@ kg while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like." : {
+    "Your weight is down %@ while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht ist um %@ kg gesunken, während diese Stellen gewachsen sind — abnehmen und dabei Umfang halten oder aufbauen ist die schwierigere Variante, und so sieht sie aus."
+            "value" : "Dein Gewicht ist um %@ gesunken, während diese Stellen gewachsen sind — abnehmen und dabei Umfang halten oder aufbauen ist die schwierigere Variante, und so sieht sie aus."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso ha bajado %@ kg mientras estos puntos crecían: perder manteniendo o ganando volumen es la versión difícil, y así se ve."
+            "value" : "Tu peso ha bajado %@ mientras estos puntos crecían: perder manteniendo o ganando volumen es la versión difícil, y así se ve."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a baissé de %@ kg pendant que ces points grossissaient : perdre tout en maintenant ou en gagnant du volume est la version difficile, et voilà à quoi elle ressemble."
+            "value" : "Votre poids a baissé de %@ pendant que ces points grossissaient : perdre tout en maintenant ou en gagnant du volume est la version difficile, et voilà à quoi elle ressemble."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso è calato di %@ kg mentre questi punti crescevano: perdere mantenendo o aggiungendo volume è la versione difficile, ed ecco il suo aspetto."
+            "value" : "Il tuo peso è calato di %@ mentre questi punti crescevano: perdere mantenendo o aggiungendo volume è la versione difficile, ed ecco il suo aspetto."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga spadła o %@ kg, podczas gdy te miejsca urosły — chudnięcie przy utrzymaniu lub zysku objętości to trudniejsza wersja, i tak właśnie wygląda."
+            "value" : "Twoja waga spadła o %@, podczas gdy te miejsca urosły — chudnięcie przy utrzymaniu lub zysku objętości to trudniejsza wersja, i tak właśnie wygląda."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso desceu %@ kg enquanto estes pontos cresceram: perder mantendo ou ganhando volume é a versão difícil, e é este o seu aspeto."
+            "value" : "O seu peso desceu %@ enquanto estes pontos cresceram: perder mantendo ou ganhando volume é a versão difícil, e é este o seu aspeto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес снизился на %@ кг, пока эти точки росли: худеть, сохраняя или набирая объём, — вариант потруднее, и выглядит он именно так."
+            "value" : "Ваш вес снизился на %@, пока эти точки росли: худеть, сохраняя или набирая объём, — вариант потруднее, и выглядит он именно так."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重下降了 %@ 公斤，而这些部位在增长——一边减重一边维持甚至增加围度是更难的路径，它就是这个样子。"
+            "value" : "你的体重下降了 %@，而这些部位在增长——一边减重一边维持甚至增加围度是更难的路径，它就是这个样子。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重下降了 %@ 公斤，而這些部位在增長——一邊減重一邊維持甚至增加圍度是更難的路徑，它就是這個樣子。"
+            "value" : "你的體重下降了 %@，而這些部位在增長——一邊減重一邊維持甚至增加圍度是更難的路徑，它就是這個樣子。"
           }
         }
       }
     },
-    "Your weight is down %@ kg, and the tape agrees." : {
+    "Your weight is down %@, and the tape agrees." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht ist um %@ kg gesunken, und das Maßband bestätigt es."
+            "value" : "Dein Gewicht ist um %@ gesunken, und das Maßband bestätigt es."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso ha bajado %@ kg, y la cinta lo confirma."
+            "value" : "Tu peso ha bajado %@, y la cinta lo confirma."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a baissé de %@ kg, et le mètre le confirme."
+            "value" : "Votre poids a baissé de %@, et le mètre le confirme."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso è calato di %@ kg, e il metro lo conferma."
+            "value" : "Il tuo peso è calato di %@, e il metro lo conferma."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga spadła o %@ kg, a taśma to potwierdza."
+            "value" : "Twoja waga spadła o %@, a taśma to potwierdza."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso desceu %@ kg, e a fita confirma."
+            "value" : "O seu peso desceu %@, e a fita confirma."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес снизился на %@ кг, и лента это подтверждает."
+            "value" : "Ваш вес снизился на %@, и лента это подтверждает."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重下降了 %@ 公斤，皮尺也印证了这一点。"
+            "value" : "你的体重下降了 %@，皮尺也印证了这一点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重下降了 %@ 公斤，皮尺也印證了這一點。"
+            "value" : "你的體重下降了 %@，皮尺也印證了這一點。"
           }
         }
       }
     },
-    "Your weight is up %@ kg while these sites came down." : {
+    "Your weight is up %@ while these sites came down." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht ist um %@ kg gestiegen, während diese Stellen heruntergegangen sind."
+            "value" : "Dein Gewicht ist um %@ gestiegen, während diese Stellen heruntergegangen sind."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso ha subido %@ kg mientras estos puntos bajaban."
+            "value" : "Tu peso ha subido %@ mientras estos puntos bajaban."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a monté de %@ kg pendant que ces points diminuaient."
+            "value" : "Votre poids a monté de %@ pendant que ces points diminuaient."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso è salito di %@ kg mentre questi punti calavano."
+            "value" : "Il tuo peso è salito di %@ mentre questi punti calavano."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga wzrosła o %@ kg, podczas gdy te miejsca zmalały."
+            "value" : "Twoja waga wzrosła o %@, podczas gdy te miejsca zmalały."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso subiu %@ kg enquanto estes pontos desceram."
+            "value" : "O seu peso subiu %@ enquanto estes pontos desceram."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес вырос на %@ кг, пока эти точки уменьшались."
+            "value" : "Ваш вес вырос на %@, пока эти точки уменьшались."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重上升了 %@ 公斤，而这些部位在缩小。"
+            "value" : "你的体重上升了 %@，而这些部位在缩小。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重上升了 %@ 公斤，而這些部位在縮小。"
+            "value" : "你的體重上升了 %@，而這些部位在縮小。"
           }
         }
       }
     },
-    "Your weight is up %@ kg, and the tape agrees — the sites you are training are growing with it." : {
+    "Your weight is up %@, and the tape agrees — the sites you are training are growing with it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht ist um %@ kg gestiegen, und das Maßband bestätigt es — die Stellen, die du trainierst, wachsen mit."
+            "value" : "Dein Gewicht ist um %@ gestiegen, und das Maßband bestätigt es — die Stellen, die du trainierst, wachsen mit."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso ha subido %@ kg, y la cinta lo confirma: los puntos que entrenas crecen con él."
+            "value" : "Tu peso ha subido %@, y la cinta lo confirma: los puntos que entrenas crecen con él."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a monté de %@ kg, et le mètre le confirme : les points que vous entraînez grossissent avec."
+            "value" : "Votre poids a monté de %@, et le mètre le confirme : les points que vous entraînez grossissent avec."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso è salito di %@ kg, e il metro lo conferma: i punti che alleni crescono con lui."
+            "value" : "Il tuo peso è salito di %@, e il metro lo conferma: i punti che alleni crescono con lui."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga wzrosła o %@ kg, a taśma to potwierdza — miejsca, które trenujesz, rosną razem z nią."
+            "value" : "Twoja waga wzrosła o %@, a taśma to potwierdza — miejsca, które trenujesz, rosną razem z nią."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso subiu %@ kg, e a fita confirma: os pontos que treina estão a crescer com ele."
+            "value" : "O seu peso subiu %@, e a fita confirma: os pontos que treina estão a crescer com ele."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес вырос на %@ кг, и лента это подтверждает: точки, которые вы тренируете, растут вместе с ним."
+            "value" : "Ваш вес вырос на %@, и лента это подтверждает: точки, которые вы тренируете, растут вместе с ним."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重上升了 %@ 公斤，皮尺也印证了这一点——你训练的部位随之增长。"
+            "value" : "你的体重上升了 %@，皮尺也印证了这一点——你训练的部位随之增长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重上升了 %@ 公斤，皮尺也印證了這一點——你訓練的部位隨之增長。"
+            "value" : "你的體重上升了 %@，皮尺也印證了這一點——你訓練的部位隨之增長。"
           }
         }
       }
     },
-    "Your weight is up %@ kg, and the tape went both ways — some sites growing while others came down." : {
+    "Your weight is up %@, and the tape went both ways — some sites growing while others came down." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Gewicht ist um %@ kg gestiegen, und das Maßband ging in beide Richtungen — manche Stellen wachsen, während andere heruntergingen."
+            "value" : "Dein Gewicht ist um %@ gestiegen, und das Maßband ging in beide Richtungen — manche Stellen wachsen, während andere heruntergingen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu peso ha subido %@ kg, y la cinta fue en ambos sentidos: unos puntos crecen mientras otros bajan."
+            "value" : "Tu peso ha subido %@, y la cinta fue en ambos sentidos: unos puntos crecen mientras otros bajan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre poids a monté de %@ kg, et le mètre est allé dans les deux sens : certains points grossissent tandis que d'autres diminuent."
+            "value" : "Votre poids a monté de %@, et le mètre est allé dans les deux sens : certains points grossissent tandis que d'autres diminuent."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo peso è salito di %@ kg, e il metro è andato in entrambe le direzioni: alcuni punti crescono mentre altri calano."
+            "value" : "Il tuo peso è salito di %@, e il metro è andato in entrambe le direzioni: alcuni punti crescono mentre altri calano."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja waga wzrosła o %@ kg, a taśma poszła w obie strony — jedne miejsca rosną, inne maleją."
+            "value" : "Twoja waga wzrosła o %@, a taśma poszła w obie strony — jedne miejsca rosną, inne maleją."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu peso subiu %@ kg, e a fita foi nos dois sentidos: alguns pontos a crescer enquanto outros desceram."
+            "value" : "O seu peso subiu %@, e a fita foi nos dois sentidos: alguns pontos a crescer enquanto outros desceram."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш вес вырос на %@ кг, и лента пошла в обе стороны: одни точки растут, другие уменьшаются."
+            "value" : "Ваш вес вырос на %@, и лента пошла в обе стороны: одни точки растут, другие уменьшаются."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的体重上升了 %@ 公斤，皮尺则两个方向都有——有些部位在增长，有些在缩小。"
+            "value" : "你的体重上升了 %@，皮尺则两个方向都有——有些部位在增长，有些在缩小。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的體重上升了 %@ 公斤，皮尺則兩個方向都有——有些部位在增長，有些在縮小。"
+            "value" : "你的體重上升了 %@，皮尺則兩個方向都有——有些部位在增長，有些在縮小。"
           }
         }
       }
@@ -628323,7 +628207,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge-Basislinie zurücksetzen"
+            "value" : "Basislinie der Erholung zurücksetzen"
           }
         },
         "es" : {
@@ -637425,7 +637309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Eine neue Basislinie gilt überall.** Nach „Charge-Basislinie neu kalibrieren“ vergleichen Momentum, die Kennzahlen-Kacheln und Stress mit der neuen Basislinie statt mit den alten Nächten."
+            "value" : "**Eine neue Basislinie gilt überall.** Nach „Basislinie der Erholung neu kalibrieren“ vergleichen Momentum, die Kennzahlen-Kacheln und Stress mit der neuen Basislinie statt mit den alten Nächten."
           }
         },
         "es" : {

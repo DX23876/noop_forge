@@ -93,6 +93,21 @@ enum CoreSql {
         }
     }
 
+    /// Files a Health Connect import's rows (`HealthConnectRows`): `{"changed": {"workout": [{"startTs": …}]}}`, the
+    /// keys of the rows that were new or changed. Nothing is written on an error.
+    static func storeHealthConnect(_ args: [String: Any]) async -> String {
+        guard let writer = ShadowSession.storeAndPath?.0.registryWriter else { return #"{"error":"noStore"}"# }
+        let input = (args["rows"] as? [String: Any] ?? [:]).compactMapValues { value in
+            (value as? [[String: Any]])?.map { $0.mapValues(databaseValue) }
+        }
+        do {
+            let changed = try await HealthConnectRows.store(input, in: writer)
+            return encode(["changed": changed.mapValues { rows in rows.map { $0.mapValues(json) } }])
+        } catch {
+            return encode(["error": "sql", "detail": String(describing: error)])
+        }
+    }
+
     static func statement(_ args: [String: Any]) -> Statement? {
         guard let sql = args["sql"] as? String, !sql.isEmpty else { return nil }
         let values = (args["args"] as? [Any] ?? []).map(databaseValue)

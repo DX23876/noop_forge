@@ -85,8 +85,8 @@ struct DietProgressCard: View {
         case .hold(let h):
             if h.inRange {
                 return h.weeksInRange >= 1
-                    ? String(localized: "Within a kilogram of \(DietText.kg(h.startKg)) for \(h.weeksInRange) weeks.")
-                    : String(localized: "Within a kilogram of \(DietText.kg(h.startKg)).")
+                    ? String(localized: "Within \(DietText.kg(DietProgress.holdBandKg)) of \(DietText.kg(h.startKg)) for \(h.weeksInRange) weeks.")
+                    : String(localized: "Within \(DietText.kg(DietProgress.holdBandKg)) of \(DietText.kg(h.startKg)).")
             }
             return String(localized: "Your trend is at \(DietText.kg(h.trendKg)), \(DietText.kg(abs(h.trendKg - h.startKg))) from where you started.")
         }

@@ -164,6 +164,23 @@ final class SleepNightEditTests: XCTestCase {
         XCTAssertEqual(gone?.endTs, wake)
     }
 
+    /// A pass that ran between the deletion and the undo must not cost the wearer their correction.
+    func testUndoBringsBackACorrectionAfterTheNightWasDetectedAgain() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        let group = await SleepNightEdit.rows(store: store, ownerIds: ownerIds,
+                                              keys: [.init(deviceId: computed, startTs: bed)])
+        _ = await SleepNightEdit.editTimes(store: store, ownerIds: ownerIds, group: group,
+                                           newStartTs: bed, newEndTs: wake - 3_600, now: now,
+                                           restage: { _, _ in nil })
+        let retired = await SleepNightEdit.deleteNight(store: store, ownerIds: ownerIds, detectedStartTs: bed)
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        await SleepNightEdit.restore(store: store, rows: [try XCTUnwrap(retired)])
+        let back = try await storedRow(store, computed, bed)
+        XCTAssertEqual(back?.endTs, wake - 3_600)
+        XCTAssertEqual(back?.userEdited, true)
+    }
+
     func testRetiringANightThatIsNotThereSaysSo() async throws {
         let store = try await WhoopStore.inMemory()
         let answer = await SleepNightEdit.deleteNight(store: store, ownerIds: ownerIds, detectedStartTs: bed)

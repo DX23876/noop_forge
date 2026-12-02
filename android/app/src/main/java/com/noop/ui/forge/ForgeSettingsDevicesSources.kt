@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CallSplit
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeviceHub
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -45,8 +46,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Devices and data sources: everything that feeds NOOP, and which source each of today's values uses. The iOS page
- * also lists Apple Health and Mi Band. Health Connect and the Mi Band import are cards of Data sources on Android, so
- * they have no row of their own here.
+ * also lists Mi Band. Health Connect and the Mi Band import are cards of Data sources on Android, so they have no row
+ * of their own here; Apple Health shows the history imported from a phone's health store.
  */
 @Composable
 internal fun DevicesSourcesSettings(onOpen: (ForgeSettingsSub) -> Unit) {
@@ -57,6 +58,9 @@ internal fun DevicesSourcesSettings(onOpen: (ForgeSettingsSub) -> Unit) {
         HubDivider()
         HubRow(Icons.Rounded.CallSplit, indigo, stringResource(R.string.fsp2_ds_title),
                stringResource(R.string.fsp2_ds_detail)) { onOpen(ForgeSettingsSub.DataSources) }
+        HubDivider()
+        HubRow(Icons.Rounded.Favorite, ForgeTokens.Color.systemRed.resolve(), stringResource(R.string.nav_apple_health),
+               stringResource(R.string.fsp2_apple_health_detail)) { onOpen(ForgeSettingsSub.AppleHealth) }
     }
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
         HubRow(Icons.Rounded.Layers, ForgeTokens.Color.systemPurple.resolve(), stringResource(R.string.fsp2_values_title),

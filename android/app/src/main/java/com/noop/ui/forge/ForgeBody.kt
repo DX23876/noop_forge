@@ -216,7 +216,7 @@ private fun BodyDevelopmentCard(b: CoreBody.Snapshot, window: Int, onWindow: (In
 /** The tape read against the scale, in whichever direction the wearer is going (iOS `weightContextText`). */
 @Composable
 private fun weightContext(weightKg: Double, lostCm: Double, gainedCm: Double): String {
-    val kg = one(kotlin.math.abs(weightKg))
+    val weight = weightLabel(kotlin.math.abs(weightKg), com.noop.ui.UnitPrefs.system(LocalContext.current))
     val id = when {
         kotlin.math.abs(weightKg) < 0.4 -> when {
             lostCm > 0 && gainedCm > 0 -> R.string.body_ctx_0
@@ -232,7 +232,7 @@ private fun weightContext(weightKg: Double, lostCm: Double, gainedCm: Double): S
         gainedCm > 0 -> R.string.body_ctx_7
         else -> R.string.body_ctx_8
     }
-    return stringResource(id, kg)
+    return stringResource(id, weight)
 }
 
 /** One site with a bar diverging from a centre line; direction lives in the geometry, never in a colour. */

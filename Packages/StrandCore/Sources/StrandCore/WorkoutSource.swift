@@ -82,6 +82,13 @@ public enum WorkoutSource: Equatable, Sendable {
     /// The camelCase splitter shared by the display and KEY paths. Deliberately NOT localized: the
     /// key path below must be locale-stable.
     public static func splitCamelCase(_ sport: String) -> String {
+        // A catalogue name is already written as it should read ("CrossFit", "Hurling/Camogie").
+        catalogueNames.contains(sport) ? sport : splitWords(sport)
+    }
+
+    private static let catalogueNames = Set(WorkoutCatalog.all.map(\.name))
+
+    private static func splitWords(_ sport: String) -> String {
         if sport.isEmpty || sport.contains(" ") { return sport }
         var out = ""
         var prev: Character?
@@ -366,7 +373,7 @@ public enum WorkoutSource: Equatable, Sendable {
 
     /// "strength_training" / "strengthTraining" -> "Strength Training"; "walking" -> "Walking".
     public static func ouraSport(_ activity: String) -> String {
-        let spaced = splitCamelCase(activity.replacingOccurrences(of: "_", with: " ")
+        let spaced = splitWords(activity.replacingOccurrences(of: "_", with: " ")
             .replacingOccurrences(of: "-", with: " "))
         let words = spaced.split(separator: " ").map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }
         return words.isEmpty ? "Workout" : words.joined(separator: " ")

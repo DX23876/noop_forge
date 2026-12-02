@@ -241,7 +241,11 @@ private fun valueText(m: ChangeSummary.Measure, v: Double, effort: (Double) -> S
     else -> when (m.key) {
         "sleep_consistency" -> "${Math.round(v)} %"
         "stress" -> "%.1f".format(java.util.Locale.getDefault(), v)
-        "weight" -> stringResource(R.string.forge_pair_words, "%.1f".format(java.util.Locale.getDefault(), v), "kg")
+        "weight" -> {
+            val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+            stringResource(R.string.forge_pair_words, "%.1f".format(java.util.Locale.getDefault(), com.noop.ui.UnitFormatter.mass(v, units)),
+                           com.noop.ui.UnitFormatter.massUnit(units))
+        }
         else -> Math.round(v).toString()
     }
 }

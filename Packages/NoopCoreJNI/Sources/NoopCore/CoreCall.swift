@@ -770,6 +770,7 @@ public enum CoreCall {
         case "energy.recordIntake":
             guard let kcal = (args["kcal"] as? NSNumber)?.doubleValue else { return #"{"error":"invalid"}"# }
             return ok(await CoreEnergyPlan.recordIntake(store: store, kcal: kcal))
+        case "healthConnect.store": return await CoreSql.storeHealthConnect(args)
         case "healthConnect.workoutHeartRate":
             // Health Connect sessions' heart rate, filed by the minute beside each session, then their Effort from
             // the shared fill (`WorkoutHeartRateFills.fillHealthConnect`), as iOS fills Apple Health's workouts.

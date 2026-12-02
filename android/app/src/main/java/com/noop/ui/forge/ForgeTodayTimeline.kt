@@ -297,10 +297,11 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit) {
                             e.reading.averageHr?.toString(), "bpm")
                 }
                 is TodayTimeline.Entry.Weight -> RailRow(time(context, e.endTs), Forge.colors.rest, last) {
+                    val units = UnitPrefs.system(context)
                     FactRow(Icons.Rounded.MonitorWeight, Forge.colors.rest, stringResource(R.string.forge_tl_weight),
                             e.change30?.let { c -> stringResource(R.string.forge_tl_weight_30,
-                                (if (c >= 0) "+" else "−") + "%.1f kg".format(java.util.Locale.getDefault(), kotlin.math.abs(c))) } ?: "",
-                            "%.1f".format(java.util.Locale.getDefault(), e.kg), "kg")
+                                (if (c >= 0) "+" else "−") + "%.1f %s".format(java.util.Locale.getDefault(), kotlin.math.abs(UnitFormatter.mass(c, units)), UnitFormatter.massUnit(units))) } ?: "",
+                            "%.1f".format(java.util.Locale.getDefault(), UnitFormatter.mass(e.kg, units)), UnitFormatter.massUnit(units))
                 }
                 is TodayTimeline.Entry.Coach -> RailRow(time(context, e.endTs), Forge.colors.accent, last) {
                     CoachNoteCard(e.note, onWhy = { why = e.note })

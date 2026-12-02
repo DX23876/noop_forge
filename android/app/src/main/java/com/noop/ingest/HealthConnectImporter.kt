@@ -490,7 +490,7 @@ object HealthConnectImporter {
             )
             // A failure is the import's failure, as it always was: a read that could not be completed
             // leaves a window half imported, and reporting the rest as a success would hide that.
-            if (summary.counts.isEmpty() && summary.message != NOTHING_FOUND) {
+            if (summary.failed) {
                 failure = summary
                 break
             }
@@ -1135,38 +1135,23 @@ object HealthConnectImporter {
             }
         }
 
-        // Persist. Register the devices we write under so name() lookups resolve.
+        // Persist. Only rows that are new or changed are written and counted: the window is read again on every
+        // import, and the shared core compares what was read with what is stored (`HealthConnectRows`, #72).
         ImportProgress.step(context, ImportProgress.Step.SAVING)
+        val changed: com.noop.core.CoreHealthConnect.Changed
+        val sleepRows: List<SleepSession>
         try {
-            if (appleRows.isNotEmpty()) {
-                repo.upsertDevice(HC_DEVICE, name = "Health Connect")
-                repo.upsertAppleDaily(appleRows)
-            }
             // The phone's steps per hour, for the core's gap rule. Same #589 de-overlap as the day total:
             // the MAX source for an hour, never the sum across sources. Only from a read that finished,
-            // since an hour's row is replaced and a partial one would write over a complete figure.
+            // since a partial one would write over a complete figure.
             val hourRows = if (!stepsReadOk) emptyList() else stepsByHourBySource.mapNotNull { (hour, bySource) ->
                 val steps = maxSourceLong(bySource)
                 if (steps > 0L) AppleStepHour(deviceId = HC_DEVICE, ts = hour, steps = steps.toInt()) else null
             }
-            if (hourRows.isNotEmpty()) {
+            if (appleRows.isNotEmpty() || hourRows.isNotEmpty() || workouts.isNotEmpty()) {
                 repo.upsertDevice(HC_DEVICE, name = "Health Connect")
-                repo.upsertAppleStepHours(hourRows)
             }
-            if (metricSeriesRows.isNotEmpty()) repo.upsertMetricSeries(metricSeriesRows)
-            if (dailyRows.isNotEmpty()) {
-                repo.upsertDevice(WHOOP, name = "WHOOP")
-                repo.upsertDailyMetrics(dailyRows)
-            }
-            // #983: write the collected sleep sessions under WHOOP, but ONLY for days the strap does not
-            // already cover (same guard as the daily rows) so a real strap night is never shadowed.
-            val sleepRows = hcSleepSessions
-                .filter { it.first !in coveredDays && window.owns(it.first) }
-                .map { it.second }
-            if (sleepRows.isNotEmpty()) {
-                repo.upsertDevice(WHOOP, name = "WHOOP")
-                repo.upsertSleepSessions(sleepRows)
-            }
+            if (dailyRows.isNotEmpty()) repo.upsertDevice(WHOOP, name = "WHOOP")
             if (workouts.isNotEmpty()) {
                 // Sessions imported before 2026-11-11 stored the provider's title as their sport (`exerciseName`).
                 // The sport is part of a workout's key, so the corrected row would sit beside the old one: the
@@ -1174,8 +1159,23 @@ object HealthConnectImporter {
                 val stale = legacyTitleRows(repo.workouts(HC_DEVICE, workouts.minOf { it.startTs }, workouts.maxOf { it.startTs }, limit = 100_000),
                                             workouts)
                 stale.forEach { repo.deleteWorkout(it) }
-                repo.upsertWorkouts(workouts)
-                fileWorkoutHeartRate(context, workouts, workoutSamples)
+            }
+            changed = com.noop.core.CoreHealthConnect.store(appleRows, hourRows, metricSeriesRows, dailyRows, workouts)
+            // #983: write the collected sleep sessions under WHOOP, but ONLY for days the strap does not
+            // already cover (same guard as the daily rows) so a real strap night is never shadowed.
+            sleepRows = changedSleep(
+                hcSleepSessions.filter { it.first !in coveredDays && window.owns(it.first) }.map { it.second },
+            ) { start -> repo.sleepSessionsForDevice(WHOOP, start, start, limit = 1).firstOrNull() }
+            if (sleepRows.isNotEmpty()) {
+                repo.upsertDevice(WHOOP, name = "WHOOP")
+                repo.upsertSleepSessions(sleepRows)
+            }
+            if (workouts.isNotEmpty()) {
+                // Two records of one session are one row; the longer one's heart rate stands for it.
+                val longest = workouts.indices.groupBy { workouts[it].startTs to workouts[it].sport }
+                    .map { (_, same) -> same.maxBy { workouts[it].endTs } }
+                fileWorkoutHeartRate(context, longest.map { workouts[it] },
+                                     longest.mapIndexed { i, from -> i to workoutSamples[from].orEmpty() }.toMap())
             }
         } catch (e: Exception) {
             ImportProgress.problem(context, kindKey = null, reason = e.message ?: e::class.java.simpleName)
@@ -1190,16 +1190,19 @@ object HealthConnectImporter {
         // where it sees the whole import rather than one month. [importAll] makes that one call.
 
         val counts = buildMap {
-            if (appleRows.isNotEmpty()) put("appleDaily", appleRows.size)
-            if (dailyRows.isNotEmpty()) put("dailyMetric", dailyRows.size)
-            if (workouts.isNotEmpty()) put("workout", workouts.size)
+            if (changed.days.isNotEmpty()) put("appleDaily", changed.days.size)
+            if (changed.metricDays.isNotEmpty()) put("dailyMetric", changed.metricDays.size)
+            // Weight and BMI travel with their day's row above and are not counted a second time.
+            if (changed.measurements > 0) put("metricSeries", changed.measurements)
+            if (sleepRows.isNotEmpty()) put("sleepSession", sleepRows.size)
+            if (changed.workouts.isNotEmpty()) put("workout", changed.workouts.size)
         }
 
-        // Day range across everything we touched (aggregates + workout start days).
+        // Day range across everything that changed (aggregates + workout start days).
         val touchedDays = sortedSetOf<String>().apply {
-            addAll(appleRows.map { it.day })
-            addAll(dailyRows.map { it.day })
-            addAll(workoutDays)   // #1002: same keys the workouts were bucketed under
+            addAll(changed.days)
+            addAll(changed.metricDays)
+            workouts.forEachIndexed { i, w -> if ((w.startTs to w.sport) in changed.workouts) add(workoutDays[i]) }
         }
         val firstDay = touchedDays.firstOrNull()
         val lastDay = touchedDays.lastOrNull()
@@ -1823,6 +1826,21 @@ object HealthConnectImporter {
                 .put("maxHR", com.noop.ui.ProfileStore.from(context).hrMax.toDouble())
             com.noop.core.SwiftCore.call("healthConnect.workoutHeartRate", args.toString())
         }
+    }
+
+    /**
+     * The sleep sessions that are new or would change the stored night. A stored night keeps what the app derived for
+     * it (vitals, efficiency), and a poorer read never counts as a change ([SleepSessionUpsertPolicy]).
+     */
+    internal suspend fun changedSleep(
+        fresh: List<SleepSession>,
+        stored: suspend (Long) -> SleepSession?,
+    ): List<SleepSession> = fresh.mapNotNull { read ->
+        val night = stored(read.startTs) ?: return@mapNotNull read
+        val merged = com.noop.data.SleepSessionUpsertPolicy.merge(night, read) ?: return@mapNotNull null
+        if (merged.endTs == night.endTs && merged.stagesJSON == night.stagesJSON) return@mapNotNull null
+        read.copy(efficiency = night.efficiency, restingHr = night.restingHr, avgHrv = night.avgHrv,
+                  stagingSparse = night.stagingSparse)
     }
 
     /**

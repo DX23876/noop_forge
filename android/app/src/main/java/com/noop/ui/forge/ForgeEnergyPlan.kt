@@ -234,12 +234,12 @@ private fun TargetCard(p: CoreEnergyPlan.Plan, onRate: (Double) -> Unit) {
     val rate = p.targetKgPerWeek
     val label = when {
         rate == 0.0 -> stringResource(R.string.forge_energy_hold)
-        rate < 0 -> stringResource(R.string.forge_energy_lose, kg(-rate))
-        else -> stringResource(R.string.forge_energy_gain, kg(rate))
+        rate < 0 -> stringResource(R.string.forge_energy_lose, rateText(-rate))
+        else -> stringResource(R.string.forge_energy_gain, rateText(rate))
     }
     ForgeTitledCard(title = null, blurb = null) {
         SettingRow(label) {
-            Stepper(kg(rate), onMinus = { onRate((rate - 0.25).coerceAtLeast(-1.0)) }, onPlus = { onRate((rate + 0.25).coerceAtMost(0.5)) })
+            Stepper(rateText(rate), onMinus = { onRate((rate - 0.25).coerceAtLeast(-1.0)) }, onPlus = { onRate((rate + 0.25).coerceAtMost(0.5)) })
         }
         val delta = p.dailyDeltaKcal
         Text(when {
@@ -312,5 +312,11 @@ private fun Choice(title: String, detail: String? = null, selected: Boolean, ena
     }
 }
 
-private fun kg(v: Double): String =
-    NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }.format(v)
+/** A weekly rate (stored kg) in the wearer's own unit. The steps stay the stored quarter of a kilogram. */
+@Composable
+private fun rateText(kg: Double): String {
+    val units = com.noop.ui.UnitPrefs.system(androidx.compose.ui.platform.LocalContext.current)
+    val value = NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
+        .format(com.noop.ui.UnitFormatter.mass(kg, units))
+    return "$value ${com.noop.ui.UnitFormatter.massUnit(units)}"
+}

@@ -79,8 +79,7 @@ import kotlin.math.roundToInt
 /**
  * Fork (DX23876), Android plan E-3e/E-3f: the More tab. The strap (link state, battery, last sync, connect and
  * pairing through the app's view model), `.noopbak` export and import of the core's store (the same format
- * and checks as the Apple apps), sharing the strap log for a bug report, the version and the way back to the
- * classic screens for what the Forge screens do not cover yet.
+ * and checks as the Apple apps), sharing the strap log for a bug report and the version.
  */
 @Composable
 fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {

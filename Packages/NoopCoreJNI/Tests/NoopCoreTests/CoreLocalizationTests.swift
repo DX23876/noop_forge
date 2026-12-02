@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import XCTest
 @testable import NoopCore
 
@@ -8,6 +9,18 @@ final class CoreLocalizationTests: XCTestCase {
     override func tearDown() {
         CoreLocalization.load(nil, language: nil)
         super.tearDown()
+    }
+
+    /// Foods are named in the host's language; German only where the host says so (discussion 70).
+    func testTheFoodCatalogueFollowsTheHostsLanguage() {
+        let saved = FoodCatalog.nameLanguage
+        defer { FoodCatalog.nameLanguage = saved }
+        CoreLocalization.load(nil, language: "en-US")
+        XCTAssertEqual(FoodCatalog.nameLanguage, "en")
+        CoreLocalization.load(nil, language: "de")
+        XCTAssertEqual(FoodCatalog.nameLanguage, "de")
+        CoreLocalization.load(nil, language: nil)
+        XCTAssertEqual(FoodCatalog.nameLanguage, "en")
     }
 
     func testKeysMatchTheAppleCatalogForms() {

@@ -56,6 +56,12 @@ internal fun logicalDayKeyNow(
 ): String = logicalDayNow(zone, rolloverHour).toString()
 
 /**
+ * Whether a running day total last stored for [day] is today's (iOS `Repository.isRunningDay`): a total still being
+ * counted has no older figure to stand in for it (DX23876/noop#63). Until the day rolls the evening before is today.
+ */
+internal fun isRunningDay(day: String?, today: String = logicalDayKeyNow()): Boolean = day != null && day >= today
+
+/**
  * Start-of-logical-day as an epoch second in [zone] — the anchor for the Today HR-trend window so it
  * spans from the logical day's 00:00 (its real calendar midnight) rather than restarting at the new
  * calendar midnight while we're still showing yesterday's logical day in the small hours. (#144)

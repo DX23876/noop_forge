@@ -28,6 +28,7 @@ enum CoreDietPlan {
         var leftKg: Double?
         var inRange: Bool?
         var weeksInRange: Int?
+        var holdBandKg = DietProgress.holdBandKg
         var weightSteady: Bool?
         var working: Bool?
         var bodyFatChange: Double?

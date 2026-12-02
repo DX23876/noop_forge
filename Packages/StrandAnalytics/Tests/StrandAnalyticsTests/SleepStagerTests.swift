@@ -1113,6 +1113,31 @@ final class SleepStagerTests: XCTestCase {
         XCTAssertEqual(asleep.count, 2, "a block with a clear dip stays sleep")
     }
 
+    /// #60, the reported shape: the sofa ends 20 minutes before the night and the heart rate has already dipped, so
+    /// only the strap's own band state tells the two apart.
+    func testTheStrapsOwnVerdictDropsASofaEveningCloseToTheNight() {
+        let dayStart = startAtHour(7), dayDur = 15 * 3_600
+        let sofaStart = dayStart + dayDur, sofaDur = 95 * 60
+        let upStart = sofaStart + sofaDur, upDur = 25 * 60
+        let nightStart = upStart + upDur, nightDur = 7 * 3_600
+        let grav = activeGravity(start: dayStart, durationS: dayDur) + stillGravity(start: sofaStart, durationS: sofaDur)
+            + activeGravity(start: upStart, durationS: upDur) + stillGravity(start: nightStart, durationS: nightDur)
+        let hr = hrStream(start: dayStart, durationS: dayDur, bpm: 72) + hrStream(start: sofaStart, durationS: sofaDur, bpm: 58)
+            + hrStream(start: upStart, durationS: upDur, bpm: 72) + hrStream(start: nightStart, durationS: nightDur, bpm: 50)
+        func band(sofa: Int, night: Int) -> [(ts: Int, state: Int)] {
+            (sofaStart..<upStart).map { ($0, sofa) } + (nightStart..<(nightStart + nightDur)).map { ($0, night) }
+        }
+        func starts(_ b: [(ts: Int, state: Int)]) -> [Int] {
+            SleepStager.detectSleep(hr: hr, gravity: grav, bandSleepState: b).map(\.start)
+        }
+        let dropped = starts(band(sofa: 0, night: 2))
+        XCTAssertEqual(dropped.count, 1, "the strap scored the sofa awake")
+        XCTAssertGreaterThanOrEqual(dropped.first ?? 0, nightStart - 10 * 60)
+        for kept in [band(sofa: 2, night: 2), band(sofa: 0, night: 0), []] {
+            XCTAssertLessThan(starts(kept).first ?? .max, upStart, "asleep, a silent strap or no strap state keeps it")
+        }
+    }
+
     func testTheEveningGuardNeedsAFollowingNightAndAnEveningCentre() {
         let evening = SleepStager.Period(stage: "sleep", start: startAtHour(21), end: startAtHour(21) + 100 * 60)
         let night = SleepStager.Period(stage: "sleep", start: startAtHour(24) + 40 * 60, end: startAtHour(31))
