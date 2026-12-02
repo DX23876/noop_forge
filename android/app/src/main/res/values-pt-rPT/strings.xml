@@ -2992,8 +2992,6 @@
     <string name="forge_about_section">Sobre</string>
     <string name="forge_version">Versão %1$s</string>
     <string name="forge_privacy">Tudo fica neste dispositivo. Sem conta, sem servidor.</string>
-    <string name="forge_classic_screens">Ecrãs clássicos</string>
-    <string name="forge_classic_screens_detail">Volta aos ecrãs anteriores para o que os novos ainda não cobrem.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Ligado</string>
     <string name="forge_strap_searching">A procurar…</string>
@@ -7736,6 +7734,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp2_chrv_nights_note">Regista só nas horas de silêncio (das 22:00 às 07:00 por predefinição), o que reduz para cerca de metade o gasto de bateria. O stress diurno e as sestas têm menos leituras. Para uma leitura de dia, use \"Faça uma leitura da VFC\" em Em direto.</string>
     <string name="fsp2_power_blurb">A pulseira continua a guardar os dados sozinha, por isso nada se perde — o NOOP apenas fala com ela menos vezes para durar até a poderes carregar.</string>
     <string name="fsp2_values_title">Valores por fonte</string>
+    <string name="fsp2_apple_health_detail">Sincronização, histórico e permissões</string>
     <string name="fsp2_values_detail">De que dispositivo vem cada valor de hoje</string>
     <string name="fsp2_ds_title">Fontes de dados</string>
     <string name="fsp2_ds_detail">Importações, exportações e apps ligadas</string>

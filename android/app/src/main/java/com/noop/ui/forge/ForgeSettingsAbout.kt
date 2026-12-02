@@ -441,11 +441,4 @@ internal fun AboutSection(onOpen: (ForgeSettingsSub) -> Unit) {
         Text(stringResource(R.string.l10n_settings_screen_open_source_ble_reverse_engineering_work_40062271),
              style = Forge.type.footnote, color = colors.textSecondary)
     }
-    SettingsCard(title = null, blurb = null) {
-        // The classic screens stay one switch away for what the Forge screens do not cover; their Settings switch back.
-        LinkRow(stringResource(R.string.forge_classic_screens), stringResource(R.string.forge_classic_screens_detail)) {
-            ForgeUi.setEnabled(context, false)
-            ForgeUi.restart(context)
-        }
-    }
 }

@@ -2999,8 +2999,6 @@
     <string name="forge_about_section">À propos</string>
     <string name="forge_version">Version %1$s</string>
     <string name="forge_privacy">Tout reste sur cet appareil. Pas de compte, pas de serveur.</string>
-    <string name="forge_classic_screens">Écrans classiques</string>
-    <string name="forge_classic_screens_detail">Revient aux écrans précédents pour ce que les nouveaux ne couvrent pas encore.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Connecté</string>
     <string name="forge_strap_searching">Recherche…</string>
@@ -7741,6 +7739,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="fsp2_chrv_nights_note">N\'enregistre que pendant vos heures calmes (22:00 à 07:00 par défaut), ce qui divise environ par deux la consommation. Le stress de jour et les siestes ont moins de mesures. Pour une mesure de jour, utilisez « Effectuer une lecture de VFC » dans En direct.</string>
     <string name="fsp2_power_blurb">Le bracelet continue d’enregistrer ses données de son côté, donc rien n’est perdu — NOOP lui parle simplement moins souvent pour qu’il tienne jusqu’à la recharge.</string>
     <string name="fsp2_values_title">Valeurs par source</string>
+    <string name="fsp2_apple_health_detail">Synchronisation, historique et autorisations</string>
     <string name="fsp2_values_detail">De quel appareil vient chaque valeur du jour</string>
     <string name="fsp2_ds_title">Sources de données</string>
     <string name="fsp2_ds_detail">Imports, exports et apps connectées</string>

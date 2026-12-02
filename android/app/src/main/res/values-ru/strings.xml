@@ -2895,8 +2895,6 @@
     <string name="forge_about_section">О приложении</string>
     <string name="forge_version">Версия %1$s</string>
     <string name="forge_privacy">Всё остаётся на этом устройстве. Без аккаунта и сервера.</string>
-    <string name="forge_classic_screens">Классические экраны</string>
-    <string name="forge_classic_screens_detail">Возвращает прежние экраны для того, что новые ещё не умеют.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Подключено</string>
     <string name="forge_strap_searching">Поиск…</string>
@@ -7759,6 +7757,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="fsp2_chrv_nights_note">Записывает только в тихие часы (по умолчанию с 22:00 до 07:00), что примерно вдвое снижает расход заряда. Дневной стресс и дневной сон получают меньше замеров. Для замера днём используйте «Сделать измерение ВСР» на экране «В реальном времени».</string>
     <string name="fsp2_power_blurb">Браслет продолжает копить данные сам, поэтому ничего не теряется — NOOP просто обращается к нему реже, чтобы его хватило до зарядки.</string>
     <string name="fsp2_values_title">Значения по источникам</string>
+    <string name="fsp2_apple_health_detail">Синхронизация, история и разрешения</string>
     <string name="fsp2_values_detail">С какого устройства каждое значение за сегодня</string>
     <string name="fsp2_ds_title">Источники данных</string>
     <string name="fsp2_ds_detail">Импорт, экспорт и подключённые приложения</string>

@@ -2968,8 +2968,6 @@
     <string name="forge_about_section">Informazioni</string>
     <string name="forge_version">Versione %1$s</string>
     <string name="forge_privacy">Tutto resta su questo dispositivo. Nessun account, nessun server.</string>
-    <string name="forge_classic_screens">Schermate classiche</string>
-    <string name="forge_classic_screens_detail">Torna alle schermate precedenti per ciò che le nuove non coprono ancora.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Connesso</string>
     <string name="forge_strap_searching">Ricerca…</string>
@@ -7711,6 +7709,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="fsp2_chrv_nights_note">Registra solo nelle ore di quiete (dalle 22:00 alle 07:00 per impostazione predefinita), dimezzando circa il consumo. Stress diurno e pisolini hanno meno letture. Per una lettura di giorno usa \"Fai una lettura HRV\" in In diretta.</string>
     <string name="fsp2_power_blurb">La fascia continua a memorizzare i dati da sola, quindi non si perde nulla — NOOP comunica con lei meno spesso per farla durare finché non puoi caricarla.</string>
     <string name="fsp2_values_title">Valori per fonte</string>
+    <string name="fsp2_apple_health_detail">Sincronizzazione, cronologia e permessi</string>
     <string name="fsp2_values_detail">Da quale dispositivo arriva ogni valore di oggi</string>
     <string name="fsp2_ds_title">Sorgenti dati</string>
     <string name="fsp2_ds_detail">Importazioni, esportazioni e app collegate</string>

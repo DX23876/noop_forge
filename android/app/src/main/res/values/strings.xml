@@ -3029,8 +3029,6 @@
     <string name="forge_about_section">About</string>
     <string name="forge_version">Version %1$s</string>
     <string name="forge_privacy">Everything stays on this device. No account, no server.</string>
-    <string name="forge_classic_screens">Classic screens</string>
-    <string name="forge_classic_screens_detail">Switches back to the previous screens for what the new ones do not cover yet.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Connected</string>
     <string name="forge_strap_searching">Searching…</string>
@@ -7791,6 +7789,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="fsp2_chrv_nights_note">Records only in your quiet hours (22:00 to 07:00 by default), which roughly halves the battery cost. Daytime stress and naps get fewer readings. For a daytime reading, use \"Take an HRV reading\" on Live.</string>
     <string name="fsp2_power_blurb">The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it.</string>
     <string name="fsp2_values_title">Values by source</string>
+    <string name="fsp2_apple_health_detail">Sync, history and permissions</string>
     <string name="fsp2_values_detail">Which device each of today\'s values comes from</string>
     <string name="fsp2_ds_title">Data sources</string>
     <string name="fsp2_ds_detail">Imports, exports and connected apps</string>

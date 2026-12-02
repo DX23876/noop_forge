@@ -3016,8 +3016,6 @@
     <string name="forge_about_section">Informacje</string>
     <string name="forge_version">Wersja %1$s</string>
     <string name="forge_privacy">Wszystko zostaje na tym urządzeniu. Bez konta, bez serwera.</string>
-    <string name="forge_classic_screens">Klasyczne ekrany</string>
-    <string name="forge_classic_screens_detail">Wraca do poprzednich ekranów w sprawach, których nowe jeszcze nie obsługują.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Połączono</string>
     <string name="forge_strap_searching">Wyszukiwanie…</string>
@@ -7803,6 +7801,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="fsp2_chrv_nights_note">Zapisuje tylko w godzinach ciszy (domyślnie od 22:00 do 07:00), co mniej więcej o połowę zmniejsza zużycie baterii. Stres w dzień i drzemki mają mniej pomiarów. Do pomiaru w dzień użyj „Wykonaj odczyt HRV” na ekranie Na żywo.</string>
     <string name="fsp2_power_blurb">Opaska nadal zapisuje dane samodzielnie, więc nic nie ginie — NOOP po prostu rzadziej się z nią komunikuje, aby wystarczyła do naładowania.</string>
     <string name="fsp2_values_title">Wartości według źródła</string>
+    <string name="fsp2_apple_health_detail">Synchronizacja, historia i uprawnienia</string>
     <string name="fsp2_values_detail">Z którego urządzenia pochodzi każda dzisiejsza wartość</string>
     <string name="fsp2_ds_title">Źródła danych</string>
     <string name="fsp2_ds_detail">Importy, eksporty i połączone aplikacje</string>

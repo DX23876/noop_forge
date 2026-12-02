@@ -2970,8 +2970,6 @@
     <string name="forge_about_section">关于</string>
     <string name="forge_version">版本 %1$s</string>
     <string name="forge_privacy">所有数据都留在此设备上。无需账户，没有服务器。</string>
-    <string name="forge_classic_screens">经典界面</string>
-    <string name="forge_classic_screens_detail">切换回之前的界面，用于新界面尚未支持的功能。</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">已连接</string>
     <string name="forge_strap_searching">正在搜索…</string>
@@ -7680,6 +7678,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp2_chrv_nights_note">仅在安静时段记录（默认 22:00 至 07:00），电量消耗大约减半。白天压力和小睡的读数会减少。如需白天读数，请在实时页面使用“进行一次 HRV 测量”。</string>
     <string name="fsp2_power_blurb">手环会自行继续存储数据，因此不会丢失任何内容 — NOOP 只是减少与它通信的频率，帮它撑到你能充电为止。</string>
     <string name="fsp2_values_title">按来源查看数值</string>
+    <string name="fsp2_apple_health_detail">同步、历史与权限</string>
     <string name="fsp2_values_detail">今天每个数值来自哪台设备</string>
     <string name="fsp2_ds_title">数据来源</string>
     <string name="fsp2_ds_detail">导入、导出与已连接的应用</string>

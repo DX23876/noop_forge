@@ -3000,8 +3000,6 @@
     <string name="forge_about_section">Acerca de</string>
     <string name="forge_version">Versión %1$s</string>
     <string name="forge_privacy">Todo se queda en este dispositivo. Sin cuenta ni servidor.</string>
-    <string name="forge_classic_screens">Pantallas clásicas</string>
-    <string name="forge_classic_screens_detail">Vuelve a las pantallas anteriores para lo que las nuevas aún no cubren.</string>
     <string name="forge_strap_section">Strap</string>
     <string name="forge_strap_connected">Conectado</string>
     <string name="forge_strap_searching">Buscando…</string>
@@ -7744,6 +7742,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp2_chrv_nights_note">Registra solo en tus horas de silencio (de 22:00 a 07:00 por defecto), lo que reduce el consumo de batería a la mitad. El estrés diurno y las siestas tienen menos lecturas. Para una lectura de día, usa \"Tomar una lectura de VFC\" en En vivo.</string>
     <string name="fsp2_power_blurb">La banda sigue guardando los datos por su cuenta, así que no se pierde nada: NOOP simplemente habla con ella menos a menudo para que aguante hasta que puedas cargarla.</string>
     <string name="fsp2_values_title">Valores por fuente</string>
+    <string name="fsp2_apple_health_detail">Sincronización, historial y permisos</string>
     <string name="fsp2_values_detail">De qué dispositivo viene cada valor de hoy</string>
     <string name="fsp2_ds_title">Fuentes de datos</string>
     <string name="fsp2_ds_detail">Importaciones, exportaciones y apps conectadas</string>
