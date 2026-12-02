@@ -182,24 +182,10 @@ enum TrainingGuidanceText {
     /// The last seven days' training against the wearer's usual, in words: what the percent beside a verdict used
     /// to say alone.
     static func loadChange(_ percent: Double) -> String {
-        switch loadDirection(percent) {
-        case .more(let n): return String(localized: "Last seven days: \(n) % more training than usual")
-        case .less(let n): return String(localized: "Last seven days: \(n) % less training than usual")
-        case .same: return String(localized: "Last seven days: about as much training as usual")
-        }
-    }
-    /// The same change as the lane's large figure with the words under it.
-    static func loadChangeFigure(_ percent: Double) -> (figure: String, words: String) {
-        switch loadDirection(percent) {
-        case .more(let n): return (String(localized: "\(n) % more"), String(localized: "than usual"))
-        case .less(let n): return (String(localized: "\(n) % less"), String(localized: "than usual"))
-        case .same: return (String(localized: "About as much"), String(localized: "as usual"))
-        }
-    }
-    private enum LoadDirection { case more(Int), less(Int), same }
-    private static func loadDirection(_ percent: Double) -> LoadDirection {
         let n = Int(abs(percent).rounded())
-        return percent >= 15 ? .more(n) : percent <= -15 ? .less(n) : .same
+        if percent >= 15 { return String(localized: "Last seven days: \(n) % more training than usual") }
+        if percent <= -15 { return String(localized: "Last seven days: \(n) % less training than usual") }
+        return String(localized: "Last seven days: about as much training as usual")
     }
     static var ownGoalShort: String { String(localized: "Your goal") }
     static var recommendedShort: String { String(localized: "Recommended") }

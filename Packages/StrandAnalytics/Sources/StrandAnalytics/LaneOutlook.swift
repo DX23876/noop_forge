@@ -27,18 +27,8 @@ public struct LaneHeadroom: Equatable, Sendable {
     /// What can still be added before it reads "well above usual". Nil while the low-volume guard caps
     /// the lane at "above", where "well above" cannot be reached.
     public let beforeWellAbove: Double?
-    /// The load of one usual week, from the same comparison the edges come from. Nil when it is not known.
-    public let usualWeek: Double?
 
-    /// The room before "above usual" as a share of one usual week: 0.5 is half a week's training.
-    public var shareOfUsualWeek: Double? {
-        guard let usualWeek, usualWeek > 0 else { return nil }
-        return beforeAbove / usualWeek
-    }
-
-    public init(day: String, loggedToday: Double, beforeAbove: Double, beforeWellAbove: Double?,
-                usualWeek: Double? = nil) {
-        self.usualWeek = usualWeek
+    public init(day: String, loggedToday: Double, beforeAbove: Double, beforeWellAbove: Double?) {
         self.day = day
         self.loggedToday = loggedToday
         self.beforeAbove = beforeAbove
@@ -103,8 +93,7 @@ public enum LaneOutlook {
         let wellAboveLimit = current.guardState == .lowVolumeCap ? nil : limit(\.wellAbove)
         return LaneHeadroom(day: today, loggedToday: logged,
                             beforeAbove: max(0, aboveLimit - logged),
-                            beforeWellAbove: wellAboveLimit.map { max(0, $0 - logged) },
-                            usualWeek: current.trend.map { $0.baselinePerDay * 7 })
+                            beforeWellAbove: wellAboveLimit.map { max(0, $0 - logged) })
     }
 
     // MARK: - Settling

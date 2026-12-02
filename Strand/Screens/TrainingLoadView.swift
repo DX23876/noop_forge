@@ -425,14 +425,6 @@ struct TrainingLoadView: View {
         let advice = advice
         return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                // The span both lanes cover, said once, with the amounts behind the info symbol (plain words,
-                // 2026-12-02). The symbol sits here because the lanes are links.
-                HStack(alignment: .center) {
-                    Text("Last seven days").font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                    Spacer(minLength: NoopMetrics.space2)
-                    ExplainerInfoButton(title: String(localized: "Last seven days"), text: standingNote) { EmptyView() }
-                        .padding(.vertical, -NoopMetrics.space3)
-                }
                 laneLink(to: .strength) {
                     forgeLaneRow(.strength, lane: model.strength, verdict: model.strengthVerdict,
                                  goal: model.goalReadings?.strength,
@@ -472,8 +464,8 @@ struct TrainingLoadView: View {
             if let goal, goal.noteIsHeadline, let n = goal.note { return TrainingGuidanceText.note(n) }
             return (goal.map { $0.note == .goalTooNew ? $0.verdict : verdict } ?? verdict)?.label ?? "—"
         }()
-        // Laid out like Health (design round 2026-12-02, third pass): the lane and its verdict, the week against the
-        // wearer's usual as the one large figure, the bar with its scale named under it, then what it rests on.
+        // Laid out like Health (design round 2026-12-02, third pass): the lane and its verdict, the week's amount as the
+        // one large figure, the bar with its scale named under it, then the change and what it rests on in one line.
         let details = [figure, evidence].compactMap { $0 }.joined(separator: " · ")
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack(alignment: .firstTextBaseline) {
@@ -487,21 +479,10 @@ struct TrainingLoadView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
-            if let trend = lane?.trend {
-                // The change in words (owner 2026-12-02): a bare "−69 %" beside "holding" read as a contradiction,
-                // though the verdict is about the body and the percent about the week's training.
-                let change = TrainingGuidanceText.loadChangeFigure(trend.percentChange)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) { changeText(change) }
-                    VStack(alignment: .leading, spacing: 2) { changeText(change) }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(TrainingGuidanceText.loadChange(trend.percentChange)))
-            } else if let lane {
-                // No comparison yet: the amount is all there is to say.
+            if let lane {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(verbatim: Self.laneAmount(laneKind, lane))
-                        .font(StrandFont.number(34))
+                        .font(StrandFont.number(28))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .contentTransition(.numericText())
                     Text(laneKind == .strength ? String(localized: "weighted sets") : String(localized: "cardio points"))
@@ -518,6 +499,13 @@ struct TrainingLoadView: View {
                     LaneScaleLabels(usualCentre: (typical.lowerBound + typical.upperBound) / 2)
                 }
                 .accessibilityHidden(true)
+            }
+            // The load change in words (owner 2026-12-02): a bare "−69 %" beside "holding" read as a contradiction,
+            // though the verdict is about the body and the percent about the week's training.
+            if let trend = lane?.trend {
+                Text(TrainingGuidanceText.loadChange(trend.percentChange))
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if !details.isEmpty {
                 Text(details).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -550,28 +538,7 @@ struct TrainingLoadView: View {
         .contentShape(Rectangle())
     }
 
-    @ViewBuilder private func changeText(_ change: (figure: String, words: String)) -> some View {
-        Text(change.figure).font(StrandFont.number(34)).foregroundStyle(StrandPalette.textPrimary).lineLimit(1)
-            .minimumScaleFactor(0.7)
-        Text(change.words).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-    }
-
-    /// Both lanes' amounts in their own unit, with what the unit counts.
-    private var standingNote: String {
-        var parts: [String] = []
-        if let lane = model.strength {
-            parts.append(TrainingLane.strength.title + ": " + Self.laneAmount(.strength, lane) + " "
-                         + String(localized: "weighted sets"))
-        }
-        if let lane = model.cardio {
-            parts.append(TrainingLane.cardio.title + ": " + Self.laneAmount(.cardio, lane) + " "
-                         + String(localized: "cardio points"))
-        }
-        parts.append(String(localized: "Weighted sets count hard sets more than easy ones. Cardio points grow with time and heart rate. Both are compared only with your own usual."))
-        return parts.joined(separator: "\n\n")
-    }
-
-    /// The week's amount in the lane's own unit: weighted sets to one decimal, cardio points whole, with "≥" when
+    /// The week's amount as the lane's large figure: weighted sets to one decimal, cardio points whole, with "≥" when
     /// some sessions had no usable heart rate and the total is a lower bound.
     static func laneAmount(_ kind: TrainingLane, _ lane: TrainingLoadModel.Lane) -> String {
         if kind == .strength { return lane.sevenDayTotal.formatted(.number.precision(.fractionLength(1))) }
@@ -1284,7 +1251,7 @@ struct TrainingLoadView: View {
                         if NoopVisualStyle.skin == .forge {
                             Spacer(minLength: NoopMetrics.space2)
                             // The note behind the info symbol in the new design (design round 2026-12-02).
-                            ExplainerInfoButton(title: String(localized: "Room today"), text: forgeRoomNote) { EmptyView() }
+                            ExplainerInfoButton(title: String(localized: "Room today"), text: Self.roomNote) { EmptyView() }
                                 .padding(.vertical, -NoopMetrics.space3)
                         }
                     }
@@ -1319,19 +1286,6 @@ struct TrainingLoadView: View {
         }
     }
 
-    /// The note with each lane's amounts, which the tiles say as a share of a usual week.
-    private var forgeRoomNote: String {
-        let outlook = model.outlook
-        var parts: [String] = []
-        if let room = outlook.strengthRoom {
-            parts.append(TrainingLane.strength.title + ": " + Self.roomText(room, unit: String(localized: "weighted sets")))
-        }
-        if let room = outlook.cardioRoom {
-            parts.append(TrainingLane.cardio.title + ": " + Self.roomText(room, unit: String(localized: "cardio points")))
-        }
-        return (parts + [Self.roomNote]).joined(separator: "\n\n")
-    }
-
     static var roomNote: String {
         String(localized: "Where the edges of your usual week lie, in each lane's own unit. Not a target.")
     }
@@ -1361,17 +1315,8 @@ struct TrainingLoadView: View {
         }
     }
 
-    /// The room as a share of a usual week, rounded down like the amounts; the amount itself while no usual week is
-    /// known or the share rounds to nothing.
-    static func roomFigure(_ room: LaneHeadroom) -> (figure: String, words: String?) {
-        if let share = room.shareOfUsualWeek, share >= 0.01 {
-            return (Int((share * 100).rounded(.down)).formatted() + " %", String(localized: "of a usual week"))
-        }
-        return ("+" + roomAmount(room.beforeAbove), nil)
-    }
-
-    /// One lane's room as a figure: "49 % of a usual week" while there is room, else the words for where the week stands,
-    /// and when a high lane settles. The amounts are in the note.
+    /// One lane's room as a figure: "+8 weighted sets" while there is room, else the words for where the week stands,
+    /// and when a high lane settles. The same amounts and rounding as `roomText`, only laid out as a figure.
     private func roomTile(_ lane: TrainingLane, room: LaneHeadroom?, settles: String?, unit: String) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             // A fixed height, so the two figures line up although the symbols differ in height.
@@ -1385,11 +1330,11 @@ struct TrainingLoadView: View {
             }
             if let room, room.beforeAbove > 0 {
                 // The unit on its own line: beside a three-digit figure it pushed the figure onto two lines.
-                Text(verbatim: Self.roomFigure(room).figure)
+                Text(verbatim: "+" + Self.roomAmount(room.beforeAbove))
                     .font(StrandFont.number(28))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Text(Self.roomFigure(room).words ?? unit).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                Text(unit).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if let room {
                 Text(Self.roomText(room, unit: unit))
