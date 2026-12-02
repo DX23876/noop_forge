@@ -30,6 +30,8 @@ final class TrainingLoadModel: ObservableObject {
     @Published private(set) var session: Lane?
     /// Which way the lifts of the last six weeks are moving — strength adaptation evidence.
     @Published private(set) var strengthResponse: StrengthResponseReading?
+    /// Each exercise template's name, for the lifts listed under strength development.
+    @Published private(set) var liftNames: [String: String] = [:]
     /// The VO₂max the card shows: NOOP's estimate as the headline, Apple's latest reading beside it.
     @Published private(set) var vo2display: VO2maxDisplay?
     /// The cardio lane's performance evidence — fresh Apple VO₂max, else heart-rate efficiency, else none.
@@ -147,6 +149,7 @@ final class TrainingLoadModel: ObservableObject {
         cardio = prepared.cardio
         session = prepared.session
         strengthResponse = prepared.response
+        liftNames = snapshot.strengthTemplates.mapValues(\.title)
         vo2display = prepared.vo2display
         cardioEvidence = prepared.cardioEvidence
         exerciseVO2max = snapshot.exerciseVO2max
@@ -808,12 +811,14 @@ struct TrainingLoadView: View {
 
     private var explainers: some View {
         ExplainerRows(items: [
+            // Short subtitles that say what opens (design check 2026-12-02): the long detail was cut off, and
+            // "Data coverage" and "Transparent by design" said nothing.
             ExplainerItem(id: "maturity", symbol: maturitySymbol, title: maturityTitle,
-                          subtitle: maturityDetail, text: maturityDetail),
+                          subtitle: String(localized: "How your usual range is set"), text: maturityDetail),
             ExplainerItem(id: "basis", symbol: "checkmark.seal", title: String(localized: "What it rests on"),
-                          subtitle: String(localized: "Data coverage")) { basisRows },
+                          subtitle: String(localized: "How much of each figure was measured")) { basisRows },
             ExplainerItem(id: "method", symbol: "function", title: String(localized: "What each number means"),
-                          subtitle: String(localized: "Transparent by design")) {
+                          subtitle: String(localized: "The method and its sources")) {
                               VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                                   ExplainerLoadBand(tint: StrandPalette.effortColor)
                                   methodRows
@@ -1374,12 +1379,24 @@ struct TrainingLoadView: View {
         }
         return reading.state == .strained
             ? String(localized: "Recovery signals were strained on \(reading.strainedNights) of \(reading.nightsRead) measured nights.")
-            : String(localized: "Holding: a signal flagged on \(reading.strainedNights) of \(reading.nightsRead) nights.")
+            // "Stable" beside "3 of 7 nights flagged" read as an alarm in green (design check 2026-12-02): the
+            // sentence now says why it is still fine.
+            : reading.strainedNights == 0
+                ? String(localized: "Keeping up: no signal stood out this week.")
+                : String(localized: "Keeping up. Nights where a signal stood out: \(reading.strainedNights) of \(reading.nightsRead), too few to call it strained.")
     }
 
     // MARK: - History
 
-    private var historyCard: some View {
+    @ViewBuilder private var historyCard: some View {
+        if NoopVisualStyle.skin == .forge {
+            ForgeLoadHistoryCard(points: model.ratios, history: model.history)
+        } else {
+            classicHistoryCard
+        }
+    }
+
+    private var classicHistoryCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             if NoopVisualStyle.skin == .forge {
                 ForgeSectionHeading("Last 8 weeks")
@@ -1404,7 +1421,15 @@ struct TrainingLoadView: View {
 
     /// The lifts' verdict in one bar: how many of the evaluated lifts rise, stay unclear or fall. This is
     /// the evidence behind the strength status; each lift's own line lives on the Strength screen.
-    private var strengthSummaryCard: some View {
+    @ViewBuilder private var strengthSummaryCard: some View {
+        if NoopVisualStyle.skin == .forge {
+            ForgeStrengthDevelopmentCard(response: model.strengthResponse, names: model.liftNames)
+        } else {
+            classicStrengthSummaryCard
+        }
+    }
+
+    private var classicStrengthSummaryCard: some View {
         let response = model.strengthResponse
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Strength development", overline: "Last six weeks")
@@ -1473,9 +1498,36 @@ struct TrainingLoadView: View {
     /// NOOP's estimate (it is partly built from the load it would judge).
     private var vo2maxCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Cardio development", overline: "Measured VO₂max")
+            if NoopVisualStyle.skin == .forge {
+                ForgeSectionHeading("Cardio development")
+            } else {
+                SectionHeader("Cardio development", overline: "Measured VO₂max")
+            }
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    // Without a measured VO₂max the evidence the page does have leads, and the missing value is a
+                    // tip under it rather than the first thing read (design check 2026-12-02).
+                    if NoopVisualStyle.skin == .forge, model.vo2display?.primary == nil {
+                        evidenceRow
+                        Divider().overlay(StrandPalette.hairline)
+                        Label("No measured VO₂max yet. Enter a test result in your profile, or let Apple Watch measure it during outdoor walks and runs.",
+                              systemImage: "lungs")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let experimental = model.exerciseVO2max {
+                            Divider().overlay(StrandPalette.hairline)
+                            exerciseVO2maxRow(experimental)
+                        }
+                    } else {
+                        classicVO2Content
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var classicVO2Content: some View {
                     if let display = model.vo2display, let latest = display.primary {
                         HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
                             TrainingCountUp(value: shownVO2, decimals: 1)
@@ -1519,9 +1571,6 @@ struct TrainingLoadView: View {
                     }
                     Divider().overlay(StrandPalette.hairline)
                     evidenceRow
-                }
-            }
-        }
     }
 
     /// The experimental instrument, labelled as one: its latest weekly value, what it rests on, the stated

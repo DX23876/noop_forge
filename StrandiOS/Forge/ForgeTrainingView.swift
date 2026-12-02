@@ -109,7 +109,7 @@ struct ForgeTrainingView: View {
         let minutes = workouts.reduce(0.0) { $0 + ($1.durationS ?? Double(max($1.endTs - $1.startTs, 0))) / 60 }
         let cal = Calendar.current
         return VStack(alignment: .leading, spacing: 4) {
-            Text("This week").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+            // No "This week" line: the section heading above already says it (design check 2026-12-02).
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(workouts.isEmpty ? String(localized: "No workouts yet")
                                       : String(localized: "\(workouts.count) workouts"))
@@ -392,12 +392,12 @@ struct ForgeTrainingView: View {
                 }
                 ForgeRowDivider(inset: 56)
                 NavigationLink(value: ForgeRoute.strength) {
-                    ForgeRow(systemImage: "dumbbell.fill", tint: .orange, title: String(localized: "Strength"),
+                    ForgeRow(systemImage: "dumbbell.fill", tint: TrainingLane.strength.color, title: String(localized: "Strength"),
                              subtitle: String(localized: "Exercises, volume and muscle groups"), plainMark: true)
                 }
                 ForgeRowDivider(inset: 56)
                 NavigationLink(value: TabRoute.cardio) {
-                    ForgeRow(systemImage: "figure.run", tint: .green, title: String(localized: "Cardio"),
+                    ForgeRow(systemImage: "figure.run", tint: TrainingLane.cardio.color, title: String(localized: "Cardio"),
                              subtitle: String(localized: "Runs, rides, swims and rows"), plainMark: true)
                 }
                 ForgeRowDivider(inset: 56)
@@ -414,16 +414,8 @@ struct ForgeTrainingView: View {
         VStack(alignment: .leading, spacing: 8) {
             ForgeSectionTitle(title: "Tools")
             ForgeGroup {
-                NavigationLink(value: ForgeRoute.weekPlan) {
-                    ForgeRow(systemImage: "calendar.day.timeline.left", tint: ForgeColor.trainingAccent, title: String(localized: "This week's plan"),
-                             subtitle: String(localized: "Done and planned, day by day"), plainMark: true)
-                }
-                ForgeRowDivider(inset: 56)
-                NavigationLink(value: MoreDestination.training) {
-                    ForgeRow(systemImage: "calendar", tint: ForgeColor.trainingAccent, title: String(localized: "Plan and library"),
-                             subtitle: String(localized: "Schedule, routines, imports, past sessions"), plainMark: true)
-                }
-                ForgeRowDivider(inset: 56)
+                // The week's plan opens from "Your plans", the library from "Routines › All": two more "plan" rows
+                // here made three places for one thing (design check 2026-12-02).
                 NavigationLink(value: MoreDestination.intervals) {
                     ForgeRow(systemImage: "timer", tint: .orange, title: String(localized: "Interval timer"),
                              subtitle: String(localized: "Rounds and breaks"), plainMark: true)

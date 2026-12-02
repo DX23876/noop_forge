@@ -598,6 +598,20 @@ struct TrainingHistoryRow: View {
     let subtitle: String
 
     var body: some View {
+        if NoopVisualStyle.skin == .forge {
+            NoopCard {
+                ForgeTileRow(symbol: "calendar.badge.clock", tint: StrandPalette.effortColor,
+                             title: String(localized: "Training history"), subtitle: subtitle, showsChevron: true) {
+                    EmptyView()
+                }
+            }
+            .contentShape(Rectangle())
+        } else {
+            classic
+        }
+    }
+
+    private var classic: some View {
         NoopCard {
             HStack(spacing: NoopMetrics.space3) {
                 Image(systemName: "calendar.badge.clock")

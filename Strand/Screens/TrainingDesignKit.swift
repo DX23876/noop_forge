@@ -826,9 +826,13 @@ struct ExplainerRows: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            Text(header)
-                .font(StrandFont.title2)
-                .foregroundStyle(StrandPalette.textPrimary)
+            if NoopVisualStyle.skin == .forge {
+                ForgeSectionHeading(LocalizedStringKey(header))
+            } else {
+                Text(header)
+                    .font(StrandFont.title2)
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
             NoopCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -865,7 +869,20 @@ struct ExplainerRows: View {
         var id: String { item.id }
     }
 
-    private func row(_ item: ExplainerItem) -> some View {
+    @ViewBuilder private func row(_ item: ExplainerItem) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            // The same tile row as every other list in the new design, not a glowing badge of its own.
+            ForgeTileRow(symbol: item.symbol, tint: StrandPalette.metricCyan, title: item.title,
+                         subtitle: item.subtitle, showsChevron: true) { EmptyView() }
+                .padding(.horizontal, NoopMetrics.cardPadding)
+                .padding(.vertical, NoopMetrics.space3)
+                .accessibilityElement(children: .combine)
+        } else {
+            classicRow(item)
+        }
+    }
+
+    private func classicRow(_ item: ExplainerItem) -> some View {
         HStack(spacing: NoopMetrics.space3) {
             StatusBadge(symbol: item.symbol, color: StrandPalette.metricCyan, size: 32)
             VStack(alignment: .leading, spacing: 2) {

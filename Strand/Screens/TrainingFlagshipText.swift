@@ -102,7 +102,7 @@ enum TrainingFlagshipText {
     static var strengthLane: String { String(localized: "Strength") }
     static var cardioLane: String { String(localized: "Cardio") }
     static var usualZone: String { String(localized: "Your usual day") }
-    static var emptyWeek: String { String(localized: "Nothing logged this week yet.") }
+    static var emptyWeek: String { String(localized: "Nothing logged in this calendar week.") }
     static var emptyNextWeek: String { String(localized: "Nothing planned for next week yet.") }
 
     /// How one lane's day compares with the wearer's usual, in words for VoiceOver and TalkBack.

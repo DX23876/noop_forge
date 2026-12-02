@@ -677,7 +677,11 @@ extension View {
     /// Cards rise and settle as they scroll in from below; leaving at the top, they stay put so a card
     /// being read is never faded (iOS 17 / macOS 14).
     @ViewBuilder func trainingCardEntrance() -> some View {
-        if #available(iOS 17.0, macOS 14.0, *) {
+        // The new design keeps every card at full width: a card shrunk by the scroll transition at the bottom of
+        // the screen read as indented, a layout fault (design check 2026-12-02).
+        if NoopVisualStyle.skin == .forge {
+            self
+        } else if #available(iOS 17.0, macOS 14.0, *) {
             self.scrollTransition(topLeading: .identity, bottomTrailing: .interactive) { content, phase in
                 content
                     .opacity(phase.isIdentity ? 1 : 0.65)

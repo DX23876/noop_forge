@@ -64,7 +64,15 @@ struct ForgeTrainingFlagship: View {
             if let guidance { TrainingSafetyNotes(constraints: guidance.safety) }
             // "Your plans": every plan in one place, strength beside walking and running, today's session first in
             // each, and one clear way to a new plan (owner 2026-12-02: the strength assistant was five taps deep).
-            sectionTitle(TrainingFlagshipText.yourPlans)
+            // The week's plan, day by day, opens from the heading; it was a second "plan" row under Tools.
+            HStack(alignment: .firstTextBaseline) {
+                sectionTitle(TrainingFlagshipText.yourPlans)
+                Spacer()
+                NavigationLink(value: ForgeRoute.weekPlan) {
+                    Text("Week").font(.system(.subheadline)).foregroundStyle(ForgeColor.trainingAccent)
+                }
+                .padding(.horizontal, 4).padding(.top, 12)
+            }
             notes
             if hasStrength {
                 ForgeStrengthPlanCard(program: strengthProgram, todayRoutines: todayRoutines, next: nextStrength,
@@ -572,9 +580,9 @@ struct ForgeStrengthPlanCard: View {
         VStack(alignment: .leading, spacing: 16) {
             Button(action: onOpen) {
                 HStack(alignment: .center, spacing: 12) {
-                    ForgeSymbolTile(symbol: "dumbbell.fill", tint: ForgeColor.effort, size: 44)
+                    ForgeSymbolTile(symbol: "dumbbell.fill", tint: TrainingLane.strength.color, size: 44)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.effort)
+                        Text(overline).font(ForgeFont.overDate).foregroundStyle(TrainingLane.strength.color)
                         Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
                             .fixedSize(horizontal: false, vertical: true)
                         if let caption {
@@ -591,7 +599,7 @@ struct ForgeStrengthPlanCard: View {
             }
             .buttonStyle(.plain)
             .disabled(program == nil)
-            if let share = blockShare { ForgePlanBar(share: share, tint: ForgeColor.effort) }
+            if let share = blockShare { ForgePlanBar(share: share, tint: TrainingLane.strength.color) }
             if let routine {
                 HStack(spacing: 16) {
                     Button { onStart(routine) } label: {
@@ -732,11 +740,9 @@ struct ForgeFitnessProfileCard: View {
                         Image(systemName: icon(FitnessProfileText.headlineDirection(profile)))
                             .font(.system(size: 24, weight: .semibold))
                             .foregroundStyle(tint(FitnessProfileText.headlineDirection(profile))).accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(FitnessProfileText.comparedWith).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        }
+                        // The headline already names the eight weeks; a caption repeating them said it twice.
+                        Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     VStack(spacing: 0) {
                         ForEach(Array(profile.changes.enumerated()), id: \.element.dimension) { index, c in
@@ -758,9 +764,10 @@ struct ForgeFitnessProfileCard: View {
     /// The dimension's symbol and the colour of its measure.
     static func look(_ d: FitnessProfile.Dimension) -> (symbol: String, tint: Color) {
         switch d {
-        case .endurance: return ("heart.fill", ForgeColor.effort)
-        case .strength: return ("dumbbell.fill", ForgeColor.trainingAccent)
-        case .movement: return ("figure.walk", ForgeColor.trainingData)
+        // The lanes' own colours, the same ones Training Load and the plans use (design check 2026-12-02).
+        case .endurance: return ("heart.fill", TrainingLane.cardio.color)
+        case .strength: return ("dumbbell.fill", TrainingLane.strength.color)
+        case .movement: return ("figure.walk", ForgeColor.trainingAccent)
         case .body: return ("ruler", ForgeColor.secondary)
         }
     }
@@ -774,7 +781,10 @@ struct ForgeFitnessProfileCard: View {
             Spacer(minLength: 8)
             HStack(spacing: 4) {
                 Image(systemName: chipSymbol(c.direction)).font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
-                Text(FitnessProfileText.shortDirection(c.direction)).lineLimit(1)
+                // Endurance reads measured VO₂max only. "Too few measurements" there read as a contradiction
+                // beside the heart-rate evidence lower on the page, so it names what is missing.
+                Text(c.dimension == .endurance && c.direction == .unknown
+                     ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction)).lineLimit(1)
             }
             .font(.system(.caption, design: .rounded, weight: .semibold))
             .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
@@ -1044,11 +1054,11 @@ struct ForgeEnoughWeekCard: View {
                                 spoken: TrainingGuidanceText.minutesLine(week)) {
                             bar(Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)), tint: ForgeColor.trainingAccent)
                         }
-                        measure(symbol: "dumbbell.fill", tint: ForgeColor.effort,
+                        measure(symbol: "dumbbell.fill", tint: TrainingLane.strength.color,
                                 value: week.strengthDays, target: week.target.strengthDaysLow, unit: nil,
                                 label: TrainingGuidanceText.strengthDaysLabel,
                                 spoken: TrainingGuidanceText.strengthLine(week)) {
-                            dots(week.strengthDays, of: max(1, week.target.strengthDaysLow), tint: ForgeColor.effort)
+                            dots(week.strengthDays, of: max(1, week.target.strengthDaysLow), tint: TrainingLane.strength.color)
                         }
                     }
                     let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
