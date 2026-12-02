@@ -179,6 +179,16 @@ enum TrainingGuidanceText {
         }
     }
     static var weeklyGoalTitle: String { String(localized: "Weekly goal") }
+    /// The last seven days' training against the wearer's usual, in words: what the percent beside a verdict used
+    /// to say alone.
+    static func loadChange(_ percent: Double) -> String {
+        let n = Int(abs(percent).rounded())
+        if percent >= 15 { return String(localized: "Last seven days: \(n) % more training than usual") }
+        if percent <= -15 { return String(localized: "Last seven days: \(n) % less training than usual") }
+        return String(localized: "Last seven days: about as much training as usual")
+    }
+    static var ownGoalShort: String { String(localized: "Your goal") }
+    static var recommendedShort: String { String(localized: "Recommended") }
     static var ownGoalToggle: String { String(localized: "Set my own goal") }
     static var ownGoalCaption: String {
         String(localized: "Your own goal replaces the recommendation in this card. Your focus still guides the advice.")

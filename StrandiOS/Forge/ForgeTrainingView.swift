@@ -13,6 +13,7 @@ struct ForgeTrainingView: View {
     let onProfile: () -> Void
     let onStartWorkout: () -> Void
     @State private var addingWorkout = false
+    @State private var settingsOpen = false
     /// A recent workout opened for editing from its long press.
     @State private var editing: ForgeWorkoutEditor.Target?
     var onAsk: (String) -> Void = { _ in }
@@ -34,36 +35,6 @@ struct ForgeTrainingView: View {
     @State private var recent: [WorkoutRow] = []
     /// False until the first read: "nothing recorded" and "0 workouts" only once that is known, not while loading.
     @State private var recentLoaded = false
-    @State private var vo2max: [Double] = []
-
-    /// Each day's stored Effort this training week, nil for a day without a row (or still to come).
-    private var weekEffort: [Double?] {
-        let byDay = Dictionary(repo.days.map { ($0.day, $0.strain) }, uniquingKeysWith: { _, last in last })
-        return weekDays.map { byDay[Repository.localDayKey($0)] ?? nil }
-    }
-
-    /// Pace (seconds per km) of the recent runs with a distance, oldest first: each session's own pace.
-    private var runPaces: [Double] { paces(matching: "run") }
-    private var walkPaces: [Double] { paces(matching: "walk") }
-
-    /// The pace tile follows what the wearer actually does: runs when there are any, walks otherwise, so the
-    /// tile carries a figure instead of a dash for someone who walks.
-    private var paceTile: (label: String, paces: [Double])? {
-        if !runPaces.isEmpty { return (String(localized: "Running pace"), runPaces) }
-        if !walkPaces.isEmpty { return (String(localized: "Walking pace"), walkPaces) }
-        return nil
-    }
-
-    private func paces(matching sport: String) -> [Double] {
-        recent.filter { $0.sport.lowercased().contains(sport) && ($0.distanceM ?? 0) > 500 }
-            .sorted { $0.startTs < $1.startTs }
-            .suffix(8)
-            .compactMap { row in
-                let secs = row.durationS ?? Double(max(row.endTs - row.startTs, 0))
-                guard let m = row.distanceM, m > 0, secs > 0 else { return nil }
-                return secs / (m / 1000)
-            }
-    }
 
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
 
@@ -89,24 +60,20 @@ struct ForgeTrainingView: View {
                         ForgeCoachButton(page: .training, day: Repository.logicalDayKey(Date()))
                         ForgeSearchButton()
                     }.id("forge-training-top")
+                    // The tab is for acting (design round 2026-12-02): start, today's advice, every plan, the week,
+                    // routines and recent sessions. Understanding lives one tap away, on Training Load and on
+                    // Fitness & progress.
                     VStack(alignment: .leading, spacing: 14) {
-                        weekHero
-                        // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits in
-                        // "Your week" under the goals (Q33), so the week is told in one section, not three.
+                        startHero
                         if let guidance = repo.trainingGuidance { TrainingAdviceCard(guidance: guidance, showPlanned: false) }
-                        // Phase 3 (§9.7): the safety notes, the way back after a break, today's moments and the
-                        // walking and running plans, with "Not feeling well?" always in reach.
-                        ForgeTrainingFlagship(guidance: repo.trainingGuidance)
-                        startRow
-                        todayPlan
+                        // Every plan in one place, strength beside walking and running, with the safety notes, the
+                        // way back after a break, today's moments and "Not feeling well?" always in reach.
+                        ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
+                                              onStartRoutine: { session.requestStrength(routines: [$0]) },
+                                              onAsk: coachFeatureEnabled ? onAsk : nil)
                         yourWeek
-                        // What is used every day comes first (critique 2026-12-01); the reflective cards follow.
                         routines
                         recentActivities
-                        // Release C (Q74, Q30): your fitness against your own eight weeks ago, with the self tests.
-                        ForgeFitnessProfileCard(history: hub.resolvedHistory)
-                        // Release C (Q50 to Q52): what works for you, compact until opened.
-                        ForgeWhatWorksCard(history: hub.resolvedHistory)
                         analysis
                         tools
                     }
@@ -127,6 +94,7 @@ struct ForgeTrainingView: View {
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .task(id: "\(repo.refreshSeq)|\(weekStartRaw)") { await load() }
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
+        .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
         .sheet(item: $editing) { ForgeWorkoutEditor(target: $0) }
         .onChange(of: session.hasLiveSession) { _, live in
             if !live { Task { await load(force: true) } }
@@ -158,7 +126,7 @@ struct ForgeTrainingView: View {
                     VStack(spacing: 4) {
                         // A trained day shows that day's sport, as in the prototype; an open day stays light.
                         Circle()
-                            .fill(done ? ForgeColor.trainingAccent.opacity(ForgeOpacity.band) : ForgeColor.card.opacity(0.7))
+                            .fill(done ? ForgeColor.trainingAccent.opacity(ForgeOpacity.band) : ForgeColor.fill)
                             .overlay(Circle().strokeBorder(isToday ? ForgeColor.trainingAccent : ForgeColor.hairline,
                                                            lineWidth: isToday ? 1.5 : 1))
                             .frame(width: 36, height: 36)
@@ -177,9 +145,8 @@ struct ForgeTrainingView: View {
                     .accessibilityValue(Text(done ? String(localized: "Trained") : String(localized: "No workout")))
                 }
             }
-            .padding(.top, 10)
+            .padding(.top, 8)
         }
-        .padding(.horizontal, 4)
     }
 
     static func duration(_ minutes: Double) -> String {
@@ -188,16 +155,30 @@ struct ForgeTrainingView: View {
         return String(localized: "\(total / 60) h \(String(format: "%02d", total % 60)) min")
     }
 
-    /// Quick starts as in the prototype: start a session (the shared start sheet picks the activity), add
-    /// one that already happened, or live heart rate. The interval timer and breathing are in Tools below;
-    /// as chips too they made five buttons before the plan (design critique 2026-11-28).
-    private var startRow: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                Button(action: onStartWorkout) {
-                    chipLabel("Start workout", "play.fill")
+    /// "Start training" as the tab's one big button (owner 2026-12-02): it opens the shared start sheet that picks
+    /// the activity. Adding a session that already happened and live heart rate sit under it as quiet chips.
+    private var startHero: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: onStartWorkout) {
+                HStack(spacing: 12) {
+                    Image(systemName: "play.fill").font(.system(size: 16, weight: .bold))
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(ForgeColor.onTrainingAccent.opacity(0.18)))
+                        .accessibilityHidden(true)
+                    Text(TrainingFlagshipText.startTraining).font(.system(.title3, weight: .bold))
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.system(.subheadline, weight: .bold))
+                        .opacity(0.7).accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
+                .foregroundStyle(ForgeColor.onTrainingAccent)
+                .padding(.leading, 12).padding(.trailing, 20)
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .background(Capsule().fill(ForgeColor.trainingAccent.gradient))
+                .shadow(color: ForgeColor.trainingAccent.opacity(0.28), radius: 16, y: 8)
+                .contentShape(Capsule())
+            }
+            .buttonStyle(LiquidPressStyle())
+            HStack(spacing: 8) {
                 // A session that already happened, for one the strap missed or that was forgotten.
                 Button { addingWorkout = true } label: {
                     chipLabel("Add workout", "plus")
@@ -206,10 +187,6 @@ struct ForgeTrainingView: View {
                 quickChip("Live", "heart.fill", MoreDestination.live)
             }
         }
-        .scrollIndicators(.hidden)
-        // The row scrolls sideways; drawn into the screen margin, the next chip shows where the edge cuts it
-        // instead of ending at the margin mid-word ("Workout hinzufü…"), which read as a broken button.
-        .scrollClipDisabled()
     }
 
     private func quickChip(_ title: LocalizedStringKey, _ image: String, _ destination: MoreDestination) -> some View {
@@ -227,64 +204,13 @@ struct ForgeTrainingView: View {
             .background(Capsule().fill(ForgeColor.card.opacity(0.75)))
     }
 
-    // MARK: Today's plan and the week
-
-    /// Today's routine from the plan, ready to start, as the prototype's coach card shows it. The coach's
-    /// quick asks sit under it when the coach is on; with nothing planned it offers to plan with the coach.
-    @ViewBuilder private var todayPlan: some View {
-        // Only what is still to do: a routine already run today no longer offers its Start.
-        let planned = hub.loaded ? hub.openRoutines(on: Date()) : []
-        if let routine = planned.first {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Planned today", systemImage: "calendar")
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(ForgeColor.trainingAccent)
-                HStack(spacing: 12) {
-                    // The list rows' one mark: the symbol alone in its colour (design review 2026-11-28).
-                    Image(systemName: "dumbbell.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(ForgeColor.effort)
-                        .frame(width: 28, height: 28)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(routine.title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                        Text("\(routine.exercises.count) exercises").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    }
-                    Spacer()
-                    Button { session.requestStrength(routines: [routine]) } label: {
-                        Label("Start", systemImage: "play.fill")
-                            .font(.system(.subheadline, weight: .semibold))
-                            .foregroundStyle(ForgeColor.onTrainingAccent)
-                            .padding(.horizontal, 16).frame(minHeight: 40)
-                            .background(Capsule().fill(ForgeColor.trainingAccent))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(12)
-                .background(ForgeCardSurface(radius: ForgeRadius.inner))
-                if coachFeatureEnabled {
-                    FlowRows(spacing: 8) {
-                        ForgeChip(title: String(localized: "Shorter, please")) {
-                            onAsk(String(localized: "Make today's planned session shorter, about half the time, and tell me what to keep."))
-                        }
-                        ForgeChip(title: String(localized: "Other routine")) {
-                            onAsk(String(localized: "Suggest a different routine for today from my plan, given my Charge and this week's training."))
-                        }
-                    }
-                }
-            }
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
-        } else if coachFeatureEnabled {
-            ForgeChip(title: String(localized: "Plan today with the coach"), systemImage: "sparkles", prominent: true) {
-                onAsk(String(localized: "Look at my Charge, this week's training and my routines, and suggest what I should train today."))
-            }
-        }
-    }
+    // MARK: The week
 
     /// "Your week": the week's training goals with a link to all goals.
     private var yourWeek: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionHeader("Your week", link: "Goals", route: TabRoute.goals)
+            weekHero.forgeCard(radius: ForgeRadius.card, padding: 16)
             GoalsContextCard(context: .training)
             // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
             if let guidance = repo.trainingGuidance { ForgeEnoughWeekCard(guidance: guidance) }
@@ -447,45 +373,21 @@ struct ForgeTrainingView: View {
 
     // MARK: Analysis and tools
 
+    /// The two pages for understanding (design round 2026-12-02), then the deep pages. Training Load reads the week's
+    /// load; Fitness & progress reads what it builds.
     private var analysis: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ForgeSectionTitle(title: "Key metrics")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                NavigationLink(value: TabRoute.metric(HeroRingMetric.effort)) {
-                    // The week's daily mean, as the weekly report's Effort ring reads it, not the last day.
-                    ForgeMetricTile(label: String(localized: "Effort this week"),
-                                    value: ForgeToday.weekMean(weekEffort).map { ForgeToday.effortText($0, scale: effortScale) },
-                                    unit: String(localized: "avg"), tint: ForgeColor.effort,
-                                    bars: weekEffort.map { ($0 ?? 0) })
-                }
-                if let pace = paceTile {
-                    NavigationLink(value: TabRoute.cardio) {
-                        ForgeMetricTile(label: pace.label,
-                                        value: pace.paces.last.map { UnitFormatter.paceFromSecPerKm($0, system: distanceSystem) },
-                                        unit: "", trend: pace.paces.count > 1 ? pace.paces.map { -$0 } : nil, tint: ForgeColor.trainingData)
-                    }
-                }
-                NavigationLink(value: TabRoute.metric(MeasuredVO2.measuredKey)) {
-                    // The figure alone: the unit is a lab measure, not an everyday one. One decimal, as the
-                    // Fitness focus page and the metric page print it, so the two never read 56 and 55.8.
-                    ForgeMetricTile(label: String(localized: "VO₂max"),
-                                    value: vo2max.last.map { $0.formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) }
-                                        ?? String(localized: "No measurement yet"),
-                                    unit: "", trend: Array(vo2max.suffix(30)), tint: ForgeColor.charge)
-                }
-                NavigationLink(value: ForgeRoute.workouts) {
-                    ForgeMetricTile(label: String(localized: "Last 30 days"), value: recentLoaded ? "\(recent.count)" : nil,
-                                    unit: String(localized: "workouts"),
-                                    trend: nil, tint: ForgeColor.trainingData,
-                                    bars: recentLoaded ? workoutsPerWeek : nil)
-                }
-            }
-            .buttonStyle(LiquidPressStyle())
-            // The symbols alone in their colours, as the Health and Sleep rows (design critique 2026-11-28).
+            ForgeSectionTitle(title: "Analysis")
             ForgeGroup {
                 NavigationLink(value: TabRoute.trainingLoad) {
                     ForgeRow(systemImage: "chart.bar.fill", tint: .red, title: String(localized: "Training load"),
                              subtitle: String(localized: "Both lanes against your usual"), plainMark: true)
+                }
+                ForgeRowDivider(inset: 56)
+                NavigationLink(value: ForgeRoute.fitnessProgress) {
+                    ForgeRow(systemImage: "chart.line.uptrend.xyaxis", tint: ForgeColor.charge,
+                             title: TrainingFlagshipText.fitnessProgress,
+                             subtitle: TrainingFlagshipText.fitnessProgressCaption, plainMark: true)
                 }
                 ForgeRowDivider(inset: 56)
                 NavigationLink(value: ForgeRoute.strength) {
@@ -530,6 +432,11 @@ struct ForgeTrainingView: View {
                     ForgeRow(systemImage: "wind", tint: .teal, title: String(localized: "Breathe"),
                              subtitle: String(localized: "Guided breathing"), plainMark: true)
                 }
+                ForgeRowDivider(inset: 56)
+                Button { settingsOpen = true } label: {
+                    ForgeRow(systemImage: "gearshape.fill", tint: .gray, title: TrainingFlagshipText.trainingSettings,
+                             subtitle: TrainingFlagshipText.trainingSettingsCaption, plainMark: true)
+                }
             }
             .buttonStyle(.plain)
         }
@@ -540,19 +447,7 @@ struct ForgeTrainingView: View {
     private func load(force: Bool = false) async {
         await hub.load(repo: repo, session: session, weekStartsOn: weekStart, force: force)
         recent = (await repo.workoutRows(days: 30, reconcileHrCap: 0)).sorted { $0.startTs > $1.startTs }
-        vo2max = (await repo.measuredVO2Series(days: 120)).map(\.value)
         recentLoaded = true
-    }
-
-    /// Workouts in each of the last four seven-day spans, oldest first, so the count carries its shape.
-    private var workoutsPerWeek: [Double] {
-        let now = Date().timeIntervalSince1970
-        var weeks = [Double](repeating: 0, count: 4)
-        for row in recent {
-            let age = Int((now - Double(row.startTs)) / (7 * 86_400))
-            if (0..<4).contains(age) { weeks[3 - age] += 1 }
-        }
-        return weeks
     }
 }
 #endif

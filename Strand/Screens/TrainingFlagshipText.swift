@@ -183,6 +183,15 @@ enum TrainingFlagshipText {
         return String(localized: "Going easy on: \(part(m.part))")
     }
 
+    /// A stored day key ("yyyy-MM-dd") as a date, for pickers that start from a saved day.
+    static func dayDate(_ day: String) -> Date? {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: day)
+    }
+
     /// A day key as a short date in the app's language ("6 Dec").
     static func shortDate(_ day: String) -> String {
         let f = DateFormatter()
@@ -343,6 +352,11 @@ enum TrainingFlagshipText {
         String(localized: "Exercises, sets and how they grow, built around your days")
     }
     static var planSettings: String { String(localized: "Plan settings") }
+    static var moreToday: String { String(localized: "More for today") }
+    static var trainingSettings: String { String(localized: "Training settings") }
+    static var trainingSettingsCaption: String { String(localized: "Focus, view, pulse and health") }
+    static var fitnessProgress: String { String(localized: "Fitness & progress") }
+    static var fitnessProgressCaption: String { String(localized: "Your tests, what works and your VO₂max") }
     static var openWholePlan: String { String(localized: "Open the whole plan") }
     static var changeDaysCaption: String {
         String(localized: "Your stage stays. Only the coming days move.")

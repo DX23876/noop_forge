@@ -254,12 +254,17 @@ final class TrainingLoadModel: ObservableObject {
 }
 
 struct TrainingLoadView: View {
+    /// Which half of the page to show (design round 2026-12-02): the week's load, or what it builds, opened from
+    /// the Training tab as "Fitness & progress". One model, so the two pages never read the data two ways.
+    enum Page { case load, fitness }
+    var page: Page = .load
     @EnvironmentObject private var repo: Repository
     @StateObject private var model = TrainingLoadModel()
     @State private var shownVO2: Double = 0
     @State private var openSummary: SummaryDetail?
     @State private var adviceBounce = 0
     @State private var confirmRecompute = false
+    @State private var settingsOpen = false
     @AppStorage(TrainingGuidancePrefs.labInstrumentsKey) private var labInstruments = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -269,11 +274,14 @@ struct TrainingLoadView: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: "Training Load",
-                       subtitle: classicOnlySubtitle("Your last seven days, compared with your own training history."),
+        ScreenScaffold(title: page == .fitness ? "Fitness & progress" : "Training Load",
+                       subtitle: page == .fitness ? nil
+                                                  : classicOnlySubtitle("Your last seven days, compared with your own training history."),
                        onRefresh: { await model.load(repo: repo) }) {
             if !model.loaded {
                 ProgressView().frame(maxWidth: .infinity)
+            } else if page == .fitness {
+                fitnessBody
             } else if NoopVisualStyle.skin == .forge {
                 forgeBody
             } else {
@@ -293,9 +301,12 @@ struct TrainingLoadView: View {
                 explainers.trainingCardEntrance().id("method")
             }
         }
-        .pagePicture("chart.bar.fill", accent: "dumbbell.fill", tint: StrandPalette.effortColor)
+        .pagePicture(page == .fitness ? "chart.line.uptrend.xyaxis" : "chart.bar.fill",
+                     accent: page == .fitness ? "heart.fill" : "dumbbell.fill",
+                     tint: page == .fitness ? StrandPalette.metricCyan : StrandPalette.effortColor)
         .task(id: repo.refreshSeq) { await model.load(repo: repo) }
         .sheet(item: $openSummary) { detail in summarySheet(detail) }
+        .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
     }
 
     @ViewBuilder private var duplicateReviewCard: some View {
@@ -364,9 +375,13 @@ struct TrainingLoadView: View {
         // "Training load at a glance" (Paket 1): the week as a calendar, both lanes against their usual.
         ForgeLoadCalendar()
         #endif
+        // "Enough this week" lives on the iPhone's Training tab and the settings in its sheet (design round
+        // 2026-12-02): there this page explains the load and nothing else. The Mac has no such tab, so it keeps both.
+        #if os(macOS)
         if let guidance = repo.trainingGuidance { TrainingEnoughCard(guidance: guidance) }
-        // Simple (§9.3) keeps the week, the verdict and "enough?"; Detailed adds the room, the method, the Lab and
-        // the long view. Both read the same data.
+        #endif
+        // Simple (§9.3) keeps the week and the verdict; Detailed adds the room, the method, the Lab and the long
+        // view. Both read the same data.
         if repo.trainingGuidance?.detailMode != .simple {
             if labInstruments { TrainingInstrumentsCard() }
             roomCard
@@ -376,14 +391,24 @@ struct TrainingLoadView: View {
             historyCard
             shapeCard.id("shape")
             forgeDevelopment.id("lifts")
-            developmentCards
             TrainingHistoryLink(focus: .all) {
                 TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
             }
         }
-        TrainingGuidanceSettings()
-        TrainingSafetySettings()
+        #if os(macOS)
+        Button(TrainingFlagshipText.trainingSettings) { settingsOpen = true }
+            .buttonStyle(.bordered)
+        #endif
         explainers.id("method")
+    }
+
+    /// "Fitness & progress": your fitness and tests, what works and the key values (iPhone), then strength and
+    /// VO₂max with the performance evidence the verdicts rest on.
+    @ViewBuilder private var fitnessBody: some View {
+        #if os(iOS)
+        ForgeFitnessProgressCards()
+        #endif
+        developmentCards
     }
 
     /// Both lanes on their own usual range, with the verdict sentence under them.
@@ -433,11 +458,6 @@ struct TrainingLoadView: View {
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(laneKind.color)
                     .lineLimit(1)
-                if let trend = lane?.trend {
-                    Text(verbatim: LoadFormat.signedPercent(trend.percentChange))
-                        .font(StrandFont.captionNumber)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                }
             }
             if let range = lane?.relative.personalRange, let total = lane?.sevenDayTotal {
                 let top = max(range.usualUpperBound * 1.35, total, 1)
@@ -446,8 +466,15 @@ struct TrainingLoadView: View {
                                 color: laneKind.color, height: 10)
                     .accessibilityHidden(true)
             }
+            // The load change in words under the bar (owner 2026-12-02): a bare "−69 %" beside "holding" read as a
+            // contradiction, though the verdict is about the body and the percent about the week's training.
+            if let trend = lane?.trend {
+                Text(TrainingGuidanceText.loadChange(trend.percentChange))
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let figure {
-                Text(figure).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textPrimary)
+                Text(figure).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let goal, !goal.noteIsHeadline, let n = goal.note {

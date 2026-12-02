@@ -2,6 +2,7 @@ import SwiftUI
 import StrandAnalytics
 import StrandCore
 import StrandDesign
+import StrandTraining
 
 // MARK: - Training Load phase 2 on the Apple screens
 //
@@ -128,42 +129,196 @@ struct TrainingEnoughCard: View {
     }
 }
 
-/// The phase 2 settings: focus, the pulse that does not show effort, the morning advice, the Lab markers.
-struct TrainingGuidanceSettings: View {
+/// The training settings in one sheet (design round 2026-12-02), opened from the Training tab's tools: focus with
+/// its name beside it, Simple or Detailed, the pulse, the morning advice, the Lab and health and safety. They used
+/// to sit at the end of Training Load as two cards whose focus picker showed only its value.
+struct TrainingSettingsSheet: View {
     @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
     @AppStorage(TrainingGuidancePrefs.focusKey) private var focusRaw = ""
     @AppStorage(TrainingGuidancePrefs.pulseUnreliableKey) private var pulseUnreliable = false
     @AppStorage(TrainingGuidancePrefs.morningAdviceKey) private var morningAdvice = false
     @AppStorage(TrainingGuidancePrefs.labInstrumentsKey) private var labInstruments = false
+    @AppStorage(TrainingDetailMode.settingKey) private var modeRaw = ""
+    @State private var safety = TrainingSafetyPrefs.load()
 
     var body: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Picker(TrainingGuidanceText.focusTitle, selection: $focusRaw) {
-                        Text(TrainingGuidanceText.focus(nil)).tag("")
-                        ForEach(TrainingFocus.allCases, id: \.self) { f in
-                            Text(TrainingGuidanceText.focus(f)).tag(f.rawValue)
-                        }
-                    }
-                    Text(TrainingGuidanceText.focusCaption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+        NavigationStack {
+            Form {
+                Section {
+                    TrainingFocusPicker(focusRaw: $focusRaw)
+                } footer: {
+                    Text(TrainingGuidanceText.focusCaption)
                 }
-                TrainingModeSettings()
-                toggle(TrainingGuidanceText.pulseTitle, TrainingGuidanceText.pulseCaption, $pulseUnreliable)
-                toggle(TrainingGuidanceText.morningTitle, TrainingGuidanceText.morningCaption, $morningAdvice)
-                toggle(TrainingGuidanceText.labTitle, TrainingGuidanceText.labCaption, $labInstruments)
+                Section {
+                    Picker(TrainingFlagshipText.modeTitle, selection: Binding(
+                        get: { repo.trainingGuidance?.detailMode ?? (TrainingDetailMode(rawValue: modeRaw) ?? .detailed) },
+                        set: { modeRaw = $0.rawValue; Task { await repo.refreshTrainingGuidance() } })) {
+                        ForEach(TrainingDetailMode.allCases, id: \.self) { Text(TrainingFlagshipText.modeName($0)).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(TrainingFlagshipText.modeTitle)
+                } footer: {
+                    Text(TrainingFlagshipText.modeCaption)
+                }
+                Section {
+                    Toggle(TrainingGuidanceText.pulseTitle, isOn: $pulseUnreliable)
+                } footer: {
+                    Text(TrainingGuidanceText.pulseCaption)
+                }
+                Section {
+                    Toggle(TrainingGuidanceText.morningTitle, isOn: $morningAdvice)
+                } footer: {
+                    Text(TrainingGuidanceText.morningCaption)
+                }
+                Section {
+                    Toggle(TrainingGuidanceText.labTitle, isOn: $labInstruments)
+                } footer: {
+                    Text(TrainingGuidanceText.labCaption)
+                }
+                Section {
+                    Picker(TrainingFlagshipText.pregnancy, selection: Binding(
+                        get: { safety.lifeState },
+                        set: { state in
+                            TrainingSafetyPrefs.change(repo: repo) {
+                                $0.lifeState = state
+                                $0.lifeStateSince = state == .none ? nil : Repository.localDayKey(Date())
+                            }
+                            safety = TrainingSafetyPrefs.load()
+                        })) {
+                        Text(TrainingFlagshipText.notPregnant).tag(TrainingSafety.LifeState.none)
+                        Text(TrainingFlagshipText.pregnant).tag(TrainingSafety.LifeState.pregnant)
+                        Text(TrainingFlagshipText.afterBirth).tag(TrainingSafety.LifeState.postpartum)
+                    }
+                    answer(TrainingFlagshipText.knownCondition, value: safety.knownCondition) { v in
+                        TrainingSafetyPrefs.change(repo: repo) { $0.knownCondition = v }
+                    }
+                } header: {
+                    Text(TrainingFlagshipText.healthAndSafety)
+                } footer: {
+                    Text(TrainingFlagshipText.knownConditionCaption)
+                }
+                Section {
+                    answer(TrainingFlagshipText.pulseQuestionTitle, value: safety.pulseMedication) { v in
+                        TrainingSafetyPrefs.change(repo: repo) { $0.pulseMedication = v }
+                    }
+                } footer: {
+                    Text(TrainingFlagshipText.pulseCaption)
+                }
+            }
+            .navigationTitle(TrainingFlagshipText.trainingSettings)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(TrainingGuidanceText.done) { dismiss() } }
             }
         }
         .onChangeCompat(of: focusRaw) { _ in Task { await repo.refreshTrainingGuidance() } }
         .onChangeCompat(of: pulseUnreliable) { _ in Task { await repo.refreshTrainingGuidance() } }
     }
 
-    private func toggle(_ title: String, _ caption: String, _ value: Binding<Bool>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle(title, isOn: value)
-            Text(caption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+    private func answer(_ title: String, value: Bool?, set: @escaping (Bool?) -> Void) -> some View {
+        Picker(title, selection: Binding(get: { value.map { $0 ? 1 : 0 } ?? -1 },
+                                         set: { v in set(v < 0 ? nil : v == 1); safety = TrainingSafetyPrefs.load() })) {
+            Text(TrainingFlagshipText.notAnswered).tag(-1)
+            Text(TrainingFlagshipText.yes).tag(1)
+            Text(TrainingFlagshipText.no).tag(0)
         }
+    }
+}
+
+/// The focus with its name beside the value, the one picker both sheets use.
+struct TrainingFocusPicker: View {
+    @Binding var focusRaw: String
+
+    var body: some View {
+        Picker(TrainingGuidanceText.focusTitle, selection: $focusRaw) {
+            Text(TrainingGuidanceText.focus(nil)).tag("")
+            ForEach(TrainingFocus.allCases, id: \.self) { f in
+                Text(TrainingGuidanceText.focus(f)).tag(f.rawValue)
+            }
+        }
+    }
+}
+
+/// "Enough this week", opened (design round 2026-12-02): where the week's target comes from (the WHO, the focus or
+/// the wearer's own goal) and the two ways to change it, the focus and an own weekly goal.
+struct TrainingWeeklyGoalSheet: View {
+    let target: EnoughTarget
+    let focus: TrainingFocus
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(TrainingGuidancePrefs.focusKey) private var focusRaw = ""
+    @State private var own: Bool
+    @State private var minutes: Int
+    @State private var strengthDays: Int
+
+    init(target: EnoughTarget, focus: TrainingFocus) {
+        self.target = target
+        self.focus = focus
+        let goal = OwnWeeklyGoal.decode(UserDefaults.standard.string(forKey: OwnWeeklyGoal.settingsKey))
+        _own = State(initialValue: !goal.isEmpty)
+        _minutes = State(initialValue: goal.minutes ?? target.minutesLow)
+        _strengthDays = State(initialValue: goal.strengthDays ?? target.strengthDaysLow)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent(TrainingGuidanceText.activeMinutesLabel) {
+                        Text(String(localized: "\(target.minutesLow) min"))
+                    }
+                    LabeledContent(TrainingGuidanceText.strengthDaysLabel) {
+                        Text(verbatim: "\(target.strengthDaysLow)")
+                    }
+                } footer: {
+                    Text(TrainingGuidanceText.targetSource(target, focus: focus))
+                }
+                Section {
+                    TrainingFocusPicker(focusRaw: $focusRaw)
+                } footer: {
+                    Text(TrainingGuidanceText.focusCaption)
+                }
+                Section {
+                    Toggle(TrainingGuidanceText.ownGoalToggle, isOn: $own.animation())
+                    if own {
+                        Stepper(TrainingGuidanceText.ownMinutes(minutes), value: $minutes,
+                                in: OwnWeeklyGoal.minutesRange, step: OwnWeeklyGoal.minutesStep)
+                        Stepper(TrainingGuidanceText.ownStrengthDays(strengthDays), value: $strengthDays,
+                                in: OwnWeeklyGoal.strengthDaysRange)
+                    }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(TrainingGuidanceText.ownGoalCaption)
+                        Text(TrainingGuidanceText.enoughCaption)
+                    }
+                }
+            }
+            .navigationTitle(TrainingGuidanceText.weeklyGoalTitle)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(TrainingGuidanceText.done) { save(); dismiss() }
+                }
+            }
+        }
+        .onChangeCompat(of: focusRaw) { _ in Task { await repo.refreshTrainingGuidance() } }
+    }
+
+    private func save() {
+        let goal = own ? OwnWeeklyGoal(minutes: minutes, strengthDays: strengthDays) : OwnWeeklyGoal()
+        if let raw = goal.encoded() {
+            UserDefaults.standard.set(raw, forKey: OwnWeeklyGoal.settingsKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: OwnWeeklyGoal.settingsKey)
+        }
+        Task { await repo.refreshTrainingGuidance() }
     }
 }
 

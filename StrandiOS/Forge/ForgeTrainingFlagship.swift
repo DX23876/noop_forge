@@ -16,26 +16,44 @@ import WhoopStore
 /// plan; the words are `TrainingFlagshipText`, as on Android.
 struct ForgeTrainingFlagship: View {
     let guidance: TrainingGuidanceReader.Snapshot?
+    /// The strength side of "Your plans": the followed plan and today's open routines (design round 2026-12-02).
+    @ObservedObject var hub: TrainingHubModel
+    var onStartRoutine: (TrainingRoutine) -> Void = { _ in }
+    var onAsk: ((String) -> Void)? = nil
     @EnvironmentObject private var repo: Repository
     @State private var walk: TrainingLadderState?
     @State private var run: TrainingLadderState?
     @State private var setup: LadderPlan.Kind?
+    @State private var editingLadder: LadderPlan.Kind?
+    @State private var choosingPlan = false
+    @State private var picked: ForgeNewPlanSheet.Choice?
+    @State private var buildingStrength = false
+    @State private var openProgram: OpenedProgram?
     @State private var unwell = false
     @State private var caring = false
     @State private var moments: [TrainingMoments.Moment] = []
 
     private var stopped: Bool { guidance?.safety.stop ?? false }
+    private var todayRoutines: [TrainingRoutine] { hub.loaded ? hub.openRoutines(on: Date()) : [] }
+    private var strengthProgram: TrainingProgram? { hub.activeStrengthProgram }
+    private var hasStrength: Bool { strengthProgram != nil || !todayRoutines.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let guidance { TrainingSafetyNotes(constraints: guidance.safety) }
-            if walk != nil || run != nil || !stopped || !lines.isEmpty {
-                sectionTitle(TrainingFlagshipText.yourPlan)
-                notes
-                if let walk { ForgePlanTodayCard(state: walk) { reload() } }
-                if let run { ForgePlanTodayCard(state: run) { reload() } }
-                if (walk == nil || run == nil) && !stopped { startRows }
+            // "Your plans": every plan in one place, strength beside walking and running, today's session first in
+            // each, and one clear way to a new plan (owner 2026-12-02: the strength assistant was five taps deep).
+            sectionTitle(TrainingFlagshipText.yourPlans)
+            notes
+            if hasStrength {
+                ForgeStrengthPlanCard(program: strengthProgram, todayRoutines: todayRoutines,
+                                      onStart: onStartRoutine, onAsk: onAsk) {
+                    if let id = strengthProgram?.id { openProgram = OpenedProgram(id: id) }
+                }
             }
+            if let walk { ForgePlanTodayCard(state: walk, onSettings: { editingLadder = .walk }) { reload() } }
+            if let run { ForgePlanTodayCard(state: run, onSettings: { editingLadder = .run }) { reload() } }
+            newPlanButton
             sectionTitle(TrainingFlagshipText.yourBody)
             bodyGroup
             if guidance?.offerDetailedMode == true { ForgeModeOfferLine() }
@@ -46,6 +64,67 @@ struct ForgeTrainingFlagship: View {
         .sheet(item: $setup) { kind in
             TrainingLadderSetupSheet(kind: kind) { reload() }
         }
+        .sheet(item: $editingLadder) { kind in
+            TrainingLadderSetupSheet(kind: kind, existing: kind == .walk ? walk?.plan : run?.plan) { reload() }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $choosingPlan, onDismiss: openPicked) {
+            ForgeNewPlanSheet(offerWalk: walk == nil && !stopped, offerRun: run == nil && !stopped) { choice in
+                picked = choice
+                choosingPlan = false
+            }
+            .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $buildingStrength) {
+            NavigationStack {
+                TrainingPlanBuilderView(model: hub) { saved in
+                    buildingStrength = false
+                    openProgram = OpenedProgram(id: saved.id)
+                }
+                .environmentObject(repo)
+            }
+        }
+        .sheet(item: $openProgram) { opened in
+            NavigationStack {
+                if let program = hub.program(opened.id) {
+                    TrainingProgramDetailView(program: program, model: hub, presentedAsSheet: true)
+                        .environmentObject(repo)
+                }
+            }
+        }
+    }
+
+    /// The chooser closes first, then the chosen plan's own sheet opens: two sheets never stack.
+    private func openPicked() {
+        guard let choice = picked else { return }
+        picked = nil
+        switch choice {
+        case .strength: buildingStrength = true
+        case .walk: setup = .walk
+        case .run: setup = .run
+        }
+    }
+
+    /// One plain, clearly placed way to a new plan, under the plans there are.
+    private var newPlanButton: some View {
+        Button { choosingPlan = true } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "plus").font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(ForgeColor.trainingAccent)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(ForgeColor.trainingAccent.opacity(0.16)))
+                    .accessibilityHidden(true)
+                Text(TrainingFlagshipText.newPlan).font(.system(.callout, weight: .semibold))
+                    .foregroundStyle(ForgeColor.text)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).frame(minHeight: 56)
+            .background(ForgeCardSurface(radius: ForgeRadius.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func reload() { Task { await load() } }
@@ -101,52 +180,6 @@ struct ForgeTrainingFlagship: View {
         }
     }
 
-    // MARK: Starting a plan
-
-    private var startRows: some View {
-        ForgeGroup {
-            if walk == nil {
-                startRow(.walk, symbol: "figure.walk", title: TrainingFlagshipText.startWalkPlan,
-                         subtitle: TrainingFlagshipText.walkPlanPitch)
-            }
-            if walk == nil && run == nil { ForgeRowDivider(inset: 88) }
-            if run == nil {
-                startRow(.run, symbol: "figure.run", title: TrainingFlagshipText.startRunPlan,
-                         subtitle: TrainingFlagshipText.runPlanPitch)
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// A plan not started yet: its photo small beside what it is for, the symbol while the photo is missing.
-    private func startRow(_ kind: LadderPlan.Kind, symbol: String, title: String, subtitle: String) -> some View {
-        Button { setup = kind } label: {
-            HStack(spacing: 12) {
-                if let photo = UIImage(named: ForgePlanPhoto.name(kind)) {
-                    Color.clear.frame(width: 60, height: 60)
-                        .overlay(alignment: .top) { Image(uiImage: photo).resizable().scaledToFill() }
-                        .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
-                        .accessibilityHidden(true)
-                } else {
-                    Image(systemName: symbol).font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(ForgeColor.trainingAccent).frame(width: 60, height: 60)
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    Text(subtitle).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
-        }
-    }
-
     // MARK: Your body
 
     private var bodyGroup: some View {
@@ -183,11 +216,13 @@ struct ForgeTrainingFlagship: View {
     }
 }
 
-/// Today's session of one walking or running plan (design critique 2026-11-30): its picture, the session in words,
-/// the plan and stage under it, and "Done" as the card's one strong button. "It hurt" and "skipped" wait in a quieter
-/// menu beside it; the whole plan is a tap away on its own page.
+/// Today's session of one walking or running plan: a drawn mark instead of a photo (owner 2026-12-02: the photos
+/// looked AI-made), the session in words, the stage as a thin bar, "Done" as the card's one strong button and the
+/// plan's settings one tap away in a sheet. "It hurt" and "skipped" wait in a quieter menu; the whole plan opens
+/// on its own page.
 struct ForgePlanTodayCard: View {
     let state: TrainingLadderState
+    var onSettings: () -> Void = {}
     var onChanged: () -> Void
     @EnvironmentObject private var repo: Repository
 
@@ -197,17 +232,12 @@ struct ForgePlanTodayCard: View {
     private var symbol: String { state.plan.kind == .walk ? "figure.walk" : "figure.run" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            NavigationLink { ForgeLadderPlanPage(kind: state.plan.kind) } label: {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForgePlanPhoto(kind: state.plan.kind, height: 168)
-                    HStack(alignment: .center, spacing: 14) {
-                        if !ForgePlanPhoto.available(state.plan.kind) {
-                            CoachPicture(main: symbol, accentA: "star", accentB: "sparkle", tint: ForgeColor.trainingAccent)
-                                .frame(width: 64, height: 64)
-                                .accessibilityHidden(true)
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 12) {
+                NavigationLink { ForgeLadderPlanPage(kind: state.plan.kind) } label: {
+                    HStack(alignment: .center, spacing: 12) {
+                        ForgeSymbolTile(symbol: symbol, tint: ForgeColor.trainingAccent, size: 44)
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.trainingAccent)
                             Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -215,13 +245,13 @@ struct ForgePlanTodayCard: View {
                                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
                     }
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                ForgePlanSettingsButton(action: onSettings)
             }
-            .buttonStyle(.plain)
+            ForgePlanBar(share: ForgeLadderPlanPage.share(state, today: today))
             answers
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -296,7 +326,6 @@ struct ForgeLadderPlanPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ForgePlanPhoto(kind: kind, height: 200)
                 if let state {
                     header(state)
                     days(state)
@@ -334,17 +363,19 @@ struct ForgeLadderPlanPage: View {
         state = await TrainingLadderState.read(repo: repo, kind: kind, hold: hold)
     }
 
+    /// How far the plan has come, 0 to 1: the race plan with the weeks gone, a ladder with its stages. One rule for
+    /// the page's ring and the card's bar.
+    static func share(_ s: TrainingLadderState, today: String) -> Double {
+        guard s.plan.tier == .ambitious else { return Double(s.step + 1) / Double(max(1, s.plan.ladder.count)) }
+        let total = s.plan.weeksToRace(from: s.plan.startedOn) ?? 1
+        let left = s.plan.weeksToRace(from: today) ?? 0
+        return total > 0 ? Double(total - left) / Double(total) : 1
+    }
+
     private func header(_ s: TrainingLadderState) -> some View {
-        let count = max(1, s.plan.ladder.count)
         let today = Repository.localDayKey(Date())
         let race = s.plan.tier == .ambitious
-        // The race plan fills its ring with the weeks gone; a ladder with its stages.
-        let share: Double = {
-            guard race else { return Double(s.step + 1) / Double(count) }
-            let total = s.plan.weeksToRace(from: s.plan.startedOn) ?? 1
-            let left = s.plan.weeksToRace(from: today) ?? 0
-            return total > 0 ? Double(total - left) / Double(total) : 1
-        }()
+        let share = Self.share(s, today: today)
         return HStack(spacing: 16) {
             ZStack {
                 Circle().stroke(ForgeColor.fill, lineWidth: 8)
@@ -443,32 +474,198 @@ struct ForgeModeOfferLine: View {
     }
 }
 
-/// The plan's photo (owner 2026-11-30: photorealistic pictures made by the owner, no drawn scenes): a walk at
-/// sunrise for the walking plan, an easy forest run for the running plan, from the asset catalogue, with a woman for
-/// a profile set to female. Nothing while the
-/// photo is not in the catalogue yet, so the card keeps its picture until then.
-struct ForgePlanPhoto: View {
-    let kind: LadderPlan.Kind
-    let height: CGFloat
-
-    /// The photo's name: a woman's for a profile set to female (owner 2026-11-30) once that photo is in the
-    /// catalogue, otherwise the default.
-    static func name(_ kind: LadderPlan.Kind) -> String {
-        let base = kind == .walk ? "trainingPlanWalk" : "trainingPlanRun"
-        let female = UserDefaults.standard.string(forKey: "profile.sex")?.lowercased() == "female"
-        if female, UIImage(named: base + "Female") != nil { return base + "Female" }
-        return base
-    }
-    static func available(_ kind: LadderPlan.Kind) -> Bool { UIImage(named: name(kind)) != nil }
+/// A plan's stage as a thin bar under its card, the same share the plan page's ring shows.
+struct ForgePlanBar: View {
+    let share: Double
+    var tint: Color = ForgeColor.trainingAccent
 
     var body: some View {
-        if let photo = UIImage(named: Self.name(kind)) {
-            // Filled into a fixed frame through an overlay, so a wide photo never widens the card.
-            Color.clear.frame(maxWidth: .infinity).frame(height: height)
-                .overlay(alignment: .top) { Image(uiImage: photo).resizable().scaledToFill() }
-                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
-                .accessibilityHidden(true)
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(ForgeColor.fill)
+                Capsule().fill(tint.gradient)
+                    .frame(width: max(6, geo.size.width * min(1, max(0, share))))
+            }
         }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The plan's settings, as a round button beside its title: the sheet it opens changes days and kind and ends the plan.
+struct ForgePlanSettingsButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(ForgeColor.secondary)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(ForgeColor.fill))
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(TrainingFlagshipText.planSettings))
+    }
+}
+
+/// The followed strength plan in "Your plans" (design round 2026-12-02): today's routine ready to start, else where
+/// the block stands; the plan's own page (days, exercises, block) behind the settings button and the title.
+/// The coach's quick asks follow when the coach is on.
+struct ForgeStrengthPlanCard: View {
+    let program: TrainingProgram?
+    let todayRoutines: [TrainingRoutine]
+    var onStart: (TrainingRoutine) -> Void
+    var onAsk: ((String) -> Void)?
+    var onOpen: () -> Void
+
+    private var today: String { Repository.localDayKey(Date()) }
+    private var routine: TrainingRoutine? { todayRoutines.first }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 12) {
+                Button(action: onOpen) {
+                    HStack(alignment: .center, spacing: 12) {
+                        ForgeSymbolTile(symbol: "dumbbell.fill", tint: ForgeColor.effort, size: 44)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.effort)
+                            Text(routine?.title ?? program?.title ?? TrainingFlagshipText.strengthPlan)
+                                .font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(caption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(program == nil)
+                if program != nil { ForgePlanSettingsButton(action: onOpen) }
+            }
+            if let share = blockShare { ForgePlanBar(share: share, tint: ForgeColor.effort) }
+            if let routine {
+                HStack(spacing: 16) {
+                    Button { onStart(routine) } label: {
+                        Label(TrainingFlagshipText.startPlan, systemImage: "play.fill")
+                            .font(.system(.subheadline, weight: .semibold))
+                            .foregroundStyle(ForgeColor.onTrainingAccent)
+                            .padding(.horizontal, 20).frame(minHeight: 44)
+                            .background(Capsule().fill(ForgeColor.trainingAccent))
+                    }
+                    .buttonStyle(.plain)
+                    if todayRoutines.count > 1 {
+                        Menu {
+                            ForEach(todayRoutines.dropFirst(), id: \.id) { other in
+                                Button(other.title) { onStart(other) }
+                            }
+                        } label: {
+                            Text(TrainingFlagshipText.moreToday).font(.system(.subheadline, weight: .semibold))
+                                .foregroundStyle(ForgeColor.trainingAccent).frame(minHeight: 44)
+                        }
+                    }
+                }
+            }
+            if let onAsk {
+                FlowRows(spacing: 8) {
+                    if routine != nil {
+                        ForgeChip(title: String(localized: "Shorter, please")) {
+                            onAsk(String(localized: "Make today's planned session shorter, about half the time, and tell me what to keep."))
+                        }
+                        ForgeChip(title: String(localized: "Other routine")) {
+                            onAsk(String(localized: "Suggest a different routine for today from my plan, given my Charge and this week's training."))
+                        }
+                    } else {
+                        ForgeChip(title: String(localized: "Plan today with the coach"), systemImage: "sparkles") {
+                            onAsk(String(localized: "Look at my Charge, this week's training and my routines, and suggest what I should train today."))
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    /// "Today" over a routine due today, else where the plan stands.
+    private var overline: String {
+        if routine != nil { return TrainingFlagshipText.today }
+        return program.map { TrainingFlagshipText.strengthProgress($0, today: today) } ?? TrainingFlagshipText.strengthPlan
+    }
+
+    private var caption: String {
+        if let routine {
+            let exercises = String(localized: "\(routine.exercises.count) exercises")
+            guard let program else { return exercises }
+            return "\(exercises) · \(TrainingFlagshipText.strengthProgress(program, today: today))"
+        }
+        return program?.title == nil ? TrainingFlagshipText.strengthPlanPitch : TrainingFlagshipText.strengthPlan
+    }
+
+    /// The block's weeks gone, from the one block rule; nil for a plan without a block.
+    private var blockShare: Double? {
+        guard let program, let state = TrainingBlockState.resolve(block: program.block, today: today),
+              state.weeks > 0 else { return nil }
+        return state.isFinished ? 1 : Double(state.week) / Double(state.weeks)
+    }
+}
+
+/// "Which plan?" (design round 2026-12-02): strength, walking or running, each with one line on what it is. A
+/// plan already running stays out, so the sheet never offers a second walking plan.
+struct ForgeNewPlanSheet: View {
+    enum Choice { case strength, walk, run }
+
+    let offerWalk: Bool
+    let offerRun: Bool
+    let pick: (Choice) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(TrainingFlagshipText.newPlanQuestion).font(.system(.title3, weight: .bold))
+                .foregroundStyle(ForgeColor.text)
+                .padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            ForgeGroup {
+                row(.strength, symbol: "dumbbell.fill", tint: ForgeColor.effort, title: TrainingFlagshipText.strengthPlan,
+                    subtitle: TrainingFlagshipText.strengthPlanPitch)
+                if offerWalk {
+                    ForgeRowDivider(inset: 72)
+                    row(.walk, symbol: "figure.walk", tint: ForgeColor.trainingAccent,
+                        title: TrainingFlagshipText.planName(.walk), subtitle: TrainingFlagshipText.walkPlanPitch)
+                }
+                if offerRun {
+                    ForgeRowDivider(inset: 72)
+                    row(.run, symbol: "figure.run", tint: ForgeColor.trainingAccent,
+                        title: TrainingFlagshipText.planName(.run), subtitle: TrainingFlagshipText.runPlanPitch)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.top, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(ForgeBackground(tab: .training))
+        .presentationDragIndicator(.visible)
+    }
+
+    private func row(_ choice: Choice, symbol: String, tint: Color, title: String, subtitle: String) -> some View {
+        Button { pick(choice) } label: {
+            HStack(spacing: 16) {
+                ForgeSymbolTile(symbol: symbol, tint: tint, size: 40)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -780,54 +977,57 @@ struct ForgeWhatWorksCard: View {
 /// The macOS screen keeps `TrainingEnoughCard`; both read the same `EnoughWeek` and the same words.
 struct ForgeEnoughWeekCard: View {
     let guidance: TrainingGuidanceReader.Snapshot
-    @State private var showsRule = false
+    @State private var editing = false
 
     var body: some View {
         if let week = guidance.thisWeek {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(TrainingGuidanceText.enoughTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                    Spacer(minLength: 8)
-                    Button { withAnimation(.snappy) { showsRule.toggle() } } label: {
-                        Image(systemName: showsRule ? "info.circle.fill" : "info.circle")
-                            .font(.body).foregroundStyle(ForgeColor.secondary)
-                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(Rectangle())
+            Button { editing = true } label: {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(TrainingGuidanceText.enoughTitle).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                        Spacer(minLength: 8)
+                        // Where the target comes from, in a word, so it never reads as fixed (owner 2026-12-02).
+                        Text(week.target.fromOwnGoal ? TrainingGuidanceText.ownGoalShort : TrainingGuidanceText.recommendedShort)
+                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
                     }
-                    .buttonStyle(.plain).padding(.vertical, -12)
-                    .accessibilityLabel(Text("What this means"))
-                }
-                HStack(alignment: .top, spacing: 16) {
-                    measure(symbol: "figure.run", tint: ForgeColor.trainingAccent,
-                            value: week.equivalentMinutes, target: week.target.minutesLow, unit: String(localized: "min"),
-                            label: TrainingGuidanceText.activeMinutesLabel,
-                            spoken: TrainingGuidanceText.minutesLine(week)) {
-                        bar(Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)), tint: ForgeColor.trainingAccent)
-                    }
-                    measure(symbol: "dumbbell.fill", tint: ForgeColor.effort,
-                            value: week.strengthDays, target: week.target.strengthDaysLow, unit: nil,
-                            label: TrainingGuidanceText.strengthDaysLabel,
-                            spoken: TrainingGuidanceText.strengthLine(week)) {
-                        dots(week.strengthDays, of: max(1, week.target.strengthDaysLow), tint: ForgeColor.effort)
-                    }
-                }
-                let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
-                             week.target.balanceHint ? TrainingGuidanceText.balanceHint : nil].compactMap { $0 }
-                if !notes.isEmpty || guidance.carried {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if guidance.carried {
-                            Label(TrainingGuidanceText.carried, systemImage: "checkmark.circle.fill")
-                                .font(ForgeFont.caption).foregroundStyle(ForgeColor.trainingAccent)
+                    HStack(alignment: .top, spacing: 16) {
+                        measure(symbol: "figure.run", tint: ForgeColor.trainingAccent,
+                                value: week.equivalentMinutes, target: week.target.minutesLow, unit: String(localized: "min"),
+                                label: TrainingGuidanceText.activeMinutesLabel,
+                                spoken: TrainingGuidanceText.minutesLine(week)) {
+                            bar(Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)), tint: ForgeColor.trainingAccent)
                         }
-                        ForEach(notes, id: \.self) { Text($0).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+                        measure(symbol: "dumbbell.fill", tint: ForgeColor.effort,
+                                value: week.strengthDays, target: week.target.strengthDaysLow, unit: nil,
+                                label: TrainingGuidanceText.strengthDaysLabel,
+                                spoken: TrainingGuidanceText.strengthLine(week)) {
+                            dots(week.strengthDays, of: max(1, week.target.strengthDaysLow), tint: ForgeColor.effort)
+                        }
+                    }
+                    let notes = [TrainingGuidanceText.everydayLine(week), TrainingGuidanceText.ratedLine(week),
+                                 week.target.balanceHint ? TrainingGuidanceText.balanceHint : nil].compactMap { $0 }
+                    if !notes.isEmpty || guidance.carried {
+                        VStack(alignment: .leading, spacing: 4) {
+                            if guidance.carried {
+                                Label(TrainingGuidanceText.carried, systemImage: "checkmark.circle.fill")
+                                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.trainingAccent)
+                            }
+                            ForEach(notes, id: \.self) { Text($0).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+                        }
                     }
                 }
-                if showsRule {
-                    Text(TrainingGuidanceText.enoughCaption).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .forgeCard(radius: ForgeRadius.card, padding: 16)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .buttonStyle(LiquidPressStyle())
+            .accessibilityHint(Text(TrainingGuidanceText.weeklyGoalTitle))
+            .sheet(isPresented: $editing) {
+                TrainingWeeklyGoalSheet(target: week.target, focus: guidance.cardioFocus.focus)
+                    .presentationDetents([.medium, .large])
+            }
         }
     }
 

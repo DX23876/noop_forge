@@ -124,58 +124,6 @@ struct TrainingSafetyNotes: View {
     }
 }
 
-/// "Health and safety" (Q67, Q68): pregnancy or the time after a birth, the health check and the pulse question.
-/// Every answer stays on the phone and can be changed or taken back.
-struct TrainingSafetySettings: View {
-    @EnvironmentObject private var repo: Repository
-    @State private var settings = TrainingSafetyPrefs.load()
-
-    var body: some View {
-        NoopCard {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(TrainingFlagshipText.healthAndSafety).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                Picker(TrainingFlagshipText.pregnancy, selection: Binding(
-                    get: { settings.lifeState },
-                    set: { state in
-                        TrainingSafetyPrefs.change(repo: repo) {
-                            $0.lifeState = state
-                            $0.lifeStateSince = state == .none ? nil : Repository.localDayKey(Date())
-                        }
-                        settings = TrainingSafetyPrefs.load()
-                    })) {
-                    Text(TrainingFlagshipText.notPregnant).tag(TrainingSafety.LifeState.none)
-                    Text(TrainingFlagshipText.pregnant).tag(TrainingSafety.LifeState.pregnant)
-                    Text(TrainingFlagshipText.afterBirth).tag(TrainingSafety.LifeState.postpartum)
-                }
-                answer(TrainingFlagshipText.knownCondition, TrainingFlagshipText.knownConditionCaption,
-                       value: settings.knownCondition) { v in
-                    TrainingSafetyPrefs.change(repo: repo) { $0.knownCondition = v }
-                    settings = TrainingSafetyPrefs.load()
-                }
-                answer(TrainingFlagshipText.pulseQuestionTitle,
-                       TrainingFlagshipText.pulseCaption,
-                       value: settings.pulseMedication) { v in
-                    TrainingSafetyPrefs.change(repo: repo) { $0.pulseMedication = v }
-                    settings = TrainingSafetyPrefs.load()
-                }
-            }
-        }
-    }
-
-    private func answer(_ title: String, _ caption: String, value: Bool?, set: @escaping (Bool?) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Picker(title, selection: Binding(get: { value.map { $0 ? 1 : 0 } ?? -1 },
-                                             set: { set($0 < 0 ? nil : $0 == 1) })) {
-                Text(TrainingFlagshipText.notAnswered).tag(-1)
-                Text(TrainingFlagshipText.yes).tag(1)
-                Text(TrainingFlagshipText.no).tag(0)
-            }
-            Text(caption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
 /// One walking or running plan as the iPhone reads it: its settings, the step the wearer is on and this week's days.
 struct TrainingLadderState: Equatable {
     let plan: LadderPlan
@@ -198,15 +146,32 @@ struct TrainingLadderState: Equatable {
 /// Setting up a walking or running plan (Q37, Q69): which, how, which days and where to start.
 struct TrainingLadderSetupSheet: View {
     let kind: LadderPlan.Kind
+    /// The running plan when this sheet changes one instead of starting one (design round 2026-12-02): its days,
+    /// kind and race are filled in, saving keeps where it stands, and ending it sits at the bottom.
+    let existing: LadderPlan?
     var onSaved: () -> Void = {}
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
-    @State private var tier: LadderPlan.Tier = .beginner
-    @State private var days: Set<TrainingWeekday> = [.monday, .wednesday, .saturday]
-    @State private var startStep = 0
-    @State private var raceDate = Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date()) ?? Date()
-    @State private var raceDistance: RunAnchor.RaceDistance = .tenK
-    @State private var weekMinutes = 120
+    @State private var tier: LadderPlan.Tier
+    @State private var days: Set<TrainingWeekday>
+    @State private var startStep: Int
+    @State private var raceDate: Date
+    @State private var raceDistance: RunAnchor.RaceDistance
+    @State private var weekMinutes: Int
+    @State private var confirmEnd = false
+
+    init(kind: LadderPlan.Kind, existing: LadderPlan? = nil, onSaved: @escaping () -> Void = {}) {
+        self.kind = kind
+        self.existing = existing
+        self.onSaved = onSaved
+        _tier = State(initialValue: existing?.tier ?? .beginner)
+        _days = State(initialValue: existing.map { Set($0.weekdays) } ?? [.monday, .wednesday, .saturday])
+        _startStep = State(initialValue: existing?.startStep ?? 0)
+        let race = existing?.raceDay.flatMap(TrainingFlagshipText.dayDate)
+        _raceDate = State(initialValue: race ?? Calendar.current.date(byAdding: .weekOfYear, value: 12, to: Date()) ?? Date())
+        _raceDistance = State(initialValue: existing?.raceDistance.flatMap(RunAnchor.RaceDistance.init(rawValue:)) ?? .tenK)
+        _weekMinutes = State(initialValue: existing?.startMinutes ?? 120)
+    }
 
     private var ladder: [LadderStep] { LadderCatalog.ladder(kind: kind, tier: tier) }
     /// The tiers offered: the race tier stays out while the safety layer bars it (under 18, pregnancy, Q67).
@@ -221,10 +186,12 @@ struct TrainingLadderSetupSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Text(kind == .walk ? TrainingFlagshipText.walkPlanIntro : TrainingFlagshipText.runPlanIntro)
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                if existing == nil {
+                    Section {
+                        Text(kind == .walk ? TrainingFlagshipText.walkPlanIntro : TrainingFlagshipText.runPlanIntro)
+                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if kind == .run {
                     Section {
@@ -275,7 +242,7 @@ struct TrainingLadderSetupSheet: View {
                 } footer: {
                     Text(TrainingFlagshipText.daysCaption)
                 }
-                if !ladder.isEmpty {
+                if !ladder.isEmpty && existing == nil {
                 Section {
                     Picker(TrainingFlagshipText.startAt, selection: $startStep) {
                         ForEach(ladder.indices, id: \.self) { i in
@@ -290,16 +257,29 @@ struct TrainingLadderSetupSheet: View {
                     Text(TrainingFlagshipText.painNote)
                 }
                 }
+                if existing != nil {
+                    Section {
+                        Button(TrainingFlagshipText.endPlan, role: .destructive) { confirmEnd = true }
+                    }
+                }
             }
-            .navigationTitle(TrainingFlagshipText.planName(kind))
+            .navigationTitle(existing == nil ? TrainingFlagshipText.planName(kind) : TrainingFlagshipText.planSettings)
+            .confirmationDialog(TrainingFlagshipText.endPlanQuestion, isPresented: $confirmEnd, titleVisibility: .visible) {
+                Button(TrainingFlagshipText.endPlan, role: .destructive) { endPlan() }
+            } message: {
+                Text(TrainingFlagshipText.endPlanDetail)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(TrainingFlagshipText.startPlan) {
+                    Button(existing == nil ? TrainingFlagshipText.startPlan : TrainingGuidanceText.done) {
                         let race = kind == .run && tier == .ambitious
+                        // A changed plan keeps its start and stage while its kind stays; a new kind starts over today.
+                        let keep = existing.flatMap { $0.tier == tier ? $0 : nil }
                         let plan = LadderPlan(kind: kind, tier: tier,
                                               weekdays: TrainingWeekday.allCases.filter(days.contains),
-                                              startedOn: Repository.localDayKey(Date()), startStep: startStep,
+                                              startedOn: keep?.startedOn ?? Repository.localDayKey(Date()),
+                                              startStep: keep?.startStep ?? (existing == nil ? startStep : 0),
                                               raceDay: race ? Repository.localDayKey(raceDate) : nil,
                                               raceDistance: race ? raceDistance.rawValue : nil,
                                               startMinutes: race ? weekMinutes : nil)
@@ -315,6 +295,17 @@ struct TrainingLadderSetupSheet: View {
             }
             .onChangeCompat(of: tier) { _ in startStep = 0 }
         }
+    }
+
+    private func endPlan() {
+        Task {
+            guard let store = await repo.storeHandle() else { return }
+            UserDefaults.standard.removeObject(forKey: kind.settingsKey)
+            await LadderPlanSync.end(store: store, kind: kind, today: Repository.localDayKey(Date()))
+            await repo.refreshTrainingGuidance()
+            onSaved()
+        }
+        dismiss()
     }
 }
 

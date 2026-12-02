@@ -30,6 +30,8 @@ enum ForgeRoute: Hashable {
     case food
     /// The food log with its add sheet open: Today's Log sheet and the Health card's button.
     case foodAdd
+    /// Training › Fitness & progress: what the training builds (design round 2026-12-02).
+    case fitnessProgress
 }
 
 extension View {
@@ -51,6 +53,7 @@ extension View {
             case .cycle: ForgeCycleView()
             case .food: ForgeFoodView(onAsk: onAsk)
             case .foodAdd: ForgeFoodView(onAsk: onAsk, opensAdd: true)
+            case .fitnessProgress: TrainingLoadView(page: .fitness)
             }
         }
     }
