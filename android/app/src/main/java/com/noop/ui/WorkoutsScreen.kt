@@ -2335,7 +2335,7 @@ private fun SportPickerField(value: String, onChange: (String) -> Unit) {
     val sportScroll = rememberScrollState()
     val q = value.trim()
     val matches = if (q.isEmpty()) WorkoutSport.all
-    else WorkoutSport.all.filter { it.name.contains(q, ignoreCase = true) }
+    else WorkoutSport.all.filter { WorkoutEditing.sportMatches(it.name, q) }
     // Hide the list once the field exactly equals a catalogue name (a settled choice) or once it's a
     // free-typed sport with no partial matches — so the dialog isn't permanently half-covered.
     val exact = WorkoutSport.all.any { it.name.equals(q, ignoreCase = true) }
@@ -2355,7 +2355,7 @@ private fun SportPickerField(value: String, onChange: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (recents.isNotEmpty()) {
-                Overline("Recent", modifier = Modifier.padding(top = 6.dp))
+                Overline(uiString(R.string.cx_recent), modifier = Modifier.padding(top = 6.dp))
                 recents.forEach { name ->
                     SportSuggestionRow(
                         name = name,
@@ -2364,7 +2364,7 @@ private fun SportPickerField(value: String, onChange: (String) -> Unit) {
                         onPick = { onChange(name) },
                     )
                 }
-                Overline("All activities", modifier = Modifier.padding(top = 6.dp))
+                Overline(uiString(R.string.cx_all_sports), modifier = Modifier.padding(top = 6.dp))
             }
             matches.forEach { sp ->
                 SportSuggestionRow(name = sp.name, isDistance = sp.isDistanceSport, onPick = { onChange(sp.name) })
@@ -2383,7 +2383,7 @@ private fun SportSuggestionRow(name: String, isDistance: Boolean, onPick: () -> 
             .clickable(onClick = onPick)
             .padding(vertical = 8.dp),
     ) {
-        Text(name, style = NoopType.body, color = Palette.textPrimary)
+        Text(WorkoutEditing.localizedSport(name), style = NoopType.body, color = Palette.textPrimary)
         if (isDistance) {
             Spacer(Modifier.width(6.dp))
             Text(uiString(R.string.l10n_workouts_screen_gps_124667d8), style = NoopType.footnote, color = Palette.textTertiary)

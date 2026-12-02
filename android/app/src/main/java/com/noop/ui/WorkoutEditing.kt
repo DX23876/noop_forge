@@ -69,7 +69,8 @@ object WorkoutEditing {
      */
     fun displaySport(sport: String): String {
         if (sport == "detected") return "Activity"
-        if (sport.isEmpty() || sport.contains(" ")) return sport
+        // A catalogue name is already written as it should read ("CrossFit", "Hurling/Camogie").
+        if (sport.isEmpty() || sport.contains(" ") || sport in catalogueNames) return sport
         val out = StringBuilder()
         var prev: Char? = null
         for (ch in sport) {
@@ -80,6 +81,12 @@ object WorkoutEditing {
         }
         return out.toString()
     }
+
+    private val catalogueNames by lazy { com.noop.analytics.WorkoutSport.all.mapTo(HashSet()) { it.name } }
+
+    /** The picker's search: the stored English name and the name the wearer reads, as on the iPhone. */
+    fun sportMatches(name: String, query: String): Boolean =
+        name.contains(query, ignoreCase = true) || localizedSport(name).contains(query, ignoreCase = true)
 
     // MARK: - Dismissed detected bouts (legacy rows + suggestion suppression)
 

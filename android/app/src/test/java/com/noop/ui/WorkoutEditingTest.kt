@@ -131,6 +131,10 @@ class WorkoutEditingTest {
     fun displaySport_renamesDetectedToken() {
         assertEquals("Activity", WorkoutEditing.displaySport("detected"))
         assertEquals("Running", WorkoutEditing.displaySport("Running"))
+        // A catalogue name stays whole; an imported camel-case one is still split.
+        assertEquals("CrossFit", WorkoutEditing.displaySport("CrossFit"))
+        assertEquals("Hurling/Camogie", WorkoutEditing.displaySport("Hurling/Camogie"))
+        assertEquals("Traditional Strength Training", WorkoutEditing.displaySport("TraditionalStrengthTraining"))
     }
 
     // MARK: - dismissed markers (durable #107 filter)
