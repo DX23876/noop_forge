@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 
 // MARK: - ECG paper: one geometry for the live sweep and the saved printout
@@ -74,54 +75,6 @@ struct EcgPaper {
     }
 }
 
-/// Display-only signal conditioning. The stored samples are never changed.
-enum EcgSignal {
-    /// Removes baseline wander by subtracting a centred 0.6 s moving mean, so the trace sits on its line
-    /// the way a monitor shows it. A gap (nil) restarts the window.
-    static func centered(_ samples: [Int16?], window: Int = 61) -> [Double?] {
-        var out = [Double?](repeating: nil, count: samples.count)
-        var start = 0
-        while start < samples.count {
-            guard samples[start] != nil else { start += 1; continue }
-            var end = start
-            while end < samples.count, samples[end] != nil { end += 1 }
-            var prefix = [0.0]
-            prefix.reserveCapacity(end - start + 1)
-            for i in start..<end { prefix.append(prefix[prefix.count - 1] + Double(samples[i] ?? 0)) }
-            let half = window / 2
-            let count = end - start
-            for i in 0..<count {
-                let lo = max(0, i - half)
-                let hi = min(count, i + half + 1)
-                out[start + i] = Double(samples[start + i] ?? 0) - (prefix[hi] - prefix[lo]) / Double(hi - lo)
-            }
-            start = end
-        }
-        return smoothed(out)
-    }
-
-    /// A light display low-pass: the [1, 4, 6, 4, 1] / 16 kernel (two passes of [1, 2, 1] / 4), which
-    /// takes the muscle tremor out of the line while keeping the QRS shape, much as a monitor's display
-    /// filter does. Gaps stay gaps; an edge sample keeps its own value.
-    static func smoothed(_ samples: [Double?]) -> [Double?] {
-        let kernel: [Double] = [1, 4, 6, 4, 1]
-        var out = samples
-        for i in samples.indices {
-            guard samples[i] != nil else { continue }
-            var sum = 0.0
-            var weight = 0.0
-            for (k, w) in kernel.enumerated() {
-                let j = i + k - 2
-                guard samples.indices.contains(j), let value = samples[j] else { continue }
-                sum += value * w
-                weight += w
-            }
-            out[i] = sum / weight
-        }
-        return out
-    }
-}
-
 /// The live sweep: the newest seconds that fit the width, entering at the right edge like a monitor.
 struct EcgLiveStrip: View {
     let samples: [Int16]
@@ -134,7 +87,7 @@ struct EcgLiveStrip: View {
         Canvas { context, size in
             paper.drawGrid(in: &context, size: size)
             let visible = Int(size.width / paper.pointsPerSample)
-            let shown = EcgSignal.centered(samples.map { Optional($0) }).suffix(visible)
+            let shown = EcgReadingStrip.centered(samples.map { Optional($0) }).suffix(visible)
             let originX = size.width - CGFloat(shown.count) * paper.pointsPerSample
             paper.drawTrace(shown, in: &context, originX: originX, baselineY: size.height / 2)
         }
@@ -173,7 +126,7 @@ struct EcgPrintout: View {
         let rowHeight = rowMillimeters * layout.paper
         Canvas { context, size in
             paper.drawGrid(in: &context, size: size)
-            let signal = EcgSignal.centered(samples)
+            let signal = EcgReadingStrip.centered(samples)
             let perRow = layout.secondsPerRow * EcgPaper.sampleRate
             for row in 0..<layout.rows {
                 let lo = row * perRow

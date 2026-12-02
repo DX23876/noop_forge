@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandAnalytics
+import StrandCore
 import StrandDesign
 import WhoopProtocol
 import WhoopStore
@@ -368,7 +369,7 @@ struct EcgReadingSheet: View {
                 Spacer()
                 // Once the strap reports progress it is counting down its 30 s recording; before that
                 // (contact settling) only the elapsed time is honest.
-                if let left = EcgHeartKeyProgress(raw: UInt8(clamping: controller.progress)).remainingSeconds {
+                if let left = controller.remainingSeconds {
                     Text("\(left) s left")
                 } else {
                     Text("\(controller.elapsedSeconds) s")
@@ -461,17 +462,7 @@ private struct EcgSavedResult: View {
             guard let id = controller.savedReadingId, let store = await repo.storeHandle(),
                   let row = try? await store.ecgReadings().first(where: { $0.id == id }) else { return }
             let packets = (try? await store.ecgReadingPackets(id: id)) ?? []
-            loaded = (row, EcgSamples.flatten(packets))
-        }
-    }
-}
-
-enum EcgSamples {
-    /// One reading's window as a sample stream; a lost packet becomes one second of gap.
-    static func flatten(_ packets: [EcgReadingPacketRow]) -> [Int16?] {
-        packets.flatMap { packet -> [Int16?] in
-            packet.isPlaceholder ? Array(repeating: nil, count: EcgPaper.sampleRate)
-                : packet.samples.map { Optional($0) }
+            loaded = (row, EcgReadingStrip.flatten(packets))
         }
     }
 }
@@ -616,7 +607,7 @@ struct EcgReadingRowView: View {
                     .task(id: reading.id) {
                         guard trace.isEmpty, let store = await repo.storeHandle(),
                               let packets = try? await store.ecgReadingPackets(id: reading.id) else { return }
-                        trace = EcgMiniTrace.excerpt(EcgSamples.flatten(packets))
+                        trace = EcgReadingStrip.excerpt(EcgReadingStrip.flatten(packets))
                     }
             } else {
                 Image(systemName: "waveform.path.ecg")
@@ -646,18 +637,6 @@ struct EcgReadingRowView: View {
 struct EcgMiniTrace: View {
     let values: [Double]
     let tint: Color
-
-    /// Three seconds from the middle of the recording, thinned to what the row can draw.
-    static func excerpt(_ samples: [Int16?]) -> [Double] {
-        let window = EcgPaper.sampleRate * 3
-        guard samples.count > window else { return [] }
-        let start = (samples.count - window) / 2
-        let slice = samples[start..<(start + window)]
-        let step = max(window / 180, 1)
-        return stride(from: slice.startIndex, to: slice.endIndex, by: step).compactMap { i in
-            slice[i].map(Double.init)
-        }
-    }
 
     var body: some View {
         Canvas { context, size in
@@ -705,7 +684,7 @@ struct EcgReadingDetailView: View {
         .task {
             guard let store = await repo.storeHandle(),
                   let packets = try? await store.ecgReadingPackets(id: reading.id) else { return }
-            samples = EcgSamples.flatten(packets)
+            samples = EcgReadingStrip.flatten(packets)
         }
     }
 

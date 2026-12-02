@@ -226,7 +226,7 @@ struct AppleWatchEcgDetailView: View {
             guard let row = noopReadings.min(by: { abs(Double($0.startTs) - target) < abs(Double($1.startTs) - target) }),
                   let store = await repo.storeHandle(),
                   let packets = try? await store.ecgReadingPackets(id: row.id) else { return }
-            let samples = EcgSamples.flatten(packets)
+            let samples = EcgReadingStrip.flatten(packets)
             nearest = (row, samples)
             EcgComparisonExport.write(apple: ecg, strap: row, strapSamples: samples)
         }
