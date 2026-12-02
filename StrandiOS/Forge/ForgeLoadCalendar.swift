@@ -34,7 +34,8 @@ struct ForgeLoadCalendar: View {
                 .accessibilityLabel(Text(TrainingFlagshipText.nextWeek))
             }
             .font(.system(.subheadline, weight: .semibold))
-            .foregroundStyle(ForgeColor.trainingAccent)
+            // Quiet arrows, as in Health (critique 2026-12-02): the green of the tab's action read as a second action.
+            .foregroundStyle(ForgeColor.secondary)
             .padding(.vertical, -10)
             if let week {
                 let layout = LoadCalendarLayout(week)

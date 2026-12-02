@@ -467,9 +467,11 @@ struct TrainingLoadView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(laneKind.title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Spacer(minLength: NoopMetrics.space2)
+                // The verdict in quiet text (critique 2026-12-02): drawn in the lane colour, a good Cardio verdict read
+                // as an alarm in pink. The bar below carries the lane's colour.
                 Text(headline)
                     .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(laneKind.color)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
             }
             if let range = lane?.relative.personalRange, let total = lane?.sevenDayTotal {

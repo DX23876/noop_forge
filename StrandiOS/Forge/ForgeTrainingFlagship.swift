@@ -736,14 +736,10 @@ struct ForgeFitnessProfileCard: View {
                 .padding(.horizontal, 4).padding(.top, 12)
             if let profile {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        Image(systemName: icon(FitnessProfileText.headlineDirection(profile)))
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundStyle(tint(FitnessProfileText.headlineDirection(profile))).accessibilityHidden(true)
-                        // The headline already names the eight weeks; a caption repeating them said it twice.
-                        Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    // The headline as a plain sentence (critique 2026-12-02): a filled direction disc beside it was the
+                    // card's one remaining tile, and the rows under it already carry the direction in colour.
+                    Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
                     VStack(spacing: 0) {
                         ForEach(Array(profile.changes.enumerated()), id: \.element.dimension) { index, c in
                             if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 38) }
@@ -791,19 +787,6 @@ struct ForgeFitnessProfileCard: View {
                 .fixedSize()
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func icon(_ d: FitnessProfile.Direction?) -> String {
-        switch d {
-        case .better?: return "arrow.up.right.circle.fill"
-        case .worse?: return "arrow.down.right.circle.fill"
-        case .unknown?: return "hourglass.circle.fill"
-        default: return "equal.circle.fill"
-        }
-    }
-
-    private func tint(_ d: FitnessProfile.Direction?) -> Color {
-        d == .better ? ForgeColor.trainingAccent : (d == .worse ? ForgeColor.effort : ForgeColor.secondary)
     }
 
     private func load() async {
