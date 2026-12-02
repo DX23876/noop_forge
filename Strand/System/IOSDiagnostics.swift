@@ -134,6 +134,73 @@ struct IOSDiagnostics {
             + "cannot start"
     }
 
+    /// How the embedded profile's `application-identifier` relates to the bundle id this build runs as.
+    enum ProfileAppIDMatch: Equatable {
+        /// The profile names exactly this bundle id.
+        case exact
+        /// A wildcard profile (`TEAM.*`, `TEAM.com.example.*`) whose pattern covers this bundle id.
+        case wildcard
+        /// The profile names another app. Carries that app id's last component, masked like the bundle id.
+        case mismatch(profileApp: String)
+    }
+
+    /// Compare a profile's `application-identifier` (`<TEAMID>.<bundle id or pattern>`) with the running
+    /// bundle id. Pure, so it is testable without a provisioning profile.
+    ///
+    /// Certificate signers such as Feather sign with the profile's entitlements and leave
+    /// `CFBundleIdentifier` alone unless told otherwise, so a seller's explicit profile can sign NOOP as
+    /// another app while the bundle still says it is NOOP (#2514). This states that relation; what Apple
+    /// Health makes of it is not observable from here and is not claimed.
+    static func profileAppIDMatch(applicationIdentifier: String, bundleID: String) -> ProfileAppIDMatch {
+        // The team prefix is everything up to the first dot; what follows is the app id or its pattern.
+        guard let dot = applicationIdentifier.firstIndex(of: ".") else {
+            return .mismatch(profileApp: maskedIdentifier(applicationIdentifier))
+        }
+        let appPart = String(applicationIdentifier[applicationIdentifier.index(after: dot)...])
+        if appPart == bundleID { return .exact }
+        if appPart.hasSuffix("*"), bundleID.hasPrefix(String(appPart.dropLast())) { return .wildcard }
+        return .mismatch(profileApp: maskedIdentifier(appPart))
+    }
+
+    /// The last dot-separated component behind an ellipsis: `com.someone.noopai` prints as `…noopai`, the
+    /// same masking the export header applies to the bundle id, so no signer's or developer's prefix and
+    /// no team id reaches a log.
+    static func maskedIdentifier(_ identifier: String) -> String {
+        guard !identifier.isEmpty else { return "?" }
+        guard identifier.contains("."), let last = identifier.split(separator: ".").last else { return "…" }
+        return "…\(last)"
+    }
+
+    /// What the embedded profile grants Apple Health, as export lines, or nothing when there is no profile.
+    ///
+    /// Re-signers apply the profile's entitlements to the binary (Feather and zsign do so verbatim), so the
+    /// profile is the closest readable stand-in for the signature. HealthKit decides whether Apple Health
+    /// works at all; background delivery decides whether the hourly observer wakes can be armed; the app
+    /// id line names a profile issued for another app. Each states what the profile says, nothing more.
+    static func healthSigningLines(entitlements: [String: Any]?, bundleID: String?) -> [String] {
+        guard let entitlements else { return [] }
+        func granted(_ key: String) -> String {
+            guard let value = entitlements[key] else { return "no" }
+            if let flag = value as? Bool { return flag ? "yes" : "no" }
+            return "yes"
+        }
+        var lines = ["Health signing (profile): HealthKit \(granted("com.apple.developer.healthkit")), "
+                     + "background delivery \(granted("com.apple.developer.healthkit.background-delivery"))"]
+        if let appID = entitlements["application-identifier"] as? String, let bundleID, !bundleID.isEmpty {
+            let bundle = maskedIdentifier(bundleID)
+            switch profileAppIDMatch(applicationIdentifier: appID, bundleID: bundleID) {
+            case .exact:
+                lines.append("Profile app id: matches \(bundle)")
+            case .wildcard:
+                lines.append("Profile app id: wildcard, covers \(bundle)")
+            case .mismatch(let other):
+                lines.append("Profile app id: MISMATCH - the profile is issued for \(other), "
+                             + "this build runs as \(bundle)")
+            }
+        }
+        return lines
+    }
+
     /// A formatted, multi-line block describing the environment. Empty on macOS (the macOS strap-log
     /// header already carries OS + app version), so callers can append it unconditionally.
     func summaryLines() -> [String] {
@@ -149,6 +216,10 @@ struct IOSDiagnostics {
         if let side = isSideloaded { lines.append("Sideloaded build: \(side ? "yes" : "no (App Store / TestFlight)")") }
         // #2553: silent unless it is actually broken, so an ordinary install's export is unchanged.
         if let broken = Self.backgroundTaskIdentityFault() { lines.append(broken) }
+        // #2514: what the profile grants Apple Health. Silent without an embedded profile (App Store).
+        let entitlements = ProvisioningProfile.plist(inBundleAt: Bundle.main.bundleURL)?["Entitlements"]
+            as? [String: Any]
+        lines += Self.healthSigningLines(entitlements: entitlements, bundleID: Bundle.main.bundleIdentifier)
         if let days = expiryDaysRemaining() {
             if days < 0 {
                 lines.append("Sideload expiry: EXPIRED \(-days) day\(abs(days) == 1 ? "" : "s") ago - re-sign to relaunch")

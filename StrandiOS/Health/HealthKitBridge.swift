@@ -333,7 +333,8 @@ final class HealthKitBridge: ObservableObject {
             persistAuthorizationTypeSignature()
         } catch {
             // Leave the signature unset so the next sync tries again. Not surfaced in `lastError`: the
-            // user did not ask for this, and the rest of the sync is unaffected.
+            // user did not ask for this, and the rest of the sync is unaffected. The export keeps it.
+            HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error))
         }
     }
 
@@ -364,7 +365,10 @@ final class HealthKitBridge: ObservableObject {
         } catch {
             // A thrown error here is on a build that carries the entitlement (guarded above), so it's a
             // genuine denial / request failure — keep the normal `.denied` "enable in Settings" path,
-            // never the entitlement-missing reroute.
+            // never the entitlement-missing reroute. The error itself goes into the export (#2514): a
+            // re-signed build whose signature does not fit the app lands here too, and the error is
+            // what tells that apart from a person who said no.
+            HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error))
             auth = .denied
         }
         // First successful grant in this process: arm the live HealthKit stream so a watch-only user
@@ -430,7 +434,10 @@ final class HealthKitBridge: ObservableObject {
                         // Only record the signature on success, so a dismissed/failed request retries next
                         // resume instead of being marked satisfied.
                         self.persistAuthorizationTypeSignature()
-                    } catch { /* keep the old signature; try again on the next resume */ }
+                    } catch {
+                        // Keep the old signature; try again on the next resume. The export keeps the error.
+                        HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error))
+                    }
                 }
             }
         }
@@ -509,8 +516,13 @@ final class HealthKitBridge: ObservableObject {
             observerQueries[key] = observer
 
             // Hourly is the finest cadence HealthKit honours for most types and is plenty for daily
-            // aggregate scores. Failure here is non-fatal: the foreground catch-up still backfills.
-            store.enableBackgroundDelivery(for: type, frequency: .hourly) { _, _ in }
+            // aggregate scores. Failure here is non-fatal: the foreground catch-up still backfills. It is
+            // recorded for the export, though: a profile without the background-delivery entitlement
+            // fails every type here, and Health then syncs only while the app is open (#2514).
+            store.enableBackgroundDelivery(for: type, frequency: .hourly) { success, error in
+                let failure: String? = success ? nil : HealthSyncStats.describe(error)
+                Task { @MainActor in HealthSyncStats.recordBackgroundDelivery(type: key, failure: failure) }
+            }
         }
     }
 

@@ -84,4 +84,45 @@ final class HealthSyncStatsTests: XCTestCase {
                        ["Health sync: wakes=0 synced=1 coalesced=0 empty=0 avgSyncMs=50",
                         "Health writes: saved=3 deleted=0 quietSyncs=0 lastSync=3/0"])
     }
+
+    /// #2514: a failed authorization request used to leave nothing but `.denied` behind. The export now
+    /// carries the error, and only when there was one.
+    func testAnAuthorizationErrorIsReportedOnItsOwn() {
+        let error = NSError(domain: "com.apple.healthkit", code: 4,
+                            userInfo: [NSLocalizedDescriptionKey: "Missing application-identifier"])
+        HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error))
+        XCTAssertEqual(HealthSyncStats.summaryLines(),
+                       ["Health authorization error: com.apple.healthkit 4: Missing application-identifier"])
+    }
+
+    /// Background delivery reports a count when it armed cleanly and names the first failure otherwise,
+    /// in a stable order so two exports of the same state read the same.
+    func testBackgroundDeliveryReportsArmedAndTheFirstFailure() {
+        HealthSyncStats.recordBackgroundDelivery(type: "HKQuantityTypeIdentifierHeartRate", failure: nil)
+        XCTAssertEqual(HealthSyncStats.summaryLines(), ["Health background delivery: armed=1 failed=0"])
+        HealthSyncStats.recordBackgroundDelivery(type: "HKWorkoutTypeIdentifier", failure: "com.apple.healthkit 4: x")
+        HealthSyncStats.recordBackgroundDelivery(type: "HKCategoryTypeIdentifierSleepAnalysis", failure: "com.apple.healthkit 4: y")
+        XCTAssertEqual(HealthSyncStats.summaryLines(),
+                       ["Health background delivery: armed=1 failed=2 - HKCategoryTypeIdentifierSleepAnalysis: "
+                        + "com.apple.healthkit 4: y"])
+    }
+
+    /// A type that failed once and armed on a later attempt no longer counts as failed.
+    func testALaterSuccessClearsThatTypesFailure() {
+        HealthSyncStats.recordBackgroundDelivery(type: "HKWorkoutTypeIdentifier", failure: "com.apple.healthkit 4: x")
+        HealthSyncStats.recordBackgroundDelivery(type: "HKWorkoutTypeIdentifier", failure: nil)
+        XCTAssertEqual(HealthSyncStats.summaryLines(), ["Health background delivery: armed=1 failed=0"])
+    }
+
+    /// Re-arming the same type on a later authorization resume is still one type armed.
+    func testReArmingATypeDoesNotCountItTwice() {
+        HealthSyncStats.recordBackgroundDelivery(type: "HKQuantityTypeIdentifierHeartRate", failure: nil)
+        HealthSyncStats.recordBackgroundDelivery(type: "HKQuantityTypeIdentifierHeartRate", failure: nil)
+        XCTAssertEqual(HealthSyncStats.summaryLines(), ["Health background delivery: armed=1 failed=0"])
+    }
+
+    /// A missing error still produces a line rather than an empty description.
+    func testDescribeWithoutAnError() {
+        XCTAssertEqual(HealthSyncStats.describe(nil), "no error given")
+    }
 }
