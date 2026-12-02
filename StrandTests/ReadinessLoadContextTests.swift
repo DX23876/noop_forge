@@ -125,5 +125,12 @@ final class ReadinessLoadContextTests: XCTestCase {
         XCTAssertTrue(text.contains("12"))
         XCTAssertFalse(text.contains("13"), "rounded down: 13 would already be past the edge")
     }
+
+    func testRoomFigureIsAShareOfAUsualWeekRoundedDown() {
+        let room = LaneHeadroom(day: "2026-09-24", loggedToday: 0, beforeAbove: 12.99, beforeWellAbove: nil, usualWeek: 26)
+        XCTAssertEqual(TrainingLoadView.roomFigure(room).figure, "49 %")
+        let unknown = LaneHeadroom(day: "2026-09-24", loggedToday: 0, beforeAbove: 12.9, beforeWellAbove: nil)
+        XCTAssertEqual(TrainingLoadView.roomFigure(unknown).figure, "+12")
+    }
 }
 

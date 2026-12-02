@@ -34,6 +34,9 @@ final class LaneOutlookTests: XCTestCase {
         XCTAssertEqual(room.loggedToday, 0)
         XCTAssertEqual(room.beforeAbove, 20.5, accuracy: 0.01)
         XCTAssertEqual(try XCTUnwrap(room.beforeWellAbove), 40.8, accuracy: 0.01)
+        let week = try XCTUnwrap(room.usualWeek)
+        XCTAssertGreaterThan(week, 0)
+        XCTAssertEqual(try XCTUnwrap(room.shareOfUsualWeek), 20.5 / week, accuracy: 0.001)
     }
 
     /// No room is offered while the lane is still learning the wearer's usual (Q10).
