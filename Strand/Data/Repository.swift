@@ -861,18 +861,18 @@ final class Repository: ObservableObject {
     /// boundary is testable (23:59 → same day, 01:00 → previous day, 04:01 → new day). Presentation-only:
     /// used solely to pick which stored row is Today and to anchor the Today HR-trend window start; stored
     /// row keys are never rewritten.
-    static func logicalDay(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> Date {
+    nonisolated static func logicalDay(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> Date {
         now.addingTimeInterval(-Double(rolloverHour) * 3_600)
     }
 
     /// `yyyy-MM-dd` key for the logical day of `now` (see `logicalDay`).
-    static func logicalDayKey(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> String {
+    nonisolated static func logicalDayKey(_ now: Date, rolloverHour: Int = logicalDayRolloverHour) -> String {
         localDayKey(logicalDay(now, rolloverHour: rolloverHour))
     }
 
     /// Whether a running day total last stored for `day` is today's. A total still being counted has no older
     /// figure to stand in for it (DX23876/noop#63); until the day rolls at 04:00 the evening before is still today.
-    static func isRunningDay(_ day: String?, now: Date = Date()) -> Bool {
+    nonisolated static func isRunningDay(_ day: String?, now: Date = Date()) -> Bool {
         guard let day else { return false }
         return day >= logicalDayKey(now)
     }
