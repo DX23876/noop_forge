@@ -1025,66 +1025,66 @@
         }
       }
     },
-    "%@: no clear change in beats per kilometre yet, over %lld sessions." : {
+    "%@: no clear change in beats per kilometre yet. Sessions compared: %lld." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: no clear change in beats per kilometre yet, over %lld sessions."
+            "value" : "%@: no clear change in beats per kilometre yet. Sessions compared: %lld."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: Noch keine klare Änderung der Schläge pro Kilometer, über %2$lld Einheiten."
+            "value" : "%1$@: Noch keine klare Änderung bei den Schlägen pro Kilometer. Verglichene Einheiten: %2$lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: aún no hay un cambio claro en los latidos por kilómetro, en %2$lld sesiones."
+            "value" : "%1$@: aún no hay un cambio claro en los latidos por kilómetro. Sesiones comparadas: %2$lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : pas encore de changement net des battements par kilomètre, sur %2$lld séances."
+            "value" : "%1$@ : pas encore de changement net des battements par kilomètre. Séances comparées : %2$lld."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: ancora nessun cambiamento chiaro nei battiti per chilometro, su %2$lld sessioni."
+            "value" : "%1$@: ancora nessun cambiamento chiaro nei battiti per chilometro. Sessioni confrontate: %2$lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: na razie brak wyraźnej zmiany uderzeń na kilometr, w %2$lld treningach."
+            "value" : "%1$@: jeszcze brak wyraźnej zmiany uderzeń na kilometr. Porównane sesje: %2$lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: ainda sem mudança clara nos batimentos por quilómetro, em %2$lld sessões."
+            "value" : "%1$@: ainda sem mudança clara nos batimentos por quilómetro. Sessões comparadas: %2$lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: пока нет явного изменения ударов на километр, за %2$lld тренировок."
+            "value" : "%1$@: явного изменения ударов на километр пока нет. Сравнено тренировок: %2$lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：每公里心跳尚无明显变化，共 %2$lld 次训练。"
+            "value" : "%1$@：每公里心跳尚无明显变化。比较的训练次数：%2$lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：每公里心跳尚無明顯變化，共 %2$lld 次訓練。"
+            "value" : "%1$@：每公里心跳尚無明顯變化。比較的訓練次數：%2$lld。"
           }
         }
       }
@@ -1153,130 +1153,130 @@
         }
       }
     },
-    "%@: your heart needs fewer beats per kilometre than before, over %lld sessions." : {
+    "%@: your heart needs fewer beats per kilometre than before. Sessions compared: %lld." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: your heart needs fewer beats per kilometre than before, over %lld sessions."
+            "value" : "%@: your heart needs fewer beats per kilometre than before. Sessions compared: %lld."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: Dein Herz braucht weniger Schläge pro Kilometer als vorher, über %2$lld Einheiten."
+            "value" : "%1$@: Dein Herz braucht weniger Schläge pro Kilometer als vorher. Verglichene Einheiten: %2$lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: tu corazón necesita menos latidos por kilómetro que antes, en %2$lld sesiones."
+            "value" : "%1$@: tu corazón necesita menos latidos por kilómetro que antes. Sesiones comparadas: %2$lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : ton cœur a besoin de moins de battements par kilomètre qu'avant, sur %2$lld séances."
+            "value" : "%1$@ : votre cœur a besoin de moins de battements par kilomètre qu'avant. Séances comparées : %2$lld."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: il tuo cuore ha bisogno di meno battiti per chilometro di prima, su %2$lld sessioni."
+            "value" : "%1$@: il tuo cuore ha bisogno di meno battiti per chilometro di prima. Sessioni confrontate: %2$lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: twoje serce potrzebuje mniej uderzeń na kilometr niż wcześniej, w %2$lld treningach."
+            "value" : "%1$@: twoje serce potrzebuje mniej uderzeń na kilometr niż wcześniej. Porównane sesje: %2$lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: o teu coração precisa de menos batimentos por quilómetro do que antes, em %2$lld sessões."
+            "value" : "%1$@: o teu coração precisa de menos batimentos por quilómetro do que antes. Sessões comparadas: %2$lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: твоему сердцу нужно меньше ударов на километр, чем раньше, за %2$lld тренировок."
+            "value" : "%1$@: сердцу нужно меньше ударов на километр, чем раньше. Сравнено тренировок: %2$lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：你的心脏每公里所需的心跳比以前少，共 %2$lld 次训练。"
+            "value" : "%1$@：你的心脏每公里所需心跳比以前少。比较的训练次数：%2$lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：你的心臟每公里所需的心跳比以前少，共 %2$lld 次訓練。"
+            "value" : "%1$@：你的心臟每公里所需心跳比以前少。比較的訓練次數：%2$lld。"
           }
         }
       }
     },
-    "%@: your heart needs more beats per kilometre than before, over %lld sessions." : {
+    "%@: your heart needs more beats per kilometre than before. Sessions compared: %lld." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@: your heart needs more beats per kilometre than before, over %lld sessions."
+            "value" : "%@: your heart needs more beats per kilometre than before. Sessions compared: %lld."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: Dein Herz braucht mehr Schläge pro Kilometer als vorher, über %2$lld Einheiten."
+            "value" : "%1$@: Dein Herz braucht mehr Schläge pro Kilometer als vorher. Verglichene Einheiten: %2$lld."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: tu corazón necesita más latidos por kilómetro que antes, en %2$lld sesiones."
+            "value" : "%1$@: tu corazón necesita más latidos por kilómetro que antes. Sesiones comparadas: %2$lld."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ : ton cœur a besoin de plus de battements par kilomètre qu'avant, sur %2$lld séances."
+            "value" : "%1$@ : votre cœur a besoin de plus de battements par kilomètre qu'avant. Séances comparées : %2$lld."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: il tuo cuore ha bisogno di più battiti per chilometro di prima, su %2$lld sessioni."
+            "value" : "%1$@: il tuo cuore ha bisogno di più battiti per chilometro di prima. Sessioni confrontate: %2$lld."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: twoje serce potrzebuje więcej uderzeń na kilometr niż wcześniej, w %2$lld treningach."
+            "value" : "%1$@: twoje serce potrzebuje więcej uderzeń na kilometr niż wcześniej. Porównane sesje: %2$lld."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: o teu coração precisa de mais batimentos por quilómetro do que antes, em %2$lld sessões."
+            "value" : "%1$@: o teu coração precisa de mais batimentos por quilómetro do que antes. Sessões comparadas: %2$lld."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: твоему сердцу нужно больше ударов на километр, чем раньше, за %2$lld тренировок."
+            "value" : "%1$@: сердцу нужно больше ударов на километр, чем раньше. Сравнено тренировок: %2$lld."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：你的心脏每公里所需的心跳比以前多，共 %2$lld 次训练。"
+            "value" : "%1$@：你的心脏每公里所需心跳比以前多。比较的训练次数：%2$lld。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@：你的心臟每公里所需的心跳比以前多，共 %2$lld 次訓練。"
+            "value" : "%1$@：你的心臟每公里所需心跳比以前多。比較的訓練次數：%2$lld。"
           }
         }
       }

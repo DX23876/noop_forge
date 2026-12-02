@@ -1630,11 +1630,11 @@ struct TrainingLoadView: View {
             let sessions = evidence?.efficiency?.sessions ?? 0
             switch evidence?.evidence ?? LaneEvidence.none {
             case .rising:
-                return String(localized: "\(sport): your heart needs fewer beats per kilometre than before, over \(sessions) sessions.")
+                return String(localized: "\(sport): your heart needs fewer beats per kilometre than before. Sessions compared: \(sessions).")
             case .falling:
-                return String(localized: "\(sport): your heart needs more beats per kilometre than before, over \(sessions) sessions.")
+                return String(localized: "\(sport): your heart needs more beats per kilometre than before. Sessions compared: \(sessions).")
             case .unclear, .none:
-                return String(localized: "\(sport): no clear change in beats per kilometre yet, over \(sessions) sessions.")
+                return String(localized: "\(sport): no clear change in beats per kilometre yet. Sessions compared: \(sessions).")
             }
         case .some(.none), nil:
             return String(localized: "No performance evidence yet: a fresh Apple Watch VO₂max, or at least four endurance sessions with distance and heart rate. Until then the statement only describes the load.")
