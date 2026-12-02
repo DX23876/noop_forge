@@ -638065,60 +638065,60 @@
         }
       }
     },
-    "Sit still and rest your arm. Hold the two indents on the clasp with the fingers of your other hand for about 40 seconds." : {
+    "Sit still and rest your arm. Hold the clasp at both sides, between the thumb and index finger of your other hand, for about 40 seconds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setz dich ruhig hin und leg den Arm ab. Halte die zwei Mulden am Verschluss etwa 40 Sekunden lang mit den Fingern der anderen Hand."
+            "value" : "Setz dich ruhig hin und leg den Arm ab. Halte den Verschluss etwa 40 Sekunden lang an beiden Seiten zwischen Daumen und Zeigefinger der anderen Hand."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siéntate tranquilo y apoya el brazo. Sujeta las dos hendiduras del cierre con los dedos de la otra mano durante unos 40 segundos."
+            "value" : "Siéntate tranquilo y apoya el brazo. Sujeta el cierre por ambos lados, entre el pulgar y el índice de la otra mano, durante unos 40 segundos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assieds-toi au calme et pose ton bras. Tiens les deux creux du fermoir avec les doigts de l'autre main pendant environ 40 secondes."
+            "value" : "Assieds-toi au calme et pose ton bras. Tiens le fermoir des deux côtés, entre le pouce et l'index de l'autre main, pendant environ 40 secondes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siediti tranquillo e appoggia il braccio. Tieni le due rientranze della chiusura con le dita dell'altra mano per circa 40 secondi."
+            "value" : "Siediti tranquillo e appoggia il braccio. Tieni la chiusura ai due lati, tra pollice e indice dell'altra mano, per circa 40 secondi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usiądź spokojnie i oprzyj rękę. Trzymaj dwa wgłębienia na zapięciu palcami drugiej ręki przez około 40 sekund."
+            "value" : "Usiądź spokojnie i oprzyj rękę. Trzymaj zapięcie z obu stron między kciukiem a palcem wskazującym drugiej ręki przez około 40 sekund."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senta-te quieto e apoia o braço. Segura as duas reentrâncias do fecho com os dedos da outra mão durante cerca de 40 segundos."
+            "value" : "Senta-te quieto e apoia o braço. Segura o fecho dos dois lados, entre o polegar e o indicador da outra mão, durante cerca de 40 segundos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сядьте спокойно и положите руку. Держите две выемки на застёжке пальцами другой руки около 40 секунд."
+            "value" : "Сядьте спокойно и положите руку. Держите застёжку с двух сторон большим и указательным пальцами другой руки около 40 секунд."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静坐好，放松手臂。用另一只手的手指按住表扣上的两个凹槽约 40 秒。"
+            "value" : "安静坐好，放松手臂。用另一只手的拇指和食指捏住表扣两侧约 40 秒。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安靜坐好，放鬆手臂。用另一隻手的手指按住錶扣上的兩個凹槽約 40 秒。"
+            "value" : "安靜坐好，放鬆手臂。用另一隻手的拇指和食指捏住錶扣兩側約 40 秒。"
           }
         }
       }

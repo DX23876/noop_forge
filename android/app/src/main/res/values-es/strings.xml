@@ -4489,7 +4489,7 @@
     <string name="forge_ecg_inconclusive_tip">La pulsera no pudo decidirse. Otra medición suele aclararlo.</string>
     <string name="forge_ecg_one_more">Medir una vez más</string>
     <string name="forge_ecg_record">Registrar un ECG</string>
-    <string name="forge_ecg_record_hint">Siéntate tranquilo y apoya el brazo. Sujeta las dos hendiduras del cierre con los dedos de la otra mano durante unos 40 segundos.</string>
+    <string name="forge_ecg_record_hint">Siéntate tranquilo y apoya el brazo. Sujeta el cierre por ambos lados, entre el pulgar y el índice de la otra mano, durante unos 40 segundos.</string>
     <string name="forge_ecg_start">Iniciar</string>
     <string name="forge_ecg_not_ready">Conecta primero tu WHOOP MG y activa el experimento de ECG.</string>
     <string name="forge_ecg_left_s">quedan %1$d s</string>

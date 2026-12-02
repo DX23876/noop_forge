@@ -4392,7 +4392,7 @@
     <string name="forge_ecg_inconclusive_tip">Браслет не смог определиться. Обычно ещё одно измерение всё проясняет.</string>
     <string name="forge_ecg_one_more">Измерить ещё раз</string>
     <string name="forge_ecg_record">Записать ЭКГ</string>
-    <string name="forge_ecg_record_hint">Сядьте спокойно и положите руку. Держите две выемки на застёжке пальцами другой руки около 40 секунд.</string>
+    <string name="forge_ecg_record_hint">Сядьте спокойно и положите руку. Держите застёжку с двух сторон большим и указательным пальцами другой руки около 40 секунд.</string>
     <string name="forge_ecg_start">Старт</string>
     <string name="forge_ecg_not_ready">Сначала подключите WHOOP MG и включите эксперимент ЭКГ.</string>
     <string name="forge_ecg_left_s">осталось %1$d с</string>

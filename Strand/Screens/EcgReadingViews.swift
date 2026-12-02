@@ -311,7 +311,7 @@ struct EcgReadingSheet: View {
             Text("Record an ECG")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text("Sit still and rest your arm. Hold the two indents on the clasp with the fingers of your other hand for about 40 seconds.")
+            Text("Sit still and rest your arm. Hold the clasp at both sides, between the thumb and index finger of your other hand, for about 40 seconds.")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

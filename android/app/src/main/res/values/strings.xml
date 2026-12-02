@@ -4525,7 +4525,7 @@
     <string name="forge_ecg_inconclusive_tip">The strap could not decide. One more reading usually settles it.</string>
     <string name="forge_ecg_one_more">Take one more reading</string>
     <string name="forge_ecg_record">Record an ECG</string>
-    <string name="forge_ecg_record_hint">Sit still and rest your arm. Hold the two indents on the clasp with the fingers of your other hand for about 40 seconds.</string>
+    <string name="forge_ecg_record_hint">Sit still and rest your arm. Hold the clasp at both sides, between the thumb and index finger of your other hand, for about 40 seconds.</string>
     <string name="forge_ecg_start">Start</string>
     <string name="forge_ecg_not_ready">Connect your WHOOP MG and switch on the ECG experiment first.</string>
     <string name="forge_ecg_left_s">%1$d s left</string>

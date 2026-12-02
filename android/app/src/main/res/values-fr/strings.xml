@@ -4485,7 +4485,7 @@
     <string name="forge_ecg_inconclusive_tip">Le bracelet n\'a pas pu trancher. Une mesure de plus suffit généralement.</string>
     <string name="forge_ecg_one_more">Faire une mesure de plus</string>
     <string name="forge_ecg_record">Enregistrer un ECG</string>
-    <string name="forge_ecg_record_hint">Assieds-toi au calme et pose ton bras. Tiens les deux creux du fermoir avec les doigts de l\'autre main pendant environ 40 secondes.</string>
+    <string name="forge_ecg_record_hint">Assieds-toi au calme et pose ton bras. Tiens le fermoir des deux côtés, entre le pouce et l\'index de l\'autre main, pendant environ 40 secondes.</string>
     <string name="forge_ecg_start">Démarrer</string>
     <string name="forge_ecg_not_ready">Connecte d\'abord ton WHOOP MG et active l\'expérience ECG.</string>
     <string name="forge_ecg_left_s">encore %1$d s</string>

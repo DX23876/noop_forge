@@ -4507,7 +4507,7 @@
     <string name="forge_ecg_inconclusive_tip">Opaska nie mogła rozstrzygnąć. Kolejny pomiar zwykle to wyjaśnia.</string>
     <string name="forge_ecg_one_more">Zmierz jeszcze raz</string>
     <string name="forge_ecg_record">Nagraj EKG</string>
-    <string name="forge_ecg_record_hint">Usiądź spokojnie i oprzyj rękę. Trzymaj dwa wgłębienia na zapięciu palcami drugiej ręki przez około 40 sekund.</string>
+    <string name="forge_ecg_record_hint">Usiądź spokojnie i oprzyj rękę. Trzymaj zapięcie z obu stron między kciukiem a palcem wskazującym drugiej ręki przez około 40 sekund.</string>
     <string name="forge_ecg_start">Start</string>
     <string name="forge_ecg_not_ready">Najpierw połącz WHOOP MG i włącz eksperyment EKG.</string>
     <string name="forge_ecg_left_s">jeszcze %1$d s</string>

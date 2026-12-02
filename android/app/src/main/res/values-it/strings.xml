@@ -4456,7 +4456,7 @@
     <string name="forge_ecg_inconclusive_tip">La fascia non è riuscita a decidere. Di solito un\'altra misurazione chiarisce.</string>
     <string name="forge_ecg_one_more">Misura un\'altra volta</string>
     <string name="forge_ecg_record">Registra un ECG</string>
-    <string name="forge_ecg_record_hint">Siediti tranquillo e appoggia il braccio. Tieni le due rientranze della chiusura con le dita dell\'altra mano per circa 40 secondi.</string>
+    <string name="forge_ecg_record_hint">Siediti tranquillo e appoggia il braccio. Tieni la chiusura ai due lati, tra pollice e indice dell\'altra mano, per circa 40 secondi.</string>
     <string name="forge_ecg_start">Avvia</string>
     <string name="forge_ecg_not_ready">Collega prima il tuo WHOOP MG e attiva l\'esperimento ECG.</string>
     <string name="forge_ecg_left_s">ancora %1$d s</string>

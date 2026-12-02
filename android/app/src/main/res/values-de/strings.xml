@@ -4500,7 +4500,7 @@
     <string name="forge_ecg_inconclusive_tip">Der Strap konnte sich nicht festlegen. Eine weitere Messung klärt das meistens.</string>
     <string name="forge_ecg_one_more">Noch einmal messen</string>
     <string name="forge_ecg_record">EKG aufnehmen</string>
-    <string name="forge_ecg_record_hint">Setz dich ruhig hin und leg den Arm ab. Halte die zwei Mulden am Verschluss etwa 40 Sekunden lang mit den Fingern der anderen Hand.</string>
+    <string name="forge_ecg_record_hint">Setz dich ruhig hin und leg den Arm ab. Halte den Verschluss etwa 40 Sekunden lang an beiden Seiten zwischen Daumen und Zeigefinger der anderen Hand.</string>
     <string name="forge_ecg_start">Start</string>
     <string name="forge_ecg_not_ready">Verbinde zuerst dein WHOOP MG und schalte das EKG-Experiment ein.</string>
     <string name="forge_ecg_left_s">noch %1$d s</string>

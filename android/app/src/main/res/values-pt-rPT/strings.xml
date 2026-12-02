@@ -4481,7 +4481,7 @@
     <string name="forge_ecg_inconclusive_tip">A bracelete não conseguiu decidir. Mais uma medição costuma esclarecer.</string>
     <string name="forge_ecg_one_more">Medir mais uma vez</string>
     <string name="forge_ecg_record">Registar um ECG</string>
-    <string name="forge_ecg_record_hint">Senta-te quieto e apoia o braço. Segura as duas reentrâncias do fecho com os dedos da outra mão durante cerca de 40 segundos.</string>
+    <string name="forge_ecg_record_hint">Senta-te quieto e apoia o braço. Segura o fecho dos dois lados, entre o polegar e o indicador da outra mão, durante cerca de 40 segundos.</string>
     <string name="forge_ecg_start">Iniciar</string>
     <string name="forge_ecg_not_ready">Liga primeiro o teu WHOOP MG e ativa a experiência de ECG.</string>
     <string name="forge_ecg_left_s">faltam %1$d s</string>

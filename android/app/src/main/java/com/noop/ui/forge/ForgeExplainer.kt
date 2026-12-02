@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -301,26 +302,41 @@ internal fun ExplainerScoreInputs(score: ExplainedScore) {
     }
 }
 
-/** iOS `ExplainerClaspFingers`: two fingers on the clasp's indents. */
+/** iOS `ExplainerClaspFingers`: thumb and index finger hold the clasp at both sides. */
 @Composable
 internal fun ExplainerClaspFingers() {
     val c = Forge.colors
-    ExplainerPanel(c.accent, height = 170.dp) {
+    Box(Modifier.clip(RoundedCornerShape(22.dp))) { ExplainerPanel(c.accent, height = 190.dp) {
         Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
-            val bandY = size.height * 0.68f
-            fun pill(x: Float, y: Float, w: Float, h: Float, r: Float, color: Color) =
+            val cx = size.width / 2
+            val armY = size.height * 0.4f
+            val claspY = armY + 24.dp.toPx()
+            fun box(x: Float, y: Float, w: Float, h: Float, r: Float, color: Color) =
                 drawRoundRect(color, Offset(x - w / 2, y - h / 2), Size(w, h), CornerRadius(r))
-            pill(size.width / 2, bandY, size.width, 44.dp.toPx(), 22.dp.toPx(), c.textTertiary.copy(alpha = 0.4f))
-            pill(size.width / 2, bandY, 112.dp.toPx(), 58.dp.toPx(), 12.dp.toPx(), c.textSecondary.copy(alpha = 0.75f))
+            // Forearm, narrower at the wrist, the hand leaving the picture on the right.
+            fun d(v: Int) = v.dp.toPx()
+            val arm = androidx.compose.ui.graphics.Path().apply {
+                moveTo(-d(20), armY - d(58))
+                quadraticBezierTo(cx - d(60), armY - d(48), cx + d(30), armY - d(46))
+                quadraticBezierTo(cx + d(90), armY - d(46), size.width + d(20), armY - d(62))
+                lineTo(size.width + d(20), armY + d(66))
+                quadraticBezierTo(cx + d(90), armY + d(46), cx + d(30), armY + d(46))
+                quadraticBezierTo(cx - d(60), armY + d(48), -d(20), armY + d(58))
+                close()
+            }
+            drawPath(arm, c.textTertiary.copy(alpha = 0.3f))
+            box(cx, armY, 66.dp.toPx(), 104.dp.toPx(), 12.dp.toPx(), c.textSecondary.copy(alpha = 0.9f))
+            box(cx, claspY, 78.dp.toPx(), 20.dp.toPx(), 5.dp.toPx(), c.text)
             listOf(-1, 1).forEach { side ->
-                val x = size.width / 2 + side * 28.dp.toPx()
-                drawCircle(c.accent.copy(alpha = 0.3f), 13.dp.toPx(), Offset(x, bandY))
-                drawCircle(c.accent, 9.dp.toPx(), Offset(x, bandY))
-                val w = 34.dp.toPx(); val h = bandY + 8.dp.toPx()
-                val top = Offset(x - w / 2, (bandY - 8.dp.toPx()) / 2 + 4.dp.toPx() - h / 2)
-                drawRoundRect(c.accent.copy(alpha = 0.32f), top, Size(w, h), CornerRadius(w / 2))
-                drawRoundRect(c.accent.copy(alpha = 0.7f), top, Size(w, h), CornerRadius(w / 2), style = Stroke(1.5.dp.toPx()))
+                val finger = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(cx + side * 40.dp.toPx(), size.height + 44.dp.toPx())
+                    quadraticBezierTo(cx + side * 92.dp.toPx(), claspY + 44.dp.toPx(), cx + side * 53.dp.toPx(), claspY)
+                }
+                drawPath(finger, c.accent.copy(alpha = 0.55f),
+                         style = Stroke((if (side < 0) 32 else 26).dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                val dot = Offset(cx + side * 42.dp.toPx(), claspY)
+                drawCircle(c.accent, 7.dp.toPx(), dot)
             }
         }
-    }
+    } }
 }

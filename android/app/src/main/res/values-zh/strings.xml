@@ -4446,7 +4446,7 @@
     <string name="forge_ecg_inconclusive_tip">手环无法判断。通常再测一次就能确定。</string>
     <string name="forge_ecg_one_more">再测一次</string>
     <string name="forge_ecg_record">记录心电图</string>
-    <string name="forge_ecg_record_hint">安静坐好，放松手臂。用另一只手的手指按住表扣上的两个凹槽约 40 秒。</string>
+    <string name="forge_ecg_record_hint">安静坐好，放松手臂。用另一只手的拇指和食指捏住表扣两侧约 40 秒。</string>
     <string name="forge_ecg_start">开始</string>
     <string name="forge_ecg_not_ready">请先连接你的 WHOOP MG 并打开心电图实验。</string>
     <string name="forge_ecg_left_s">还剩 %1$d 秒</string>
