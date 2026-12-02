@@ -2243,7 +2243,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ble.externalLog("Sleep undo: ${retired.size} block(s) — ${answer.outcome.raw}")
         if (answer.ok) {
             com.noop.core.CoreShadow.noteDataChanged()
-            rescoreAfterEdit()
+            launchRescoreAfterEdit()
         }
         return answer.ok
     }
@@ -2275,7 +2275,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // apparently not, which is the shape this whole change is about. Found in the emulator; no
             // unit test reaches it.
             com.noop.core.CoreShadow.noteDataChanged()
-            rescoreAfterEdit()
+            launchRescoreAfterEdit()
         }
     }
 
@@ -2289,7 +2289,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  optimistically, so the day recomputes without the misread night either way. (#281) */
     suspend fun deleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.deleteSleepSession(session) }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     /** Undo the most recent sleep delete (#65): restore the row into its ORIGINAL namespace, lift the
@@ -2297,7 +2297,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  analyzeRecent() after undoDeleteSleepSession. Swallows persist failures. */
     suspend fun undoDeleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.undoDeleteSleepSession(session) }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     /** Restore EVERY session the undo strip is holding, then re-score ONCE (#1492).
@@ -2309,7 +2309,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun undoDeleteSleepSessions(sessions: List<com.noop.data.SleepSession>) {
         if (sessions.isEmpty()) return
         sessions.forEach { runCatching { repository.undoDeleteSleepSession(it) } }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     /** Re-open one deliberately deleted sleep window (#515): remove its durable tombstone first, then
@@ -2340,7 +2340,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  recomputes from the persisted rows on its next reload. */
     suspend fun addManualNap(startTs: Long, endTs: Long) {
         runCatching { repository.addManualNap(deviceId, startTs, endTs) }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     // --- On-device short-nap detection (PR #569 reimpl under NoopApp). Candidates are detected on the
@@ -2389,6 +2389,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId)
         }
     }
+
+    /**
+     * The same for a sleep change, without waiting for it: the pass takes seconds, and the undo offer and the closing
+     * dialog must not stand behind it. The screens follow the data revision the pass raises when it is done.
+     */
+    private fun launchRescoreAfterEdit() {
+        viewModelScope.launch { rescoreAfterEdit() }
+    }
+
     fun loadWorkouts() {
         viewModelScope.launch {
             // Parity plan 1.3: with the Lab switch on, the list is the shared core's (`Repository.workoutRows`);

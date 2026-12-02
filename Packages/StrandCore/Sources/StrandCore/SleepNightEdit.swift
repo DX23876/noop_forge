@@ -288,6 +288,11 @@ public enum SleepNightEdit {
     /// own deletion markers; this only restores what the store lost.
     public static func restore(store: WhoopStore, rows: [Retired]) async {
         guard !rows.isEmpty else { return }
+        for row in rows where row.session.userEdited {
+            // A corrected night leaves no deletion marker, so a pass between the deletion and the undo has put the
+            // detected night in its place. The upsert keeps that row as "not edited" and the correction was lost.
+            _ = try? await store.deleteSleepSession(deviceId: row.ownerDeviceId, startTs: row.session.startTs)
+        }
         for (owner, owned) in Dictionary(grouping: rows, by: \.ownerDeviceId) {
             _ = try? await store.upsertSleepSessions(owned.map(\.session), deviceId: owner)
         }
