@@ -107,7 +107,8 @@ fun GroundTruthCollectorScreen(vm: AppViewModel) {
                     color = Palette.textSecondary,
                 )
                 Text(
-                    stringResource(R.string.ground_truth_realtime_imu, imuStatus.note, imuStatus.packets, imuStatus.bytes,
+                    stringResource(R.string.ground_truth_realtime_imu,
+                        TestCentreText.imuNote(imuStatus.note)?.let { w -> w.arg?.let { uiString(w.res, it) } ?: uiString(w.res) } ?: imuStatus.note, imuStatus.packets, imuStatus.bytes,
                         imuStatus.lastPacketAtMs?.let { stringResource(R.string.ground_truth_realtime_last, diagnosticAge(it)) }.orEmpty()),
                     style = NoopType.body,
                     color = if (imuStatus.packets > 0) Palette.statusPositive else Palette.textSecondary,

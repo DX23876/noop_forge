@@ -311,6 +311,10 @@ public enum AnalysisRecipe {
     // stored input is rewritten. A session whose heart rate is gone keeps its stored answer: the current version's
     // row when there is one, else the newest row of an earlier version, carried into version 3 unchanged (a walk
     // keeps its earlier, ungated load, since no minute of it can be judged again).
+    // AI-40 also carries (2026-12-02, fork, DX23876/noop#60): an evening block the strap itself scored awake, with a longer run
+    // soon after it that the strap scored asleep, is not kept as sleep, however close to the night it ends
+    // (`SleepStager.bandDeniesEvening`). The full rebuild detects
+    // every night again; a night the wearer edited or deleted stays as it was.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

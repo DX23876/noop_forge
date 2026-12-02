@@ -323,6 +323,9 @@ object UnitFormatter {
 
     // MARK: Mass (stored kg)
 
+    /** A mass stored in kilograms, as the number the wearer's unit shows. */
+    fun mass(kg: Double, system: UnitSystem): Double = if (system == UnitSystem.IMPERIAL) kgToPounds(kg) else kg
+
     /** kg → pounds. */
     fun kgToPounds(kg: Double): Double = kg * POUNDS_PER_KILOGRAM
 

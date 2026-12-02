@@ -470,7 +470,10 @@ private fun levelText(value: Double, metric: String?): String {
         "hrvAverage" -> "${whole(value)} ms"
         "sleepAverage" -> "${n.format(value)} ${stringResource(R.string.forge_goals_u_h)}"
         "recoveryAverage", "sleepConsistency", "bodyFat" -> "${n.format(value)} %"
-        "weight", "leanMass" -> "${n.format(value)} kg"
+        "weight", "leanMass" -> {
+            val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+            "${n.format(com.noop.ui.UnitFormatter.mass(value, units))} ${com.noop.ui.UnitFormatter.massUnit(units)}"
+        }
         "waist" -> "${whole(value)} cm"
         "vo2max" -> "${n.format(value)} ml/kg/min"
         "restingHr", "sleepHeartRate" -> "${whole(value)} bpm"

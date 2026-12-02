@@ -271,8 +271,12 @@ extension WhoopStore {
     /// day's best session on for DISPLAY; this applies the identical comparison at WRITE time so it
     /// protects every caller (BLE live sources, importers, recomputes), not just the ones a caller
     /// happens to gate behind their own dedup toggle.
+    ///
+    /// `replacing` names onsets whose stored row is removed first, in the same transaction, so the given
+    /// session stands exactly as handed in (undoing a sleep deletion).
     @discardableResult
-    public func upsertSleepSessions(_ sessions: [CachedSleepSession], deviceId: String) async throws -> Int {
+    public func upsertSleepSessions(_ sessions: [CachedSleepSession], deviceId: String,
+                                    replacing: Set<Int> = []) async throws -> Int {
         try syncWrite { db in
             var n = 0
             var changedInputTimestamps = Set<Int>()
@@ -295,6 +299,10 @@ extension WhoopStore {
                 // engine's `-noop` output. Ordinary detected sessions are derived output and stay silent.
                 let tracksAnalysisInput = !isComputedNamespace || s.userEdited
                 let before = tracksAnalysisInput ? try stored(s.startTs) : nil
+                if replacing.contains(s.startTs) {
+                    try db.execute(sql: "DELETE FROM sleepSession WHERE deviceId = ? AND startTs = ?",
+                                   arguments: [deviceId, s.startTs])
+                }
                 // A re-serve of a night must never make the stored row LESS complete than it already is
                 // (upstream 7e7972a0d). Read through the same `stored(_:)` the revision tracking uses, so
                 // this costs no second query on the path that already fetched the row.

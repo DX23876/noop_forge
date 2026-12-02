@@ -95,6 +95,8 @@ struct ForgeFocusView: View {
     @EnvironmentObject private var profile: ProfileStore
     @State private var series: [String: [(day: String, value: Double)]] = [:]
     @State private var loaded = false
+    /// Not read here: it redraws the page when the wearer changes their units.
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @State private var scrolledPast = false
     /// Body and nutrition: each finished day's burn, oldest first, so Energy has a tile beside Weight.
     @State private var energyTotals: [Double] = []
@@ -102,6 +104,9 @@ struct ForgeFocusView: View {
     private struct Tile: Identifiable {
         let metric: MetricDescriptor
         let values: [Double]
+        let lastDay: String?
+        /// A running total has no older figure to stand in for today's (`Repository.isRunningDay`).
+        var lead: Double? { metric.key == "steps" && !Repository.isRunningDay(lastDay) ? nil : values.last }
         var id: String { metric.id }
     }
 
@@ -115,7 +120,7 @@ struct ForgeFocusView: View {
         switch c {
         case .metric(let t):
             NavigationLink(value: TabRoute.metricSourced(key: t.metric.key, source: t.metric.source)) {
-                ForgeMetricTile(label: t.metric.title, value: Self.format(t.values.last, t.metric),
+                ForgeMetricTile(label: t.metric.title, value: Self.format(t.lead, t.metric),
                                 unit: Self.unit(t.metric), trend: Array(t.values.suffix(30)), tint: area.tint)
             }
             .buttonStyle(LiquidPressStyle())
@@ -135,7 +140,7 @@ struct ForgeFocusView: View {
             guard !seenKeys.contains(m.key), let d = MetricCatalog.metric(key: m.key, source: m.source),
                   let s = series[d.id], !s.isEmpty else { return nil }
             seenKeys.insert(m.key)
-            return Tile(metric: d, values: s.map(\.value))
+            return Tile(metric: d, values: s.map(\.value), lastDay: s.last?.day)
         }
     }
 
@@ -215,12 +220,17 @@ struct ForgeFocusView: View {
             return "\(total / 60):\(String(format: "%02d", total % 60))"
         }
         let decimals = m.unit == "/100" ? 0 : m.decimals
-        let text = v.formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
+        let text = (v * massFactor(m)).formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
         // Skin temperature is stored either absolute (imports) or as a change from the wearer's usual: a
         // change carries its sign, so "+0.1 °C" is not read as a body at a tenth of a degree, nor as a
         // second, different temperature beside the Health tab's "33.9 °C".
         if m.key == "skin_temp", v < 20, v >= 0 { return "+" + text }
         return text
+    }
+
+    /// What a stored value is multiplied by to be shown: a mass is kept in kilograms and read in the wearer's unit.
+    static func massFactor(_ m: MetricDescriptor?) -> Double {
+        m?.unit == "kg" && UnitPrefs.currentSystem() == .imperial ? UnitFormatter.kgToPounds(1) : 1
     }
 
     static func unit(_ m: MetricDescriptor) -> String {
@@ -229,6 +239,7 @@ struct ForgeFocusView: View {
         // A score out of 100 reads by itself; "0.7" on a 0 to 3 scale needs its ceiling beside it.
         case "/100": return ""
         case "/3", "/5": return m.unit
+        case "kg": return UnitFormatter.massUnit(UnitPrefs.currentSystem())
         default: return m.unit
         }
     }

@@ -81,6 +81,13 @@ public enum ConnectedSourceRefresh {
         }
     }
 
+    /// The one service that answered, when there was only one: a line about it alone may name it. Nil for a mixed
+    /// pull, which keeps the line about all of them. The strap never counts, as in [verdict].
+    public static func onlyService(_ answers: [Answer]) -> Source? {
+        let services = Set(answers.map(\.source)).subtracting([.strap])
+        return services.count == 1 ? services.first : nil
+    }
+
     /// One verdict from the answers, or nil when there is nothing to say.
     ///
     /// The strap never decides it. A strap sync can run for minutes and has its own progress on screen,

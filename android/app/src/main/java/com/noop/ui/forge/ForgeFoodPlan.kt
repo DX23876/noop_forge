@@ -199,7 +199,12 @@ private fun holdText(hold: String): String = stringResource(when (hold) {
 })
 
 private fun pct(v: Double): String = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 2 }.format(v) + " %"
-private fun kg(v: Double): String = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(v) + " kg"
+@Composable
+private fun kg(v: Double): String {
+    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
+        .format(com.noop.ui.UnitFormatter.mass(v, units)) + " " + com.noop.ui.UnitFormatter.massUnit(units)
+}
 
 @Composable
 private fun EffortDots(effort: Int) {

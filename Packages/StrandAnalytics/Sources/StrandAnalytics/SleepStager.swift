@@ -179,6 +179,17 @@ public enum SleepStager {
     /// A longer sleep that begins within this many minutes after an evening block ends makes the block suspected
     /// pre-bed stillness.
     public static let eveningStillnessWindowMin: Int = 180
+    /// The strap's own verdict on an evening block, used at ANY gap to the night: at most this share of the
+    /// block's band states reads asleep. The three sofa evenings reported in #60 ended 19 to 30 minutes before
+    /// the night, inside the continuation gap, where the rule above does not look, and their heart rate had
+    /// already dipped. On the owner's copy (2026-11-28) 32 of 41 evening blocks read 0.15 or less (29 of them 0)
+    /// and nine read 0.21 to 0.86, so the bar sits below the gap.
+    public static let eveningBandAwakeMaxFrac: Double = 0.15
+    /// The same night must read asleep at least this much: a strap that reports no sleep at all that night has
+    /// not judged the evening either.
+    public static let eveningNightBandAsleepFrac: Double = 0.5
+    /// Band samples a block needs, as a share of one per second, before the strap has judged it.
+    public static let eveningBandMinCoverage: Double = 0.25
 
     /// The persisted v18 BAND sleep_state value that means "asleep" (Interpreter's `(sb>>4)&3`: 0 wake /
     /// 1 still / 2 asleep / 3 up). The strap's OWN scored band state — an independent anchor we CONSUME to
@@ -1125,6 +1136,27 @@ public enum SleepStager {
         }?.start
     }
 
+    /// Share of the band states inside `p` that read asleep; nil when the strap reported too few to judge it.
+    static func bandAsleepFraction(_ p: Period, bandSleepState: [(ts: Int, state: Int)]) -> Double? {
+        let inBlock = bandSleepState.filter { $0.ts >= p.start && $0.ts <= p.end }
+        guard p.end > p.start, Double(inBlock.count) >= Double(p.end - p.start) * eveningBandMinCoverage else { return nil }
+        let asleep = inBlock.reduce(0) { $0 + ($1.state == bandStateAsleep ? 1 : 0) }
+        return Double(asleep) / Double(inBlock.count)
+    }
+
+    /// True when the strap itself scored an evening block awake and a longer run soon after it asleep (#60). It
+    /// judges without heart rate, which dips on a sofa as it does in bed. Without band states it never fires.
+    static func bandDeniesEvening(_ p: Period, runs: [Period], bandSleepState: [(ts: Int, state: Int)]) -> Bool {
+        guard !bandSleepState.isEmpty,
+              let evening = bandAsleepFraction(p, bandSleepState: bandSleepState),
+              evening <= eveningBandAwakeMaxFrac else { return false }
+        return runs.contains { r in
+            r.stage == "sleep" && r.start >= p.end && r.start - p.end <= eveningStillnessWindowMin * 60
+                && (r.end - r.start) > (p.end - p.start)
+                && (bandAsleepFraction(r, bandSleepState: bandSleepState) ?? 0) >= eveningNightBandAsleepFrac
+        }
+    }
+
     /// H9 (#60): true = KEEP. An evening block the night follows (`nightStart`) must clear the daytime guard and
     /// then show the strap's own "asleep" state or the deeper re-onset dip, as suspected morning stillness does.
     /// Without a following night it is untouched.
@@ -1785,6 +1817,14 @@ public enum SleepStager {
                     verdict: .dropped, gate: "eveningStillness",
                     detail: "restingHR=\(resting ?? -1) baseline=\(baseline.map { Int($0) } ?? -1) "
                         + "nightGapMin=\((nightStart - p.end) / 60)"))
+                continue
+            }
+            // The strap's own verdict, at any gap to the night (#60).
+            if !isDaytime, !isNightTail, isEveningCenter(p, tzOffsetSeconds: tzOffsetSeconds),
+               bandDeniesEvening(p, runs: runs, bandSleepState: bandSleepState) {
+                traceSink?(GateTrace.runLine(index: runIndex, startTs: p.start, endTs: p.end,
+                    verdict: .dropped, gate: "eveningBandAwake",
+                    detail: "spanMin=\(spanMin) maxAsleepFrac=\(eveningBandAwakeMaxFrac)"))
                 continue
             }
             let rawStages = method.usesV2Stages

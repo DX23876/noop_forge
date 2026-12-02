@@ -386,7 +386,10 @@ private fun setLine(set: CorePlans.SetPlan): String {
         set.repsMin != null -> "${set.repsMin}"
         else -> ""
     }
-    val weight = set.weightKg?.takeIf { it > 0 }?.let { " · ${it.toInt()} kg" } ?: ""
+    val weight = set.weightKg?.takeIf { it > 0 }?.let {
+        val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+        " · ${com.noop.ui.UnitFormatter.mass(it, units).let { m -> if (units == com.noop.ui.UnitSystem.IMPERIAL) Math.round(m).toInt() else m.toInt() }} ${com.noop.ui.UnitFormatter.massUnit(units)}"
+    } ?: ""
     return reps + weight
 }
 

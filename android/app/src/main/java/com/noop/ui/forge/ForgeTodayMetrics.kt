@@ -228,7 +228,7 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
 
     // With [latestFallback] (the new design's tiles, as iOS's `ForgeMeasureWidget` reads `values.last`), a measure
     // the day has no value for yet shows its latest one, so the small hours and a morning before the sync read a
-    // figure, not "No data yet".
+    // figure, not "No data yet". Steps are a day total: yesterday's count is not today's (DX23876/noop#63).
     val latest by produceState<Map<KeyMetric, Double>>(emptyMap(), date, metrics, latestFallback, coreRevision) {
         value = if (!latestFallback) emptyMap() else withContext(Dispatchers.IO) {
             val to = date.toString()
@@ -252,7 +252,7 @@ internal fun rememberKeyTiles(model: TodayModel?, metrics: Collection<KeyMetric>
         rest = dayRow.rest ?: latest[KeyMetric.REST], hrv = dayRow.hrv ?: latest[KeyMetric.HRV],
         restingHr = dayRow.restingHr ?: latest[KeyMetric.RESTING_HR]?.roundToInt(),
         spo2 = dayRow.spo2 ?: latest[KeyMetric.BLOOD_OXYGEN], respRate = dayRow.respRate ?: latest[KeyMetric.RESPIRATORY],
-        steps = dayRow.steps ?: latest[KeyMetric.STEPS]?.roundToInt(), skinTempDev = dayRow.skinTempDev ?: latest[KeyMetric.SKIN_TEMP],
+        steps = dayRow.steps, skinTempDev = dayRow.skinTempDev ?: latest[KeyMetric.SKIN_TEMP],
         skinTempAbs = dayRow.skinTempAbs ?: latestSkinAbs,
     )
     val base = model?.baselines.orEmpty()

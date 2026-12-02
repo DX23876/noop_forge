@@ -82,6 +82,23 @@ class PullToRefreshGuardTest(unittest.TestCase):
         apple = (ROOT / "StrandiOS/Forge/ForgeConnectedRefresh.swift").read_text(encoding="utf-8")
         self.assertTrue("fetching" in apple, "the Apple side shows nothing while a pull is asking")
 
+    def test_pull_and_import_speak_through_one_card(self):
+        """Running, fetching and done look the same (DX23876/noop#72)."""
+        banner = (ROOT / "android/app/src/main/java/com/noop/ui/ImportProgressBanner.kt").read_text(encoding="utf-8")
+        self.assertIn("ImportStatusCard(", banner.split("fun ImportProgressBanner", 1)[1].split("\n}", 1)[0])
+        self.assertIn("ImportStatusCard(", self.wrapper)
+        self.assertNotIn("Surface(", self.wrapper, "a second card shape came back")
+
+    def test_a_pull_only_ends_an_import_it_started(self):
+        """A run that does not hold the slot ended the running import's progress (DX23876/noop#72)."""
+        viewmodel = (ROOT / "android/app/src/main/java/com/noop/ui/AppViewModel.kt").read_text(encoding="utf-8")
+        body = viewmodel.split("private suspend fun runHealthConnectImport", 1)[1].split("\n    }\n", 1)[0]
+        claim = body.index("if (!com.noop.ingest.ImportProgress.claim()) return HcImportOutcome.Busy")
+        self.assertLess(claim, body.index("_hcSyncing.value = true"))
+        self.assertEqual(body.count("ImportProgress.end("), 1)
+        self.assertLess(body.index("} finally {"), body.index("ImportProgress.end("))
+        self.assertIn("HcImportOutcome.Busy -> CoreSourceRefresh.Answer(source, brought = null)", viewmodel)
+
     def test_both_phones_attribute_a_source_that_declined(self):
         """A refusal nobody can attribute is the whole AGENTS.md diagnostic rule, and it cost an evening.
 

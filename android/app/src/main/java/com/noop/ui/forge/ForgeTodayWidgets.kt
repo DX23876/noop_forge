@@ -528,7 +528,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
         .filter { KeyMetric.fromRaw(it) != null || it in TodayWidgets.catalogMeasures || it == TodayWidget.SLEEP_KEY }
         .distinct().sorted()
     val skinTempPreferred = remember { com.noop.ui.UnitPrefs.skinTempPreferred(context) }
-    val factSeries by produceState(emptyMap<String, CoreTile.History>(), date, factPlaced, coreRevision) {
+    val massUnits = com.noop.ui.UnitPrefs.system(context)
+    val factSeries by produceState(emptyMap<String, CoreTile.History>(), date, factPlaced, coreRevision, massUnits) {
         value = if (factPlaced.isEmpty()) emptyMap() else withContext(Dispatchers.IO) {
             factPlaced.associateWith { raw ->
                 // One door, one route per measure, decided in the core (`StoreReader.tileHistory`). Asking
@@ -538,6 +539,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                 runCatching {
                     CoreTile.history(KeyMetric.fromRaw(raw)?.catalogKey() ?: raw, skinTempPreferred.raw,
                                      manualVO2 = CoreTile.manualVO2(context))
+                        .let { if (CoreTile.units[KeyMetric.fromRaw(raw)?.catalogKey() ?: raw] == "kg") it.inMass(massUnits) else it }
                 }.getOrDefault(CoreTile.History.none)
             }
         }
@@ -923,7 +925,7 @@ private fun CatalogMeasureTile(key: String, history: CoreTile.History, today: St
     val tint = measureTint(key)
     // The measure's unit, from the one catalogue (`CoreTile.units`), so the tile and the facts line under
     // it write what the iPhone writes.
-    val unit = CoreTile.units[key].orEmpty()
+    val unit = CoreTile.units[key].orEmpty().inMass(LocalContext.current)
     val change = rememberTileDelta(key, series)
     // The measure's own fact first, as every other tile has it; the range line stays as the fallback. Until
     // 2026-11-19 these four were the only tiles whose two-column form could say nothing about the week.
@@ -977,7 +979,7 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
     // The Key Metric's own unit where it has one, else the catalogue's, which is where a measure that is
     // not a Key Metric keeps it. Without the second half this card wrote a bare "91" where the iPhone
     // wrote "91 g", and its caption said "130 a day" (2026-11-19).
-    val unit = tile?.unit?.takeIf { it.isNotEmpty() } ?: CoreTile.units[key].orEmpty()
+    val unit = tile?.unit?.takeIf { it.isNotEmpty() } ?: CoreTile.units[key].orEmpty().inMass(LocalContext.current)
     // Charge, Effort and Rest are whole numbers, as their rings say them; a Charge of "51.1" is noise.
     val whole = wholeRowMetric(key) != null
     val change = key?.let { rememberTileDelta(if (metric != null) metric.catalogKey() else it, series) }
@@ -989,7 +991,8 @@ private fun WideMeasureCard(key: String?, keyTiles: KeyTiles, history: CoreTile.
     val facts = rememberFacts(key, history, today)
     // The figure as the CORE writes it, which decides the decimals per measure; the local format is only
     // what stands there until the core answers.
-    val value = tile?.value ?: facts?.todayText ?: facts?.lastValueText ?: series.lastOrNull()?.let {
+    // Steps have no older figure to fall back on: yesterday's total is not today's (DX23876/noop#63).
+    val value = if (key == KeyMetric.STEPS.raw) tile?.value else tile?.value ?: facts?.todayText ?: facts?.lastValueText ?: series.lastOrNull()?.let {
         if (whole) kotlin.math.round(it).toInt().toString() else java.text.DecimalFormat("#.#").format(it)
     }
     // The caption describes the picture under it. Thirty days of line keep the usual and the range; the
@@ -1344,6 +1347,14 @@ private suspend fun proteinGoal(context: android.content.Context, today: String)
     return CoreDietPlan.dayGoal(context, CoreDietPlan.load(context), dietPerson(context), inputs.first,
                                 inputs.second, plan?.burnedByDay ?: emptyMap(), today, dismissed, plan)?.proteinG
 }
+
+/** The catalogue's unit, a mass in the wearer's own. Its history arrives scaled the same way ([inMass]). */
+private fun String.inMass(context: android.content.Context): String =
+    if (this == "kg") com.noop.ui.UnitFormatter.massUnit(com.noop.ui.UnitPrefs.system(context)) else this
+
+/** A history stored in kilograms, in the wearer's unit: the change, the range and the facts all read from here. */
+internal fun CoreTile.History.inMass(system: com.noop.ui.UnitSystem): CoreTile.History =
+    if (system == com.noop.ui.UnitSystem.IMPERIAL) copy(values = values.map { com.noop.ui.UnitFormatter.mass(it, system) }) else this
 
 @Composable
 private fun rememberFactsLine(key: String?, history: CoreTile.History?, today: String,

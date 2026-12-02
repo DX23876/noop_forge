@@ -93,9 +93,11 @@ private fun dietProgressArt(context: android.content.Context, p: CoreDietPlan.Pr
     return named(name).takeIf { it != 0 } ?: path
 }
 
+@Composable
 private fun dietKg(v: Double): String {
-    val rounded = (v * 10).roundToInt() / 10.0
-    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(if (rounded == 0.0) 0.0 else rounded) + " kg"
+    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+    val rounded = (com.noop.ui.UnitFormatter.mass(v, units) * 10).roundToInt() / 10.0
+    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(if (rounded == 0.0) 0.0 else rounded) + " " + com.noop.ui.UnitFormatter.massUnit(units)
 }
 
 @Composable
@@ -121,8 +123,8 @@ private fun dietProgressDetail(p: CoreDietPlan.Progress): String = when (p.kind)
         else -> R.string.forge_dg_takes_months
     })
     else -> when {
-        p.inRange && p.weeksInRange >= 1 -> stringResource(R.string.forge_dg_within_weeks, dietKg(p.startKg), p.weeksInRange)
-        p.inRange -> stringResource(R.string.forge_dg_within, dietKg(p.startKg))
+        p.inRange && p.weeksInRange >= 1 -> stringResource(R.string.forge_dg_within_weeks, dietKg(p.holdBandKg), dietKg(p.startKg), p.weeksInRange)
+        p.inRange -> stringResource(R.string.forge_dg_within, dietKg(p.holdBandKg), dietKg(p.startKg))
         else -> stringResource(R.string.forge_dg_away, dietKg(p.trendKg), dietKg(abs(p.trendKg - p.startKg)))
     }
 }

@@ -64,7 +64,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
     var gpsOn by remember(selected) { mutableStateOf(selected.isDistanceSport) }
     var feedbackOpen by remember { mutableStateOf(false) }
     if (feedbackOpen) WorkoutFeedbackDialog(selected, gpsOn) { feedbackOpen = false }
-    val filtered = WorkoutSport.all.filter { it.name.contains(query, ignoreCase = true) }
+    val filtered = WorkoutSport.all.filter { WorkoutEditing.sportMatches(it.name, query) }
     // #297: the user's last selections, one tap away above the full catalogue. Only catalogue-resolvable
     // recents show here — a live start selects a typed [Sport], and the shared store can hold free-typed
     // names from the manual add/edit picker. Hidden once the user starts searching.
@@ -112,13 +112,13 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                         .verticalScroll(sportScroll),
                 ) {
                     if (recents.isNotEmpty()) {
-                        Overline("Recent", modifier = Modifier.padding(top = 6.dp))
+                        Overline(uiString(R.string.cx_recent), modifier = Modifier.padding(top = 6.dp))
                         recents.forEach { sp ->
                             StartSportRow(sp, isSelected = sp == selected) {
                                 selected = sp; gpsOn = sp.isDistanceSport
                             }
                         }
-                        Overline("All activities", modifier = Modifier.padding(top = 6.dp))
+                        Overline(uiString(R.string.cx_all_sports), modifier = Modifier.padding(top = 6.dp))
                     }
                     filtered.forEach { sp ->
                         StartSportRow(sp, isSelected = sp == selected) {
@@ -176,7 +176,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit) {
                     showLiveWorkout = true
                 }
             }) {
-                Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, selected.name))
+                Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.localizedSport(selected.name)))
             }
         },
         dismissButton = {
@@ -203,7 +203,7 @@ private fun StartSportRow(sp: Sport, isSelected: Boolean, onPick: () -> Unit) {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            sp.name, style = NoopType.body,
+            WorkoutEditing.localizedSport(sp.name), style = NoopType.body,
             color = if (isSelected) Palette.accent else Palette.textPrimary,
         )
         if (sp.isDistanceSport) {

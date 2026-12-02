@@ -352,6 +352,15 @@ private fun BlockCard(block: CorePlans.Block) {
     }
 }
 
+/** A block's load in the wearer's unit, in whole numbers. */
+@Composable
+private fun planLoad(kg: Double): String {
+    val units = com.noop.ui.UnitPrefs.system(androidx.compose.ui.platform.LocalContext.current)
+    val value = java.text.NumberFormat.getIntegerInstance(java.util.Locale.getDefault())
+        .format(com.noop.ui.UnitFormatter.mass(kg, units))
+    return "$value ${com.noop.ui.UnitFormatter.massUnit(units)}"
+}
+
 /** A block's own figures, taken from the workout log rather than from anything stored about it. */
 @Composable
 private fun RunCard(title: String, run: CorePlans.BlockRun) {
@@ -365,7 +374,7 @@ private fun RunCard(title: String, run: CorePlans.BlockRun) {
         Text(stringResource(R.string.forge_plan_work_sets, run.workSets), style = Forge.type.subhead,
              color = Forge.colors.textSecondary)
         if (run.loadKg > 0) {
-            Text(stringResource(R.string.forge_plan_load_moved, run.loadKg.toInt()),
+            Text(stringResource(R.string.forge_plan_load_moved, planLoad(run.loadKg)),
                  style = Forge.type.subhead, color = Forge.colors.textSecondary)
         }
         if (run.unpricedWorkSets > 0) {

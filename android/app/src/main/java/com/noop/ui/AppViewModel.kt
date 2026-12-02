@@ -2409,7 +2409,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ble.externalLog("Sleep undo: ${retired.size} block(s) — ${answer.outcome.raw}")
         if (answer.ok) {
             com.noop.core.CoreShadow.noteDataChanged()
-            rescoreAfterEdit()
+            launchRescoreAfterEdit()
         }
         return answer.ok
     }
@@ -2441,7 +2441,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // apparently not, which is the shape this whole change is about. Found in the emulator; no
             // unit test reaches it.
             com.noop.core.CoreShadow.noteDataChanged()
-            rescoreAfterEdit()
+            launchRescoreAfterEdit()
         }
     }
 
@@ -2455,7 +2455,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  optimistically, so the day recomputes without the misread night either way. (#281) */
     suspend fun deleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.deleteSleepSession(session) }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     /** Undo the most recent sleep delete (#65): restore the row into its ORIGINAL namespace, lift the
@@ -2463,7 +2463,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  analyzeRecent() after undoDeleteSleepSession. Swallows persist failures. */
     suspend fun undoDeleteSleepSession(session: com.noop.data.SleepSession) {
         runCatching { repository.undoDeleteSleepSession(session) }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     /** Restore EVERY session the undo strip is holding, then re-score ONCE (#1492).
@@ -2475,7 +2475,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun undoDeleteSleepSessions(sessions: List<com.noop.data.SleepSession>) {
         if (sessions.isEmpty()) return
         sessions.forEach { runCatching { repository.undoDeleteSleepSession(it) } }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     /** Re-open one deliberately deleted sleep window (#515): remove its durable tombstone first, then
@@ -2506,7 +2506,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      *  recomputes from the persisted rows on its next reload. */
     suspend fun addManualNap(startTs: Long, endTs: Long) {
         runCatching { repository.addManualNap(deviceId, startTs, endTs) }
-        rescoreAfterEdit()
+        launchRescoreAfterEdit()
     }
 
     // --- On-device short-nap detection (PR #569 reimpl under NoopApp). Candidates are detected on the
@@ -2548,52 +2548,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * is rethrown so a ViewModel teardown mid-edit isn't swallowed (matches the loop's #125 handling).
      */
     private suspend fun rescoreAfterEdit() {
-        runCatching {
-            // #1816: set the motion sink before the pass, clear it after (same pattern as the 15-min loop).
-            IntelligenceEngine.stepsHasMotionSink = { hasMotion ->
-                profileStore.stepsHasBankedMotion = hasMotion
-            }
-            IntelligenceEngine.analyzeRecent(
-                repo = repository,
-                profile = currentProfile(),
-                importedDeviceId = deviceId,
-                maxHROverride = profileStore.hrMaxOverride
-                    .takeIf { it > 0 }?.toDouble(),
-                ownerSource = RegistryDayOwnerSource(noopApp.deviceRegistry),
-                manualStepCoefficient = profileStore.stepsManualOverride,
-                persistStepsCalibration = { cal ->
-                    profileStore.stepsCalibrationCoefficient = cal.coefficient
-                    profileStore.stepsCalibrationSampleDays = cal.sampleDays
-                    profileStore.stepsCalibrationConfidence = cal.confidence
-                    profileStore.stepsCalibrationManual = cal.manual
-                },
-                // Persisted steps-calibration motion folds. The analytics layer is Context-free, so
-                // the payload is read and written here; without it the sixty-day fold is re-paid in
-                // full after every relaunch. A derived cache — a missing or unreadable payload just
-                // re-folds (see StepsMotionCache).
-                stepsMotionCacheGet = { NoopPrefs.stepsMotionCache(appContext) },
-                stepsMotionCacheSet = { NoopPrefs.setStepsMotionCache(appContext, it) },
-                baselineEpoch = NoopPrefs.of(appContext)
-                    .getLong(Baselines.hrvBaselineEpochKey, 0L).toDouble(),
-                recoveryEpoch = NoopPrefs.of(appContext)
-                    .getLong(Baselines.recoveryBaselineEpochKey, 0L).toDouble(),
-                // #195/#141: keep the HRV window consistent with the 15-min loop — without this a sleep edit
-                // would re-score + persist every night's HRV over the WHOLE night, silently overwriting the
-                // deep-window value (the "deep sleep window changes nothing" bug).
-                deepHrvWindow = UnitPrefs.hrvWindow(appContext) == HrvWindow.DEEP_SLEEP,
-                // Experimental sleep staging (V2) — same flag the 15-min loop reads (default TRUE), so a
-                // manual re-score after an edit stages with the same engine the user chose. (V7 Pillar 3b)
-                useExperimentalSleepV2 = PuffinExperiment.from(appContext).experimentalSleepV2,
-                // Opt-in motion-aware wake refinement (#364 follow-up) — same flag the 15-min loop reads.
-                useMotionAwareWake = PuffinExperiment.from(appContext).motionAwareWake,
-                // #103: SpO₂ candidate @82 display toggle — same flag the 15-min loop reads.
-                spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext),
-                effortMethod = NoopPrefs.effortMethod(appContext),
-                dayCycleMode = NoopPrefs.dayCycleMode(appContext),
-            )
-        }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
-        IntelligenceEngine.stepsHasMotionSink = null
+        // The shared core scores the days. Until 2026-12-02 this called the Kotlin engine, which returns at once
+        // while the core owns the scores, so an edited night kept its old figures (DX23876/noop#67). Passes asked
+        // for in quick succession become one in the core (`AnalysisRuns`).
+        withContext(Dispatchers.IO) {
+            com.noop.core.CoreAnalysisMaintenance.rescore(appContext, repository, deviceId)
+        }
     }
+
+    /**
+     * The same for a sleep or workout change, without waiting for it: the pass takes seconds, and the undo offer and the closing
+     * dialog must not stand behind it. The screens follow the data revision the pass raises when it is done.
+     */
+    private fun launchRescoreAfterEdit(thenReloadWorkouts: Boolean = false) {
+        viewModelScope.launch {
+            rescoreAfterEdit()
+            if (thenReloadWorkouts) loadWorkouts()
+        }
+    }
+
     fun loadWorkouts() {
         viewModelScope.launch {
             // Parity plan 1.3: with the Lab switch on, the list is the shared core's (`Repository.workoutRows`);
@@ -2842,8 +2815,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // #598: rescore the just-added workout from the strap's HR for its window NOW, so its average /
             // peak HR, strain and calories appear immediately instead of waiting for the next analyze tick.
             // No-ops when there's no strap HR for the window; never overrides a value the user typed.
-            rescoreAfterEdit()
+            // Not waited for: the pass takes seconds. The saved row shows at once, its scores when it is done.
             loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
             // #1195 follow-up: a manually added/edited workout writes back to Health Connect too, mirroring
             // the live endWorkout path (iOS already syncs manual workouts to HealthKit via its query-based
             // export). Opt-in; writes the same session + distance the live path does, under the same
@@ -2902,9 +2876,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { repository.mergeWorkouts(rows, merged) }
             // #598: rescore the merged row's strain from the strap's HR over its window now, so its Effort
-            // appears immediately instead of waiting for the next analyze tick.
-            rescoreAfterEdit()
+            // appears without waiting for the next analyze tick. The merged row itself shows at once.
             loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
         }
     }
 
@@ -3266,6 +3240,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val message = when (val outcome = runHealthConnectImport(months = 1)) {
                 HcImportOutcome.Unavailable -> appContext.getString(com.noop.R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d)
                 HcImportOutcome.NotGranted -> appContext.getString(com.noop.R.string.cx_hc_not_granted)
+                HcImportOutcome.Busy -> appContext.getString(com.noop.R.string.forge_import_progress_title)
                 is HcImportOutcome.Done -> outcome.message
             }
             onResult(message)
@@ -3347,6 +3322,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                 CoreSourceRefresh.Answer(source, brought = outcome.brought,
                                                          failed = !outcome.succeeded)
                             }
+                            // An import already under way is the same fetch, a moment earlier.
+                            HcImportOutcome.Busy -> CoreSourceRefresh.Answer(source, brought = null)
                             // Health Connect is missing, or no selected type is granted. Not a failure
                             // and not an answer: this source should not have been asked at all.
                             else -> {
@@ -3393,7 +3370,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The pull's verdict for the strap log, in the same words the iPhone writes. */
     private fun describePull(verdict: CoreSourceRefresh.Verdict): String = when (verdict) {
         CoreSourceRefresh.Verdict.None -> "nothing to say"
-        CoreSourceRefresh.Verdict.UpToDate -> "up to date"
+        is CoreSourceRefresh.Verdict.UpToDate -> "up to date"
         CoreSourceRefresh.Verdict.Refreshed -> "refreshed"
         CoreSourceRefresh.Verdict.StrapAsked -> "strap asked"
         is CoreSourceRefresh.Verdict.Brought -> "brought ${verdict.total}"
@@ -3404,6 +3381,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private sealed interface HcImportOutcome {
         data object Unavailable : HcImportOutcome
         data object NotGranted : HcImportOutcome
+        /** Another import is running: the same fetch, already under way. */
+        data object Busy : HcImportOutcome
         data class Done(val message: String, val succeeded: Boolean, val brought: Int = 0) : HcImportOutcome
     }
 
@@ -3416,6 +3395,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * not start a run of minutes over a year of history.
      */
     private suspend fun runHealthConnectImport(months: Long? = null): HcImportOutcome {
+        // One import at a time, whoever started it. A run that does not hold the slot must not end it either: its
+        // `end` cleared the progress of the import that was running (DX23876/noop#72).
+        if (!com.noop.ingest.ImportProgress.claim()) return HcImportOutcome.Busy
         _hcSyncing.value = true
         try {
             val outcome = withContext(Dispatchers.IO) {
@@ -3429,19 +3411,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (!HealthConnectImporter.anySelectedGranted(HealthConnectImporter.selectedTypes(appContext), granted)) {
                     return@withContext HcImportOutcome.NotGranted
                 }
-                try {
-                    // Pass the profile height so the importer can derive BMI (Health Connect has no BMI record).
-                    runCatching {
-                        HealthConnectImporter.importAll(appContext, repository, profileStore.heightCm,
-                                                        months = months)
-                    }
-                        .fold({ HcImportOutcome.Done(it.message, succeeded = true,
-                                                     brought = it.counts.values.sum()) },
-                              { HcImportOutcome.Done(it.message ?: "Health Connect import failed", succeeded = false) })
-                } finally {
-                    // The importer begins its progress and leaves ending it to the caller.
-                    com.noop.ingest.ImportProgress.end(appContext)
+                // Pass the profile height so the importer can derive BMI (Health Connect has no BMI record).
+                runCatching {
+                    HealthConnectImporter.importAll(appContext, repository, profileStore.heightCm,
+                                                    months = months)
                 }
+                    .fold({ HcImportOutcome.Done(it.message, succeeded = !it.failed,
+                                                 brought = it.counts.values.sum()) },
+                          { HcImportOutcome.Done(it.message ?: "Health Connect import failed", succeeded = false) })
             }
             if (outcome is HcImportOutcome.Done && outcome.succeeded) {
                 val t = System.currentTimeMillis()
@@ -3450,6 +3427,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             return outcome
         } finally {
+            // The importer begins its progress and leaves ending it to the caller, who holds the slot.
+            com.noop.ingest.ImportProgress.end(appContext)
             _hcSyncing.value = false
         }
     }
@@ -3746,7 +3725,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
-            rescoreAfterEdit()
         }
     }
 
@@ -3776,7 +3754,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         historyRescore = true))
                 com.noop.core.CoreShadow.awaitQueuedAnalysis()
             }
-            rescoreAfterEdit()
         }
     }
 
@@ -3805,8 +3782,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             spo2CandidateDisplay = NoopPrefs.spo2CandidateDisplay(appContext)))
                     com.noop.core.CoreShadow.awaitQueuedAnalysis()
                 }
-            }
-            rescoreAfterEdit()
+            } else rescoreAfterEdit()
         }
     }
 

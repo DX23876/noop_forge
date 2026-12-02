@@ -14,18 +14,31 @@ import kotlinx.coroutines.launch
 
 /**
  * Fork (DX23876), Android plan E-3: the Forge app, shown by `NoopRoot` after the terms and onboarding gates with
- * the app's view model. They are the default; More switches to the classic screens for what they do not cover
- * yet, and the classic Settings switch back. `--ez forge_ui true|false` on the launch intent sets the choice too.
+ * the app's view model. They are the app; the classic screens are reachable only through `--ez forge_ui false`
+ * on the launch intent.
  */
 object ForgeUi {
     private const val PREFS = "forge"
-    private const val KEY = "ui"
+    internal const val KEY = "ui"
     const val EXTRA = "forge_ui"
-    /** The Forge screens are the app (E-3f); More switches to the classic screens and their Settings back. */
+    /** The Forge screens are the app (E-3f). */
     const val DEFAULT = true
+
+    /** Marks that [retireClassicScreens] has run on this install. */
+    internal const val CLASSIC_RETIRED_KEY = "classicRetired"
+
+    /**
+     * Brings an install left on the classic screens back, once (2026-12-02). Their only way back was a row deep in
+     * the classic Settings, and a tester who did not find it reinstalled the app. Nothing switches there any more.
+     */
+    internal fun retireClassicScreens(prefs: android.content.SharedPreferences) {
+        if (prefs.getBoolean(CLASSIC_RETIRED_KEY, false)) return
+        prefs.edit().remove(KEY).putBoolean(CLASSIC_RETIRED_KEY, true).apply()
+    }
 
     fun enabled(context: Context, intent: Intent?): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        retireClassicScreens(prefs)
         if (intent?.hasExtra(EXTRA) == true) prefs.edit().putBoolean(KEY, intent.getBooleanExtra(EXTRA, false)).apply()
         return prefs.getBoolean(KEY, DEFAULT)
     }

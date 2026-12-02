@@ -162,4 +162,9 @@ jobs:
           git add docs/app-feed.json
           git -c "user.name=${BOT_NAME}" -c "user.email=${BOT_MAIL}" \
             commit -m "chore(feed): refresh the in-app Roadmap feed"
+          # Another push can land while this run works: replay the one feed commit on it and try again.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git -c "user.name=${BOT_NAME}" -c "user.email=${BOT_MAIL}" pull --rebase origin main
+          done
           git push

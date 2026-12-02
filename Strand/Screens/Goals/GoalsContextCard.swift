@@ -173,7 +173,7 @@ struct WeightGoalRateHint: View {
     var body: some View {
         if let implied = impliedRate, abs(implied.rate - currentRate) >= 0.05 - 1e-9 {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Your weight goal needs about \(implied.rate.formatted(.number.precision(.fractionLength(2)))) kg a week to reach its date.")
+                Text("Your weight goal needs about \(UnitFormatter.weeklyRate(implied.rate, decimals: 2)) a week to reach its date.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Use it for the plan") {

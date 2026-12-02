@@ -535,30 +535,33 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
     val context = LocalContext.current
     val colors = Forge.colors
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    val values by androidx.compose.runtime.produceState(emptyList<Double>(), key, revision) {
+    val points by androidx.compose.runtime.produceState(emptyList<Pair<String?, Double>>(), key, revision) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { it.age } }.getOrNull().orEmpty()
+            if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { null to it.age } }.getOrNull().orEmpty()
             // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
             else if (key == "vo2max") runCatching {
-                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values
+                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values.map { null to it }
             }.getOrDefault(emptyList())
             else {
                 val (k, src) = when (key) { "weight" -> "weight" to "noop-weight"
                                             "stress" -> "stress" to "my-whoop"; else -> "steps" to "my-whoop" }
                 val today = LocalDate.now()
-                runCatching { viewModel.repo.resolvedSeries(k, src, today.minusDays(60).toString(), today.toString(), strapDeviceId = viewModel.activeStrapId).points.map { it.value } }
+                runCatching { viewModel.repo.resolvedSeries(k, src, today.minusDays(60).toString(), today.toString(), strapDeviceId = viewModel.activeStrapId).points.map { it.day to it.value } }
                     .getOrDefault(emptyList())
             }
         }
     }
-    val last = values.lastOrNull()
+    val values = points.map { it.second }
+    val last = values.lastOrNull().takeIf { key != "steps" || com.noop.ui.isRunningDay(points.lastOrNull()?.first) }
+    val units = UnitPrefs.system(context)
     val text = last?.let { v -> when (key) {
         "stress" -> stressWord(v)
         "steps" -> java.text.NumberFormat.getIntegerInstance().format(Math.round(v))
         "ageless" -> Math.round(v).toString()
+        "weight" -> "%.1f".format(java.util.Locale.getDefault(), com.noop.ui.UnitFormatter.mass(v, units))
         else -> "%.1f".format(java.util.Locale.getDefault(), v)
     } }
-    val unit = when (key) { "weight" -> "kg"; "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
+    val unit = when (key) { "weight" -> com.noop.ui.UnitFormatter.massUnit(units); "ageless" -> stringResource(R.string.forge_vt_years); else -> null }
     val tint = when (key) { "vo2max" -> colors.charge; "weight" -> colors.rest; "stress" -> colors.effort; "ageless" -> colors.accent; else -> colors.charge }
     MetricTile(Icons.Rounded.MonitorHeart, tint, measureTitle(key), text, unit, stringResource(R.string.forge_no_data),
                modifier.clickable(role = Role.Button, onClick = onClick),

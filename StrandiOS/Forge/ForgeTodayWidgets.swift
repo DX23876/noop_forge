@@ -1091,9 +1091,12 @@ struct ForgeMeasureWidget: View {
     /// thirty days those words describe, drawn.
     var wide = false
     @EnvironmentObject private var repo: Repository
-    @State private var values: [Double] = []
-    @State private var dayPoints: [MeasureFacts.Point] = []
+    /// As stored, so a mass in kilograms. Only `leadFigure` reads these; everything else reads the scaled two below.
+    @State private var storedValues: [Double] = []
+    @State private var storedPoints: [MeasureFacts.Point] = []
     @State private var metric: MetricDescriptor?
+    /// Not read here: it redraws the tile when the wearer changes their units.
+    @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     /// Which scale the skin-temperature tile is on, nil for every other measure. Skin temperature is the
     /// one measure whose stored column holds two different things (#622), so the tile cannot take its
     /// unit from the catalogue: it has to say which of the two it is showing.
@@ -1110,6 +1113,14 @@ struct ForgeMeasureWidget: View {
     /// This tile's goal: the resolved one where the measure has one, else the stored one. One funnel, so
     /// the goal bar, the facts line and the strip cannot each answer differently.
     private var target: Double? { resolvedTarget ?? MeasureFacts.storedTarget(forKey: key) }
+
+    /// The history in the wearer's unit, scaled once, so the change, the range and the facts line cannot stand in
+    /// kilograms beside a figure in pounds.
+    private var massFactor: Double { ForgeFocusView.massFactor(metric) }
+    private var values: [Double] { massFactor == 1 ? storedValues : storedValues.map { $0 * massFactor } }
+    private var dayPoints: [MeasureFacts.Point] {
+        massFactor == 1 ? storedPoints : storedPoints.map { .init(day: $0.day, value: $0.value * massFactor) }
+    }
 
     var body: some View {
         let m = metric ?? ForgeWidgetMeasures.descriptor(key, source)
@@ -1228,7 +1239,10 @@ struct ForgeMeasureWidget: View {
         if let kind = skinKind, let v = values.last {
             return SkinTempDisplay.numberString(v, kind: kind, fahrenheit: Self.fahrenheit)
         }
-        return m.flatMap { ForgeFocusView.format(values.last, $0) }
+        // Steps count a day that is still running: with nothing recorded today the tile says so instead of
+        // standing on yesterday's total under today's date (DX23876/noop#63).
+        if key == "steps", !Repository.isRunningDay(storedPoints.last?.day) { return nil }
+        return m.flatMap { ForgeFocusView.format(storedValues.last, $0) }
     }
 
     /// Steps speak for themselves, and the word would crowd the number in a small tile; stress reads as a
@@ -1516,12 +1530,12 @@ struct ForgeMeasureWidget: View {
             // The latest night from the resolver the Sleep tab, the timeline and the Last night card read,
             // so the tile cannot print another figure for the night they all show.
             let s = await Self.withLatestNight(history.points.map { (day: $0.day, value: $0.value) }, repo: repo)
-            values = s.map(\.value)
-            dayPoints = s.map { .init(day: $0.day, value: $0.value) }
+            storedValues = s.map(\.value)
+            storedPoints = s.map { .init(day: $0.day, value: $0.value) }
             return
         }
-        values = history.values
-        dayPoints = history.points
+        storedValues = history.values
+        storedPoints = history.points
         if MeasureFacts.resolvesItsTarget(forKey: key) {
             // Protein's goal is the day's macro goal, which only the goal resolver can answer. Asked
             // through the SAME reading the Nutrition tile loads, so the two tiles beside each other on

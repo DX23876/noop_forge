@@ -21,7 +21,7 @@ final class AnalysisRecipeTests: XCTestCase {
 
     /// The tests above are written against `current`, so they stay green through a bump without ever
     /// witnessing one. This one names AI-40 (walks priced from their moderate minutes only, Training Load plan
-    /// §9.7 Q69) and requires every older stored recipe, AI-39 included (shipped in 13.0.0), to request that
+    /// §9.7 Q69; the strap's own verdict on an evening block, #60) and requires every older stored recipe, AI-39 included (shipped in 13.0.0), to request that
     /// migration.
     ///
     /// It is deliberately a LITERAL pin. A future bump is supposed to make this line fail, because that

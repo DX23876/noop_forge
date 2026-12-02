@@ -58,6 +58,24 @@ class ForgeDesignTest {
         assertFalse(on(p))
     }
 
+    /** An install left on the classic screens opens the Forge ones again, once (App report 9). */
+    @Test fun theClassicScreensAreLeftOnce() {
+        val p = FakePrefs()
+        p.edit().putBoolean(ForgeUi.KEY, false).apply()
+        ForgeUi.retireClassicScreens(p)
+        assertTrue(p.getBoolean(ForgeUi.KEY, ForgeUi.DEFAULT))
+        p.edit().putBoolean(ForgeUi.KEY, false).apply()
+        ForgeUi.retireClassicScreens(p)
+        assertFalse(p.getBoolean(ForgeUi.KEY, ForgeUi.DEFAULT))
+    }
+
+    /** A weight history reads in the wearer's unit, so its change is not kilograms under a figure in pounds. */
+    @Test fun aWeightHistoryIsScaledForPoundsOnly() {
+        val h = com.noop.core.CoreTile.History(listOf("2026-12-01"), listOf(100.0), null)
+        assertEquals(100.0, h.inMass(com.noop.ui.UnitSystem.METRIC).values.single(), 0.0)
+        assertEquals(220.46, h.inMass(com.noop.ui.UnitSystem.IMPERIAL).values.single(), 0.01)
+    }
+
     // In-memory SharedPreferences: remove() must really remove, which is the whole mechanism here.
     private class FakePrefs : SharedPreferences {
         private val map = HashMap<String, Any?>()

@@ -131,6 +131,19 @@ class WorkoutEditingTest {
     fun displaySport_renamesDetectedToken() {
         assertEquals("Activity", WorkoutEditing.displaySport("detected"))
         assertEquals("Running", WorkoutEditing.displaySport("Running"))
+        // A catalogue name stays whole; an imported camel-case one is still split.
+        assertEquals("CrossFit", WorkoutEditing.displaySport("CrossFit"))
+        // The core's catalogue is not loaded on the JVM, so the wearer's language is handed in.
+        val german = { name: String -> if (name == "Running") "Laufen" else name }
+        assertEquals("Running", WorkoutEditing.storedSport(" running ", german))
+        assertEquals("Running", WorkoutEditing.storedSport("laufen", german))
+        assertEquals("Wheelbarrow race", WorkoutEditing.storedSport("Wheelbarrow race", german))
+        assertTrue(isRunningDay("2026-12-02", today = "2026-12-01"))
+        assertTrue(isRunningDay("2026-12-01", today = "2026-12-01"))
+        assertFalse(isRunningDay("2026-11-30", today = "2026-12-01"))
+        assertFalse(isRunningDay(null, today = "2026-12-01"))
+        assertEquals("Hurling/Camogie", WorkoutEditing.displaySport("Hurling/Camogie"))
+        assertEquals("Traditional Strength Training", WorkoutEditing.displaySport("TraditionalStrengthTraining"))
     }
 
     // MARK: - dismissed markers (durable #107 filter)

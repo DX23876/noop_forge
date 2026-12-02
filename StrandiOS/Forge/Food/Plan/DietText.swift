@@ -39,8 +39,10 @@ enum DietText {
 
     static func kg(_ value: Double) -> String {
         // Rounded first, so a trend of -0.04 reads "0 kg" rather than "-0 kg".
-        let rounded = (value * 10).rounded() / 10
-        return (rounded == 0 ? 0 : rounded).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)) + " kg"
+        let system = UnitPrefs.currentSystem()
+        let shown = system == .imperial ? UnitFormatter.kgToPounds(value) : value
+        let rounded = (shown * 10).rounded() / 10
+        return (rounded == 0 ? 0 : rounded).formatted(.number.precision(.fractionLength(0...1)).locale(AppLanguage.activeLocale)) + " " + UnitFormatter.massUnit(system)
     }
 
     // MARK: Forms
