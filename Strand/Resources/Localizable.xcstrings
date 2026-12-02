@@ -961,6 +961,134 @@
         }
       }
     },
+    "%@: monotony %@, strain %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: monotony %@, strain %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Monotonie %2$@, Strain %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: monotonía %2$@, tensión %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : monotonie %2$@, contrainte %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: monotonia %2$@, strain %3$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: monotonia %2$@, strain %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: monotonia %2$@, strain %3$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: монотонность %2$@, напряжение %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：单调性 %2$@，压力值 %3$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：單調性 %2$@，壓力值 %3$@。"
+          }
+        }
+      }
+    },
+    "%@: no clear change in beats per kilometre yet, over %lld sessions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no clear change in beats per kilometre yet, over %lld sessions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Noch keine klare Änderung der Schläge pro Kilometer, über %2$lld Einheiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: aún no hay un cambio claro en los latidos por kilómetro, en %2$lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : pas encore de changement net des battements par kilomètre, sur %2$lld séances."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: ancora nessun cambiamento chiaro nei battiti per chilometro, su %2$lld sessioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: na razie brak wyraźnej zmiany uderzeń na kilometr, w %2$lld treningach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: ainda sem mudança clara nos batimentos por quilómetro, em %2$lld sessões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: пока нет явного изменения ударов на километр, за %2$lld тренировок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：每公里心跳尚无明显变化，共 %2$lld 次训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：每公里心跳尚無明顯變化，共 %2$lld 次訓練。"
+          }
+        }
+      }
+    },
     "%@: strength %@, cardio %@" : {
       "localizations" : {
         "en" : {
@@ -1021,6 +1149,262 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@：肌力%2$@，有氧%3$@"
+          }
+        }
+      }
+    },
+    "%@: your heart needs fewer beats per kilometre than before, over %lld sessions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: your heart needs fewer beats per kilometre than before, over %lld sessions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Dein Herz braucht weniger Schläge pro Kilometer als vorher, über %2$lld Einheiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: tu corazón necesita menos latidos por kilómetro que antes, en %2$lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : ton cœur a besoin de moins de battements par kilomètre qu'avant, sur %2$lld séances."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: il tuo cuore ha bisogno di meno battiti per chilometro di prima, su %2$lld sessioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: twoje serce potrzebuje mniej uderzeń na kilometr niż wcześniej, w %2$lld treningach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: o teu coração precisa de menos batimentos por quilómetro do que antes, em %2$lld sessões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: твоему сердцу нужно меньше ударов на километр, чем раньше, за %2$lld тренировок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：你的心脏每公里所需的心跳比以前少，共 %2$lld 次训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：你的心臟每公里所需的心跳比以前少，共 %2$lld 次訓練。"
+          }
+        }
+      }
+    },
+    "%@: your heart needs more beats per kilometre than before, over %lld sessions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: your heart needs more beats per kilometre than before, over %lld sessions."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Dein Herz braucht mehr Schläge pro Kilometer als vorher, über %2$lld Einheiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: tu corazón necesita más latidos por kilómetro que antes, en %2$lld sesiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : ton cœur a besoin de plus de battements par kilomètre qu'avant, sur %2$lld séances."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: il tuo cuore ha bisogno di più battiti per chilometro di prima, su %2$lld sessioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: twoje serce potrzebuje więcej uderzeń na kilometr niż wcześniej, w %2$lld treningach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: o teu coração precisa de mais batimentos por quilómetro do que antes, em %2$lld sessões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: твоему сердцу нужно больше ударов на километр, чем раньше, за %2$lld тренировок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：你的心脏每公里所需的心跳比以前多，共 %2$lld 次训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：你的心臟每公里所需的心跳比以前多，共 %2$lld 次訓練。"
+          }
+        }
+      }
+    },
+    "%lld %% less than last week." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% less than last week."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% weniger als letzte Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% menos que la semana pasada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% de moins que la semaine dernière."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% in meno rispetto alla settimana scorsa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %lld %% mniej niż w zeszłym tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos %lld %% do que na semana passada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %lld %% меньше, чем на прошлой неделе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上周少 %lld %%。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上週少 %lld %%。"
+          }
+        }
+      }
+    },
+    "%lld %% more than last week." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% more than last week."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% mehr als letzte Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% más que la semana pasada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% de plus que la semaine dernière."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %% in più rispetto alla settimana scorsa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O %lld %% więcej niż w zeszłym tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais %lld %% do que na semana passada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %lld %% больше, чем на прошлой неделе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上周多 %lld %%。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比上週多 %lld %%。"
           }
         }
       }
@@ -1149,6 +1533,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每週 %lld 分鐘"
+          }
+        }
+      }
+    },
+    "%lld points from effort times minutes, last seven days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld points from effort times minutes, last seven days"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Punkte aus Anstrengung mal Minuten, letzte sieben Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld puntos de esfuerzo por minutos, últimos siete días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld points d'effort fois minutes, sept derniers jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld punti da sforzo per minuti, ultimi sette giorni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pkt z wysiłku razy minuty, ostatnie siedem dni"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pontos de esforço vezes minutos, últimos sete dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld баллов: усилие на минуты, последние семь дней"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分（用力程度乘以分钟），最近七天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分（用力程度乘以分鐘），最近七天"
           }
         }
       }
@@ -2553,6 +3001,70 @@
         }
       }
     },
+    "About as much as last week." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About as much as last week."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa so viel wie letzte Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más o menos lo mismo que la semana pasada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À peu près autant que la semaine dernière."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più o meno come la settimana scorsa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej więcej tyle co w zeszłym tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais ou menos o mesmo que na semana passada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно столько же, сколько на прошлой неделе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与上周大致相同。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與上週大致相同。"
+          }
+        }
+      }
+    },
     "About as strong as at the start of the block" : {
       "localizations" : {
         "en" : {
@@ -3509,6 +4021,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "前一晚飲酒"
+          }
+        }
+      }
+    },
+    "Almost the same load every day, few easier days." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost the same load every day, few easier days."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast jeden Tag dieselbe Last, kaum leichtere Tage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi la misma carga cada día, pocos días más suaves."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presque la même charge chaque jour, peu de jours plus légers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quasi lo stesso carico ogni giorno, pochi giorni più leggeri."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawie to samo obciążenie każdego dnia, mało lżejszych dni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quase a mesma carga todos os dias, poucos dias mais leves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почти одинаковая нагрузка каждый день, мало лёгких дней."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几乎每天负荷相同，轻松日很少。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幾乎每天負荷相同，輕鬆日很少。"
           }
         }
       }
@@ -8953,6 +9529,70 @@
         }
       }
     },
+    "How evenly the week's load fell across its days. Training science calls this monotony: the daily average divided by how much the days differ. From 2 on, almost every day carries the same load and easier days are missing. Strain is the week's total multiplied by monotony. Neither judges the week." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How evenly the week's load fell across its days. Training science calls this monotony: the daily average divided by how much the days differ. From 2 on, almost every day carries the same load and easier days are missing. Strain is the week's total multiplied by monotony. Neither judges the week."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie gleichmäßig sich die Last der Woche auf ihre Tage verteilt hat. Die Trainingswissenschaft nennt das Monotonie: der Tagesdurchschnitt geteilt durch die Unterschiede zwischen den Tagen. Ab 2 trägt fast jeder Tag dieselbe Last und leichtere Tage fehlen. Strain ist die Wochensumme mal Monotonie. Keines von beiden bewertet die Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo uniforme que se repartió la carga de la semana entre sus días. La ciencia del entrenamiento lo llama monotonía: la media diaria dividida por cuánto difieren los días. A partir de 2, casi cada día lleva la misma carga y faltan días más suaves. La tensión es el total de la semana multiplicado por la monotonía. Ninguna de las dos juzga la semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quel point la charge de la semaine s'est répartie uniformément sur ses jours. La science de l'entraînement appelle cela la monotonie : la moyenne quotidienne divisée par l'écart entre les jours. À partir de 2, presque chaque jour porte la même charge et les jours plus légers manquent. La contrainte est le total de la semaine multiplié par la monotonie. Aucune ne juge la semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto uniformemente il carico della settimana si è distribuito sui giorni. La scienza dell'allenamento lo chiama monotonia: la media giornaliera divisa per quanto i giorni differiscono. Da 2 in su, quasi ogni giorno porta lo stesso carico e mancano giorni più leggeri. Lo strain è il totale della settimana moltiplicato per la monotonia. Nessuno dei due giudica la settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak równomiernie obciążenie tygodnia rozłożyło się na dni. Nauka o treningu nazywa to monotonią: średnia dzienna podzielona przez to, jak bardzo dni się różnią. Od 2 wzwyż prawie każdy dzień niesie to samo obciążenie i brakuje lżejszych dni. Strain to suma tygodnia pomnożona przez monotonię. Żadne z nich nie ocenia tygodnia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quão uniformemente a carga da semana se distribuiu pelos dias. A ciência do treino chama a isto monotonia: a média diária dividida pela diferença entre os dias. A partir de 2, quase todos os dias têm a mesma carga e faltam dias mais leves. O strain é o total da semana multiplicado pela monotonia. Nenhum dos dois julga a semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько равномерно нагрузка недели распределилась по дням. В спортивной науке это называют монотонностью: среднее за день, делённое на разброс между днями. От 2 и выше почти каждый день несёт одинаковую нагрузку, и лёгких дней не хватает. Напряжение равно сумме недели, умноженной на монотонность. Ни то, ни другое не оценивает неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一周负荷在各天之间分布得有多均匀。训练科学称之为单调性：每日平均值除以各天之间的差异。从 2 起，几乎每天负荷相同，缺少较轻松的日子。压力值是一周总量乘以单调性。两者都不评判这一周。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一週負荷在各天之間分布得有多均勻。訓練科學稱之為單調性：每日平均值除以各天之間的差異。從 2 起，幾乎每天負荷相同，缺少較輕鬆的日子。壓力值是一週總量乘以單調性。兩者都不評判這一週。"
+          }
+        }
+      }
+    },
     "How hard did %@ feel?" : {
       "localizations" : {
         "en" : {
@@ -14073,6 +14713,70 @@
         }
       }
     },
+    "Performance improving" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance improving"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung steigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendimiento en aumento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance en hausse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prestazione in crescita"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydajność rośnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desempenho a melhorar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты растут"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表现在提升"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表現在提升"
+          }
+        }
+      }
+    },
     "Pick from the library" : {
       "localizations" : {
         "en" : {
@@ -18521,6 +19225,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "舒緩聲音已開啟"
+          }
+        }
+      }
+    },
+    "Spread with easier days in between." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spread with easier days in between."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verteilt, mit leichteren Tagen dazwischen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repartida, con días más suaves en medio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répartie, avec des jours plus légers entre les deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuita, con giorni più leggeri in mezzo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozłożone, z lżejszymi dniami pomiędzy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuída, com dias mais leves pelo meio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределена, с более лёгкими днями между ними."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分布开来，中间有较轻松的日子。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分布開來，中間有較輕鬆的日子。"
           }
         }
       }
@@ -25331,6 +26099,134 @@
         }
       }
     },
+    "Your cardio build is working: load at or above your usual, and it is paying off." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cardio build is working: load at or above your usual, and it is paying off."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Cardioaufbau funktioniert: Belastung auf oder über deinem Üblichen, und es zahlt sich aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progresión de cardio funciona: carga igual o superior a la habitual, y está dando resultado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre progression en cardio fonctionne : charge égale ou supérieure à l'habitude, et elle porte ses fruits."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua progressione cardio funziona: carico pari o superiore al solito, e sta dando frutti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja progresja cardio działa: obciążenie na zwykłym poziomie lub wyżej i to się opłaca."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua progressão de cardio está a resultar: carga igual ou acima do habitual, e está a compensar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша кардиопрогрессия работает: нагрузка на обычном уровне или выше, и это приносит результат."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的有氧提升在起作用：负荷不低于平时，并且见到了成效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的有氧提升在起作用：負荷不低於平時，並且見到了成效。"
+          }
+        }
+      }
+    },
+    "Your cardio build is working: load at or above your usual, and your recovery is keeping up." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cardio build is working: load at or above your usual, and your recovery is keeping up."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Cardioaufbau funktioniert: Belastung auf oder über deinem Üblichen, und deine Erholung hält mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progresión de cardio funciona: carga igual o superior a la habitual y tu recuperación acompaña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre progression en cardio fonctionne : charge égale ou supérieure à l'habitude, et votre récupération suit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua progressione cardio funziona: carico pari o superiore al solito e il recupero tiene il passo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja progresja cardio działa: obciążenie na zwykłym poziomie lub wyżej, a regeneracja nadąża."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua progressão de cardio está a resultar: carga igual ou acima do habitual e a recuperação acompanha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша кардиопрогрессия работает: нагрузка на обычном уровне или выше, и восстановление успевает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的有氧提升在起作用：负荷不低于平时，恢复也跟得上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的有氧提升在起作用：負荷不低於平時，恢復也跟得上。"
+          }
+        }
+      }
+    },
     "Your Charge the next morning" : {
       "localizations" : {
         "en" : {
@@ -28433,6 +29329,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "腕帶負責測量，NOOP Forge 告訴你怎麼用。所有資料都留在%@。"
+          }
+        }
+      }
+    },
+    "Your strength build is working: load at or above your usual, and it is paying off." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strength build is working: load at or above your usual, and it is paying off."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kraftaufbau funktioniert: Belastung auf oder über deinem Üblichen, und es zahlt sich aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progresión de fuerza funciona: carga igual o superior a la habitual, y está dando resultado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre progression en force fonctionne : charge égale ou supérieure à l'habitude, et elle porte ses fruits."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua progressione di forza funziona: carico pari o superiore al solito, e sta dando frutti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja progresja siłowa działa: obciążenie na zwykłym poziomie lub wyżej i to się opłaca."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua progressão de força está a resultar: carga igual ou acima do habitual, e está a compensar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша силовая прогрессия работает: нагрузка на обычном уровне или выше, и это приносит результат."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的力量提升在起作用：负荷不低于平时，并且见到了成效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的力量提升在起作用：負荷不低於平時，並且見到了成效。"
+          }
+        }
+      }
+    },
+    "Your strength build is working: load at or above your usual, and your recovery is keeping up." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your strength build is working: load at or above your usual, and your recovery is keeping up."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kraftaufbau funktioniert: Belastung auf oder über deinem Üblichen, und deine Erholung hält mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu progresión de fuerza funciona: carga igual o superior a la habitual y tu recuperación acompaña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre progression en force fonctionne : charge égale ou supérieure à l'habitude, et votre récupération suit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua progressione di forza funziona: carico pari o superiore al solito e il recupero tiene il passo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja progresja siłowa działa: obciążenie na zwykłym poziomie lub wyżej, a regeneracja nadąża."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua progressão de força está a resultar: carga igual ou acima do habitual e a recuperação acompanha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша силовая прогрессия работает: нагрузка на обычном уровне или выше, и восстановление успевает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的力量提升在起作用：负荷不低于平时，恢复也跟得上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的力量提升在起作用：負荷不低於平時，恢復也跟得上。"
           }
         }
       }
@@ -57904,7 +58928,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kraft und Cardio im Vergleich zu deinem üblichen Tag"
+            "value" : "Kraft und Cardio im Vergleich zu deiner üblichen Woche"
           }
         },
         "es" : {
@@ -236443,7 +237467,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Woche wird mit ihren eigenen Daten bewertet – so, wie die Seite sie damals gezeigt hätte."
+            "value" : "Jede Woche wird mit ihren eigenen Daten bewertet, so wie die Seite sie damals gezeigt hätte."
           }
         },
         "es" : {
@@ -373862,7 +374886,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Monotonie beschreibt, wie gleichmäßig die Woche verteilt war — höher heißt flacher, also fast jeden Tag dieselbe Last. Strain ist die Wochensumme multipliziert damit. Beide beschreiben die Form einer Woche; keines bewertet sie."
+            "value" : "Monotonie beschreibt, wie gleichmäßig die Woche verteilt war: höher heißt flacher, also fast jeden Tag dieselbe Last. Strain ist die Wochensumme multipliziert damit. Beide beschreiben die Form einer Woche; keines bewertet sie."
           }
         },
         "en" : {

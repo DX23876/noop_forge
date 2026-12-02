@@ -15,14 +15,12 @@ struct ForgeFitnessProgressCards: View {
     @EnvironmentObject private var session: ActiveSessionController
     @StateObject private var hub = TrainingHubModel()
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
-    @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.distanceSystemKey) private var distanceSystemRaw = ""
     @State private var recent: [WorkoutRow] = []
     @State private var recentLoaded = false
 
     private var weekStart: TrainingWeekStart { TrainingWeekStart(rawValue: weekStartRaw) ?? .monday }
-    private var effortScale: EffortScale { UnitPrefs.resolveEffortScale(effortScaleRaw) }
     private var distanceSystem: UnitSystem {
         UnitPrefs.resolveDistance(system: UnitSystem(rawValue: unitSystemRaw) ?? .metric, override: distanceSystemRaw)
     }
@@ -43,21 +41,6 @@ struct ForgeFitnessProgressCards: View {
     }
 
     // MARK: Key values
-
-    /// The days of the current training week, first day first.
-    private var weekDays: [Date] {
-        var cal = Calendar.current
-        cal.firstWeekday = weekStart == .monday ? 2 : 1
-        let today = cal.startOfDay(for: Date())
-        let start = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
-    }
-
-    /// Each day's stored Effort this training week, nil for a day without a row (or still to come).
-    private var weekEffort: [Double?] {
-        let byDay = Dictionary(repo.days.map { ($0.day, $0.strain) }, uniquingKeysWith: { _, last in last })
-        return weekDays.map { byDay[Repository.localDayKey($0)] ?? nil }
-    }
 
     /// The pace tile follows what the wearer actually does: runs when there are any, walks otherwise.
     private var paceTile: (label: String, paces: [Double])? {
@@ -90,19 +73,12 @@ struct ForgeFitnessProgressCards: View {
         return weeks
     }
 
-    /// Effort, pace and the month's sessions. VO₂max is not a tile here: the VO₂max card below on this page
-    /// shows it with its source and date, and a second copy could read a different day.
+    /// The month's sessions and the pace. Effort belongs to Training Load, and VO₂max is not a tile here: the VO₂max
+    /// card below shows it with its source and date, and a second copy could read a different day.
     private var keyValues: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForgeSectionTitle(title: "Key metrics")
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                NavigationLink(value: TabRoute.metric(HeroRingMetric.effort)) {
-                    // The week's daily mean, as the weekly report's Effort ring reads it, not the last day.
-                    ForgeMetricTile(label: String(localized: "Effort this week"),
-                                    value: ForgeToday.weekMean(weekEffort).map { ForgeToday.effortText($0, scale: effortScale) },
-                                    unit: String(localized: "avg"), tint: ForgeColor.effort,
-                                    bars: weekEffort.map { ($0 ?? 0) })
-                }
                 NavigationLink(value: ForgeRoute.workouts) {
                     ForgeMetricTile(label: String(localized: "Last 30 days"), value: recentLoaded ? "\(recent.count)" : nil,
                                     unit: String(localized: "workouts"),

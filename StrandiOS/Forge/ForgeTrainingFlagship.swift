@@ -29,14 +29,35 @@ struct ForgeTrainingFlagship: View {
     @State private var picked: ForgeNewPlanSheet.Choice?
     @State private var buildingStrength = false
     @State private var openProgram: OpenedProgram?
-    @State private var unwell = false
-    @State private var caring = false
     @State private var moments: [TrainingMoments.Moment] = []
 
     private var stopped: Bool { guidance?.safety.stop ?? false }
     private var todayRoutines: [TrainingRoutine] { hub.loaded ? hub.openRoutines(on: Date()) : [] }
     private var strengthProgram: TrainingProgram? { hub.activeStrengthProgram }
     private var hasStrength: Bool { strengthProgram != nil || !todayRoutines.isEmpty }
+
+    /// The next strength session after today's open ones: the first day of the coming week with a routine, today
+    /// counted only while something is still open, so a routine already done today is never shown as "next".
+    private var nextStrength: (day: String, routine: TrainingRoutine)? {
+        guard hub.loaded, todayRoutines.isEmpty else { return nil }
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        for offset in 1..<8 {
+            guard let day = cal.date(byAdding: .day, value: offset, to: today),
+                  let routine = hub.routines(on: day).first else { continue }
+            return (Repository.localDayKey(day), routine)
+        }
+        return nil
+    }
+
+    /// Whether any plan still has a session open today.
+    private var anythingToday: Bool {
+        let today = Repository.localDayKey(Date())
+        let ladderOpen = [walk, run].compactMap { $0 }.contains { state in
+            state.week.contains { $0.day == today && ($0.status == .planned || $0.status == .moved) }
+        }
+        return !todayRoutines.isEmpty || ladderOpen
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -46,7 +67,7 @@ struct ForgeTrainingFlagship: View {
             sectionTitle(TrainingFlagshipText.yourPlans)
             notes
             if hasStrength {
-                ForgeStrengthPlanCard(program: strengthProgram, todayRoutines: todayRoutines,
+                ForgeStrengthPlanCard(program: strengthProgram, todayRoutines: todayRoutines, next: nextStrength,
                                       onStart: onStartRoutine, onAsk: onAsk) {
                     if let id = strengthProgram?.id { openProgram = OpenedProgram(id: id) }
                 }
@@ -54,13 +75,16 @@ struct ForgeTrainingFlagship: View {
             if let walk { ForgePlanTodayCard(state: walk, onSettings: { editingLadder = .walk }) { reload() } }
             if let run { ForgePlanTodayCard(state: run, onSettings: { editingLadder = .run }) { reload() } }
             newPlanButton
-            sectionTitle(TrainingFlagshipText.yourBody)
-            bodyGroup
+            // Asking the coach for today belongs to every kind of training, so it sits under the plans, and only
+            // while no plan has a session left today (design check 2026-12-02: it sat inside the strength card).
+            if let onAsk, !anythingToday {
+                ForgeChip(title: String(localized: "Plan today with the coach"), systemImage: "sparkles") {
+                    onAsk(String(localized: "Look at my Charge, this week's training and my routines, and suggest what I should train today."))
+                }
+            }
             if guidance?.offerDetailedMode == true { ForgeModeOfferLine() }
         }
         .task(id: "\(repo.refreshSeq)|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
-        .sheet(isPresented: $unwell) { TrainingUnwellSheet() }
-        .sheet(isPresented: $caring) { BodyCareSheet() }
         .sheet(item: $setup) { kind in
             TrainingLadderSetupSheet(kind: kind) { reload() }
         }
@@ -179,8 +203,26 @@ struct ForgeTrainingFlagship: View {
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
     }
+}
 
-    // MARK: Your body
+/// "Your body" (§9.7): going easy on a body part and "Not feeling well?", always in reach on the Training tab but
+/// below the week, since they are needed rarely (design check 2026-12-02: they sat between the plans and the week).
+struct ForgeTrainingBodySection: View {
+    let guidance: TrainingGuidanceReader.Snapshot?
+    @EnvironmentObject private var repo: Repository
+    @State private var unwell = false
+    @State private var caring = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(TrainingFlagshipText.yourBody).font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 4).padding(.top, 12)
+            bodyGroup
+        }
+        .sheet(isPresented: $unwell) { TrainingUnwellSheet() }
+        .sheet(isPresented: $caring) { BodyCareSheet() }
+    }
 
     private var bodyGroup: some View {
         ForgeGroup {
@@ -511,40 +553,44 @@ struct ForgePlanSettingsButton: View {
     }
 }
 
-/// The followed strength plan in "Your plans" (design round 2026-12-02): today's routine ready to start, else where
-/// the block stands; the plan's own page (days, exercises, block) behind the settings button and the title.
-/// The coach's quick asks follow when the coach is on.
+/// The followed strength plan in "Your plans" (design round 2026-12-02): today's routine ready to start, else the next
+/// session and its day, with where the block stands under it. A tap opens the whole plan (days, exercises, block),
+/// the strength plan's settings. The coach's quick asks for today's routine follow when the coach is on.
 struct ForgeStrengthPlanCard: View {
     let program: TrainingProgram?
     let todayRoutines: [TrainingRoutine]
+    let next: (day: String, routine: TrainingRoutine)?
     var onStart: (TrainingRoutine) -> Void
     var onAsk: ((String) -> Void)?
     var onOpen: () -> Void
 
     private var today: String { Repository.localDayKey(Date()) }
     private var routine: TrainingRoutine? { todayRoutines.first }
+    private var progress: String? { program.map { TrainingFlagshipText.strengthProgress($0, today: today) } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center, spacing: 12) {
-                Button(action: onOpen) {
-                    HStack(alignment: .center, spacing: 12) {
-                        ForgeSymbolTile(symbol: "dumbbell.fill", tint: ForgeColor.effort, size: 44)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.effort)
-                            Text(routine?.title ?? program?.title ?? TrainingFlagshipText.strengthPlan)
-                                .font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onOpen) {
+                HStack(alignment: .center, spacing: 12) {
+                    ForgeSymbolTile(symbol: "dumbbell.fill", tint: ForgeColor.effort, size: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(overline).font(ForgeFont.overDate).foregroundStyle(ForgeColor.effort)
+                        Text(headline).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let caption {
                             Text(caption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                         }
-                        Spacer(minLength: 0)
                     }
-                    .contentShape(Rectangle())
+                    Spacer(minLength: 0)
+                    if program != nil {
+                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
+                    }
                 }
-                .buttonStyle(.plain)
-                .disabled(program == nil)
-                if program != nil { ForgePlanSettingsButton(action: onOpen) }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(program == nil)
             if let share = blockShare { ForgePlanBar(share: share, tint: ForgeColor.effort) }
             if let routine {
                 HStack(spacing: 16) {
@@ -567,19 +613,13 @@ struct ForgeStrengthPlanCard: View {
                         }
                     }
                 }
-            }
-            if let onAsk {
-                FlowRows(spacing: 8) {
-                    if routine != nil {
+                if let onAsk {
+                    FlowRows(spacing: 8) {
                         ForgeChip(title: String(localized: "Shorter, please")) {
                             onAsk(String(localized: "Make today's planned session shorter, about half the time, and tell me what to keep."))
                         }
                         ForgeChip(title: String(localized: "Other routine")) {
                             onAsk(String(localized: "Suggest a different routine for today from my plan, given my Charge and this week's training."))
-                        }
-                    } else {
-                        ForgeChip(title: String(localized: "Plan today with the coach"), systemImage: "sparkles") {
-                            onAsk(String(localized: "Look at my Charge, this week's training and my routines, and suggest what I should train today."))
                         }
                     }
                 }
@@ -589,19 +629,24 @@ struct ForgeStrengthPlanCard: View {
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
-    /// "Today" over a routine due today, else where the plan stands.
+    /// "Today" over a routine due today, the next session's day otherwise, the plan's name without either.
     private var overline: String {
         if routine != nil { return TrainingFlagshipText.today }
-        return program.map { TrainingFlagshipText.strengthProgress($0, today: today) } ?? TrainingFlagshipText.strengthPlan
+        if let next { return ForgeLadderPlanPage.dayName(next.day) }
+        return TrainingFlagshipText.strengthPlan
     }
 
-    private var caption: String {
-        if let routine {
-            let exercises = String(localized: "\(routine.exercises.count) exercises")
-            guard let program else { return exercises }
-            return "\(exercises) · \(TrainingFlagshipText.strengthProgress(program, today: today))"
+    private var headline: String {
+        routine?.title ?? next?.routine.title ?? program?.title ?? TrainingFlagshipText.strengthPlan
+    }
+
+    /// What the headline does not say already: the routine's size and the plan's progress.
+    private var caption: String? {
+        if let shown = routine ?? next?.routine {
+            let exercises = String(localized: "\(shown.exercises.count) exercises")
+            return progress.map { "\(exercises) · \($0)" } ?? exercises
         }
-        return program?.title == nil ? TrainingFlagshipText.strengthPlanPitch : TrainingFlagshipText.strengthPlan
+        return progress
     }
 
     /// The block's weeks gone, from the one block rule; nil for a plan without a block.

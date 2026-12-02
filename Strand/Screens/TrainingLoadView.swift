@@ -513,29 +513,51 @@ struct TrainingLoadView: View {
         ForgeSectionHeading("Development")
         NoopCard {
             VStack(spacing: NoopMetrics.space2) {
+                // A titled row like the two under it, the lanes as its subtitle lines (design check 2026-12-02):
+                // the untitled centred pair read as a fragment.
                 Button { openSummary = .adaptation } label: {
-                    VStack(spacing: NoopMetrics.space2) {
-                        adaptationMini(.strength, model.strengthAdaptation)
-                        adaptationMini(.cardio, model.cardiovascularAdaptation)
+                    HStack(spacing: NoopMetrics.space3) {
+                        Image(systemName: "chart.line.uptrend.xyaxis")
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.forgeOnAccent)
+                            .frame(width: 40, height: 40)
+                            .background(adaptationPresentation(model.strengthAdaptation).2,
+                                        in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Adaptation")
+                                .font(StrandFont.subhead.weight(.semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            adaptationMini(.strength, model.strengthAdaptation)
+                            adaptationMini(.cardio, model.cardiovascularAdaptation)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(StrandFont.caption.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .accessibilityHidden(true)
                     }
-                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(LiquidPressStyle())
-                .accessibilityLabel(Text("Adaptation"))
                 Divider().overlay(StrandPalette.hairline)
+                // The three signals live in the summary the row opens; beside the sentence they truncated both.
                 Button { openSummary = .recovery } label: {
                     ForgeTileRow(symbol: "moon.zzz.fill", tint: recoveryTint, title: String(localized: "Recovery"),
-                                 subtitle: recoverySummary, showsChevron: true) { recoveryDots }
+                                 subtitle: recoverySummary, showsChevron: true) { EmptyView() }
                 }
                 .buttonStyle(LiquidPressStyle())
-                Divider().overlay(StrandPalette.hairline)
-                Button { openSummary = .session } label: {
-                    ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.metricCyan,
-                                 title: String(localized: "Session load"),
-                                 subtitle: sessionText(model.session), showsChevron: true) { EmptyView() }
+                // Session load only once there is a session to weigh: a row reading "—" said nothing.
+                if let session = model.session, session.measuredCount > 0 {
+                    Divider().overlay(StrandPalette.hairline)
+                    Button { openSummary = .session } label: {
+                        ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.metricCyan,
+                                     title: String(localized: "Session load"),
+                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from effort times minutes, last seven days"),
+                                     showsChevron: true) { EmptyView() }
+                    }
+                    .buttonStyle(LiquidPressStyle())
                 }
-                .buttonStyle(LiquidPressStyle())
             }
         }
     }
@@ -919,7 +941,9 @@ struct TrainingLoadView: View {
     private func adaptationPresentation(_ reading: TrainingAdaptationReading?) -> (String, String, Color) {
         switch reading?.state ?? .notEnoughData {
         case .improving:
-            return ("arrow.up.right", String(localized: "Productive development"), StrandPalette.statusPositive)
+            // The performance direction only, never the verdict's word: a lane can hold below its usual while its
+            // lifts still rise, and "productive" beside "holding" read as a contradiction (design check 2026-12-02).
+            return ("arrow.up.right", String(localized: "Performance improving"), StrandPalette.statusPositive)
         case .declining:
             return ("arrow.down.right", String(localized: "Performance trending down"), StrandPalette.statusWarning)
         case .stable:
@@ -983,7 +1007,13 @@ struct TrainingLoadView: View {
                           filled: verdict != .status(.unproductive))
 
         case let .aligned(verdict):
-            return Advice(symbol: verdict.symbol, color: verdict.color, text: sentence(for: verdict, lane: nil),
+            // "Aligned" can mean one lane building while the other only holds, below its usual (design check
+            // 2026-12-02): the sentence then names the lane it is about rather than claiming both are at usual.
+            let pairs: [(TrainingStatusModel.TrainingStatementLane, LaneVerdict?)] =
+                [(.strength, model.strengthVerdict), (.cardio, model.cardioVerdict)]
+            let matching = pairs.filter { $0.1 == verdict }.map(\.0)
+            return Advice(symbol: verdict.symbol, color: verdict.color,
+                          text: sentence(for: verdict, lane: matching.count == 1 ? matching.first : nil),
                           filled: verdict != .status(.unproductive))
 
         case let .oneBehind(lane):
@@ -1070,9 +1100,21 @@ struct TrainingLoadView: View {
         case .status(.maintaining):
             return String(localized: "You are holding your level. To build, raise the load in small steps.")
         case .status(.productive):
-            return model.recovery?.state == .holding
-                ? String(localized: "Your build is working: load at or above your usual, and your recovery is keeping up.")
-                : String(localized: "Your build is working: load at or above your usual, and it is paying off.")
+            let keepingUp = model.recovery?.state == .holding
+            switch lane {
+            case .strength?:
+                return keepingUp
+                    ? String(localized: "Your strength build is working: load at or above your usual, and your recovery is keeping up.")
+                    : String(localized: "Your strength build is working: load at or above your usual, and it is paying off.")
+            case .cardio?:
+                return keepingUp
+                    ? String(localized: "Your cardio build is working: load at or above your usual, and your recovery is keeping up.")
+                    : String(localized: "Your cardio build is working: load at or above your usual, and it is paying off.")
+            case nil:
+                return keepingUp
+                    ? String(localized: "Your build is working: load at or above your usual, and your recovery is keeping up.")
+                    : String(localized: "Your build is working: load at or above your usual, and it is paying off.")
+            }
         case .status(.unproductive):
             return lane == .cardio
                 ? String(localized: "Plenty of cardio, but your endurance is not improving. More volume will not fix that: look at sleep, recovery or how the sessions are built.")
@@ -1163,7 +1205,8 @@ struct TrainingLoadView: View {
         if !outlook.isEmpty {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Text("Personal range").strandOverline()
+                    // No label over the title in the new design (design check 2026-12-02).
+                    if NoopVisualStyle.skin != .forge { Text("Personal range").strandOverline() }
                     Text("Room today").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                     roomRow(.strength, room: outlook.strengthRoom, settles: outlook.strengthSettles,
                             unit: String(localized: "weighted sets"))
@@ -1338,7 +1381,11 @@ struct TrainingLoadView: View {
 
     private var historyCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Last 8 weeks", overline: "Status history")
+            if NoopVisualStyle.skin == .forge {
+                ForgeSectionHeading("Last 8 weeks")
+            } else {
+                SectionHeader("Last 8 weeks", overline: "Status history")
+            }
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     LoadRatioChart(points: model.ratios)
@@ -1578,8 +1625,17 @@ struct TrainingLoadView: View {
         case .appleVO2max:
             return String(localized: "Measured VO₂max from Apple Watch: \(direction).")
         case .heartRateEfficiency:
+            // In words, without the method's name (plain language, design check 2026-12-02).
             let sport = evidence?.efficiency.map { WorkoutSource.localizedDisplaySport($0.sport) } ?? ""
-            return String(localized: "Heart-rate efficiency in \(sport) — beats per kilometre over \(evidence?.efficiency?.sessions ?? 0) sessions: \(direction).")
+            let sessions = evidence?.efficiency?.sessions ?? 0
+            switch evidence?.evidence ?? LaneEvidence.none {
+            case .rising:
+                return String(localized: "\(sport): your heart needs fewer beats per kilometre than before, over \(sessions) sessions.")
+            case .falling:
+                return String(localized: "\(sport): your heart needs more beats per kilometre than before, over \(sessions) sessions.")
+            case .unclear, .none:
+                return String(localized: "\(sport): no clear change in beats per kilometre yet, over \(sessions) sessions.")
+            }
         case .some(.none), nil:
             return String(localized: "No performance evidence yet: a fresh Apple Watch VO₂max, or at least four endurance sessions with distance and heart rate. Until then the statement only describes the load.")
         }
@@ -1622,7 +1678,9 @@ struct TrainingLoadView: View {
     /// week is the comparison a training plan is actually written in: no threshold to look up, and no
     /// overlap between the two windows it compares, which the load ratio cannot say of itself.
     @ViewBuilder private var shapeCard: some View {
-        if hasShapeData {
+        if hasShapeData, NoopVisualStyle.skin == .forge {
+            forgeShapeCard
+        } else if hasShapeData {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 SectionHeader("Shape of the week", overline: "Spread and ramp")
                 NoopCard {
@@ -1639,6 +1697,67 @@ struct TrainingLoadView: View {
                 }
             }
         }
+    }
+
+    /// The week's shape in everyday words (design check 2026-12-02): the change against last week and whether
+    /// the week had easier days, with monotony and strain as figures behind the info symbol only.
+    private var forgeShapeCard: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            HStack(alignment: .center) {
+                ForgeSectionHeading("Shape of the week")
+                ExplainerInfoButton(title: String(localized: "Shape of the week"), text: shapeExplainer) { EmptyView() }
+            }
+            NoopCard {
+                VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                    ForgeTileRow(symbol: TrainingLane.strength.symbol, tint: TrainingLane.strength.color,
+                                 title: TrainingLane.strength.title, subtitle: plainShapeText(model.strength)) {
+                        EmptyView()
+                    }
+                    Divider().overlay(StrandPalette.hairline)
+                    ForgeTileRow(symbol: TrainingLane.cardio.symbol, tint: TrainingLane.cardio.color,
+                                 title: TrainingLane.cardio.title, subtitle: plainShapeText(model.cardio)) {
+                        EmptyView()
+                    }
+                }
+            }
+        }
+    }
+
+    /// "50 % less than last week. Easier days in between." One sentence per fact, no figure without a unit.
+    private func plainShapeText(_ lane: TrainingLoadModel.Lane?) -> String {
+        guard let lane else { return String(localized: "Nothing recorded yet") }
+        var parts: [String] = []
+        if let ramp = lane.weekOverWeek {
+            let percent = Int(abs(ramp).rounded())
+            if percent < 5 {
+                parts.append(String(localized: "About as much as last week."))
+            } else if ramp > 0 {
+                parts.append(String(localized: "\(percent) % more than last week."))
+            } else {
+                parts.append(String(localized: "\(percent) % less than last week."))
+            }
+        }
+        if let shape = lane.distribution {
+            parts.append(shape.monotony >= ReadinessEngine.monotonyWatchThreshold
+                         ? String(localized: "Almost the same load every day, few easier days.")
+                         : String(localized: "Spread with easier days in between."))
+        }
+        return parts.isEmpty
+            ? String(localized: "Not enough known days yet to describe this week's shape")
+            : parts.joined(separator: " ")
+    }
+
+    /// The method and the figures, for whoever wants them.
+    private var shapeExplainer: String {
+        var text = String(localized: "How evenly the week's load fell across its days. Training science calls this monotony: the daily average divided by how much the days differ. From 2 on, almost every day carries the same load and easier days are missing. Strain is the week's total multiplied by monotony. Neither judges the week.")
+        for (title, lane) in [(TrainingLane.strength.title, model.strength), (TrainingLane.cardio.title, model.cardio)] {
+            if let shape = lane?.distribution {
+                let monotony = String(format: "%.1f", shape.monotony)
+                let strain = String(format: "%.0f", shape.strain)
+                text += "\n\n" + String(localized: "\(title): monotony \(monotony), strain \(strain).")
+            }
+        }
+        return text
     }
 
     private var hasShapeData: Bool {

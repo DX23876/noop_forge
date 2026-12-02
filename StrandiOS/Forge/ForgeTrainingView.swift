@@ -74,6 +74,7 @@ struct ForgeTrainingView: View {
                         yourWeek
                         routines
                         recentActivities
+                        ForgeTrainingBodySection(guidance: repo.trainingGuidance)
                         analysis
                         tools
                     }
@@ -380,7 +381,7 @@ struct ForgeTrainingView: View {
             ForgeSectionTitle(title: "Analysis")
             ForgeGroup {
                 NavigationLink(value: TabRoute.trainingLoad) {
-                    ForgeRow(systemImage: "chart.bar.fill", tint: .red, title: String(localized: "Training load"),
+                    ForgeRow(systemImage: "chart.bar.fill", tint: .red, title: String(localized: "Training Load"),
                              subtitle: String(localized: "Both lanes against your usual"), plainMark: true)
                 }
                 ForgeRowDivider(inset: 56)
