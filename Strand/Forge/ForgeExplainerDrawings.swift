@@ -563,46 +563,16 @@ struct ExplainerEverydayBars: View {
 
 // MARK: - ECG
 
-/// Thumb and index finger of the free hand holding the strap's clasp at both sides, seen from above:
-/// the forearm lies across the picture, the fingers come from below.
+/// Thumb and index finger of the free hand holding the strap's clasp at both sides.
 struct ExplainerClaspFingers: View {
-    private var tint: Color { StrandPalette.accent }
-
     var body: some View {
-        ExplainerPanel(tint: tint, height: 190) {
-            Canvas { context, size in
-                let cx = size.width / 2
-                let armY = size.height * 0.4
-                let claspY = armY + 24
-                func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat, _ color: Color) {
-                    let rect = CGRect(x: x - w / 2, y: y - h / 2, width: w, height: h)
-                    context.fill(Path(roundedRect: rect, cornerRadius: r, style: .continuous), with: .color(color))
-                }
-                // Forearm, narrower at the wrist, the hand leaving the picture on the right.
-                var arm = Path()
-                arm.move(to: CGPoint(x: -20, y: armY - 58))
-                arm.addQuadCurve(to: CGPoint(x: cx + 30, y: armY - 46), control: CGPoint(x: cx - 60, y: armY - 48))
-                arm.addQuadCurve(to: CGPoint(x: size.width + 20, y: armY - 62), control: CGPoint(x: cx + 90, y: armY - 46))
-                arm.addLine(to: CGPoint(x: size.width + 20, y: armY + 66))
-                arm.addQuadCurve(to: CGPoint(x: cx + 30, y: armY + 46), control: CGPoint(x: cx + 90, y: armY + 46))
-                arm.addQuadCurve(to: CGPoint(x: -20, y: armY + 58), control: CGPoint(x: cx - 60, y: armY + 48))
-                arm.closeSubpath()
-                context.fill(arm, with: .color(StrandPalette.textTertiary.opacity(0.3)))
-                box(cx, armY, 66, 104, 12, StrandPalette.textSecondary.opacity(0.9))
-                box(cx, claspY, 78, 20, 5, StrandPalette.textPrimary)
-                for side in [CGFloat(-1), 1] {
-                    let tip = CGPoint(x: cx + side * 53, y: claspY)
-                    var finger = Path()
-                    finger.move(to: CGPoint(x: cx + side * 40, y: size.height + 44))
-                    finger.addQuadCurve(to: tip, control: CGPoint(x: cx + side * 92, y: claspY + 44))
-                    let shape = finger.strokedPath(StrokeStyle(lineWidth: side < 0 ? 32 : 26, lineCap: .round))
-                    context.fill(shape, with: .color(tint.opacity(0.55)))
-                    let dot = CGPoint(x: cx + side * 42, y: claspY)
-                    context.fill(Path(ellipseIn: CGRect(x: dot.x - 7, y: dot.y - 7, width: 14, height: 14)), with: .color(tint))
-                }
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        Image("ecgClasp")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(maxWidth: 480)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
     }
 }
 
