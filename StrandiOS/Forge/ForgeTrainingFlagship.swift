@@ -746,8 +746,8 @@ struct ForgeFitnessProfileCard: View {
                     }
                     VStack(spacing: 0) {
                         ForEach(Array(profile.changes.enumerated()), id: \.element.dimension) { index, c in
-                            if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 44) }
-                            dimensionRow(c).padding(.vertical, 8)
+                            if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 38) }
+                            dimensionRow(c).padding(.vertical, 10)
                         }
                     }
                     // The self tests belong to the profile they feed (critique 2026-12-01), not to a card of their own.
@@ -779,30 +779,18 @@ struct ForgeFitnessProfileCard: View {
             Text(FitnessProfileText.name(c.dimension)).font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 8)
-            HStack(spacing: 4) {
-                Image(systemName: chipSymbol(c.direction)).font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
-                // Endurance reads measured VO₂max only. "Too few measurements" there read as a contradiction
-                // beside the heart-rate evidence lower on the page, so it names what is missing.
-                Text(c.dimension == .endurance && c.direction == .unknown
-                     ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction)).lineLimit(1)
-            }
-            .font(.system(.caption, design: .rounded, weight: .semibold))
-            .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
-                             : (c.direction == .worse ? ForgeColor.effort : ForgeColor.secondary))
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(Capsule().fill(ForgeColor.fill))
-            .fixedSize()
+            // Plain words in the direction's colour, no capsule or symbol (design round 2026-12-02). Endurance reads
+            // measured VO₂max only. "Too few measurements" there read as a contradiction beside the heart-rate
+            // evidence lower on the page, so it names what is missing.
+            Text(c.dimension == .endurance && c.direction == .unknown
+                 ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction))
+                .font(.system(.subheadline, weight: c.direction == .unknown ? .regular : .semibold))
+                .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
+                                 : (c.direction == .worse ? ForgeColor.effort : ForgeColor.tertiary))
+                .lineLimit(1)
+                .fixedSize()
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func chipSymbol(_ d: FitnessProfile.Direction) -> String {
-        switch d {
-        case .better: return "arrow.up.right"
-        case .worse: return "arrow.down.right"
-        case .same: return "equal"
-        case .unknown: return "hourglass"
-        }
     }
 
     private func icon(_ d: FitnessProfile.Direction?) -> String {
@@ -935,21 +923,11 @@ struct ForgeWhatWorksCard: View {
 
     private func stageCapsule(_ stage: WhatWorks.Stage, tint: Color) -> some View {
         let clear = stage == .clear
-        let symbol: String = {
-            switch stage {
-            case .notEnough: return "hourglass"
-            case .firstImpression: return "eye"
-            case .unclear: return "equal"
-            case .clear: return "checkmark.seal.fill"
-            }
-        }()
-        return Label(WhatWorksText.stage(stage), systemImage: symbol)
-            .font(.system(.caption, design: .rounded, weight: .semibold))
-            .labelStyle(.titleAndIcon)
+        // Plain words, the clear stage in the measure's colour (design round 2026-12-02): no capsule, no symbol.
+        return Text(WhatWorksText.stage(stage))
+            .font(.system(.caption, weight: .semibold))
             .lineLimit(1)
-            .foregroundStyle(clear ? ForgeSymbolTile.glyph(on: tint, dark: true) : ForgeColor.text.opacity(0.75))
-            .padding(.horizontal, 8).frame(minHeight: 24)
-            .background(Capsule().fill(clear ? AnyShapeStyle(tint) : AnyShapeStyle(ForgeColor.fill)))
+            .foregroundStyle(clear ? tint : ForgeColor.secondary)
     }
 
     private struct OutcomeLabel: LabelStyle {
@@ -1138,18 +1116,23 @@ struct ForgeSelfTestsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(SelfTestText.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
-                .accessibilityAddTraits(.isHeader).padding(.bottom, 4)
+            HStack {
+                Text(SelfTestText.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                // The how-often note behind the info symbol (design round 2026-12-02).
+                ExplainerInfoButton(title: SelfTestText.title, text: SelfTestText.note) { EmptyView() }
+                    .padding(.vertical, -10)
+            }
+            .padding(.bottom, 4)
             ForEach(Array(SelfTests.Kind.allCases.enumerated()), id: \.element) { index, kind in
-                if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 44) }
-                row(kind).padding(.vertical, 8)
+                if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 38) }
+                row(kind).padding(.vertical, 10)
             }
             if model.activeWorkout != nil {
                 Text(SelfTestText.finishWorkoutFirst).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(SelfTestText.note).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
         }
         .onAppear { results = SelfTests.stored() }
         .sheet(item: $counting) { kind in countSheet(kind) }
@@ -1161,21 +1144,32 @@ struct ForgeSelfTestsSection: View {
 
     private func row(_ kind: SelfTests.Kind) -> some View {
         let last = SelfTests.latest(kind, in: results)
-        return HStack(spacing: 12) {
-            ForgeSymbolTile(symbol: symbol(kind), tint: ForgeColor.trainingAccent, size: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(SelfTestText.name(kind, age: age)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                Text([last.map { SelfTestText.value(kind, $0.result.value) }, last.map { SelfTestText.direction($0.direction) }
-                      ?? SelfTestText.notYet].compactMap { $0 }.joined(separator: " · "))
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        // The whole row opens the test, with the action named at its end in quiet text (design round 2026-12-02):
+        // three filled buttons stacked under each other outweighed the profile above them.
+        let blocked = kind == .sixMinuteWalk && model.activeWorkout != nil
+        return Button {
+            if kind == .sixMinuteWalk { model.startFitnessTest(.sixMinuteWalk) } else { count = Int(last?.result.value ?? 10); counting = kind }
+        } label: {
+            HStack(spacing: 12) {
+                ForgeSymbolTile(symbol: symbol(kind), tint: ForgeColor.trainingAccent, size: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(SelfTestText.name(kind, age: age)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .multilineTextAlignment(.leading)
+                    Text([last.map { SelfTestText.value(kind, $0.result.value) }, last.map { SelfTestText.direction($0.direction) }
+                          ?? SelfTestText.notYet].compactMap { $0 }.joined(separator: " · "))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                }
+                Spacer(minLength: 8)
+                Text(kind == .sixMinuteWalk ? SelfTestText.start : SelfTestText.enter)
+                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary).lineLimit(1).fixedSize()
+                Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
+                    .foregroundStyle(ForgeColor.tertiary).accessibilityHidden(true)
             }
-            Spacer(minLength: 8)
-            Button(kind == .sixMinuteWalk ? SelfTestText.start : SelfTestText.enter) {
-                if kind == .sixMinuteWalk { model.startFitnessTest(.sixMinuteWalk) } else { count = Int(last?.result.value ?? 10); counting = kind }
-            }
-            .buttonStyle(.bordered).controlSize(.small).lineLimit(1).fixedSize()
-            .disabled(kind == .sixMinuteWalk && model.activeWorkout != nil)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .disabled(blocked)
+        .opacity(blocked ? 0.5 : 1)
         .accessibilityElement(children: .combine)
     }
 

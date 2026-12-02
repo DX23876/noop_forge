@@ -304,9 +304,15 @@ struct TrainingLoadView: View {
                 explainers.trainingCardEntrance().id("method")
             }
         }
-        .pagePicture(page == .fitness ? "chart.line.uptrend.xyaxis" : "chart.bar.fill",
-                     accent: page == .fitness ? "heart.fill" : "dumbbell.fill",
-                     tint: page == .fitness ? StrandPalette.metricCyan : StrandPalette.effortColor)
+        // Fitness & progress opens on its own content, without the glowing picture beside the title (design round
+        // 2026-12-02); Training Load keeps its picture.
+        .environment(\.pagePicture, page == .fitness && NoopVisualStyle.skin == .forge ? nil
+                     : PagePicture(symbol: page == .fitness ? "chart.line.uptrend.xyaxis" : "chart.bar.fill",
+                                   accent: page == .fitness ? "heart.fill" : "dumbbell.fill",
+                                   tint: page == .fitness ? StrandPalette.metricCyan : StrandPalette.effortColor,
+                                   forgeUsesBanner: false))
+        // Plain symbols and status words on both pages, no tile or capsule behind each (design round 2026-12-02).
+        .environment(\.forgeQuietSymbols, true)
         .task(id: repo.refreshSeq) { await model.load(repo: repo) }
         .sheet(item: $openSummary) { detail in summarySheet(detail) }
         .sheet(isPresented: $settingsOpen) { TrainingSettingsSheet() }
@@ -436,7 +442,11 @@ struct TrainingLoadView: View {
                 }
                 Divider().overlay(StrandPalette.hairline)
                 HStack(alignment: .top, spacing: NoopMetrics.space2) {
-                    StatusBadge(symbol: advice.symbol, color: advice.color, size: 32, bounceTrigger: adviceBounce)
+                    Image(systemName: advice.symbol)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(advice.color)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
                     Text(advice.text)
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)
@@ -520,12 +530,11 @@ struct TrainingLoadView: View {
                 // the untitled centred pair read as a fragment.
                 Button { openSummary = .adaptation } label: {
                     HStack(spacing: NoopMetrics.space3) {
+                        // A plain symbol like the rows under it, no tile (design round 2026-12-02).
                         Image(systemName: "chart.line.uptrend.xyaxis")
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .foregroundStyle(StrandPalette.forgeOnAccent)
-                            .frame(width: 40, height: 40)
-                            .background(adaptationPresentation(model.strengthAdaptation).2,
-                                        in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .font(StrandFont.headline)
+                            .foregroundStyle(adaptationPresentation(model.strengthAdaptation).2)
+                            .frame(width: 28)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Adaptation")
@@ -1212,19 +1221,33 @@ struct TrainingLoadView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     // No label over the title in the new design (design check 2026-12-02).
                     if NoopVisualStyle.skin != .forge { Text("Personal range").strandOverline() }
-                    Text("Room today").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                    HStack(alignment: .center) {
+                        Text("Room today").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                        if NoopVisualStyle.skin == .forge {
+                            Spacer(minLength: NoopMetrics.space2)
+                            // The note behind the info symbol in the new design (design round 2026-12-02).
+                            ExplainerInfoButton(title: String(localized: "Room today"), text: Self.roomNote) { EmptyView() }
+                                .padding(.vertical, -NoopMetrics.space3)
+                        }
+                    }
                     roomRow(.strength, room: outlook.strengthRoom, settles: outlook.strengthSettles,
                             unit: String(localized: "weighted sets"))
                     roomRow(.cardio, room: outlook.cardioRoom, settles: outlook.cardioSettles, unit: String(localized: "cardio points"))
-                    Text("Where the edges of your usual week lie, in each lane's own unit. Not a target.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if NoopVisualStyle.skin != .forge {
+                        Text(Self.roomNote)
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .trainingCardEntrance()
             .id("room")
         }
+    }
+
+    static var roomNote: String {
+        String(localized: "Where the edges of your usual week lie, in each lane's own unit. Not a target.")
     }
 
     @ViewBuilder private func roomRow(_ lane: TrainingLane, room: LaneHeadroom?, settles: String?,
@@ -1647,10 +1670,19 @@ struct TrainingLoadView: View {
         case .unclear: color = StrandPalette.textSecondary; symbol = "minus"
         case .none: color = StrandPalette.textTertiary; symbol = "hourglass"
         }
+        let forge = NoopVisualStyle.skin == .forge
         return HStack(alignment: .top, spacing: NoopMetrics.space3) {
-            StatusBadge(symbol: symbol, color: color, size: 26)
+            if forge {
+                Image(systemName: symbol)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(color)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+            } else {
+                StatusBadge(symbol: symbol, color: color, size: 26)
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Performance evidence")
+                Text(forge ? String(localized: "What your heart shows") : String(localized: "Performance evidence"))
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(evidenceText(evidence))
@@ -1676,14 +1708,13 @@ struct TrainingLoadView: View {
         case .heartRateEfficiency:
             // In words, without the method's name (plain language, design check 2026-12-02).
             let sport = evidence?.efficiency.map { WorkoutSource.localizedDisplaySport($0.sport) } ?? ""
-            let sessions = evidence?.efficiency?.sessions ?? 0
             switch evidence?.evidence ?? LaneEvidence.none {
             case .rising:
-                return String(localized: "\(sport): your heart needs fewer beats per kilometre than before. Sessions compared: \(sessions).")
+                return String(localized: "\(sport): your heart now beats less often per kilometre than it used to.")
             case .falling:
-                return String(localized: "\(sport): your heart needs more beats per kilometre than before. Sessions compared: \(sessions).")
+                return String(localized: "\(sport): your heart now beats more often per kilometre than it used to.")
             case .unclear, .none:
-                return String(localized: "\(sport): no clear change in beats per kilometre yet. Sessions compared: \(sessions).")
+                return String(localized: "\(sport): your heart beats about as often per kilometre as before.")
             }
         case .some(.none), nil:
             return String(localized: "No performance evidence yet: a fresh Apple Watch VO₂max, or at least four endurance sessions with distance and heart rate. Until then the statement only describes the load.")

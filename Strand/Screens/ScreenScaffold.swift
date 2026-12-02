@@ -676,6 +676,20 @@ struct ForgeSectionHeading: View {
     }
 }
 
+/// Quiet symbols (design round 2026-12-02): a page that sets this draws its row symbols and status words plainly,
+/// in their colour without a tile or capsule behind them. The training analysis pages set it; a coloured tile on
+/// every row read as generated there.
+private struct ForgeQuietSymbolsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var forgeQuietSymbols: Bool {
+        get { self[ForgeQuietSymbolsKey.self] }
+        set { self[ForgeQuietSymbolsKey.self] = newValue }
+    }
+}
+
 /// A row in the new design's grouped cards: a coloured tile, two lines, a figure at the end.
 struct ForgeTileRow<Trailing: View>: View {
     let symbol: String
@@ -684,15 +698,25 @@ struct ForgeTileRow<Trailing: View>: View {
     var subtitle: String?
     var showsChevron = false
     @ViewBuilder var trailing: Trailing
+    @Environment(\.forgeQuietSymbols) private var quiet
 
     var body: some View {
         HStack(spacing: NoopMetrics.space3) {
-            Image(systemName: symbol)
-                .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.forgeOnAccent)
-                .frame(width: 40, height: 40)
-                .background(tint, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .accessibilityHidden(true)
+            Group {
+                if quiet {
+                    Image(systemName: symbol)
+                        .font(StrandFont.headline)
+                        .foregroundStyle(tint)
+                        .frame(width: 28)
+                } else {
+                    Image(systemName: symbol)
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.forgeOnAccent)
+                        .frame(width: 40, height: 40)
+                        .background(tint, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+            }
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(StrandFont.subhead.weight(.semibold))

@@ -35,14 +35,23 @@ struct ForgeSymbolTile: View {
     let tint: Color
     var size: CGFloat = 34
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.forgeQuietSymbols) private var quiet
 
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.5, weight: .semibold))
-            .foregroundStyle(Self.glyph(on: tint, dark: scheme == .dark))
-            .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(tint.gradient))
-            .accessibilityHidden(true)
+        if quiet {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.55, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: size * 0.8)
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.5, weight: .semibold))
+                .foregroundStyle(Self.glyph(on: tint, dark: scheme == .dark))
+                .frame(width: size, height: size)
+                .background(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous).fill(tint.gradient))
+                .accessibilityHidden(true)
+        }
     }
 
     /// White on a colour dark enough for it, ink otherwise (relative luminance above 0.45 needs ink).
@@ -126,6 +135,7 @@ struct ForgeBadge: View {
     enum Tone { case good, attention, neutral }
     let text: String
     let tone: Tone
+    @Environment(\.forgeQuietSymbols) private var quiet
 
     var body: some View {
         let color: Color = switch tone {
@@ -142,8 +152,8 @@ struct ForgeBadge: View {
             .font(.system(.caption, weight: .semibold))
             .foregroundStyle(color)
             .lineLimit(1)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(Capsule().fill(fill))
+            .padding(.horizontal, quiet ? 0 : 8).padding(.vertical, quiet ? 0 : 4)
+            .background(Capsule().fill(quiet ? Color.clear : fill))
     }
 }
 
