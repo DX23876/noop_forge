@@ -177,4 +177,20 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertTrue(WidgetSnapshot.liveUpdateRequiresFullBuild(
             previous: nil, now: nextDay, calendar: calendar))
     }
+
+    /// Effort belongs to one day, which rolls at 04:00; Charge and Rest are carried.
+    func testYesterdaysEffortIsNotDrawnAfterTheDayRolls() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let evening = Date(timeIntervalSince1970: TimeInterval(20_000 * 86_400 + 22 * 3600))
+        let snap = WidgetSnapshot(recovery: 65, bpm: nil, batteryPct: nil, bonded: true, updated: evening,
+                                  effort: 58, rest: 95, effortDisplay: "58")
+
+        XCTAssertEqual(snap.forDisplay(now: evening.addingTimeInterval(5 * 3600), calendar: calendar).effort, 58)
+        let morning = snap.forDisplay(now: evening.addingTimeInterval(8 * 3600), calendar: calendar)
+        XCTAssertNil(morning.effort)
+        XCTAssertNil(morning.effortDisplay)
+        XCTAssertEqual(morning.recovery, 65)
+        XCTAssertEqual(morning.rest, 95)
+    }
 }

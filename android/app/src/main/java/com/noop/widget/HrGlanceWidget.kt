@@ -60,9 +60,8 @@ import java.util.Date
 class HrGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
         val dark = WidgetTheme.isDark(context)
-        provideContent { HrWidgetContent(snap, dark) }
+        provideContent { HrWidgetContent(WidgetSnapshotStore.current(), dark) }
     }
 
     /** Same defence as [NoopGlanceWidget.onCompositionError]: swap Glance's built-in error layout for

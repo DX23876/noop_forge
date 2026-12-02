@@ -8,6 +8,7 @@
     <string name="widget_description">Отдых, Заряд и Усилие за сегодня, с живым пульсом и зарядом браслета одним взглядом.</string>
     <string name="widget_compact_name">NOOP Компактный</string>
     <string name="widget_compact_description">Компактный виджет Отдыха, Заряда и Усилия с живым пульсом и зарядом браслета.</string>
+    <string name="widget_open_to_connect">Откройте NOOP для подключения</string>
     <string name="widget_error">Виджет NOOP не смог отрисоваться — он восстановится при следующем обновлении.</string>
     <string name="nav_today">Сегодня</string>
     <string name="nav_intelligence">Аналитика</string>
@@ -751,15 +752,9 @@
     <string name="l10n_mind_section_not_enough_overlapping_history_to_correlate_d36b91f9">Недостаточно пересекающейся истории, чтобы связать настроение с вашим body metrics yet.</string>
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">Одна отметка в день; выбор другого лица перезапишет сегодняшнюю.</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">Читаем ваши отметки…</string>
-    <string name="l10n_noop_compact_glance_widget_charge_49a8cb83">Заряд</string>
-    <string name="l10n_noop_compact_glance_widget_effort_660752e7">УСИЛИЕ</string>
     <string name="l10n_noop_compact_glance_widget_heart_rate_410aa15c">Пульс</string>
-    <string name="l10n_noop_compact_glance_widget_rest_cbaaa181">ОТДЫХ</string>
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Батарея браслета</string>
-    <string name="l10n_noop_glance_widget_charge_49a8cb83">Заряд</string>
-    <string name="l10n_noop_glance_widget_effort_660752e7">УСИЛИЕ</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Пульс</string>
-    <string name="l10n_noop_glance_widget_rest_cbaaa181">ОТДЫХ</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Батарея браслета</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">Все остальные приложения</string>
     <string name="l10n_notifications_settings_screen_app_name_wrist_alerts_dd3540fa">Оповещения на запястье: %1$s</string>

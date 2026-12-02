@@ -31,6 +31,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.noop.R
+import androidx.glance.LocalSize
+import androidx.glance.appwidget.SizeMode
 import com.noop.ui.MainActivity
 import java.text.DateFormat
 import java.util.Date
@@ -48,15 +50,16 @@ import com.noop.ui.ClockPrefs
  * theme, and the widget is deliberately always-dark like the app.
  */
 class NoopGlanceWidget : GlanceAppWidget() {
+    // The real size, so the status line is left out where it would be cut off.
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // A corrupt pref must degrade to the empty-state widget, not throw mid-provide.
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
+        WidgetSnapshotStore.refreshScores(context)
         // Follow the app's Light/Dark/System theme (read straight from noop_prefs; the widget runs in a
         // separate process so it can't see the in-app snapshot state). System resolves off the device's
         // night-mode config. Any failure degrades to dark (the historical default).
         val dark = WidgetTheme.isDark(context)
-        provideContent { WidgetContent(snap, dark) }
+        provideContent { WidgetContent(WidgetSnapshotStore.current(), dark) }
     }
 
     /** Defence-in-depth, NOT a crash fix: Glance 1.1.0's default already contains composition errors
@@ -102,6 +105,8 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
     val surface = widgetSurface(dark)
     val textPrimary = widgetTextPrimary(dark)
     val textSecondary = widgetTextSecondary(dark)
+    // The line under the pulse needs its own room; a lower widget leaves it out rather than cutting it in half.
+    val roomForStatus = LocalSize.current.height >= 135.dp
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -120,7 +125,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
             verticalAlignment = Alignment.Bottom,
         ) {
             ScoreCell(
-                label = uiString(R.string.l10n_noop_glance_widget_rest_cbaaa181),
+                label = uiString(R.string.fw_rest),
                 pct = snap.restPct,
                 color = snap.restPct?.let { bandColor(it, dark) } ?: textSecondary,
                 valueSize = 22.sp,
@@ -128,7 +133,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 modifier = GlanceModifier.defaultWeight(),
             )
             ScoreCell(
-                label = uiString(R.string.l10n_noop_glance_widget_charge_49a8cb83),
+                label = uiString(R.string.fw_charge),
                 pct = snap.recoveryPct,
                 color = snap.recoveryPct?.let { bandColor(it, dark) } ?: textSecondary,
                 valueSize = 30.sp,
@@ -136,8 +141,9 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 modifier = GlanceModifier.defaultWeight(),
             )
             ScoreCell(
-                label = uiString(R.string.l10n_noop_glance_widget_effort_660752e7),
+                label = uiString(R.string.fw_effort),
                 pct = snap.effortPct,
+                shown = effortText(snap.effortPct),
                 color = snap.effortPct?.let { effortColor(dark) } ?: textSecondary,
                 valueSize = 22.sp,
                 textSecondary = textSecondary,
@@ -185,16 +191,16 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
                 modifier = GlanceModifier.semantics { contentDescription = batteryDescription },
             )
         }
-        Spacer(modifier = GlanceModifier.height(2.dp))
-        Text(
+        if (roomForStatus) Spacer(modifier = GlanceModifier.height(2.dp))
+        if (roomForStatus) Text(
             text = when {
-                snap.connected -> "Connected"
+                snap.connected -> uiString(R.string.forge_strap_connected)
                 snap.updatedAtMs > 0L ->
                     java.text.SimpleDateFormat(   // #1821: the reader's chosen clock
                         ClockFormat.hourMinutePattern(ClockPrefs.uses24Hour(androidx.glance.LocalContext.current)),
                         java.util.Locale.getDefault(),
                     ).format(Date(snap.updatedAtMs))
-                else -> "Open NOOP to connect"
+                else -> uiString(R.string.widget_open_to_connect)
             },
             style = TextStyle(color = textSecondary, fontSize = 11.sp),
         )
@@ -208,6 +214,7 @@ private fun WidgetContent(snap: WidgetSnapshot, dark: Boolean) {
 private fun ScoreCell(
     label: String,
     pct: Int?,
+    shown: String? = null,
     color: ColorProvider,
     valueSize: androidx.compose.ui.unit.TextUnit,
     textSecondary: ColorProvider,
@@ -222,7 +229,7 @@ private fun ScoreCell(
             style = TextStyle(color = textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Medium),
         )
         Text(
-            text = pct?.let { "$it%" } ?: "—",
+            text = shown ?: pct?.let { "$it%" } ?: "—",
             style = TextStyle(color = color, fontSize = valueSize, fontWeight = FontWeight.Bold),
         )
     }

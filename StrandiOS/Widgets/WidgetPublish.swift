@@ -69,7 +69,8 @@ extension WidgetSnapshot {
         let effortScale = UnitPrefs.resolveEffortScale(
             UserDefaults.standard.string(forKey: UnitPrefs.effortScaleKey) ?? ""
         )
-        let strain = metricRow?.strain
+        // The ring's own figure: the stored row only moves with the daily pass, so it lagged Today by hours.
+        let strain = await LiveEffort.shown(repo: model.repo, profile: model.profile, row: metricRow, now: now)
         let effortDisplay: String? = strain.map { stored in
             if effortScale == .whoop {
                 return String(format: "%.1f", UnitFormatter.effortValue(stored, scale: .whoop))

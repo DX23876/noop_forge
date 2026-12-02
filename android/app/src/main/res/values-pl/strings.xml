@@ -4,6 +4,7 @@
     <string name="widget_description">Dzisiejsze Odpoczynek, Energia i Wysiłek, z podglądem tętna na żywo i baterią paska.</string>
     <string name="widget_compact_name">NOOP Kompaktowy</string>
     <string name="widget_compact_description">Kompaktowy widget Odpoczynek, Energia i Wysiłek z bieżącym pomiarem tętna i baterią paska.</string>
+    <string name="widget_open_to_connect">Otwórz NOOP, aby połączyć</string>
     <string name="widget_error">Widżet NOOP nie mógł rysować — przywróci to przy następnej aktualizacji.</string>
     <string name="nav_today">Dzisiaj</string>
     <string name="nav_intelligence">Inteligencja</string>
@@ -697,15 +698,9 @@
     <string name="l10n_mind_section_not_enough_overlapping_history_to_correlate_d36b91f9">Za mało nakładającej się historii, aby powiązać nastrój z Twoim body metrics yet.</string>
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">Jedno zameldowanie dziennie; wybranie innej twarzy zastępuje dzisiejszą.</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">Czytanie Twoich meldowań…</string>
-    <string name="l10n_noop_compact_glance_widget_charge_49a8cb83">OPŁATA</string>
-    <string name="l10n_noop_compact_glance_widget_effort_660752e7">WYSIŁEK</string>
     <string name="l10n_noop_compact_glance_widget_heart_rate_410aa15c">Tętno</string>
-    <string name="l10n_noop_compact_glance_widget_rest_cbaaa181">ODPOCZYNEK</string>
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Bateria na pasek</string>
-    <string name="l10n_noop_glance_widget_charge_49a8cb83">OPŁATA</string>
-    <string name="l10n_noop_glance_widget_effort_660752e7">WYSIŁEK</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Tętno</string>
-    <string name="l10n_noop_glance_widget_rest_cbaaa181">ODPOCZYNEK</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Bateria na pasek</string>
     <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">Wszystkie inne aplikacje</string>

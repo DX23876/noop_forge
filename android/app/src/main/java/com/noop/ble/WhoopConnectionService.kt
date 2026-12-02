@@ -535,11 +535,11 @@ class WhoopConnectionService : Service() {
                         null
                     }
                     // Today's rings as Today shows them (`TodayScores`); the day state's Room figures only without a core.
-                    val rings = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.ui.TodayScores.current(this@WhoopConnectionService) }
+                    val rings = WidgetSnapshotStore.scoresToShow(this@WhoopConnectionService)
                     WidgetSnapshotStore.push(
                         this@WhoopConnectionService,
                         WidgetSnapshot(
-                            recoveryPct = rings?.charge?.roundToInt() ?: dayState.widgetRecovery,
+                            recoveryPct = if (rings != null) rings.charge?.roundToInt() else dayState.widgetRecovery,
                             // Rest = the sleep_performance composite from the anchor row's banked stage
                             // figures (pure, honest-null until last night is scored); Effort = the 0-100
                             // strain. Widget-only carry, so it shows the same day as Today. (#516/#911)

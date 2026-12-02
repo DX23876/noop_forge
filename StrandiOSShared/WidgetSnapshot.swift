@@ -187,6 +187,17 @@ public struct WidgetSnapshot: Codable, Equatable {
         return snap
     }
 
+    /// What a widget may DRAW now: Effort belongs to one day (it rolls at 04:00, as Today's does), so a snapshot
+    /// left from yesterday keeps its carried Charge and Rest but no longer states an Effort.
+    public func forDisplay(now: Date = Date(), calendar: Calendar = .current) -> WidgetSnapshot {
+        func day(_ d: Date) -> Int { WidgetSnapshot.localDayNumber(d.addingTimeInterval(-4 * 3600), calendar: calendar) }
+        guard day(updated) != day(now) else { return self }
+        var copy = self
+        copy.effort = nil
+        copy.effortDisplay = nil
+        return copy
+    }
+
     /// Persist this snapshot into the shared suite, folding the live bpm into the trace on the way.
     ///
     /// The fold happens HERE, not in the callers that build a snapshot, so nothing that publishes has to

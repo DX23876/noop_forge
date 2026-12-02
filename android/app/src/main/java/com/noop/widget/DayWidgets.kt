@@ -40,9 +40,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.noop.R
-import com.noop.ui.EffortScale
 import com.noop.ui.MainActivity
-import com.noop.ui.UnitPrefs
 import org.json.JSONObject
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -137,16 +135,18 @@ class RingsGlanceWidget : GlanceAppWidget() {
     // The real size, so the rings fill the room the widget has (owner, 2026-11-28).
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetSnapshotStore.refreshScores(context)
         val dark = WidgetTheme.isDark(context)
-        provideContent { RingsContent(WidgetSnapshotStore.load(context), dark, forge = false, brief = null) }
+        provideContent { RingsContent(WidgetSnapshotStore.current(), dark, forge = false, brief = null) }
     }
 }
 
 class ForgeTodayGlanceWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        WidgetSnapshotStore.refreshScores(context)
         val dark = WidgetTheme.isDark(context)
-        provideContent { RingsContent(WidgetSnapshotStore.load(context), dark, forge = true, brief = DayWidgets.briefLine(context)) }
+        provideContent { RingsContent(WidgetSnapshotStore.current(), dark, forge = true, brief = DayWidgets.briefLine(context)) }
     }
 }
 
@@ -208,10 +208,7 @@ private fun RingsContent(snap: WidgetSnapshot, dark: Boolean, forge: Boolean, br
     val ringSize = minOf(byHeight, byWidth).toInt().coerceIn(32, 160)
     val charge = snap.recoveryPct
     val chargeTint = charge?.let { ink.charge(it.toDouble()) } ?: ink.green
-    val scale = UnitPrefs.effortScale(context)
-    val effortShown = snap.effortPct?.let {
-        if (scale == EffortScale.WHOOP) com.noop.ui.UnitFormatter.effortDisplay(it.toDouble(), scale) else it.toString()
-    }
+    val effortShown = effortText(snap.effortPct)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(ColorProvider(ink.surface)).cornerRadius(16.dp)
             .clickable(actionStartActivity<MainActivity>()).padding(6.dp),

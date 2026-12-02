@@ -1314,7 +1314,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // today's accumulation, and last night's numbers there are a false statement.
                     val rows = widgetRows(days, logicalKey, localKey)
                     // Today's rings as Today shows them (`TodayScores`); the Room rows only when there is no core.
-                    val rings = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.ui.TodayScores.current(appContext) }
+                    val rings = WidgetSnapshotStore.scoresToShow(appContext)
                     // #2040: today's stress curve for the stress widget. Do not even fingerprint the
                     // day's HR when nobody has placed one; scoring is the only expensive widget field.
                     // Null also leaves whatever curve is already stored alone, so a newly placed widget
@@ -1327,7 +1327,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     WidgetSnapshotStore.push(
                         appContext,
                         WidgetSnapshot(
-                            recoveryPct = rings?.charge?.roundToInt() ?: rows.recoveryRow?.recovery?.roundToInt(),
+                            recoveryPct = if (rings != null) rings.charge?.roundToInt() else rows.recoveryRow?.recovery?.roundToInt(),
                             // Rest = the sleep_performance composite from TODAY's banked stage figures and
                             // Effort = TODAY's 0–100 strain, never the carried Charge row's. (#516)
                             restPct = if (rings != null) rings.rest?.roundToInt()

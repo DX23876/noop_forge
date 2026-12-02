@@ -6,6 +6,7 @@
     <string name="widget_description">Descanso, Carga e Esforço de hoje, com frequência cardíaca em direto e bateria da bracelete num relance.</string>
     <string name="widget_compact_name">NOOP Compacto</string>
     <string name="widget_compact_description">Widget compacto de Descanso, Carga e Esforço, com frequência cardíaca em direto e bateria da bracelete.</string>
+    <string name="widget_open_to_connect">Abre o NOOP para ligar</string>
     <string name="widget_error">O widget NOOP não pôde ser desenhado – será recuperado na próxima atualização.</string>
     <string name="nav_today">Hoje</string>
     <string name="nav_intelligence">Inteligência</string>
@@ -705,15 +706,9 @@
     <string name="l10n_mind_section_not_enough_overlapping_history_to_correlate_d36b91f9">Não existe um histórico de sobreposição suficiente para correlacionar o humor com o teu body metrics yet.</string>
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">Um check-in por dia; escolher outro rosto substitui o de hoje.</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">A ler os teus check-ins…</string>
-    <string name="l10n_noop_compact_glance_widget_charge_49a8cb83">COBRAR</string>
-    <string name="l10n_noop_compact_glance_widget_effort_660752e7">EFFORT</string>
     <string name="l10n_noop_compact_glance_widget_heart_rate_410aa15c">Frequência cardíaca</string>
-    <string name="l10n_noop_compact_glance_widget_rest_cbaaa181">DESCANSO</string>
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Bateria de pega</string>
-    <string name="l10n_noop_glance_widget_charge_49a8cb83">COBRAR</string>
-    <string name="l10n_noop_glance_widget_effort_660752e7">EFFORT</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Frequência cardíaca</string>
-    <string name="l10n_noop_glance_widget_rest_cbaaa181">DESCANSO</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Bateria de pega</string>
     <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">Todos os outros aplicativos</string>

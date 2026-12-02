@@ -19,11 +19,11 @@ struct ForgeTodayProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (ForgeTodayEntry) -> Void) {
         let fallback: WidgetSnapshot = context.isPreview ? .placeholder : .unavailable
-        completion(ForgeTodayEntry(date: Date(), snapshot: WidgetSnapshot.load() ?? fallback, brief: Self.brief()))
+        completion(ForgeTodayEntry(date: Date(), snapshot: WidgetSnapshot.load()?.forDisplay() ?? fallback, brief: Self.brief()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ForgeTodayEntry>) -> Void) {
-        let entry = ForgeTodayEntry(date: Date(), snapshot: WidgetSnapshot.load() ?? .unavailable, brief: Self.brief())
+        let entry = ForgeTodayEntry(date: Date(), snapshot: WidgetSnapshot.load()?.forDisplay() ?? .unavailable, brief: Self.brief())
         let next = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
         completion(Timeline(entries: [entry], policy: .after(next)))
     }

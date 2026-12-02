@@ -61,9 +61,8 @@ import java.util.Date
 class StressGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snap = runCatching { WidgetSnapshotStore.load(context) }.getOrDefault(WidgetSnapshot())
         val dark = WidgetTheme.isDark(context)
-        provideContent { StressWidgetContent(snap, dark) }
+        provideContent { StressWidgetContent(WidgetSnapshotStore.current(), dark) }
     }
 
     /** Same defence as its siblings: swap Glance's built-in error layout for ours. The widget heals on

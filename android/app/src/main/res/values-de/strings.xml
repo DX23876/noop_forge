@@ -5,6 +5,7 @@
     <string name="widget_description">Rest, Charge und Effort von heute, mit Live-Herzfrequenz und Strap-Akku auf einen Blick.</string>
     <string name="widget_compact_name">NOOP Kompakt</string>
     <string name="widget_compact_description">Kompaktes Widget für Rest, Charge und Effort, mit Live-Herzfrequenz und Strap-Akku.</string>
+    <string name="widget_open_to_connect">NOOP zum Verbinden öffnen</string>
     <string name="widget_error">Das NOOP-Widget konnte nicht gezeichnet werden. Es erholt sich beim nächsten Update.</string>
 
     <string name="nav_today">Heute</string>
@@ -740,15 +741,9 @@
     <string name="l10n_mind_section_not_enough_overlapping_history_to_correlate_d36b91f9">Noch nicht genug überlappender Verlauf, um die Stimmung mit deinen Körperwerten zu vergleichen.</string>
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">Ein Check-in pro Tag; die Auswahl eines anderen Gesichts überschreibt das heutige.</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">Lese deine Check-ins…</string>
-    <string name="l10n_noop_compact_glance_widget_charge_49a8cb83">CHARGE</string>
-    <string name="l10n_noop_compact_glance_widget_effort_660752e7">EFFORT</string>
     <string name="l10n_noop_compact_glance_widget_heart_rate_410aa15c">Herzfrequenz</string>
-    <string name="l10n_noop_compact_glance_widget_rest_cbaaa181">REST</string>
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">Strap-Akku</string>
-    <string name="l10n_noop_glance_widget_charge_49a8cb83">CHARGE</string>
-    <string name="l10n_noop_glance_widget_effort_660752e7">EFFORT</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">Herzfrequenz</string>
-    <string name="l10n_noop_glance_widget_rest_cbaaa181">REST</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">Strap-Akku</string>
     <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">Alle anderen Apps</string>

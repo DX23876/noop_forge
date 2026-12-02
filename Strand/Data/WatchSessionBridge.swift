@@ -179,7 +179,13 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         // "open NOOP on your iPhone" empty state instead of implying calibration is underway.
         let hasAnyDay = day != nil
         let charge = day?.recovery
-        let effort = day?.strain
+        // Live only for today's own row: a carried day keeps that day's figure, because `scoreDay` names it.
+        let effort: Double?
+        if let day, day.day == Repository.logicalDayKey(now) {
+            effort = await LiveEffort.shown(repo: model.repo, profile: model.profile, row: day, now: now)
+        } else {
+            effort = day?.strain
+        }
         let rest = restScore
 
         let snap = WatchScoreSnapshot(

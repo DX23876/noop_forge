@@ -27,3 +27,12 @@ internal object WidgetTheme {
         }
     }.getOrDefault(true)
 }
+
+/** Effort as the rest of the app writes it: on the wearer's chosen scale, without a percent sign. */
+@androidx.compose.runtime.Composable
+internal fun effortText(effort: Int?): String? {
+    val scale = com.noop.ui.UnitPrefs.effortScale(androidx.glance.LocalContext.current)
+    return effort?.let {
+        if (scale == com.noop.ui.EffortScale.WHOOP) com.noop.ui.UnitFormatter.effortDisplay(it.toDouble(), scale) else it.toString()
+    }
+}

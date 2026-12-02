@@ -4,6 +4,7 @@
     <string name="widget_description">今日的恢复、充能与负荷情况，以及实时心率和手环电量，一目了然。</string>
     <string name="widget_compact_name">NOOP 迷你组件</string>
     <string name="widget_compact_description">精简版的恢复、充能与负荷小组件，带实时心率与手环电量显示。</string>
+    <string name="widget_open_to_connect">打开 NOOP 以连接</string>
     <string name="widget_error">NOOP 组件渲染失败 — 将在下次刷新时恢复。</string>
     <string name="nav_today">今日</string>
     <string name="nav_intelligence">智能洞察</string>
@@ -684,15 +685,9 @@
     <string name="l10n_mind_section_not_enough_overlapping_history_to_correlate_d36b91f9">重叠的历史数据不足，无法分析心情与您的 body metrics yet.</string>
     <string name="l10n_mind_section_one_check_in_per_day_picking_b103f22e">每天只需打卡一次；重新选择表情会覆盖今天的记录。</string>
     <string name="l10n_mind_section_reading_your_check_ins_71a100a9">正在读取您的打卡记录…</string>
-    <string name="l10n_noop_compact_glance_widget_charge_49a8cb83">充能</string>
-    <string name="l10n_noop_compact_glance_widget_effort_660752e7">负荷</string>
     <string name="l10n_noop_compact_glance_widget_heart_rate_410aa15c">心率</string>
-    <string name="l10n_noop_compact_glance_widget_rest_cbaaa181">恢复</string>
     <string name="l10n_noop_compact_glance_widget_strap_battery_a6c7f09c">手环电量</string>
-    <string name="l10n_noop_glance_widget_charge_49a8cb83">充能</string>
-    <string name="l10n_noop_glance_widget_effort_660752e7">负荷</string>
     <string name="l10n_noop_glance_widget_heart_rate_410aa15c">心率</string>
-    <string name="l10n_noop_glance_widget_rest_cbaaa181">恢复</string>
     <string name="l10n_noop_glance_widget_strap_battery_a6c7f09c">手环电量</string>
     <string name="l10n_notifications_settings_screen_02d_02d_ce23a78c">%1$02d:%2$02d</string>
     <string name="l10n_notifications_settings_screen_all_other_apps_51a8af2c">所有其他 App</string>

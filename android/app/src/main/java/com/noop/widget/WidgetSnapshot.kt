@@ -2,7 +2,19 @@ package com.noop.widget
 
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.glance.LocalContext
 import androidx.glance.appwidget.updateAll
+import com.noop.ui.TodayScores
+import com.noop.ui.logicalDayNow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * The handful of numbers the home-screen widget shows, persisted to SharedPreferences so the
@@ -71,6 +83,50 @@ object WidgetSnapshotStore {
     private const val KEY_STRESS_DAY = "stressDay"
     private const val KEY_STRESS_SCORED_AT = "stressScoredAt"
     private const val KEY_STRESS_FINGERPRINT = "stressFingerprint"
+
+    /** The logical day the stored scores belong to, and when a producer last reported the link. */
+    private const val KEY_SCORE_DAY = "scoreDay"
+    private const val KEY_ALIVE_AT = "aliveAt"
+
+    /** Moves on every write, so a widget Glance is already composing reads the new numbers too: `updateAll` on a
+     *  running Glance session does not call `provideGlance` again. */
+    private val revision = MutableStateFlow(0L)
+
+    /** The stored snapshot, read again after every write. Call inside `provideContent`. */
+    @Composable
+    fun current(): WidgetSnapshot {
+        val context = LocalContext.current
+        val rev by revision.collectAsState()
+        // A corrupt pref must degrade to the empty-state widget, not throw mid-compose.
+        return remember(rev) { runCatching { load(context) }.getOrDefault(WidgetSnapshot()) }
+    }
+
+    /**
+     * Today's rings for a producer: as Today resolves them, else (the core did not answer this once) the ones
+     * stored last. A failed read must not swap in figures rebuilt in Kotlin, which differ from the app's.
+     * Null only without a core.
+     */
+    suspend fun scoresToShow(context: Context): TodayScores.Scores? = withContext(Dispatchers.IO) {
+        if (!com.noop.core.SwiftCore.available) return@withContext null
+        TodayScores.current(context) ?: load(context).let {
+            TodayScores.Scores(it.recoveryPct?.toDouble(), it.effortPct?.toDouble(), it.restPct?.toDouble())
+        }
+    }
+
+    /**
+     * Read today's rings from the core as the widget is drawn, so a widget the system redraws while no producer is
+     * running (the app was closed, the service stopped) shows what the app would. Leaves the strap fields alone.
+     */
+    suspend fun refreshScores(context: Context) {
+        val scores = runCatching { withContext(Dispatchers.IO) { TodayScores.current(context) } }.getOrNull() ?: return
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
+            .putInt("recovery", scores.charge?.roundToInt() ?: -1)
+            .putInt("rest", scores.rest?.roundToInt() ?: -1)
+            .putInt("effort", scores.effort?.roundToInt() ?: -1)
+            .putLong(KEY_SCORE_DAY, logicalDayNow().toEpochDay())
+            .apply()
+        revision.update { it + 1 }
+    }
 
     suspend fun push(context: Context, snap: WidgetSnapshot) {
         val app = context.applicationContext
@@ -141,11 +197,15 @@ object WidgetSnapshotStore {
         // Update only the providers that actually have a widget placed. The ids are already in hand, and
         // `updateAll` on a provider with none still crosses into GlanceAppWidgetManager to discover that
         // for itself. Someone running just the HR widget was paying for two of those on every push.
-        if (standardIds.isNotEmpty()) runCatching { NoopGlanceWidget().updateAll(app) }
-        if (compactIds.isNotEmpty()) runCatching { NoopCompactGlanceWidget().updateAll(app) }
-        if (hrIds.isNotEmpty()) runCatching { HrGlanceWidget().updateAll(app) }
-        if (stressIds.isNotEmpty()) runCatching { StressGlanceWidget().updateAll(app) }
+        var sent = true
+        suspend fun send(draw: suspend () -> Unit) { if (runCatching { draw() }.isFailure) sent = false }
+        if (standardIds.isNotEmpty()) send { NoopGlanceWidget().updateAll(app) }
+        if (compactIds.isNotEmpty()) send { NoopCompactGlanceWidget().updateAll(app) }
+        if (hrIds.isNotEmpty()) send { HrGlanceWidget().updateAll(app) }
+        if (stressIds.isNotEmpty()) send { StressGlanceWidget().updateAll(app) }
         if (ringIds.isNotEmpty()) DayWidgets.redrawRings(app)
+        // A draw that failed left the old numbers up, so the next push must not read them as already sent.
+        if (!sent) RenderedGate.forget()
     }
 
     /**
@@ -238,6 +298,7 @@ object WidgetSnapshotStore {
             .putString(KEY_STRESS, StressTrace.encode(series))
             .putLong(KEY_STRESS_DAY, epochDay)
             .apply()
+        revision.update { it + 1 }
         val ids = runCatching {
             GlanceAppWidgetManager(app).getGlanceIds(StressGlanceWidget::class.java)
         }.getOrDefault(emptyList())
@@ -253,6 +314,8 @@ object WidgetSnapshotStore {
             .putInt("battery", snap.batteryPct ?: -1)
             .putBoolean("connected", snap.connected)
             .putLong("updatedAt", snap.updatedAtMs)
+            .putLong(KEY_ALIVE_AT, snap.updatedAtMs)
+            .putLong(KEY_SCORE_DAY, logicalDayNow().toEpochDay())
         // Retain the last live HR across a quiet patch: only overwrite `hr`/`hrAt` when this push carries a
         // live sample; a null-HR push (strap quiet / mid-reconnect) leaves the last reading in place, and
         // `hrLive` records that the retained value is now a carry-over so the widget dims it (see HrDisplay).
@@ -278,6 +341,7 @@ object WidgetSnapshotStore {
                 .putLong(KEY_STRESS_DAY, snap.stressDay)
         }
         e.apply()
+        revision.update { it + 1 }
     }
 
     fun load(context: Context): WidgetSnapshot {
@@ -294,11 +358,16 @@ object WidgetSnapshotStore {
         return WidgetSnapshot(
             recoveryPct = p.getInt("recovery", -1).takeIf { it >= 0 },
             restPct = p.getInt("rest", -1).takeIf { it >= 0 },
-            effortPct = p.getInt("effort", -1).takeIf { it >= 0 },
+            // Effort belongs to one day; Charge and Rest are carried as Today carries them.
+            effortPct = p.getInt("effort", -1).takeIf {
+                it >= 0 && p.getLong(KEY_SCORE_DAY, Long.MIN_VALUE) == logicalDayNow().toEpochDay()
+            },
             heartRate = hr,
             heartRateStale = hrStale,
             batteryPct = p.getInt("battery", -1).takeIf { it >= 0 },
-            connected = p.getBoolean("connected", false),
+            // A producer that stopped reporting cannot vouch for the link any more.
+            connected = p.getBoolean("connected", false) &&
+                System.currentTimeMillis() - p.getLong(KEY_ALIVE_AT, 0L) <= HrDisplay.STALE_CAP_MS,
             // Pruned on the way OUT as well as on the way in: a widget read hours after the last push
             // would otherwise draw a trace whose newest point is stale, under a header that already
             // dropped the number for being too old (see [HrDisplay.STALE_CAP_MS]).
@@ -404,6 +473,10 @@ internal object RenderedGate {
         last = key
         return differs
     }
+
+    /** The last send did not reach the widgets. */
+    @Synchronized
+    fun forget() { last = null }
 
     @Synchronized
     fun resetForTest() { last = null }
