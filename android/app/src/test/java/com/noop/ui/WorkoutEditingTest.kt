@@ -133,8 +133,11 @@ class WorkoutEditingTest {
         assertEquals("Running", WorkoutEditing.displaySport("Running"))
         // A catalogue name stays whole; an imported camel-case one is still split.
         assertEquals("CrossFit", WorkoutEditing.displaySport("CrossFit"))
-        assertEquals("Running", WorkoutEditing.storedSport(" running "))
-        assertEquals("Wheelbarrow race", WorkoutEditing.storedSport("Wheelbarrow race"))
+        // The core's catalogue is not loaded on the JVM, so the wearer's language is handed in.
+        val german = { name: String -> if (name == "Running") "Laufen" else name }
+        assertEquals("Running", WorkoutEditing.storedSport(" running ", german))
+        assertEquals("Running", WorkoutEditing.storedSport("laufen", german))
+        assertEquals("Wheelbarrow race", WorkoutEditing.storedSport("Wheelbarrow race", german))
         assertTrue(isRunningDay("2026-12-02", today = "2026-12-01"))
         assertTrue(isRunningDay("2026-12-01", today = "2026-12-01"))
         assertFalse(isRunningDay("2026-11-30", today = "2026-12-01"))

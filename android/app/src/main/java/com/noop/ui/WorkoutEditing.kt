@@ -89,10 +89,10 @@ object WorkoutEditing {
         name.contains(query, ignoreCase = true) || localizedSport(name).contains(query, ignoreCase = true)
 
     /** The catalogue name behind what the wearer typed, in English or in their own language; any other text stays. */
-    fun storedSport(typed: String): String {
+    fun storedSport(typed: String, localized: (String) -> String = ::localizedSport): String {
         val t = typed.trim()
         return com.noop.analytics.WorkoutSport.all
-            .firstOrNull { it.name.equals(t, ignoreCase = true) || localizedSport(it.name).equals(t, ignoreCase = true) }
+            .firstOrNull { it.name.equals(t, ignoreCase = true) || localized(it.name).equals(t, ignoreCase = true) }
             ?.name ?: typed
     }
 
