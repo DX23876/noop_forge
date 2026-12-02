@@ -123,8 +123,8 @@ private fun dietProgressDetail(p: CoreDietPlan.Progress): String = when (p.kind)
         else -> R.string.forge_dg_takes_months
     })
     else -> when {
-        p.inRange && p.weeksInRange >= 1 -> stringResource(R.string.forge_dg_within_weeks, dietKg(p.startKg), p.weeksInRange)
-        p.inRange -> stringResource(R.string.forge_dg_within, dietKg(p.startKg))
+        p.inRange && p.weeksInRange >= 1 -> stringResource(R.string.forge_dg_within_weeks, dietKg(p.holdBandKg), dietKg(p.startKg), p.weeksInRange)
+        p.inRange -> stringResource(R.string.forge_dg_within, dietKg(p.holdBandKg), dietKg(p.startKg))
         else -> stringResource(R.string.forge_dg_away, dietKg(p.trendKg), dietKg(abs(p.trendKg - p.startKg)))
     }
 }

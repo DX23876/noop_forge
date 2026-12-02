@@ -190,7 +190,8 @@ struct BodyView: View {
                           spacing: 10) {
                     tile(label: String(localized: "Weight"), icon: "scalemass.fill",
                          reading: model.current(WhoopStore.bodyWeightMetricKey),
-                         unit: "kg", tint: DomainTheme.effort.color)
+                         unit: UnitFormatter.massUnit(UnitPrefs.currentSystem()),
+                         factor: UnitPrefs.currentSystem() == .imperial ? UnitFormatter.kgToPounds(1) : 1, tint: DomainTheme.effort.color)
                     tile(label: String(localized: "Body fat"), icon: "drop.fill",
                          reading: model.current("body_fat"),
                          unit: "%", tint: StrandPalette.metricCyan)
@@ -202,7 +203,7 @@ struct BodyView: View {
         }
     }
 
-    private func tile(label: String, icon: String, reading: BodyReading?, unit: String,
+    private func tile(label: String, icon: String, reading: BodyReading?, unit: String, factor: Double = 1,
                       tint: Color) -> some View {
         let forge = NoopVisualStyle.skin == .forge
         return VStack(alignment: .leading, spacing: 2) {
@@ -212,7 +213,7 @@ struct BodyView: View {
                     .foregroundStyle(tint)
                     .accessibilityHidden(true)
             }
-            Text(reading.map { "\($0.value.formatted(.number.precision(.fractionLength(1)))) \(unit)" }
+            Text(reading.map { "\(($0.value * factor).formatted(.number.precision(.fractionLength(1)))) \(unit)" }
                  ?? "—")
                 .font(StrandFont.number(26))
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -380,36 +381,38 @@ struct BodyView: View {
     /// concludes they are not growing — and in both cases the tape often disagrees with the scale, for
     /// the same reason. Water and glycogen mask real change on a scale for weeks at a time.
     private func weightContextText(_ weightKg: Double, total: CircumferenceTotal) -> String {
-        let kg = abs(weightKg).formatted(.number.precision(.fractionLength(1)))
+        let system = UnitPrefs.currentSystem()
+        let shown = system == .imperial ? UnitFormatter.kgToPounds(abs(weightKg)) : abs(weightKg)
+        let weight = "\(shown.formatted(.number.precision(.fractionLength(1)))) \(UnitFormatter.massUnit(system))"
         let stalled = abs(weightKg) < 0.4
 
         if stalled {
             if total.lostCm > 0 && total.gainedCm > 0 {
-                return String(localized: "Your weight barely moved — \(kg) kg — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale.")
+                return String(localized: "Your weight barely moved — \(weight) — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale.")
             }
             if total.lostCm > 0 {
-                return String(localized: "Your weight barely moved over this period — \(kg) kg — and the tape still came down. That is what a stalled scale looks like when something is in fact happening.")
+                return String(localized: "Your weight barely moved over this period — \(weight) — and the tape still came down. That is what a stalled scale looks like when something is in fact happening.")
             }
-            return String(localized: "Your weight barely moved over this period — \(kg) kg — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on.")
+            return String(localized: "Your weight barely moved over this period — \(weight) — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on.")
         }
 
         if weightKg > 0 {
             if total.gainedCm > 0 && total.lostCm == 0 {
-                return String(localized: "Your weight is up \(kg) kg, and the tape agrees — the sites you are training are growing with it.")
+                return String(localized: "Your weight is up \(weight), and the tape agrees — the sites you are training are growing with it.")
             }
             if total.lostCm > 0 && total.gainedCm > 0 {
-                return String(localized: "Your weight is up \(kg) kg, and the tape went both ways — some sites growing while others came down.")
+                return String(localized: "Your weight is up \(weight), and the tape went both ways — some sites growing while others came down.")
             }
-            return String(localized: "Your weight is up \(kg) kg while these sites came down.")
+            return String(localized: "Your weight is up \(weight) while these sites came down.")
         }
 
         if total.lostCm > 0 && total.gainedCm == 0 {
-            return String(localized: "Your weight is down \(kg) kg, and the tape agrees.")
+            return String(localized: "Your weight is down \(weight), and the tape agrees.")
         }
         if total.gainedCm > 0 {
-            return String(localized: "Your weight is down \(kg) kg while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like.")
+            return String(localized: "Your weight is down \(weight) while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like.")
         }
-        return String(localized: "Your weight is down \(kg) kg over the same period.")
+        return String(localized: "Your weight is down \(weight) over the same period.")
     }
 
     private func noMovementText(_ total: CircumferenceTotal) -> some View {

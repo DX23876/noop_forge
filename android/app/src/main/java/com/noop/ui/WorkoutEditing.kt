@@ -88,6 +88,14 @@ object WorkoutEditing {
     fun sportMatches(name: String, query: String): Boolean =
         name.contains(query, ignoreCase = true) || localizedSport(name).contains(query, ignoreCase = true)
 
+    /** The catalogue name behind what the wearer typed, in English or in their own language; any other text stays. */
+    fun storedSport(typed: String): String {
+        val t = typed.trim()
+        return com.noop.analytics.WorkoutSport.all
+            .firstOrNull { it.name.equals(t, ignoreCase = true) || localizedSport(it.name).equals(t, ignoreCase = true) }
+            ?.name ?: typed
+    }
+
     // MARK: - Dismissed detected bouts (legacy rows + suggestion suppression)
 
     /**

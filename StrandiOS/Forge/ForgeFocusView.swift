@@ -103,6 +103,9 @@ struct ForgeFocusView: View {
     private struct Tile: Identifiable {
         let metric: MetricDescriptor
         let values: [Double]
+        let lastDay: String?
+        /// A running total has no older figure to stand in for today's (`Repository.isRunningDay`).
+        var lead: Double? { metric.key == "steps" && !Repository.isRunningDay(lastDay) ? nil : values.last }
         var id: String { metric.id }
     }
 
@@ -116,7 +119,7 @@ struct ForgeFocusView: View {
         switch c {
         case .metric(let t):
             NavigationLink(value: TabRoute.metricSourced(key: t.metric.key, source: t.metric.source)) {
-                ForgeMetricTile(label: t.metric.title, value: Self.format(t.values.last, t.metric),
+                ForgeMetricTile(label: t.metric.title, value: Self.format(t.lead, t.metric),
                                 unit: Self.unit(t.metric), trend: Array(t.values.suffix(30)), tint: area.tint)
             }
             .buttonStyle(LiquidPressStyle())
@@ -136,7 +139,7 @@ struct ForgeFocusView: View {
             guard !seenKeys.contains(m.key), let d = MetricCatalog.metric(key: m.key, source: m.source),
                   let s = series[d.id], !s.isEmpty else { return nil }
             seenKeys.insert(m.key)
-            return Tile(metric: d, values: s.map(\.value))
+            return Tile(metric: d, values: s.map(\.value), lastDay: s.last?.day)
         }
     }
 

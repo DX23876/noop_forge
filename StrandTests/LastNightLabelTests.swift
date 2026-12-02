@@ -19,6 +19,15 @@ final class LastNightLabelTests: XCTestCase {
         XCTAssertTrue(Repository.isLastNight(endTs: ts(wake), now: date(2026, 11, 28, 14, 0)))
     }
 
+    /// A total still being counted has no older figure to stand in for it, and the day rolls at 04:00 (#63).
+    func testYesterdaysStepsAreNotToday() {
+        let afternoon = date(2026, 11, 28, 14, 0), smallHours = date(2026, 11, 28, 1, 30)
+        XCTAssertTrue(Repository.isRunningDay("2026-11-28", now: afternoon))
+        XCTAssertFalse(Repository.isRunningDay("2026-11-27", now: afternoon))
+        XCTAssertTrue(Repository.isRunningDay("2026-11-27", now: smallHours))
+        XCTAssertFalse(Repository.isRunningDay(nil, now: afternoon))
+    }
+
     func testTheNightBeforeIsNotLastNight() {
         // Saturday afternoon, the newest stored night woke on Friday: the strap has not synced yet.
         let wake = date(2026, 11, 27, 7, 37)

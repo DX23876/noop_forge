@@ -870,6 +870,13 @@ final class Repository: ObservableObject {
         localDayKey(logicalDay(now, rolloverHour: rolloverHour))
     }
 
+    /// Whether a running day total last stored for `day` is today's. A total still being counted has no older
+    /// figure to stand in for it (DX23876/noop#63); until the day rolls at 04:00 the evening before is still today.
+    static func isRunningDay(_ day: String?, now: Date = Date()) -> Bool {
+        guard let day else { return false }
+        return day >= logicalDayKey(now)
+    }
+
     /// Whether a night that ended at `endTs` is "last night": it woke on today's logical day, the day its
     /// stored row is keyed by. The newest stored night is not last night while the strap has not synced
     /// the latest one, and calling it so contradicted Today's "no night measured" and the waiting banner

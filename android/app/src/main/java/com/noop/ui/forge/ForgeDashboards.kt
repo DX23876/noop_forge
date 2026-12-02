@@ -481,7 +481,10 @@ internal fun cardValue(card: DashboardCard, d: DashboardDay): String {
         DashboardCard.SKIN_TEMP -> day?.skinTempDev?.let { String.format(Locale.getDefault(), "%+.1f°", it) }
         DashboardCard.SLEEP -> day?.sleepMinutes?.let { stringResource(R.string.forge_db_hm, it.toInt() / 60, it.toInt() % 60) }
         DashboardCard.CALORIES -> d.caloriesKcal?.let { whole.format(Math.round(it)) }
-        DashboardCard.WEIGHT -> d.weightKg?.let { String.format(Locale.getDefault(), "%.1f", it) }
+        DashboardCard.WEIGHT -> d.weightKg?.let {
+            val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+            String.format(Locale.getDefault(), "%.1f", com.noop.ui.UnitFormatter.mass(it, units)) + " " + com.noop.ui.UnitFormatter.massUnit(units)
+        }
         DashboardCard.FITNESS_AGE -> d.fitnessAge?.roundToInt()?.toString()
         DashboardCard.VO2MAX -> d.vo2max?.roundToInt()?.toString()
         DashboardCard.VITALITY -> d.vitality?.roundToInt()?.toString()

@@ -292,6 +292,15 @@ enum UnitFormatter {
         system == .imperial ? "lb" : "kg"
     }
 
+    /// A weekly weight rate (stored kg) in the wearer's unit and the app's number format: "0.50 kg", "−2.2 lb".
+    static func weeklyRate(_ kg: Double, decimals: Int, signed: Bool = false) -> String {
+        let system = UnitPrefs.currentSystem()
+        let shown = system == .imperial ? kgToPounds(kg) : kg
+        let text = abs(shown).formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
+        let sign = shown < 0 ? "−" : (signed ? "+" : "")
+        return "\(sign)\(text) \(massUnit(system))"
+    }
+
     // MARK: Height (stored cm)
 
     /// cm → total inches.

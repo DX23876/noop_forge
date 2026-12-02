@@ -1236,7 +1236,7 @@ struct ForgeMeasureWidget: View {
         }
         // Steps count a day that is still running: with nothing recorded today the tile says so instead of
         // standing on yesterday's total under today's date (DX23876/noop#63).
-        if key == "steps", storedPoints.last?.day != Repository.localDayKey(Date()) { return nil }
+        if key == "steps", !Repository.isRunningDay(storedPoints.last?.day) { return nil }
         return m.flatMap { ForgeFocusView.format(storedValues.last, $0) }
     }
 

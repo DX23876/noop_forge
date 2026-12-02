@@ -257,6 +257,7 @@ object CoreDietPlan {
     data class Progress(
         val kind: String, val startKg: Double, val trendKg: Double, val goalKg: Double?, val fraction: Double,
         val stage: String?, val doneKg: Double, val leftKg: Double, val inRange: Boolean, val weeksInRange: Int,
+        val holdBandKg: Double,
         val weightSteady: Boolean, val working: Boolean, val bodyFatChange: Double?, val waistChangeCm: Double?,
         val strengthChangePercent: Double?,
     )
@@ -265,7 +266,7 @@ object CoreDietPlan {
         val o = call("food.planProgress", base(person, null, null).put("plan", plan.json()).put("body", body)) ?: return null
         return Progress(o.optString("kind"), o.optDouble("startKg"), o.optDouble("trendKg"), o.num("goalKg"),
             o.num("fraction") ?: 0.0, o.optString("stage").ifEmpty { null }, o.num("doneKg") ?: 0.0, o.num("leftKg") ?: 0.0,
-            o.optBoolean("inRange"), o.optInt("weeksInRange"), o.optBoolean("weightSteady"), o.optBoolean("working"),
+            o.optBoolean("inRange"), o.optInt("weeksInRange"), o.optDouble("holdBandKg", 1.0), o.optBoolean("weightSteady"), o.optBoolean("working"),
             o.num("bodyFatChange"), o.num("waistChangeCm"), o.num("strengthChangePercent"))
     }
 

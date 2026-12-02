@@ -133,6 +133,12 @@ class WorkoutEditingTest {
         assertEquals("Running", WorkoutEditing.displaySport("Running"))
         // A catalogue name stays whole; an imported camel-case one is still split.
         assertEquals("CrossFit", WorkoutEditing.displaySport("CrossFit"))
+        assertEquals("Running", WorkoutEditing.storedSport(" running "))
+        assertEquals("Wheelbarrow race", WorkoutEditing.storedSport("Wheelbarrow race"))
+        assertTrue(isRunningDay("2026-12-02", today = "2026-12-01"))
+        assertTrue(isRunningDay("2026-12-01", today = "2026-12-01"))
+        assertFalse(isRunningDay("2026-11-30", today = "2026-12-01"))
+        assertFalse(isRunningDay(null, today = "2026-12-01"))
         assertEquals("Hurling/Camogie", WorkoutEditing.displaySport("Hurling/Camogie"))
         assertEquals("Traditional Strength Training", WorkoutEditing.displaySport("TraditionalStrengthTraining"))
     }

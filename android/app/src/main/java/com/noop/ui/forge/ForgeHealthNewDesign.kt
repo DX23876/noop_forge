@@ -227,7 +227,7 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
     val colors = Forge.colors
     val tint = area.tint()
     val noData = stringResource(R.string.forge_no_data)
-    val series by produceState(emptyList<Pair<FocusMeasure, List<Double>>>(), area) {
+    val series by produceState(emptyList<Pair<FocusMeasure, List<Pair<String, Double>>>>(), area) {
         value = withContext(Dispatchers.IO) {
             val today = LocalDate.now()
             val from = today.minusDays(90).toString(); val to = today.toString()
@@ -235,10 +235,10 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
             area.measures().mapNotNull { m ->
                 if (m.key in seen) return@mapNotNull null
                 // Steps from the core's one steps reader and the wearer's chosen source (`StepsSource`), as Today reads.
-                val points = if (m.key == "steps") runCatching { CoreRead.open(context); CoreRead.series(CoreRead.Metric.Steps, from, to).map { it.value } }
+                val points = if (m.key == "steps") runCatching { CoreRead.open(context); CoreRead.series(CoreRead.Metric.Steps, from, to).map { it.day to it.value } }
                         .getOrDefault(emptyList())
                     else runCatching { viewModel.repo.resolvedSeries(m.key, m.source, from, to, strapDeviceId = viewModel.activeStrapId).points }
-                        .getOrDefault(emptyList()).map { it.value }.filter { it.isFinite() }
+                        .getOrDefault(emptyList()).filter { it.value.isFinite() }.map { it.day to it.value }
                 if (points.isEmpty()) null else { seen += m.key; m to points }
             }
         }
@@ -256,7 +256,12 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
         PageTitle(stringResource(area.titleRes), onBack)
         data class FocusTile(val key: String?, val label: String, val value: String, val unit: String, val values: List<Double>)
         val units = com.noop.ui.UnitPrefs.system(context)
-        val tiles = series.map { (m, v) -> FocusTile(m.key, stringResource(m.titleRes), focusValue(v.last(), m, units), focusUnit(m, units), v.takeLast(30)) } +
+        val tiles = series.map { (m, points) ->
+            val v = points.map { it.second }
+            // Steps have no older figure to stand in for today's (DX23876/noop#63).
+            val figure = if (m.key == "steps" && !com.noop.ui.isRunningDay(points.last().first)) noData else focusValue(v.last(), m, units)
+            FocusTile(m.key, stringResource(m.titleRes), figure, focusUnit(m, units), v.takeLast(30))
+        } +
             (if (energy.isNotEmpty()) listOf(FocusTile("energy", stringResource(R.string.forge_fm_energy),
                 java.text.NumberFormat.getIntegerInstance(Locale.getDefault()).format(energy.last().roundToInt()), "kcal", energy.takeLast(30))) else emptyList())
         if (tiles.isNotEmpty()) {

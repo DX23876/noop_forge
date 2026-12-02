@@ -106,6 +106,7 @@ struct ForgeHealthMeasureTile: View {
     let compact: Bool
     @EnvironmentObject private var repo: Repository
     @State private var values: [Double] = []
+    @State private var lastDay: String?
     @State private var metric: MetricDescriptor?
     /// Not read here: it redraws the tile when the wearer changes their units.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
@@ -118,6 +119,7 @@ struct ForgeHealthMeasureTile: View {
             ForgeMetricTile(label: label,
                             value: key == "stress"
                                 ? values.last.map { ForgeMeasureWidget.stressWord($0) }
+                                : key == "steps" && !Repository.isRunningDay(lastDay) ? nil
                                 : m.flatMap { ForgeFocusView.format(values.last, $0) },
                             unit: key == "steps" || key == "stress" ? "" : m.map(ForgeFocusView.unit) ?? "",
                             trend: values.count > 1 ? Array(values.suffix(60)) : nil,
@@ -139,6 +141,7 @@ struct ForgeHealthMeasureTile: View {
             if !s.isEmpty {
                 metric = d
                 values = s.map(\.value)
+                lastDay = s.last?.day
                 return
             }
         }

@@ -822,10 +822,10 @@ struct EnergyPlanView: View {
                 Slider(value: $model.targetKgPerWeek, in: -1...0.5, step: 0.05)
                 WeightGoalRateHint(currentRate: model.targetKgPerWeek) { model.targetKgPerWeek = $0 }
                 HStack {
-                    Text("−1,0 kg/week").font(StrandFont.caption)
+                    Text("\(UnitFormatter.weeklyRate(-1, decimals: 1))/week").font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                     Spacer()
-                    Text("+0,5 kg/week").font(StrandFont.caption)
+                    Text("\(UnitFormatter.weeklyRate(0.5, decimals: 1, signed: true))/week").font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
                 if let delta = model.dailyDelta() {
@@ -899,9 +899,9 @@ struct EnergyPlanView: View {
     private var rateText: String {
         let rate = model.targetKgPerWeek
         if abs(rate) < 0.025 { return String(localized: "Hold weight") }
-        let value = abs(rate).formatted(.number.precision(.fractionLength(2)))
-        return rate < 0 ? String(localized: "Lose \(value) kg/week")
-                        : String(localized: "Gain \(value) kg/week")
+        let value = UnitFormatter.weeklyRate(abs(rate), decimals: 2)
+        return rate < 0 ? String(localized: "Lose \(value)/week")
+                        : String(localized: "Gain \(value)/week")
     }
 
     // MARK: - Names
