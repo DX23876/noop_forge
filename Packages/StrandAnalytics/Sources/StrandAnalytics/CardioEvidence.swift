@@ -109,6 +109,9 @@ public enum CardioEvidence {
     /// The smallest change in beats per kilometre, relative to its typical value, that counts as a
     /// direction. NOOP's own floor.
     public static let efficiencyMinimumChange = 0.03
+    /// The largest change that can still be the athlete. Beats per kilometre do not halve in eight weeks; a line that
+    /// says so is drawn through wrong distances or a few very different outings. NOOP's own ceiling.
+    public static let efficiencyMaximumChange = 0.5
 
     // MARK: - Display
 
@@ -171,9 +174,8 @@ public enum CardioEvidence {
     public static func heartRateEfficiency(_ sessions: [CardioSessionMetrics],
                                            through day: String) -> HeartRateEfficiencyReading? {
         let windowStart = WeeklyDigestEngine.addDays(day, -(TrainingStatusModel.vo2maxWindowDays - 1))
-        let endurance: Set<CardioModality> = [.foot, .cycling, .swimming, .rowing]
         let eligible = sessions.filter {
-            $0.day >= windowStart && $0.day <= day && endurance.contains($0.modality) && $0.beatsPerKm != nil
+            $0.day >= windowStart && $0.day <= day && enduranceModalities.contains($0.modality) && $0.beatsPerKm != nil
         }
         var bySport: [String: [CardioSessionMetrics]] = [:]
         for session in eligible { bySport[session.sport.lowercased(), default: []].append(session) }
@@ -181,8 +183,24 @@ public enum CardioEvidence {
             lhs.value.count != rhs.value.count ? lhs.value.count < rhs.value.count : lhs.key > rhs.key
         }) else { return nil }
 
-        let sport = main.value.first?.sport ?? main.key
-        let points = main.value.compactMap { session -> ExercisePerformancePoint? in
+        return heartRateEfficiency(sport: main.key, sessions: sessions, through: day)
+    }
+
+    /// The sports whose heartbeats per kilometre can be compared.
+    public static let enduranceModalities: Set<CardioModality> = [.foot, .cycling, .swimming, .rowing]
+
+    /// Beats per kilometre over the last eight weeks in one sport, by its exact label. Nil when no session of it
+    /// carries the figure.
+    public static func heartRateEfficiency(sport label: String, sessions: [CardioSessionMetrics],
+                                           through day: String) -> HeartRateEfficiencyReading? {
+        let windowStart = WeeklyDigestEngine.addDays(day, -(TrainingStatusModel.vo2maxWindowDays - 1))
+        let key = label.lowercased()
+        let own = sessions.filter {
+            $0.day >= windowStart && $0.day <= day && enduranceModalities.contains($0.modality)
+                && $0.beatsPerKm != nil && $0.sport.lowercased() == key
+        }
+        guard let sport = own.first?.sport else { return nil }
+        let points = own.compactMap { session -> ExercisePerformancePoint? in
             guard let beats = session.beatsPerKm else { return nil }
             return ExercisePerformancePoint(day: session.day, startTs: session.startTs, workoutId: "",
                                             bestE1RMKg: beats, heaviestSetKg: nil, workingSetCount: 0,
@@ -196,7 +214,8 @@ public enum CardioEvidence {
         let typical = values[values.count / 2]
         let change = typical > 0 ? line.changeOverSpan / typical : 0
         let direction: FitnessDirection
-        if line.directionIsUnclear || abs(change) < efficiencyMinimumChange {
+        if line.directionIsUnclear || abs(change) < efficiencyMinimumChange
+            || abs(change) > efficiencyMaximumChange {
             direction = .unclear
         } else {
             direction = line.slopePerWeek < 0 ? .improving : .worsening

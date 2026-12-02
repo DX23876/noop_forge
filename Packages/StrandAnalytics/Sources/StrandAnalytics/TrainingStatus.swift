@@ -454,6 +454,13 @@ public enum TrainingStatusModel {
     /// sets easier, which is real relative strength for the wearer.
     static func bodyweightRepsTrend(templateId: String, workouts: [HevyWorkout],
                                     points: [ExercisePerformancePoint]) -> StrengthTrendLine? {
+        let bestByStart = bodyweightBestReps(templateId: templateId, workouts: workouts)
+        guard !bestByStart.isEmpty else { return nil }
+        return StrengthProgress.trend(points, value: { bestByStart[$0.startTs] })
+    }
+
+    /// The repetitions of a bodyweight movement's best working set, by the session's start. Empty for a weighted lift.
+    static func bodyweightBestReps(templateId: String, workouts: [HevyWorkout]) -> [Int: Double] {
         var bestByStart: [Int: Double] = [:]
         for workout in workouts {
             let sets = workout.exercises.filter { $0.templateId == templateId }.flatMap(\.sets)
@@ -462,8 +469,7 @@ public enum TrainingStatusModel {
             let best = sets.compactMap(\.reps).filter { $0 > 0 }.max()
             if let best { bestByStart[workout.startTs] = Double(best) }
         }
-        guard !bestByStart.isEmpty else { return nil }
-        return StrengthProgress.trend(points, value: { bestByStart[$0.startTs] })
+        return bestByStart
     }
 
     // MARK: - VO₂max response

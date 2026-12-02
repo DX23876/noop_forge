@@ -414,10 +414,13 @@ struct TrainingLoadView: View {
     /// "Fitness & progress": your fitness and tests, what works and the key values (iPhone), then strength and
     /// VO₂max with the performance evidence the verdicts rest on.
     @ViewBuilder private var fitnessBody: some View {
+        // Progress leads (owner 2026-12-02): the few lifts and sports the wearer chose, the rest one tap away. Its list
+        // replaces the strength development card, which named five lifts of its own choosing.
+        if NoopVisualStyle.skin == .forge { TrainingProgressSection() }
         #if os(iOS)
         ForgeFitnessProgressCards()
         #endif
-        developmentCards
+        if NoopVisualStyle.skin == .forge { vo2maxCard } else { developmentCards }
     }
 
     /// Both lanes on their own usual range, with the verdict sentence under them.
@@ -1526,15 +1529,7 @@ struct TrainingLoadView: View {
 
     /// The lifts' verdict in one bar: how many of the evaluated lifts rise, stay unclear or fall. This is
     /// the evidence behind the strength status; each lift's own line lives on the Strength screen.
-    @ViewBuilder private var strengthSummaryCard: some View {
-        if NoopVisualStyle.skin == .forge {
-            ForgeStrengthDevelopmentCard(response: model.strengthResponse, names: model.liftNames)
-        } else {
-            classicStrengthSummaryCard
-        }
-    }
-
-    private var classicStrengthSummaryCard: some View {
+    private var strengthSummaryCard: some View {
         let response = model.strengthResponse
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             SectionHeader("Strength development", overline: "Last six weeks")
