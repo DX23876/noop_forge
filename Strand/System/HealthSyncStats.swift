@@ -49,7 +49,39 @@ enum HealthSyncStats {
     private static var savedAtSyncStart = 0
     private static var deletedAtSyncStart = 0
 
+    /// The last error HealthKit threw from an authorization request, as `domain code: description`.
+    ///
+    /// `requestAuthorization` turns any thrown error into `.denied`, and the screen then says "allow it in
+    /// Settings". On a re-signed install whose signature does not fit the app (#2514) that advice is
+    /// wrong and the error was the only evidence, so it is kept here instead of being dropped.
+    private(set) static var lastAuthorizationError: String?
+    /// Observer types whose `enableBackgroundDelivery` reported success, and the ones that failed with
+    /// their error. A profile without the background-delivery entitlement fails every one of them, and
+    /// Health then only syncs while the app is open.
+    /// A set, not a counter: the observers are re-armed on every authorization resume, and a re-arm of
+    /// the same type must not read as more types armed.
+    private(set) static var backgroundDeliveryArmed: Set<String> = []
+    private(set) static var backgroundDeliveryFailures: [String: String] = [:]
+
     static func recordWake() { wakes += 1 }
+    static func recordAuthorizationError(_ description: String) { lastAuthorizationError = description }
+    static func recordBackgroundDelivery(type: String, failure: String?) {
+        if let failure {
+            backgroundDeliveryFailures[type] = failure
+            backgroundDeliveryArmed.remove(type)
+        } else {
+            backgroundDeliveryArmed.insert(type)
+            backgroundDeliveryFailures[type] = nil
+        }
+    }
+
+    /// `domain code: description` for an error HealthKit handed back. `nonisolated` so the HealthKit
+    /// completion handlers, which run on a private queue, can render it before hopping to the main actor.
+    nonisolated static func describe(_ error: Error?) -> String {
+        guard let error else { return "no error given" }
+        let ns = error as NSError
+        return "\(ns.domain) \(ns.code): \(ns.localizedDescription)"
+    }
     static func recordEmptyWake() { emptyWakes += 1 }
     static func recordCoalesced() { coalesced += 1 }
     static func recordSaved(_ count: Int) { saved += max(0, count) }
@@ -69,19 +101,37 @@ enum HealthSyncStats {
         wakes = 0; syncs = 0; coalesced = 0; emptyWakes = 0; syncMillis = 0
         saved = 0; deleted = 0; quietSyncs = 0; lastSaved = 0; lastDeleted = 0
         savedAtSyncStart = 0; deletedAtSyncStart = 0
+        lastAuthorizationError = nil; backgroundDeliveryArmed = []; backgroundDeliveryFailures = [:]
     }
 
-    /// The header lines, or nothing at all when Health sync never ran this session.
+    /// The header lines, or nothing at all when Health sync never ran and HealthKit reported no error
+    /// this session.
     ///
     /// Silent-when-unused matters: most logs come from people whose Health sync is off or unauthorized,
     /// and a line of zeros in every one of those would be noise that trains readers to skip the block.
     /// A foreground sync counts as running even without an observer wake, since it writes back too.
     static func summaryLines() -> [String] {
-        guard wakes > 0 || syncs > 0 || saved > 0 || deleted > 0 else { return [] }
-        let avg = syncs > 0 ? syncMillis / syncs : 0
-        return ["Health sync: wakes=\(wakes) synced=\(syncs) coalesced=\(coalesced) "
-                + "empty=\(emptyWakes) avgSyncMs=\(avg)",
-                "Health writes: saved=\(saved) deleted=\(deleted) quietSyncs=\(quietSyncs) "
-                + "lastSync=\(lastSaved)/\(lastDeleted)"]
+        var lines: [String] = []
+        if wakes > 0 || syncs > 0 || saved > 0 || deleted > 0 {
+            let avg = syncs > 0 ? syncMillis / syncs : 0
+            lines += ["Health sync: wakes=\(wakes) synced=\(syncs) coalesced=\(coalesced) "
+                      + "empty=\(emptyWakes) avgSyncMs=\(avg)",
+                      "Health writes: saved=\(saved) deleted=\(deleted) quietSyncs=\(quietSyncs) "
+                      + "lastSync=\(lastSaved)/\(lastDeleted)"]
+        }
+        // Silent unless delivery was attempted, and quiet about a clean arming beyond one count.
+        if !backgroundDeliveryArmed.isEmpty || !backgroundDeliveryFailures.isEmpty {
+            var line = "Health background delivery: armed=\(backgroundDeliveryArmed.count) "
+                + "failed=\(backgroundDeliveryFailures.count)"
+            if let first = backgroundDeliveryFailures.keys.sorted().first,
+               let failure = backgroundDeliveryFailures[first] {
+                line += " - \(first): \(failure)"
+            }
+            lines.append(line)
+        }
+        if let lastAuthorizationError {
+            lines.append("Health authorization error: \(lastAuthorizationError)")
+        }
+        return lines
     }
 }

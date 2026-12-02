@@ -239,7 +239,7 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
                         .getOrDefault(emptyList())
                     // VO₂max is the measured value (`MeasuredVO2` in the core), never NOOP's estimate.
                     else if (m.key == "vo2max") runCatching {
-                        com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values
+                        com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).let { it.days.zip(it.values) }
                     }.getOrDefault(emptyList())
                     else runCatching { viewModel.repo.resolvedSeries(m.key, m.source, from, to, strapDeviceId = viewModel.activeStrapId).points }
                         .getOrDefault(emptyList()).filter { it.value.isFinite() }.map { it.day to it.value }

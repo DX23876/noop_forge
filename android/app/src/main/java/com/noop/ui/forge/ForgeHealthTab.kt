@@ -540,7 +540,7 @@ private fun MeasureTile(viewModel: AppViewModel, key: String, modifier: Modifier
             if (key == "ageless") runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.map { null to it.age } }.getOrNull().orEmpty()
             // The measured VO₂max (`MeasuredVO2` in the core: entered, Health Connect), never NOOP's estimate.
             else if (key == "vo2max") runCatching {
-                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).values.map { null to it }
+                com.noop.core.CoreTile.history("vo2max", manualVO2 = com.noop.core.CoreTile.manualVO2(context)).let { it.days.zip(it.values) }
             }.getOrDefault(emptyList())
             else {
                 val (k, src) = when (key) { "weight" -> "weight" to "noop-weight"
