@@ -2755,3 +2755,27 @@ caret, the sleep mark that says when the store refused it, the metric page's sha
 Classic Today's Effort through the core, Android's first Today set with stress as on iOS, and the translations.
 A stored onset marker that is not a finite positive time is now ignored by `CycleDayWindow` instead of trapping
 in `Int(_:)`, the branch's guard moved onto main's reader.
+
+## 2026-12-02 — Apple Health on a certificate-signed install says what the profile grants, and the iOS app is NOOP Forge.app
+
+Feather and the signers built on zsign sign with the provisioning profile's entitlements verbatim and leave
+`CFBundleIdentifier` alone (zsign `ZSignAsset::Init` falls back to `jvProv["Entitlements"]`; Feather's "Merge
+Entitlements" only carries `keychain-access-groups` over). So whether Apple Health works on such an install
+is decided by the seller's profile alone, and a seller's explicit profile can sign NOOP as another app while
+the bundle still says it is NOOP. ryanbr/noop#2514 is that report: writes reached Health, but NOOP showed
+there without an icon, under Inactive Apps, with no toggles. Why is not settled, and nothing here claims it.
+
+**What the export now says.** `IOSDiagnostics.healthSigningLines` prints whether the embedded profile grants
+HealthKit and background delivery, and whether its `application-identifier` matches the running bundle id,
+is a wildcard covering it, or names another app; ids are masked to their last component and no team id is
+printed. `HealthSyncStats` keeps the last error a HealthKit authorization request threw, which
+`requestAuthorization` used to turn into a bare `.denied`, and the outcome of each `enableBackgroundDelivery`,
+whose failure was discarded. All silent when there is nothing to say.
+
+**The rename.** The iOS bundle and executable were `NOOP Staging.app`, a leftover of the staging identity
+that upstream removed for the same report. `PRODUCT_NAME` is now `NOOP Forge` for `NOOPiOS`, with
+`PRODUCT_MODULE_NAME` pinned to `NOOP_Staging` so the tests' `@testable import` and any module-qualified name
+are unchanged. The macOS target keeps `NOOP Staging.app`: renaming it would leave the old bundle beside the
+new one in /Applications, and #2514 is about the phone.
+
+**Analysis migration required: no** — diagnostics and a bundle name; nothing derived changes.

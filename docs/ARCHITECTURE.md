@@ -125,7 +125,7 @@ docs/                           documentation; docs/fork/ holds fork-only guides
 |---|---|---|---|
 | `Strand` | application (product `NOOP Staging.app`, display name NOOP Forge, id `$(BUNDLE_ID_PREFIX).noop.staging`) | macOS 13 | `Strand/` |
 | `StrandTests` | unit tests | macOS | `StrandTests/` |
-| `NOOPiOS` | application (id `$(BUNDLE_ID_PREFIX).noopai`) | iOS 17 | `Strand/` minus the macOS-only files, `StrandiOS/`, `StrandiOSShared/`, `Vendor/Nomic/Resources` |
+| `NOOPiOS` | application (product `NOOP Forge.app`, module `NOOP_Staging`, id `$(BUNDLE_ID_PREFIX).noopai`) | iOS 17 | `Strand/` minus the macOS-only files, `StrandiOS/`, `StrandiOSShared/`, `Vendor/Nomic/Resources` |
 | `NOOPiOSTests` | unit tests | iOS | `StrandiOSTests/` |
 | `NOOPiOSWidgets` | app extension (WidgetKit, Live Activities) | iOS 17 | `StrandiOSWidgets/`, `StrandiOSShared/` |
 | `NOOPWatch` | application | watchOS 10 | `NOOPWatch/` |
