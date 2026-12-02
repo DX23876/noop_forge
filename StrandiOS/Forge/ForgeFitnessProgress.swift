@@ -82,16 +82,8 @@ struct ForgeFitnessProgressCards: View {
         }
     }
 
-    /// Faster or slower over the sessions the line shows, with 2 % either way as steady; the line rises when faster.
-    private func paceBadge(_ paces: [Double]) -> (text: String, tone: ForgeBadge.Tone)? {
-        guard let first = paces.first, let last = paces.last, paces.count > 1, first > 0 else { return nil }
-        let change = (last - first) / first
-        if change < -0.02 { return (String(localized: "Faster"), .good) }
-        if change > 0.02 { return (String(localized: "Slower"), .attention) }
-        return (String(localized: "Steady"), .neutral)
-    }
-
-    /// The month's sessions and the pace. Effort belongs to Training Load, and VO₂max is not a tile here: the VO₂max
+    /// The month's sessions and the pace. The pace carries no verdict: "Your progress" above judges each sport by its
+    /// heartbeats, and a second verdict from raw pace could contradict it. Effort belongs to Training Load, and VO₂max is not a tile here: the VO₂max
     /// card below shows it with its source and date, and a second copy could read a different day.
     private var keyValues: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -107,8 +99,7 @@ struct ForgeFitnessProgressCards: View {
                     NavigationLink(value: TabRoute.cardio) {
                         ForgeMetricTile(label: pace.label,
                                         value: pace.paces.last.map { UnitFormatter.paceFromSecPerKm($0, system: distanceSystem) },
-                                        unit: "", trend: pace.paces.count > 1 ? pace.paces.map { -$0 } : nil, tint: ForgeColor.trainingData,
-                                        badge: paceBadge(pace.paces))
+                                        unit: "", trend: pace.paces.count > 1 ? pace.paces.map { -$0 } : nil, tint: ForgeColor.trainingData)
                     }
                 }
             }
