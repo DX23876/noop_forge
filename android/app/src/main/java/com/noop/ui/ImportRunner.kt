@@ -56,6 +56,8 @@ internal object ImportRunner {
             if (summary.totalRows > 0) {
                 val countsText = summary.counts.entries.joinToString(", ") { "${it.key}=${it.value}" }
                 vm.ble.externalLog("Import ${summary.source}: $countsText")
+            } else if (!summary.failed) {
+                vm.ble.externalLog("Import ${summary.source}: ${summary.message}")
             } else {
                 vm.ble.externalLog("Import ${summary.source} failed: ${summary.message}")
             }

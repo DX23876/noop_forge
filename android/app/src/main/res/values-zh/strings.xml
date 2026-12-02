@@ -4193,8 +4193,8 @@
     <string name="forge_energy_over">约每天比消耗多 %1$d 千卡。</string>
     <string name="forge_energy_under">约每天比消耗少 %1$d 千卡。</string>
     <string name="forge_energy_hold">维持体重</string>
-    <string name="forge_energy_lose">每周减重 %1$s 公斤</string>
-    <string name="forge_energy_gain">每周增重 %1$s 公斤</string>
+    <string name="forge_energy_lose">每周减重 %1$s</string>
+    <string name="forge_energy_gain">每周增重 %1$s</string>
     <string name="forge_energy_rhb">修订版 Harris–Benedict</string>
     <string name="forge_energy_katch">Katch-McArdle（去脂体重）</string>
     <string name="forge_energy_rmr">实测静息代谢</string>
@@ -5780,6 +5780,9 @@
     <string name="forge_se_invalid_order">起床时间必须晚于入睡时间。请检查两边的日期。</string>
     <string name="forge_se_invalid_span">这段时间超过 24 小时。请检查两边的日期：跨过午夜的一晚结束在第二天。</string>
     <string name="forge_se_invalid_future">睡眠不能结束于未来。</string>
+    <string name="forge_refresh_title">已连接的来源</string>
+    <string name="forge_refresh_hc_nothing">Health Connect 没有新内容可导入。</string>
+    <string name="forge_refresh_hc_brought">已从 Health Connect 导入：%1$d 条新增或更改。</string>
     <string name="forge_refresh_up_to_date">全部已是最新。</string>
     <string name="forge_refresh_no_source">没有已连接的来源。</string>
     <string name="forge_refresh_strap">正在同步 Strap…</string>
@@ -6177,8 +6180,8 @@
     <string name="forge_dg_recomp">体成分重组</string>
     <string name="forge_dg_done_left">已完成 %1$s，还差 %2$s。</string>
     <string name="forge_dg_at_goal">你的趋势在 %1$s。Forge 现在开始规划保持。</string>
-    <string name="forge_dg_within_weeks">%2$d 周以来保持在 %1$s 上下一公斤内。</string>
-    <string name="forge_dg_within">保持在 %1$s 上下一公斤内。</string>
+    <string name="forge_dg_within_weeks">%3$d 周以来与 %2$s 相差不到 %1$s。</string>
+    <string name="forge_dg_within">与 %2$s 相差不到 %1$s。</string>
     <string name="forge_dg_away">你的趋势在 %1$s，距离起点 %2$s。</string>
     <string name="forge_dg_working">体重几乎不变，脂肪在减少，力量在增长。</string>
     <string name="forge_dg_moved">你的体重变化超出计划；Forge 会调整热量。</string>
@@ -6598,15 +6601,15 @@
     <string name="body_info_navy_title">Navy 估算法</string>
     <string name="body_info_dev_title">什么才算变化</string>
     <string name="body_info_cmp_title">为何采用百分比变化</string>
-    <string name="body_ctx_0">你的体重几乎没变——%1$s 公斤——但皮尺在两个方向上都动了。一处变小、另一处变大，正是身体重组的样子，而这在体重秤上是看不见的。</string>
-    <string name="body_ctx_1">这段时间你的体重几乎没变——%1$s 公斤——而皮尺仍然下降了。当事情其实在发生时，停滞的体重秤看起来就是这样。</string>
-    <string name="body_ctx_2">这段时间你的体重几乎没变——%1$s 公斤——而皮尺仍然上升了。体重没涨但围度增加，很容易被忽略，也很容易让人放弃。</string>
-    <string name="body_ctx_3">你的体重上升了 %1$s 公斤，皮尺也印证了这一点——你训练的部位随之增长。</string>
-    <string name="body_ctx_4">你的体重上升了 %1$s 公斤，皮尺则两个方向都有——有些部位在增长，有些在缩小。</string>
-    <string name="body_ctx_5">你的体重上升了 %1$s 公斤，而这些部位在缩小。</string>
-    <string name="body_ctx_6">你的体重下降了 %1$s 公斤，皮尺也印证了这一点。</string>
-    <string name="body_ctx_7">你的体重下降了 %1$s 公斤，而这些部位在增长——一边减重一边维持甚至增加围度是更难的路径，它就是这个样子。</string>
-    <string name="body_ctx_8">同期你的体重下降了 %1$s 公斤。</string>
+    <string name="body_ctx_0">你的体重几乎没变——%1$s——但皮尺在两个方向上都动了。一处变小、另一处变大，正是身体重组的样子，而这在体重秤上是看不见的。</string>
+    <string name="body_ctx_1">这段时间你的体重几乎没变——%1$s——而皮尺仍然下降了。当事情其实在发生时，停滞的体重秤看起来就是这样。</string>
+    <string name="body_ctx_2">这段时间你的体重几乎没变——%1$s——而皮尺仍然上升了。体重没涨但围度增加，很容易被忽略，也很容易让人放弃。</string>
+    <string name="body_ctx_3">你的体重上升了 %1$s，皮尺也印证了这一点——你训练的部位随之增长。</string>
+    <string name="body_ctx_4">你的体重上升了 %1$s，皮尺则两个方向都有——有些部位在增长，有些在缩小。</string>
+    <string name="body_ctx_5">你的体重上升了 %1$s，而这些部位在缩小。</string>
+    <string name="body_ctx_6">你的体重下降了 %1$s，皮尺也印证了这一点。</string>
+    <string name="body_ctx_7">你的体重下降了 %1$s，而这些部位在增长——一边减重一边维持甚至增加围度是更难的路径，它就是这个样子。</string>
+    <string name="body_ctx_8">同期你的体重下降了 %1$s。</string>
     <string name="body_info_navy">Hodgdon 与 Beckett 的围度法，发表于 1984 年，至今仍是标准的皮尺估算方法。相对 DEXA 扫描约有 ±4 个百分点的误差——而且这种误差主要是个人系统性偏差而非随机噪声：读数偏高三个点的人，往往会一直偏高三个点。
 
 因此它值得追踪，却不值得比较。你自己的数字在两个月内下降是真实的。你的数字与别人的、或与已发表的分类相比，则不是。
@@ -6976,7 +6979,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
         <item quantity="other">%1$d 次训练</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d 组正式组</string>
-    <string name="forge_plan_load_moved">已举起 %1$d 公斤</string>
+    <string name="forge_plan_load_moved">已举起 %1$s</string>
     <string name="forge_plan_unpriced">有 %1$d 组没有可计入的重量。</string>
     <string name="forge_plan_more_sets_than_before">比上一周期多 %1$d 组正式组</string>
     <string name="forge_plan_fewer_sets_than_before">比上一周期少 %1$d 组正式组</string>
@@ -8289,7 +8292,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="tc_label_import">上次导入</string>
     <string name="tc_label_steps">今日步数</string>
     <string name="tc_label_calibration">校准</string>
-    <string name="tc_label_soc">当前能量</string>
+    <string name="tc_label_soc">当前电量</string>
     <string name="tc_label_days_left">预计剩余续航</string>
     <string name="tc_label_slope">斜率来源</string>
     <string name="tc_label_charge">上次能量明细</string>

@@ -15,6 +15,15 @@ class AndroidEditRescoreTest(unittest.TestCase):
         self.assertIn("CoreAnalysisMaintenance.rescore(", code)
         self.assertNotIn("analyzeRecent", code)
 
+    def test_every_change_asks_for_the_rescore(self):
+        src = SRC.read_text()
+        launch = re.search(r"private fun launchRescoreAfterEdit\(.*?\n    \}", src, re.S).group(0)
+        self.assertIn("rescoreAfterEdit()", launch.split("{", 1)[1])
+        for name in ("finishSleepChange", "undoSleepRetirement", "deleteSleepSession", "undoDeleteSleepSession",
+                     "undoDeleteSleepSessions", "addManualNap", "saveManualWorkout", "mergeWorkouts"):
+            body = re.search(r"fun %s\(.*?\n    \}" % name, src, re.S).group(0)
+            self.assertIn("launchRescoreAfterEdit(", body, name)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2391,11 +2391,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * The same for a sleep change, without waiting for it: the pass takes seconds, and the undo offer and the closing
+     * The same for a sleep or workout change, without waiting for it: the pass takes seconds, and the undo offer and the closing
      * dialog must not stand behind it. The screens follow the data revision the pass raises when it is done.
      */
-    private fun launchRescoreAfterEdit() {
-        viewModelScope.launch { rescoreAfterEdit() }
+    private fun launchRescoreAfterEdit(thenReloadWorkouts: Boolean = false) {
+        viewModelScope.launch {
+            rescoreAfterEdit()
+            if (thenReloadWorkouts) loadWorkouts()
+        }
     }
 
     fun loadWorkouts() {
@@ -2646,8 +2649,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // #598: rescore the just-added workout from the strap's HR for its window NOW, so its average /
             // peak HR, strain and calories appear immediately instead of waiting for the next analyze tick.
             // No-ops when there's no strap HR for the window; never overrides a value the user typed.
-            rescoreAfterEdit()
+            // Not waited for: the pass takes seconds. The saved row shows at once, its scores when it is done.
             loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
             // #1195 follow-up: a manually added/edited workout writes back to Health Connect too, mirroring
             // the live endWorkout path (iOS already syncs manual workouts to HealthKit via its query-based
             // export). Opt-in; writes the same session + distance the live path does, under the same
@@ -2706,9 +2710,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { repository.mergeWorkouts(rows, merged) }
             // #598: rescore the merged row's strain from the strap's HR over its window now, so its Effort
-            // appears immediately instead of waiting for the next analyze tick.
-            rescoreAfterEdit()
+            // appears without waiting for the next analyze tick. The merged row itself shows at once.
             loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
         }
     }
 
@@ -3070,6 +3074,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val message = when (val outcome = runHealthConnectImport(months = 1)) {
                 HcImportOutcome.Unavailable -> appContext.getString(com.noop.R.string.l10n_onboarding_screen_health_connect_is_not_available_on_0336b16d)
                 HcImportOutcome.NotGranted -> appContext.getString(com.noop.R.string.cx_hc_not_granted)
+                HcImportOutcome.Busy -> appContext.getString(com.noop.R.string.forge_import_progress_title)
                 is HcImportOutcome.Done -> outcome.message
             }
             onResult(message)
@@ -3151,6 +3156,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                 CoreSourceRefresh.Answer(source, brought = outcome.brought,
                                                          failed = !outcome.succeeded)
                             }
+                            // An import already under way is the same fetch, a moment earlier.
+                            HcImportOutcome.Busy -> CoreSourceRefresh.Answer(source, brought = null)
                             // Health Connect is missing, or no selected type is granted. Not a failure
                             // and not an answer: this source should not have been asked at all.
                             else -> {
@@ -3197,7 +3204,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** The pull's verdict for the strap log, in the same words the iPhone writes. */
     private fun describePull(verdict: CoreSourceRefresh.Verdict): String = when (verdict) {
         CoreSourceRefresh.Verdict.None -> "nothing to say"
-        CoreSourceRefresh.Verdict.UpToDate -> "up to date"
+        is CoreSourceRefresh.Verdict.UpToDate -> "up to date"
         CoreSourceRefresh.Verdict.Refreshed -> "refreshed"
         CoreSourceRefresh.Verdict.StrapAsked -> "strap asked"
         is CoreSourceRefresh.Verdict.Brought -> "brought ${verdict.total}"
@@ -3208,6 +3215,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private sealed interface HcImportOutcome {
         data object Unavailable : HcImportOutcome
         data object NotGranted : HcImportOutcome
+        /** Another import is running: the same fetch, already under way. */
+        data object Busy : HcImportOutcome
         data class Done(val message: String, val succeeded: Boolean, val brought: Int = 0) : HcImportOutcome
     }
 
@@ -3220,6 +3229,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * not start a run of minutes over a year of history.
      */
     private suspend fun runHealthConnectImport(months: Long? = null): HcImportOutcome {
+        // One import at a time, whoever started it. A run that does not hold the slot must not end it either: its
+        // `end` cleared the progress of the import that was running (DX23876/noop#72).
+        if (!com.noop.ingest.ImportProgress.claim()) return HcImportOutcome.Busy
         _hcSyncing.value = true
         try {
             val outcome = withContext(Dispatchers.IO) {
@@ -3233,19 +3245,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (!HealthConnectImporter.anySelectedGranted(HealthConnectImporter.selectedTypes(appContext), granted)) {
                     return@withContext HcImportOutcome.NotGranted
                 }
-                try {
-                    // Pass the profile height so the importer can derive BMI (Health Connect has no BMI record).
-                    runCatching {
-                        HealthConnectImporter.importAll(appContext, repository, profileStore.heightCm,
-                                                        months = months)
-                    }
-                        .fold({ HcImportOutcome.Done(it.message, succeeded = true,
-                                                     brought = it.counts.values.sum()) },
-                              { HcImportOutcome.Done(it.message ?: "Health Connect import failed", succeeded = false) })
-                } finally {
-                    // The importer begins its progress and leaves ending it to the caller.
-                    com.noop.ingest.ImportProgress.end(appContext)
+                // Pass the profile height so the importer can derive BMI (Health Connect has no BMI record).
+                runCatching {
+                    HealthConnectImporter.importAll(appContext, repository, profileStore.heightCm,
+                                                    months = months)
                 }
+                    .fold({ HcImportOutcome.Done(it.message, succeeded = !it.failed,
+                                                 brought = it.counts.values.sum()) },
+                          { HcImportOutcome.Done(it.message ?: "Health Connect import failed", succeeded = false) })
             }
             if (outcome is HcImportOutcome.Done && outcome.succeeded) {
                 val t = System.currentTimeMillis()
@@ -3254,6 +3261,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             return outcome
         } finally {
+            // The importer begins its progress and leaves ending it to the caller, who holds the slot.
+            com.noop.ingest.ImportProgress.end(appContext)
             _hcSyncing.value = false
         }
     }

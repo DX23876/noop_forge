@@ -33,14 +33,15 @@ object CoreSourceRefresh {
     sealed interface Verdict {
         /** Nothing ran, or only the strap did: say nothing at all. */
         data object None : Verdict
-        data object UpToDate : Verdict
+        /** [only] is the one service that answered, when there was only one. */
+        data class UpToDate(val only: Source? = null) : Verdict
 
         /** Something ran and brought no count of its own: said rather than promising "up to date". */
         data object Refreshed : Verdict
 
         /** Only the strap was asked: no claim about freshness, but not silence either. */
         data object StrapAsked : Verdict
-        data class Brought(val total: Int) : Verdict
+        data class Brought(val total: Int, val only: Source? = null) : Verdict
         data class Partial(val failed: List<Source>, val brought: Int) : Verdict
     }
 
@@ -73,11 +74,12 @@ object CoreSourceRefresh {
             rows.put(row)
         }
         val reply = call("refresh.verdict", JSONObject().put("answers", rows))
+        val only = Source.from(reply.optString("only"))
         return when (reply.optString("verdict")) {
-            "upToDate" -> Verdict.UpToDate
+            "upToDate" -> Verdict.UpToDate(only)
             "refreshed" -> Verdict.Refreshed
             "strapAsked" -> Verdict.StrapAsked
-            "brought" -> Verdict.Brought(reply.optInt("total"))
+            "brought" -> Verdict.Brought(reply.optInt("total"), only)
             "partial" -> {
                 val failed = reply.optJSONArray("failed") ?: JSONArray()
                 Verdict.Partial(

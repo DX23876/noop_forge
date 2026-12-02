@@ -4232,8 +4232,8 @@
     <string name="forge_energy_over">Environ %1$d kcal par jour au-dessus de votre dépense.</string>
     <string name="forge_energy_under">Environ %1$d kcal par jour en dessous de votre dépense.</string>
     <string name="forge_energy_hold">Maintenir le poids</string>
-    <string name="forge_energy_lose">Perdre %1$s kg/semaine</string>
-    <string name="forge_energy_gain">Prendre %1$s kg/semaine</string>
+    <string name="forge_energy_lose">Perdre %1$s/semaine</string>
+    <string name="forge_energy_gain">Prendre %1$s/semaine</string>
     <string name="forge_energy_rhb">Harris–Benedict révisée</string>
     <string name="forge_energy_katch">Katch-McArdle (masse maigre)</string>
     <string name="forge_energy_rmr">Métabolisme de repos mesuré</string>
@@ -5820,6 +5820,9 @@
     <string name="forge_se_invalid_order">L\'heure de réveil doit être après l\'heure du coucher. Vérifiez la date des deux.</string>
     <string name="forge_se_invalid_span">Ces heures couvrent plus de 24 heures. Vérifiez la date des deux — une nuit qui passe minuit se termine le jour SUIVANT.</string>
     <string name="forge_se_invalid_future">Un sommeil ne peut pas se terminer dans le futur.</string>
+    <string name="forge_refresh_title">Sources connectées</string>
+    <string name="forge_refresh_hc_nothing">Rien de nouveau à importer de Health Connect.</string>
+    <string name="forge_refresh_hc_brought">Importé de Health Connect : %1$d nouveaux ou modifiés.</string>
     <string name="forge_refresh_up_to_date">Tout est à jour.</string>
     <string name="forge_refresh_no_source">Aucune source connectée.</string>
     <string name="forge_refresh_strap">Synchronisation du strap…</string>
@@ -6217,8 +6220,8 @@
     <string name="forge_dg_recomp">Recomposition</string>
     <string name="forge_dg_done_left">%1$s de fait, encore %2$s.</string>
     <string name="forge_dg_at_goal">Ta tendance est à %1$s. Forge planifie maintenant de le garder.</string>
-    <string name="forge_dg_within_weeks">À un kilo près de %1$s depuis %2$d semaines.</string>
-    <string name="forge_dg_within">À un kilo près de %1$s.</string>
+    <string name="forge_dg_within_weeks">À %1$s près de %2$s depuis %3$d semaines.</string>
+    <string name="forge_dg_within">À %1$s près de %2$s.</string>
     <string name="forge_dg_away">Ta tendance est à %1$s, à %2$s de ton départ.</string>
     <string name="forge_dg_working">La graisse baisse et la force monte, à poids presque égal.</string>
     <string name="forge_dg_moved">Ton poids a bougé plus que prévu ; Forge ajuste les calories.</string>
@@ -6639,15 +6642,15 @@
     <string name="body_info_navy_title">L\'estimation de la Navy</string>
     <string name="body_info_dev_title">Ce qui compte comme évolution</string>
     <string name="body_info_cmp_title">Pourquoi en pourcentage</string>
-    <string name="body_ctx_0">Votre poids a à peine bougé — %1$s kg — mais le mètre a bougé dans les deux sens. Descendre à un endroit tout en montant à un autre, c\'est exactement à quoi ressemble une recomposition, et c\'est invisible sur une balance.</string>
-    <string name="body_ctx_1">Votre poids a à peine bougé sur cette période — %1$s kg — et le mètre est quand même descendu. Voilà à quoi ressemble une balance à l\'arrêt quand il se passe en réalité quelque chose.</string>
-    <string name="body_ctx_2">Votre poids a à peine bougé sur cette période — %1$s kg — et le mètre est quand même monté. Du volume gagné sans poids sur la balance passe facilement inaperçu et se laisse facilement abandonner.</string>
-    <string name="body_ctx_3">Votre poids a monté de %1$s kg, et le mètre le confirme : les points que vous entraînez grossissent avec.</string>
-    <string name="body_ctx_4">Votre poids a monté de %1$s kg, et le mètre est allé dans les deux sens : certains points grossissent tandis que d\'autres diminuent.</string>
-    <string name="body_ctx_5">Votre poids a monté de %1$s kg pendant que ces points diminuaient.</string>
-    <string name="body_ctx_6">Votre poids a baissé de %1$s kg, et le mètre le confirme.</string>
-    <string name="body_ctx_7">Votre poids a baissé de %1$s kg pendant que ces points grossissaient : perdre tout en maintenant ou en gagnant du volume est la version difficile, et voilà à quoi elle ressemble.</string>
-    <string name="body_ctx_8">Votre poids a baissé de %1$s kg sur la même période.</string>
+    <string name="body_ctx_0">Votre poids a à peine bougé — %1$s — mais le mètre a bougé dans les deux sens. Descendre à un endroit tout en montant à un autre, c\'est exactement à quoi ressemble une recomposition, et c\'est invisible sur une balance.</string>
+    <string name="body_ctx_1">Votre poids a à peine bougé sur cette période — %1$s — et le mètre est quand même descendu. Voilà à quoi ressemble une balance à l\'arrêt quand il se passe en réalité quelque chose.</string>
+    <string name="body_ctx_2">Votre poids a à peine bougé sur cette période — %1$s — et le mètre est quand même monté. Du volume gagné sans poids sur la balance passe facilement inaperçu et se laisse facilement abandonner.</string>
+    <string name="body_ctx_3">Votre poids a monté de %1$s, et le mètre le confirme : les points que vous entraînez grossissent avec.</string>
+    <string name="body_ctx_4">Votre poids a monté de %1$s, et le mètre est allé dans les deux sens : certains points grossissent tandis que d\'autres diminuent.</string>
+    <string name="body_ctx_5">Votre poids a monté de %1$s pendant que ces points diminuaient.</string>
+    <string name="body_ctx_6">Votre poids a baissé de %1$s, et le mètre le confirme.</string>
+    <string name="body_ctx_7">Votre poids a baissé de %1$s pendant que ces points grossissaient : perdre tout en maintenant ou en gagnant du volume est la version difficile, et voilà à quoi elle ressemble.</string>
+    <string name="body_ctx_8">Votre poids a baissé de %1$s sur la même période.</string>
     <string name="body_info_navy">La méthode par circonférences de Hodgdon et Beckett, publiée en 1984 et toujours l\'estimation au mètre de référence. Face à un scan DEXA, elle porte environ ±4 points de pourcentage — et l\'erreur est surtout un biais personnel plutôt qu\'un bruit aléatoire : qui lit trois points de trop a tendance à continuer de lire trois points de trop.
 
 C\'est pourquoi elle vaut la peine d\'être suivie et ne vaut pas la peine d\'être comparée. Que votre propre chiffre baisse sur deux mois est réel. Votre chiffre à côté de celui de quelqu\'un d\'autre, ou d\'une catégorie publiée, ne l\'est pas.
@@ -7022,7 +7025,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="other">%1$d séances</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d séries de travail</string>
-    <string name="forge_plan_load_moved">%1$d kg déplacés</string>
+    <string name="forge_plan_load_moved">%1$s déplacés</string>
     <string name="forge_plan_unpriced">%1$d séries ne portaient aucun poids à compter.</string>
     <string name="forge_plan_more_sets_than_before">%1$d séries de travail de plus que le bloc précédent</string>
     <string name="forge_plan_fewer_sets_than_before">%1$d séries de travail de moins que le bloc précédent</string>
@@ -8354,7 +8357,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="tc_label_import">Dernière importation</string>
     <string name="tc_label_steps">Pas aujourd\'hui</string>
     <string name="tc_label_calibration">Calibration</string>
-    <string name="tc_label_soc">Charge actuelle</string>
+    <string name="tc_label_soc">Niveau de batterie actuel</string>
     <string name="tc_label_days_left">Autonomie restante estimée</string>
     <string name="tc_label_slope">Source de la pente</string>
     <string name="tc_label_charge">Répartition de la dernière charge</string>

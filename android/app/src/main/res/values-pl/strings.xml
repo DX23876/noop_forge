@@ -4254,8 +4254,8 @@
     <string name="forge_energy_over">Około %1$d kcal dziennie powyżej tego, co spalasz.</string>
     <string name="forge_energy_under">Około %1$d kcal dziennie poniżej tego, co spalasz.</string>
     <string name="forge_energy_hold">Utrzymać wagę</string>
-    <string name="forge_energy_lose">Schudnąć %1$s kg/tydzień</string>
-    <string name="forge_energy_gain">Przybrać %1$s kg/tydzień</string>
+    <string name="forge_energy_lose">Schudnąć %1$s/tydzień</string>
+    <string name="forge_energy_gain">Przybrać %1$s/tydzień</string>
     <string name="forge_energy_rhb">Zmodyfikowana Harris–Benedict</string>
     <string name="forge_energy_katch">Katch-McArdle (masa beztłuszczowa)</string>
     <string name="forge_energy_rmr">Zmierzony spoczynkowy metabolizm</string>
@@ -5846,6 +5846,9 @@
     <string name="forge_se_invalid_order">Pobudka musi nastąpić po pójściu spać. Sprawdź datę po obu stronach.</string>
     <string name="forge_se_invalid_span">Te godziny obejmują ponad 24 godziny. Sprawdź datę po obu stronach — noc przekraczająca północ kończy się NASTĘPNEGO dnia.</string>
     <string name="forge_se_invalid_future">Sen nie może kończyć się w przyszłości.</string>
+    <string name="forge_refresh_title">Połączone źródła</string>
+    <string name="forge_refresh_hc_nothing">Brak nowych danych do zaimportowania z Health Connect.</string>
+    <string name="forge_refresh_hc_brought">Zaimportowano z Health Connect: %1$d nowych lub zmienionych.</string>
     <string name="forge_refresh_up_to_date">Wszystko aktualne.</string>
     <string name="forge_refresh_no_source">Brak połączonych źródeł.</string>
     <string name="forge_refresh_strap">Synchronizacja strapa…</string>
@@ -6243,8 +6246,8 @@
     <string name="forge_dg_recomp">Rekompozycja</string>
     <string name="forge_dg_done_left">%1$s za tobą, jeszcze %2$s.</string>
     <string name="forge_dg_at_goal">Twój trend to %1$s. Forge planuje teraz utrzymanie.</string>
-    <string name="forge_dg_within_weeks">W granicach kilograma od %1$s od %2$d tygodni.</string>
-    <string name="forge_dg_within">W granicach kilograma od %1$s.</string>
+    <string name="forge_dg_within_weeks">W granicach %1$s od %2$s od %3$d tygodni.</string>
+    <string name="forge_dg_within">W granicach %1$s od %2$s.</string>
     <string name="forge_dg_away">Twój trend to %1$s, %2$s od punktu startu.</string>
     <string name="forge_dg_working">Tłuszczu ubywa, siły przybywa, przy prawie tej samej wadze.</string>
     <string name="forge_dg_moved">Twoja waga zmieniła się bardziej niż w planie; Forge dopasowuje kalorie.</string>
@@ -6664,15 +6667,15 @@
     <string name="body_info_navy_title">Oszacowanie Navy</string>
     <string name="body_info_dev_title">Co liczy się jako zmiana</string>
     <string name="body_info_cmp_title">Dlaczego zmiana procentowa</string>
-    <string name="body_ctx_0">Twoja waga ledwie drgnęła — %1$s kg — ale taśma poruszyła się w obie strony. Spadek w jednym miejscu przy wzroście w innym to dokładnie tak wygląda rekompozycja, a na wadze jest niewidoczna.</string>
-    <string name="body_ctx_1">Twoja waga ledwie drgnęła w tym okresie — %1$s kg — a taśma i tak zeszła. Tak wygląda stojąca waga, gdy coś jednak się dzieje.</string>
-    <string name="body_ctx_2">Twoja waga ledwie drgnęła w tym okresie — %1$s kg — a taśma i tak poszła w górę. Objętość zyskana bez wagi na wadze łatwo umyka i łatwo z niej zrezygnować.</string>
-    <string name="body_ctx_3">Twoja waga wzrosła o %1$s kg, a taśma to potwierdza — miejsca, które trenujesz, rosną razem z nią.</string>
-    <string name="body_ctx_4">Twoja waga wzrosła o %1$s kg, a taśma poszła w obie strony — jedne miejsca rosną, inne maleją.</string>
-    <string name="body_ctx_5">Twoja waga wzrosła o %1$s kg, podczas gdy te miejsca zmalały.</string>
-    <string name="body_ctx_6">Twoja waga spadła o %1$s kg, a taśma to potwierdza.</string>
-    <string name="body_ctx_7">Twoja waga spadła o %1$s kg, podczas gdy te miejsca urosły — chudnięcie przy utrzymaniu lub zysku objętości to trudniejsza wersja, i tak właśnie wygląda.</string>
-    <string name="body_ctx_8">Twoja waga spadła o %1$s kg w tym samym okresie.</string>
+    <string name="body_ctx_0">Twoja waga ledwie drgnęła — %1$s — ale taśma poruszyła się w obie strony. Spadek w jednym miejscu przy wzroście w innym to dokładnie tak wygląda rekompozycja, a na wadze jest niewidoczna.</string>
+    <string name="body_ctx_1">Twoja waga ledwie drgnęła w tym okresie — %1$s — a taśma i tak zeszła. Tak wygląda stojąca waga, gdy coś jednak się dzieje.</string>
+    <string name="body_ctx_2">Twoja waga ledwie drgnęła w tym okresie — %1$s — a taśma i tak poszła w górę. Objętość zyskana bez wagi na wadze łatwo umyka i łatwo z niej zrezygnować.</string>
+    <string name="body_ctx_3">Twoja waga wzrosła o %1$s, a taśma to potwierdza — miejsca, które trenujesz, rosną razem z nią.</string>
+    <string name="body_ctx_4">Twoja waga wzrosła o %1$s, a taśma poszła w obie strony — jedne miejsca rosną, inne maleją.</string>
+    <string name="body_ctx_5">Twoja waga wzrosła o %1$s, podczas gdy te miejsca zmalały.</string>
+    <string name="body_ctx_6">Twoja waga spadła o %1$s, a taśma to potwierdza.</string>
+    <string name="body_ctx_7">Twoja waga spadła o %1$s, podczas gdy te miejsca urosły — chudnięcie przy utrzymaniu lub zysku objętości to trudniejsza wersja, i tak właśnie wygląda.</string>
+    <string name="body_ctx_8">Twoja waga spadła o %1$s w tym samym okresie.</string>
     <string name="body_info_navy">Metoda obwodowa Hodgdona i Becketta, opublikowana w 1984 roku i wciąż standardowe oszacowanie taśmą. Wobec skanu DEXA obarczona jest około ±4 punktami procentowymi — a błąd to głównie osobiste obciążenie, a nie losowy szum: kto odczytuje trzy punkty za dużo, zwykle dalej odczytuje trzy punkty za dużo.
 
 Dlatego warto ją obserwować, a nie warto jej porównywać. To, że twoja własna liczba spada przez dwa miesiące, jest prawdziwe. Twoja liczba obok cudzej albo obok opublikowanej kategorii — nie.
@@ -7057,7 +7060,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="other">%1$d jednostek</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d serii roboczych</string>
-    <string name="forge_plan_load_moved">%1$d kg przeniesione</string>
+    <string name="forge_plan_load_moved">%1$s przeniesione</string>
     <string name="forge_plan_unpriced">%1$d serii nie miało ciężaru do policzenia.</string>
     <string name="forge_plan_more_sets_than_before">%1$d serii roboczych więcej niż w poprzednim bloku</string>
     <string name="forge_plan_fewer_sets_than_before">%1$d serii roboczych mniej niż w poprzednim bloku</string>
@@ -8420,7 +8423,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="tc_label_import">Ostatni import</string>
     <string name="tc_label_steps">Kroki dzisiaj</string>
     <string name="tc_label_calibration">Kalibrowanie</string>
-    <string name="tc_label_soc">Aktualna opłata</string>
+    <string name="tc_label_soc">Aktualny poziom baterii</string>
     <string name="tc_label_days_left">Szacowany pozostały czas działania</string>
     <string name="tc_label_slope">Źródło nachylenia</string>
     <string name="tc_label_charge">Ostatnie składowe Energii</string>

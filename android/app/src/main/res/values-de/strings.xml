@@ -991,8 +991,8 @@
     <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV-Reife (experimentell): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV-Bereitschaft (Plews/Altini)</string>
     <string name="l10n_test_centre_screen_recalibrate_aaa989ea">Neu kalibrieren</string>
-    <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Charge-Basislinie neu kalibrieren</string>
-    <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846">Deine Charge-Basislinie neu kalibrieren?</string>
+    <string name="l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26">Basislinie der Erholung neu kalibrieren</string>
+    <string name="l10n_test_centre_screen_recalibrate_your_charge_baseline_018e3846">Deine Basislinie der Erholung neu kalibrieren?</string>
     <string name="l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49">Fehler mit meinem Log melden</string>
     <string name="l10n_test_centre_screen_report_ee45c303">Bericht</string>
     <string name="l10n_test_centre_screen_review_before_sharing_d7050383">Vor dem Teilen prüfen</string>
@@ -1001,7 +1001,7 @@
     <string name="l10n_test_centre_screen_test_centre_37b36828">Testzentrum</string>
     <string name="l10n_test_centre_screen_test_modes_e21f1d3c">Testmodi</string>
     <string name="l10n_test_centre_screen_this_is_exactly_what_your_report_77278bdd">Genau das wird dein Bericht enthalten. Nichts verlässt dieses Telefon, bis du auf Teilen tippst.</string>
-    <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Das startet den etwa 4-nächtigen Aufbau für Charge und deine HRV-Basislinie neu. Dein Verlauf bleibt.</string>
+    <string name="l10n_test_centre_screen_this_restarts_the_roughly_4_night_33cce377">Das startet den etwa 4-nächtigen Aufbau der Basislinie der Erholung und deiner HRV-Basislinie neu. Dein Verlauf bleibt.</string>
     <string name="l10n_time_of_day_background_atmospherephase_5ce21300">AtmosphärePhase</string>
     <string name="l10n_today_screen_arrange_today_6b699147">Heute anordnen</string>
     <string name="l10n_today_screen_calibrating_37c2c9bd">Kalibrierung</string>
@@ -1601,8 +1601,8 @@
     <string name="l10n_settings_screen_project_home_source_994627c1">Projekt-Zuhause &amp; Quellcode</string>
     <string name="l10n_settings_screen_questions_feedback_bugs_support_email_ed10662a">Fragen, Feedback, Bugs: %1$s</string>
     <string name="l10n_settings_screen_recalibrate_aaa989ea">Neu kalibrieren</string>
-    <string name="l10n_settings_screen_recalibrate_charge_baseline_52a05a26">Charge-Basislinie neu kalibrieren</string>
-    <string name="l10n_settings_screen_recalibrate_your_charge_baseline_018e3846">Deine Charge-Basislinie neu kalibrieren?</string>
+    <string name="l10n_settings_screen_recalibrate_charge_baseline_52a05a26">Basislinie der Erholung neu kalibrieren</string>
+    <string name="l10n_settings_screen_recalibrate_your_charge_baseline_018e3846">Deine Basislinie der Erholung neu kalibrieren?</string>
     <string name="l10n_settings_screen_recent_changes_and_what_to_expect_3ceb660b">Jüngste Veränderungen und was zu erwarten ist</string>
     <string name="l10n_settings_screen_record_5_mg_raw_capture_9354fe89">Rekord 5/MG Rohabfang</string>
     <string name="l10n_settings_screen_record_5_mg_raw_capture_research_1d966bbf">Rekord 5/MG Rohabscheidung (Forschung)</string>
@@ -1610,7 +1610,7 @@
     <string name="l10n_settings_screen_remove_photo_c8f5eda8">Foto entfernen</string>
     <string name="l10n_settings_screen_rename_d3f4cb89">Umbenennen</string>
     <string name="l10n_settings_screen_rename_your_strap_s_bluetooth_name_6032668b">Benenne den Bluetooth-Namen deines Straps um, nützlich bei einem gebraucht gekauften Strap. Der Strap startet neu, um das zu übernehmen, und verbindet sich dann mit dem neuen Namen.</string>
-    <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Startet den etwa 4-nächtigen Aufbau für Charge und deine HRV-Basislinie ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deine Basislinie verzerrt hat. Dein Verlauf bleibt.</string>
+    <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Startet den etwa 4-nächtigen Aufbau der Basislinie der Erholung und deiner HRV-Basislinie ab heute Nacht neu. Nutze es, wenn eine schlechte erste Woche deine Basislinie verzerrt hat. Dein Verlauf bleibt.</string>
     <string name="l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea">Prüft jeden als Wachphase bewerteten Block auf echte Zeichen des Aufstehens (Schrittfolge, eine andere Körperlage) statt nur auf einen Anstieg der Herzfrequenz. Eine Wachphase ohne Gehen und mit ruhiger Lage, etwa eine heiße Nacht oder kurzes Umdrehen, wird wieder zu leichtem Schlaf. Ein echtes Aufstehen bleibt stehen. Es prüft selbst, wie genau dein Strap die Bewegung aufgezeichnet hat, und bleibt in einer Nacht aus, die dafür zu dünn ist (meist ältere Firmware des WHOOP 4.0). Standardmäßig aus, wirkt ab den nächsten eingeteilten Nächten.</string>
     <string name="l10n_settings_screen_rhythm_experimental_12d357da">Rhythmus (experimentell)</string>
     <string name="l10n_settings_screen_runs_the_continuous_hrv_stream_only_3fed47c5">Lässt den durchgehenden HRV-Strom nur in deinem ruhigen Zeitfenster laufen (voreingestellt 22:00 bis 07:00) und halbiert damit ungefähr den Akkuverbrauch. Stresswerte am Tag werden dadurch dünner. Hinweis: Die durchgehende HRV-Aufzeichnung im Hintergrund, Nickerchen am Tag eingeschlossen, pausiert außerhalb dieses Fensters. Für eine HRV-Messung am Tag auf Zuruf, auch bei einem Nickerchen, nimm auf der Live-Seite die Schaltfläche „HRV messen“.</string>
@@ -1639,7 +1639,7 @@
     <string name="l10n_settings_screen_test_centre_37b36828">Testzentrum</string>
     <string name="l10n_settings_screen_theme_a797e309">Design</string>
     <string name="l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d">Das ist ein einfaches, unverschlüsseltes Archiv — wer die Datei bekommt, kann sie mit jedem Zip-Programm öffnen. Bewahre sie an einem Ort auf, dem du vertraust.</string>
-    <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Das startet den etwa 4-nächtigen Aufbau für Charge und deine HRV-Basislinie neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deine Basislinie verzerrt hat.</string>
+    <string name="l10n_settings_screen_this_restarts_the_roughly_4_night_c610a93d">Das startet den etwa 4-nächtigen Aufbau der Basislinie der Erholung und deiner HRV-Basislinie neu. Dein Verlauf bleibt. Nutze es, wenn eine schlechte erste Woche, etwa krank getragen, deine Basislinie verzerrt hat.</string>
     <string name="l10n_settings_screen_trend_charts_19085c81">Trenddiagramme</string>
     <string name="l10n_settings_screen_try_history_sync_without_pairing_experimental_54c31ea2">Verlaufssynchronisierung ohne Kopplung versuchen (experimentell)</string>
     <string name="l10n_settings_screen_try_history_sync_without_pairing_33ae8594">Verlaufssynchronisierung ohne Kopplung versuchen</string>
@@ -3071,7 +3071,7 @@
     <string name="forge_settings_hrv_night">Ganze Nacht</string>
     <string name="forge_settings_hrv_deep">Tiefschlaf</string>
     <string name="forge_settings_hrv_rescoring">Deine letzten Nächte werden neu bewertet. Charge aktualisiert sich danach.</string>
-    <string name="forge_settings_charge_detail">Charge-Basis neu kalibrieren</string>
+    <string name="forge_settings_charge_detail">Basislinie der Erholung neu kalibrieren</string>
     <string name="forge_settings_icon_titanium">Titan</string>
     <string name="forge_settings_icon_blue">Blaues Titan</string>
     <string name="forge_settings_auto_backup_detail">Täglich eine datierte Sicherung in einen Ordner</string>
@@ -4247,8 +4247,8 @@
     <string name="forge_energy_over">Etwa %1$d kcal pro Tag über deinem Verbrauch.</string>
     <string name="forge_energy_under">Etwa %1$d kcal pro Tag unter deinem Verbrauch.</string>
     <string name="forge_energy_hold">Gewicht halten</string>
-    <string name="forge_energy_lose">%1$s kg/Woche abnehmen</string>
-    <string name="forge_energy_gain">%1$s kg/Woche zunehmen</string>
+    <string name="forge_energy_lose">%1$s/Woche abnehmen</string>
+    <string name="forge_energy_gain">%1$s/Woche zunehmen</string>
     <string name="forge_energy_rhb">Revidierte Harris–Benedict</string>
     <string name="forge_energy_katch">Katch-McArdle (Magermasse)</string>
     <string name="forge_energy_rmr">Gemessener Ruheumsatz</string>
@@ -5838,6 +5838,9 @@
     <string name="forge_se_invalid_order">Das Aufstehen muss nach dem Schlafengehen erfolgen. Überprüfe das Datum auf beiden Seiten.</string>
     <string name="forge_se_invalid_span">Diese Zeiten umfassen mehr als 24 Stunden. Überprüfe das Datum auf beiden Seiten – eine Nacht, die die Mitternacht überschreitet, endet am NÄCHSTEN Tag.</string>
     <string name="forge_se_invalid_future">Ein Schlaf kann nicht in der Zukunft enden.</string>
+    <string name="forge_refresh_title">Verbundene Quellen</string>
+    <string name="forge_refresh_hc_nothing">Nichts Neues aus Health Connect.</string>
+    <string name="forge_refresh_hc_brought">Aus Health Connect übernommen: %1$d neu oder geändert.</string>
     <string name="forge_refresh_up_to_date">Alles aktuell.</string>
     <string name="forge_refresh_no_source">Keine Quelle verbunden.</string>
     <string name="forge_refresh_strap">Strap wird abgeglichen …</string>
@@ -6235,8 +6238,8 @@
     <string name="forge_dg_recomp">Rekomposition</string>
     <string name="forge_dg_done_left">%1$s geschafft, noch %2$s.</string>
     <string name="forge_dg_at_goal">Dein Trend liegt bei %1$s. Forge plant jetzt das Halten.</string>
-    <string name="forge_dg_within_weeks">Seit %2$d Wochen innerhalb eines Kilos um %1$s.</string>
-    <string name="forge_dg_within">Innerhalb eines Kilos um %1$s.</string>
+    <string name="forge_dg_within_weeks">Seit %3$d Wochen höchstens %1$s von %2$s entfernt.</string>
+    <string name="forge_dg_within">Höchstens %1$s von %2$s entfernt.</string>
     <string name="forge_dg_away">Dein Trend liegt bei %1$s, %2$s vom Startwert entfernt.</string>
     <string name="forge_dg_working">Fett geht runter, Kraft rauf, bei fast gleichem Gewicht.</string>
     <string name="forge_dg_moved">Dein Gewicht hat sich mehr bewegt als geplant; Forge passt die Kalorien an.</string>
@@ -6657,15 +6660,15 @@
     <string name="body_info_navy_title">Die Navy-Schätzung</string>
     <string name="body_info_dev_title">Was als Veränderung zählt</string>
     <string name="body_info_cmp_title">Warum prozentuale Veränderung</string>
-    <string name="body_ctx_0">Dein Gewicht hat sich kaum bewegt — %1$s kg — aber das Maßband hat sich in beide Richtungen bewegt. An einer Stelle runter und an einer anderen hoch ist genau das, wonach Rekomposition aussieht, und auf einer Waage ist das unsichtbar.</string>
-    <string name="body_ctx_1">Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %1$s kg — und das Maßband ist trotzdem heruntergegangen. So sieht eine stehende Waage aus, wenn tatsächlich etwas passiert.</string>
-    <string name="body_ctx_2">Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %1$s kg — und das Maßband ist trotzdem hochgegangen. Umfang ohne Waagengewicht übersieht man leicht und gibt man leicht auf.</string>
-    <string name="body_ctx_3">Dein Gewicht ist um %1$s kg gestiegen, und das Maßband bestätigt es — die Stellen, die du trainierst, wachsen mit.</string>
-    <string name="body_ctx_4">Dein Gewicht ist um %1$s kg gestiegen, und das Maßband ging in beide Richtungen — manche Stellen wachsen, während andere heruntergingen.</string>
-    <string name="body_ctx_5">Dein Gewicht ist um %1$s kg gestiegen, während diese Stellen heruntergegangen sind.</string>
-    <string name="body_ctx_6">Dein Gewicht ist um %1$s kg gesunken, und das Maßband bestätigt es.</string>
-    <string name="body_ctx_7">Dein Gewicht ist um %1$s kg gesunken, während diese Stellen gewachsen sind — abnehmen und dabei Umfang halten oder aufbauen ist die schwierigere Variante, und so sieht sie aus.</string>
-    <string name="body_ctx_8">Dein Gewicht ist im selben Zeitraum um %1$s kg gesunken.</string>
+    <string name="body_ctx_0">Dein Gewicht hat sich kaum bewegt — %1$s — aber das Maßband hat sich in beide Richtungen bewegt. An einer Stelle runter und an einer anderen hoch ist genau das, wonach Rekomposition aussieht, und auf einer Waage ist das unsichtbar.</string>
+    <string name="body_ctx_1">Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %1$s — und das Maßband ist trotzdem heruntergegangen. So sieht eine stehende Waage aus, wenn tatsächlich etwas passiert.</string>
+    <string name="body_ctx_2">Dein Gewicht hat sich in diesem Zeitraum kaum bewegt — %1$s — und das Maßband ist trotzdem hochgegangen. Umfang ohne Waagengewicht übersieht man leicht und gibt man leicht auf.</string>
+    <string name="body_ctx_3">Dein Gewicht ist um %1$s gestiegen, und das Maßband bestätigt es — die Stellen, die du trainierst, wachsen mit.</string>
+    <string name="body_ctx_4">Dein Gewicht ist um %1$s gestiegen, und das Maßband ging in beide Richtungen — manche Stellen wachsen, während andere heruntergingen.</string>
+    <string name="body_ctx_5">Dein Gewicht ist um %1$s gestiegen, während diese Stellen heruntergegangen sind.</string>
+    <string name="body_ctx_6">Dein Gewicht ist um %1$s gesunken, und das Maßband bestätigt es.</string>
+    <string name="body_ctx_7">Dein Gewicht ist um %1$s gesunken, während diese Stellen gewachsen sind — abnehmen und dabei Umfang halten oder aufbauen ist die schwierigere Variante, und so sieht sie aus.</string>
+    <string name="body_ctx_8">Dein Gewicht ist im selben Zeitraum um %1$s gesunken.</string>
     <string name="body_info_navy">Die Umfangmethode von Hodgdon &amp; Beckett, 1984 veröffentlicht und bis heute die Standard-Bandschätzung. Gegenüber einem DEXA-Scan trägt sie etwa ±4 Prozentpunkte — und der Fehler ist überwiegend eine persönliche Verzerrung statt zufälligem Rauschen, wer also drei Punkte zu hoch liest, liest meist weiter drei Punkte zu hoch.
 
 Deshalb lohnt es sich, sie zu beobachten, und nicht, sie zu vergleichen. Dass deine eigene Zahl über zwei Monate fällt, ist echt. Deine Zahl neben der eines anderen oder neben einer publizierten Kategorie ist es nicht.
@@ -7040,7 +7043,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="other">%1$d Einheiten</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d Arbeitssätze</string>
-    <string name="forge_plan_load_moved">%1$d kg bewegt</string>
+    <string name="forge_plan_load_moved">%1$s bewegt</string>
     <string name="forge_plan_unpriced">%1$d Sätze trugen kein Gewicht zum Zählen.</string>
     <string name="forge_plan_more_sets_than_before">%1$d Arbeitssätze mehr als im Block davor</string>
     <string name="forge_plan_fewer_sets_than_before">%1$d Arbeitssätze weniger als im Block davor</string>
@@ -7893,13 +7896,13 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="fsp5_repair_refresh_today">Heute aktualisieren</string>
     <string name="fsp5_repair_recalculate">Die letzten 21 Tage neu berechnen</string>
     <string name="fsp5_repair_recalculate_note">Dabei werden nur berechnete Werte aktualisiert. Rohdaten sowie deine Schlaf- und Trainingskorrekturen bleiben unverändert.</string>
-    <string name="fsp5_repair_reset">Charge-Basislinie zurücksetzen</string>
-    <string name="fsp5_repair_reset_note">Startet den Aufbau von Charge und HRV-Basislinie ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, die Basislinie verzogen hat. Dein Verlauf bleibt.</string>
+    <string name="fsp5_repair_reset">Basislinie der Erholung zurücksetzen</string>
+    <string name="fsp5_repair_reset_note">Startet den Aufbau der Basislinie der Erholung und deiner HRV-Basislinie ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, die Basislinie verzogen hat. Dein Verlauf bleibt.</string>
     <string name="fsp5_repair_confirm_title">Die letzten 21 Tage neu berechnen?</string>
     <string name="fsp5_repair_confirm_body">Das kann mehrere Minuten dauern. NOOP behält alle Rohdaten und manuellen Korrekturen und berechnet nur abgeleitete Werte neu.</string>
     <string name="fsp5_repair_confirm_action">Neu berechnen</string>
-    <string name="fsp5_repair_reset_done_title">Charge-Basislinie wird neu kalibriert</string>
-    <string name="fsp5_repair_reset_done_body">NOOP lernt deine Basislinie ab den Daten von heute Nacht neu. Dein Verlauf bleibt erhalten, und es braucht ein paar Nächte, bis es sich einpendelt.</string>
+    <string name="fsp5_repair_reset_done_title">Basislinie der Erholung wird neu kalibriert</string>
+    <string name="fsp5_repair_reset_done_body">NOOP lernt deine Basislinie der Erholung ab den Daten von heute Nacht neu. Dein Verlauf bleibt erhalten, und es braucht ein paar Nächte, bis es sich einpendelt.</string>
     <string name="fsp5_storage_title">Speicher</string>
     <string name="fsp5_storage_subtitle">Wohin der Speicherplatz von NOOP auf dem Gerät geht, und ein Aufräumen mit einem Tipp.</string>
     <string name="fsp5_storage_measuring">Wird gemessen…</string>
@@ -8371,7 +8374,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="tc_label_import">Letzter Import</string>
     <string name="tc_label_steps">Schritte heute</string>
     <string name="tc_label_calibration">Kalibrierung</string>
-    <string name="tc_label_soc">Aktuelle Charge</string>
+    <string name="tc_label_soc">Akkustand jetzt</string>
     <string name="tc_label_days_left">Geschätzte Restlaufzeit</string>
     <string name="tc_label_slope">Quelle der Steigung</string>
     <string name="tc_label_charge">Letzte Charge-Aufschlüsselung</string>

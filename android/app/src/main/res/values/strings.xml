@@ -4272,8 +4272,8 @@
     <string name="forge_energy_over">About %1$d kcal a day over what you burn.</string>
     <string name="forge_energy_under">About %1$d kcal a day under what you burn.</string>
     <string name="forge_energy_hold">Hold weight</string>
-    <string name="forge_energy_lose">Lose %1$s kg/week</string>
-    <string name="forge_energy_gain">Gain %1$s kg/week</string>
+    <string name="forge_energy_lose">Lose %1$s/week</string>
+    <string name="forge_energy_gain">Gain %1$s/week</string>
     <string name="forge_energy_rhb">Revised Harris–Benedict</string>
     <string name="forge_energy_katch">Katch-McArdle (lean mass)</string>
     <string name="forge_energy_rmr">Measured resting rate</string>
@@ -5893,6 +5893,9 @@
     <string name="forge_se_invalid_order">Wake time must come after the bed time. Check the date on both.</string>
     <string name="forge_se_invalid_span">These times span more than 24 hours. Check the date on both — a night that crosses midnight ends on the NEXT day.</string>
     <string name="forge_se_invalid_future">A sleep can\'t end in the future.</string>
+    <string name="forge_refresh_title">Connected sources</string>
+    <string name="forge_refresh_hc_nothing">Nothing new to import from Health Connect.</string>
+    <string name="forge_refresh_hc_brought">Imported from Health Connect: %1$d new or changed.</string>
     <string name="forge_refresh_up_to_date">Everything is up to date.</string>
     <string name="forge_refresh_no_source">No source is connected.</string>
     <string name="forge_refresh_strap">Syncing the strap…</string>
@@ -6290,8 +6293,8 @@
     <string name="forge_dg_recomp">Recomposition</string>
     <string name="forge_dg_done_left">%1$s done, %2$s to go.</string>
     <string name="forge_dg_at_goal">Your trend is at %1$s. Forge now plans for holding it.</string>
-    <string name="forge_dg_within_weeks">Within a kilogram of %1$s for %2$d weeks.</string>
-    <string name="forge_dg_within">Within a kilogram of %1$s.</string>
+    <string name="forge_dg_within_weeks">Within %1$s of %2$s for %3$d weeks.</string>
+    <string name="forge_dg_within">Within %1$s of %2$s.</string>
     <string name="forge_dg_away">Your trend is at %1$s, %2$s from where you started.</string>
     <string name="forge_dg_working">Fat is going down and strength up, at about the same weight.</string>
     <string name="forge_dg_moved">Your weight has moved more than planned; Forge adjusts the calories.</string>
@@ -6712,15 +6715,15 @@
     <string name="body_info_navy_title">The Navy estimate</string>
     <string name="body_info_dev_title">What counts as a change</string>
     <string name="body_info_cmp_title">Why percent change</string>
-    <string name="body_ctx_0">Your weight barely moved — %1$s kg — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale.</string>
-    <string name="body_ctx_1">Your weight barely moved over this period — %1$s kg — and the tape still came down. That is what a stalled scale looks like when something is in fact happening.</string>
-    <string name="body_ctx_2">Your weight barely moved over this period — %1$s kg — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on.</string>
-    <string name="body_ctx_3">Your weight is up %1$s kg, and the tape agrees — the sites you are training are growing with it.</string>
-    <string name="body_ctx_4">Your weight is up %1$s kg, and the tape went both ways — some sites growing while others came down.</string>
-    <string name="body_ctx_5">Your weight is up %1$s kg while these sites came down.</string>
-    <string name="body_ctx_6">Your weight is down %1$s kg, and the tape agrees.</string>
-    <string name="body_ctx_7">Your weight is down %1$s kg while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like.</string>
-    <string name="body_ctx_8">Your weight is down %1$s kg over the same period.</string>
+    <string name="body_ctx_0">Your weight barely moved — %1$s — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale.</string>
+    <string name="body_ctx_1">Your weight barely moved over this period — %1$s — and the tape still came down. That is what a stalled scale looks like when something is in fact happening.</string>
+    <string name="body_ctx_2">Your weight barely moved over this period — %1$s — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on.</string>
+    <string name="body_ctx_3">Your weight is up %1$s, and the tape agrees — the sites you are training are growing with it.</string>
+    <string name="body_ctx_4">Your weight is up %1$s, and the tape went both ways — some sites growing while others came down.</string>
+    <string name="body_ctx_5">Your weight is up %1$s while these sites came down.</string>
+    <string name="body_ctx_6">Your weight is down %1$s, and the tape agrees.</string>
+    <string name="body_ctx_7">Your weight is down %1$s while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like.</string>
+    <string name="body_ctx_8">Your weight is down %1$s over the same period.</string>
     <string name="body_info_navy">Hodgdon &amp; Beckett\'s circumference method, published in 1984 and still the standard tape estimate. Against a DEXA scan it carries roughly ±4 percentage points — and the error is mostly a personal bias rather than random noise, so someone reading three points high tends to keep reading three points high.
 
 That is why it is worth watching and not worth comparing. Your own number falling over two months is real. Your number next to someone else\'s, or next to a published category, is not.
@@ -7096,7 +7099,7 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="other">%1$d sessions</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d work sets</string>
-    <string name="forge_plan_load_moved">%1$d kg moved</string>
+    <string name="forge_plan_load_moved">%1$s moved</string>
     <string name="forge_plan_unpriced">%1$d sets carried no weight to count.</string>
     <string name="forge_plan_more_sets_than_before">%1$d work sets more than the block before</string>
     <string name="forge_plan_fewer_sets_than_before">%1$d work sets fewer than the block before</string>
@@ -8398,7 +8401,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="tc_label_import">Last import</string>
     <string name="tc_label_steps">Steps today</string>
     <string name="tc_label_calibration">Calibration</string>
-    <string name="tc_label_soc">Current charge</string>
+    <string name="tc_label_soc">Current battery level</string>
     <string name="tc_label_days_left">Estimated runtime left</string>
     <string name="tc_label_slope">Slope source</string>
     <string name="tc_label_charge">Last Charge breakdown</string>

@@ -2,8 +2,8 @@ package com.noop.ui.forge
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -51,6 +51,7 @@ internal fun ForgePullToRefresh(viewModel: AppViewModel, content: @Composable ()
     // came of it — including "nothing is connected" — is the half that cannot go stale.
     val state = rememberPullToRefreshState()
     var fetching by remember { mutableStateOf(false) }
+    val importing by com.noop.ingest.ImportProgress.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.isRefreshing) {
         if (!state.isRefreshing) return@LaunchedEffect
         fetching = true
@@ -75,7 +76,8 @@ internal fun ForgePullToRefresh(viewModel: AppViewModel, content: @Composable ()
             // import was started from is not the page the wearer waits on. Draws nothing when none runs.
             com.noop.ui.ImportProgressBanner()
             // While a pull is still asking, so the gesture's own spinner is not the only sign.
-            if (fetching) RefreshStrip(androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_fetching))
+            // A running import says more, so it stands alone.
+            if (fetching && importing == null) RefreshCard(androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_fetching))
             RefreshVerdictLine()
         }
         // Material draws its circle even at rest (progress 0), which reads as a permanent grey dot at the
@@ -105,20 +107,10 @@ internal object RefreshVerdictHost {
     fun clear() { _verdict.value = null }
 }
 
-/** The one shape both strips take, so the "fetching" line and the verdict cannot drift apart. */
+/** A pull speaks through the same card a running import uses (`ImportStatusCard`). */
 @Composable
-private fun RefreshStrip(text: String) {
-    androidx.compose.material3.Surface(
-        modifier = Modifier.padding(ForgeMetrics.space3),
-        color = Forge.colors.surface,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.cardRadius),
-        tonalElevation = 0.dp,
-    ) {
-        androidx.compose.material3.Text(
-            text, style = Forge.type.caption, color = Forge.colors.text,
-            modifier = Modifier.padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
-        )
-    }
+private fun RefreshCard(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    com.noop.ui.ImportStatusCard(androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_title), text, icon = icon)
 }
 
 /**
@@ -137,13 +129,17 @@ private fun RefreshVerdictLine(modifier: Modifier = Modifier) {
     }
     val text = when (shown) {
         is CoreSourceRefresh.Verdict.UpToDate ->
-            androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_up_to_date)
+            androidx.compose.ui.res.stringResource(
+                if (shown.only == CoreSourceRefresh.Source.HEALTH) com.noop.R.string.forge_refresh_hc_nothing
+                else com.noop.R.string.forge_refresh_up_to_date)
         is CoreSourceRefresh.Verdict.StrapAsked ->
             androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_strap)
         is CoreSourceRefresh.Verdict.Refreshed ->
             androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_refreshed)
         is CoreSourceRefresh.Verdict.Brought ->
-            androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_brought, shown.total)
+            androidx.compose.ui.res.stringResource(
+                if (shown.only == CoreSourceRefresh.Source.HEALTH) com.noop.R.string.forge_refresh_hc_brought
+                else com.noop.R.string.forge_refresh_brought, shown.total)
         is CoreSourceRefresh.Verdict.Partial -> {
             val who = shown.failed.joinToString(", ") { sourceName(it) }
             if (shown.brought > 0) {
@@ -157,7 +153,9 @@ private fun RefreshVerdictLine(modifier: Modifier = Modifier) {
         is CoreSourceRefresh.Verdict.None ->
             androidx.compose.ui.res.stringResource(com.noop.R.string.forge_refresh_no_source)
     }
-    RefreshStrip(text)
+    val unreached = shown is CoreSourceRefresh.Verdict.Partial || shown is CoreSourceRefresh.Verdict.None
+    RefreshCard(text, if (unreached) androidx.compose.material.icons.Icons.Rounded.Warning
+                      else androidx.compose.material.icons.Icons.Rounded.CheckCircle)
 }
 
 /** A source as the wearer knows it. Product names stay as they are; the strap never reaches this line. */

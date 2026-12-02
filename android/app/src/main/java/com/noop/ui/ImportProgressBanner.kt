@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,16 @@ fun ImportProgressBanner(modifier: Modifier = Modifier) {
     val progress by ImportProgress.state.collectAsStateWithLifecycle()
     val state = progress ?: return
     val context = LocalContext.current
+    ImportStatusCard(stringResource(R.string.forge_import_progress_title), ImportProgress.stepLabel(context, state),
+                     modifier = modifier)
+}
+
+/**
+ * The one card an import or a pull speaks through: running, fetching and done look the same (DX23876/noop#72).
+ * Without an [icon] it turns, because the work is still going on.
+ */
+@Composable
+internal fun ImportStatusCard(title: String, detail: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -48,14 +60,14 @@ fun ImportProgressBanner(modifier: Modifier = Modifier) {
     ) {
         // Indeterminate on purpose: Health Connect does not say how many records a type holds before it
         // is read, so a filled bar would be an invented total. The count below is what is actually known.
-        CircularProgressIndicator(color = Palette.accent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+        if (icon == null) {
+            CircularProgressIndicator(color = Palette.accent, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+        } else {
+            Icon(icon, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(20.dp))
+        }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(R.string.forge_import_progress_title),
-                style = NoopType.subhead,
-                color = Palette.textPrimary,
-            )
-            Text(ImportProgress.stepLabel(context, state), style = NoopType.footnote, color = Palette.textSecondary)
+            Text(title, style = NoopType.subhead, color = Palette.textPrimary)
+            Text(detail, style = NoopType.footnote, color = Palette.textSecondary)
         }
     }
 }

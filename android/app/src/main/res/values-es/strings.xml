@@ -4236,8 +4236,8 @@
     <string name="forge_energy_over">Unas %1$d kcal al día por encima de lo que gastas.</string>
     <string name="forge_energy_under">Unas %1$d kcal al día por debajo de lo que gastas.</string>
     <string name="forge_energy_hold">Mantener peso</string>
-    <string name="forge_energy_lose">Perder %1$s kg/semana</string>
-    <string name="forge_energy_gain">Ganar %1$s kg/semana</string>
+    <string name="forge_energy_lose">Perder %1$s/semana</string>
+    <string name="forge_energy_gain">Ganar %1$s/semana</string>
     <string name="forge_energy_rhb">Harris–Benedict revisada</string>
     <string name="forge_energy_katch">Katch-McArdle (masa magra)</string>
     <string name="forge_energy_rmr">Metabolismo en reposo medido</string>
@@ -5824,6 +5824,9 @@
     <string name="forge_se_invalid_order">La hora de despertar debe ser posterior a la hora de acostarse. Comprueba la fecha de ambas.</string>
     <string name="forge_se_invalid_span">Estos tiempos abarcan más de 24 horas. Comprueba la fecha de ambas — una noche que cruza la medianoche termina al día SIGUIENTE.</string>
     <string name="forge_se_invalid_future">Un sueño no puede terminar en el futuro.</string>
+    <string name="forge_refresh_title">Fuentes conectadas</string>
+    <string name="forge_refresh_hc_nothing">Nada nuevo que importar de Health Connect.</string>
+    <string name="forge_refresh_hc_brought">Importado de Health Connect: %1$d nuevos o cambiados.</string>
     <string name="forge_refresh_up_to_date">Todo al día.</string>
     <string name="forge_refresh_no_source">Ninguna fuente conectada.</string>
     <string name="forge_refresh_strap">Sincronizando el strap…</string>
@@ -6221,8 +6224,8 @@
     <string name="forge_dg_recomp">Recomposición</string>
     <string name="forge_dg_done_left">%1$s hechos, faltan %2$s.</string>
     <string name="forge_dg_at_goal">Tu tendencia está en %1$s. Forge planifica ahora mantenerlo.</string>
-    <string name="forge_dg_within_weeks">Dentro de un kilo de %1$s desde hace %2$d semanas.</string>
-    <string name="forge_dg_within">Dentro de un kilo de %1$s.</string>
+    <string name="forge_dg_within_weeks">A menos de %1$s de %2$s desde hace %3$d semanas.</string>
+    <string name="forge_dg_within">A menos de %1$s de %2$s.</string>
     <string name="forge_dg_away">Tu tendencia está en %1$s, a %2$s de donde empezaste.</string>
     <string name="forge_dg_working">La grasa baja y la fuerza sube, con un peso casi igual.</string>
     <string name="forge_dg_moved">Tu peso se ha movido más de lo previsto; Forge ajusta las calorías.</string>
@@ -6643,15 +6646,15 @@
     <string name="body_info_navy_title">La estimación de la Navy</string>
     <string name="body_info_dev_title">Qué cuenta como cambio</string>
     <string name="body_info_cmp_title">Por qué cambio porcentual</string>
-    <string name="body_ctx_0">Tu peso apenas se movió — %1$s kg — pero la cinta se movió en ambos sentidos. Bajar en un sitio mientras sube en otro es exactamente el aspecto de la recomposición, y en una báscula es invisible.</string>
-    <string name="body_ctx_1">Tu peso apenas se movió en este periodo — %1$s kg — y aun así la cinta bajó. Así se ve una báscula estancada cuando en realidad está pasando algo.</string>
-    <string name="body_ctx_2">Tu peso apenas se movió en este periodo — %1$s kg — y aun así la cinta subió. El volumen ganado sin peso en la báscula es fácil de pasar por alto y fácil de abandonar.</string>
-    <string name="body_ctx_3">Tu peso ha subido %1$s kg, y la cinta lo confirma: los puntos que entrenas crecen con él.</string>
-    <string name="body_ctx_4">Tu peso ha subido %1$s kg, y la cinta fue en ambos sentidos: unos puntos crecen mientras otros bajan.</string>
-    <string name="body_ctx_5">Tu peso ha subido %1$s kg mientras estos puntos bajaban.</string>
-    <string name="body_ctx_6">Tu peso ha bajado %1$s kg, y la cinta lo confirma.</string>
-    <string name="body_ctx_7">Tu peso ha bajado %1$s kg mientras estos puntos crecían: perder manteniendo o ganando volumen es la versión difícil, y así se ve.</string>
-    <string name="body_ctx_8">Tu peso ha bajado %1$s kg en el mismo periodo.</string>
+    <string name="body_ctx_0">Tu peso apenas se movió — %1$s — pero la cinta se movió en ambos sentidos. Bajar en un sitio mientras sube en otro es exactamente el aspecto de la recomposición, y en una báscula es invisible.</string>
+    <string name="body_ctx_1">Tu peso apenas se movió en este periodo — %1$s — y aun así la cinta bajó. Así se ve una báscula estancada cuando en realidad está pasando algo.</string>
+    <string name="body_ctx_2">Tu peso apenas se movió en este periodo — %1$s — y aun así la cinta subió. El volumen ganado sin peso en la báscula es fácil de pasar por alto y fácil de abandonar.</string>
+    <string name="body_ctx_3">Tu peso ha subido %1$s, y la cinta lo confirma: los puntos que entrenas crecen con él.</string>
+    <string name="body_ctx_4">Tu peso ha subido %1$s, y la cinta fue en ambos sentidos: unos puntos crecen mientras otros bajan.</string>
+    <string name="body_ctx_5">Tu peso ha subido %1$s mientras estos puntos bajaban.</string>
+    <string name="body_ctx_6">Tu peso ha bajado %1$s, y la cinta lo confirma.</string>
+    <string name="body_ctx_7">Tu peso ha bajado %1$s mientras estos puntos crecían: perder manteniendo o ganando volumen es la versión difícil, y así se ve.</string>
+    <string name="body_ctx_8">Tu peso ha bajado %1$s en el mismo periodo.</string>
     <string name="body_info_navy">El método de perímetros de Hodgdon y Beckett, publicado en 1984 y todavía la estimación por cinta estándar. Frente a un escáner DEXA arrastra unos ±4 puntos porcentuales, y el error es sobre todo un sesgo personal más que ruido aleatorio: quien lee tres puntos de más suele seguir leyendo tres puntos de más.
 
 Por eso vale la pena observarla y no vale la pena compararla. Que tu propia cifra baje a lo largo de dos meses es real. Tu cifra junto a la de otra persona, o junto a una categoría publicada, no lo es.
@@ -7026,7 +7029,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
         <item quantity="other">%1$d sesiones</item>
     </plurals>
     <string name="forge_plan_work_sets">%1$d series de trabajo</string>
-    <string name="forge_plan_load_moved">%1$d kg movidos</string>
+    <string name="forge_plan_load_moved">%1$s movidos</string>
     <string name="forge_plan_unpriced">%1$d series no llevaban peso que contar.</string>
     <string name="forge_plan_more_sets_than_before">%1$d series de trabajo más que el bloque anterior</string>
     <string name="forge_plan_fewer_sets_than_before">%1$d series de trabajo menos que el bloque anterior</string>
@@ -8357,7 +8360,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="tc_label_import">Última importación</string>
     <string name="tc_label_steps">Pasos hoy</string>
     <string name="tc_label_calibration">Calibración</string>
-    <string name="tc_label_soc">Carga actual</string>
+    <string name="tc_label_soc">Nivel de batería actual</string>
     <string name="tc_label_days_left">Autonomía restante estimada</string>
     <string name="tc_label_slope">Fuente de la pendiente</string>
     <string name="tc_label_charge">Desglose de la última Carga</string>

@@ -12,13 +12,14 @@ enum CoreSourceRefresh {
     /// `{"askable":["health","hevy"]}`
     private struct AskableReply: Encodable { let askable: [String] }
 
-    /// `{"verdict":"partial","brought":2,"failed":["hevy"]}`; `total` only for `brought`, and the two
-    /// optional members are left out of the JSON when they do not apply.
+    /// `{"verdict":"partial","brought":2,"failed":["hevy"]}`; `total` only for `brought`, `only` when one service alone
+    /// answered, and the optional members are left out of the JSON when they do not apply.
     private struct VerdictReply: Encodable {
         let verdict: String
         var total: Int?
         var brought: Int?
         var failed: [String]?
+        var only: String?
     }
 
     static func run(_ op: String, _ args: [String: Any]) -> String? {
@@ -55,17 +56,18 @@ enum CoreSourceRefresh {
                                                      brought: row["brought"] as? Int,
                                                      failed: row["failed"] as? Bool ?? false)
             }
+        let only = ConnectedSourceRefresh.onlyService(answers)?.rawValue
         switch ConnectedSourceRefresh.verdict(answers) {
         case nil:
             return CoreRead.json(VerdictReply(verdict: "none"))
         case .upToDate:
-            return CoreRead.json(VerdictReply(verdict: "upToDate"))
+            return CoreRead.json(VerdictReply(verdict: "upToDate", only: only))
         case .refreshed:
             return CoreRead.json(VerdictReply(verdict: "refreshed"))
         case .strapAsked:
             return CoreRead.json(VerdictReply(verdict: "strapAsked"))
         case .brought(let total):
-            return CoreRead.json(VerdictReply(verdict: "brought", total: total))
+            return CoreRead.json(VerdictReply(verdict: "brought", total: total, only: only))
         case .partial(let failed, let brought):
             return CoreRead.json(VerdictReply(verdict: "partial", brought: brought,
                                               failed: failed.map(\.rawValue).sorted()))
