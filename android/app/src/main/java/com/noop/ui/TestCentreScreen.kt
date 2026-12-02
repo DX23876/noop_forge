@@ -678,9 +678,16 @@ private fun TestModeRow(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(mode.title, style = NoopType.body, color = Palette.textPrimary)
+                Text(TestCentreText.titles[mode.domain]?.let { uiString(it) } ?: mode.title, style = NoopType.body, color = Palette.textPrimary)
                 Text(
-                    TestCentreLayout.statusText(mode, on, elapsed, capturedUnits),
+                    TestCentreLayout.statusText(mode, on, elapsed, capturedUnits).let { text ->
+                        val words = TestCentreText.status(text)
+                        when {
+                            words == null -> text
+                            words.second == null -> uiString(words.first)
+                            else -> uiString(words.first, words.second!!, words.third!!)
+                        }
+                    },
                     style = NoopType.footnote,
                     color = Palette.textSecondary,
                 )
@@ -691,7 +698,7 @@ private fun TestModeRow(
                 colors = settingsSwitchColors(),
             )
         }
-        Text(mode.blurb, style = NoopType.footnote, color = Palette.textTertiary)
+        Text(TestCentreText.blurbs[mode.domain]?.let { uiString(it) } ?: mode.blurb, style = NoopType.footnote, color = Palette.textTertiary)
         if (on) {
             TestCentreLiveReadoutPanel(
                 mode = mode,
@@ -799,9 +806,9 @@ private fun TestCentreLiveReadoutPanel(
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
         rows.forEach { row ->
             Row(Modifier.fillMaxWidth()) {
-                Text(row.label, style = NoopType.footnote, color = Palette.textTertiary)
+                Text(TestCentreText.labels[row.id]?.let { uiString(it) } ?: row.label, style = NoopType.footnote, color = Palette.textTertiary)
                 Spacer(Modifier.weight(1f))
-                Text(row.value, style = NoopType.mono, color = Palette.textSecondary)
+                Text(TestCentreText.placeholders[row.value]?.let { uiString(it) } ?: row.value, style = NoopType.mono, color = Palette.textSecondary)
             }
         }
     }
