@@ -429,7 +429,8 @@ struct TrainingLoadView: View {
                     forgeLaneRow(.strength, lane: model.strength, verdict: model.strengthVerdict,
                                  goal: model.goalReadings?.strength,
                                  foodNote: model.goalReadings?.proteinHint == true ? TrainingGuidanceText.proteinLow : nil,
-                                 figure: strengthFigure, evidence: strengthEvidence,
+                                 figure: model.strength.map { String(localized: "\($0.sevenDayWorkingSets) working sets") },
+                                 evidence: strengthEvidence,
                                  caveat: strengthCaveat, note: provisionalNote ?? capNote(model.strength))
                 }
                 Divider().overlay(StrandPalette.hairline)
@@ -437,7 +438,7 @@ struct TrainingLoadView: View {
                     forgeLaneRow(.cardio, lane: model.cardio, verdict: model.cardioVerdict,
                                  goal: model.goalReadings?.cardio,
                                  foodNote: repo.trainingGuidance?.food.ateOverPlan == true ? TrainingGuidanceText.ateOverPlan : nil,
-                                 figure: cardioFigure, evidence: cardioEvidence,
+                                 figure: nil, evidence: cardioEvidence,
                                  caveat: cardioCaveat, note: capNote(model.cardio))
                 }
                 Divider().overlay(StrandPalette.hairline)
@@ -463,6 +464,9 @@ struct TrainingLoadView: View {
             if let goal, goal.noteIsHeadline, let n = goal.note { return TrainingGuidanceText.note(n) }
             return (goal.map { $0.note == .goalTooNew ? $0.verdict : verdict } ?? verdict)?.label ?? "—"
         }()
+        // Laid out like Health (design round 2026-12-02, third pass): the lane and its verdict, the week's amount as the
+        // one large figure, the bar with its scale named under it, then the change and what it rests on in one line.
+        let details = [figure, evidence].compactMap { $0 }.joined(separator: " · ")
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             HStack(alignment: .firstTextBaseline) {
                 Text(laneKind.title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -473,23 +477,38 @@ struct TrainingLoadView: View {
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(StrandPalette.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            if let lane {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: Self.laneAmount(laneKind, lane))
+                        .font(StrandFont.number(34))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .contentTransition(.numericText())
+                    Text(laneKind == .strength ? String(localized: "weighted sets") : String(localized: "cardio points"))
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
             }
             if let range = lane?.relative.personalRange, let total = lane?.sevenDayTotal {
                 let top = max(range.usualUpperBound * 1.35, total, 1)
-                TypicalRangeBar(value: total / top,
-                                typical: (range.usualLowerBound / top)...(range.usualUpperBound / top),
-                                color: laneKind.color, height: 10)
-                    .accessibilityHidden(true)
+                let typical = (range.usualLowerBound / top)...(range.usualUpperBound / top)
+                VStack(spacing: NoopMetrics.space1) {
+                    TypicalRangeBar(value: total / top, typical: typical, color: laneKind.color, height: 10)
+                    LaneScaleLabels(usualCentre: (typical.lowerBound + typical.upperBound) / 2)
+                }
+                .accessibilityHidden(true)
             }
-            // The load change in words under the bar (owner 2026-12-02): a bare "−69 %" beside "holding" read as a
-            // contradiction, though the verdict is about the body and the percent about the week's training.
+            // The load change in words (owner 2026-12-02): a bare "−69 %" beside "holding" read as a contradiction,
+            // though the verdict is about the body and the percent about the week's training.
             if let trend = lane?.trend {
                 Text(TrainingGuidanceText.loadChange(trend.percentChange))
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let figure {
-                Text(figure).font(StrandFont.captionNumber).foregroundStyle(StrandPalette.textSecondary)
+            if !details.isEmpty {
+                Text(details).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let goal, !goal.noteIsHeadline, let n = goal.note {
@@ -498,10 +517,6 @@ struct TrainingLoadView: View {
             }
             if let foodNote {
                 Text(foodNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let evidence {
-                Text(evidence).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let caveat {
@@ -521,6 +536,14 @@ struct TrainingLoadView: View {
             }
         }
         .contentShape(Rectangle())
+    }
+
+    /// The week's amount as the lane's large figure: weighted sets to one decimal, cardio points whole, with "≥" when
+    /// some sessions had no usable heart rate and the total is a lower bound.
+    static func laneAmount(_ kind: TrainingLane, _ lane: TrainingLoadModel.Lane) -> String {
+        if kind == .strength { return lane.sevenDayTotal.formatted(.number.precision(.fractionLength(1))) }
+        let total = Int(lane.sevenDayTotal.rounded()).formatted()
+        return lane.isLowerBound ? "≥ \(total)" : total
     }
 
     /// What the load is doing to the body, each line opening its full reading.
@@ -1232,9 +1255,24 @@ struct TrainingLoadView: View {
                                 .padding(.vertical, -NoopMetrics.space3)
                         }
                     }
-                    roomRow(.strength, room: outlook.strengthRoom, settles: outlook.strengthSettles,
-                            unit: String(localized: "weighted sets"))
-                    roomRow(.cardio, room: outlook.cardioRoom, settles: outlook.cardioSettles, unit: String(localized: "cardio points"))
+                    if NoopVisualStyle.skin == .forge {
+                        // Two figures side by side (design round 2026-12-02, third pass): how much more each lane takes
+                        // before the week reads above usual, read at a glance instead of in two sentences.
+                        Text("Up to this much more today keeps your week within your usual range")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                            roomTile(.strength, room: outlook.strengthRoom, settles: outlook.strengthSettles,
+                                     unit: String(localized: "weighted sets"))
+                            roomTile(.cardio, room: outlook.cardioRoom, settles: outlook.cardioSettles,
+                                     unit: String(localized: "cardio points"))
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        roomRow(.strength, room: outlook.strengthRoom, settles: outlook.strengthSettles,
+                                unit: String(localized: "weighted sets"))
+                        roomRow(.cardio, room: outlook.cardioRoom, settles: outlook.cardioSettles, unit: String(localized: "cardio points"))
+                    }
                     if NoopVisualStyle.skin != .forge {
                         Text(Self.roomNote)
                             .font(StrandFont.caption)
@@ -1275,6 +1313,45 @@ struct TrainingLoadView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(lane.title))
         }
+    }
+
+    /// One lane's room as a figure: "+8 weighted sets" while there is room, else the words for where the week stands,
+    /// and when a high lane settles. The same amounts and rounding as `roomText`, only laid out as a figure.
+    private func roomTile(_ lane: TrainingLane, room: LaneHeadroom?, settles: String?, unit: String) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            // A fixed height, so the two figures line up although the symbols differ in height.
+            Image(systemName: lane.symbol)
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(lane.color)
+                .frame(height: 20)
+                .accessibilityHidden(true)
+            if let room, room.beforeAbove > 0 {
+                // The unit on its own line: beside a three-digit figure it pushed the figure onto two lines.
+                Text(verbatim: "+" + Self.roomAmount(room.beforeAbove))
+                    .font(StrandFont.number(28))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(unit).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let room {
+                Text(Self.roomText(room, unit: unit))
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(verbatim: "—").font(StrandFont.number(28)).foregroundStyle(StrandPalette.textTertiary)
+            }
+            if let settles {
+                Text(Self.settlesText(settles))
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(NoopMetrics.space3)
+        .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(lane.title))
+        .accessibilityValue(Text(room.map { Self.roomText($0, unit: unit) } ?? ""))
     }
 
     /// Rounded down: a figure rounded up would put the edge itself one step past it.
@@ -2066,5 +2143,30 @@ struct TrainingLoadView: View {
     private func sessionCoverage(_ lane: TrainingLoadModel.Lane?) -> String {
         guard let lane, lane.possibleCount > 0 else { return String(localized: "Open a workout to add your first session rating") }
         return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) sessions rated in the last 7 days")
+    }
+}
+
+/// The scale under a lane's bar: "Less" and "More" at its ends, "Usual" under the middle of the usual range, so the
+/// hatched band names itself (design round 2026-12-02, third pass).
+struct LaneScaleLabels: View {
+    /// The middle of the usual range as a 0…1 share of the bar.
+    let usualCentre: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            // Kept clear of the end labels so the three never overlap on a narrow phone.
+            let x = min(max(width * usualCentre, width * 0.3), width * 0.7)
+            ZStack(alignment: .topLeading) {
+                Text("Less").frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                Text("More").frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                Text("Usual level (chart line)")
+                    .fixedSize()
+                    .position(x: x, y: geo.size.height / 2)
+            }
+        }
+        .font(StrandFont.caption)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .frame(height: 16)
     }
 }

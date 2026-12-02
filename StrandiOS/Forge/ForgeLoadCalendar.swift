@@ -40,8 +40,7 @@ struct ForgeLoadCalendar: View {
             if let week {
                 let layout = LoadCalendarLayout(week)
                 if let empty = layout.empty {
-                    Text(empty).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    emptyWeek(week, sentence: empty)
                 } else {
                     chart(week, layout)
                     legend(layout)
@@ -86,6 +85,35 @@ struct ForgeLoadCalendar: View {
                 .frame(height: Self.chartHeight)
                 .accessibilityHidden(true)
             }
+        }
+    }
+
+    /// An empty week as its seven open columns with the sentence across them (design round 2026-12-02, third pass):
+    /// the card keeps the shape it will have once filled. The earlier empty chart drew floating marks that read as
+    /// broken (critique 2026-11-30), so the columns are plain wells with nothing in them.
+    private func emptyWeek(_ week: TrainingWeek, sentence: String) -> some View {
+        HStack(spacing: 6) {
+            ForEach(week.days, id: \.day) { day in
+                VStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(ForgeColor.fill.opacity(0.5))
+                        .frame(height: Self.chartHeight)
+                    Text(TrainingFlagshipText.weekdayName(day.weekday).prefix(2))
+                        .font(.system(.caption, weight: day.isToday ? .bold : .regular))
+                        .foregroundStyle(day.isToday ? ForgeColor.text : ForgeColor.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityHidden(true)
+        .overlay(alignment: .top) {
+            Text(sentence)
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.chartHeight)
+                .accessibilityLabel(Text(sentence))
         }
     }
 

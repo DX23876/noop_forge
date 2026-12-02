@@ -24831,6 +24831,70 @@
         }
       }
     },
+    "Up to this much more today keeps your week within your usual range" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to this much more today keeps your week within your usual range"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So viel mehr hält deine Woche heute noch im Üblichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta esta cantidad más hoy mantiene tu semana dentro de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à ce supplément aujourd’hui, ta semaine reste dans ta plage habituelle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a questo in più oggi la tua settimana resta nel tuo intervallo abituale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyle więcej dziś utrzyma twój tydzień w zwykłym zakresie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até este tanto a mais hoje mantém a tua semana dentro do habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столько ещё сегодня оставит твою неделю в привычных пределах"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天最多再加这么多，你这周仍在平常范围内"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天最多再加這麼多，你這週仍在平常範圍內"
+          }
+        }
+      }
+    },
     "Upper and lower, four days" : {
       "localizations" : {
         "en" : {

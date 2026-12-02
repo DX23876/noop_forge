@@ -740,12 +740,12 @@ struct ForgeFitnessProfileCard: View {
                     // card's one remaining tile, and the rows under it already carry the direction in colour.
                     Text(FitnessProfileText.headline(profile)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
                         .fixedSize(horizontal: false, vertical: true)
-                    VStack(spacing: 0) {
-                        ForEach(Array(profile.changes.enumerated()), id: \.element.dimension) { index, c in
-                            if index > 0 { Divider().overlay(ForgeColor.separator).padding(.leading, 38) }
-                            dimensionRow(c).padding(.vertical, 10)
-                        }
+                    // The areas as compact tiles side by side (design round 2026-12-02, third pass): three short
+                    // answers read at a glance, where three full-width rows made a list of them.
+                    HStack(alignment: .top, spacing: 8) {
+                        ForEach(profile.changes, id: \.dimension) { c in dimensionTile(c) }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     // The self tests belong to the profile they feed (critique 2026-12-01), not to a card of their own.
                     Divider().overlay(ForgeColor.separator)
                     ForgeSelfTestsSection()
@@ -768,24 +768,32 @@ struct ForgeFitnessProfileCard: View {
         }
     }
 
-    private func dimensionRow(_ c: FitnessProfile.Change) -> some View {
+    private func dimensionTile(_ c: FitnessProfile.Change) -> some View {
         let look = Self.look(c.dimension)
-        return HStack(spacing: 12) {
-            ForgeSymbolTile(symbol: look.symbol, tint: look.tint, size: 32)
-            Text(FitnessProfileText.name(c.dimension)).font(.system(.subheadline, weight: .semibold))
+        return VStack(alignment: .leading, spacing: 4) {
+            Image(systemName: look.symbol)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(look.tint)
+                .frame(height: 20)
+                .accessibilityHidden(true)
+                .padding(.bottom, 4)
+            // The short name in a tile: "Everyday movement" broke into two hyphenated lines at a third of the width.
+            Text(c.dimension == .movement ? String(localized: "Movement") : FitnessProfileText.name(c.dimension))
+                .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.8)
-            Spacer(minLength: 8)
             // Plain words in the direction's colour, no capsule or symbol (design round 2026-12-02). Endurance reads
             // measured VO₂max only. "Too few measurements" there read as a contradiction beside the heart-rate
             // evidence lower on the page, so it names what is missing.
             Text(c.dimension == .endurance && c.direction == .unknown
                  ? String(localized: "No VO₂max yet") : FitnessProfileText.shortDirection(c.direction))
-                .font(.system(.subheadline, weight: c.direction == .unknown ? .regular : .semibold))
+                .font(.system(.footnote, weight: c.direction == .unknown ? .regular : .semibold))
                 .foregroundStyle(c.direction == .better ? ForgeColor.trainingAccent
-                                 : (c.direction == .worse ? ForgeColor.effort : ForgeColor.tertiary))
-                .lineLimit(1)
-                .fixedSize()
+                                 : (c.direction == .worse ? ForgeColor.effort : ForgeColor.secondary))
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
+        .background(ForgeColor.fill.opacity(0.5), in: RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
