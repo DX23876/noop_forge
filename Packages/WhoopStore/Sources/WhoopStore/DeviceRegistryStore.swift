@@ -277,6 +277,8 @@ public struct DeviceRegistryStore: Sendable {
         "liftExercise", "liftProgram", "liftProgramItem", "liftSession", "liftSet",
         // v77-ecg-reading: saved MG ECG readings. Their packet rows cascade with the reading.
         "ecgReading",
+        // The marks of imported workouts the wearer removed go with the import they belong to.
+        "removedImport",
     ]
 
     /// Permanently delete every recorded sample/derived row belonging to one device, across all
