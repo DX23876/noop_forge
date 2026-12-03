@@ -296,10 +296,13 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         ForgeOverlayPage(onDismiss = { focus = null }) {
             ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
                 androidx.activity.compose.BackHandler { focus = null }
-                FocusAreaPage(area, viewModel, onBack = { focus = null }, onOpen = { focus = null; open(it) },
+                // A page opened from the area (ECG, Trends, the cycle) lies over it, as a vital does, so Back
+                // returns to the area: closing the area first sent Back from ECG straight to the Health tab
+                // (2026-12-02). Only a jump to another tab leaves the area.
+                FocusAreaPage(area, viewModel, onBack = { focus = null }, onOpen = { open(it) },
                               onOpenVital = { vitalKey = it },
-                              onAction = { a -> focus = null; when (a) { "sleep" -> selectTab(ForgeTab.Sleep); "trends" -> trendsOpen = true
-                                  "cycle" -> cycleOpen = true; "fullDay" -> fullDayOpen = true } })
+                              onAction = { a -> when (a) { "sleep" -> { focus = null; selectTab(ForgeTab.Sleep) }
+                                  "trends" -> trendsOpen = true; "cycle" -> cycleOpen = true; "fullDay" -> fullDayOpen = true } })
             }
         }
     }
