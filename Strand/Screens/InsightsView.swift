@@ -734,7 +734,7 @@ struct InsightsView: View {
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2)
-                    Text("Started \(snapshot.startDay) · testing \(snapshot.outcome.outcomeName.lowercased())")
+                    Text("Started \(snapshot.startDay) · testing \(snapshot.outcome.outcomeName)")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
@@ -1086,7 +1086,7 @@ struct InsightsView: View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center) {
                     SectionHeader("Behaviour Effects",
-                                  overline: "What moves your \(outcome.outcomeName.lowercased())")
+                                  overline: "What moves your \(outcome.outcomeName)")
                     Spacer(minLength: NoopMetrics.space2)
                     behaviourOutcomeControl
                         .fixedSize(horizontal: true, vertical: false)
@@ -1094,7 +1094,7 @@ struct InsightsView: View {
 
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     SectionHeader("Behaviour Effects",
-                                  overline: "What moves your \(outcome.outcomeName.lowercased())")
+                                  overline: "What moves your \(outcome.outcomeName)")
                     behaviourOutcomeControl
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
@@ -1155,7 +1155,7 @@ struct InsightsView: View {
 
     private var noEffects: some View {
         NoopCard {
-            Text(String(localized: "Not enough overlap between your journal answers and \(outcome.outcomeName.lowercased()) to measure an effect yet. Keep logging. Effects need days both with and without each behaviour."))
+            Text(String(localized: "Not enough overlap between your journal answers and \(outcome.outcomeName) to measure an effect yet. Keep logging. Effects need days both with and without each behaviour."))
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

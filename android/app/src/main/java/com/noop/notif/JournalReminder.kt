@@ -26,11 +26,14 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * The evening journal reminder, as iOS `JournalReminder`: one notification a day at the chosen time (21:00), quiet on
- * a day that already has an answer. Off by default. It fires once and arms the next. Analysis migration required: no.
+ * a day the wearer already made an entry on. Off by default. It fires once and arms the next. Analysis migration required: no.
  */
 object JournalReminder {
     private const val ENABLED = "journal.reminder.enabled"
     private const val MINUTES = "journal.reminder.minutes"
+    /** The calendar day the last entry was made on, and a day answered before it came. */
+    private const val SAVED_ON = "journal.reminder.savedOn"
+    private const val AHEAD_DAY = "journal.reminder.aheadDay"
     internal const val ID = "journal-daily"
 
     fun enabled(c: Context) = NoopPrefs.of(c).getBoolean(ENABLED, false)
@@ -40,6 +43,26 @@ object JournalReminder {
         NoopPrefs.of(c).edit().putInt(MINUTES, minutes.coerceIn(0, 24 * 60 - 1)).apply()
         refresh(c)
     }
+
+    /** An answer was saved for [day]; today's and one made ahead count for tonight, a late one for an earlier day does not. */
+    fun noteLogged(c: Context, day: String) {
+        val today = journalDayKey()
+        if (day < today) return
+        val edit = NoopPrefs.of(c).edit().putString(SAVED_ON, today)
+        if (day > today) edit.putString(AHEAD_DAY, day)
+        edit.apply()
+    }
+
+    internal fun quietTonight(c: Context, today: String, hasRows: Boolean): Boolean =
+        quiet(today, NoopPrefs.of(c).getString(SAVED_ON, null), NoopPrefs.of(c).getString(AHEAD_DAY, null), hasRows)
+
+    /**
+     * The day an entry is made on decides, not the day it is filed under: whoever fills in tomorrow every evening
+     * would otherwise be reminded only every other day. Rows nobody noted here (the coach's) count unless they are
+     * the ones made ahead.
+     */
+    internal fun quiet(today: String, savedOn: String?, aheadDay: String?, hasRows: Boolean): Boolean =
+        savedOn == today || (hasRows && aheadDay != today)
 
     /** False when notifications are off for NOOP: nothing is armed that would never arrive. */
     fun setEnabled(c: Context, on: Boolean): Boolean {
@@ -65,15 +88,15 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
         val context = applicationContext
         if (JournalReminder.enabled(context)) {
             val today = journalDayKey()
-            val logged = try {
+            val rows: Boolean? = try {
                 WhoopRepository.from(context).journal(JOURNAL_DEVICE_ID, today, today).isNotEmpty()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 // Unreadable is not "nothing logged": no claim about the day, so no notification.
-                true
+                null
             }
-            if (!logged) post(context)
+            if (rows != null && !JournalReminder.quietTonight(context, today, rows)) post(context)
         }
         // Arms the next one a minute on, so this firing is never picked again.
         JournalReminder.refresh(context, ZonedDateTime.now(ZoneId.systemDefault()).plusMinutes(1))

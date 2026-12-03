@@ -3,8 +3,8 @@ import Foundation
 import StrandAnalytics
 import StrandCore
 
-/// The evening journal reminder: one notification a day at a time the wearer picks, quiet on a day that already
-/// has an answer. Off by default and on-device only, like every other reminder here.
+/// The evening journal reminder: one notification a day at a time the wearer picks, quiet on a day the
+/// wearer already made an entry on. Off by default and on-device only, like every other reminder here.
 ///
 /// Single dates rather than one repeating trigger, because a repeating one cannot skip a day. Opening the app and
 /// the background refresh keep the window full.
@@ -18,8 +18,8 @@ enum JournalReminder {
     private enum K {
         static let enabled = "journal.reminder.enabled"
         static let minutes = "journal.reminder.minutes"
-        /// Days from today on that already have an answer (tomorrow can be answered ahead).
-        static let loggedDays = "journal.reminder.loggedDays"
+        /// The calendar day the last entry was made on.
+        static let savedOn = "journal.reminder.savedOn"
     }
 
     enum Outcome { case scheduled, denied, off }
@@ -32,19 +32,19 @@ enum JournalReminder {
         set { UserDefaults.standard.set(min(max(newValue, 0), 24 * 60 - 1), forKey: K.minutes) }
     }
 
-    /// An answer was saved for `day`: its reminder is taken back.
+    /// An answer was saved for `day`: tonight's reminder is taken back.
     static func noteLogged(day: String) {
-        let stored = UserDefaults.standard.stringArray(forKey: K.loggedDays) ?? []
-        let kept = keptDays(stored, adding: day, today: Repository.localDayKey(Date()))
-        guard kept != stored else { return }
-        UserDefaults.standard.set(kept, forKey: K.loggedDays)
+        let today = Repository.localDayKey(Date())
+        guard countsForTonight(day: day, today: today),
+              UserDefaults.standard.string(forKey: K.savedOn) != today else { return }
+        UserDefaults.standard.set(today, forKey: K.savedOn)
         refresh()
     }
 
-    /// Past days no longer matter, so the list holds only today and what is answered ahead.
-    nonisolated static func keptDays(_ stored: [String], adding day: String, today: String) -> [String] {
-        Set(stored + [day]).filter { $0 >= today }.sorted()
-    }
+    /// Today's entry and one made ahead for tomorrow both count for the day they are made on; a late answer for an
+    /// earlier day does not. The day an entry is made on decides, not the day it is filed under: whoever fills in
+    /// tomorrow every evening would otherwise be reminded only every other day.
+    nonisolated static func countsForTonight(day: String, today: String) -> Bool { day >= today }
 
     /// Turns the reminder on or off. A refused permission is reported instead of arming what would never arrive.
     static func setEnabled(_ on: Bool) async -> Outcome {
@@ -74,7 +74,7 @@ enum JournalReminder {
         content.title = String(localized: "Journal")
         content.body = String(localized: "Nothing logged today yet. It takes a minute.")
         content.sound = .default
-        let logged = Set(UserDefaults.standard.stringArray(forKey: K.loggedDays) ?? [])
+        let logged = UserDefaults.standard.string(forKey: K.savedOn).map { Set([$0]) } ?? []
         let times = WeightTracker.reminderTimes(after: Date(), minutes: minutes, weekdays: [],
                                                 weighedInDays: logged, count: ahead)
         for (i, time) in times.enumerated() {

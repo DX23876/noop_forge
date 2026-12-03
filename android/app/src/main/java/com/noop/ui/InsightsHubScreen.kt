@@ -147,7 +147,7 @@ private fun MoversSection(
         // Header then the outcome selector on its own row below it — on a ~360dp phone the pill
         // control can't share a row with the weighted header without compressing (matches macOS).
         SectionHeader(
-            stringResource(R.string.forge_ih_what_moves, outcome.outcomeName.lowercase(Locale.US)),
+            stringResource(R.string.forge_ih_what_moves, outcome.outcomeName),
             overline = stringResource(R.string.forge_ih_ranked),
         )
         SegmentedPillControl(
@@ -160,7 +160,7 @@ private fun MoversSection(
         if (ranked.isEmpty()) {
             NoopCard {
                 Text(
-                    uiString(R.string.l10n_insights_hub_screen_not_enough_overlap_between_your_journal_0ebdd7a2, outcome.outcomeName.lowercase(Locale.US)),
+                    uiString(R.string.l10n_insights_hub_screen_not_enough_overlap_between_your_journal_0ebdd7a2, outcome.outcomeName),
                     style = NoopType.subhead,
                     color = Palette.textTertiary,
                 )
@@ -637,7 +637,7 @@ internal class InsightsHubViewModel {
 
 private fun forecastSentence(card: DoseCardData, previewDose: Int, delta: Double, stepLabel: String): String {
     if (previewDose <= 1) {
-        return "No extra tonight. Your ${card.outcomeName.lowercase(Locale.US)} forecast stays where it is."
+        return "No extra tonight. Your ${card.outcomeName} forecast stays where it is."
     }
     val mag = abs(delta).roundToInt()
     val dir = if (delta <= 0) "lower" else "higher"
@@ -647,7 +647,7 @@ private fun forecastSentence(card: DoseCardData, previewDose: Int, delta: Double
         "based on ${card.response.nUser} of your ${card.unitLabel.lowercase(Locale.US)} days"
     }
     return "A $stepLabel tonight tends to line up with about $mag${card.outcomeSuffix} $dir on " +
-        "tomorrow’s ${card.outcomeName.lowercase(Locale.US)} for you, $basis."
+        "tomorrow’s ${card.outcomeName} for you, $basis."
 }
 
 private fun curveDescription(card: DoseCardData, r: DoseResponse): String =

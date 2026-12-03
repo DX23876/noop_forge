@@ -366,6 +366,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
                     vm.repo.upsertJournal(
                         listOf(JournalEntry(JOURNAL_DEVICE_ID, journalDayKey(dayOffset), q, yes)),
                     )
+                    com.noop.notif.JournalReminder.noteLogged(ctx, journalDayKey(dayOffset))
                     journalSeq++
                 }
             },
@@ -377,6 +378,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
                         listOf(JournalEntry(JOURNAL_DEVICE_ID, journalDayKey(dayOffset), q,
                             answeredYes = true, numericValue = value)),
                     )
+                    com.noop.notif.JournalReminder.noteLogged(ctx, journalDayKey(dayOffset))
                     journalSeq++
                 }
             },
@@ -477,6 +479,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
                             vm.repo.upsertJournal(
                                 listOf(JournalEntry(JOURNAL_DEVICE_ID, journalDayKey(0L), behaviour, answeredYes)),
                             )
+                            com.noop.notif.JournalReminder.noteLogged(ctx, journalDayKey(0L))
                             journalSeq++       // refresh behaviours map (logged-today, compliance)
                             experimentSeq++    // refresh the snapshot
                         }
@@ -746,7 +749,7 @@ private fun BehaviourSection(
                 SectionHeader(
                     stringResource(R.string.forge_in_behaviour_effects),
                     overline = stringResource(R.string.forge_ih_what_moves,
-                                              outcome.outcomeName.lowercase(Locale.US)),
+                                              outcome.outcomeName),
                 )
             }
             SegmentedPillControl(
@@ -760,7 +763,7 @@ private fun BehaviourSection(
         if (ranked.isEmpty()) {
             NoopCard {
                 Text(
-                    uiString(R.string.l10n_insights_screen_not_enough_overlap_between_your_journal_0ebdd7a2, outcome.outcomeName.lowercase(Locale.US)),
+                    uiString(R.string.l10n_insights_screen_not_enough_overlap_between_your_journal_0ebdd7a2, outcome.outcomeName),
                     style = NoopType.subhead,
                     color = Palette.textTertiary,
                 )
@@ -1063,7 +1066,7 @@ private fun ActiveExperimentCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    uiString(R.string.l10n_insights_screen_started_snapshot_startday_testing_snapshot_outcome_1839ef40, snapshot.startDay, snapshot.outcome.outcomeName.lowercase(Locale.US)),
+                    uiString(R.string.l10n_insights_screen_started_snapshot_startday_testing_snapshot_outcome_1839ef40, snapshot.startDay, snapshot.outcome.outcomeName),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                 )
@@ -1671,7 +1674,7 @@ private fun effectSentence(e: BehaviorEffect, outcome: Outcome): String {
         e.delta < 0 -> "lower"
         else -> "no different"
     }
-    val name = outcome.outcomeName.lowercase(Locale.US)
+    val name = outcome.outcomeName
     if (e.delta == 0.0) {
         return "On days you logged ${e.behavior.lowercase(Locale.US)}, your $name was no different."
     }
