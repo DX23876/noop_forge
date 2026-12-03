@@ -71,6 +71,7 @@ import androidx.compose.runtime.produceState
 import com.noop.core.CoreGoals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -137,7 +138,8 @@ private data class SleepModel(val nights: List<CoreRead.Night>, val restByDay: M
 fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.noop.ui.AppViewModel) {
     val context = LocalContext.current
     val zone = ZoneId.systemDefault()
-    var model by remember { mutableStateOf<SleepModel?>(null) }
+    // Each of the three below opens on what Sleep showed last (`ForgeTabCache`) and reads again behind it.
+    var model by remember { mutableStateOf(ForgeTabCache.get<SleepModel>("sleep.model")) }
     var index by rememberSaveable { mutableIntStateOf(-1) }   // -1: the latest night
     // One data revision for the nights and the Night detail tiles below, so a sync refreshes both together
     // instead of the tiles moving to the new night while the ring and stages still show the old one: Room's
@@ -145,17 +147,22 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val recentDays by viewModel.recentDays.collectAsState()
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     LaunchedEffect(recentDays, coreRevision) {
-        model = withContext(Dispatchers.IO) {
+        model = ForgeTabCache.put("sleep.model", withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val now = Instant.now().epochSecond
-            val nights = CoreRead.nights(now - 60L * 86_400, now)
             val from = LocalDate.now().minusDays(61).toString()
-            val rest = CoreRead.series(CoreRead.Metric.Rest, from, LocalDate.now().toString())
-            // The merged daily rows, as iOS's `repo.days`, for the typical stages and the asleep-duration trend.
-            val days = com.noop.core.CoreDailyRows.rows(LocalDate.now().minusDays(400).toString(),
-                                                        LocalDate.now().toString(), "core").orEmpty()
-            SleepModel(nights, rest.associate { it.day to it.value }, days)
-        }
+            // Asked for together: each read waits its turn on the core's store.
+            kotlinx.coroutines.coroutineScope {
+                val nights = async { CoreRead.nights(now - 60L * 86_400, now) }
+                val rest = async { CoreRead.series(CoreRead.Metric.Rest, from, LocalDate.now().toString()) }
+                // The merged daily rows, as iOS's `repo.days`, for the typical stages and the asleep-duration trend.
+                val days = async {
+                    com.noop.core.CoreDailyRows.rows(LocalDate.now().minusDays(400).toString(),
+                                                     LocalDate.now().toString(), "core").orEmpty()
+                }
+                SleepModel(nights.await(), rest.await().associate { it.day to it.value }, days.await())
+            }
+        })
     }
     var customizing by remember { mutableStateOf(false) }
     var alarms by remember { mutableStateOf(false) }
@@ -177,20 +184,21 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
     val v5 by viewModel.v5Signals.collectAsState()
     // The Night detail tiles' model, built as the former Android Sleep screen built it (`fallbackSleepModel`
     // over the daily rows, the export-verbatim sleep figures and the merged sessions with their naps).
-    val tiles by androidx.compose.runtime.produceState<com.noop.ui.SleepModel?>(null, recentDays, coreRevision) {
-        value = withContext(Dispatchers.IO) {
+    val tiles by androidx.compose.runtime.produceState(ForgeTabCache.get<com.noop.ui.SleepModel>("sleep.tiles"), recentDays, coreRevision) {
+        value = ForgeTabCache.put("sleep.tiles", withContext(Dispatchers.IO) {
             // The daily rows come from the shared core (the merged rows iOS's `repo.days` reads); Room's recent days
             // stand in only when the core is not open.
             val coreDays = com.noop.core.CoreDailyRows.rows(LocalDate.now().minusDays(com.noop.data.WhoopRepository.RECENT_DAYS_CAP.toLong()).toString(),
                                                             LocalDate.now().toString(), viewModel.activeStrapId)
             runCatching { nightDetailModel(viewModel, coreDays?.takeIf { it.isNotEmpty() } ?: recentDays) }.getOrNull()
-        }
+        })
     }
     // The stored Rest traits (AI-35): the need every new-design sleep card names and each night's regularity.
-    val traits by androidx.compose.runtime.produceState(com.noop.analytics.RestTraitLookup.EMPTY, recentDays, coreRevision) {
+    val traits by androidx.compose.runtime.produceState(
+        ForgeTabCache.get<com.noop.analytics.RestTraitLookup>("sleep.traits") ?: com.noop.analytics.RestTraitLookup.EMPTY, recentDays, coreRevision) {
         value = withContext(Dispatchers.IO) {
             runCatching { viewModel.repo.restTraits(viewModel.activeStrapId) }.getOrDefault(com.noop.analytics.RestTraitLookup.EMPTY)
-        }
+        }.also { ForgeTabCache.put("sleep.traits", it) }
     }
     val need = traits.needHoursFor(LocalDate.now().toString()) * 60
     var layoutRevision by remember { mutableIntStateOf(0) }

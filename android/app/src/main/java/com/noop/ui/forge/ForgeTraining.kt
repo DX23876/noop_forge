@@ -209,7 +209,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var snapshot by remember { mutableStateOf<CoreTraining.Snapshot?>(null) }
+    // Opens on what Training showed last (`ForgeTabCache`) and reads again behind it.
+    var snapshot by remember { mutableStateOf(ForgeTabCache.get<CoreTraining.Snapshot>("training.snapshot")) }
     var revision by remember { mutableIntStateOf(0) }
     // The open strength session survives a rotation, dark mode or a language change (its draft is in the core);
     // other pages hold objects that are not saved and close as before.
@@ -228,7 +229,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     LaunchedEffect(revision, coreRevision) {
         val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
-        snapshot = core(context) { CoreTraining.snapshot(dismissed) }
+        snapshot = ForgeTabCache.put("training.snapshot", core(context) { CoreTraining.snapshot(dismissed) })
         withContext(Dispatchers.IO) { com.noop.notif.SessionRatingReminderWorker.synchronize(context) }
     }
     fun reload() { revision++ }
@@ -569,7 +570,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.Library -> ForgeExerciseLibrary(onClose = close, onAdded = {
                         scope.launch {
                             val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
-                            snapshot = core(context) { CoreTraining.snapshot(dismissed) }
+                            snapshot = ForgeTabCache.put("training.snapshot", core(context) { CoreTraining.snapshot(dismissed) })
                             page = TrainingPage.Session
                         }
                     })
