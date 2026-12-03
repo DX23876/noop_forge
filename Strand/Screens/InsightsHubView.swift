@@ -2,6 +2,7 @@ import SwiftUI
 import Foundation
 import StrandDesign
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 
 // MARK: - Insights Hub (v5)
