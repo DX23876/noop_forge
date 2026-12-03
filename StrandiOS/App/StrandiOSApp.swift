@@ -238,11 +238,15 @@ struct StrandiOSApp: App {
                 // on the owner's iPhone every pull during a 183-day import reported Apple Health as
                 // unreachable, when what had happened was that his own import still held the bridge.
                 let refusal = bridge.lastRefusal
-                ForgeConnectedRefresh.shared.note(.health, declined: refusal?.rawValue ?? "unknown")
+                ForgeConnectedRefresh.shared.note(.health, declined: [refusal?.rawValue ?? "unknown", bridge.lastRefusalDetail]
+                    .compactMap { $0 }.joined(separator: " "))
                 switch refusal {
                 // The same fetch, started a moment earlier, and it will land. Calling that a source
                 // that could not be reached is a claim about the daemon that never happened.
                 case .alreadyRunning: return .uncounted
+                // Health was read and stored. What failed is writing back, which the Apple Health page reports;
+                // "could not be reached" would be untrue of a pull, which asks for what Health has.
+                case .writeBackFailed: return .uncounted
                 // Not connected for this purpose at all, so it is left out of the line rather than
                 // named as a failure — the Data Sources screen is where an unconnected source belongs.
                 case .notAuthorized: return .notAvailable

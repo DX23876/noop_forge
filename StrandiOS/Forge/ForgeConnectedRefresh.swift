@@ -103,7 +103,13 @@ final class ForgeConnectedRefresh: ObservableObject {
         await hevy?.settle?()
     }
 
+    /// The fetch runs in a task of its own. SwiftUI can cancel a `.refreshable` task when the page redraws, which a
+    /// pull itself causes, and a cancelled Health pass declines without having failed.
     func pull() async {
+        await Task { await fetchConnected() }.value
+    }
+
+    private func fetchConnected() async {
         // A pull can arrive before the launch pipeline has resolved a source's state; ask it to settle
         // first, so "nothing is connected" is a fact rather than a race.
         await settleAll()

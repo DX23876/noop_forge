@@ -45,9 +45,24 @@ final class HealthKitBridge: ObservableObject {
         case noStore
         case badWindow
         case stepsUnreadable
+        case cancelled
+        case readsFailed
+        case workoutsUnreadable
+        case importFailed
+        /// What Health holds was read and stored; only writing the strap's own values back failed.
+        case writeBackFailed
     }
 
     @Published private(set) var lastRefusal: SyncRefusal?
+    /// Which reads failed, or the error's domain and code, for the log line beside `lastRefusal`.
+    private(set) var lastRefusalDetail: String?
+
+    /// Declines the running pass with its reason, and answers the `false` every caller returns.
+    private func refuse(_ reason: SyncRefusal, _ detail: String? = nil) -> Bool {
+        lastRefusal = reason
+        lastRefusalDetail = detail
+        return false
+    }
     @Published private(set) var lastSync: Date?
     @Published private(set) var syncing = false
     /// Coalesces a fresh-data notification that arrives while another HealthKit pass owns the bridge.
@@ -762,21 +777,20 @@ final class HealthKitBridge: ObservableObject {
     func sync(days: Int = 30, importingFullHistory: Bool = false,
               from explicitStart: Date? = nil, through explicitEnd: Date? = nil,
               repairingHistory: Bool = false) async -> Bool {
-        guard auth == .authorized else { lastRefusal = .notAuthorized; return false }
+        guard auth == .authorized else { return refuse(.notAuthorized) }
         guard protectedDataAvailable else {
-            lastRefusal = .deviceLocked
             deferUntilUnlock(.sync)
-            return false
+            return refuse(.deviceLocked)
         }
         guard !syncing else {
             // A full sync includes write-back. If new strap data is landing concurrently, guarantee one
             // final write-only reconciliation after the current owner releases the bridge.
             writeBackPending = true
-            lastRefusal = .alreadyRunning
-            return false
+            return refuse(.alreadyRunning)
         }
         syncing = true
         lastRefusal = nil
+        lastRefusalDetail = nil
         // #1578: include aggregate reads, writes, and failed attempts in the health-sync diagnostics.
         let passStart = Date()
         HealthSyncStats.beginSync()
@@ -795,7 +809,7 @@ final class HealthKitBridge: ObservableObject {
         // Before syncing: pick up any read or share type this version added (#949, #2644).
         // No-op once the stored signature matches, which is every sync after the first.
         await requestNewAuthorizationTypesIfNeeded()
-        guard let store = await repo.storeHandle() else { lastRefusal = .noStore; return false }
+        guard let store = await repo.storeHandle() else { return refuse(.noStore) }
 
         func progress(_ value: Double) {
             guard importingFullHistory else { return }
@@ -805,8 +819,7 @@ final class HealthKitBridge: ObservableObject {
         let cal = Calendar.current
         let end = explicitEnd ?? Date()
         guard let start = explicitStart ?? cal.date(byAdding: .day, value: -days, to: cal.startOfDay(for: end)) else {
-            lastRefusal = .badWindow
-            return false
+            return refuse(.badWindow)
         }
         let fromDay = Self.dayString(start)
         let toDay = Self.dayString(end.addingTimeInterval(-0.001))
@@ -867,9 +880,8 @@ final class HealthKitBridge: ObservableObject {
         // The next foreground or observer sync can retry without losing the last good reading.
         guard stepsReadOk != .failed else {
             lastSyncDays = 0
-            lastRefusal = .stepsUnreadable
             reportFailure(nil, detail: String(localized: "Steps"), owing: .sync)
-            return false
+            return refuse(.stepsUnreadable)
         }
         let activeEnergyBurnedRead = await collectPreferredCumulative(.activeEnergyBurned, unit: .kilocalorie(), start: start, end: end) { day, v in
             var a = agg(day); a.activeKcal = v; byDay[day] = a
@@ -884,7 +896,7 @@ final class HealthKitBridge: ObservableObject {
         }
         note(vo2MaxRead, "vo2Max")
         progress(0.40)
-        guard !Task.isCancelled else { return false }
+        guard !Task.isCancelled else { return refuse(.cancelled) }
 
         // Body composition — READ-ONLY import under the apple-health source (#20). Weight, lean mass
         // and BMI are point-in-time readings, so take the latest-of-day; body-fat reads fine as a
@@ -916,7 +928,7 @@ final class HealthKitBridge: ObservableObject {
         }
         note(waistRead, "waistCircumference")
         progress(0.60)
-        guard !Task.isCancelled else { return false }
+        guard !Task.isCancelled else { return refuse(.cancelled) }
 
         // Keep Apple Watch calibration evidence in a separate five-minute store. It is never projected
         // into dailyMetric, so importing it cannot change the WHOOP number by itself. Replacing the
@@ -956,7 +968,7 @@ final class HealthKitBridge: ObservableObject {
         }
         note(sleepRead, "sleepAnalysis")
         progress(0.75)
-        guard !Task.isCancelled else { return false }
+        guard !Task.isCancelled else { return refuse(.cancelled) }
 
         // #2561 follow-up: hold the whole write back if ANY aggregate read failed. Every upsert below
         // assigns `column = excluded.column`, so writing now would replace each failed metric's stored
@@ -970,7 +982,7 @@ final class HealthKitBridge: ObservableObject {
         guard failedReads.isEmpty else {
             lastSyncDays = 0
             reportFailure(nil, detail: failedReads.joined(separator: ", "), owing: .sync)
-            return false
+            return refuse(.readsFailed, failedReads.joined(separator: ","))
         }
 
         // Build + upsert the store rows under the apple-health source.
@@ -1028,17 +1040,18 @@ final class HealthKitBridge: ObservableObject {
         guard let workoutImport = await collectWorkouts(start: start, end: end) else {
             lastSyncDays = 0
             reportFailure(nil, detail: String(localized: "Workouts"), owing: .sync)
-            return false
+            return refuse(.workoutsUnreadable)
         }
         let workoutRows = workoutImport.rows
         progress(0.85)
-        guard !Task.isCancelled else { return false }
+        guard !Task.isCancelled else { return refuse(.cancelled) }
 
         // Persist all the apple-health rows AND write back, advancing lastSync only when the WHOLE
         // round-trip succeeds. The three read-side upserts used to be swallowed by `try?`, so a failed
         // import (e.g. a disk-full GRDB write) dropped rows yet still cleared lastError and advanced
         // lastSync — a false "success", and the next delta sync skipped the window. (Reimplemented
         // from @vulnix0x4's PR #375.)
+        var writingBack = false
         do {
             try await store.replaceHealthDailySnapshot(appleRows: appleRows, metrics: dmRows, points: points,
                 deviceId: appleDeviceId, from: fromDay, to: toDay,
@@ -1147,6 +1160,7 @@ final class HealthKitBridge: ObservableObject {
                     UserDefaults.standard.set(true, forKey: Self.hourlyStepsBackfilledKey)
                 }
             }
+            writingBack = true
             if !repairingHistory { try await writeBack(whoopStore: store) }
             // Average, peak and Effort for the window's Apple Health workouts (recipe AI-16's fill, run
             // for every sync so a new Watch workout or a later band offload is reflected). Best-effort:
@@ -1179,7 +1193,7 @@ final class HealthKitBridge: ObservableObject {
             // have written are not there. Clearing the window means `window <= lastSyncDays` cannot hold.
             lastSyncDays = 0
             reportFailure(error, owing: .sync)
-            return false
+            return refuse(writingBack ? .writeBackFailed : .importFailed, HealthSyncStats.describe(error))
         }
     }
 
