@@ -315,6 +315,10 @@ public enum AnalysisRecipe {
     // soon after it that the strap scored asleep, is not kept as sleep, however close to the night it ends
     // (`SleepStager.bandDeniesEvening`). The full rebuild detects
     // every night again; a night the wearer edited or deleted stays as it was.
+    // AI-40 also carries (2026-12-03, fork): a confirmed activity suggestion, saved with the suggestion's average
+    // heart rate and no Effort, is a candidate of the recorded fill pass, which used to take only rows without heart
+    // rate (`WorkoutHeartRateFills.fillRecorded`). The full rebuild's fill pass scores the Effort of every such
+    // session whose band trace remains; the heart rate it was saved with is kept and no stored input is rewritten.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

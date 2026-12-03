@@ -197,8 +197,8 @@ public enum WorkoutHeartRateFills {
     /// rows carry no device id, so one namespace keyed by start and sport stands for all of them.
     public static let recordedWorkoutFillNamespace = "noop-recorded"
 
-    /// Computes and stores the heart rate of every recorded or entered workout starting in `[from, to]` that
-    /// was saved without one, from the band's own trace, and removes fills whose trace no longer covers their
+    /// Computes and stores the heart rate and Effort of every recorded, entered or confirmed workout starting in
+    /// `[from, to]` that was saved without one of them, from the band's own trace, and removes fills whose trace no longer covers their
     /// session. A live recording takes its heart rate from the stream; with the link down while it ran it is
     /// saved empty, though the strap kept the trace and hands it over at the next sync. Says what it did.
     public static func fillRecorded(reader: StoreReader, from: Int, to: Int, maxHR: Double,
@@ -220,8 +220,14 @@ public enum WorkoutHeartRateFills {
         // source family and the natural key the overlay looks under, so projecting it here is enough.
         let native = await reader.pagedNativeWorkoutRows(from: from, to: to)
             .map(NativeTrainingProjection.workoutRow)
+        // A row without Effort is a candidate too, not only one without heart rate: a confirmed suggestion is
+        // saved with the suggestion's average heart rate and no Effort (`CoreActivity.answer`), so the heart-rate
+        // test alone left it out here, and `rescoreRecordedEffort` scores only rows that already carry an Effort.
+        // A confirmed swim kept no Effort for good while the strap had its whole trace. The overlay lays a fill
+        // only into empty fields, so the row's own average heart rate stays as it was saved.
         let candidates = Self.oneCandidatePerFillKey((native + rows).filter {
-            WorkoutSource.classify($0.source).isWearerLogged && $0.avgHr == nil && $0.endTs > $0.startTs
+            WorkoutSource.classify($0.source).isWearerLogged && ($0.avgHr == nil || $0.strain == nil)
+                && $0.endTs > $0.startTs
         })
         guard let first = candidates.map(\.startTs).min(),
               let last = candidates.map(\.startTs).max() else { return .untouched }
