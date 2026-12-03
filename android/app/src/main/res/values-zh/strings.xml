@@ -405,6 +405,10 @@
     <string name="health_connect_show_types">显示单项</string>
     <string name="health_connect_hide_types">隐藏单项</string>
     <string name="health_connect_nothing_selected">请至少选择一项要导入的数据。</string>
+    <string name="health_connect_write_vitals">夜间数值</string>
+    <string name="health_connect_write_vitals_detail">静息心率、心率变异性、血氧和呼吸频率</string>
+    <string name="health_connect_write_steps_note">手环只是根据手腕动作估算步数，数字通常偏差较大。WHOOP 5.0 和 MG 会计步。WHOOP 4.0 没有计步器，因此不会写入任何内容。我们不建议开启，尤其是当您的手机或手表已经在计步时。</string>
+    <string name="health_connect_write_stays">关闭后不再添加新条目。已在 Health Connect 中的内容会保留。</string>
     <string name="health_connect_open_settings">在 Health Connect 中更改</string>
     <string name="health_connect_routes_held_back">Health Connect 尚未共享部分锻炼路线。请在 Health Connect 中允许 NOOP 读取锻炼路线，即可在地图上查看。</string>
     <string name="health_connect_category_body_composition">身体成分</string>
@@ -433,7 +437,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">WHOOP 历史数据</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP 手环 (实时蓝牙连线)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">运动轨迹文件 (GPX / TCX / FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">将 NOOP 根据您手环数据计算得出的指标 (如静息心率、HRV、血氧等) 写入系统... respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only NOOP\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">将 NOOP 通过手环测得的数据写入 Health Connect，供其他应用使用。您可以在下方选择写入的内容。导入的数据不会再写回。</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">小米手环</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">添加设备</string>
     <string name="l10n_devices_screen_battery_4a9be042">设备电量</string>

@@ -29,4 +29,10 @@ final class HealthConnectionPolicyTests: XCTestCase {
         XCTAssertTrue(asks(true, true, false, true))
         XCTAssertFalse(asks(true, false, false, false))
     }
+
+    func testOnlyASignatureWithoutHealthCountsAsMissing() {
+        XCTAssertTrue(HealthConnectionPolicy.signatureLacksHealth(
+            errorText: "Missing com.apple.developer.healthkit entitlement."))
+        XCTAssertFalse(HealthConnectionPolicy.signatureLacksHealth(errorText: "Authorization not determined"))
+    }
 }

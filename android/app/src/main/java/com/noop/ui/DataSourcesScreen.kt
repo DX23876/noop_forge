@@ -70,6 +70,7 @@ import com.noop.data.Metric
 import com.noop.data.PairedDeviceRow
 import com.noop.data.SourceKind
 import com.noop.ble.PuffinExperiment
+import com.noop.core.CoreHealthWrite
 import com.noop.ingest.AppleHealthImporter
 import com.noop.ingest.HealthConnectImporter
 import com.noop.ingest.HealthConnectWriter
@@ -404,11 +405,13 @@ fun DataSourcesScreen(vm: AppViewModel) {
         // #1525: this prompt already included VO2 max, so whatever the answer was, do not ask again
         // through the targeted one-shot below.
         NoopPrefs.setHcVo2MaxAsked(context, true)
-        if (granted.containsAll(HealthConnectWriter.PERMISSIONS)) {
-            vm.writebackHealthConnectNow()
-        } else {
-            vm.setHcWriteback(false)
-            Toast.makeText(context, "Health Connect write access not granted.", Toast.LENGTH_LONG).show()
+        scope.launch {
+            if (granted.containsAll(HealthConnectWriter.permissions(CoreHealthWrite.enabled(context)))) {
+                vm.writebackHealthConnectNow()
+            } else {
+                vm.setHcWriteback(false)
+                Toast.makeText(context, "Health Connect write access not granted.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -442,22 +445,28 @@ fun DataSourcesScreen(vm: AppViewModel) {
             // would mean every existing user, who granted the older set, fails `containsAll` and gets
             // re-prompted — and blocks their whole writeback until they accept. Out of the gate, a decline
             // costs only VO2 max, whose records are written in their own attempt.
-            if (granted.containsAll(HealthConnectWriter.PERMISSIONS + HealthConnectWriter.EXERCISE_PERMISSIONS)) {
+            // Only what the wearer left switched on is asked for (`CoreHealthWrite`).
+            val kinds = CoreHealthWrite.enabled(context)
+            val workouts = CoreHealthWrite.WORKOUTS in kinds
+            val exercise = if (workouts) HealthConnectWriter.EXERCISE_PERMISSIONS else emptySet()
+            val route = if (workouts) HealthConnectWriter.EXERCISE_ROUTE_PERMISSIONS else emptySet()
+            val weight = if (CoreHealthWrite.WEIGHT in kinds) HealthConnectWriter.WEIGHT_PERMISSIONS else emptySet()
+            if (granted.containsAll(HealthConnectWriter.permissions(kinds) + exercise)) {
                 // #1525: this branch is where an existing install lands — it granted everything that
                 // existed at the time, so it never reaches the launcher below and would never be offered
                 // VO2 max. Ask exactly once, then write regardless of the answer.
                 // VO2 max is no longer exported (phase 3, Q76), so it is never asked for on its own.
                 val askVo2 = false
-                val askRoute = !granted.containsAll(HealthConnectWriter.EXERCISE_ROUTE_PERMISSIONS) &&
+                val askRoute = !granted.containsAll(route) &&
                     !NoopPrefs.hcRouteAsked(context)
                 // Weigh-ins typed into NOOP (2026-11-26), asked once like VO2 max: a decline costs only them.
-                val askWeight = !granted.containsAll(HealthConnectWriter.WEIGHT_PERMISSIONS) &&
+                val askWeight = !granted.containsAll(weight) &&
                     !NoopPrefs.hcWeightAsked(context)
                 if (askVo2 || askRoute || askWeight) {
                     hcVo2MaxPermissionLauncher.launch(
                         (if (askVo2) HealthConnectWriter.VO2MAX_PERMISSIONS else emptySet()) +
-                            (if (askRoute) HealthConnectWriter.EXERCISE_ROUTE_PERMISSIONS else emptySet()) +
-                            (if (askWeight) HealthConnectWriter.WEIGHT_PERMISSIONS else emptySet()),
+                            (if (askRoute) route else emptySet()) +
+                            (if (askWeight) weight else emptySet()),
                     )
                 } else {
                     vm.writebackHealthConnectNow()
@@ -467,11 +476,47 @@ fun DataSourcesScreen(vm: AppViewModel) {
                 // back too (the launcher-result handler stays keyed on the vital PERMISSIONS, so
                 // exercise writeback is opt-in + non-fatal if the user declines it). v1.71 / #412.
                 hcWritePermissionLauncher.launch(
-                    HealthConnectWriter.PERMISSIONS + HealthConnectWriter.EXERCISE_PERMISSIONS +
-                        HealthConnectWriter.VO2MAX_PERMISSIONS + HealthConnectWriter.EXERCISE_ROUTE_PERMISSIONS +
-                        HealthConnectWriter.WEIGHT_PERMISSIONS,
+                    HealthConnectWriter.permissions(kinds) + exercise + HealthConnectWriter.VO2MAX_PERMISSIONS +
+                        route + weight,
                 )
             }
+        }
+    }
+
+    // The steps switch asks for its own permission and goes back off when it is declined, so it never claims
+    // what does not happen.
+    var hcKinds by remember { mutableStateOf(emptyList<CoreHealthWrite.Kind>()) }
+    var hcWriteKinds by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(Unit) {
+        hcKinds = withContext(Dispatchers.IO) { CoreHealthWrite.kinds() }
+        hcWriteKinds = CoreHealthWrite.enabled(context, hcKinds)
+    }
+    fun setWriteKind(kind: String, on: Boolean) {
+        NoopPrefs.setHcWriteKind(context, kind, on)
+        hcWriteKinds = CoreHealthWrite.enabled(context, hcKinds)
+    }
+    val hcStepsPermissionLauncher = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract(),
+    ) { granted ->
+        if (granted.containsAll(HealthConnectWriter.STEPS_PERMISSIONS)) {
+            vm.writebackHealthConnectNow()
+        } else {
+            setWriteKind(CoreHealthWrite.STEPS, false)
+            Toast.makeText(context, context.getString(R.string.cx_hc_not_granted), Toast.LENGTH_LONG).show()
+        }
+    }
+    fun switchWriteKind(kind: String, on: Boolean) {
+        setWriteKind(kind, on)
+        when {
+            !on -> Unit
+            kind == CoreHealthWrite.STEPS -> scope.launch {
+                val granted = runCatching {
+                    HealthConnectImporter.client(context).permissionController.getGrantedPermissions()
+                }.getOrDefault(emptySet())
+                if (granted.containsAll(HealthConnectWriter.STEPS_PERMISSIONS)) vm.writebackHealthConnectNow()
+                else hcStepsPermissionLauncher.launch(HealthConnectWriter.STEPS_PERMISSIONS)
+            }
+            else -> startWriteback()
         }
     }
 
@@ -821,6 +866,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
                         },
                     )
                 }
+                if (hcWriteback) HealthConnectWriteSwitches(hcKinds, hcWriteKinds, ::switchWriteKind)
                 // #660: surface the last writeback OUTCOME so a silently-failing share (revoked
                 // permission, provider error) is visible instead of a healthy-looking toggle. Only
                 // while enabled and after at least one attempt (empty status = never tried).

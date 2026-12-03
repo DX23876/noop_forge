@@ -57,6 +57,13 @@ final class StrapStepExportTests: XCTestCase {
         _ = try await store.insert(Streams(steps: walk(day + 36_000, seconds: 450)), deviceId: "my-whoop")
         let days = try await changed(store, now: day + 36_450)
         XCTAssertEqual(days[0].slots.map(\.startTs), [day + 36_000])
+
+        // Nothing more arrives from the strap: the slot is still written once it is over, and only once.
+        let later = try await changed(store, now: day + 40_000, written: [days[0].day: days[0].witness])
+        let closed = try XCTUnwrap(later.first)
+        XCTAssertEqual(closed.slots.map(\.startTs), [day + 36_000, day + 36_300])
+        let done = try await changed(store, now: day + 40_000, written: [closed.day: closed.witness])
+        XCTAssertEqual(done, [])
     }
 
     func testAStrapWithoutAStepStreamPlansNoSteps() async throws {

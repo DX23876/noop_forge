@@ -3,6 +3,7 @@ import StrandDesign
 import WhoopStore
 import Foundation
 import StrandImport
+import StrandCore
 
 // MARK: - Apple Health (per-source page) — locked component system
 //
@@ -71,6 +72,9 @@ struct AppleHealthView: View {
         case .tenYears: return String(localized: "10 years")
         }
     }
+    /// The night values' switch: while it is off, nothing rebuilds their history in Apple Health either.
+    @AppStorage(HealthWriteKind.vitals.storageKey) private var writeVitals = HealthWriteKind.vitals.isOnByDefault
+    @AppStorage(HealthWriteKind.heartRate.storageKey) private var writeHeartRate = HealthWriteKind.heartRate.isOnByDefault
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
     /// kg value → the active mass unit, full string with label (e.g. "74.5 kg" / "164.2 lb").
     private func massLabel(_ kg: Double) -> String { UnitFormatter.massFromKilograms(kg, system: unitSystem) }
@@ -464,7 +468,7 @@ struct AppleHealthView: View {
     private var liveSyncFooter: some View {
         switch health.auth {
         case .unknown, .denied:
-            Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, steps, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
+            Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
                 .settingsCaption()
         case .authorized:
             Text("Import all Apple Health history once to make older values available to the Coach. Later syncs only refresh recent changes. Missing a metric like weight? Tap Refresh permissions to grant data types added in a later update. To fully disconnect, use Settings › Health › Data Access & Devices › NOOP.")
@@ -502,7 +506,7 @@ struct AppleHealthView: View {
 
                 case .unknown, .denied:
                     if !forge {
-                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, steps, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
+                    Text("Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on \(Platform.deviceNounPhrase).")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -632,7 +636,7 @@ struct AppleHealthView: View {
                             }
                             .buttonStyle(.bordered)
                             .tint(StrandPalette.metricCyan)
-                            .disabled(health.syncing || health.fullHistoryImporting)
+                            .disabled(health.syncing || health.fullHistoryImporting || !writeVitals)
                         }
                     }
 
@@ -657,6 +661,9 @@ struct AppleHealthView: View {
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                     }
+
+                    Divider().overlay(StrandPalette.hairline)
+                    AppleHealthWriteSwitches()
 
                     Divider().overlay(StrandPalette.hairline)
                     VStack(alignment: .leading, spacing: 8) {
@@ -721,7 +728,7 @@ struct AppleHealthView: View {
                             }
                             .buttonStyle(.bordered)
                             .tint(StrandPalette.metricCyan)
-                            .disabled(health.syncing)
+                            .disabled(health.syncing || !writeHeartRate)
                         }
                     }
                 }

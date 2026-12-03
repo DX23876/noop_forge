@@ -935,6 +935,24 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_HC_WEIGHT_ASKED, asked).apply()
     }
 
+    /** One switch per kind written to Health Connect ([com.noop.core.CoreHealthWrite]), under the master switch. */
+    private const val KEY_HC_WRITE_KIND = "noop.hcWrite."
+    fun hcWriteKind(context: Context, kind: String, onByDefault: Boolean): Boolean =
+        of(context).getBoolean(KEY_HC_WRITE_KIND + kind, onByDefault)
+    fun setHcWriteKind(context: Context, kind: String, on: Boolean) {
+        of(context).edit().putBoolean(KEY_HC_WRITE_KIND + kind, on).apply()
+    }
+
+    /** Local day to the witness its strap steps were last written under, as JSON. */
+    private const val KEY_HC_STEPS_WRITTEN = "noop.hcStepsWritten"
+    fun hcStepsWritten(context: Context): Map<String, String> = runCatching {
+        val json = org.json.JSONObject(of(context).getString(KEY_HC_STEPS_WRITTEN, null) ?: "{}")
+        json.keys().asSequence().associateWith(json::getString)
+    }.getOrDefault(emptyMap())
+    fun setHcStepsWritten(context: Context, written: Map<String, String>) {
+        of(context).edit().putString(KEY_HC_STEPS_WRITTEN, org.json.JSONObject(written).toString()).apply()
+    }
+
     /** Like [hcVo2MaxAsked], for the GPS route permission: asked once, a decline is respected. */
     fun hcRouteAsked(context: Context): Boolean = of(context).getBoolean(KEY_HC_ROUTE_ASKED, false)
 

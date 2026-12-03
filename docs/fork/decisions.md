@@ -2830,3 +2830,22 @@ are unchanged. The macOS target keeps `NOOP Staging.app`: renaming it would leav
 new one in /Applications, and #2514 is about the phone.
 
 **Analysis migration required: no** — diagnostics and a bundle name; nothing derived changes.
+
+## 2026-12-03 — What NOOP writes to Apple Health and Health Connect is switched per kind, steps start off
+
+Sleep, heart rate, vitals, workouts, weight and steps each have their own write switch, one list for both
+platforms (`HealthWriteKind` in StrandCore; Android reads it through `health.writeKinds`). Everything written
+before stays on; steps start off, and the step permission is asked for only when that switch goes on. The
+text under it says why it is not recommended: a strap estimates steps, a WHOOP 4.0 has no counter at all, and
+the phone's own count is usually closer.
+
+A switched-off kind stops new writing. It does not delete what was shared before. On Android an edited
+workout leaves its old shared copy alone while workouts are off, because a replacement would not follow.
+
+The last step slot of a day is held back until a later one confirms it, so a walk in progress is not shared
+as a half value; `StrapStepExport` keeps a witness for it so the slot is not lost either.
+
+The Apple Health card in setup appears only when the installed signature really carries the HealthKit
+entitlement. The profile alone did not prove it, so the app also asks HealthKit once and reads the error.
+
+**Analysis migration required: no** — sharing only; nothing derived changes.

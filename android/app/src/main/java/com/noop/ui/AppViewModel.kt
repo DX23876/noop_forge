@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.core.CoreHealthWrite
 import com.noop.core.CoreFitness
 
 import com.noop.core.CoreHevyImport
@@ -2826,7 +2827,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // only when the start MOVED would leave a stale distance record when a same-start edit clears or
             // drops the distance (writeExercise upserts the session but writes no distance record to
             // overwrite it), or a moved-start record orphaned.
-            if (_hcWriteback.value) {
+            // While workouts are switched off, the old copy stays as it is instead of being deleted unreplaced.
+            if (_hcWriteback.value && CoreHealthWrite.WORKOUTS in CoreHealthWrite.enabled(appContext)) {
                 runCatching {
                     replacing?.let { HealthConnectWriter.deleteExercise(appContext, it.startTs) }
                     HealthConnectWriter.writeExercise(appContext, row, WorkoutSport.exerciseTypeForName(row.sport))

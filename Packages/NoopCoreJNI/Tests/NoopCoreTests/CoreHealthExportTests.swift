@@ -1,5 +1,6 @@
 import XCTest
 @testable import NoopCore
+import WhoopProtocol
 import WhoopStore
 
 /// Android's Health Connect export asks the core which records changed (`health.planExports`), the ledger Apple's
@@ -59,5 +60,52 @@ final class CoreHealthExportTests: XCTestCase {
         try await store.commitHealthExports(apple)
         let android = try await plan(store, [("noop-rhr-2026-11-25", "rhr|1|52")])
         XCTAssertEqual(android.map(\.needsSave), [true], "the Apple Health row is a different record")
+    }
+
+    private struct Steps: Decodable {
+        struct Slot: Decodable, Equatable { let id: String; let startTs: Int; let endTs: Int; let steps: Int }
+        struct Day: Decodable { let day: String; let witness: String; let slots: [Slot]; let retired: [String] }
+        let days: [Day]
+    }
+
+    private func steps(_ store: WhoopStore, now: Int, written: [String: String] = [:]) async throws -> [Steps.Day] {
+        let answer = await CoreHealthExport.steps(store: store, args: [
+            "deviceId": "my-whoop", "ticksPerStep": 1.0, "fromTs": 1_760_918_400, "nowTs": now,
+            "written": written, "timeZone": "GMT"])
+        return try JSONDecoder().decode(Steps.self, from: Data(answer.utf8)).days
+    }
+
+    func testStepsArePlannedPerSlotAndASlotThatLostThemIsRetired() async throws {
+        let store = try await WhoopStore.inMemory()
+        let start = 1_760_918_400 + 36_000
+        _ = try await store.insert(Streams(steps: (0..<300).map {
+            StepSample(ts: start + $0, counter: 2 * $0, activityClass: 1)
+        }), deviceId: "my-whoop")
+        let first = try await steps(store, now: start + 3_600)
+        XCTAssertEqual(first.map(\.day), ["2025-10-20"])
+        XCTAssertEqual(first[0].slots, [.init(id: "noop-steps-\(start)", startTs: start, endTs: start + 300, steps: 598)])
+        XCTAssertEqual(first[0].retired, [])
+
+        // An earlier export of this day also wrote a slot that holds no steps any more, and one of another day.
+        await commit(store, try await plan(store, [("noop-steps-\(start)", "a"), ("noop-steps-\(start + 600)", "b"),
+                                                   ("noop-steps-\(start - 86_400)", "c")]))
+        let again = try await steps(store, now: start + 3_600)
+        XCTAssertEqual(again[0].retired, ["noop-steps-\(start + 600)"])
+        _ = await CoreHealthExport.invalidate(store: store, args: ["ids": ["noop-steps-\(start + 600)"]])
+        let cleared = try await steps(store, now: start + 3_600)
+        XCTAssertEqual(cleared[0].retired, [])
+
+        let unchanged = try await steps(store, now: start + 3_600, written: [first[0].day: first[0].witness])
+        XCTAssertTrue(unchanged.isEmpty)
+    }
+
+    func testTheWearerCanSwitchEveryKindAndStepsStartOff() throws {
+        struct Answer: Decodable {
+            struct Kind: Decodable { let id: String; let onByDefault: Bool }
+            let kinds: [Kind]
+        }
+        let kinds = try JSONDecoder().decode(Answer.self, from: Data(CoreHealthExport.kinds().utf8)).kinds
+        XCTAssertEqual(kinds.map(\.id), ["sleep", "heartRate", "vitals", "workouts", "weight", "steps"])
+        XCTAssertEqual(kinds.filter { !$0.onByDefault }.map(\.id), ["steps"])
     }
 }

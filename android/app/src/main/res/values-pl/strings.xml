@@ -408,6 +408,10 @@
     <string name="health_connect_show_types">Pokaż pojedyncze typy</string>
     <string name="health_connect_hide_types">Ukryj pojedyncze typy</string>
     <string name="health_connect_nothing_selected">Wybierz co najmniej jedną rzecz do importu.</string>
+    <string name="health_connect_write_vitals">Wartości nocne</string>
+    <string name="health_connect_write_vitals_detail">Tętno spoczynkowe, zmienność rytmu, tlen we krwi i częstość oddechów</string>
+    <string name="health_connect_write_steps_note">Opaska tylko szacuje kroki na podstawie ruchu nadgarstka, a wynik zwykle mocno odbiega od prawdy. Liczą je WHOOP 5.0 i MG. WHOOP 4.0 nie ma licznika kroków, więc nic nie jest zapisywane. Nie polecamy tego, zwłaszcza jeśli telefon lub zegarek już liczy kroki.</string>
+    <string name="health_connect_write_stays">Po wyłączeniu nie pojawiają się nowe wpisy. To, co już jest w Health Connect, zostaje.</string>
     <string name="health_connect_open_settings">Zmień w Health Connect</string>
     <string name="health_connect_routes_held_back">Health Connect nie udostępnił jeszcze niektórych tras treningów. Zezwól NOOP na trasy ćwiczeń w Health Connect, aby zobaczyć je na mapie.</string>
     <string name="health_connect_category_body_composition">Skład ciała</string>
@@ -436,7 +440,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">Historia WHOOP</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Pasek WHOOP (na żywo BLE)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Plik ćwiczeń (GPX / TCX / FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Zapisz wskaźniki obliczone przez NOOP na podstawie paska (tętno spoczynkowe, HRV, SpO₂, respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only NOOP\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Zapisuje w Health Connect to, co NOOP mierzy Twoją opaską, aby inne aplikacje mogły z tego korzystać. Poniżej wybierasz, co jest zapisywane. Zaimportowane dane nigdy nie są odsyłane.</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Dodaj urządzenie</string>
     <string name="l10n_devices_screen_battery_4a9be042">Bateria</string>

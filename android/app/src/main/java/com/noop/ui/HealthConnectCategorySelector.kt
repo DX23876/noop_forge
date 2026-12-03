@@ -157,7 +157,7 @@ internal fun HealthConnectCategorySelector(
 }
 
 @Composable
-private fun SelectorSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun SelectorSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,

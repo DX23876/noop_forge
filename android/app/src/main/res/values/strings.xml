@@ -541,6 +541,10 @@
     <string name="health_connect_show_types">Show single types</string>
     <string name="health_connect_hide_types">Hide single types</string>
     <string name="health_connect_nothing_selected">Pick at least one thing to import.</string>
+    <string name="health_connect_write_vitals">Night values</string>
+    <string name="health_connect_write_vitals_detail">Resting heart rate, heart rate variability, blood oxygen and breathing rate</string>
+    <string name="health_connect_write_steps_note">The strap only estimates steps from how your wrist moves, and the number is usually well off. WHOOP 5.0 and MG count them. A WHOOP 4.0 has no step counter, so nothing is written. We do not recommend this, least of all when your phone or watch already counts your steps.</string>
+    <string name="health_connect_write_stays">Switching something off stops new entries. What is already in Health Connect stays there.</string>
     <string name="health_connect_open_settings">Change in Health Connect</string>
     <string name="health_connect_routes_held_back">Health Connect has not shared some workout routes yet. Allow exercise routes for NOOP in Health Connect to see them on the map.</string>
     <string name="health_connect_category_body_composition">Body composition</string>
@@ -569,7 +573,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">WHOOP History</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">WHOOP Strap (Live BLE)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Workout file (GPX / TCX / FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Write the metrics NOOP computes from your strap (resting HR, HRV, SpO₂, respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only NOOP\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Write what NOOP measures with your strap into Health Connect so other apps can use it. Choose below what is written. Imported data is never echoed back.</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Add a device</string>
     <string name="l10n_devices_screen_battery_4a9be042">Battery</string>

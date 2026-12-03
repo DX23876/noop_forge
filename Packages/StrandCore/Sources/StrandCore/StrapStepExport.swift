@@ -47,9 +47,11 @@ public enum StrapStepExport {
             let witness = "\(lo)|\(owner)|\(revision.inputRevision)|\(revision.deviceRevision)|\(ticksPerStep)"
             if written[day] == witness { continue }
             let samples = try await store.stepSamples(deviceId: owner, from: lo, to: hi - 1, limit: Int.max)
-            let slots = StepsCounter.slots(samples, ticksPerStep: ticksPerStep, slotSeconds: slotSeconds)
-                .filter { $0.startTs + slotSeconds <= nowTs }
-            changed.append(Day(day: day, startTs: lo, endTs: hi, witness: witness, slots: slots))
+            let counted = StepsCounter.slots(samples, ticksPerStep: ticksPerStep, slotSeconds: slotSeconds)
+            let slots = counted.filter { $0.startTs + slotSeconds <= nowTs }
+            // A held-back slot is still owed even if the strap sends nothing more, so the day is read again.
+            changed.append(Day(day: day, startTs: lo, endTs: hi,
+                               witness: slots.count == counted.count ? witness : witness + "|open", slots: slots))
         }
         return changed
     }

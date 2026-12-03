@@ -1491,6 +1491,12 @@ private struct OnboardingAppleHealthConnect: View {
     @EnvironmentObject private var health: HealthKitBridge
 
     var body: some View {
+        // Nothing to connect on a build Apple Health refuses: the card is left out.
+        card.task { await health.checkSignatureAllowsHealth() }
+    }
+
+    @ViewBuilder
+    private var card: some View {
         switch health.auth {
         case .unavailable, .entitlementMissing:
             EmptyView()

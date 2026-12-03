@@ -408,6 +408,10 @@
     <string name="health_connect_show_types">Mostrar tipos individuais</string>
     <string name="health_connect_hide_types">Ocultar tipos individuais</string>
     <string name="health_connect_nothing_selected">Escolha pelo menos um dado para importar.</string>
+    <string name="health_connect_write_vitals">Valores noturnos</string>
+    <string name="health_connect_write_vitals_detail">Frequência cardíaca em repouso, variabilidade, oxigénio no sangue e frequência respiratória</string>
+    <string name="health_connect_write_steps_note">A bracelete apenas estima os passos pelo movimento do pulso, e o número costuma ficar bastante longe do real. O WHOOP 5.0 e o MG contam-nos. Um WHOOP 4.0 não tem contador de passos, por isso nada é escrito. Não recomendamos, sobretudo se o telemóvel ou relógio já conta os passos.</string>
+    <string name="health_connect_write_stays">Ao desligar algo, deixam de ser acrescentadas novas entradas. O que já está no Health Connect fica lá.</string>
     <string name="health_connect_open_settings">Alterar no Health Connect</string>
     <string name="health_connect_routes_held_back">O Health Connect ainda não partilhou alguns percursos de treino. Permita os percursos de exercício para o NOOP no Health Connect para os ver no mapa.</string>
     <string name="health_connect_category_body_composition">Composição corporal</string>
@@ -436,7 +440,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">Histórico do WHOOP</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Correia WHOOP (BLE em direto)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Ficheiro de treino (GPX/TCX/FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Escrever as métricas que o NOOP calcula a partir da tua bracelete (FC em repouso, VFC, SpO₂, respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only NOOP\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Escreve no Health Connect o que o NOOP mede com a bracelete, para que outras apps o possam usar. Escolha abaixo o que é escrito. Os dados importados nunca são devolvidos.</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Banda</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Adicionar um dispositivo</string>
     <string name="l10n_devices_screen_battery_4a9be042">Bateria</string>

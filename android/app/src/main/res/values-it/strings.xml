@@ -512,6 +512,10 @@
     <string name="health_connect_show_types">Mostra i singoli tipi</string>
     <string name="health_connect_hide_types">Nascondi i singoli tipi</string>
     <string name="health_connect_nothing_selected">Scegli almeno un dato da importare.</string>
+    <string name="health_connect_write_vitals">Valori notturni</string>
+    <string name="health_connect_write_vitals_detail">Frequenza a riposo, variabilità, ossigeno nel sangue e frequenza respiratoria</string>
+    <string name="health_connect_write_steps_note">La fascia stima soltanto i passi dal movimento del polso, e il numero di solito è parecchio lontano dal vero. Li contano WHOOP 5.0 e MG. Un WHOOP 4.0 non ha un contapassi, quindi non viene scritto nulla. Non lo consigliamo, soprattutto se il tuo telefono o orologio conta già i passi.</string>
+    <string name="health_connect_write_stays">Disattivando qualcosa non si aggiungono nuove voci. Ciò che è già in Health Connect resta lì.</string>
     <string name="health_connect_open_settings">Modifica in Health Connect</string>
     <string name="health_connect_routes_held_back">Health Connect non ha ancora condiviso alcuni percorsi di allenamento. Consenti a NOOP i percorsi di esercizio in Health Connect per vederli sulla mappa.</string>
     <string name="health_connect_category_body_composition">Composizione corporea</string>
@@ -540,7 +544,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">Cronologia WHOOP</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Fascia WHOOP (BLE in diretta)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">File di allenamento (GPX / TCX / FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Scrivi le metriche che NOOP calcola dalla tua fascia (FC a riposo, HRV, SpO₂, respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only NOOP\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Scrive in Health Connect ciò che NOOP misura con la tua fascia, così altre app possono usarlo. Scegli sotto cosa viene scritto. I dati importati non vengono mai rimandati indietro.</string>
     <string name="l10n_data_sources_screen_xiaomi_mi_band_edeab3bc">Xiaomi Mi Band</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Aggiungi un dispositivo</string>
     <string name="l10n_devices_screen_battery_4a9be042">Batteria</string>

@@ -224,6 +224,7 @@ final class HealthKitBridge: ObservableObject {
             where !HealthKitBridge.writeDenied.contains(id) {
             if let t = HKObjectType.quantityType(forIdentifier: id) { s.insert(t) }
         }
+        if HealthWriteKind.steps.isOn(), let steps = HKQuantityType.quantityType(forIdentifier: .stepCount) { s.insert(steps) }
         if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { s.insert(sleep) }
         s.insert(HKObjectType.workoutType())
         s.insert(HKSeriesType.workoutRoute())
@@ -277,11 +278,11 @@ final class HealthKitBridge: ObservableObject {
     /// makes that structural: a read-only id added to a write list by mistake is dropped from the ask
     /// instead of bricking launch, turning a ship-and-crash into a no-op.
     private static let writeDenied: Set<HKQuantityTypeIdentifier> = [.appleSleepingWristTemperature]
-    // High-res write-back shares: the continuous 1-minute HR stream, the strap's steps, and the
-    // energy/distance samples attached to written workouts. Kept separate from the four nightly-vital ids so the permission
+    // High-res write-back shares: the continuous 1-minute HR stream and the energy/distance samples attached
+    // to written workouts. Steps join the ask only while their switch is on (`writeTypes`). Kept separate from the four nightly-vital ids so the permission
     // expansion and each independently-authorized writer remain explicit.
     private static let highResQuantityWriteIds: [HKQuantityTypeIdentifier] = [
-        .heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .stepCount
+        .heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling
     ]
     // Weight write-back: the user's own PROFILE edit, not strap-derived data — see `writeWeight` below.
     // Kept as its own array for the same reason as `highResQuantityWriteIds`: `legacyCoreWriteTypes`
@@ -309,7 +310,10 @@ final class HealthKitBridge: ObservableObject {
     /// `writeTypes` applies `writeDenied`, so forbidden share types never expand the request.
     private var authorizationTypeSignature: String {
         let reads = readTypes.map { "read:" + $0.identifier }
+        // The steps switch asks by itself (`allowWritingSteps`); as part of the fingerprint it would read all of
+        // Health's history again every time it is flipped.
         let writes = writeTypes.map { "write:" + $0.identifier }
+            .filter { $0 != "write:" + HKQuantityTypeIdentifier.stepCount.rawValue }
         return (reads + writes).sorted().joined(separator: ",")
     }
 
@@ -400,13 +404,35 @@ final class HealthKitBridge: ObservableObject {
             // re-signed build whose signature does not fit the app lands here too, and the error is
             // what tells that apart from a person who said no.
             HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error))
-            auth = .denied
+            auth = HealthConnectionPolicy.signatureLacksHealth(errorText: error.localizedDescription)
+                ? .entitlementMissing : .denied
         }
         // First successful grant in this process: arm the live HealthKit stream so a watch-only user
         // gets continuous ingestion (new SDNN/RHR/sleep/etc. land within the hour) instead of only on
         // app foreground. Guarded inside enableLiveDelivery on auth == .authorized, so the .denied path
         // above is a no-op.
         enableLiveDelivery()
+    }
+
+    /// Ask for the one type the steps switch needs. True when Apple Health lets NOOP write steps; HealthKit shows
+    /// its sheet only the first time, so an earlier refusal can only be changed in Health's own settings.
+    func allowWritingSteps() async -> Bool {
+        guard auth == .authorized, let steps = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return false }
+        do { try await store.requestAuthorization(toShare: [steps], read: []) }
+        catch { HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error)) }
+        return store.authorizationStatus(for: steps) == .sharingAuthorized
+    }
+
+    /// Whether the app's own signature lets it reach Apple Health. The provisioning profile can allow it while the
+    /// tool that signed the app left the permission out; only HealthKit knows, and this question shows no sheet.
+    func checkSignatureAllowsHealth() async {
+        guard auth == .unknown, HKHealthStore.isHealthDataAvailable() else { return }
+        do { _ = try await store.statusForAuthorizationRequest(toShare: writeTypes, read: readTypes) }
+        catch {
+            guard auth == .unknown, HealthConnectionPolicy.signatureLacksHealth(errorText: error.localizedDescription) else { return }
+            HealthSyncStats.recordAuthorizationError(HealthSyncStats.describe(error))
+            auth = .entitlementMissing
+        }
     }
 
     /// The share status of every write type, read off the main actor: each is a synchronous round trip to healthd.
@@ -426,6 +452,7 @@ final class HealthKitBridge: ObservableObject {
     /// authorized all of our write types, treat the bridge as `.authorized`. This only reads
     /// status, so no system permission sheet is shown.
     func refreshAuthIfPreviouslyGranted() async {
+        await checkSignatureAllowsHealth()
         guard auth == .unknown, HKHealthStore.isHealthDataAvailable() else { return }
         // Share authorization is per type. Resume when at least one write type is granted so a person
         // who intentionally declined (for example) workouts still gets sleep/vitals exported after a
@@ -1442,7 +1469,9 @@ final class HealthKitBridge: ObservableObject {
 
         var firstError: Error?
         var reportEntries: [HealthWritebackReport.Entry] = []
-        func attempt(_ id: String, types: [HKObjectType], _ op: () async throws -> Int) async {
+        // A kind switched off is skipped whole, so what it still owes stays pending until it is switched on again.
+        func attempt(_ id: String, _ kind: HealthWriteKind?, types: [HKObjectType], _ op: () async throws -> Int) async {
+            guard kind?.isOn() ?? true else { return }
             let authorized = types.filter { store.authorizationStatus(for: $0) == .sharingAuthorized }.count
             do {
                 let count = try await op()
@@ -1464,7 +1493,7 @@ final class HealthKitBridge: ObservableObject {
             HKQuantityType.quantityType(forIdentifier: .oxygenSaturation),
             HKQuantityType.quantityType(forIdentifier: .respiratoryRate),
         ].compactMap { $0 }
-        await attempt("Vitals", types: vitalTypes) {
+        await attempt("Vitals", .vitals, types: vitalTypes) {
             let recent = try await writeVitals(whoopStore: whoopStore, fromDay: Self.dayString(fromDate), toDay: Self.dayString(now), sessions: sessions, holdingDays: openDays)
             guard let change = changes.first(where: { $0.kind == "vitals" }) else { return recent }
             let formatter = DateFormatter(); formatter.dateFormat = "yyyy-MM-dd"
@@ -1481,7 +1510,7 @@ final class HealthKitBridge: ObservableObject {
         }
         for kind in ["weight", "waist"] {
             let id: HKQuantityTypeIdentifier = kind == "weight" ? .bodyMass : .waistCircumference
-            await attempt(kind == "weight" ? "Weight" : "Waist", types: [HKQuantityType.quantityType(forIdentifier: id)].compactMap { $0 }) {
+            await attempt(kind == "weight" ? "Weight" : "Waist", kind == "weight" ? .weight : nil, types: [HKQuantityType.quantityType(forIdentifier: id)].compactMap { $0 }) {
                 let change = changes.first { $0.kind == kind }
                 let count = try await writeBodyMeasurements(kind: kind, change: change, whoopStore: whoopStore, fromTs: fromTs, toTs: nowTs)
                 if let change, let type = HKQuantityType.quantityType(forIdentifier: id),
@@ -1492,7 +1521,7 @@ final class HealthKitBridge: ObservableObject {
                 return count + (kind == "weight" ? try await flushPendingProfileWeights() : 0)
             }
         }
-        await attempt("Sleep", types: [HKObjectType.categoryType(forIdentifier: .sleepAnalysis)].compactMap { $0 }) {
+        await attempt("Sleep", .sleep, types: [HKObjectType.categoryType(forIdentifier: .sleepAnalysis)].compactMap { $0 }) {
             let count = try await writeSleep(sessions: sessions, whoopStore: whoopStore, fromTs: sleepFrom, toTs: nowTs, holdingStarts: openStarts)
             guard let change = changes.first(where: { $0.kind == "sleep" }) else { return count }
             let lo = max(0, change.fromTs - 2 * 86_400), hi = min(nowTs, change.toTs + 2 * 86_400)
@@ -1511,10 +1540,10 @@ final class HealthKitBridge: ObservableObject {
                openStarts.allSatisfy({ $0 < lo || $0 > hi }) { try await whoopStore.acknowledgeHealthExport(change) }
             return count + historical
         }
-        await attempt("Beat-to-beat", types: [HKSeriesType.heartbeat()]) {
+        await attempt("Beat-to-beat", .vitals, types: [HKSeriesType.heartbeat()]) {
             try await writeHeartbeats(whoopStore: whoopStore, sessions: sessions)
         }
-        await attempt("Heart rate", types: [HKQuantityType.quantityType(forIdentifier: .heartRate)].compactMap { $0 }) {
+        await attempt("Heart rate", .heartRate, types: [HKQuantityType.quantityType(forIdentifier: .heartRate)].compactMap { $0 }) {
             let change = changes.first { $0.kind == "heartRate" }
             var current = try await writeHeartRate(whoopStore: whoopStore, fromTs: fromTs, nowTs: nowTs)
             if let change {
@@ -1525,10 +1554,10 @@ final class HealthKitBridge: ObservableObject {
             let migrated = try await continueHeartRateEncodingMigration(whoopStore: whoopStore)
             return current + migrated
         }
-        await attempt("Steps", types: [HKQuantityType.quantityType(forIdentifier: .stepCount)].compactMap { $0 }) {
+        await attempt("Steps", .steps, types: [HKQuantityType.quantityType(forIdentifier: .stepCount)].compactMap { $0 }) {
             try await writeSteps(whoopStore: whoopStore, fromTs: fromTs, nowTs: nowTs)
         }
-        await attempt("Workouts", types: [.workoutType()]) {
+        await attempt("Workouts", .workouts, types: [.workoutType()]) {
             // A correction of stored session energy further back than this pass (recipe AI-13) asks for
             // the Health copies of those sessions to be rewritten too; reach back to it once.
             let rewriteFrom = min(HealthWorkoutRewrite.pendingFrom ?? fromTs, fromTs)
@@ -1669,7 +1698,7 @@ final class HealthKitBridge: ObservableObject {
     private static let pendingProfileWeightsKey = "health.pendingProfileWeights.v1"
 
     private func flushPendingProfileWeights() async throws -> Int {
-        guard let type = HKQuantityType.quantityType(forIdentifier: .bodyMass),
+        guard HealthWriteKind.weight.isOn(), let type = HKQuantityType.quantityType(forIdentifier: .bodyMass),
               store.authorizationStatus(for: type) == .sharingAuthorized else { return 0 }
         let pending = UserDefaults.standard.dictionary(forKey: Self.pendingProfileWeightsKey) as? [String: Double] ?? [:]
         for (day, kg) in pending.sorted(by: { $0.key < $1.key }) {

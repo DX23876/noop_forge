@@ -582,6 +582,8 @@ public enum CoreCall {
         case "health.planExports": return await CoreHealthExport.plan(store: store, args: args)
         case "health.commitExports": return await CoreHealthExport.commit(store: store, args: args)
         case "health.invalidateExports": return await CoreHealthExport.invalidate(store: store, args: args)
+        case "health.writeKinds": return CoreHealthExport.kinds()
+        case "health.stepDays": return await CoreHealthExport.steps(store: store, args: args)
         case "body.deleteWeight":
             let takenAt = (try? await store.bodyWeights(deviceId: WhoopStore.noopWeightSourceId))?
                 .first { $0.id == string("id") }?.takenAt

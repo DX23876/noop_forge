@@ -15,9 +15,11 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RespiratoryRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.units.Mass
+import com.noop.core.CoreHealthWrite
 import com.noop.data.MetricSeriesRow
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Length
@@ -27,6 +29,7 @@ import com.noop.data.WorkoutRow
 import com.noop.location.RoutePoint
 import com.noop.location.RoutePointStore
 import com.noop.ui.NoopPrefs
+import com.noop.ui.ProfileStore
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -92,18 +95,26 @@ object HealthConnectWriter {
     /** How far back to write. Recomputation only ever touches recent nights; 60 days is generous. */
     private const val WINDOW_DAYS = 60L
 
-    private val WRITE_RECORDS: List<KClass<out Record>> = listOf(
-        RestingHeartRateRecord::class,
-        HeartRateVariabilityRmssdRecord::class,
-        OxygenSaturationRecord::class,
-        RespiratoryRateRecord::class,
-        HeartRateRecord::class,
-        SleepSessionRecord::class,
+    /** How far back strap steps are written: the same two weeks as on the iPhone. */
+    private const val STEPS_WINDOW_DAYS = 14L
+
+    private val RECORDS_BY_KIND: Map<String, List<KClass<out Record>>> = mapOf(
+        CoreHealthWrite.VITALS to listOf(
+            RestingHeartRateRecord::class, HeartRateVariabilityRmssdRecord::class,
+            OxygenSaturationRecord::class, RespiratoryRateRecord::class,
+        ),
+        CoreHealthWrite.HEART_RATE to listOf(HeartRateRecord::class),
+        CoreHealthWrite.SLEEP to listOf(SleepSessionRecord::class),
+        CoreHealthWrite.STEPS to listOf(StepsRecord::class),
     )
 
-    /** The write-permission strings the UI must request before calling [write]. */
-    val PERMISSIONS: Set<String> =
-        WRITE_RECORDS.map { HealthPermission.getWritePermission(it) }.toSet()
+    /** The write permissions [kinds] cannot do without. Workouts and weigh-ins ask for theirs on top and go
+     *  without when declined; see [EXERCISE_PERMISSIONS] and [WEIGHT_PERMISSIONS]. */
+    fun permissions(kinds: Set<String>): Set<String> =
+        kinds.flatMap { RECORDS_BY_KIND[it].orEmpty() }.map { HealthPermission.getWritePermission(it) }.toSet()
+
+    /** The one permission the steps switch asks for. */
+    val STEPS_PERMISSIONS: Set<String> = permissions(setOf(CoreHealthWrite.STEPS))
 
     /**
      * #1677: exports are serialized. Three callers can start one - the post-sync hook in WhoopBleClient
@@ -119,7 +130,7 @@ object HealthConnectWriter {
      * Write the last [WINDOW_DAYS] of computed metrics. Returns a [WritebackResult] — the record
      * count PLUS any per-concern failure categories, so a revoked permission no longer looks like a
      * benign "wrote 0" (#660). Persists the outcome via [recordStatus] for the Data Sources UI.
-     * Assumes [PERMISSIONS] are granted (HC throws SecurityException otherwise — caught + categorized).
+     * Assumes [permissions] are granted (HC throws SecurityException otherwise — caught + categorized).
      *
      * [deviceId] must be the registry's ACTIVE strap id (SPINE / #814): a wizard-paired strap banks
      * rows under `whoop-<address>`, so a hardcoded legacy "my-whoop" id reads empty tables and
@@ -179,9 +190,12 @@ object HealthConnectWriter {
             }
         }.getOrDefault(emptyMap())
 
+        val kinds = CoreHealthWrite.enabled(context)
+        // Without the core there is no list, and an empty pass must not be recorded as a successful share.
+        if (CoreHealthWrite.kinds().isEmpty()) return WritebackResult.UNAVAILABLE
         val entries = ArrayList<HealthExportLedger.Entry>()
         fun add(build: (Long) -> Record) { HealthExportLedger.entry(build)?.let(entries::add) }
-        for (d in days) {
+        for (d in if (CoreHealthWrite.VITALS in kinds) days else emptyList()) {
             // Noon local on the metric's day when it has no night: an unambiguous, stable instant for a daily
             // summary (midnight would straddle the previous night across DST shifts).
             val date = runCatching { LocalDate.parse(d.day) }.getOrNull() ?: continue
@@ -223,11 +237,9 @@ object HealthConnectWriter {
             }
         }
 
-        // NOTE: steps + active-calories are deliberately NOT written back (was #528). NOOP's strap
-        // step/kcal figures are estimates, and the phone pedometer / a watch already feed Health
-        // Connect the authoritative values — writing ours too would double-count in the OS's daily
-        // totals. iOS (#249) excludes them for the same reason; this keeps the two platforms aligned.
-        // The unique strap signals (vitals, HR, sleep, workouts) are still written below.
+        // Active calories are deliberately NOT written: NOOP's figure is an estimate and a phone or watch already
+        // feeds Health Connect. Steps are the same kind of estimate, so theirs is a switch of its own that starts
+        // off and says so (`HealthWriteKind`; #528, #249).
 
         // Each export concern inserts independently so a failure in one — e.g. a revoked per-type WRITE
         // permission — can't suppress the others. Failures are CATEGORIZED (PII-safe, never raw messages)
@@ -238,16 +250,18 @@ object HealthConnectWriter {
             runCatching { insertChanged(client, entries, version, run) }
                 .fold({ total += it }, { failures += it.writebackCategory() })
         }
-        runCatching { writeHeartRate(client, context, repo, deviceId, version) }
-            .fold({ total += it }, { failures += it.writebackCategory() })
-        runCatching { writeSleep(client, context, repo, deviceId, version, run) }
-            .fold({ total += it }, { failures += it.writebackCategory() })
+        suspend fun concern(kind: String, write: suspend () -> Int) {
+            if (kind !in kinds) return
+            runCatching { write() }.fold({ total += it }, { failures += it.writebackCategory() })
+        }
+        concern(CoreHealthWrite.HEART_RATE) { writeHeartRate(client, context, repo, deviceId, version) }
+        concern(CoreHealthWrite.SLEEP) { writeSleep(client, context, repo, deviceId, version, run) }
         // VO2 max is no longer written (training plan phase 3, Q76): NOOP's figure is an estimate from resting
         // heart rate and activity, kept for the Lab, and Health Connect holds measurements.
         // Weigh-ins typed into NOOP (2026-11-26), as the iPhone writes them to Apple Health. Their own attempt and
         // their own permission, so a decline costs only them.
-        runCatching { writeWeight(client, context, deviceId, version, run) }
-            .fold({ total += it }, { failures += it.writebackCategory() })
+        concern(CoreHealthWrite.WEIGHT) { writeWeight(client, context, deviceId, version, run) }
+        concern(CoreHealthWrite.STEPS) { writeSteps(client, context, deviceId, version, run) }
         val result = WritebackResult(total, failures.distinct(), fullWrite = run.everything, planMissed = run.planMissed)
         // The daily repair counts as done only when every concern landed; a failed one tries again next pass.
         if (run.everything && result.ok) NoopPrefs.setHcFullWriteAtMs(context, nowMs)
@@ -448,6 +462,62 @@ object HealthConnectWriter {
         return written
     }
 
+    /**
+     * The strap's counted steps as five-minute records, from the plan the iPhone writes from (`StrapStepExport`):
+     * only days whose strap data changed, and records a day no longer holds are taken back. A WHOOP 4.0 has no
+     * step counter, so it plans no records.
+     */
+    private suspend fun writeSteps(
+        client: HealthConnectClient,
+        context: Context,
+        deviceId: String,
+        version: Long,
+        run: ExportRun,
+    ): Int {
+        val now = System.currentTimeMillis() / 1000
+        val zone = ZoneId.systemDefault()
+        val from = now - STEPS_WINDOW_DAYS * 86_400
+        val written = NoopPrefs.hcStepsWritten(context)
+        val days = CoreHealthWrite.stepDays(
+            deviceId, ProfileStore.from(context).stepTicksPerStep, from, now,
+            if (run.everything) emptyMap() else written, zone.id,
+        ) ?: error("step plan")
+        val oldest = Instant.ofEpochSecond(from).atZone(zone).toLocalDate().toString()
+        val record = written.filterKeys { it >= oldest }.toMutableMap()
+        var total = 0
+        for (day in days) {
+            val entries = day.slots.mapNotNull { slot ->
+                val start = Instant.ofEpochSecond(slot.startTs)
+                val end = Instant.ofEpochSecond(slot.endTs)
+                HealthExportLedger.entry { v ->
+                    StepsRecord(
+                        startTime = start, startZoneOffset = zone.rules.getOffset(start),
+                        endTime = end, endZoneOffset = zone.rules.getOffset(end), count = slot.steps,
+                        metadata = Metadata(clientRecordId = slot.id, clientRecordVersion = v),
+                    )
+                }
+            }
+            total += insertChanged(client, entries, version, run)
+            if (day.retired.isNotEmpty()) {
+                // One call for the common case; a record the wearer already deleted must not hold back the rest.
+                val gone = runCatching {
+                    client.deleteRecords(StepsRecord::class, recordIdsList = emptyList(), clientRecordIdsList = day.retired)
+                    day.retired
+                }.getOrElse {
+                    day.retired.filter { one ->
+                        runCatching {
+                            client.deleteRecords(StepsRecord::class, recordIdsList = emptyList(), clientRecordIdsList = listOf(one))
+                        }.isSuccess
+                    }
+                }
+                HealthExportLedger.invalidate(gone)
+            }
+            record[day.day] = day.witness
+            NoopPrefs.setHcStepsWritten(context, record)
+        }
+        return total
+    }
+
     // --- Workout (ExerciseSession) writeback (GPS workouts, v1.71) ---
 
     /** Write permission for NOOP's weigh-ins, asked once and kept out of [PERMISSIONS] for the reason VO2 max is. */
@@ -567,6 +637,7 @@ object HealthConnectWriter {
     /** Insert one workout's records into Health Connect. Opt-in caller. Returns a [WritebackResult] so a
      *  failed exercise share is visible instead of silently swallowed, and records the outcome (#660). */
     suspend fun writeExercise(context: Context, row: WorkoutRow, exerciseType: Int): WritebackResult {
+        if (CoreHealthWrite.WORKOUTS !in CoreHealthWrite.enabled(context)) return WritebackResult.UNAVAILABLE
         if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) return WritebackResult.UNAVAILABLE
         val client = HealthConnectClient.getOrCreate(context)
         // The measured route, only where the wearer granted route writing; a session without it still goes.

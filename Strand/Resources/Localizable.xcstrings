@@ -14619,6 +14619,64 @@
         }
       }
     },
+    "Night values" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachtwerte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valores nocturnos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs de la nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valori notturni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartości nocne"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valores noturnos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночные показатели"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜间数值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜間數值"
+          }
+        }
+      }
+    },
     "No clear difference yet" : {
       "localizations" : {
         "en" : {
@@ -18053,6 +18111,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天休息，請去檢查一下"
+          }
+        }
+      }
+    },
+    "Resting heart rate, heart rate variability, blood oxygen and breathing rate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhepuls, Herzfrequenzvariabilität, Blutsauerstoff und Atemfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardíaca en reposo, variabilidad, oxígeno en sangre y frecuencia respiratoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque au repos, variabilité, oxygène sanguin et fréquence respiratoire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza a riposo, variabilità, ossigeno nel sangue e frequenza respiratoria"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tętno spoczynkowe, zmienność rytmu, tlen we krwi i częstość oddechów"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca em repouso, variabilidade, oxigénio no sangue e frequência respiratória"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульс в покое, вариабельность ритма, кислород в крови и частота дыхания"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静息心率、心率变异性、血氧和呼吸频率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靜息心率、心率變異性、血氧和呼吸頻率"
           }
         }
       }
@@ -23515,6 +23631,64 @@
         }
       }
     },
+    "Switching something off stops new entries. What is already in Apple Health stays there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du etwas ausschaltest, kommen keine neuen Einträge dazu. Was schon in Apple Health steht, bleibt dort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desactivar algo dejan de añadirse entradas nuevas. Lo que ya está en Apple Health se queda ahí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous désactivez quelque chose, aucune nouvelle entrée n'est ajoutée. Ce qui est déjà dans Apple Health y reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattivando qualcosa non si aggiungono nuove voci. Ciò che è già in Apple Health resta lì."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po wyłączeniu nie pojawiają się nowe wpisy. To, co już jest w Apple Health, zostaje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao desligar algo, deixam de ser acrescentadas novas entradas. O que já está no Apple Health fica lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если что-то выключить, новых записей не будет. То, что уже есть в Apple Health, останется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后不再添加新条目。已在 Apple 健康中的内容会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後不再新增條目。已在 Apple 健康中的內容會保留。"
+          }
+        }
+      }
+    },
     "Tap the star to choose what is shown first. Up to four fit." : {
       "localizations" : {
         "en" : {
@@ -24139,6 +24313,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "各組訓練感覺更吃力。"
+          }
+        }
+      }
+    },
+    "The strap only estimates steps from how your wrist moves, and the number is usually well off. WHOOP 5.0 and MG count them. A WHOOP 4.0 has no step counter, so nothing is written. We do not recommend this, least of all when your iPhone or watch already counts your steps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Strap schätzt Schritte nur aus der Bewegung deines Handgelenks. Die Zahl weicht meistens deutlich ab. Gezählt wird beim WHOOP 5.0 und MG. Der WHOOP 4.0 hat keinen Schrittzähler, dort wird nichts geschrieben. Wir empfehlen das nicht, vor allem nicht, wenn dein iPhone oder deine Uhr schon Schritte zählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El strap solo estima los pasos a partir del movimiento de tu muñeca, y la cifra suele desviarse bastante. Los cuentan el WHOOP 5.0 y el MG. Un WHOOP 4.0 no tiene contador de pasos, así que no se escribe nada. No lo recomendamos, sobre todo si tu iPhone o tu reloj ya cuenta los pasos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet estime seulement les pas d'après les mouvements de votre poignet, et le chiffre est souvent loin du compte. Les WHOOP 5.0 et MG les comptent. Un WHOOP 4.0 n'a pas de compteur de pas, donc rien n'est écrit. Nous ne le recommandons pas, surtout si votre iPhone ou votre montre compte déjà vos pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia stima soltanto i passi dal movimento del polso, e il numero di solito è parecchio lontano dal vero. Li contano WHOOP 5.0 e MG. Un WHOOP 4.0 non ha un contapassi, quindi non viene scritto nulla. Non lo consigliamo, soprattutto se il tuo iPhone o orologio conta già i passi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opaska tylko szacuje kroki na podstawie ruchu nadgarstka, a wynik zwykle mocno odbiega od prawdy. Liczą je WHOOP 5.0 i MG. WHOOP 4.0 nie ma licznika kroków, więc nic nie jest zapisywane. Nie polecamy tego, zwłaszcza jeśli Twój iPhone lub zegarek już liczy kroki."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bracelete apenas estima os passos pelo movimento do pulso, e o número costuma ficar bastante longe do real. O WHOOP 5.0 e o MG contam-nos. Um WHOOP 4.0 não tem contador de passos, por isso nada é escrito. Não recomendamos, sobretudo se o teu iPhone ou relógio já conta os passos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Браслет лишь оценивает шаги по движению запястья, и число обычно сильно отличается от реального. Их считают WHOOP 5.0 и MG. У WHOOP 4.0 нет счётчика шагов, поэтому ничего не записывается. Мы не советуем это включать, особенно если шаги уже считает iPhone или часы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环只是根据手腕动作估算步数，数字通常偏差较大。WHOOP 5.0 和 MG 会计步。WHOOP 4.0 没有计步器，因此不会写入任何内容。我们不建议开启，尤其是当您的 iPhone 或手表已经在计步时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環只是根據手腕動作估算步數，數字通常偏差較大。WHOOP 5.0 和 MG 會計步。WHOOP 4.0 沒有計步器，因此不會寫入任何內容。我們不建議開啟，尤其是當您的 iPhone 或手錶已經在計步時。"
           }
         }
       }
@@ -27687,6 +27919,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歡迎使用 NOOP Forge"
+          }
+        }
+      }
+    },
+    "What NOOP writes to Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was NOOP in Apple Health schreibt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué escribe NOOP en Apple Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que NOOP écrit dans Apple Health"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa scrive NOOP in Apple Health"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co NOOP zapisuje w Apple Health"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o NOOP escreve no Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что NOOP записывает в Apple Health"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 写入 Apple 健康的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 寫入 Apple 健康的內容"
           }
         }
       }
@@ -457877,66 +458167,66 @@
         }
       }
     },
-    "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, steps, workouts, nightly vitals, and your profile weight. Everything stays on %@." : {
+    "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lies deine Herzfrequenz, HRV, Blutsauerstoff, Atemfrequenz, Schlaf, Schritte und Energie direkt aus Apple Health und schreibe die Strap-Daten von NOOP zurück: Schlaf mit allen Phasen, durchgehende Herzfrequenz, Schritte, Workouts, nächtliche Vitalwerte und dein Profilgewicht. Alles bleibt auf %1$@."
+            "value" : "Lies deine Herzfrequenz, HRV, Blutsauerstoff, Atemfrequenz, Schlaf, Schritte und Energie direkt aus Apple Health und schreibe die Strap-Daten von NOOP zurück: Schlaf mit allen Phasen, durchgehende Herzfrequenz, Workouts, nächtliche Vitalwerte und dein Profilgewicht. Alles bleibt auf %1$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, steps, workouts, nightly vitals, and your profile weight. Everything stays on %@."
+            "value" : "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lea su frecuencia cardíaca, HRV, oxígeno sanguíneo, frecuencia respiratoria, sueño, pasos y energía directamente desde Apple Health, y escriba los datos de correa de NOOP: sueño con etapas completas, frecuencia cardíaca continua, pasos, ejercicios, vitales nocturnos y su peso de perfil. Todo permanece en %1$@."
+            "value" : "Lea su frecuencia cardíaca, HRV, oxígeno sanguíneo, frecuencia respiratoria, sueño, pasos y energía directamente desde Apple Health, y escriba los datos de correa de NOOP: sueño con etapas completas, frecuencia cardíaca continua, ejercicios, vitales nocturnos y su peso de perfil. Todo permanece en %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lisez votre fréquence cardiaque, le VHR, l'oxygène sanguin, la fréquence respiratoire, le sommeil, les étapes et l'énergie directement depuis Apple Health, et écrivez les données de la sangle de NOOP: dormir avec des étapes complètes, la fréquence cardiaque continue, les pas, les séances d'entraînement, les éléments vitaux nocturnes et votre poids de profil. Tout reste sur %1$@."
+            "value" : "Lisez votre fréquence cardiaque, le VHR, l'oxygène sanguin, la fréquence respiratoire, le sommeil, les étapes et l'énergie directement depuis Apple Health, et écrivez les données de la sangle de NOOP: dormir avec des étapes complètes, la fréquence cardiaque continue, les séances d'entraînement, les éléments vitaux nocturnes et votre poids de profil. Tout reste sur %1$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggi la frequenza cardiaca, HRV, l'ossigeno nel sangue, la frequenza respiratoria, il sonno, i passi e l'energia direttamente da Apple Health e riscrivi i dati del cinturino di NOOP: sonno con fasi complete, frequenza cardiaca continua, passi, allenamenti, parametri vitali notturni e peso del profilo. Tutto rimane su %@."
+            "value" : "Leggi la frequenza cardiaca, HRV, l'ossigeno nel sangue, la frequenza respiratoria, il sonno, i passi e l'energia direttamente da Apple Health e riscrivi i dati del cinturino di NOOP: sonno con fasi complete, frequenza cardiaca continua, allenamenti, parametri vitali notturni e peso del profilo. Tutto rimane su %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odczytuje tętno, HRV, saturację, częstość oddechów, sen, kroki i energię prosto z Apple Health i zapisuje z powrotem dane z opaski NOOP: sen z pełnymi fazami, ciągłe tętno, kroki, treningi, nocne parametry życiowe i masę ciała z profilu. Wszystko zostaje na %@."
+            "value" : "Odczytuje tętno, HRV, saturację, częstość oddechów, sen, kroki i energię prosto z Apple Health i zapisuje z powrotem dane z opaski NOOP: sen z pełnymi fazami, ciągłe tętno, treningi, nocne parametry życiowe i masę ciała z profilu. Wszystko zostaje na %@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leia a tua frequência cardíaca, VFC, oxigénio no sangue, frequência respiratória, sono, passos e energia diretamente do Apple Health e anote os dados da bracelete do NOOP: sono com estágios completos, frequência cardíaca contínua, passos, treinos, sinais vitais noturnos e o teu peso de perfil. Tudo permanece em %@."
+            "value" : "Leia a tua frequência cardíaca, VFC, oxigénio no sangue, frequência respiratória, sono, passos e energia diretamente do Apple Health e anote os dados da bracelete do NOOP: sono com estágios completos, frequência cardíaca contínua, treinos, sinais vitais noturnos e o teu peso de perfil. Tudo permanece em %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Считайте частоту сердечных сокращений, HRV, уровень кислорода в крови, частоту дыхания, сон, количество шагов и энергию прямо из Apple Health и запишите обратно данные ремня NOOP: сон с полными стадиями, непрерывную частоту сердечных сокращений, шаги, тренировки, ночные жизненные показатели и вес вашего профиля. Все остается на %@."
+            "value" : "Считайте частоту сердечных сокращений, HRV, уровень кислорода в крови, частоту дыхания, сон, количество шагов и энергию прямо из Apple Health и запишите обратно данные ремня NOOP: сон с полными стадиями, непрерывную частоту сердечных сокращений, тренировки, ночные жизненные показатели и вес вашего профиля. Все остается на %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接从 Apple Health 读取您的心率、HRV、血氧、呼吸频率、睡眠、步数和能量，并写回 NOOP 的表带数据：全阶段睡眠、连续心率、步数、锻炼、夜间生命体征和您的个人资料体重。一切都保留在 %@ 上。"
+            "value" : "直接从 Apple Health 读取您的心率、HRV、血氧、呼吸频率、睡眠、步数和能量，并写回 NOOP 的表带数据：全阶段睡眠、连续心率、锻炼、夜间生命体征和您的个人资料体重。一切都保留在 %@ 上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接從 Apple Health 讀取您的心率、HRV、血氧、呼吸頻率、睡眠、步數和能量，並寫回 NOOP 的錶帶資料：全階段睡眠、連續心率、步數、運動、夜間生命徵象和您的個人體重。一切都保留在 %@ 上。"
+            "value" : "直接從 Apple Health 讀取您的心率、HRV、血氧、呼吸頻率、睡眠、步數和能量，並寫回 NOOP 的錶帶資料：全階段睡眠、連續心率、運動、夜間生命徵象和您的個人體重。一切都保留在 %@ 上。"
           }
         }
       }

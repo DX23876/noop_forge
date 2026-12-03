@@ -118,6 +118,16 @@ extension WhoopStore {
         }
     }
 
+    /// The ids under `prefix` that were planned and not invalidated since, whose trailing epoch second lies in
+    /// `[fromTs, toTs)`. Works for ids that end in a ten-digit second, which sort like the times they carry.
+    public func exportedHealthIds(prefix: String, fromTs: Int, toTs: Int) async throws -> [String] {
+        try syncRead { db in
+            try String.fetchAll(db, sql: """
+                SELECT id FROM healthExportVersion WHERE id >= ? AND id < ? AND fingerprint != '' ORDER BY id
+                """, arguments: [prefix + String(fromTs), prefix + String(toTs)])
+        }
+    }
+
     /// Preserve the monotonically increasing version across delete/Undo cycles.
     public func invalidateHealthExports(ids: [String]) async throws {
         try syncWrite { db in

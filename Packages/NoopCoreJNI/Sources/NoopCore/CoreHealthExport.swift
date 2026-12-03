@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import WhoopStore
 
 /// Which records a Health Connect export must actually write: Apple's `HealthSampleWriter.save` ledger
@@ -61,6 +62,56 @@ enum CoreHealthExport {
             return #"{"ok":true}"#
         } catch {
             return #"{"ok":false}"#
+        }
+    }
+
+    // MARK: - What is written at all
+
+    struct Kind: Encodable { let id: String; let onByDefault: Bool }
+
+    /// The kinds the wearer can switch, in the order the page lists them (`HealthWriteKind`).
+    static func kinds() -> String {
+        CoreRead.json(["kinds": HealthWriteKind.allCases.map { Kind(id: $0.rawValue, onByDefault: $0.isOnByDefault) }])
+    }
+
+    // MARK: - Steps
+
+    static let stepsIdPrefix = "noop-steps-"
+
+    struct StepDays: Encodable {
+        struct Slot: Encodable { let id: String; let startTs: Int; let endTs: Int; let steps: Int }
+        struct Day: Encodable { let day: String; let witness: String; let slots: [Slot]; let retired: [String] }
+        let days: [Day]
+    }
+
+    /// The strap's step days that have to be written again (`StrapStepExport`), each with the records that day no
+    /// longer holds. `{"deviceId","ticksPerStep","fromTs","nowTs","written":{day:witness},"timeZone"}`.
+    static func steps(store: WhoopStore, args: [String: Any]) async -> String {
+        guard let deviceId = args["deviceId"] as? String, !deviceId.isEmpty,
+              let fromTs = (args["fromTs"] as? NSNumber)?.intValue,
+              let nowTs = (args["nowTs"] as? NSNumber)?.intValue else { return #"{"error":"invalid"}"# }
+        var calendar = Calendar(identifier: .gregorian)
+        if let zone = (args["timeZone"] as? String).flatMap(TimeZone.init(identifier:)) { calendar.timeZone = zone }
+        do {
+            let days = try await StrapStepExport.changedDays(
+                store: store, activeDeviceId: deviceId,
+                ticksPerStep: (args["ticksPerStep"] as? NSNumber)?.doubleValue ?? 1,
+                fromTs: fromTs, nowTs: nowTs, written: args["written"] as? [String: String] ?? [:], calendar: calendar)
+            var out: [StepDays.Day] = []
+            for day in days {
+                let slots = day.slots.map {
+                    StepDays.Slot(id: stepsIdPrefix + String($0.startTs), startTs: $0.startTs,
+                                  endTs: $0.startTs + StrapStepExport.slotSeconds, steps: $0.steps)
+                }
+                let keep = Set(slots.map(\.id))
+                let retired = try await store.exportedHealthIds(prefix: idPrefix + stepsIdPrefix,
+                                                                fromTs: day.startTs, toTs: day.endTs)
+                    .map { String($0.dropFirst(idPrefix.count)) }.filter { !keep.contains($0) }
+                out.append(.init(day: day.day, witness: day.witness, slots: slots, retired: retired))
+            }
+            return CoreRead.json(StepDays(days: out))
+        } catch {
+            return #"{"error":"store"}"#
         }
     }
 }

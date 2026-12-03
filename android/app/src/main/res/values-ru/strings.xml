@@ -491,6 +491,10 @@
     <string name="health_connect_show_types">Показать отдельные типы</string>
     <string name="health_connect_hide_types">Скрыть отдельные типы</string>
     <string name="health_connect_nothing_selected">Выберите хотя бы что-то одно для импорта.</string>
+    <string name="health_connect_write_vitals">Ночные показатели</string>
+    <string name="health_connect_write_vitals_detail">Пульс в покое, вариабельность ритма, кислород в крови и частота дыхания</string>
+    <string name="health_connect_write_steps_note">Браслет лишь оценивает шаги по движению запястья, и число обычно сильно отличается от реального. Их считают WHOOP 5.0 и MG. У WHOOP 4.0 нет счётчика шагов, поэтому ничего не записывается. Мы не советуем это включать, особенно если шаги уже считает телефон или часы.</string>
+    <string name="health_connect_write_stays">Если что-то выключить, новых записей не будет. То, что уже есть в Health Connect, останется.</string>
     <string name="health_connect_open_settings">Изменить в Health Connect</string>
     <string name="health_connect_routes_held_back">Health Connect пока не передал некоторые маршруты тренировок. Разрешите NOOP маршруты упражнений в Health Connect, чтобы увидеть их на карте.</string>
     <string name="health_connect_category_body_composition">Состав тела</string>
@@ -519,7 +523,7 @@
     <string name="l10n_data_sources_screen_whoop_history_db101974">История WHOOP</string>
     <string name="l10n_data_sources_screen_whoop_strap_live_ble_217f7df6">Браслет WHOOP (Live BLE)</string>
     <string name="l10n_data_sources_screen_workout_file_gpx_tcx_fit_5469c068">Файл тренировки (GPX / TCX / FIT)</string>
-    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Записывать метрики, которые NOOP вычисляет по вашему браслету (пульс в покое, ВСР, SpO₂, respiratory rate, heart rate, steps, active energy and sleep) into Health Connect so other apps can use them. Only NOOP\'s own values are shared. Imported data is never echoed back.</string>
+    <string name="l10n_data_sources_screen_write_the_metrics_noop_computes_from_439940c2">Записывает в Health Connect то, что NOOP измеряет вашим браслетом, чтобы другие приложения могли это использовать. Ниже можно выбрать, что записывать. Импортированные данные обратно не отправляются.</string>
     <string name="l10n_devices_screen_add_a_device_f90866b8">Добавить устройство</string>
     <string name="l10n_devices_screen_battery_4a9be042">Батарея</string>
     <string name="l10n_devices_screen_battery_clamped_2494c8c9">Батарея %1$s%%</string>

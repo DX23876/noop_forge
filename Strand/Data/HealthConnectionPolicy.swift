@@ -15,6 +15,12 @@ enum HealthConnectionPolicy {
     /// A request that came back without an error connected Apple Health.
     static func requestConnects(everyWriteUndecided: Bool) -> Bool { !everyWriteUndecided }
 
+    /// HealthKit refused because the app was signed without Apple's Health permission, which no wearer can allow.
+    /// HealthKit names it only in the text of its error, the same text in every language.
+    static func signatureLacksHealth(errorText: String) -> Bool {
+        errorText.localizedCaseInsensitiveContains("entitlement")
+    }
+
     /// The wearer is asked again, only where a sheet can be shown. A changed list of types always asks. Types
     /// HealthKit reports as undecided ask once a launch, so a sheet put away unanswered does not come back with
     /// every refresh.
