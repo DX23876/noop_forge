@@ -241,6 +241,11 @@ final class ProfileStore: ObservableObject {
         UserDefaults.standard.object(forKey: K.weight) as? Double ?? 75
     }
 
+    /// The step correction as stored, read the same way and bounded like `stepTicksPerStep`.
+    nonisolated static var persistedStepTicksPerStep: Double {
+        min(max(UserDefaults.standard.object(forKey: K.stepScale) as? Double ?? 1.0, 0.5), 30.0)
+    }
+
     /// The analytics profile `Repository.analyticsProfile` builds, read the same way `persistedWeightKg`
     /// is: from the stored keys, without constructing a store. For paths off the main actor that need
     /// the wearer's basal rate, such as the Apple Health export.

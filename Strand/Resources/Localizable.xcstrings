@@ -457877,66 +457877,66 @@
         }
       }
     },
-    "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on %@." : {
+    "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, steps, workouts, nightly vitals, and your profile weight. Everything stays on %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lies deine Herzfrequenz, HRV, Blutsauerstoff, Atemfrequenz, Schlaf, Schritte und Energie direkt aus Apple Health und schreibe die Strap-Daten von NOOP zurück: Schlaf mit allen Phasen, durchgehende Herzfrequenz, Workouts, nächtliche Vitalwerte und dein Profilgewicht. Alles bleibt auf %1$@."
+            "value" : "Lies deine Herzfrequenz, HRV, Blutsauerstoff, Atemfrequenz, Schlaf, Schritte und Energie direkt aus Apple Health und schreibe die Strap-Daten von NOOP zurück: Schlaf mit allen Phasen, durchgehende Herzfrequenz, Schritte, Workouts, nächtliche Vitalwerte und dein Profilgewicht. Alles bleibt auf %1$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, workouts, nightly vitals, and your profile weight. Everything stays on %@."
+            "value" : "Read your heart rate, HRV, blood oxygen, respiratory rate, sleep, steps and energy straight from Apple Health, and write NOOP's strap data back: sleep with full stages, continuous heart rate, steps, workouts, nightly vitals, and your profile weight. Everything stays on %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lea su frecuencia cardíaca, HRV, oxígeno sanguíneo, frecuencia respiratoria, sueño, pasos y energía directamente desde Apple Health, y escriba los datos de correa de NOOP: sueño con etapas completas, frecuencia cardíaca continua, ejercicios, vitales nocturnos y su peso de perfil. Todo permanece en %1$@."
+            "value" : "Lea su frecuencia cardíaca, HRV, oxígeno sanguíneo, frecuencia respiratoria, sueño, pasos y energía directamente desde Apple Health, y escriba los datos de correa de NOOP: sueño con etapas completas, frecuencia cardíaca continua, pasos, ejercicios, vitales nocturnos y su peso de perfil. Todo permanece en %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lisez votre fréquence cardiaque, le VHR, l'oxygène sanguin, la fréquence respiratoire, le sommeil, les étapes et l'énergie directement depuis Apple Health, et écrivez les données de la sangle de NOOP: dormir avec des étapes complètes, la fréquence cardiaque continue, les séances d'entraînement, les éléments vitaux nocturnes et votre poids de profil. Tout reste sur %1$@."
+            "value" : "Lisez votre fréquence cardiaque, le VHR, l'oxygène sanguin, la fréquence respiratoire, le sommeil, les étapes et l'énergie directement depuis Apple Health, et écrivez les données de la sangle de NOOP: dormir avec des étapes complètes, la fréquence cardiaque continue, les pas, les séances d'entraînement, les éléments vitaux nocturnes et votre poids de profil. Tout reste sur %1$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggi la frequenza cardiaca, HRV, l'ossigeno nel sangue, la frequenza respiratoria, il sonno, i passi e l'energia direttamente da Apple Health e riscrivi i dati del cinturino di NOOP: sonno con fasi complete, frequenza cardiaca continua, allenamenti, parametri vitali notturni e peso del profilo. Tutto rimane su %@."
+            "value" : "Leggi la frequenza cardiaca, HRV, l'ossigeno nel sangue, la frequenza respiratoria, il sonno, i passi e l'energia direttamente da Apple Health e riscrivi i dati del cinturino di NOOP: sonno con fasi complete, frequenza cardiaca continua, passi, allenamenti, parametri vitali notturni e peso del profilo. Tutto rimane su %@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odczytuje tętno, HRV, saturację, częstość oddechów, sen, kroki i energię prosto z Apple Health i zapisuje z powrotem dane z opaski NOOP: sen z pełnymi fazami, ciągłe tętno, treningi, nocne parametry życiowe i masę ciała z profilu. Wszystko zostaje na %@."
+            "value" : "Odczytuje tętno, HRV, saturację, częstość oddechów, sen, kroki i energię prosto z Apple Health i zapisuje z powrotem dane z opaski NOOP: sen z pełnymi fazami, ciągłe tętno, kroki, treningi, nocne parametry życiowe i masę ciała z profilu. Wszystko zostaje na %@."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leia a tua frequência cardíaca, VFC, oxigénio no sangue, frequência respiratória, sono, passos e energia diretamente do Apple Health e anote os dados da bracelete do NOOP: sono com estágios completos, frequência cardíaca contínua, treinos, sinais vitais noturnos e o teu peso de perfil. Tudo permanece em %@."
+            "value" : "Leia a tua frequência cardíaca, VFC, oxigénio no sangue, frequência respiratória, sono, passos e energia diretamente do Apple Health e anote os dados da bracelete do NOOP: sono com estágios completos, frequência cardíaca contínua, passos, treinos, sinais vitais noturnos e o teu peso de perfil. Tudo permanece em %@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Считайте частоту сердечных сокращений, HRV, уровень кислорода в крови, частоту дыхания, сон, количество шагов и энергию прямо из Apple Health и запишите обратно данные ремня NOOP: сон с полными стадиями, непрерывную частоту сердечных сокращений, тренировки, ночные жизненные показатели и вес вашего профиля. Все остается на %@."
+            "value" : "Считайте частоту сердечных сокращений, HRV, уровень кислорода в крови, частоту дыхания, сон, количество шагов и энергию прямо из Apple Health и запишите обратно данные ремня NOOP: сон с полными стадиями, непрерывную частоту сердечных сокращений, шаги, тренировки, ночные жизненные показатели и вес вашего профиля. Все остается на %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接从 Apple Health 读取您的心率、HRV、血氧、呼吸频率、睡眠、步数和能量，并写回 NOOP 的表带数据：全阶段睡眠、连续心率、锻炼、夜间生命体征和您的个人资料体重。一切都保留在 %@ 上。"
+            "value" : "直接从 Apple Health 读取您的心率、HRV、血氧、呼吸频率、睡眠、步数和能量，并写回 NOOP 的表带数据：全阶段睡眠、连续心率、步数、锻炼、夜间生命体征和您的个人资料体重。一切都保留在 %@ 上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接從 Apple Health 讀取您的心率、HRV、血氧、呼吸頻率、睡眠、步數和能量，並寫回 NOOP 的錶帶資料：全階段睡眠、連續心率、運動、夜間生命徵象和您的個人體重。一切都保留在 %@ 上。"
+            "value" : "直接從 Apple Health 讀取您的心率、HRV、血氧、呼吸頻率、睡眠、步數和能量，並寫回 NOOP 的錶帶資料：全階段睡眠、連續心率、步數、運動、夜間生命徵象和您的個人體重。一切都保留在 %@ 上。"
           }
         }
       }

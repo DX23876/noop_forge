@@ -646,4 +646,8 @@ extension HealthWritebackTests {
         XCTAssertEqual(plan.clear, ["untrusted"])
         XCTAssertEqual(plan.kept, ["same": "b"])
     }
+
+    func testTheStepsKeyNamesTheSlotAndNoStrap() {
+        XCTAssertEqual(HealthWriteback.appleHealthStepsKey(startTs: 1_700_000_100), "noop:steps:1700000100")
+    }
 }

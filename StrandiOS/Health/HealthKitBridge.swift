@@ -273,11 +273,11 @@ final class HealthKitBridge: ObservableObject {
     /// makes that structural: a read-only id added to a write list by mistake is dropped from the ask
     /// instead of bricking launch, turning a ship-and-crash into a no-op.
     private static let writeDenied: Set<HKQuantityTypeIdentifier> = [.appleSleepingWristTemperature]
-    // High-res write-back shares: the continuous 1-minute HR stream, and the energy/distance samples
-    // attached to written workouts. Kept separate from the four nightly-vital ids so the permission
+    // High-res write-back shares: the continuous 1-minute HR stream, the strap's steps, and the
+    // energy/distance samples attached to written workouts. Kept separate from the four nightly-vital ids so the permission
     // expansion and each independently-authorized writer remain explicit.
     private static let highResQuantityWriteIds: [HKQuantityTypeIdentifier] = [
-        .heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling
+        .heartRate, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling, .stepCount
     ]
     // Weight write-back: the user's own PROFILE edit, not strap-derived data — see `writeWeight` below.
     // Kept as its own array for the same reason as `highResQuantityWriteIds`: `legacyCoreWriteTypes`
@@ -1487,6 +1487,9 @@ final class HealthKitBridge: ObservableObject {
             let migrated = try await continueHeartRateEncodingMigration(whoopStore: whoopStore)
             return current + migrated
         }
+        await attempt("Steps", types: [HKQuantityType.quantityType(forIdentifier: .stepCount)].compactMap { $0 }) {
+            try await writeSteps(whoopStore: whoopStore, fromTs: fromTs, nowTs: nowTs)
+        }
         await attempt("Workouts", types: [.workoutType()]) {
             // A correction of stored session energy further back than this pass (recipe AI-13) asks for
             // the Health copies of those sessions to be rewritten too; reach back to it once.
@@ -1908,6 +1911,64 @@ final class HealthKitBridge: ObservableObject {
             UserDefaults.standard.set(record, forKey: Self.heartbeatWrittenKey)
         }
         return count
+    }
+
+    /// Local day → the witness its strap steps were last written under (`StrapStepExport.Day.witness`).
+    private static let stepsWrittenKey = "health.stepsWritten.v1"
+
+    /// Write the strap's counted steps as five-minute samples (`StrapStepExport`). Only a day whose strap data
+    /// changed is read again. Every step read in this file skips NOOP's own samples, so they never come back
+    /// as phone steps. A slot that lost its steps, for instance after another strap took over the day, is
+    /// removed from Health once the day's new slots are saved.
+    private func writeSteps(whoopStore: WhoopStore, fromTs: Int, nowTs: Int) async throws -> Int {
+        guard let type = HKQuantityType.quantityType(forIdentifier: .stepCount),
+              store.authorizationStatus(for: type) == .sharingAuthorized else { return 0 }
+        let written = UserDefaults.standard.dictionary(forKey: Self.stepsWrittenKey) as? [String: String] ?? [:]
+        let days = try await StrapStepExport.changedDays(
+            store: whoopStore, activeDeviceId: repo.deviceId,
+            ticksPerStep: ProfileStore.persistedStepTicksPerStep,
+            fromTs: fromTs, nowTs: nowTs, written: written)
+        let oldest = Self.dayString(Date(timeIntervalSince1970: TimeInterval(fromTs)))
+        var record = written.filter { $0.key >= oldest }
+        var count = 0
+        for day in days {
+            let samples = day.slots.map { slot in
+                HKQuantitySample(
+                    type: type, quantity: .init(unit: .count(), doubleValue: Double(slot.steps)),
+                    start: Date(timeIntervalSince1970: TimeInterval(slot.startTs)),
+                    end: Date(timeIntervalSince1970: TimeInterval(slot.startTs + StrapStepExport.slotSeconds)),
+                    metadata: [HKMetadataKeyExternalUUID: HealthWriteback.appleHealthStepsKey(startTs: slot.startTs),
+                               Self.originMetadataKey: Self.originMetadataValue,
+                               HKMetadataKeyAlgorithmVersion: NSNumber(value: 1)])
+            }
+            _ = try await HealthSampleWriter.save(samples, store: store, db: whoopStore)
+            try await retireSteps(type: type, day: day, whoopStore: whoopStore)
+            count += samples.count
+            record[day.day] = day.witness
+            UserDefaults.standard.set(record, forKey: Self.stepsWrittenKey)
+        }
+        return count
+    }
+
+    /// Delete NOOP's own step samples of one day that its current slots no longer hold.
+    private func retireSteps(type: HKQuantityType, day: StrapStepExport.Day, whoopStore: WhoopStore) async throws {
+        let keep = Set(day.slots.map { HealthWriteback.appleHealthStepsKey(startTs: $0.startTs) })
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: HKSource.default()),
+            HKQuery.predicateForSamples(withStart: Date(timeIntervalSince1970: TimeInterval(day.startTs)),
+                                        end: Date(timeIntervalSince1970: TimeInterval(day.endTs)),
+                                        options: [.strictStartDate])])
+        let stale = try await HealthSampleWriter.query(type: type, predicate: predicate, store: store).filter {
+            guard let key = $0.metadata?[HKMetadataKeyExternalUUID] as? String,
+                  key.hasPrefix("noop:steps:") else { return false }
+            return !keep.contains(key)
+        }
+        guard !stale.isEmpty else { return }
+        try await store.delete(stale)
+        HealthSyncStats.recordDeleted(stale.count)
+        try await whoopStore.invalidateHealthExports(ids: stale.compactMap {
+            $0.metadata?[HKMetadataKeySyncIdentifier] as? String
+        })
     }
 
     /// UserDefaults key for the HR write cursor (the newest bucket ts we've written). Per-strap so a
@@ -3609,7 +3670,7 @@ final class HealthKitBridge: ObservableObject {
     }
 
     /// Steps Health counted over one workout's window, Watch and phone merged by Health's own priority.
-    /// NOOP writes no steps back, but its own samples are excluded all the same. Nil for none or an error.
+    /// The strap steps NOOP wrote itself are left out. Nil for none or an error.
     private func workoutSteps(for workout: HKWorkout) async -> Int? {
         guard let type = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return nil }
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [

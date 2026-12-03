@@ -5,6 +5,12 @@ import Foundation
 /// the parsing/clamping logic is covered by `swift test` — HealthKit itself can't be unit-tested.
 public enum HealthWriteback {
 
+    // MARK: - Step write-back
+
+    /// The identity of one slot of strap steps in Apple Health. Like the vitals it carries no strap id, so a
+    /// new strap takes over the slot instead of adding a second copy of it.
+    public static func appleHealthStepsKey(startTs: Int) -> String { "noop:steps:\(startTs)" }
+
     // MARK: - Heart-rate write-back
 
     /// The two timestamp shapes the physical-device diagnostic compares. The value in either shape is
