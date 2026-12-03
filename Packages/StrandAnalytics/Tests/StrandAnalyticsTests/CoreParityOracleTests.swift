@@ -756,12 +756,22 @@ final class CoreParityOracleTests: XCTestCase {
                }),
     ]
 
+    /// True when a JSONSerialization number is a boolean. Darwin: the CFBoolean type, as before.
+    /// swift-corelibs-foundation has no CFGetTypeID; its JSON booleans are NSNumbers of objCType "c".
+    static func isJSONBool(_ n: NSNumber) -> Bool {
+        #if canImport(Darwin)
+        return CFGetTypeID(n) == CFBooleanGetTypeID()
+        #else
+        return String(cString: n.objCType) == "c"
+        #endif
+    }
+
     /// The first place two JSON values disagree, numbers to a relative 1e-9; nil when they agree.
     static func differ(_ expected: Any, _ actual: Any, _ path: String) -> String? {
         switch (expected, actual) {
         case (is NSNull, is NSNull): return nil
         case (let e as NSNumber, let a as NSNumber):
-            if CFGetTypeID(e) == CFBooleanGetTypeID() || CFGetTypeID(a) == CFBooleanGetTypeID() {
+            if isJSONBool(e) || isJSONBool(a) {
                 return e.boolValue == a.boolValue ? nil : "\(path): expected \(e), got \(a)"
             }
             let x = e.doubleValue, y = a.doubleValue

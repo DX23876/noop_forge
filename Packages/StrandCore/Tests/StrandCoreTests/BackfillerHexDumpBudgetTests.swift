@@ -19,16 +19,16 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
 
     private let cap = 8
 
-    @MainActor func testAChunkNeverDumpsMoreThanThePerChunkCap() {
+    @MainActor func testAChunkNeverDumpsMoreThanThePerChunkCap() async {
         XCTAssertEqual(Backfiller.hexDumpAllowance(50, 24), cap)
     }
 
-    @MainActor func testAChunkNeverDumpsMoreThanItRejected() {
+    @MainActor func testAChunkNeverDumpsMoreThanItRejected() async {
         XCTAssertEqual(Backfiller.hexDumpAllowance(3, 24), 3)
     }
 
     /// The point of the change: successive chunks drain one budget rather than each getting a fresh 8.
-    @MainActor func testSuccessiveChunksDrainTheOneBudget() {
+    @MainActor func testSuccessiveChunksDrainTheOneBudget() async {
         var budget = Backfiller.rejectHexDumpBudget
         var dumped = 0
         for _ in 0 ..< 10 {
@@ -42,18 +42,18 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
     }
 
     /// Once spent, later chunks dump nothing, which is what stops the flood.
-    @MainActor func testAnExhaustedBudgetDumpsNothing() {
+    @MainActor func testAnExhaustedBudgetDumpsNothing() async {
         XCTAssertEqual(Backfiller.hexDumpAllowance(25, 0), 0)
     }
 
     /// Never negative, however the counters are driven.
-    @MainActor func testTheAllowanceIsNeverNegative() {
+    @MainActor func testTheAllowanceIsNeverNegative() async {
         XCTAssertEqual(Backfiller.hexDumpAllowance(0, 24), 0)
         XCTAssertEqual(Backfiller.hexDumpAllowance(25, -5), 0)
     }
 
     /// The budget must clear more than one chunk, or the sample cannot span an offload.
-    @MainActor func testTheBudgetIsWorthMoreThanOneChunk() {
+    @MainActor func testTheBudgetIsWorthMoreThanOneChunk() async {
         XCTAssertGreaterThan(Backfiller.rejectHexDumpBudget, cap)
     }
 
@@ -82,7 +82,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
     /// either way. The auto-continue re-kicks up to 24 sessions per connection, so a per-session budget
     /// would permit 24 x 24 frames and flood the rolling log exactly as before, which is the shape the
     /// reporter hit. Same reasoning as `lastAckedTrim`, which is likewise not reset in `begin()`.
-    @MainActor func testBeginDoesNotRefillTheBudget() {
+    @MainActor func testBeginDoesNotRefillTheBudget() async {
         let backfiller = Backfiller(store: NoopStore(), deviceId: "test", ackTrim: { _, _ in }, log: { _ in })
         XCTAssertEqual(backfiller.rejectHexBudget, Backfiller.rejectHexDumpBudget)
 
@@ -101,7 +101,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
 
     /// The census names a type; this has to find the bytes that earned the name, and the byte count is
     /// derived from those bytes so the number and the payload beside it cannot disagree.
-    @MainActor func testUnmappedTypeDumpLineSelectsTheMatchingFrame() {
+    @MainActor func testUnmappedTypeDumpLineSelectsTheMatchingFrame() async {
         let frames: [[UInt8]] = [[0x01, 0x02], [0xaa, 0xbb, 0xcc, 0xdd]]
         let names = ["HISTORICAL_DATA", "type53"]
         let line = Backfiller.unmappedTypeDumpLine(typeName: "type53", frames: frames, typeNames: names)
@@ -109,7 +109,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
     }
 
     /// The FIRST frame of that type, not the last: a long offload of one unmapped type costs one dump.
-    @MainActor func testUnmappedTypeDumpLineTakesTheFirstMatch() {
+    @MainActor func testUnmappedTypeDumpLineTakesTheFirstMatch() async {
         let frames: [[UInt8]] = [[0x11], [0x22]]
         let names = ["type53", "type53"]
         let line = Backfiller.unmappedTypeDumpLine(typeName: "type53", frames: frames, typeNames: names)
@@ -120,7 +120,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
     /// strap sent nothing. This is the case that would have shipped silently: reading `ParsedFrame.rawHex`
     /// here returns "" on the ingest fast path (`collectFields: false`), so every real offload would have
     /// logged a dump with no bytes in it while any test building its own ParsedFrame passed.
-    @MainActor func testUnmappedTypeDumpLineIsNilWhenNoFrameMatches() {
+    @MainActor func testUnmappedTypeDumpLineIsNilWhenNoFrameMatches() async {
         let frames: [[UInt8]] = [[0x01, 0x02]]
         XCTAssertNil(Backfiller.unmappedTypeDumpLine(typeName: "type53", frames: frames,
                                                     typeNames: ["HISTORICAL_DATA"]))
@@ -131,7 +131,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
     /// The dump exists to carry an unmapped layout to someone who can map it. R16 IS mapped now, so the
     /// line answers the question a reporter actually has: did the banked reading record a waveform. The
     /// hex still rides along, and the summary carries counts and flags only, never samples.
-    @MainActor func testAnR16RecordGainsADecodedSummaryBesideItsHex() throws {
+    @MainActor func testAnR16RecordGainsADecodedSummaryBesideItsHex() async throws {
         var inner = [UInt8](repeating: 0, count: Whoop5Ecg.r16InnerLength)
         inner[0] = Whoop5Ecg.storedRecordType
         inner[1] = Whoop5Ecg.r16Revision
@@ -152,7 +152,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
     }
 
     /// A frame that is not an R16 gains nothing, so the ordinary dump is unchanged.
-    @MainActor func testANonR16FrameGainsNoSummary() {
+    @MainActor func testANonR16FrameGainsNoSummary() async {
         let line = Backfiller.unmappedTypeDumpLine(typeName: "type53", frames: [[0xaa, 0xbb, 0xcc, 0xdd]],
                                                    typeNames: ["type53"])
         XCTAssertEqual(line, "Backfill: unmapped type type53 first frame 4B: aabbccdd")
@@ -160,7 +160,7 @@ final class BackfillerHexDumpBudgetTests: XCTestCase {
 
     /// The full frame rides the line - no prefix cap, for the reason the reject dump has none: an unmapped
     /// layout's fields are as likely to sit in the tail as the head.
-    @MainActor func testUnmappedTypeDumpLineDoesNotTruncate() {
+    @MainActor func testUnmappedTypeDumpLineDoesNotTruncate() async {
         let raw = [UInt8](repeating: 0xab, count: 600)
         let line = Backfiller.unmappedTypeDumpLine(typeName: "type53", frames: [raw], typeNames: ["type53"])
         XCTAssertTrue(line?.hasSuffix(String(repeating: "ab", count: 600)) == true)

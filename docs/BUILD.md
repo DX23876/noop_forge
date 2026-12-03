@@ -135,7 +135,10 @@ LD_LIBRARY_PATH="$SQLITE_SNAPSHOT_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
   swift test -Xcc -I"$SQLITE_SNAPSHOT_DIR" -Xlinker -L"$SQLITE_SNAPSHOT_DIR"
 ```
 
-This currently runs 1,523 platform-neutral package tests with one intentional skip. It does not run
+If `swift test` stops before compiling with "Could not parse output of `/usr/sbin/ld -version_details` as
+JSON" (seen with Swift 6.4.3 on Fedora 45), add `--build-system native`.
+
+This currently runs 3,715 platform-neutral package tests. It does not run
 iOS simulator/UI tests or Darwin's Compression-backed raw outbox. The existing package CI remains
 macOS-only.
 
@@ -143,7 +146,9 @@ The same two flags work for the other GRDB-linked packages — swap the `cd` and
 
 | Package | Linux status |
 |---|---|
-| `StrandAnalytics` | builds + tests (1,523, one skip) |
+| `StrandAnalytics` | builds + tests (3,715) |
+| `StrandCore` | builds + tests (807, two skips) |
+| `WhoopProtocol` | builds + tests (932, one skip) |
 | `WhoopStore` | builds + tests (439) |
 | `StrandImport` | builds + tests (249, one skip) |
 | `NoopLocalAccess` | builds + tests (9) |

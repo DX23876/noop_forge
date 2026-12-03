@@ -1,5 +1,8 @@
 import XCTest
 @testable import StrandCore
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// The two writes the Roadmap page can make. The properties under test are the promises the page makes
 /// to the person using it: nothing is sent without an address, a thumb can be taken back, the key is not

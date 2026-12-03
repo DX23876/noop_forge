@@ -3,7 +3,7 @@ import XCTest
 
 final class EcgPeakTimingTests: XCTestCase {
     func testConstantOffGridIntervalsDoNotManufactureHRV() throws {
-        let generator = EcgAnalysisTests()
+        let generator = EcgAnalysisTests.generator()
         for rr in [613.0, 777, 923, 1107] {
             for sign in [-1.0, 1.0] {
                 let samples = generator.strip(seconds: 40,
@@ -17,7 +17,7 @@ final class EcgPeakTimingTests: XCTestCase {
     }
 
     func testSmallAndLargeInjectedVariabilityIsRecoveredOffGrid() throws {
-        let generator = EcgAnalysisTests()
+        let generator = EcgAnalysisTests.generator()
         for delta in [5.0, 17, 43, 61] {
             var times: [Double] = []
             var time = 405.0
@@ -55,7 +55,7 @@ final class EcgPeakTimingTests: XCTestCase {
     }
 
     func testChangingRateAcrossAGapDoesNotCreateSuccessiveDifferences() throws {
-        let generator = EcgAnalysisTests()
+        let generator = EcgAnalysisTests.generator()
         for (before, after) in [(643.0, 883.0), (773.0, 1107.0), (947.0, 733.0)] {
             let times = Array(stride(from: 405.0, to: 18000.0, by: before))
                 + Array(stride(from: 21403.0, to: 39400.0, by: after))
@@ -66,7 +66,7 @@ final class EcgPeakTimingTests: XCTestCase {
     }
 
     func testPeakWidthAmplitudeAndSmallNoiseDoNotRestoreGridArtifact() throws {
-        let generator = EcgAnalysisTests()
+        let generator = EcgAnalysisTests.generator()
         for width in [8.0, 12, 18] {
             for amplitude in [400.0, 900, 1800] {
                 var beat = EcgAnalysisTests.Beat()

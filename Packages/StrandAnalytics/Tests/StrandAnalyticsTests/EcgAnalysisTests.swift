@@ -291,7 +291,7 @@ final class EcgResampleTests: XCTestCase {
 
     func testAResampledReferenceStripMeasuresLikeANativeOne() throws {
         let rate = 512.0
-        let native = EcgAnalysisTests().strip(rTimesMs: EcgAnalysisTests().regular(rrMs: 800))
+        let native = EcgAnalysisTests.generator().strip(rTimesMs: EcgAnalysisTests.generator().regular(rrMs: 800))
         let fine = (0..<Int(30 * rate)).map { k -> Double in
             let tMs = Double(k) / rate * 1000
             let i = min(Int(tMs / 10), native.count - 2)
@@ -332,5 +332,17 @@ final class WaveletDelineatorOracleTests: XCTestCase {
         try check([(-220, 20, 90)] + base.dropFirst(), rr: 1000, pOnset: -276, qrsOnset: -32)
         try check(base.map { ($0.0, $0.1, -$0.2) }, rr: 800, pOnset: -216, qrsOnset: -32)
         try check([(-120, 15, 80)] + base[1...3] + [(200, 30, 240)], rr: 500, pOnset: -168, qrsOnset: -32)
+    }
+}
+
+extension EcgAnalysisTests {
+    /// An instance for the signal helpers (`strip`, `regular`), which use no test state. The no-argument
+    /// `XCTestCase` initializer exists only in Apple's XCTest; swift-corelibs-xctest (Linux) needs a name.
+    static func generator() -> EcgAnalysisTests {
+        #if canImport(ObjectiveC)
+        return EcgAnalysisTests()
+        #else
+        return EcgAnalysisTests(name: "generator", testClosure: { _ in })
+        #endif
     }
 }
