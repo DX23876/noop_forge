@@ -27,9 +27,9 @@ final class RecordedWorkoutHeartRateFillTests: XCTestCase {
         return (repo, store)
     }
 
-    private func recordedRow(avgHr: Int? = nil) -> WorkoutRow {
+    private func recordedRow(avgHr: Int? = nil, strain: Double? = nil) -> WorkoutRow {
         WorkoutRow(startTs: start, endTs: end, sport: "walking", source: "manual", durationS: Double(end - start),
-                   energyKcal: nil, avgHr: avgHr, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil,
+                   energyKcal: nil, avgHr: avgHr, maxHr: nil, strain: strain, distanceM: nil, zonesJSON: nil,
                    notes: nil, steps: nil)
     }
 
@@ -64,13 +64,13 @@ final class RecordedWorkoutHeartRateFillTests: XCTestCase {
         XCTAssertNotNil(row?.strain, "the saved row had no Effort; the trace supplies it")
     }
 
-    func testAWorkoutRecordedWithHeartRateIsNotFilled() async throws {
+    func testAWorkoutRecordedWithHeartRateAndEffortIsNotFilled() async throws {
         let (repo, store) = try await makeRepo()
-        _ = try await store.upsertWorkouts([recordedRow(avgHr: 99)], deviceId: strap)
+        _ = try await store.upsertWorkouts([recordedRow(avgHr: 99, strain: 8)], deviceId: strap)
         try await insertTrace(store)
         let filled = try await repo.fillRecordedWorkoutHeartRate(from: start - 60, to: end + 60)
         XCTAssertEqual(filled, 0)
-        let fill = await repo.workoutHeartRateFill(for: recordedRow(avgHr: 99))
+        let fill = await repo.workoutHeartRateFill(for: recordedRow(avgHr: 99, strain: 8))
         XCTAssertNil(fill)
     }
 
