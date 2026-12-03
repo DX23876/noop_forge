@@ -450,20 +450,28 @@ public enum HealthWriteback {
     /// Beat times from stored R-R rows (`tsSec` parallel to `rrMs`, ascending). Each beat lands one interval
     /// after the previous; a row whose stamp disagrees with that by more than the tolerance starts again from
     /// its own stamp as a gap. Chunks split at `heartbeatChunkSeconds`. Non-positive intervals are skipped.
+    ///
+    /// Beats only ever move forward, which HealthKit requires. A train that ran ahead of its stamps can be
+    /// sent back to a stamp at or before the beat already placed; such a beat is left out, and so are the
+    /// following ones until the stamps have caught up, where the series resumes after a gap. No beat is
+    /// moved to a time it was not recorded at.
     public static func heartbeatSeriesPlan(tsSec: [Int], rrMs: [Int]) -> [HeartbeatSeriesChunk] {
         guard tsSec.count == rrMs.count else { return [] }
         var chunks: [HeartbeatSeriesChunk] = []
         var chunkStart = 0.0
         var beats: [HeartbeatSeriesChunk.Beat] = []
         var previous: Double?
+        var skipped = false
         for (ts, rr) in zip(tsSec, rrMs) where rr > 0 {
             let stamp = Double(ts)
             var time = stamp
             var gap = true
             if let previous {
                 let predicted = previous + Double(rr) / 1_000
-                if abs(predicted - stamp) <= heartbeatGapToleranceSeconds { time = predicted; gap = false }
+                if abs(predicted - stamp) <= heartbeatGapToleranceSeconds { time = predicted; gap = skipped }
+                guard time > previous else { skipped = true; continue }
             }
+            skipped = false
             if beats.isEmpty || time - chunkStart >= heartbeatChunkSeconds {
                 if !beats.isEmpty { chunks.append(.init(start: chunkStart, beats: beats)) }
                 chunkStart = time
@@ -506,6 +514,52 @@ public enum HealthWriteback {
             }
         }
         return (rewrite, clear, kept)
+    }
+
+    /// The one-time pass over the nights the regular window no longer reaches, from the day the
+    /// beat-to-beat export first existed. Until then one night whose beats ran backwards stopped every
+    /// night after it. The caller stores the state after each night, so an interrupted pass resumes.
+    public struct HeartbeatBackfill: Codable, Equatable {
+        /// 2026-11-01 00:00 UTC, the day the export was added.
+        public static let firstNightTs = 1_793_491_200
+        public static let nightsPerPass = 3
+        public static let maxAttempts = 3
+
+        /// Nights from here on belonged to the regular window when this pass began.
+        public let endTs: Int
+        /// The last night settled, whether written, already right, or given up on.
+        public private(set) var cursorTs: Int
+        /// Failed attempts at the night after the cursor.
+        public private(set) var attempts = 0
+        /// Nights given up on.
+        public private(set) var skipped = 0
+        public private(set) var done: Bool
+
+        public init(endTs: Int) {
+            self.endTs = endTs
+            cursorTs = Self.firstNightTs - 1
+            done = endTs <= Self.firstNightTs
+        }
+
+        /// The nights to try in this pass, oldest first; marks the pass finished when none are left.
+        public mutating func next(nights: [Int]) -> [Int] {
+            let open = nights.filter { $0 > cursorTs && $0 < endTs }.sorted()
+            if open.isEmpty { done = true }
+            return Array(open.prefix(Self.nightsPerPass))
+        }
+
+        public mutating func settled(_ night: Int) {
+            cursorTs = max(cursorTs, night)
+            attempts = 0
+        }
+
+        /// Counts a failed attempt and gives the night up on the last one.
+        public mutating func failed(_ night: Int) {
+            attempts += 1
+            guard attempts >= Self.maxAttempts else { return }
+            skipped += 1
+            settled(night)
+        }
     }
 
     // MARK: - #1503 stranded-records sweep completion tracking

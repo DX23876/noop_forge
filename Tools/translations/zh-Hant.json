@@ -5100,5 +5100,8 @@
   "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**為行動而設的訓練頁。** 一鍵開始訓練，力量、步行和跑步計畫並排顯示，本週的計畫與完成情況一目了然。",
   "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**Android 上的心電圖。** WHOOP MG 現在也能在 Android 上記錄心電圖，兩個應用都可比較、標記和分享記錄。",
   "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**日誌提醒。** 每晚在你選擇的時間提醒一次，僅限沒有記錄的日子。預設關閉。",
-  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**重新讀取每一夜。** 更新後 NOOP 會再次計算你的歷史。被 strap 判定為清醒的沙發夜晚不再算作睡眠。"
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**重新讀取每一夜。** 更新後 NOOP 會再次計算你的歷史。被 strap 判定為清醒的沙發夜晚不再算作睡眠。",
+  "Nothing new": "沒有新內容",
+  "Nights not written: %lld": "未寫入的夜晚：%lld",
+  "Older nights not written: %lld": "未寫入的較早夜晚：%lld"
 }

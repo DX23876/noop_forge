@@ -4922,5 +4922,8 @@
   "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**Вкладка «Тренировки» для дела.** Одна кнопка начинает занятие, планы силовых, ходьбы и бега стоят рядом, а неделя показывает, что запланировано и что сделано.",
   "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**ЭКГ на Android.** WHOOP MG записывает ЭКГ и на Android, а оба приложения сравнивают, отмечают и отправляют записи.",
   "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**Напоминание о дневнике.** Одно вечернее уведомление в выбранное время, только в дни без записи. Выключено, пока вы его не включите.",
-  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Каждая ночь прочитана заново.** После обновления NOOP ещё раз пересчитает историю. Вечер на диване, который браслет счёл бодрствованием, больше не считается сном."
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Каждая ночь прочитана заново.** После обновления NOOP ещё раз пересчитает историю. Вечер на диване, который браслет счёл бодрствованием, больше не считается сном.",
+  "Nothing new": "Ничего нового",
+  "Nights not written: %lld": "Незаписанные ночи: %lld",
+  "Older nights not written: %lld": "Незаписанные более ранние ночи: %lld"
 }

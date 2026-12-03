@@ -1470,16 +1470,23 @@ final class HealthKitBridge: ObservableObject {
         var firstError: Error?
         var reportEntries: [HealthWritebackReport.Entry] = []
         // A kind switched off is skipped whole, so what it still owes stays pending until it is switched on again.
-        func attempt(_ id: String, _ kind: HealthWriteKind?, types: [HKObjectType], _ op: () async throws -> Int) async {
+        func attempt(_ id: String, _ kind: HealthWriteKind?, types: [HKObjectType],
+                     onlyWhatChanged: Bool = false, _ op: () async throws -> Int) async {
             guard kind?.isOn() ?? true else { return }
             let authorized = types.filter { store.authorizationStatus(for: $0) == .sharingAuthorized }.count
+            // `onlyWhatChanged`: a writer that counts changes answers 0 while its data is already in Health;
+            // the others count everything they hold, so their 0 means there is none.
+            let nothing = onlyWhatChanged && authorized > 0
+                ? String(localized: "Nothing new") : String(localized: "No data")
             do {
                 let count = try await op()
                 reportEntries.append(.init(id: id, count: count,
                                            authorizedTypes: authorized, totalTypes: types.count,
-                                           detail: count == 0
-                                            ? String(localized: "No data")
-                                            : String(localized: "Saved")))
+                                           detail: count == 0 ? nothing : String(localized: "Saved")))
+            } catch let failed as HeartbeatNightsFailed {
+                reportEntries.append(.init(id: id, count: failed.written,
+                                           authorizedTypes: authorized, totalTypes: types.count,
+                                           detail: failed.localizedDescription))
             } catch {
                 reportEntries.append(.init(id: id, count: 0,
                                            authorizedTypes: authorized, totalTypes: types.count,
@@ -1510,7 +1517,7 @@ final class HealthKitBridge: ObservableObject {
         }
         for kind in ["weight", "waist"] {
             let id: HKQuantityTypeIdentifier = kind == "weight" ? .bodyMass : .waistCircumference
-            await attempt(kind == "weight" ? "Weight" : "Waist", kind == "weight" ? .weight : nil, types: [HKQuantityType.quantityType(forIdentifier: id)].compactMap { $0 }) {
+            await attempt(kind == "weight" ? "Weight" : "Waist", kind == "weight" ? .weight : nil, types: [HKQuantityType.quantityType(forIdentifier: id)].compactMap { $0 }, onlyWhatChanged: kind == "weight") {
                 let change = changes.first { $0.kind == kind }
                 let count = try await writeBodyMeasurements(kind: kind, change: change, whoopStore: whoopStore, fromTs: fromTs, toTs: nowTs)
                 if let change, let type = HKQuantityType.quantityType(forIdentifier: id),
@@ -1540,8 +1547,8 @@ final class HealthKitBridge: ObservableObject {
                openStarts.allSatisfy({ $0 < lo || $0 > hi }) { try await whoopStore.acknowledgeHealthExport(change) }
             return count + historical
         }
-        await attempt("Beat-to-beat", .vitals, types: [HKSeriesType.heartbeat()]) {
-            try await writeHeartbeats(whoopStore: whoopStore, sessions: sessions)
+        await attempt("Beat-to-beat", .vitals, types: [HKSeriesType.heartbeat()], onlyWhatChanged: true) {
+            try await writeHeartbeats(whoopStore: whoopStore, sessions: sessions, fromTs: sleepFrom, toTs: nowTs)
         }
         await attempt("Heart rate", .heartRate, types: [HKQuantityType.quantityType(forIdentifier: .heartRate)].compactMap { $0 }) {
             let change = changes.first { $0.kind == "heartRate" }
@@ -1554,10 +1561,10 @@ final class HealthKitBridge: ObservableObject {
             let migrated = try await continueHeartRateEncodingMigration(whoopStore: whoopStore)
             return current + migrated
         }
-        await attempt("Steps", .steps, types: [HKQuantityType.quantityType(forIdentifier: .stepCount)].compactMap { $0 }) {
+        await attempt("Steps", .steps, types: [HKQuantityType.quantityType(forIdentifier: .stepCount)].compactMap { $0 }, onlyWhatChanged: true) {
             try await writeSteps(whoopStore: whoopStore, fromTs: fromTs, nowTs: nowTs)
         }
-        await attempt("Workouts", .workouts, types: [.workoutType()]) {
+        await attempt("Workouts", .workouts, types: [.workoutType()], onlyWhatChanged: true) {
             // A correction of stored session energy further back than this pass (recipe AI-13) asks for
             // the Health copies of those sessions to be rewritten too; reach back to it once.
             let rewriteFrom = min(HealthWorkoutRewrite.pendingFrom ?? fromTs, fromTs)
@@ -1570,6 +1577,15 @@ final class HealthKitBridge: ObservableObject {
                 if let change = changes.first(where: { $0.kind == "workouts" }) { try await whoopStore.acknowledgeHealthExport(change) }
             }
             return written
+        }
+        // Older nights the backfill gave up on stay visible once nothing retries them any more.
+        if let skipped = Self.heartbeatBackfill?.skipped, skipped > 0 {
+            reportEntries = reportEntries.map { entry in
+                guard entry.id == "Beat-to-beat" else { return entry }
+                return .init(id: entry.id, count: entry.count, authorizedTypes: entry.authorizedTypes,
+                             totalTypes: entry.totalTypes,
+                             detail: entry.detail + " · " + String(localized: "Older nights not written: \(skipped)"))
+            }
         }
         lastWritebackReport = .init(completedAt: Date(), entries: reportEntries)
         if let firstError { throw firstError }
@@ -1910,28 +1926,28 @@ final class HealthKitBridge: ObservableObject {
     /// choice), cut into five-minute segments, and only the segments that clear
     /// `HRVAnalyzer.exportableBeatSegments` are written, so no reader is handed intervals NOOP would refuse
     /// to compute the same statistic from. A night is rewritten only when its fingerprint moves and cleared
-    /// when nothing of it is exportable any more. Series are immutable, so a rewrite deletes the night's
-    /// series by key (scoped to our own `HKSource`) first; the fingerprint is recorded only after the whole
-    /// night is written, so a failure mid-night retries. Returns the number of series written.
+    /// when nothing of it is exportable any more. Series are immutable, so a rewrite saves the night's
+    /// new ones first and removes the old once they are all in; the fingerprint is recorded only after
+    /// that, so a failure mid-night retries. A night that fails does not stop the others. Then a few of the
+    /// older nights of the one-time backfill follow. Returns the number of series written.
     ///
     /// Adopted from Iskrata/noop (cfd61587), with the trust gate moved from the whole night to each segment.
-    private func writeHeartbeats(whoopStore: WhoopStore, sessions: [CachedSleepSession]) async throws -> Int {
+    private func writeHeartbeats(whoopStore: WhoopStore, sessions: [CachedSleepSession],
+                                 fromTs: Int, toTs: Int) async throws -> Int {
         let type = HKSeriesType.heartbeat()
         guard store.authorizationStatus(for: type) == .sharingAuthorized else { return 0 }
         var nights: [(key: String, fingerprint: String?)] = []
         var beatsByKey: [String: (ts: [Int], rr: [Int])] = [:]
-        for entry in Self.sleepPlan(sessions: sessions) where entry.spanEnd > entry.spanStart {
+        // Only whole nights of this window (`sleepEntriesOwned`), as the sleep write does.
+        let owned = HealthWriteback.sleepEntriesOwned(Self.sleepPlan(sessions: sessions), fromTs: fromTs, toTs: toTs)
+        for entry in owned.write where entry.spanEnd > entry.spanStart {
             let key = HealthWriteback.appleHealthHeartbeatKey(startTs: entry.keyStartTs)
-            let rows = try await whoopStore.rrIntervals(deviceId: noopDeviceId, from: entry.spanStart,
-                                                        to: entry.spanEnd, limit: StreamReadCap.rr)
-            let kept = HRVAnalyzer.exportableBeatSegments(rows).flatMap { $0 }
-            guard !kept.isEmpty else {
+            guard let beats = try await exportableBeats(entry, whoopStore: whoopStore) else {
                 nights.append((key, nil))
                 continue
             }
-            let ts = kept.map(\.ts), rr = kept.map(\.rrMs)
-            nights.append((key, HealthWriteback.heartbeatFingerprint(tsSec: ts, rrMs: rr)))
-            beatsByKey[key] = (ts, rr)
+            nights.append((key, HealthWriteback.heartbeatFingerprint(tsSec: beats.ts, rrMs: beats.rr)))
+            beatsByKey[key] = beats
         }
         let written = UserDefaults.standard.dictionary(forKey: Self.heartbeatWrittenKey) as? [String: String] ?? [:]
         let plan = HealthWriteback.heartbeatSyncPlan(nights: nights, written: written)
@@ -1941,41 +1957,159 @@ final class HealthKitBridge: ObservableObject {
         for key in plan.clear + plan.rewrite.map(\.key) { record[key] = written[key] }
         UserDefaults.standard.set(record, forKey: Self.heartbeatWrittenKey)
 
-        let bySource = HKQuery.predicateForObjects(from: HKSource.default())
-        func deleteSeries(_ key: String) async throws {
-            let byKey = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [key])
-            _ = try await store.deleteObjects(
-                of: type, predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [bySource, byKey]))
-        }
-        for key in plan.clear {
-            try await deleteSeries(key)
-            record[key] = nil
-            UserDefaults.standard.set(record, forKey: Self.heartbeatWrittenKey)
-        }
         var count = 0
+        var failures = HeartbeatNightsFailed()
+        for key in plan.clear {
+            do {
+                try await deleteHeartbeats(heartbeatSeries(key: key))
+                record[key] = nil
+                UserDefaults.standard.set(record, forKey: Self.heartbeatWrittenKey)
+            } catch { try failures.add(error, locked: !protectedDataAvailable) }
+        }
         for night in plan.rewrite {
             guard let beats = beatsByKey[night.key] else { continue }
-            try await deleteSeries(night.key)
+            do {
+                count += try await replaceHeartbeats(key: night.key, beats: beats)
+                record[night.key] = night.fingerprint
+                UserDefaults.standard.set(record, forKey: Self.heartbeatWrittenKey)
+            } catch { try failures.add(error, locked: !protectedDataAvailable) }
+        }
+        count += try await backfillHeartbeats(whoopStore: whoopStore, windowFromTs: fromTs, failures: &failures)
+        failures.written = count
+        if failures.nights > 0 { throw failures }
+        return count
+    }
+
+    /// Nights whose beat-to-beat data could not be written. Every other night was, so the pass as a whole
+    /// succeeded: the diagnostics name it and the sync carries on.
+    struct HeartbeatNightsFailed: LocalizedError {
+        var nights = 0
+        var written = 0
+        var firstMessage = ""
+
+        /// A locked store or a cancelled task is not about one night, so it ends the whole write.
+        mutating func add(_ error: Error, locked: Bool) throws {
+            if error is CancellationError || HealthKitBridge.isLockedStoreFailure(error, protectedDataAvailable: !locked) {
+                throw error
+            }
+            nights += 1
+            if firstMessage.isEmpty { firstMessage = error.localizedDescription }
+        }
+
+        var errorDescription: String? {
+            String(localized: "Nights not written: \(nights)") + " · " + firstMessage
+        }
+    }
+
+    /// The beats of a night that may leave NOOP, nil when there are none.
+    private func exportableBeats(_ entry: HealthWriteback.MergedSleepEntry,
+                                 whoopStore: WhoopStore) async throws -> (ts: [Int], rr: [Int])? {
+        let rows = try await whoopStore.rrIntervals(deviceId: noopDeviceId, from: entry.spanStart,
+                                                    to: entry.spanEnd, limit: StreamReadCap.rr)
+        let kept = HRVAnalyzer.exportableBeatSegments(rows).flatMap { $0 }
+        return kept.isEmpty ? nil : (kept.map(\.ts), kept.map(\.rrMs))
+    }
+
+    private func heartbeatSeries(key: String) async throws -> [HKSample] {
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: HKSource.default()),
+            HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [key])])
+        return try await HealthSampleWriter.query(type: HKSeriesType.heartbeat(), predicate: predicate, store: store)
+    }
+
+    private func deleteHeartbeats(_ samples: [HKSample]) async throws {
+        guard !samples.isEmpty else { return }
+        try await store.delete(samples)
+        HealthSyncStats.recordDeleted(samples.count)
+    }
+
+    /// Write one night and then remove what stood there before. A failure takes the new series out again,
+    /// so the old ones stay; anything a killed app left behind is part of `old` on the next attempt.
+    private func replaceHeartbeats(key: String, beats: (ts: [Int], rr: [Int])) async throws -> Int {
+        let old = try await heartbeatSeries(key: key)
+        var saved: [HKSample] = []
+        do {
             for chunk in HealthWriteback.heartbeatSeriesPlan(tsSec: beats.ts, rrMs: beats.rr) {
-                let builder = HKHeartbeatSeriesBuilder(healthStore: store, device: nil,
-                                                       start: Date(timeIntervalSince1970: chunk.start))
-                for beat in chunk.beats {
-                    try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
-                        builder.addHeartbeatWithTimeInterval(sinceSeriesStartDate: beat.offset,
-                                                             precededByGap: beat.precededByGap) { added, error in
-                            if let error { done.resume(throwing: error) }
-                            else if !added { done.resume(throwing: HKError(.errorInvalidArgument)) }
-                            else { done.resume() }
-                        }
+                try Task.checkCancellation()
+                saved.append(try await saveHeartbeats(chunk, key: key))
+            }
+        } catch {
+            try? await deleteHeartbeats(saved)
+            throw error
+        }
+        try await deleteHeartbeats(old)
+        return saved.count
+    }
+
+    private func saveHeartbeats(_ chunk: HealthWriteback.HeartbeatSeriesChunk, key: String) async throws -> HKSample {
+        let builder = HKHeartbeatSeriesBuilder(healthStore: store, device: nil,
+                                               start: Date(timeIntervalSince1970: chunk.start))
+        do {
+            for beat in chunk.beats {
+                try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+                    builder.addHeartbeatWithTimeInterval(sinceSeriesStartDate: beat.offset,
+                                                         precededByGap: beat.precededByGap) { added, error in
+                        if let error { done.resume(throwing: error) }
+                        else if !added { done.resume(throwing: HKError(.errorInvalidArgument)) }
+                        else { done.resume() }
                     }
                 }
-                try await builder.addMetadata([HKMetadataKeyExternalUUID: night.key,
-                                               Self.originMetadataKey: Self.originMetadataValue])
-                _ = try await builder.finishSeries()
-                count += 1
             }
-            record[night.key] = night.fingerprint
-            UserDefaults.standard.set(record, forKey: Self.heartbeatWrittenKey)
+            try await builder.addMetadata([HKMetadataKeyExternalUUID: key,
+                                           Self.originMetadataKey: Self.originMetadataValue])
+            return try await builder.finishSeries()
+        } catch {
+            builder.discard()
+            throw error
+        }
+    }
+
+    private static let heartbeatBackfillKey = "hkHeartbeatBackfill.v1"
+
+    private static var heartbeatBackfill: HealthWriteback.HeartbeatBackfill? {
+        get { UserDefaults.standard.data(forKey: heartbeatBackfillKey)
+            .flatMap { try? JSONDecoder().decode(HealthWriteback.HeartbeatBackfill.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: heartbeatBackfillKey) }
+    }
+
+    /// A few of the older nights (`HeartbeatBackfill`). A night whose series already hold every beat it
+    /// should is left alone, and so is one with nothing to export.
+    private func backfillHeartbeats(whoopStore: WhoopStore, windowFromTs: Int,
+                                    failures: inout HeartbeatNightsFailed) async throws -> Int {
+        typealias Backfill = HealthWriteback.HeartbeatBackfill
+        var state = Self.heartbeatBackfill ?? Backfill(endTs: windowFromTs)
+        guard !state.done else {
+            if Self.heartbeatBackfill == nil { Self.heartbeatBackfill = state }
+            return 0
+        }
+        let lead = HealthWriteback.sleepReadLeadSeconds
+        let sessions = try await repo.healthExportSleeps(from: max(Backfill.firstNightTs, state.cursorTs) - lead,
+                                                         to: state.endTs + lead)
+        let entries = Self.sleepPlan(sessions: sessions).filter { $0.spanEnd > $0.spanStart }
+        let byStart = Dictionary(entries.map { ($0.keyStartTs, $0) }, uniquingKeysWith: { first, _ in first })
+        var count = 0
+        let due = state.next(nights: Array(byStart.keys))
+        Self.heartbeatBackfill = state
+        for start in due {
+            guard let entry = byStart[start] else { continue }
+            let key = HealthWriteback.appleHealthHeartbeatKey(startTs: start)
+            do {
+                if let beats = try await exportableBeats(entry, whoopStore: whoopStore) {
+                    let planned = HealthWriteback.heartbeatSeriesPlan(tsSec: beats.ts, rrMs: beats.rr)
+                        .reduce(0) { $0 + $1.beats.count }
+                    let present = try await heartbeatSeries(key: key)
+                        .reduce(0) { $0 + (($1 as? HKHeartbeatSeriesSample)?.count ?? 0) }
+                    if present != planned { count += try await replaceHeartbeats(key: key, beats: beats) }
+                }
+                state.settled(start)
+                Self.heartbeatBackfill = state
+            } catch {
+                try failures.add(error, locked: !protectedDataAvailable)
+                state.failed(start)
+                Self.heartbeatBackfill = state
+                // The next night waits behind this one until it is written or given up on.
+                if state.cursorTs < start { break }
+            }
         }
         return count
     }

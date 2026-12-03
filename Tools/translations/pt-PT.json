@@ -4944,5 +4944,8 @@
   "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**Um separador Treino para agir.** Um botão inicia a sessão, os planos de força, caminhada e corrida ficam lado a lado e a semana mostra o que está planeado e o que está feito.",
   "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**ECG no Android.** Um WHOOP MG também regista um ECG no Android, e ambas as apps comparam, marcam e partilham leituras.",
   "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**Um lembrete do diário.** Uma notificação à noite à hora que escolher, só nos dias sem registo. Desligado até o ligar.",
-  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Cada noite lida de novo.** Após a atualização, o NOOP recalcula o seu histórico. Um serão no sofá que a strap marcou como acordado já não conta como sono."
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Cada noite lida de novo.** Após a atualização, o NOOP recalcula o seu histórico. Um serão no sofá que a strap marcou como acordado já não conta como sono.",
+  "Nothing new": "Nada de novo",
+  "Nights not written: %lld": "Noites não escritas: %lld",
+  "Older nights not written: %lld": "Noites anteriores não escritas: %lld"
 }

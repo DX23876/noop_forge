@@ -6159,5 +6159,8 @@
   "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Każda noc odczytana na nowo.** Po aktualizacji NOOP przeliczy Twoją historię jeszcze raz. Wieczór na kanapie, który strap uznał za czuwanie, nie liczy się już jako sen.",
   "Delete from NOOP": "Usuń z NOOP",
   "It stays in Health Connect. NOOP will not import it again.": "Pozostanie w Health Connect. NOOP nie zaimportuje go ponownie.",
-  "It stays in Apple Health. NOOP will not import it again.": "Pozostanie w Apple Health. NOOP nie zaimportuje go ponownie."
+  "It stays in Apple Health. NOOP will not import it again.": "Pozostanie w Apple Health. NOOP nie zaimportuje go ponownie.",
+  "Nothing new": "Nic nowego",
+  "Nights not written: %lld": "Niezapisane noce: %lld",
+  "Older nights not written: %lld": "Starsze niezapisane noce: %lld"
 }

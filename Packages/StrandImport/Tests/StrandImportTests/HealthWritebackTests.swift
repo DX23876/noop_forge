@@ -631,6 +631,65 @@ extension HealthWritebackTests {
         XCTAssertEqual(HealthWriteback.heartbeatSeriesPlan(tsSec: [1_000], rrMs: []), [])
     }
 
+    func testABeatSentBackInTimeIsLeftOutUntilTheStampsCatchUp() {
+        // Four beats on one second run 3 s ahead of their stamp: the fourth and fifth would land at 1000 again.
+        let plan = HealthWriteback.heartbeatSeriesPlan(tsSec: [1_000, 1_000, 1_000, 1_000, 1_000, 1_001, 1_004],
+                                                       rrMs: Array(repeating: 1_000, count: 7))
+        assertOffsets(plan[0], [0, 1, 2, 3, 4])
+        XCTAssertEqual(plan[0].beats.map(\.precededByGap), [false, false, false, true, false])
+    }
+
+    func testEverySeriesMovesForwardWhateverTheStampsSay() {
+        var seed: UInt64 = 7
+        func random(_ n: Int) -> Int { seed = seed &* 6_364_136_223_846_793_005 &+ 1; return Int(seed >> 33) % n }
+        for _ in 0..<200 {
+            var ts = 1_000
+            var stamps: [Int] = []
+            var rr: [Int] = []
+            for _ in 0..<600 {
+                ts += random(10) == 0 ? random(5) : random(2)
+                stamps.append(ts)
+                rr.append(300 + random(1_500))
+            }
+            var last = -Double.infinity
+            for chunk in HealthWriteback.heartbeatSeriesPlan(tsSec: stamps, rrMs: rr) {
+                XCTAssertEqual(chunk.beats.first?.offset, 0)
+                var offset = -1.0
+                for beat in chunk.beats {
+                    XCTAssertGreaterThan(beat.offset, offset)
+                    offset = beat.offset
+                }
+                XCTAssertGreaterThan(chunk.start, last)
+                last = chunk.start + offset
+            }
+        }
+    }
+
+    func testTheBackfillResumesGivesUpAfterThreeTriesAndFinishes() throws {
+        let first = HealthWriteback.HeartbeatBackfill.firstNightTs
+        let nights = [first - 10, first + 40, first + 10, first + 20, first + 30, first + 900]
+        var state = HealthWriteback.HeartbeatBackfill(endTs: first + 100)
+        XCTAssertEqual(state.next(nights: nights), [first + 10, first + 20, first + 30])
+        state.settled(first + 10)
+        for _ in 0..<2 {
+            state.failed(first + 20)
+            XCTAssertEqual(state.next(nights: nights).first, first + 20)
+        }
+        state = try JSONDecoder().decode(HealthWriteback.HeartbeatBackfill.self, from: JSONEncoder().encode(state))
+        state.failed(first + 20)
+        XCTAssertEqual(state.skipped, 1)
+        XCTAssertEqual(state.next(nights: nights), [first + 30, first + 40])
+        state.settled(first + 30)
+        state.settled(first + 40)
+        XCTAssertFalse(state.done)
+        XCTAssertEqual(state.next(nights: nights), [])
+        XCTAssertTrue(state.done)
+    }
+
+    func testABackfillWithNothingBeforeTheRegularWindowIsDoneAtOnce() {
+        XCTAssertTrue(HealthWriteback.HeartbeatBackfill(endTs: HealthWriteback.HeartbeatBackfill.firstNightTs).done)
+    }
+
     func testTheHeartbeatKeySharesTheSleepIdentity() {
         XCTAssertEqual(HealthWriteback.appleHealthHeartbeatKey(startTs: 42), "noop:heartbeat:42")
     }
