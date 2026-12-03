@@ -32,8 +32,9 @@ public enum WorkoutHeartRateFill {
     }
 
     /// Fewest minutes a trace must carry, and the share of the window it must cover, to stand as the
-    /// session's heart rate. The cardio load's rule: two stray samples are not a trace.
-    public static let minimumCoveredMinutes = 10
+    /// session's heart rate: two stray samples are not a trace. Five minutes since AI-40 (DX23876/noop#80); the
+    /// cardio load keeps its own ten (`CardioLoadPricing.hasUsableCoverage`).
+    public static let minimumCoveredMinutes = 5
     public static let minimumCoverage = 0.70
 
     /// Minutes of `[start, end]` a trace carries a reading for, and how many it could.
@@ -46,7 +47,8 @@ public enum WorkoutHeartRateFill {
     /// Whether a trace describes enough of a window to stand as that session's heart rate.
     public static func hasUsableCoverage(_ samples: [HRSample], start: Int, end: Int) -> Bool {
         let result = coverage(samples, start: start, end: end)
-        return result.covered >= minimumCoveredMinutes
+        return end - start >= minimumCoveredMinutes * 60
+            && result.covered >= minimumCoveredMinutes
             && Double(result.covered) / Double(result.possible) >= minimumCoverage
     }
 

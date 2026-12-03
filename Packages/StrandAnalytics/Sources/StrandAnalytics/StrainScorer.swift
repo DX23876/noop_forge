@@ -59,6 +59,24 @@ public enum StrainScorer {
     /// Wall-clock coverage (seconds) that qualifies a sparse stream. 600 s = 10 min, matching the
     /// dense gate's ≈10 min of 600 × 1 Hz samples, so both cadences trust the number at the same age.
     public static let minSpanSeconds: Int = 600
+    /// A workout's own score asks for five minutes instead of a day's ten (DX23876/noop#80): a short walk is a
+    /// session the wearer or a provider set, so its heart rate is judged over its own length. Minute readings,
+    /// which stand for thirty seconds twice, give ten samples over five minutes.
+    public static let minSessionSeconds: Int = 300
+    public static let minSessionReadings: Int = 10
+
+    /// Whether `hr` is enough to score: a day needs `minReadings`, or `minSparseReadings` over `minSpanSeconds`; a
+    /// workout needs `minSessionReadings` over `minSessionSeconds`, its last reading standing for the mean gap.
+    static func hasEnoughHeartRate(_ hr: [HRSample], lowIntensity: LowIntensity) -> Bool {
+        let first = hr.lazy.map(\.ts).min() ?? 0, last = hr.lazy.map(\.ts).max() ?? 0
+        let span = last - first
+        if case .counted = lowIntensity {
+            guard hr.count >= minSessionReadings else { return false }
+            return Double(span) * Double(hr.count) / Double(hr.count - 1) >= Double(minSessionSeconds) - 5
+        }
+        return hr.count >= minReadings || (hr.count >= minSparseReadings && span >= minSpanSeconds)
+    }
+
     /// Top of the strain ("Effort") scale. Rescaled 21.0 → 100.0 for the
     /// Charge/Effort/Rest redesign; only the output scale changes, the curve does not.
     public static let maxStrain: Double = 100.0
@@ -818,17 +836,7 @@ public enum StrainScorer {
                                        lowIntensity: LowIntensity, strengthLoad: Double = 0,
                                        diag: ((String) -> Void)? = nil, day: String = "") -> Double? {
         let effMax = maxHR ?? Double(defaultMaxHR())
-        // Enough data to trust the score: a dense stream (≥ minReadings) OR a sparse-but-sustained
-        // one spanning ≥ minSpanSeconds with a sample floor (#482 — the 5/MG's ~30 s HR cadence).
-        let enoughData: Bool
-        if hr.count >= minReadings {
-            enoughData = true
-        } else if hr.count >= minSparseReadings {
-            let tss = hr.map { $0.ts }
-            enoughData = ((tss.max() ?? 0) - (tss.min() ?? 0)) >= minSpanSeconds
-        } else {
-            enoughData = false
-        }
+        let enoughData = hasEnoughHeartRate(hr, lowIntensity: lowIntensity)
         if !enoughData || effMax <= restingHR {
             // The refusal is the half a bare number cannot show: nil here and 0.0 on a calm day look
             // identical on the ring, and only one of them is a measurement.

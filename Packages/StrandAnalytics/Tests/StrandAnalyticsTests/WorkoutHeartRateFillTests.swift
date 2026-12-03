@@ -42,9 +42,21 @@ final class WorkoutHeartRateFillTests: XCTestCase {
 
     func testNothingWhenNeitherTraceCovers() {
         XCTAssertNil(resolve(band: band(minutes: 15), watch: watch(minutes: 15)))
-        // Ten minutes is the floor even when that is all of a short session.
-        XCTAssertNil(resolve(band: band(minutes: 9), watch: [], minutes: 9))
-        XCTAssertNotNil(resolve(band: band(minutes: 10), watch: [], minutes: 10))
+    }
+
+    /// A short walk gets its Effort from five minutes on, from the strap's seconds or the watch's minutes
+    /// (DX23876/noop#80). Four minutes stay without.
+    func testEffortFromFiveMinutes() throws {
+        XCTAssertNil(resolve(band: band(minutes: 4), watch: watch(minutes: 4), minutes: 4))
+        XCTAssertNotNil(try XCTUnwrap(resolve(band: band(minutes: 5), watch: [], minutes: 5)).strain)
+        XCTAssertNotNil(try XCTUnwrap(resolve(band: [], watch: watch(minutes: 5), minutes: 5)).strain)
+    }
+
+    /// Only a session asks for five minutes: the same trace is not enough for a day.
+    func testADayStillAsksForTen() {
+        let five = band(minutes: 5)
+        XCTAssertTrue(StrainScorer.hasEnoughHeartRate(five, lowIntensity: .counted))
+        XCTAssertNil(StrainScorer.strain(five, maxHR: 190, restingHR: 60))
     }
 
     /// Without the day's resting rate the averages still stand, but Effort is not scored against a default.
@@ -54,8 +66,8 @@ final class WorkoutHeartRateFillTests: XCTestCase {
         XCTAssertEqual(result.averageHR, 130)
     }
 
-    func testCoverageRuleIsTheCardioLoadsOne() {
-        XCTAssertEqual(WorkoutHeartRateFill.minimumCoveredMinutes, 10)
+    func testCoverageRule() {
+        XCTAssertEqual(WorkoutHeartRateFill.minimumCoveredMinutes, 5)
         XCTAssertEqual(WorkoutHeartRateFill.minimumCoverage, 0.70)
         let trace = WorkoutHeartRateFill.minuteTrace([(start: start, bpm: 100), (start: start + 60, bpm: .nan)])
         XCTAssertEqual(trace.map(\.ts), [start, start + 30])
