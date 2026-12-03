@@ -315,6 +315,11 @@ public enum AnalysisRecipe {
     // soon after it that the strap scored asleep, is not kept as sleep, however close to the night it ends
     // (`SleepStager.bandDeniesEvening`). The full rebuild detects
     // every night again; a night the wearer edited or deleted stays as it was.
+    // AI-40 also carries (2026-12-03, fork): the day's steps leave out the time of sessions without footfalls (a
+    // swim, a ride, a row: `WorkoutCatalog.noFootfallSportNames`), whose strokes and pedalling the strap's motion
+    // counter takes for steps (`DailyAnalysis.stepExclusionSpans`, `StepsCounter.stepsInWindow`). The sleep-aware
+    // cycle count leaves them out too and its cache key names them, so a session imported later counts the cycle
+    // again. The full rebuild scores every day's steps again; no stored input is rewritten.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

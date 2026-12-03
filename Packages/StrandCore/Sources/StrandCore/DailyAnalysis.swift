@@ -1127,7 +1127,9 @@ public final class DailyAnalysis {
         // streams (`dayEffort`). This refresh writes the stored value the full pass wrote before it, so it
         // must score what that pass scores: with the recorded workouts alone, every offload LOWERED today's
         // stored Effort below the pass's value until the next pass raised it again.
-        let spans = await Self.effortWorkoutSpans(services: repo, from: dayStart - 86_400, to: dayEnd + 1)
+        let dayWorkouts = await repo.rawWorkoutRows(from: dayStart - 86_400, to: dayEnd + 1)
+        let spans = Self.effortWorkoutSpans(dayWorkouts)
+        let stepExclusions = Self.stepExclusionSpans(dayWorkouts)
         let dismissedBouts = repo.dismissedDetectedWorkoutWindows()
         // The same strength load the full pass gives today (Lab, #2438).
         let strengthLoad = host.analysisSettings().effortStrengthBonus
@@ -1142,7 +1144,7 @@ public final class DailyAnalysis {
                                         profile: analyticsProfile, workoutSpans: spans,
                                         dismissedBouts: dismissedBouts, strengthLoad: strengthLoad)
             let steps: Int? = {
-                guard let ticks = StepsCounter.stepsInWindow(stepSamples) else { return nil }
+                guard let ticks = StepsCounter.stepsInWindow(stepSamples, excluding: stepExclusions) else { return nil }
                 let value = Int((Double(ticks) / max(ticksPerStep, 0.5)).rounded())
                 return value > 0 ? value : nil
             }()
@@ -1464,6 +1466,12 @@ public final class DailyAnalysis {
     /// next morning.
     public static func effortWorkoutSpans(services: any AnalysisDataServices, from: Int, to: Int) async -> [Range<Int>] {
         effortWorkoutSpans(await services.rawWorkoutRows(from: from, to: to))
+    }
+
+    /// The `[start, end)` of each session without footfalls (`WorkoutCatalog.isNoFootfall`) with a positive
+    /// length: the time the day's steps leave out (`StepsCounter.stepsInWindow`).
+    public nonisolated static func stepExclusionSpans(_ rows: [WorkoutRow]) -> [Range<Int>] {
+        rows.filter { $0.endTs > $0.startTs && WorkoutCatalog.isNoFootfall($0.sport) }.map { $0.startTs ..< $0.endTs }
     }
 
     /// The `[start, end)` of each row with a positive length.
@@ -2034,8 +2042,11 @@ public final class DailyAnalysis {
             .reduce(into: [String: Double]()) { out, row in out[row.day] = row.restingHr.map(Double.init) }
         // #2438: the recorded and imported workouts of the window, read once. Each day's Effort never falls
         // below any of them or of the bouts that day detects.
-        let effortWorkoutSpans = await Self.effortWorkoutSpans(
-            services: repo, from: nowLocalMidnight - (maxDays + 2) * 86_400, to: nowLocalMidnight + 2 * 86_400)
+        let windowWorkouts = await repo.rawWorkoutRows(from: nowLocalMidnight - (maxDays + 2) * 86_400,
+                                                       to: nowLocalMidnight + 2 * 86_400)
+        let effortWorkoutSpans = Self.effortWorkoutSpans(windowWorkouts)
+        // Sessions without footfalls, whose strokes and pedalling are not the day's steps.
+        let stepExclusionSpans = Self.stepExclusionSpans(windowWorkouts)
         // Detected bouts the wearer dismissed are not workout time (`AnalyticsEngine.effortSpans`).
         let dismissedBouts = repo.dismissedDetectedWorkoutWindows()
         // Workouts are an Effort input since AI-32, and nothing in a day's input revision sees them: a workout
@@ -2544,6 +2555,10 @@ public final class DailyAnalysis {
                 let res = AnalyticsEngine.analyzeDay(day: day, hr: hr, rr: rr, resp: resp,
                                                      vendorResp: vendorResp, gravity: grav,
                                                      steps: steps, dayHr: dayHr, daySteps: daySteps,
+                                                     stepExclusions: stepExclusionSpans.filter {
+                                                         $0.lowerBound < dayStart + 2 * 86_400
+                                                             && dayStart - 86_400 < $0.upperBound
+                                                     },
                                                      dayGravity: dayGrav,
                                                      skinTemp: skin,
                                                      skinTempFamily: skinFamily,   // #938

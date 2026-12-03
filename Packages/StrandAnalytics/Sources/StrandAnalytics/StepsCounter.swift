@@ -39,11 +39,19 @@ public enum StepsCounter {
         return delta <= rateAllowance
     }
 
+    /// Whether `ts` lies in one of `windows`: the `[start, end)` of sessions without footfalls (a swim, a ride),
+    /// whose arm strokes and pedalling the counter takes for steps. An increment is judged by the later sample,
+    /// as the activity class is.
+    public static func isExcluded(_ ts: Int, by windows: [Range<Int>]) -> Bool {
+        windows.contains { $0.contains(ts) }
+    }
+
     /// Raw wrap-aware locomotion-tick total across `samples`. When any sample carries `activityClass`, each
     /// positive increment is attributed to the later sample and retained only for walk/run. When the whole
-    /// window is legacy-unclassed, all valid increments retain the historical counter-only fallback. Sorts
-    /// by `ts` internally and returns `nil` for fewer than two samples or no retained movement.
-    public static func stepsInWindow(_ samples: [StepSample]) -> Int? {
+    /// window is legacy-unclassed, all valid increments retain the historical counter-only fallback. An
+    /// increment inside one of `excluding` (sessions without footfalls, `DailyAnalysis.stepExclusionSpans`) is
+    /// left out. Sorts by `ts` internally and returns `nil` for fewer than two samples or no retained movement.
+    public static func stepsInWindow(_ samples: [StepSample], excluding windows: [Range<Int>] = []) -> Int? {
         let sorted = samples.sorted { $0.ts < $1.ts }
         if sorted.count < 2 { return nil }
         let hasActivityClasses = hasActivityClasses(sorted)
@@ -53,7 +61,7 @@ public enum StepsCounter {
             let isLocomotion = shouldCountDelta(
                 activityClass: sorted[i].activityClass,
                 hasActivityClasses: hasActivityClasses)
-            if isLocomotion && isPlausibleDelta(
+            if isLocomotion && !isExcluded(sorted[i].ts, by: windows) && isPlausibleDelta(
                 previousTs: sorted[i - 1].ts, currentTs: sorted[i].ts, delta: delta) {
                 total += delta
             }
