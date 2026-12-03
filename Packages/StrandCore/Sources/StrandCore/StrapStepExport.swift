@@ -31,6 +31,12 @@ public enum StrapStepExport {
         let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
         let devices = try registry.all()
         let activeId = (try? registry.activeDeviceId()) ?? activeDeviceId
+        // The day's own figure leaves out swims, rides and rows (`DailyAnalysis.stepExclusionSpans`); what is
+        // written leaves out the same time, or the health store would show more steps than NOOP.
+        let reader = StoreReader(store: store, activeDeviceId: activeDeviceId, registeredWhoopIds: devices.map(\.id))
+        let noFootfall = DailyAnalysis.stepExclusionSpans(
+            await reader.rawWorkoutRows(from: fromTs - 2 * 86_400, to: nowTs, dismissedDetectedSpans: []))
+            .sorted { $0.lowerBound < $1.lowerBound }
         var changed: [Day] = []
         var start = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(fromTs)))
         while Int(start.timeIntervalSince1970) <= nowTs {
@@ -44,10 +50,14 @@ public enum StrapStepExport {
                 day: day, from: lo, to: hi - 1, store: store, devices: devices, activeId: activeId,
                 registry: registry, fallbackDeviceId: activeDeviceId)
             let revision = try await store.analysisInputRevision(deviceId: owner, from: lo, to: hi - 1)
+            let excluded = noFootfall.filter { $0.lowerBound < hi && lo < $0.upperBound }
+            // Days without such a session keep the witness they were written under.
             let witness = "\(lo)|\(owner)|\(revision.inputRevision)|\(revision.deviceRevision)|\(ticksPerStep)"
+                + excluded.map { "|n\($0.lowerBound)-\($0.upperBound)" }.joined()
             if written[day] == witness { continue }
             let samples = try await store.stepSamples(deviceId: owner, from: lo, to: hi - 1, limit: Int.max)
-            let counted = StepsCounter.slots(samples, ticksPerStep: ticksPerStep, slotSeconds: slotSeconds)
+            let counted = StepsCounter.slots(samples, ticksPerStep: ticksPerStep, slotSeconds: slotSeconds,
+                                             excluding: excluded)
             let slots = counted.filter { $0.startTs + slotSeconds <= nowTs }
             // A held-back slot is still owed even if the strap sends nothing more, so the day is read again.
             changed.append(Day(day: day, startTs: lo, endTs: hi,

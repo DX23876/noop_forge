@@ -72,4 +72,23 @@ final class StrapStepExportTests: XCTestCase {
         let days = try await changed(store, now: day + 80_000)
         XCTAssertTrue(days.allSatisfy { $0.slots.isEmpty })
     }
+
+    /// A ride is not steps in the app, so it is not steps in the health store, and one entered later is taken back.
+    func testARideEnteredLaterIsLeftOut() async throws {
+        let store = try await WhoopStore(path: dir.appendingPathComponent("s.sqlite").path)
+        _ = try await store.insert(Streams(steps: walk(day + 36_000, seconds: 600)), deviceId: "my-whoop")
+        let before = try await changed(store, now: day + 80_000)
+        XCTAssertEqual(before[0].slots.count, 2)
+        let written = [before[0].day: before[0].witness]
+
+        let start = day + 36_300
+        _ = try await store.upsertWorkouts([WorkoutRow(
+            startTs: start, endTs: start + 300, sport: "Cycling", source: "manual", durationS: 300, energyKcal: nil,
+            avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)],
+            deviceId: "my-whoop")
+        let after = try await changed(store, now: day + 80_000, written: written)
+        XCTAssertEqual(after.first?.slots.map(\.startTs), [day + 36_000])
+        let done = try await changed(store, now: day + 80_000, written: [after[0].day: after[0].witness])
+        XCTAssertEqual(done, [])
+    }
 }
