@@ -378,7 +378,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 TodaySection.ENERGY -> if (shown == today) TodayEnergy()
                 // The sections ryanbr's Today drew and Forge Today had dropped (E-3f), as `LiquidTodayView` shows them.
                 TodaySection.TRAINING_LOAD -> if (shown == today) TodayTrainingLoadForge { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) }
-                TodaySection.WORKOUTS -> TodayWorkoutsForge(viewModel)
+                TodaySection.WORKOUTS -> TodayWorkoutsForge(viewModel, onOpenAll = { more.push(MoreRoute.Dest(MoreDest.Workouts)) })
                 TodaySection.RECOVERY_VITALS -> TodayRecoveryVitalsForge(viewModel) { more.push(MoreRoute.Dest(MoreDest.Health)) }
                 // Each card opens ITS figure's page, as the classic dashboard does: the shell used to throw
                 // the card's key away and push Health for every one of them (#40). A card the core keeps no
@@ -536,7 +536,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
-            if (shown == today && timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) })
+            if (shown == today && timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                                                                 onOpen = { more.push(MoreRoute.Dest(it)) })
             ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
                                  onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
                                  onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
@@ -549,8 +550,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenTrends = { ForgeDesign.openTrends = true; selectTab(ForgeTab.Health) },
                                  onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },
                                  onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
-                                 onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) })
-            if (shown == today && showsTimeline != false && !timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) })
+                                 onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
+                                 onOpenDest = { more.push(MoreRoute.Dest(it)) })
+            if (shown == today && showsTimeline != false && !timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                                                                 onOpen = { more.push(MoreRoute.Dest(it)) })
         } else if (style != "liquid") {
             // The Trends and Overview styles (Settings › Dashboard) draw their own header and blocks.
             val live by viewModel.live.collectAsState()
