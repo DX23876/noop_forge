@@ -279,6 +279,22 @@ public enum WorkoutCatalog {
         "Running", "Walking", "Hiking", "Treadmill run", "Treadmill walk",
     ]
 
+    /// Sports with no footfalls at all, whose strokes and pedalling the strap's motion counter takes for steps:
+    /// two hours on the bike read as 25,000 steps, and a swim drew a bar of steps never taken (2026-12-02). The
+    /// day's steps leave these sessions out (`DailyAnalysis.stepExclusionSpans`). Narrower than "not on foot" on
+    /// purpose: gym and court sports and skiing or skating have real strides between their other movements.
+    public static let noFootfallSportNames: Set<String> = [
+        "Pool swim", "Open-water swim", "Cycling", "Indoor cycle", "Mountain biking", "Spinning",
+        "Rowing", "Row machine", "Kayaking", "Stand-up paddleboard", "Surfing", "Sailing", "Wheelchair",
+    ]
+
+    /// Whether `sportName` (a catalogue name, possibly free-typed) is a sport without footfalls.
+    /// Case-insensitive, whitespace-trimmed.
+    public static func isNoFootfall(_ sportName: String) -> Bool {
+        let q = sportName.trimmingCharacters(in: .whitespaces)
+        return noFootfallSportNames.contains { $0.caseInsensitiveCompare(q) == .orderedSame }
+    }
+
     /// Whether `sportName` (a catalogue name, possibly free-typed) is an on-foot sport that should show a
     /// step count. Case-insensitive, whitespace-trimmed.
     public static func isOnFoot(_ sportName: String) -> Bool {

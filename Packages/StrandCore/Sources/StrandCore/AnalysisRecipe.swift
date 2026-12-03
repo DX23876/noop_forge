@@ -319,6 +319,11 @@ public enum AnalysisRecipe {
     // heart rate and no Effort, is a candidate of the recorded fill pass, which used to take only rows without heart
     // rate (`WorkoutHeartRateFills.fillRecorded`). The full rebuild's fill pass scores the Effort of every such
     // session whose band trace remains; the heart rate it was saved with is kept and no stored input is rewritten.
+    // AI-40 also carries (2026-12-03, fork): the day's steps leave out the time of sessions without footfalls (a
+    // swim, a ride, a row: `WorkoutCatalog.noFootfallSportNames`), whose strokes and pedalling the strap's motion
+    // counter takes for steps (`DailyAnalysis.stepExclusionSpans`, `StepsCounter.stepsInWindow`). The sleep-aware
+    // cycle count leaves them out too and its cache key names them, so a session imported later counts the cycle
+    // again. The full rebuild scores every day's steps again; no stored input is rewritten.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
