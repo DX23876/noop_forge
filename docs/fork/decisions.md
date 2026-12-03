@@ -2845,6 +2845,11 @@ workout leaves its old shared copy alone while workouts are off, because a repla
 The last step slot of a day is held back until a later one confirms it, so a walk in progress is not shared
 as a half value; `StrapStepExport` keeps a witness for it so the slot is not lost either.
 
+Apple Health can be disconnected on its own page. NOOP then reads and writes nothing, nothing already stored is
+deleted and connecting again resumes. iOS lets no app give a permission back, so the choice is a flag of NOOP's
+own and the page names the Settings path for the permission. An Apple Watch ECG is still read when the wearer
+asks for it on the ECG page. Android needs no such button: automatic import and sharing each have a switch.
+
 The Apple Health card in setup appears only when the installed signature really carries the HealthKit
 entitlement. The profile alone did not prove it, so the app also asks HealthKit once and reads the error.
 

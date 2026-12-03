@@ -18,6 +18,18 @@ final class HealthConnectionPolicyTests: XCTestCase {
         XCTAssertFalse(HealthConnectionPolicy.resumes(anyWriteGranted: false, everyWriteUndecided: false, askedBefore: false))
     }
 
+    func testADisconnectedWearerStaysDisconnectedUntilConnectingAgain() throws {
+        // The grant outlives the disconnect, because iOS lets no app give it back.
+        XCTAssertFalse(HealthConnectionPolicy.resumes(anyWriteGranted: true, everyWriteUndecided: false,
+                                                      askedBefore: true, disconnected: true))
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "HealthConnectionPolicyTests.\(UUID().uuidString)"))
+        XCTAssertFalse(HealthConnectionPolicy.isDisconnected(in: defaults))
+        HealthConnectionPolicy.setDisconnected(true, in: defaults)
+        XCTAssertTrue(HealthConnectionPolicy.isDisconnected(in: defaults))
+        HealthConnectionPolicy.setDisconnected(false, in: defaults)
+        XCTAssertFalse(HealthConnectionPolicy.isDisconnected(in: defaults))
+    }
+
     func testUndecidedTypesAskOnceALaunchAndOnlyOnScreen() {
         func asks(_ foreground: Bool, _ changed: Bool, _ undecided: Bool, _ asked: Bool) -> Bool {
             HealthConnectionPolicy.asksAgain(inForeground: foreground, typeListChanged: changed,

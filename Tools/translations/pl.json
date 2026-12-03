@@ -1,4 +1,7 @@
 {
+  "Disconnect Apple Health": "Odłącz Apple Health",
+  "Disconnect Apple Health?": "Odłączyć Apple Health?",
+  "NOOP stops reading and writing at once. What is already in Apple Health and in NOOP stays. You can connect again any time. To take back the permission itself, use Settings › Health › Data Access & Devices › NOOP.": "NOOP od razu przestaje odczytywać i zapisywać. To, co już jest w Apple Health i w NOOP, zostaje. Możesz połączyć się ponownie w każdej chwili. Samo pozwolenie cofniesz w Ustawienia › Zdrowie › Dostęp do danych i urządzenia › NOOP.",
   "Night values": "Wartości nocne",
   "Resting heart rate, heart rate variability, blood oxygen and breathing rate": "Tętno spoczynkowe, zmienność rytmu, tlen we krwi i częstość oddechów",
   "Switching something off stops new entries. What is already in Apple Health stays there.": "Po wyłączeniu nie pojawiają się nowe wpisy. To, co już jest w Apple Health, zostaje.",

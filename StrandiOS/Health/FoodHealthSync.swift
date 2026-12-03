@@ -39,7 +39,7 @@ enum FoodHealthSync {
     static var writeIds: [HKQuantityTypeIdentifier] { types.map(\.1) }
 
     private static var enabled: Bool {
-        UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true
+        !HealthConnectionPolicy.isDisconnected() && (UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true)
     }
 
     /// Writes new entries and stores the record id on each.
@@ -64,8 +64,10 @@ enum FoodHealthSync {
         await wrote([fresh], store: db)
     }
 
-    /// Deletes the records of removed entries, the food correlation and the samples inside it.
+    /// Deletes the records of removed entries, the food correlation and the samples inside it. While Apple Health
+    /// is disconnected nothing there is touched, so what was shared before stays.
     static func removed(_ entries: [FoodLogEntry]) async {
+        guard !HealthConnectionPolicy.isDisconnected() else { return }
         let ids = entries.compactMap { $0.healthId.flatMap(UUID.init(uuidString:)) }
         guard !ids.isEmpty, let type = HKObjectType.correlationType(forIdentifier: .food) else { return }
         let predicate = HKQuery.predicateForObjects(with: Set(ids))

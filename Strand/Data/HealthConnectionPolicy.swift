@@ -7,9 +7,22 @@ import Foundation
 /// never asked again. The share status settles it: the permission sheet decides every type at once, so types
 /// that are all still undecided mean no decision was ever made.
 enum HealthConnectionPolicy {
-    /// A launch may resume the connection.
-    static func resumes(anyWriteGranted: Bool, everyWriteUndecided: Bool, askedBefore: Bool) -> Bool {
-        anyWriteGranted || (askedBefore && !everyWriteUndecided)
+    /// Set while the wearer has disconnected Apple Health in the app. iOS lets no app give a permission back, so
+    /// the grant alone would reconnect at the next launch. Connecting again clears it.
+    private static let disconnectedKey = "noop.health.disconnected"
+
+    static func isDisconnected(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: disconnectedKey)
+    }
+
+    static func setDisconnected(_ disconnected: Bool, in defaults: UserDefaults = .standard) {
+        if disconnected { defaults.set(true, forKey: disconnectedKey) } else { defaults.removeObject(forKey: disconnectedKey) }
+    }
+
+    /// A launch may resume the connection, unless the wearer disconnected it.
+    static func resumes(anyWriteGranted: Bool, everyWriteUndecided: Bool, askedBefore: Bool,
+                        disconnected: Bool = false) -> Bool {
+        !disconnected && (anyWriteGranted || (askedBefore && !everyWriteUndecided))
     }
 
     /// A request that came back without an error connected Apple Health.

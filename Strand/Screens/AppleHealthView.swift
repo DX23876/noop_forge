@@ -73,6 +73,7 @@ struct AppleHealthView: View {
         }
     }
     /// The night values' switch: while it is off, nothing rebuilds their history in Apple Health either.
+    @State private var confirmDisconnect = false
     @AppStorage(HealthWriteKind.vitals.storageKey) private var writeVitals = HealthWriteKind.vitals.isOnByDefault
     @AppStorage(HealthWriteKind.heartRate.storageKey) private var writeHeartRate = HealthWriteKind.heartRate.isOnByDefault
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
@@ -664,6 +665,18 @@ struct AppleHealthView: View {
 
                     Divider().overlay(StrandPalette.hairline)
                     AppleHealthWriteSwitches()
+
+                    Button(role: .destructive) { confirmDisconnect = true } label: {
+                        Label("Disconnect Apple Health", systemImage: "xmark.circle")
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(StrandPalette.statusCritical)
+                    .alert("Disconnect Apple Health?", isPresented: $confirmDisconnect) {
+                        Button("Disconnect", role: .destructive) { health.disconnect() }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("NOOP stops reading and writing at once. What is already in Apple Health and in NOOP stays. You can connect again any time. To take back the permission itself, use Settings › Health › Data Access & Devices › NOOP.")
+                    }
 
                     Divider().overlay(StrandPalette.hairline)
                     VStack(alignment: .leading, spacing: 8) {

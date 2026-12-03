@@ -231767,6 +231767,122 @@
         }
       }
     },
+    "Disconnect Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health trennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconectar Apple Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter Apple Santé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scollega Apple Health"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odłącz Apple Health"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligar o Apple Health"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить Apple Health"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断开 Apple 健康连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中斷 Apple 健康連線"
+          }
+        }
+      }
+    },
+    "Disconnect Apple Health?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health trennen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desconectar Apple Health?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déconnecter Apple Santé ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scollegare Apple Health?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odłączyć Apple Health?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligar o Apple Health?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключить Apple Health?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断开 Apple 健康连接？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中斷 Apple 健康連線？"
+          }
+        }
+      }
+    },
     "Disconnect provider" : {
       "localizations" : {
         "de" : {
@@ -408411,6 +408527,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "NOOP 顯示 %1$@ 的讀數，因為對於此項指標它 %2$@，在這裡是一個更可信的來源，而非判定其他來源是錯的。"
+          }
+        }
+      }
+    },
+    "NOOP stops reading and writing at once. What is already in Apple Health and in NOOP stays. You can connect again any time. To take back the permission itself, use Settings › Health › Data Access & Devices › NOOP." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP liest und schreibt ab sofort nichts mehr. Was schon in Apple Health und in NOOP ist, bleibt. Du kannst jederzeit wieder verbinden. Die Erlaubnis selbst nimmst du unter Einstellungen › Health › Datenzugriff & Geräte › NOOP zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP deja de leer y escribir de inmediato. Lo que ya está en Apple Health y en NOOP se queda. Puedes volver a conectar cuando quieras. Para retirar el permiso, ve a Ajustes › Salud › Acceso a datos y dispositivos › NOOP."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP cesse aussitôt de lire et d'écrire. Ce qui est déjà dans Apple Santé et dans NOOP y reste. Vous pouvez reconnecter à tout moment. Pour retirer l'autorisation elle-même, passez par Réglages › Santé › Accès aux données et appareils › NOOP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP smette subito di leggere e scrivere. Ciò che è già in Apple Health e in NOOP resta. Puoi ricollegarti quando vuoi. Per revocare l'autorizzazione, vai in Impostazioni › Salute › Accesso ai dati e dispositivi › NOOP."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP od razu przestaje odczytywać i zapisywać. To, co już jest w Apple Health i w NOOP, zostaje. Możesz połączyć się ponownie w każdej chwili. Samo pozwolenie cofniesz w Ustawienia › Zdrowie › Dostęp do danych i urządzenia › NOOP."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP deixa logo de ler e escrever. O que já está no Apple Health e no NOOP mantém-se. Pode voltar a ligar quando quiser. Para retirar a autorização, vá a Definições › Saúde › Acesso a dados e dispositivos › NOOP."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP сразу прекращает чтение и запись. То, что уже есть в Apple Health и в NOOP, останется. Подключить снова можно в любой момент. Само разрешение отзывается в Настройки › Здоровье › Доступ к данным и устройства › NOOP."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 会立即停止读取和写入。已在 Apple 健康和 NOOP 中的数据会保留。你可以随时重新连接。要收回权限本身，请前往“设置”›“健康”›“数据访问与设备”› NOOP。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 會立即停止讀取和寫入。已在 Apple 健康和 NOOP 中的資料會保留。你可以隨時重新連線。要收回權限本身，請前往「設定」›「健康」›「資料取用與裝置」› NOOP。"
           }
         }
       }
