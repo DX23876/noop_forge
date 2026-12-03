@@ -2874,7 +2874,7 @@ private struct SettingsPageContent: View, Equatable {
                 // `ecgMayBeRunning` so there is still a route once the link is back.
                 // `reportsResult: false`: switching a setting off must not pop the Devices result sheet.
                 .onChangeCompat(of: ecgEnabled) { on in if !on { model.ecgStopCapture(reportsResult: false) } }
-                Text("The WHOOP MG has ECG electrodes in its clasp. This unlocks a gated, hand-run probe on the Devices screen that asks the strap to start its ECG subsystem and logs whatever comes back. MG only — a plain WHOOP 5.0 has no electrodes, and NOOP will refuse to send unless your strap identifies itself as an MG. Nobody has confirmed a strap honours these commands, so it may simply do nothing. Turn on “Record puffin frames to a file” below first if you want a complete byte-level capture to share.")
+                Text("Records an ECG with the electrodes in the clasp of a WHOOP MG. Only an MG can do this, a WHOOP 5.0 has no electrodes. You start every reading yourself, under Saved ECGs or on the Devices screen.")
                     .settingsCaption()
 
                 if ecgEnabled {

@@ -5561,6 +5561,64 @@
         }
       }
     },
+    "Both beats are drawn on the same scale. Heart rate and RMSSD change from moment to moment. The other rows should be close when both readings are good." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide Schläge sind im selben Maßstab gezeichnet. Puls und RMSSD ändern sich von Moment zu Moment. Die anderen Zeilen sollten nah beieinander liegen, wenn beide Messungen gut sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos latidos están dibujados a la misma escala. La frecuencia cardíaca y el RMSSD cambian de un momento a otro. Las demás filas deberían parecerse si ambas lecturas son buenas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux battements sont tracés à la même échelle. La fréquence cardiaque et le RMSSD changent d'un instant à l'autre. Les autres lignes devraient être proches si les deux mesures sont bonnes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrambi i battiti sono disegnati sulla stessa scala. La frequenza cardiaca e l'RMSSD cambiano da un momento all'altro. Le altre righe dovrebbero essere vicine se entrambe le misurazioni sono buone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oba uderzenia są narysowane w tej samej skali. Tętno i RMSSD zmieniają się z chwili na chwilę. Pozostałe wiersze powinny być zbliżone, jeśli oba pomiary są dobre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos os batimentos estão desenhados à mesma escala. A frequência cardíaca e o RMSSD mudam de momento para momento. As outras linhas devem ser próximas se ambas as leituras forem boas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оба удара показаны в одном масштабе. Пульс и RMSSD меняются каждую минуту. Остальные строки должны быть близки, если оба измерения хорошие."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次心跳按相同比例绘制。心率和 RMSSD 随时变化。如果两次测量都良好，其他各行应当接近。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩次心跳按相同比例繪製。心率和 RMSSD 隨時變化。如果兩次測量都良好，其他各行應當接近。"
+          }
+        }
+      }
+    },
     "By a date" : {
       "localizations" : {
         "en" : {
@@ -6073,6 +6131,64 @@
         }
       }
     },
+    "Choose a reading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messung wählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une mesure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una misurazione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz pomiar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher uma leitura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите измерение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一次测量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇一次測量"
+          }
+        }
+      }
+    },
     "Clear for you" : {
       "localizations" : {
         "en" : {
@@ -6261,6 +6377,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來幾天"
+          }
+        }
+      }
+    },
+    "Compare readings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messungen vergleichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar lecturas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer les mesures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confronta le misurazioni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównaj pomiary"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar leituras"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить измерения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比较测量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較測量"
+          }
+        }
+      }
+    },
+    "Compare with another reading" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einer anderen Messung vergleichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar con otra lectura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer à une autre mesure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confronta con un'altra misurazione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównaj z innym pomiarem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar com outra leitura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить с другим измерением"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与另一次测量比较"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與另一次測量比較"
           }
         }
       }
@@ -6965,6 +7197,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啞鈴、彈力帶和自身體重。"
+          }
+        }
+      }
+    },
+    "Each dot is the time from one beat to the next. Orange dots are irregular beats." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Punkt ist die Zeit von einem Schlag zum nächsten. Orange Punkte sind unregelmäßige Schläge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada punto es el tiempo de un latido al siguiente. Los puntos naranjas son latidos irregulares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque point est le temps entre un battement et le suivant. Les points orange sont des battements irréguliers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni punto è il tempo da un battito al successivo. I punti arancioni sono battiti irregolari."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy punkt to czas od jednego uderzenia do następnego. Pomarańczowe punkty to nieregularne uderzenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada ponto é o tempo de um batimento ao seguinte. Os pontos laranja são batimentos irregulares."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая точка — время от одного удара до следующего. Оранжевые точки — нерегулярные удары."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个点表示一次心跳到下一次的时间。橙色点是不规则心跳。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個點表示一次心跳到下一次的時間。橙色點是不規則心跳。"
           }
         }
       }
@@ -15161,6 +15451,64 @@
         }
       }
     },
+    "NOOP is not a medical device. These numbers are estimates and no diagnosis." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP ist kein Medizinprodukt. Diese Zahlen sind Schätzungen und keine Diagnose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no es un producto sanitario. Estas cifras son estimaciones y no un diagnóstico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n'est pas un dispositif médical. Ces chiffres sont des estimations et non un diagnostic."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è un dispositivo medico. Questi numeri sono stime e non una diagnosi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie jest wyrobem medycznym. Te liczby to szacunki, a nie diagnoza."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não é um dispositivo médico. Estes números são estimativas e não um diagnóstico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не является медицинским изделием. Эти числа — оценки, а не диагноз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 不是医疗器械。这些数值是估算，并非诊断。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 不是醫療器材。這些數值是估算，並非診斷。"
+          }
+        }
+      }
+    },
     "Not answered" : {
       "localizations" : {
         "en" : {
@@ -16117,6 +16465,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開完整計畫"
+          }
+        }
+      }
+    },
+    "Other reading: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Messung: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra lectura: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre mesure : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altra misurazione: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inny pomiar: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra leitura: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое измерение: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一次测量：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一次測量：%@"
           }
         }
       }
@@ -17205,6 +17611,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比賽週"
+          }
+        }
+      }
+    },
+    "Records an ECG with the electrodes in the clasp of a WHOOP MG. Only an MG can do this, a WHOOP 5.0 has no electrodes. You start every reading yourself, under Saved ECGs or on the Devices screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimmt ein EKG mit den Elektroden im Verschluss eines WHOOP MG auf. Das kann nur ein MG, ein WHOOP 5.0 hat keine Elektroden. Du startest jede Messung selbst, unter Gespeicherte EKGs oder auf dem Geräte-Bildschirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un ECG con los electrodos del cierre de un WHOOP MG. Solo un MG puede hacerlo, un WHOOP 5.0 no tiene electrodos. Tú inicias cada lectura, en ECG guardados o en la pantalla Dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre un ECG avec les électrodes du fermoir d'un WHOOP MG. Seul un MG peut le faire, un WHOOP 5.0 n'a pas d'électrodes. Vous lancez chaque mesure vous-même, dans ECG enregistrés ou sur l'écran Appareils."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un ECG con gli elettrodi della chiusura di un WHOOP MG. Solo un MG può farlo, un WHOOP 5.0 non ha elettrodi. Avvii tu ogni misurazione, in ECG salvati o nella schermata Dispositivi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejestruje EKG elektrodami w zapięciu WHOOP MG. Potrafi to tylko MG, WHOOP 5.0 nie ma elektrod. Każdy pomiar uruchamiasz samodzielnie, w Zapisanych EKG lub na ekranie Urządzenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista um ECG com os elétrodos do fecho de um WHOOP MG. Só um MG o consegue, um WHOOP 5.0 não tem elétrodos. Inicia cada leitura manualmente, em ECG guardados ou no ecrã Dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывает ЭКГ с помощью электродов в застёжке WHOOP MG. Это может только MG, у WHOOP 5.0 нет электродов. Каждое измерение вы запускаете сами — в сохранённых ЭКГ или на экране устройств."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 WHOOP MG 表扣中的电极记录心电图。只有 MG 支持，WHOOP 5.0 没有电极。每次测量都由你自己在已保存的心电图或设备屏幕中开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 WHOOP MG 錶扣中的電極記錄心電圖。只有 MG 支援，WHOOP 5.0 沒有電極。每次測量都由你自己在已儲存的心電圖或裝置畫面中開始。"
           }
         }
       }
@@ -18421,6 +18885,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定我自己的目標"
+          }
+        }
+      }
+    },
+    "Share as PDF" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als PDF teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir como PDF"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager en PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi come PDF"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij jako PDF"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar como PDF"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться как PDF"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 PDF 分享"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 PDF 分享"
           }
         }
       }
@@ -23435,6 +23957,64 @@
         }
       }
     },
+    "The reading could not be deleted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Messung konnte nicht gelöscht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar la lectura."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mesure n'a pas pu être supprimée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile eliminare la misurazione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się usunąć pomiaru."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível eliminar a leitura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить измерение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除该测量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法刪除該測量。"
+          }
+        }
+      }
+    },
     "The sets felt easier." : {
       "localizations" : {
         "en" : {
@@ -23755,6 +24335,64 @@
         }
       }
     },
+    "This" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celle-ci"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次"
+          }
+        }
+      }
+    },
     "This has held for four weeks." : {
       "localizations" : {
         "en" : {
@@ -24007,6 +24645,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關節疼"
+          }
+        }
+      }
+    },
+    "This reading: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Messung: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lectura: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette mesure : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa misurazione: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten pomiar: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta leitura: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это измерение: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次测量：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次測量：%@"
           }
         }
       }
@@ -24385,6 +25081,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先說三件事。"
+          }
+        }
+      }
+    },
+    "Time between beats" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit zwischen den Schlägen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo entre latidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps entre les battements"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo tra i battiti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas między uderzeniami"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo entre batimentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время между ударами"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心跳间隔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心跳間隔"
           }
         }
       }
@@ -554860,64 +555614,6 @@
         }
       }
     },
-    "The WHOOP MG has ECG electrodes in its clasp. This unlocks a gated, hand-run probe on the Devices screen that asks the strap to start its ECG subsystem and logs whatever comes back. MG only — a plain WHOOP 5.0 has no electrodes, and NOOP will refuse to send unless your strap identifies itself as an MG. Nobody has confirmed a strap honours these commands, so it may simply do nothing. Turn on “Record puffin frames to a file” below first if you want a complete byte-level capture to share." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der WHOOP MG hat EKG-Elektroden im Verschluss. Das schaltet auf dem Bildschirm „Geräte“ eine abgesicherte, von Hand gestartete Probe frei, die den Strap auffordert, sein EKG-Subsystem zu starten, und alles protokolliert, was zurückkommt. Nur MG — ein einfacher WHOOP 5.0 hat keine Elektroden, und NOOP sendet nur, wenn sich dein Strap als MG ausweist. Niemand hat bestätigt, dass ein Strap diese Befehle befolgt, es kann also schlicht nichts passieren. Schalte zuerst unten „Puffin-Frames in eine Datei aufzeichnen“ ein, wenn du eine vollständige Aufzeichnung auf Byte-Ebene zum Teilen möchtest."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El WHOOP MG tiene electrodos de ECG en el cierre. Esto desbloquea en la pantalla «Dispositivos» una sonda restringida y de ejecución manual que pide a la pulsera que inicie su subsistema de ECG y registra todo lo que llegue. Solo MG: una WHOOP 5.0 normal no tiene electrodos, y NOOP se negará a enviar a menos que tu pulsera se identifique como MG. Nadie ha confirmado que una pulsera obedezca estos comandos, así que puede que simplemente no haga nada. Activa antes «Graba fotogramas puffin en un archivo», más abajo, si quieres una captura completa a nivel de bytes para compartir."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le WHOOP MG possède des électrodes ECG dans son fermoir. Cela débloque, sur l'écran « Appareils », une sonde restreinte et lancée à la main qui demande au bracelet de démarrer son sous-système ECG et journalise tout ce qui revient. MG uniquement — un WHOOP 5.0 ordinaire n'a pas d'électrodes, et NOOP refusera d'envoyer si votre bracelet ne s'identifie pas comme un MG. Personne n'a confirmé qu'un bracelet honore ces commandes, il se peut donc qu'il ne se passe rien. Activez d'abord « Enregistrer les trames puffin dans un fichier » ci-dessous si vous voulez une capture complète au niveau des octets à partager."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il WHOOP MG ha elettrodi ECG nella chiusura. Questo sblocca, nella schermata «Dispositivi», una sonda vincolata ed eseguita a mano che chiede alla fascia di avviare il suo sottosistema ECG e registra tutto ciò che torna indietro. Solo MG — un normale WHOOP 5.0 non ha elettrodi e NOOP si rifiuterà di inviare se la fascia non si identifica come MG. Nessuno ha confermato che una fascia rispetti questi comandi, quindi potrebbe semplicemente non fare nulla. Attiva prima «Registra i frame puffin in un file» qui sotto se vuoi un'acquisizione completa a livello di byte da condividere."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP MG ma w zapięciu elektrody ECG. Odblokowuje to bramkowaną, ręcznie uruchamianą sondę na ekranie Urządzenia, która prosi pasek o uruchomienie podsystemu ECG i rejestruje wszystko, co wróci. Tylko MG — zwykły WHOOP 5.0 nie ma elektrod, a NOOP odmówi wysłania, chyba że Twój pasek zidentyfikuje się jako MG. Nikt nie potwierdził, że pasek spełnia te polecenia, więc może po prostu nic nie robić. Włącz najpierw opcję „Nagraj klatki maskonurów do pliku” poniżej, jeśli chcesz udostępnić pełne przechwycenie na poziomie bajtów."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O WHOOP MG tem elétrodos de ECG no fecho. Isto desbloqueia, no ecrã «Dispositivos», uma sonda restrita e executada à mão que pede à bracelete para iniciar o seu subsistema de ECG e regista tudo o que voltar. Apenas MG — um WHOOP 5.0 normal não tem elétrodos, e o NOOP recusa enviar a menos que a tua bracelete se identifique como MG. Ninguém confirmou que uma bracelete cumpra estes comandos, por isso pode simplesmente não fazer nada. Ativa primeiro «Gravar frames de papagaios-do-mar num ficheiro», abaixo, se quiseres uma captura completa ao nível dos bytes para partilhar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У WHOOP MG есть электроды ЭКГ в застёжке. Это открывает на экране «Устройства» ограниченную пробу, запускаемую вручную: она просит браслет запустить подсистему ЭКГ и записывает всё, что придёт в ответ. Только MG — у обычного WHOOP 5.0 электродов нет, и NOOP откажется отправлять команды, если браслет не идентифицирует себя как MG. Никто не подтвердил, что браслет выполняет эти команды, поэтому может просто ничего не произойти. Сначала включите ниже «Записывать пакеты данных puffin в файл», если хотите получить полную побайтовую запись, которой можно поделиться."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP MG 的表扣中带有心电图电极。此选项会在「设备」界面解锁一个受限的手动探测：它请求手环启动其心电图子系统，并记录返回的所有内容。仅限 MG——普通的 WHOOP 5.0 没有电极，除非你的手环表明自己是 MG，否则 NOOP 将拒绝发送。没有人确认过手环会执行这些命令，因此可能根本不会有任何反应。如果你想获得完整的字节级采集以便分享，请先启用下方的「将 puffin 帧记录到文件」。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP MG 的錶扣中帶有心電圖電極。此選項會在「裝置」畫面解鎖一個受限的手動探測：它請求手環啟動其心電圖子系統，並記錄回傳的所有內容。僅限 MG——一般的 WHOOP 5.0 沒有電極，除非你的手環表明自己是 MG，否則 NOOP 將拒絕傳送。沒有人確認過手環會執行這些命令，因此可能根本不會有任何反應。如果你想取得完整的位元組層級擷取以便分享，請先啟用下方的「將 puffin 幀記錄到檔案」。"
-          }
-        }
-      }
-    },
     "The workout could not be discarded." : {
       "localizations" : {
         "de" : {
@@ -637369,60 +638065,60 @@
         }
       }
     },
-    "Sit still and rest your arm. Hold the two indents on the clasp with the fingers of your other hand for about 40 seconds." : {
+    "Sit still and rest your arm. Hold the clasp at both sides, between the thumb and index finger of your other hand, for about 40 seconds." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setz dich ruhig hin und leg den Arm ab. Halte die zwei Mulden am Verschluss etwa 40 Sekunden lang mit den Fingern der anderen Hand."
+            "value" : "Setz dich ruhig hin und leg den Arm ab. Halte den Verschluss etwa 40 Sekunden lang an beiden Seiten zwischen Daumen und Zeigefinger der anderen Hand."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siéntate tranquilo y apoya el brazo. Sujeta las dos hendiduras del cierre con los dedos de la otra mano durante unos 40 segundos."
+            "value" : "Siéntate tranquilo y apoya el brazo. Sujeta el cierre por ambos lados, entre el pulgar y el índice de la otra mano, durante unos 40 segundos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assieds-toi au calme et pose ton bras. Tiens les deux creux du fermoir avec les doigts de l'autre main pendant environ 40 secondes."
+            "value" : "Assieds-toi au calme et pose ton bras. Tiens le fermoir des deux côtés, entre le pouce et l'index de l'autre main, pendant environ 40 secondes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siediti tranquillo e appoggia il braccio. Tieni le due rientranze della chiusura con le dita dell'altra mano per circa 40 secondi."
+            "value" : "Siediti tranquillo e appoggia il braccio. Tieni la chiusura ai due lati, tra pollice e indice dell'altra mano, per circa 40 secondi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usiądź spokojnie i oprzyj rękę. Trzymaj dwa wgłębienia na zapięciu palcami drugiej ręki przez około 40 sekund."
+            "value" : "Usiądź spokojnie i oprzyj rękę. Trzymaj zapięcie z obu stron między kciukiem a palcem wskazującym drugiej ręki przez około 40 sekund."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senta-te quieto e apoia o braço. Segura as duas reentrâncias do fecho com os dedos da outra mão durante cerca de 40 segundos."
+            "value" : "Senta-te quieto e apoia o braço. Segura o fecho dos dois lados, entre o polegar e o indicador da outra mão, durante cerca de 40 segundos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сядьте спокойно и положите руку. Держите две выемки на застёжке пальцами другой руки около 40 секунд."
+            "value" : "Сядьте спокойно и положите руку. Держите застёжку с двух сторон большим и указательным пальцами другой руки около 40 секунд."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安静坐好，放松手臂。用另一只手的手指按住表扣上的两个凹槽约 40 秒。"
+            "value" : "安静坐好，放松手臂。用另一只手的拇指和食指捏住表扣两侧约 40 秒。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安靜坐好，放鬆手臂。用另一隻手的手指按住錶扣上的兩個凹槽約 40 秒。"
+            "value" : "安靜坐好，放鬆手臂。用另一隻手的拇指和食指捏住錶扣兩側約 40 秒。"
           }
         }
       }

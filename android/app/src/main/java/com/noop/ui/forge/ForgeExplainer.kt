@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -299,4 +300,13 @@ internal fun ExplainerScoreInputs(score: ExplainedScore) {
             }
         }
     }
+}
+
+/** iOS `ExplainerClaspFingers`: thumb and index finger hold the clasp at both sides. */
+@Composable
+internal fun ExplainerClaspFingers() {
+    androidx.compose.foundation.Image(
+        androidx.compose.ui.res.painterResource(R.drawable.ecg_clasp), contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)))
 }

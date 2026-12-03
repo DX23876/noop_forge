@@ -150,6 +150,7 @@ makes to it follow as separate commits.
 | [@Iskrata](https://github.com/Iskrata) | WHOOP's absolute skin temperature stored as such on import; beat-to-beat intervals written to Apple Health; nightly vitals stamped inside the night | [Iskrata/noop](https://github.com/Iskrata/noop) |
 | [@gdorgian](https://github.com/gdorgian) | Liquid clocks stand down once the liquid stops moving; a short last stretch that continues the night is kept | gdorgian/noop |
 | [@mohamedchnafy-ds](https://github.com/mohamedchnafy-ds) | Weekly sets per muscle against the research band (idea); recent naps in the coach's context | [mohamedchnafy-ds/noop](https://github.com/mohamedchnafy-ds/noop) |
+| [@CreasyBear](https://github.com/CreasyBear) | A lost stretch of an ECG is as long as the strap's own clock says; beats marked on the strip, the time between beats and the comparison of two readings (ideas) | [CreasyBear/goose](https://github.com/CreasyBear/goose) |
 | [@shajidahmed](https://github.com/shajidahmed) | A config read-back never confirms with the first byte of a longer value | [shajidahmed/pulsekeep](https://github.com/shajidahmed/pulsekeep) |
 | [@abhilashvadnala](https://github.com/abhilashvadnala) | The day cycle opens on an early bedtime and closes long gaps at midnight | [abhilashvadnala/noop](https://github.com/abhilashvadnala/noop) |
 | [@reinmaker](https://github.com/reinmaker) | A split night's consistency is scored at its last wake | [reinmaker/noop](https://github.com/reinmaker/noop) |

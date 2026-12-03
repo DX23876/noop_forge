@@ -563,37 +563,16 @@ struct ExplainerEverydayBars: View {
 
 // MARK: - ECG
 
-/// Fingers of the free hand on the two indents of the strap's clasp.
+/// Thumb and index finger of the free hand holding the strap's clasp at both sides.
 struct ExplainerClaspFingers: View {
-    private var tint: Color { StrandPalette.accent }
-
     var body: some View {
-        ExplainerPanel(tint: tint, height: 170) {
-            GeometryReader { geo in
-                let w = geo.size.width
-                let h = geo.size.height
-                let bandY = h * 0.68
-                ZStack {
-                    Capsule().fill(StrandPalette.textTertiary.opacity(0.4))
-                        .frame(width: w, height: 44)
-                        .position(x: w / 2, y: bandY)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(StrandPalette.textSecondary.opacity(0.75))
-                        .frame(width: 112, height: 58)
-                        .position(x: w / 2, y: bandY)
-                    ForEach([-1, 1], id: \.self) { side in
-                        let x = w / 2 + CGFloat(side) * 28
-                        Circle().fill(tint).frame(width: 18, height: 18)
-                            .shadow(color: tint.opacity(0.7), radius: 6)
-                            .position(x: x, y: bandY)
-                        Capsule().fill(tint.opacity(0.32))
-                            .overlay(Capsule().strokeBorder(tint.opacity(0.7), lineWidth: 1.5))
-                            .frame(width: 34, height: bandY + 8)
-                            .position(x: x, y: (bandY - 8) / 2 + 4)
-                    }
-                }
-            }
-        }
+        Image("ecgClasp")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(maxWidth: 480)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
     }
 }
 

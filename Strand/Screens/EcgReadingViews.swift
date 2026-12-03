@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandAnalytics
+import StrandCore
 import StrandDesign
 import WhoopProtocol
 import WhoopStore
@@ -310,7 +311,7 @@ struct EcgReadingSheet: View {
             Text("Record an ECG")
                 .font(StrandFont.title2)
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text("Sit still and rest your arm. Hold the two indents on the clasp with the fingers of your other hand for about 40 seconds.")
+            Text("Sit still and rest your arm. Hold the clasp at both sides, between the thumb and index finger of your other hand, for about 40 seconds.")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -368,7 +369,7 @@ struct EcgReadingSheet: View {
                 Spacer()
                 // Once the strap reports progress it is counting down its 30 s recording; before that
                 // (contact settling) only the elapsed time is honest.
-                if let left = EcgHeartKeyProgress(raw: UInt8(clamping: controller.progress)).remainingSeconds {
+                if let left = controller.remainingSeconds {
                     Text("\(left) s left")
                 } else {
                     Text("\(controller.elapsedSeconds) s")
@@ -441,13 +442,14 @@ private struct EcgSavedResult: View {
     let onNewReading: () -> Void
     @EnvironmentObject var repo: Repository
     @State private var loaded: (row: EcgReadingRow, samples: [Int16?])?
+    @State private var analysis: EcgAnalysis.Result?
 
     var body: some View {
         Group {
             if let loaded {
                 EcgResultHeader(reading: loaded.row)
-                EcgPrintout(samples: loaded.samples)
-                EcgMeasurementsSection(readingId: loaded.row.id, samples: loaded.samples)
+                EcgPrintout(samples: loaded.samples, beats: analysis?.beatPositions ?? [])
+                EcgMeasurementsSection(readingId: loaded.row.id, samples: loaded.samples, onMeasured: { analysis = $0 })
                 Button(action: onNewReading) {
                     Text("New reading").frame(maxWidth: .infinity)
                 }
@@ -461,17 +463,7 @@ private struct EcgSavedResult: View {
             guard let id = controller.savedReadingId, let store = await repo.storeHandle(),
                   let row = try? await store.ecgReadings().first(where: { $0.id == id }) else { return }
             let packets = (try? await store.ecgReadingPackets(id: id)) ?? []
-            loaded = (row, EcgSamples.flatten(packets))
-        }
-    }
-}
-
-enum EcgSamples {
-    /// One reading's window as a sample stream; a lost packet becomes one second of gap.
-    static func flatten(_ packets: [EcgReadingPacketRow]) -> [Int16?] {
-        packets.flatMap { packet -> [Int16?] in
-            packet.isPlaceholder ? Array(repeating: nil, count: EcgPaper.sampleRate)
-                : packet.samples.map { Optional($0) }
+            loaded = (row, EcgReadingStrip.flatten(packets))
         }
     }
 }
@@ -536,6 +528,18 @@ struct EcgReadingListView: View {
     @State private var readings: [EcgReadingRow] = []
     @State private var loaded = false
     @State private var refreshToken = 0
+    @State private var deleteFailed = false
+
+    /// A row that could not be deleted comes back with the list it still belongs to.
+    private func delete(_ ids: [String]) async {
+        do {
+            guard let store = await repo.storeHandle() else { throw CocoaError(.fileNoSuchFile) }
+            for id in ids { try await store.deleteEcgReading(id: id) }
+        } catch {
+            deleteFailed = true
+            if let store = await repo.storeHandle(), let rows = try? await store.ecgReadings() { readings = rows }
+        }
+    }
 
     var body: some View {
         List {
@@ -562,7 +566,7 @@ struct EcgReadingListView: View {
                 }
                 ForEach(readings) { reading in
                     NavigationLink {
-                        EcgReadingDetailView(reading: reading)
+                        EcgReadingDetailView(reading: reading, others: readings.filter { $0.id != reading.id })
                     } label: {
                         EcgReadingRowView(reading: reading)
                     }
@@ -570,10 +574,7 @@ struct EcgReadingListView: View {
                 .onDelete { offsets in
                     let ids = offsets.map { readings[$0].id }
                     readings.remove(atOffsets: offsets)
-                    Task {
-                        guard let store = await repo.storeHandle() else { return }
-                        for id in ids { try? await store.deleteEcgReading(id: id) }
-                    }
+                    Task { await delete(ids) }
                 }
             }
             #if os(iOS)
@@ -584,6 +585,7 @@ struct EcgReadingListView: View {
             if let store = await repo.storeHandle() { readings = (try? await store.ecgReadings()) ?? [] }
             refreshToken &+= 1
         }
+        .alert("The reading could not be deleted.", isPresented: $deleteFailed) { Button("OK", role: .cancel) {} }
         .navigationTitle("Saved ECGs")
         #if os(iOS)
         .navigationBarTitleDisplayMode(NoopVisualStyle.skin == .forge ? .inline : .automatic)
@@ -616,7 +618,7 @@ struct EcgReadingRowView: View {
                     .task(id: reading.id) {
                         guard trace.isEmpty, let store = await repo.storeHandle(),
                               let packets = try? await store.ecgReadingPackets(id: reading.id) else { return }
-                        trace = EcgMiniTrace.excerpt(EcgSamples.flatten(packets))
+                        trace = EcgReadingStrip.excerpt(EcgReadingStrip.flatten(packets))
                     }
             } else {
                 Image(systemName: "waveform.path.ecg")
@@ -647,18 +649,6 @@ struct EcgMiniTrace: View {
     let values: [Double]
     let tint: Color
 
-    /// Three seconds from the middle of the recording, thinned to what the row can draw.
-    static func excerpt(_ samples: [Int16?]) -> [Double] {
-        let window = EcgPaper.sampleRate * 3
-        guard samples.count > window else { return [] }
-        let start = (samples.count - window) / 2
-        let slice = samples[start..<(start + window)]
-        let step = max(window / 180, 1)
-        return stride(from: slice.startIndex, to: slice.endIndex, by: step).compactMap { i in
-            slice[i].map(Double.init)
-        }
-    }
-
     var body: some View {
         Canvas { context, size in
             guard values.count > 1, let low = values.min(), let high = values.max(), high > low else { return }
@@ -677,20 +667,31 @@ struct EcgMiniTrace: View {
 
 struct EcgReadingDetailView: View {
     let reading: EcgReadingRow
+    /// The other saved readings, to compare this one with.
+    var others: [EcgReadingRow] = []
     @EnvironmentObject var repo: Repository
     @State private var samples: [Int16?] = []
+    @State private var analysis: EcgAnalysis.Result?
+    @State private var choosing = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 EcgResultHeader(reading: reading)
                 VStack(alignment: .leading, spacing: 8) {
-                    EcgPrintout(samples: samples)
+                    EcgPrintout(samples: samples, beats: analysis?.beatPositions ?? [])
                     Text("25 mm/s, 10 mm/mV nominal: the strap's amplitude scale is not calibrated.")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                 }
-                EcgMeasurementsSection(readingId: reading.id, samples: samples)
+                EcgMeasurementsSection(readingId: reading.id, samples: samples, onMeasured: { analysis = $0 })
+                if !others.isEmpty {
+                    Button { choosing = true } label: {
+                        Text("Compare with another reading").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                }
                 facts
             }
             .padding(16)
@@ -699,13 +700,25 @@ struct EcgReadingDetailView: View {
         .navigationTitle("ECG reading")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
+                Button {
+                    TrendsReportRenderer.exportPDF(page: EcgReportPage(reading: reading, samples: samples, analysis: analysis),
+                                                   suggestedName: "NOOP-ECG-\(reading.startTs).pdf")
+                } label: {
+                    Label("Share as PDF", systemImage: "square.and.arrow.up")
+                }
+                .disabled(samples.isEmpty)
+            }
+            ToolbarItem(placement: .primaryAction) {
                 EcgInfoButton()
             }
+        }
+        .sheet(isPresented: $choosing) {
+            EcgComparisonSheet(reading: reading, others: others)
         }
         .task {
             guard let store = await repo.storeHandle(),
                   let packets = try? await store.ecgReadingPackets(id: reading.id) else { return }
-            samples = EcgSamples.flatten(packets)
+            samples = EcgReadingStrip.flatten(packets)
         }
     }
 
@@ -769,6 +782,8 @@ struct EcgMeasurementsSection: View {
     let samples: [Int16?]
     /// The strip comes from the WHOOP MG: its high-pass is undone before anything is measured.
     var fromStrap = true
+    /// Hands the measurements on, for the marks on the strip and the report.
+    var onMeasured: ((EcgAnalysis.Result?) -> Void)?
     /// The last result and the reading it belongs to; nil analysis = too few clear beats.
     @State private var result: (key: String, analysis: EcgAnalysis.Result?)?
 
@@ -800,6 +815,7 @@ struct EcgMeasurementsSection: View {
                         }.value
                         guard !Task.isCancelled else { return }
                         result = (key, analysis)
+                        onMeasured?(analysis)
                     }
             }
         }
@@ -825,6 +841,18 @@ struct EcgMeasurementsSection: View {
                 .foregroundStyle(StrandPalette.textSecondary)
             }
             .ecgCard()
+        }
+        if a.intervals.count > 1 {
+            section("Time between beats") {
+                VStack(alignment: .leading, spacing: 8) {
+                    EcgIntervalChart(analysis: a)
+                    Text("Each dot is the time from one beat to the next. Orange dots are irregular beats.")
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .ecgCard()
+            }
         }
         section("Heart rate variability") {
             HStack(spacing: 16) {
@@ -910,6 +938,8 @@ struct EcgAverageBeatView: View {
     let template: [Double]
     let rIndex: Int
     let fiducials: EcgAnalysis.Fiducials?
+    /// A second beat on the same paper, aligned at the R wave; the first is then drawn in the accent.
+    var other: [Double]?
     @State private var width: CGFloat = 0
 
     private var spanMillimeters: CGFloat {
@@ -918,7 +948,8 @@ struct EcgAverageBeatView: View {
 
     /// Millivolts above and below the baseline, rounded out to half millivolts.
     private var range: (top: Double, bottom: Double) {
-        let hi = (template.max() ?? 0) / 1000, lo = (template.min() ?? 0) / 1000
+        let all = template + (other ?? [])
+        let hi = (all.max() ?? 0) / 1000, lo = (all.min() ?? 0) / 1000
         return ((max(0.5, hi * 1.15) * 2).rounded(.up) / 2, (max(0.5, -lo * 1.15) * 2).rounded(.up) / 2)
     }
 
@@ -929,7 +960,12 @@ struct EcgAverageBeatView: View {
         Canvas { context, size in
             paper.drawGrid(in: &context, size: size)
             let baseline = CGFloat(range.top) * EcgPaper.millimetersPerMillivolt * ppm
-            paper.drawTrace(template.map { Optional($0) }[...], in: &context, originX: 0, baselineY: baseline)
+            if let other {
+                paper.drawTrace(other.map { Optional($0) }[...], in: &context, originX: 0, baselineY: baseline,
+                                color: StrandPalette.statusWarning)
+            }
+            paper.drawTrace(template.map { Optional($0) }[...], in: &context, originX: 0, baselineY: baseline,
+                            color: other == nil ? StrandPalette.textPrimary : StrandPalette.accent)
             guard let f = fiducials else { return }
             let marks: [(String, Double?)] = [("P", f.pOnsetMs), ("Q", f.qrsOnsetMs), ("J", f.jPointMs), ("T", f.tEndMs)]
             for (label, ms) in marks {

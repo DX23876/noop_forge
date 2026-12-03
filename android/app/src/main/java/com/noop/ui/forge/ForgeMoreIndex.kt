@@ -505,7 +505,7 @@ private fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: () 
         else -> Unit
     }
     if (dest == MoreDest.Ecg) {
-        ForgeEcgPage(onBack)
+        ForgeEcgPage(viewModel, onBack)
         return
     }
     if (dest == MoreDest.Coach) {

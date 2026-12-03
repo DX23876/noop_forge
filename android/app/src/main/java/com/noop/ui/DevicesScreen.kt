@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RemoveCircleOutline
@@ -168,6 +169,8 @@ fun DevicesScreen(
     // WHOOP 4.0 reboot probe (Test Centre → Connection, 4.0 only) — the device whose probe sheet is open.
     var probeTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
     var batteryProbeTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
+    // Fork (DX23876): the ECG reading, as on the iOS device menu.
+    var ecgReadingOpen by remember { mutableStateOf(false) }
     var bodyLocationProbeTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
     var batteryPackProbeTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
     var featureFlagProbeTarget by remember { mutableStateOf<PairedDeviceRow?>(null) }
@@ -359,6 +362,9 @@ fun DevicesScreen(
                 onDisconnect = if (device.brand.equals("WHOOP", ignoreCase = true)) {
                     { Toast.makeText(context, "Disconnecting", Toast.LENGTH_SHORT).show(); viewModel.disconnect() }
                 } else null,
+                onEcgReading = if (device.status == DeviceStatus.active.name && SourceCoordinator.isWhoop(device) &&
+                    com.noop.ble.PuffinExperiment.from(context).ecgEnabled
+                ) { { ecgReadingOpen = true } } else null,
                 // Restart is offered only for a live-connected WHOOP that is NOT a 4.0: the strap-log
                 // analysis on #275 showed no safe frame reboots a 4.0 (empty bodies are ignored; any
                 // non-empty body just wedges the BLE link for ~7s, sensor stays on), so a 4.0 Restart
@@ -555,6 +561,7 @@ fun DevicesScreen(
         )
     }
     // #690 body-location opcode probe: read-only send + full raw-response dump + decoded record.
+    if (ecgReadingOpen) com.noop.ui.forge.ForgeEcgCaptureDialog(viewModel) { ecgReadingOpen = false }
     bodyLocationProbeTarget?.let {
         BodyLocationProbeDialog(
             onSend = { viewModel.probeBodyLocationAndStatus(); bodyLocationProbeTarget = null },
@@ -846,6 +853,7 @@ private fun DeviceCard(
     /** #103 device-config READ probe (Test Centre → Connection, both WHOOP families). Read-only: it asks
      *  the strap for a config key's VALUE and writes none. */
     onDeviceConfigProbe: (() -> Unit)? = null,
+    onEcgReading: (() -> Unit)? = null,
 ) {
     val profile = deviceProfile(device)
     // The per-device actions menu's open state is hoisted here so the WHOLE card is a tap target that opens
@@ -973,6 +981,7 @@ private fun DeviceCard(
                     onPackInfoProbe = onPackInfoProbe,
                     onFeatureFlagProbe = onFeatureFlagProbe,
                 onAbortSync = onAbortSync,
+                    onEcgReading = onEcgReading,
                     onDeviceConfigProbe = onDeviceConfigProbe,
                 )
             }
@@ -1103,6 +1112,7 @@ private fun DeviceActionsMenu(
     /** #103 device-config READ probe (Test Centre → Connection, both WHOOP families). Read-only: it asks
      *  the strap for a config key's VALUE and writes none. */
     onDeviceConfigProbe: (() -> Unit)? = null,
+    onEcgReading: (() -> Unit)? = null,
 ) {
     Box {
         IconButton(
@@ -1177,6 +1187,9 @@ private fun DeviceActionsMenu(
                 }
                 if (onFeatureFlagProbe != null) {
                     MenuItem(uiString(R.string.l10n_devices_screen_feature_flag_probe_761_re_21241d68), Icons.Filled.BugReport) { onOpenChange(false); onFeatureFlagProbe() }
+                }
+                if (onEcgReading != null) {
+                    MenuItem(uiString(R.string.forge_ecg_reading), Icons.Filled.MonitorHeart) { onOpenChange(false); onEcgReading() }
                 }
                 // #103 device-config READ probe (RE): read-only VALUE reads, both families.
                 if (onDeviceConfigProbe != null) {

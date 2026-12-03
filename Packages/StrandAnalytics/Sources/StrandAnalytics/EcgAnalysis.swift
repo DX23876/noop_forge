@@ -33,7 +33,19 @@ public enum EcgAnalysis {
         public let tEndMs: Double?
     }
 
+    /// The time between two successive beats, never across a gap.
+    public struct Interval: Equatable, Sendable {
+        /// Position of the second beat on the strip, in seconds.
+        public let seconds: Double
+        public let ms: Double
+        /// More than 20 % off its local median.
+        public let irregular: Bool
+    }
+
     public struct Result: Equatable, Sendable {
+        /// Every beat found, in samples from the start of the strip (refined between samples).
+        public let beatPositions: [Double]
+        public let intervals: [Interval]
         public let beatsDetected: Int
         public let irregularBeats: Int
         public let meanHeartRate: Double
@@ -59,6 +71,14 @@ public enum EcgAnalysis {
         public let qtMs: Double?
         public let qtcFridericiaMs: Double?
         public let qtcBazettMs: Double?
+
+        /// The milliseconds the chart of the intervals spans: whole hundreds with room around every dot.
+        public var intervalSpanMs: ClosedRange<Double> {
+            let values = intervals.map(\.ms)
+            let low = (((values.min() ?? 800) - 40) / 100).rounded(.down) * 100
+            let high = (((values.max() ?? 1000) + 40) / 100).rounded(.up) * 100
+            return max(0, low)...max(high, low + 200)
+        }
     }
 
     /// Fewer regular beats than this and no median beat (or interval) is reported.
@@ -292,7 +312,11 @@ public enum EcgAnalysis {
         }
 
         let rates = rateBasis.map { 60_000 / $0 }
-        return Result(beatsDetected: beats.count, irregularBeats: irregular.count,
+        return Result(beatPositions: positions,
+                      intervals: rr.indices.map {
+                          Interval(seconds: positions[rr[$0].beat] / fs, ms: rr[$0].ms, irregular: irregular.contains($0))
+                      },
+                      beatsDetected: beats.count, irregularBeats: irregular.count,
                       meanHeartRate: 60_000 / meanRR, minHeartRate: rates.min() ?? 0,
                       maxHeartRate: rates.max() ?? 0, rmssdMs: rmssd, sdnnMs: sdnn, pnn50: pnn50,
                       inverted: polarity < 0, beatsAveraged: averaged, templateCorrelation: correlation,
