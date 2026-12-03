@@ -1,5 +1,6 @@
 #if os(iOS)
 import Foundation
+import StrandCore
 
 /// A calorie figure without a food, as the quick sheet collects it.
 struct FoodQuickEntry: Equatable {
@@ -9,5 +10,6 @@ struct FoodQuickEntry: Equatable {
     var carbs: Double?
     var fat: Double?
     var at: Date
+    var meal: FoodLog.MealKind? = nil
 }
 #endif

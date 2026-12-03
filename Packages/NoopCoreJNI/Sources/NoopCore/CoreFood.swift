@@ -20,7 +20,12 @@ enum CoreFood {
         }
     }
     /// `motif` names the still life the meal card shows (`FoodGroupMotif`), nil without one.
-    struct MealWire: Codable { var kind: String; var start: Int; var entries: [EntryWire]; var totals: NutrientAmounts; var motif: String? }
+    struct MealWire: Codable { var kind: String; var start: Int; var entries: [EntryWire]; var totals: NutrientAmounts; var motif: String?; var slot: SlotWire }
+    /// Where a food added from a meal's own plus goes (`FoodAddSlot`).
+    struct SlotWire: Codable {
+        var kind: String, mark: String?, at: Int
+        init(_ s: FoodAddSlot) { kind = s.kind.rawValue; mark = s.mark?.rawValue; at = Int(s.at.timeIntervalSince1970) }
+    }
     struct WeekDayWire: Codable { var day: String; var totals: NutrientAmounts }
     struct WeekWire: Encodable { var days: [WeekDayWire]; var loggedDays: Int; var score: FoodScore.Result? }
     struct HabitWire: Encodable { var kind: String; var days: Int; var entries: [EntryWire]; var motif: String? }
@@ -34,7 +39,7 @@ enum CoreFood {
         }
         return out
     }
-    struct DayWire: Codable { var day: String; var meals: [MealWire]; var totals: NutrientAmounts; var otherKcal: Double?; var otherSource: String? }
+    struct DayWire: Codable { var day: String; var meals: [MealWire]; var totals: NutrientAmounts; var otherKcal: Double?; var otherSource: String?; var empty: [SlotWire] }
     struct RecentWire: Codable { var item: FoodItem; var lastGrams: Double? }
 
     static func run(_ op: String, args: [String: Any], store: WhoopStore) async -> String {
@@ -102,8 +107,9 @@ enum CoreFood {
             return CoreRead.json(DayWire(day: summary.day, meals: summary.meals.map {
                 MealWire(kind: $0.kind.rawValue, start: Int($0.start.timeIntervalSince1970),
                          entries: $0.entries.map(EntryWire.init), totals: $0.totals,
-                         motif: FoodGroupMotif.forMeal($0.entries, groups: groups)?.rawValue)
-            }, totals: summary.totals, otherKcal: other?.kcal, otherSource: other?.source.rawValue))
+                         motif: FoodGroupMotif.forMeal($0.entries, groups: groups)?.rawValue, slot: SlotWire(.joining($0)))
+            }, totals: summary.totals, otherKcal: other?.kcal, otherSource: other?.source.rawValue,
+               empty: FoodAddSlot.empties(meals: summary.meals, day: summary.day).map(SlotWire.init)))
         case "food.week":
             // The week strip and, behind the Lab switch, the week's nutrition score (`FoodScore`).
             let days = FoodLog.weekDays(shown: string("day"), today: string("today"))

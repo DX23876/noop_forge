@@ -1,27 +1,27 @@
 #if os(iOS)
 import SwiftUI
 
-/// The three macronutrients under the plate, each by its ring's colour: grams eaten and the day's goal.
+/// The three macronutrients beside the plate, each by its ring's colour: grams eaten and the day's goal.
 struct FoodPlateLegend: View {
     let macros: [FoodPlate.Macro]
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             ForEach(macros, id: \.name) { macro in
-                VStack(spacing: 2) {
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
                         Circle().fill(macro.tint).frame(width: 8, height: 8)
                         Text(macro.name).font(.footnote).foregroundStyle(ForgeColor.secondary)
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("\(FoodText.grams(macro.grams))").font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
                             .contentTransition(.numericText())
                         Text(macro.goal.map { "/ \(FoodText.grams($0)) g" } ?? "g").font(.footnote).foregroundStyle(ForgeColor.secondary)
                     }
+                    .padding(.leading, 16)
                     .monospacedDigit()
                     .animation(.smooth, value: macro.grams)
                 }
-                .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
             }
         }

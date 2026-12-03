@@ -7,6 +7,8 @@ import WhoopStore
 /// quick calorie entry, the barcode scanner and, with the coach on, describing a meal.
 struct FoodAddSheet: View {
     let model: ForgeFoodModel
+    /// The meal whose plus opened the sheet: everything added then joins it.
+    var slot: FoodAddSlot? = nil
 
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var coach: AICoachEngine
@@ -89,7 +91,7 @@ struct FoodAddSheet: View {
                 }
             }
             .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search foods"))
-            .navigationTitle("Add food")
+            .navigationTitle(slot.map { Text(FoodText.meal($0.kind)) } ?? Text("Add food"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", action: close) } }
             .safeAreaInset(edge: .bottom) {
@@ -111,12 +113,16 @@ struct FoodAddSheet: View {
                 Text("Each food keeps its own values. The cart stays, so you can still add it now.")
             }
             .task(id: search.query) { await search.run(repo: repo, online: mode == .online) }
-            .task { await search.loadLists(repo: repo); time = model.defaultTime() }
+            .onAppear {
+                time = startTime
+                meal = slot?.mark
+            }
+            .task { await search.loadLists(repo: repo) }
             .sheet(item: $portionFor) { item in
                 FoodPortionSheet(item: item, model: model, lastGrams: search.lastGrams[item.id], add: addLine)
             }
             .sheet(isPresented: $showQuick) {
-                FoodQuickSheet(at: model.defaultTime(), save: saveQuick)
+                FoodQuickSheet(at: startTime, save: saveQuick)
             }
             .fullScreenCover(isPresented: $showScan) {
                 FoodScanView(found: scanned).environmentObject(repo)
@@ -163,6 +169,7 @@ struct FoodAddSheet: View {
 
     // MARK: Actions
 
+    private var startTime: Date { slot?.at ?? model.defaultTime() }
     private func close() { dismiss() }
     private func openProductData() { showProductData = true }
     private func openScan() { showScan = true }
@@ -179,7 +186,7 @@ struct FoodAddSheet: View {
     /// A kept meal is logged at once; the sheet closes unless the cart still holds something to add.
     private func logMeal(_ meal: FoodSavedMeal) {
         Task {
-            guard await model.logSavedMeal(meal, repo: repo) else { return }
+            guard await model.logSavedMeal(meal, slot: slot, repo: repo) else { return }
             if cart.isEmpty { dismiss() }
         }
     }
@@ -219,7 +226,9 @@ struct FoodAddSheet: View {
     }
 
     private func saveQuick(_ quick: FoodQuickEntry) {
-        Task { if await model.quick(quick, repo: repo) { dismiss() } }
+        var entry = quick
+        entry.meal = slot?.mark
+        Task { if await model.quick(entry, repo: repo) { dismiss() } }
     }
 
     private func addCart() {

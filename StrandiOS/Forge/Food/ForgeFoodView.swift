@@ -5,8 +5,10 @@ import StrandCore
 import StrandAnalytics
 import WhoopStore
 
-/// The redesign's Food page (decision 2026-11-08): one day of the food log. Calories eaten against the goal the
-/// energy plan sets, the three macronutrients, the week's nutrients, and the meals in eating order.
+/// The redesign's Food page (decision 2026-11-08) in two views since 2026-12-03 (a tester had to scroll past every
+/// reading to enter food). Day answers how the day stands and takes entries: the plate, the note as a line, the
+/// favourites and the meals, with the add button always in reach. History holds the readings: the last seven days,
+/// the note, the nutrients, the plan and the badges.
 struct ForgeFoodView: View {
     var onAsk: (String) -> Void = { _ in }
     /// Opens the add sheet once on arrival: Today's Log sheet and the Health card's button.
@@ -29,6 +31,11 @@ struct ForgeFoodView: View {
     @State private var knownToday = Repository.localDayKey(.now)
     @Environment(\.scenePhase) private var scenePhase
     @State private var showAdd = false
+    /// The meal whose plus was tapped; its add sheet puts everything into that meal.
+    @State private var addSlot: FoodAddSlot?
+    /// The page always opens on the day; the shown date holds for both views.
+    @State private var section = Part.day
+    enum Part: Hashable { case day, history }
     @State private var showSettings = false
     /// The first-visit setup (owner, 2026-11-09), shown while `FoodProductDataPrefs.setupNeeded`.
     @State private var showSetup = false
@@ -66,104 +73,31 @@ struct ForgeFoodView: View {
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the
                     // top to itself (design critique 2026-11-28: text ran under the clock here only).
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < 0 } action: { underClock = $0 }
-                    // A tab hides its bar, so Add food is the button under the plate and Food data the row at the
-                    // end of the page. As a second icon row here they made three header rows before the plate
-                    // (design critique 2026-11-28).
+                    // A tab hides its bar, so Food data is the row at the end of the Day view. As a second icon row
+                    // here it made three header rows before the plate (design critique 2026-11-28).
                 } else {
                     ForgeDetailHeader(overline: FoodDayPicker.title(model.day), title: String(localized: "Nutrition"),
                                       scrolledPast: $scrolledPast)
                 }
                 // The day's own row: arrows, the date with its calendar and a way back to today.
                 FoodDayPicker(model: model)
-                DietPlanLine(model: model, open: openPlan)
-                DietBurnModelNote(model: model)
-                hero
-                addButton
-                if let other = model.otherIntake {
-                    FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
+                Picker("View", selection: $section) {
+                    Text("Day").tag(Part.day)
+                    Text("History").tag(Part.history)
                 }
-                if model.dayNote != nil {
-                    FoodNoteCard(day: model.dayNote, week: model.weekNote, month: model.monthNote, goal: model.goalDay,
-                                 isToday: model.isToday, streakDays: model.badges?.streakDays ?? 0, open: openScore)
-                }
-                if !model.week.isEmpty {
-                    // The strip shows the seven days up to the one shown, not the calendar week Training's
-                    // "This week" means; one word for both read as one thing (design critique 2026-11-28).
-                    FoodSectionHeader(title: String(localized: "Last 7 days"))
-                        .padding(.top, 16)
-                    FoodWeekStrip(week: model.week, shownDay: model.day, calorieGoal: { model.calories(for: $0)?.kcal },
-                                  macroGoals: { model.macroGoals(for: $0) }, select: showDay)
-                    if let badges = model.badges {
-                        FoodBadgesStrip(summary: badges, open: openBadges)
-                    }
-                    if !reminderInvited && !FoodReminders.morningOn && model.dayNote != nil {
-                        FoodReminderInvite(accept: acceptReminders, decline: declineReminders)
-                            .transition(.opacity)
-                    }
-                }
-                // A day with nothing logged has no nutrients to show: the card was a column of zeros against
-                // every limit (design review 2026-11-28). The plate above already says what the day allows,
-                // and the empty meals card below says how to start.
-                if !(model.summary?.entries.isEmpty ?? true) {
-                    FoodSectionHeader(title: String(localized: "Nutrients"), action: openNutrients)
-                        .padding(.top, 16)
-                    FoodNutrientCard(day: model.dayNutrients, pinned: model.pinned, open: openNutrients)
-                        .id(model.pinRevision)
-                }
-                if !model.savedMeals.isEmpty || !model.favouriteFoods.isEmpty {
-                    FoodSectionHeader(title: String(localized: "Favourites"))
-                        .padding(.top, 16)
-                    FoodFavouritesBar(meals: model.savedMeals, foods: model.favouriteFoods,
-                                      logMeal: logSavedMeal, pickFood: pickFavourite,
-                                      editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
-                }
-                FoodSectionHeader(title: String(localized: "Meals"))
-                    .padding(.top, 16)
-                if let habit = model.habit {
-                    FoodHabitCard(habit: habit, picture: FoodGroupMotif.forMeal(habit.entries).map { .motif($0) },
-                                  add: logHabit, dismiss: model.dismissHabit)
-                        .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                }
-                if let summary = model.summary, !summary.entries.isEmpty {
-                    ForEach(summary.meals) { meal in
-                        FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
-                                     onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onDelete: delete)
-                            .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
-                    FoodCompleteDayRow(complete: model.dayComplete, asks: asksComplete, toggle: toggleComplete)
-                } else if model.summary != nil {
-                    ContentUnavailableView {
-                        Label("Nothing logged yet", systemImage: "fork.knife")
-                    } description: {
-                        Text("Search for a food, scan a barcode or just enter the calories.")
-                    } actions: {
-                        Button("Add food", action: openAdd).buttonStyle(.borderedProminent).tint(ForgeColor.nutritionAccent)
-                            .foregroundStyle(ForgeColor.onNutritionAccent)
-                    }
-                    .forgeCard()
-                }
-                if model.catalogFailed {
-                    Text("The food list could not be prepared. Your own foods and quick entries still work.")
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
-                }
-                if onProfile != nil {
-                    // The bar's Food data, which a tab does not show.
-                    ForgeGroup {
-                        Button(action: openSettings) {
-                            ForgeRow(systemImage: "gearshape", tint: ForgeColor.secondary,
-                                     title: String(localized: "Food data"), plainMark: true)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.top, 16)
+                .pickerStyle(.segmented).labelsHidden()
+                switch section {
+                case .day: daySection
+                case .history: historySection
                 }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
             .animation(.smooth, value: model.summary?.entries.map(\.id))
             .animation(.smooth, value: model.habit)
+            // Short enough to fade out before the compact plate, which must stay readable on the light canvas.
             // The picture scrolls with the page and runs up under the bar; as a background it never sets the width.
-            .background(alignment: .top) { FoodHeroPicture().padding(.top, -120) }
+            .background(alignment: .top) { FoodHeroPicture(height: 320).padding(.top, -120) }
         }
         .background(ForgeBackground(tab: .nutrition))
         .overlay {
@@ -172,12 +106,13 @@ struct ForgeFoodView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: underClock)
+        .safeAreaInset(edge: .bottom, spacing: 0) { if section == .day { addButton } }
+        // Leaving the tab ends on the day again; a pushed subpage comes back to the view it was opened from.
+        .onDisappear { if subpage == nil { section = .day } }
         .forgeDetailBar(title: String(localized: "Nutrition"), showsTitle: scrolledPast)
         .toolbar {
-            // Adding sits in the bar, always in reach, instead of a button floating over the meals.
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("Food data", systemImage: "gearshape", action: openSettings).labelStyle(.iconOnly)
-                Button("Add food", systemImage: "plus", action: openAdd).labelStyle(.iconOnly)
             }
         }
         #if DEBUG
@@ -203,6 +138,7 @@ struct ForgeFoodView: View {
         .onChange(of: model.day) { Task { await model.reload(repo: repo) } }
         .sheet(isPresented: $planning) { DietPlannerView(model: model).environmentObject(repo) }
         .sheet(isPresented: $showAdd) { FoodAddSheet(model: model).environmentObject(repo) }
+        .sheet(item: $addSlot) { FoodAddSheet(model: model, slot: $0).environmentObject(repo) }
         .sheet(isPresented: $showSettings, onDismiss: settingsClosed) { FoodDataSettingsView(openSetup: askSetup) }
         .sheet(isPresented: $showSetup, onDismiss: setupClosed) { FoodSetupSheet() }
         .sheet(item: $editing) { FoodEntrySheet(entry: $0, model: model).environmentObject(repo) }
@@ -238,19 +174,111 @@ struct ForgeFoodView: View {
         }
     }
 
-    /// The plate standing free in the scene, the day before and after on either side of it, the three
-    /// macronutrients and the day's energy under it.
+    /// How the day stands, then everything that is entered or changed.
+    @ViewBuilder private var daySection: some View {
+        hero
+        if model.dayNote != nil { FoodNoteLine(day: model.dayNote, open: openScore) }
+        // Without a plan its invitation stands in History alone.
+        if model.plan != nil { DietPlanLine(model: model, open: openPlan) }
+        DietBurnModelNote(model: model)
+        if let other = model.otherIntake {
+            FoodOtherIntakeNote(kcal: other.kcal, source: other.source)
+        }
+        if !model.savedMeals.isEmpty || !model.favouriteFoods.isEmpty {
+            FoodSectionHeader(title: String(localized: "Favourites"))
+                .padding(.top, 16)
+            FoodFavouritesBar(meals: model.savedMeals, foods: model.favouriteFoods,
+                              logMeal: logSavedMeal, pickFood: pickFavourite,
+                              editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
+        }
+        FoodSectionHeader(title: String(localized: "Meals"))
+            .padding(.top, 16)
+        if let habit = model.habit {
+            FoodHabitCard(habit: habit, picture: FoodGroupMotif.forMeal(habit.entries).map { .motif($0) },
+                          add: logHabit, dismiss: model.dismissHabit)
+                .transition(.opacity.combined(with: .scale(scale: 0.96)))
+        }
+        if let summary = model.summary {
+            if summary.entries.isEmpty {
+                Text("Search for a food, scan a barcode or just enter the calories.")
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+            }
+            ForEach(summary.meals) { meal in
+                FoodMealCard(meal: meal, picture: mealPictures ? model.picture(for: meal) : nil, onEdit: { editing = $0 }, onCopy: { copying = FoodEntryBatch(entries: $0) },
+                             onRecipe: { recipeFrom = FoodEntryBatch(entries: $0) }, onKeep: keep, onDelete: delete,
+                             onAdd: { addSlot = .joining(meal) })
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+            let empty = FoodAddSlot.empties(meals: summary.meals, day: model.day)
+            if !empty.isEmpty { FoodEmptyMealsCard(slots: empty) { addSlot = $0 } }
+            if !summary.entries.isEmpty {
+                FoodCompleteDayRow(complete: model.dayComplete, asks: asksComplete, toggle: toggleComplete)
+            }
+        }
+        if model.catalogFailed {
+            Text("The food list could not be prepared. Your own foods and quick entries still work.")
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
+        }
+        if onProfile != nil {
+            // The bar's Food data, which a tab does not show.
+            ForgeGroup {
+                Button(action: openSettings) {
+                    ForgeRow(systemImage: "gearshape", tint: ForgeColor.secondary,
+                             title: String(localized: "Food data"), plainMark: true)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 16)
+        }
+    }
+
+    /// What the days add up to.
+    @ViewBuilder private var historySection: some View {
+        if !model.week.isEmpty {
+            // The strip shows the seven days up to the one shown, not the calendar week Training's
+            // "This week" means; one word for both read as one thing (design critique 2026-11-28).
+            FoodSectionHeader(title: String(localized: "Last 7 days"))
+            FoodWeekStrip(week: model.week, shownDay: model.day, calorieGoal: { model.calories(for: $0)?.kcal },
+                          macroGoals: { model.macroGoals(for: $0) }, select: openDay)
+        }
+        if model.dayNote != nil {
+            FoodNoteCard(day: model.dayNote, week: model.weekNote, month: model.monthNote, goal: model.goalDay,
+                         isToday: model.isToday, streakDays: model.badges?.streakDays ?? 0, open: openScore)
+        }
+        // A day with nothing logged has no nutrients to show: the card was a column of zeros against
+        // every limit (design review 2026-11-28). The Day view's plate already says what the day
+        // allows, and its empty meals say how to start.
+        if !(model.summary?.entries.isEmpty ?? true) {
+            FoodSectionHeader(title: String(localized: "Nutrients"), action: openNutrients)
+                .padding(.top, 16)
+            FoodNutrientCard(day: model.dayNutrients, pinned: model.pinned, open: openNutrients)
+                .id(model.pinRevision)
+        }
+        DietPlanLine(model: model, open: openPlan)
+        if let badges = model.badges {
+            FoodBadgesStrip(summary: badges, open: openBadges)
+        }
+        if !reminderInvited && !FoodReminders.morningOn && model.dayNote != nil {
+            FoodReminderInvite(accept: acceptReminders, decline: declineReminders)
+                .transition(.opacity)
+        }
+    }
+
+    /// The plate standing free in the scene with the three macronutrients beside it and the day's energy under it;
+    /// compact, so the meals start on the first screen.
     private var hero: some View {
         let plate = FoodPlate(eaten: model.eatenKcal, goal: model.calories?.kcal,
-                              totals: model.summary?.totals ?? NutrientAmounts(), macroGoals: model.macroGoals)
-        return VStack(spacing: 24) {
+                              totals: model.summary?.totals ?? NutrientAmounts(), macroGoals: model.macroGoals, scale: 0.64)
+        return VStack(spacing: 16) {
             // The day row above already pages the days; arrows here too made two pagers on one screen
             // (design critique 2026-11-28). A swipe over the plate still turns the day.
-            plate
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 30).onEnded(swipeDay))
-            FoodPlateLegend(macros: plate.macros)
+            HStack(spacing: 24) {
+                plate
+                FoodPlateLegend(macros: plate.macros)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 30).onEnded(swipeDay))
             FoodDayFigures(eaten: model.eatenKcal, calories: model.calories, burned: model.burned, isToday: model.isToday)
             if model.plan != nil, model.phase(for: model.day) != .main {
                 Label(FoodText.phase(model.phase(for: model.day)), systemImage: model.phase(for: model.day) == .dietBreak ? "pause.circle.fill" : "flag.checkered")
@@ -282,7 +310,7 @@ struct ForgeFoodView: View {
         .padding(.top, 8)
     }
 
-    /// Adding, right under the plate it fills: in reach without scrolling to the meals.
+    /// Adding, fixed over the end of the Day view, so nothing has to be scrolled to first (owner, 2026-12-03).
     private var addButton: some View {
         Button(action: openAdd) {
             Label("Add food", systemImage: "plus")
@@ -291,8 +319,10 @@ struct ForgeFoodView: View {
                 .padding(.horizontal, 24)
                 .frame(minHeight: 48)
                 .background(Capsule().fill(ForgeColor.nutritionAccent))
+                .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
         }
         .buttonStyle(.plain)
+        .padding(.bottom, 8)
         .frame(maxWidth: .infinity)
     }
 
@@ -361,7 +391,11 @@ struct ForgeFoodView: View {
     }
     /// The plan page when there is a plan, else straight into the planner.
     private func openPlan() { if model.plan == nil { planning = true } else { subpage = .plan } }
-    private func showDay(_ day: String) { model.day = day }
+    /// A day tapped in the week strip opens in the Day view.
+    private func openDay(_ day: String) {
+        model.day = day
+        section = .day
+    }
     private func delete(_ entries: [FoodLogEntry]) { Task { await model.delete(entries, repo: repo) } }
 
     private func keep(_ entries: [FoodLogEntry]) {

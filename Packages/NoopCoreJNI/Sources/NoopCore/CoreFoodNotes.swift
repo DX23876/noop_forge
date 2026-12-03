@@ -83,7 +83,9 @@ enum CoreFoodNotes {
                 return #"{"error":"notFound"}"#
             }
             let when = at()
-            let made = FoodLog.entries(of: meal, at: when, kind: FoodLog.MealKind.around(when))
+            // From a meal's own plus (`inSlot`) the entries carry that meal's mark, or none when it goes by time.
+            let kind = args["inSlot"] as? Bool == true ? FoodLog.MealKind(rawValue: string("mark")) : FoodLog.MealKind.around(when)
+            let made = FoodLog.entries(of: meal, at: when, kind: kind)
             guard await FoodLog.save(store: store, made) else { return #"{"error":"invalid"}"# }
             meal.updatedAt = Int(Date().timeIntervalSince1970)
             try? await store.saveFoodMeal(meal)

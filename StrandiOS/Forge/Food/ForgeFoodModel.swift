@@ -717,7 +717,7 @@ final class ForgeFoodModel {
     func quick(_ quick: FoodQuickEntry, repo: Repository) async -> Bool {
         guard let store = await repo.storeHandle() else { return false }
         let entry = FoodLog.quickEntry(name: quick.name, kcal: quick.kcal, proteinG: quick.protein, carbsG: quick.carbs,
-                                       fatG: quick.fat, at: quick.at)
+                                       fatG: quick.fat, at: quick.at, meal: quick.meal)
         guard await FoodLog.save(store: store, [entry]) else { return false }
         await FoodHealthSync.wrote([entry], store: store)
         await reload(store: store)
@@ -838,10 +838,10 @@ final class ForgeFoodModel {
     /// Logs a kept meal again on the shown day, now on today, under the meal of that time. The meal moves to the
     /// front of the favourites, since it is the one most likely wanted next.
     @discardableResult
-    func logSavedMeal(_ meal: FoodSavedMeal, repo: Repository) async -> Bool {
+    func logSavedMeal(_ meal: FoodSavedMeal, slot: FoodAddSlot? = nil, repo: Repository) async -> Bool {
         guard let store = await repo.storeHandle() else { return false }
-        let at = defaultTime()
-        let entries = FoodLog.entries(of: meal, at: at, kind: FoodLog.MealKind.around(at))
+        let at = slot?.at ?? defaultTime()
+        let entries = FoodLog.entries(of: meal, at: at, kind: slot.map(\.mark) ?? FoodLog.MealKind.around(at))
         guard await FoodLog.save(store: store, entries) else { return false }
         await FoodHealthSync.wrote(entries, store: store)
         var used = meal

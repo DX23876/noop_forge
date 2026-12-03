@@ -27,14 +27,18 @@ object CoreFood {
     )
 
     /** [motif] names the still life the meal card shows (`FoodGroupMotif`), null without one. */
-    data class Meal(val kind: String, val start: Long, val entries: List<Entry>, val totals: Map<String, Double>, val motif: String? = null)
+    data class Meal(val kind: String, val start: Long, val entries: List<Entry>, val totals: Map<String, Double>, val motif: String? = null,
+                    val slot: Slot? = null)
+    /** Where a food added from a meal's own plus goes (`FoodAddSlot` in the core): its time and the mark it is saved with. */
+    data class Slot(val kind: String, val mark: String?, val at: Long)
     data class WeekDay(val day: String, val totals: Map<String, Double>) { val logged get() = totals.isNotEmpty() }
     data class ScorePart(val component: String, val points: Double, val amountPerDay: Double)
     data class Score(val score: Double, val parts: List<ScorePart>, val loggedDays: Int, val processedShare: Double?)
     data class Week(val days: List<WeekDay>, val loggedDays: Int, val score: Score?)
     data class Habit(val kind: String, val days: Int, val entries: List<Entry>, val motif: String?)
     data class SentencePoint(val nutrient: String, val plenty: Boolean, val watch: Boolean)
-    data class Day(val day: String, val meals: List<Meal>, val totals: Map<String, Double>, val otherKcal: Double?, val otherSource: String?)
+    data class Day(val day: String, val meals: List<Meal>, val totals: Map<String, Double>, val otherKcal: Double?, val otherSource: String?,
+                   val empty: List<Slot> = emptyList())
     data class Pack(val country: String, val iso: String, val rows: Int, val builtAt: String, val sha256: String)
     data class Label(val per100: Map<String, Double>, val servingAmount: Double?, val complete: Boolean)
     data class CartLine(val item: Item, val grams: Double, val portionLabel: String? = null) {
@@ -133,9 +137,13 @@ object CoreFood {
         val meals = json.optJSONArray("meals") ?: JSONArray()
         return Day(json.optString("day"), (0 until meals.length()).mapNotNull { index ->
             val meal = meals.optJSONObject(index) ?: return@mapNotNull null
-            Meal(meal.optString("kind"), meal.optLong("start"), entries(meal), numbers(meal.optJSONObject("totals")), meal.text("motif"))
-        }, numbers(json.optJSONObject("totals")), json.number("otherKcal"), json.text("otherSource"))
+            Meal(meal.optString("kind"), meal.optLong("start"), entries(meal), numbers(meal.optJSONObject("totals")), meal.text("motif"),
+                 slot(meal.optJSONObject("slot")))
+        }, numbers(json.optJSONObject("totals")), json.number("otherKcal"), json.text("otherSource"),
+           json.optJSONArray("empty")?.let { a -> (0 until a.length()).mapNotNull { slot(a.optJSONObject(it)) } } ?: emptyList())
     }
+
+    private fun slot(json: JSONObject?): Slot? = json?.let { Slot(it.optString("kind"), it.text("mark"), it.optLong("at")) }
 
     fun logCart(lines: List<CartLine>, atEpoch: Long, meal: String?, origin: String = "search"): List<Entry> {
         val array = JSONArray()

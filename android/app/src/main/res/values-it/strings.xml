@@ -5320,6 +5320,8 @@
     <string name="food_today">Oggi</string>
     <string name="food_yesterday">Ieri</string>
     <string name="food_choose_day">Scegli un giorno</string>
+    <string name="food_view_day">Giorno</string>
+    <string name="food_view_history">Cronologia</string>
     <string name="food_previous_day">Giorno precedente</string>
     <string name="food_next_day">Giorno successivo</string>
     <string name="food_meal_breakfast">Colazione</string>

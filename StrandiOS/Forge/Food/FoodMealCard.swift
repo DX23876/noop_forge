@@ -13,17 +13,27 @@ struct FoodMealCard: View {
     /// Keeps the meal as a favourite, to log it again in one tap.
     var onKeep: (([FoodLogEntry]) -> Void)? = nil
     let onDelete: ([FoodLogEntry]) -> Void
+    /// Adds a food to this meal.
+    let onAdd: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let picture {
                 FoodMealPicture(source: picture).padding(.bottom, 12)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 Text(FoodText.meal(meal.kind)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Text(meal.start, format: .dateTime.hour().minute()).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 Spacer()
                 Text("\(FoodText.kcal(meal.totals[.energyKcal])) kcal").font(.subheadline).foregroundStyle(ForgeColor.secondary)
+                Button("Add food", systemImage: "plus", action: onAdd)
+                    .labelStyle(.iconOnly)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(ForgeColor.nutritionInk)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: "\(String(localized: "Add food")), \(FoodText.meal(meal.kind))"))
                 Menu("Meal actions", systemImage: "ellipsis.circle") {
                     if onKeep != nil, meal.entries.contains(where: { $0.grams != nil }) {
                         Button("Keep as favourite", systemImage: "star", action: keepMeal)

@@ -5334,6 +5334,8 @@
     <string name="food_today">Сегодня</string>
     <string name="food_yesterday">Вчера</string>
     <string name="food_choose_day">Выбрать день</string>
+    <string name="food_view_day">День</string>
+    <string name="food_view_history">История</string>
     <string name="food_previous_day">Предыдущий день</string>
     <string name="food_next_day">Следующий день</string>
     <string name="food_meal_breakfast">Завтрак</string>

@@ -10,6 +10,8 @@ struct FoodPlate: View {
     let goal: Double?
     let totals: NutrientAmounts
     let macroGoals: FoodTargets.Macros?
+    /// The plate's size against its full 254 pt.
+    var scale: Double = 1
 
     /// Outer ring and the three inner ones, each 4 pt apart.
     private static let outer = (diameter: 236.0, line: 18.0)
@@ -19,16 +21,16 @@ struct FoodPlate: View {
     var body: some View {
         ZStack {
             GlowRing(fraction: goal.map { eaten / max(1, $0) } ?? 0, value: 0, format: Self.blank,
-                     color: ForgeColor.food, diameter: Self.outer.diameter, lineWidth: Self.outer.line, overflow: true)
+                     color: ForgeColor.food, diameter: Self.outer.diameter * scale, lineWidth: Self.outer.line * scale, overflow: true)
                 .shadow(color: ForgeColor.food.opacity(0.55), radius: 12)
             ForEach(Array(macros.enumerated()), id: \.offset) { index, macro in
                 GlowRing(fraction: macro.share, value: 0, format: Self.blank, color: macro.tint,
-                         diameter: Self.inner[index], lineWidth: Self.innerLine, overflow: true)
+                         diameter: Self.inner[index] * scale, lineWidth: Self.innerLine * scale, overflow: true)
                     .shadow(color: macro.tint.opacity(0.5), radius: 8)
             }
             centre
         }
-        .frame(width: Self.outer.diameter + Self.outer.line, height: Self.outer.diameter + Self.outer.line)
+        .frame(width: (Self.outer.diameter + Self.outer.line) * scale, height: (Self.outer.diameter + Self.outer.line) * scale)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityText))
     }
@@ -37,17 +39,20 @@ struct FoodPlate: View {
         VStack(spacing: 0) {
             if let goal {
                 let left = goal - eaten
-                Text(FoodText.kcal(abs(left))).font(ForgeFont.rounded(38, .bold))
+                Text(FoodText.kcal(abs(left))).font(ForgeFont.rounded(scale < 1 ? 24 : 38, .bold))
                     .foregroundStyle(left >= 0 ? ForgeColor.text : ForgeColor.effortInk)
                     .contentTransition(.numericText())
-                Text(left >= 0 ? "kcal left" : "kcal over").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                Text(left >= 0 ? "kcal left" : "kcal over").font(scale < 1 ? ForgeFont.caption : ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             } else {
-                Text(FoodText.kcal(eaten)).font(ForgeFont.rounded(38, .bold)).foregroundStyle(ForgeColor.text)
+                Text(FoodText.kcal(eaten)).font(ForgeFont.rounded(scale < 1 ? 24 : 38, .bold)).foregroundStyle(ForgeColor.text)
                     .contentTransition(.numericText())
-                Text("kcal eaten").font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                Text("kcal eaten").font(scale < 1 ? ForgeFont.caption : ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
         }
         .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: (Self.inner[2] - Self.innerLine * 2) * scale)
         .animation(.smooth, value: eaten)
     }
 

@@ -92,9 +92,12 @@ object CoreFoodNotes {
 
     fun delete(id: String) { call("food.deleteMeal", JSONObject().put("id", id)) }
 
-    /** Logs a kept meal at [atEpoch]; the entries come back for Health Connect. */
-    fun log(id: String, atEpoch: Long): List<CoreFood.Entry> {
-        val json = call("food.logMeal", JSONObject().put("id", id).put("at", atEpoch)) ?: return emptyList()
+    /** Logs a kept meal at [atEpoch]; the entries come back for Health Connect. [slot]: the meal whose plus it was logged from, which then
+     *  decides the time and the mark. */
+    fun log(id: String, atEpoch: Long, slot: CoreFood.Slot? = null): List<CoreFood.Entry> {
+        val args = JSONObject().put("id", id).put("at", slot?.at ?: atEpoch)
+        if (slot != null) { args.put("inSlot", true); slot.mark?.let { args.put("mark", it) } }
+        val json = call("food.logMeal", args) ?: return emptyList()
         return CoreFood.entriesOf(json)
     }
 

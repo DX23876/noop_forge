@@ -82,6 +82,26 @@ import kotlin.math.abs
  * (`CoreFoodNotes`); this file lays it out and delivers the reminders.
  */
 
+/** The day's note as one line on the Day view (iOS `FoodNoteLine`); a tap opens what it is made of. */
+@Composable
+internal fun FoodNoteLine(quality: CoreFoodNotes.Quality, onOpen: () -> Unit) {
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp)
+                .padding(horizontal = ForgeMetrics.cardPadding),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Eco, null, tint = qualityLeaf(), modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(ForgeMetrics.space2))
+            Text(stringResource(R.string.food_quality_title), style = Forge.type.subhead, color = colors.text, maxLines = 1,
+                 modifier = Modifier.weight(1f))
+            val note = quality.day
+            Text(note?.let { noteText(it.score) + " · " + qualityWord(it.score) } ?: "–", style = Forge.type.subhead,
+                 color = if (note == null) colors.textSecondary else qualityTint(note.score))
+            Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary)
+        }
+    }
+}
+
 /**
  * The day's nutrition quality, said before the number: a title, one sentence and the still life the detail page opens
  * on, then the note as a ring that fills to 10 in a colour that says how good it is, the word, and the week and month.
