@@ -9,6 +9,8 @@ import FoundationNetworking
 /// saved as their own food (`FoodLibrary.saveOwn`), so it works offline afterwards.
 public enum FoodOnline {
     public static let host = "https://world.openfoodfacts.org"
+    /// Open Food Facts' search index (search-a-licious): it finds products, but carries no nutriments.
+    public static let indexHost = "https://search.openfoodfacts.org"
     /// Open Food Facts asks every client to name itself; this names the app, never the person.
     public static let userAgent = "NOOP-Forge/1 (offline-first health app; food search)"
     /// The search endpoint allows about ten requests a minute: callers wait for a pause in typing.
@@ -29,12 +31,80 @@ public enum FoodOnline {
     }
 
     /// Products matching `query`, sold in one of `countries` (Open Food Facts tags such as "germany").
+    ///
+    /// The classic search answers "Page temporarily unavailable" as an HTML page for minutes at a time (seen again
+    /// 2026-12-02), and the search then found nothing at all: a Spanish wearer typing "tomate frito" saw only the
+    /// bundled German BLS. When it fails or finds nothing, the search index finds the products and one request
+    /// by barcode brings their nutriments (`searchThroughIndex`).
     public static func search(_ query: String, countries: [String], language: String,
                               session: URLSession = .shared) async throws -> [FoodItem] {
         guard let url = searchURL(query, countries: countries, language: language) else { return [] }
-        let object = try await get(url, session: session)
-        let products = (object["products"] as? [[String: Any]]) ?? []
-        return ranked(products, countries: countries).compactMap { product($0, language: language) }
+        var classicError: Error?
+        do {
+            let object = try await get(url, session: session)
+            let products = (object["products"] as? [[String: Any]]) ?? []
+            let items = ranked(products, countries: countries).compactMap { product($0, language: language) }
+            if !items.isEmpty { return items }
+        } catch {
+            classicError = error
+        }
+        do {
+            let items = try await searchThroughIndex(query, countries: countries, language: language, session: session)
+            if items.isEmpty, let classicError { throw classicError }
+            return items
+        } catch {
+            throw classicError ?? error
+        }
+    }
+
+    /// The search index's request: the words, and the chosen countries as one OR group (the index can OR them,
+    /// unlike the classic search). Only codes come back; the index holds no nutriments.
+    static func indexSearchURL(_ query: String, countries: [String], language: String) -> URL? {
+        // Query-syntax characters are dropped, so a typed colon or quote cannot turn the words into a field filter.
+        let words = query.unicodeScalars.map { "\\\"():[]{}^~*?/!+-&|<>=".unicodeScalars.contains($0) ? " " : Character($0) }
+        let trimmed = String(words).split(separator: " ").joined(separator: " ")
+        guard trimmed.count >= minimumQueryLength else { return nil }
+        let tags = countries.prefix(3).map { "countries:\"en:\($0.lowercased())\"" }
+        let filter = tags.isEmpty ? "" : " " + (tags.count == 1 ? tags[0] : "(" + tags.joined(separator: " OR ") + ")")
+        var components = URLComponents(string: indexHost + "/search")!
+        components.queryItems = [.init(name: "q", value: trimmed + filter), .init(name: "page_size", value: "25"),
+                                 .init(name: "fields", value: "code")]
+        if let code = languageCode(language) { components.queryItems?.append(.init(name: "langs", value: code)) }
+        return components.url
+    }
+
+    /// The nutriments of `codes`, in one request, with the same fields as the classic search.
+    static func productsURL(codes: [String], language: String) -> URL? {
+        guard !codes.isEmpty else { return nil }
+        var components = URLComponents(string: host + "/api/v2/search")!
+        components.queryItems = [.init(name: "code", value: codes.joined(separator: ",")),
+                                 .init(name: "page_size", value: String(codes.count)),
+                                 .init(name: "fields", value: fields(language: language) + ",countries_tags"),
+                                 .init(name: "lc", value: language)]
+        return components.url
+    }
+
+    /// The index finds the products in its own order of relevance; the products request brings their nutriments,
+    /// and the results keep the index's order.
+    static func searchThroughIndex(_ query: String, countries: [String], language: String,
+                                   session: URLSession) async throws -> [FoodItem] {
+        guard let url = indexSearchURL(query, countries: countries, language: language) else { return [] }
+        let hits = (try await get(url, session: session)["hits"] as? [[String: Any]]) ?? []
+        let codes = hits.compactMap { ($0["code"] as? String) ?? ($0["code"] as? NSNumber)?.stringValue }
+        guard let productsURL = productsURL(codes: codes, language: language) else { return [] }
+        let products = (try await get(productsURL, session: session)["products"] as? [[String: Any]]) ?? []
+        let rank = Dictionary(codes.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
+        let ordered = products.sorted {
+            rank[($0["code"] as? String) ?? ""] ?? Int.max < rank[($1["code"] as? String) ?? ""] ?? Int.max
+        }
+        return ranked(ordered, countries: countries).compactMap { product($0, language: language) }
+    }
+
+    /// The language part of `language` ("pt-PT" is "pt"), or nil when there is none.
+    static func languageCode(_ language: String) -> String? {
+        let code = (language.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? "")
+            .filter(\.isLetter)
+        return code.isEmpty ? nil : code
     }
 
     /// The search request. One country is a filter. Several are not: the search ANDs its tag filters, so a
