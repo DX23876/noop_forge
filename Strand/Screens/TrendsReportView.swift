@@ -428,8 +428,9 @@ struct TrendsReportSheet: View {
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         #endif
         .background(StrandPalette.surfaceBase)
+        #if os(macOS)
         .frame(width: 460, height: 640)
-        #if os(iOS)
+        #else
         .noopSheetPresentation(largeFirst: true)
         #endif
         // Load the stored daily stress series for the Stress row (#457). The same

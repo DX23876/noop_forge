@@ -642,13 +642,14 @@ final class InsightsHubViewModel: ObservableObject {
         // Outcome series: imported metricSeries ∪ the DailyMetric column fallback so an
         // account-free (strap-only) user still gets effects — the exact contract InsightsView uses.
         let mergedDays = repo.days
+        let restTraits = repo.restTraits
         var byKey: [String: [String: Double]] = [:]
         for key in outcomeKeys {
             let s = await repo.series(key: key, source: "my-whoop")
             var dict: [String: Double] = [:]
             for row in s { dict[row.day] = row.value }
             for d in mergedDays where dict[d.day] == nil {
-                if let v = Self.dailyOutcome(key: key, day: d) { dict[d.day] = v }
+                if let v = Self.dailyOutcome(key: key, day: d, restTraits: restTraits) { dict[d.day] = v }
             }
             byKey[key] = dict
         }
@@ -705,13 +706,15 @@ final class InsightsHubViewModel: ObservableObject {
 
     // MARK: Static shaping helpers
 
-    /// The merged DailyMetric column backing an outcome key (strap-only fallback). sleep_performance
-    /// has no daily column, so it stays import-only — never seeded here (matches InsightsView).
-    private static func dailyOutcome(key: String, day d: DailyMetric) -> Double? {
+    /// The merged daily value backing an outcome key, for days the imported metricSeries doesn't cover
+    /// (strap-only users). Rest has no column of its own, so it is the same composite the Rest score shows.
+    private static func dailyOutcome(key: String, day d: DailyMetric, restTraits: RestTraitLookup) -> Double? {
         switch key {
         case "recovery": return d.recovery
         case "hrv":      return d.avgHrv
         case "rhr":      return d.restingHr.map(Double.init)
+        case "sleep_performance":
+            return AnalyticsEngine.Rest.composite(daily: d, inputs: restTraits.inputs(forDay: d.day))
         default:         return nil
         }
     }

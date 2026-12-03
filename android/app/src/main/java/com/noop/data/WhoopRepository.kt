@@ -3128,7 +3128,7 @@ class WhoopRepository(
             "spo2" -> d.spo2Pct
             "skin_temp" -> d.skinTempDevC
             "sleep_total_min", "asleep_min" -> d.totalSleepMin
-            "sleep_efficiency" -> d.efficiency
+            "sleep_efficiency" -> com.noop.ui.efficiencyPercent(d.efficiency)
             "sleep_deep_min", "deep_min" -> d.deepMin
             "sleep_rem_min", "rem_min" -> d.remMin
             "sleep_light_min", "core_min" -> d.lightMin

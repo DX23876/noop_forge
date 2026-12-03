@@ -14,6 +14,9 @@ import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/** Sleep efficiency as a percentage: the column holds the 0 to 1 share, some imports stored the percentage. */
+internal fun efficiencyPercent(v: Double?): Double? = v?.let { if (it > 1.5) it else it * 100.0 }
+
 /**
  * Resolve what the hero shows: the day-metric model when it resolved for the selected
  * night; else the session's own persisted segments (the day row can miss while the

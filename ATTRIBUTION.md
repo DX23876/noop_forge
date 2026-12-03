@@ -126,6 +126,9 @@ makes to it follow as separate commits.
 | [@goodgord](https://github.com/goodgord) | Sleep runs are no longer merged across a data gap | ryanbr/noop#2849 |
 | [@msff](https://github.com/msff) | The Mac menu-bar label redraws only when what it shows changes | ryanbr/noop#2889 |
 | [@andynilson](https://github.com/andynilson) | Charge and Effort translations | ryanbr/noop#2878 |
+| [@matthiasthomas](https://github.com/matthiasthomas) | Explore's two-week range widens instead of jumping to all time; sleep efficiency shown as a percentage everywhere; Rest works as an outcome in What works without an export | ryanbr/noop#2920, #2939, #2940 |
+| [@andremiliano](https://github.com/andremiliano) | The trends report fits the phone's screen | ryanbr/noop#2925 |
+| [@newideas99](https://github.com/newideas99) | The strap clock readout no longer scans the whole log on every redraw | ryanbr/noop#2946 |
 
 ### Pull requests to this fork
 

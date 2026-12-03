@@ -839,6 +839,9 @@ public final class LiveState: ObservableObject {
     /// Still hard-bounded (never exceeds `maxLogLines + trimSlack`).
     private static let trimSlack = 256
 
+    /// The device clock of the newest "Clock correlated:" line, nil before one was logged this session.
+    private(set) var clockCorrelatedDevice: Int?
+
     public func append(log line: String, domain: TestDomain? = nil) {
         // Every line gets a wall-clock stamp here unless the caller already wrote one. Most of report.txt
         // comes through `BLEManager.log()`, which stamps "[HH:mm:ss] " itself; everything that reaches this
@@ -865,6 +868,11 @@ public final class LiveState: ObservableObject {
         // BEFORE the coalesced publish and never inside it: capture is per line, only the notification waits.
         Self.archive.append(safe)
         publishLogCoalesced()
+        // The newest clock correlation is kept as it is logged; scanning the whole buffer for it on every
+        // redraw of the Devices and Test Centre screens cost a main-thread pass over up to 5,000 lines.
+        if safe.contains("Clock correlated:") {
+            clockCorrelatedDevice = ConnectionReadout.clockCorrelatedDevice(logLines: [safe])
+        }
         // #990: fold the Backfiller's per-session "session persisted N rows" summary into the persisted
         // ALL-TIME drained-rows tally, right here at the single log sink (no new BLE seam). The summary
         // is emitted unconditionally whenever rows landed (#150), so the cumulative counter accrues on

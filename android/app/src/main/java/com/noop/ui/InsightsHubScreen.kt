@@ -481,13 +481,13 @@ internal enum class InsightsOutcome(
     val key: String,
     val higherIsBetter: Boolean,
     val domain: DomainTheme,
-    val pick: (DailyMetric) -> Double?,
+    val pick: (DailyMetric, com.noop.analytics.RestTraitLookup) -> Double?,
     val format: (Double) -> String,
 ) {
-    Recovery("Charge", "Charge", "recovery", true, DomainTheme.Charge, { it.recovery }, { "${it.roundToInt()}%" }),
-    Hrv("HRV", "HRV", "hrv", true, DomainTheme.Rest, { it.avgHrv }, { "${it.roundToInt()} ms" }),
-    Sleep("Rest", "Rest", "sleep_performance", true, DomainTheme.Rest, { it.efficiency }, { "${it.roundToInt()}%" }),
-    Rhr("RHR", "Resting HR", "rhr", false, DomainTheme.Stress, { it.restingHr?.toDouble() }, { "${it.roundToInt()} bpm" }),
+    Recovery("Charge", "Charge", "recovery", true, DomainTheme.Charge, { d, _ -> d.recovery }, { "${it.roundToInt()}%" }),
+    Hrv("HRV", "HRV", "hrv", true, DomainTheme.Rest, { d, _ -> d.avgHrv }, { "${it.roundToInt()} ms" }),
+    Sleep("Rest", "Rest", "sleep_performance", true, DomainTheme.Rest, { d, traits -> com.noop.analytics.RestScorer.restFromDaily(d, traits) }, { "${it.roundToInt()}%" }),
+    Rhr("RHR", "Resting HR", "rhr", false, DomainTheme.Stress, { d, _ -> d.restingHr?.toDouble() }, { "${it.roundToInt()} bpm" }),
 }
 
 // MARK: - Dose card view-data
@@ -592,7 +592,8 @@ internal class InsightsHubViewModel {
         val outcomeByKey = HashMap<String, Map<String, Double>>()
         for (o in InsightsOutcome.entries) {
             val dict = HashMap<String, Double>()
-            for (d in days) o.pick(d)?.let { dict[d.day] = it }
+            val restTraits = vm.restTraits.value
+            for (d in days) o.pick(d, restTraits)?.let { dict[d.day] = it }
             outcomeByKey[o.key] = dict
         }
 

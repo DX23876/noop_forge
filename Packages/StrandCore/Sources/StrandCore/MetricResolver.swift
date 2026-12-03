@@ -345,7 +345,9 @@ public enum MetricResolver {
         case "spo2":             return d.spo2Pct
         case "skin_temp":        return d.skinTempDevC
         case "sleep_total_min", "asleep_min": return d.totalSleepMin
-        case "sleep_efficiency": return d.efficiency
+        // The column is the 0 to 1 share of the night, the key is a percentage (an export's own figure). Some
+        // importers stored a percentage in the column; no share exceeds 1.5 and no night is that inefficient.
+        case "sleep_efficiency": return d.efficiency.map { $0 > 1.5 ? $0 : $0 * 100 }
         case "sleep_deep_min", "deep_min": return d.deepMin
         case "sleep_rem_min", "rem_min":   return d.remMin
         case "sleep_light_min", "core_min": return d.lightMin
