@@ -359,7 +359,7 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                                     else R.string.forge_workout_remove_import_apple))
             },
             confirmButton = {
-                TextButton(onClick = { confirmRemoval = false; viewModel.removeImportedWorkout(row); onRemoved() }) {
+                TextButton(onClick = { confirmRemoval = false; viewModel.removeImportedWorkout(row, onRemoved) }) {
                     Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = ForgeTokens.Color.systemRed.resolve())
                 }
             },

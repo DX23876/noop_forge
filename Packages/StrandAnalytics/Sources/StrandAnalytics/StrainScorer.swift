@@ -71,7 +71,8 @@ public enum StrainScorer {
         let first = hr.lazy.map(\.ts).min() ?? 0, last = hr.lazy.map(\.ts).max() ?? 0
         let span = last - first
         if case .counted = lowIntensity {
-            guard hr.count >= minSessionReadings else { return false }
+            // From ten minutes on the day's reading floor holds: a handful of strays across an hour is no trace.
+            guard hr.count >= (span >= minSpanSeconds ? minSparseReadings : minSessionReadings) else { return false }
             return Double(span) * Double(hr.count) / Double(hr.count - 1) >= Double(minSessionSeconds) - 5
         }
         return hr.count >= minReadings || (hr.count >= minSparseReadings && span >= minSpanSeconds)
@@ -524,7 +525,7 @@ public enum StrainScorer {
     ///
     /// Returns nil when there isn't yet enough data to trust the number — fewer than
     /// `minReadings` samples AND less than `minSpanSeconds` of HR coverage (the sparse-strap
-    /// path, #482) — or when maxHR ≤ restingHR (invalid HRR).
+    /// path, #482) — or, for a workout's own score (`.counted`), too few for `hasEnoughHeartRate`'s session gate, or when maxHR ≤ restingHR (invalid HRR).
     ///
     /// - Parameters:
     ///   - hr: time-ordered `[HRSample]`.

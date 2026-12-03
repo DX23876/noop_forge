@@ -2870,10 +2870,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * start so no later import brings it back. The session stays in the health store, so unlike [deleteWorkout] this
      * never calls [HealthConnectWriter.deleteExercise].
      */
-    fun removeImportedWorkout(row: WorkoutRow) {
+    fun removeImportedWorkout(row: WorkoutRow, onRemoved: () -> Unit = {}) {
         viewModelScope.launch {
             val done = withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(row.source, row.startTs) }
             if (!done) return@launch
+            onRemoved()
             loadWorkouts()
             launchRescoreAfterEdit(thenReloadWorkouts = true)
         }

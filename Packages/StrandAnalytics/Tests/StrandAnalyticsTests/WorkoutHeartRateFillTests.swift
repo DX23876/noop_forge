@@ -52,6 +52,12 @@ final class WorkoutHeartRateFillTests: XCTestCase {
         XCTAssertNotNil(try XCTUnwrap(resolve(band: [], watch: watch(minutes: 5), minutes: 5)).strain)
     }
 
+    /// Strays across a long session are no trace, whatever the session gate allows a short one.
+    func testTenStraysAcrossAnHourScoreNothing() {
+        let strays = (0..<10).map { HRSample(ts: start + $0 * 360, bpm: 140) }
+        XCTAssertNil(StrainScorer.strain(strays, maxHR: 190, restingHR: 60, lowIntensity: .counted))
+    }
+
     /// Only a session asks for five minutes: the same trace is not enough for a day.
     func testADayStillAsksForTen() {
         let five = band(minutes: 5)

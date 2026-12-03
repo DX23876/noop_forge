@@ -15,7 +15,7 @@ final class UpdateAvailabilityTests: XCTestCase {
         XCTAssertEqual(links.map(\.host), [
             "github.com", "api.github.com", "github.com", "github.com", "raw.githubusercontent.com",
         ])
-        XCTAssertTrue(links.allSatisfy { $0.path.lowercased().contains("dx23876/noop") },
+        XCTAssertTrue(links.allSatisfy { $0.path.lowercased().contains("dx23876/noop_forge") },
                       "all user-facing project and update links must stay on DX23876/noop_forge")
     }
 

@@ -64,7 +64,7 @@ Coach, press a send button (a report, a wish, a donation, a Hevy draft), export 
 | Check for updates (§1.1c, on by default) | HTTPS GET to GitHub's public Releases API | Public version metadata → device, at most once a day; no health payload |
 | Roadmap page reads (§1.1f) | HTTPS GET to two public files in this repository | Public roadmap and issue titles → device, when you open the page; no health payload |
 | Votes, wishes, problem reports, raw-motion donation (§1.1g; master switch on by default) | HTTPS POST to the service address the roadmap feed names | Only what you wrote or pressed send on; nothing without a press; no address in the feed means no request |
-| Open Food Facts and food packs (opt-in, §1.1h) | HTTPS GET to `world.openfoodfacts.org` or the fork's `food-packs` GitHub release | Barcode or country pack request; nothing about you |
+| Open Food Facts and food packs (opt-in, §1.1h) | HTTPS GET to `world.openfoodfacts.org`, `search.openfoodfacts.org` or the fork's `food-packs` GitHub release | Barcode or country pack request; nothing about you |
 | Hevy (opt-in, §1.1d) | HTTPS REST, `api.hevyapp.com` | Your own Hevy workouts, exercises and routines in; a routine or workout draft out only after you press send on it |
 | Self-hosted push (Android only, Experimental, §1.5) | HTTPS to an endpoint you configure | One-way export of the record kinds you enabled; Wi-Fi only by default |
 | Health Connect (Android, §1.3) | On-device | Android's Health Connect store ↔ NOOP, on the phone only |
@@ -300,7 +300,7 @@ Reading the Roadmap (§1.1f) is not gated by this switch because it sends nothin
 ### 1.1h Food data (Open Food Facts and food packs, optional)
 
 In the food setup you choose a product data source: **none** (the default), **online lookups** on
-`world.openfoodfacts.org` (with a country filter, and only for barcodes that are not already known
+`world.openfoodfacts.org` (and on `search.openfoodfacts.org` when that search fails or finds nothing; with a country filter, and only for barcodes that are not already known
 locally), or **country packs** downloaded from the fork's public `food-packs` GitHub release and checked
 against a SHA-256 before use (`StrandCore/Food/FoodOnline.swift`, `StrandiOS/Forge/Food/`; Android in
 `ForgeFood.kt`). The requests carry a barcode or a pack name and nothing about the wearer; the food log
