@@ -308,7 +308,7 @@ final class AppModel: ObservableObject {
     private var rrBuf: [Int] = []
     /// Which live R-R packet `rrBuf` last took, so each packet enters it once (`RRPacketCursor`).
     private var stressPackets = RRPacketCursor()
-    private var stressState = BiofeedbackPrefs.loadStressState()
+    private var stressState = StressStateKeeper()
 
     /// Import source currently writing to the local store, if any.
     @Published private var activeImportSource: DataSourceImportKind?
@@ -1873,17 +1873,19 @@ final class AppModel: ObservableObject {
             currentHR: bpm.map(Double.init),
             recentMotionG: nil,   // wrist gravity is offloaded + lags live; the resting-HR band is the gate
             sessionActive: stressNudgeCenter.pending != nil,   // never stack a fresh nudge over a live one
-            state: stressState,
+            state: stressState.state,
             config: cfg,
             nowSec: Int(Date().timeIntervalSince1970),
             tzOffsetSec: TimeZone.current.secondsFromGMT())
-        stressState = decision.nextState
-        BiofeedbackPrefs.saveStressState(decision.nextState)
+        stressState.advance(to: decision.nextState, at: Date())
         guard decision.shouldNudge else { return }
         if canBuzz { buzz(loops: UInt8(clamping: decision.buzzLoops)) }
         stressNudgeCenter.present(fastRMSSD: decision.fastRMSSD, baselineRMSSD: decision.baselineRMSSD)
         live.append(log: "Stress check-in , HRV dipped while still")
     }
+
+    /// Writes the stress check-in's outstanding state; called when the app leaves the foreground.
+    func saveStressState() { stressState.flush(at: Date()) }
 
     /// Whether the encrypted channel is up so a confirming buzz can actually fire (the command
     /// characteristic is gated on bond; an un-encrypted live-HR-only link can't buzz).

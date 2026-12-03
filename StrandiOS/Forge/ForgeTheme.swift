@@ -165,12 +165,20 @@ enum ForgeFont {
 
 // MARK: - Background
 
+/// The header's way to the coach. Any two are equal: a bare closure in the environment never compares equal, so
+/// each pass of the tab shell redrew every page that reads it.
+struct ForgeCoachOpener: Equatable {
+    let open: (CoachEntryPage) -> Void
+    static func == (lhs: Self, rhs: Self) -> Bool { true }
+    func callAsFunction(_ page: CoachEntryPage) { open(page) }
+}
+
 extension EnvironmentValues {
     /// The tab a page was pushed from, so a shared screen takes its tab's wash under the new design.
     @Entry var forgeTab: ForgeTab = .today
     /// Opens the coach from a main page's header (`ForgeCoachButton`); nil while the coach is off, which hides
     /// the button. Set once by the tab shell.
-    @Entry var forgeOpenCoach: ((CoachEntryPage) -> Void)? = nil
+    @Entry var forgeOpenCoach: ForgeCoachOpener? = nil
     /// Today sets how solid its surfaces are over the picture; nil leaves a card to Card transparency.
     @Entry var forgeSurfaceOpacity: Double? = nil
 }

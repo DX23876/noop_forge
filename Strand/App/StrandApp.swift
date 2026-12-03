@@ -103,6 +103,7 @@ struct StrandApp: App {
                 // Single-param form (not the two-param `{ _, phase in }`) — that overload needs macOS 14,
                 // this target is macOS 13.
                 .onChange(of: scenePhase) { phase in
+                    if phase == .background { model.saveStressState() }
                     if phase == .active {
                         model.ble.requestSync(.foreground)
                         // Re-learn the wake-time-tracking check-in from fresh sleep. No-op unless the

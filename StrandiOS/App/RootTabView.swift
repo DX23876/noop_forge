@@ -874,9 +874,9 @@ struct RootTabView: View {
 
     /// The header buttons' action, nil while the coach is off (which hides them). Its own property: inline, the
     /// ternary pushed the shell's body past what the type checker solves in time.
-    private var pageCoachOpener: ((CoachEntryPage) -> Void)? {
+    private var pageCoachOpener: ForgeCoachOpener? {
         guard coachFeatureEnabled, coachUIEnabled else { return nil }
-        return { openCoach(from: $0) }
+        return ForgeCoachOpener { openCoach(from: $0) }
     }
 
     /// A main page's header button: the coach learns the page and its day, then the same chat opens.
