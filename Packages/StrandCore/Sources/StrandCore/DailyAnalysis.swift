@@ -1482,11 +1482,15 @@ public final class DailyAnalysis {
     /// The workout part of a day's reuse signature: an FNV-1a hash of the workout time and the dismissed bouts
     /// that overlap the local day starting at `dayStart`, nil on a day with neither. Stable across runs and
     /// platforms (never `hashValue`), and short however many workouts the day holds.
+    /// `withoutFootfalls` are the spans the day's steps leave out, so a session whose sport alone was changed
+    /// (a run corrected to a ride) counts its day's steps again.
     nonisolated static func effortWorkoutSignature(dayStart: Int, spans: [Range<Int>],
-                                                   dismissed: [Range<Int>]) -> String? {
+                                                   dismissed: [Range<Int>],
+                                                   withoutFootfalls: [Range<Int>] = []) -> String? {
         let day = dayStart ..< dayStart + 86_400
         let parts = spans.filter { $0.overlaps(day) }.map { "w\($0.lowerBound)-\($0.upperBound)" }
             + dismissed.filter { $0.overlaps(day) }.map { "d\($0.lowerBound)-\($0.upperBound)" }
+            + withoutFootfalls.filter { $0.overlaps(day) }.map { "n\($0.lowerBound)-\($0.upperBound)" }
         guard !parts.isEmpty else { return nil }
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
         for byte in parts.sorted().joined(separator: ",").utf8 {
@@ -2055,7 +2059,8 @@ public final class DailyAnalysis {
         let workoutSignatureByDay = (0..<maxDays).reduce(into: [String: String]()) { out, offset in
             let dayStart = nowLocalMidnight - offset * 86_400
             out[AnalyticsEngine.dayString(dayStart, offsetSec: tzOffset)] = Self.effortWorkoutSignature(
-                dayStart: dayStart, spans: effortWorkoutSpans, dismissed: dismissedBouts)
+                dayStart: dayStart, spans: effortWorkoutSpans, dismissed: dismissedBouts,
+                withoutFootfalls: stepExclusionSpans)
         }
         // Lab (#2438): the load rated strength sessions add to the day they start on. A day's value is part of
         // its signature, so rating a session or turning the switch re-derives exactly the days it moves.

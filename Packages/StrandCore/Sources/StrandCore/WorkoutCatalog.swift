@@ -286,6 +286,10 @@ public enum WorkoutCatalog {
     public static let noFootfallSportNames: Set<String> = [
         "Pool swim", "Open-water swim", "Cycling", "Indoor cycle", "Mountain biking", "Spinning",
         "Rowing", "Row machine", "Kayaking", "Stand-up paddleboard", "Surfing", "Sailing", "Wheelchair",
+        // The names Apple Health, Health Connect, activity files, gym machines and WHOOP exports bring
+        // for the same movements. A triathlon ("Swim Bike Run") holds a run and keeps its steps.
+        "Swimming", "Paddling", "Hand cycling", "Wheelchair walk", "Wheelchair run", "Underwater diving", "Scuba diving", "Diving",
+        "Biking", "Indoor Bike", "Rower", "Spin", "Assault bike", "Paddleboarding", "Canoeing",
     ]
 
     /// Whether `sportName` (a catalogue name, possibly free-typed) is a sport without footfalls.
