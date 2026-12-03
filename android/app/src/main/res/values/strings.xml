@@ -8638,4 +8638,10 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_max_hr_history_title">Use this max heart rate for the last 21 days?</string>
     <string name="forge_max_hr_history_body">A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with %1$d bpm. Raw data and your corrections stay unchanged.</string>
     <string name="forge_energy_digestion_in_burn">Digesting food: about %1$d kcal a day, already part of the burn</string>
+    <string name="journal_reminder">Daily reminder</string>
+    <string name="journal_reminder_note">Only on days without a journal entry.</string>
+    <string name="journal_reminder_body">Nothing logged today yet. It takes a minute.</string>
+    <string name="journal_reminder_title">Journal</string>
+    <string name="journal_reminder_time">Time</string>
+    <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Training, planned for you</string>
 </resources>

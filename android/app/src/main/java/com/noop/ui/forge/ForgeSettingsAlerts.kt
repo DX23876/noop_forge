@@ -504,6 +504,6 @@ private fun TrainingLoadCard() {
     }
 }
 
-private fun needsNotificationPermission(context: Context): Boolean =
+internal fun needsNotificationPermission(context: Context): Boolean =
     Build.VERSION.SDK_INT >= 33 &&
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

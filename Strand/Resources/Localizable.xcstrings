@@ -744261,6 +744261,470 @@
           }
         }
       }
+    },
+    "Daily reminder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliche Erinnerung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel quotidien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria giornaliero"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codzienne przypomnienie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневное напоминание"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日提醒"
+          }
+        }
+      }
+    },
+    "Only on days without a journal entry." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur an Tagen ohne Tagebucheintrag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo los días sin entrada en el diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement les jours sans entrée dans le journal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo nei giorni senza una voce nel diario."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko w dni bez wpisu w dzienniku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só nos dias sem registo no diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только в дни без записи в дневнике."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在没有日记记录的日子提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在沒有日記記錄的日子提醒。"
+          }
+        }
+      }
+    },
+    "Nothing logged today yet. It takes a minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist noch nichts eingetragen. Es dauert nur eine Minute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy aún no hay nada anotado. Solo lleva un minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de noté aujourd’hui. Cela prend une minute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi non c’è ancora nulla. Basta un minuto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś jeszcze nic nie zapisano. To zajmie minutę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje ainda não há nada registado. Demora um minuto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня ещё ничего не записано. Это займёт минуту."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天还没有记录，只需一分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天還沒有記錄，只需一分鐘。"
+          }
+        }
+      }
+    },
+    "Training, planned for you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training, für dich geplant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento, planificado para ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’entraînement, planifié pour vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento, pianificato per te"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening zaplanowany dla Ciebie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino, planeado para si"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировки по вашему плану"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你规划的训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為你規劃的訓練"
+          }
+        }
+      }
+    },
+    "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ein Training-Tab zum Loslegen.** Eine Taste startet die Einheit, deine Kraft-, Geh- und Laufpläne stehen nebeneinander und die Woche zeigt, was geplant und was geschafft ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Una pestaña de entrenamiento para actuar.** Un botón inicia la sesión, tus planes de fuerza, caminata y carrera están juntos y la semana muestra lo previsto y lo hecho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Un onglet Entraînement pour agir.** Un bouton lance la séance, vos plans de force, de marche et de course sont côte à côte et la semaine montre ce qui est prévu et ce qui est fait."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Una scheda Allenamento per agire.** Un pulsante avvia la sessione, i piani di forza, camminata e corsa sono affiancati e la settimana mostra ciò che è previsto e ciò che è fatto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Karta Trening do działania.** Jeden przycisk zaczyna sesję, plany siłowe, marszowe i biegowe są obok siebie, a tydzień pokazuje, co zaplanowano i co zrobiono."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Um separador Treino para agir.** Um botão inicia a sessão, os planos de força, caminhada e corrida ficam lado a lado e a semana mostra o que está planeado e o que está feito."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Вкладка «Тренировки» для дела.** Одна кнопка начинает занятие, планы силовых, ходьбы и бега стоят рядом, а неделя показывает, что запланировано и что сделано."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**为行动而设的训练页。** 一键开始训练，力量、步行和跑步计划并排显示，本周的计划与完成情况一目了然。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**為行動而設的訓練頁。** 一鍵開始訓練，力量、步行和跑步計畫並排顯示，本週的計畫與完成情況一目了然。"
+          }
+        }
+      }
+    },
+    "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**EKG auf Android.** Ein WHOOP MG nimmt jetzt auch auf Android ein EKG auf und beide Apps vergleichen, markieren und teilen Messungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**ECG en Android.** Un WHOOP MG también registra un ECG en Android, y ambas apps comparan, marcan y comparten lecturas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**ECG sur Android.** Un WHOOP MG enregistre aussi un ECG sur Android, et les deux apps comparent, annotent et partagent les mesures."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**ECG su Android.** Un WHOOP MG registra un ECG anche su Android, ed entrambe le app confrontano, segnano e condividono le letture."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**EKG na Androidzie.** WHOOP MG zapisuje EKG także na Androidzie, a obie aplikacje porównują, oznaczają i udostępniają pomiary."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**ECG no Android.** Um WHOOP MG também regista um ECG no Android, e ambas as apps comparam, marcam e partilham leituras."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**ЭКГ на Android.** WHOOP MG записывает ЭКГ и на Android, а оба приложения сравнивают, отмечают и отправляют записи."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android 上的心电图。** WHOOP MG 现在也能在 Android 上记录心电图，两个应用都可比较、标记和分享记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android 上的心電圖。** WHOOP MG 現在也能在 Android 上記錄心電圖，兩個應用都可比較、標記和分享記錄。"
+          }
+        }
+      }
+    },
+    "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Eine Tagebuch-Erinnerung.** Eine Mitteilung am Abend zu deiner Wunschzeit, nur an Tagen ohne Eintrag. Aus, bis du sie einschaltest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Un recordatorio del diario.** Una notificación por la noche a la hora que elijas, solo los días sin entrada. Desactivado hasta que lo actives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Un rappel du journal.** Une notification le soir à l’heure de votre choix, seulement les jours sans entrée. Désactivé tant que vous ne l’activez pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Un promemoria del diario.** Una notifica la sera all’ora che scegli, solo nei giorni senza voce. Disattivato finché non lo attivi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Przypomnienie o dzienniku.** Jedno powiadomienie wieczorem o wybranej porze, tylko w dni bez wpisu. Wyłączone, dopóki go nie włączysz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Um lembrete do diário.** Uma notificação à noite à hora que escolher, só nos dias sem registo. Desligado até o ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Напоминание о дневнике.** Одно вечернее уведомление в выбранное время, только в дни без записи. Выключено, пока вы его не включите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**日记提醒。** 每晚在你选择的时间提醒一次，仅限没有记录的日子。默认关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**日誌提醒。** 每晚在你選擇的時間提醒一次，僅限沒有記錄的日子。預設關閉。"
+          }
+        }
+      }
+    },
+    "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Jede Nacht neu gelesen.** Nach dem Update berechnet NOOP deinen Verlauf noch einmal. Ein Abend auf dem Sofa, den dein Strap als wach gewertet hat, zählt nicht mehr als Schlaf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Cada noche, leída de nuevo.** Tras la actualización NOOP vuelve a calcular tu historial. Una tarde en el sofá que tu strap marcó como despierto ya no cuenta como sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Chaque nuit relue.** Après la mise à jour, NOOP recalcule votre historique. Une soirée sur le canapé que votre strap a jugée éveillée ne compte plus comme sommeil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ogni notte riletta.** Dopo l’aggiornamento NOOP ricalcola la tua cronologia. Una serata sul divano che lo strap ha segnato come sveglia non conta più come sonno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Każda noc odczytana na nowo.** Po aktualizacji NOOP przeliczy Twoją historię jeszcze raz. Wieczór na kanapie, który strap uznał za czuwanie, nie liczy się już jako sen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Cada noite lida de novo.** Após a atualização, o NOOP recalcula o seu histórico. Um serão no sofá que a strap marcou como acordado já não conta como sono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Каждая ночь прочитана заново.** После обновления NOOP ещё раз пересчитает историю. Вечер на диване, который браслет счёл бодрствованием, больше не считается сном."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**重新读取每一夜。** 更新后 NOOP 会再次计算你的历史。被 strap 判定为清醒的沙发夜晚不再算作睡眠。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**重新讀取每一夜。** 更新後 NOOP 會再次計算你的歷史。被 strap 判定為清醒的沙發夜晚不再算作睡眠。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -514,6 +514,7 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
         ToggleRow(stringResource(R.string.forge_settings_journal_card), stringResource(R.string.forge_settings_journal_card_detail),
                   NoopPrefs.journalReminderEnabled(context)) { on -> change { NoopPrefs.setJournalReminderEnabled(context, on) } }
     }
+    SettingsCard(title = stringResource(R.string.journal_reminder_title), blurb = null) { JournalReminderRows() }
 }
 
 /** The iOS Appearance "Background" card: time-of-day sky, sky behind cards and card transparency. */

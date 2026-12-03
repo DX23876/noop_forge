@@ -249,6 +249,8 @@ struct InsightsView: View {
                            dayAnchor: currentDayKey,
                            dayOffset: $journalDayOffset,
                            onChanged: { journalChanged() })
+                .padding(.bottom, NoopMetrics.gap)
+            NoopCard { JournalReminderRow() }
                 .padding(.bottom, sectionGap)
             // Mind, daily mood check-in + mood↔body correlations.
             // Self-contained (owns its own load/state); sits with the
@@ -435,6 +437,7 @@ struct InsightsView: View {
         // Daily metrics for the strap-only outcome fallback (merged, imported-wins). The view is
         // MainActor-isolated, so reading the published cache here is on the right actor.
         let mergedDays = repo.days
+        let restTraits = repo.restTraits
 
         // Outcome series (Whoop), read here; the shaping below happens off this actor.
         var rawSeries: [String: [(day: String, value: Double)]] = [:]
@@ -448,7 +451,7 @@ struct InsightsView: View {
         // to run inline here, i.e. on the main actor, proportional to the whole history. Detached, the
         // main thread only assigns the finished result.
         let shaped = await Task.detached(priority: .userInitiated) {
-            Self.shape(imported: imported, native: native, mergedDays: mergedDays,
+            Self.shape(imported: imported, native: native, mergedDays: mergedDays, restTraits: restTraits,
                        rawSeries: rawSeries, workouts: workouts)
         }.value
         let byBehaviour = shaped.behaviours
@@ -500,6 +503,7 @@ struct InsightsView: View {
     nonisolated static func shape(imported: [JournalEntry],
                                   native: [JournalEntry],
                                   mergedDays: [DailyMetric],
+                                  restTraits: RestTraitLookup,
                                   rawSeries: [String: [(day: String, value: Double)]],
                                   workouts: [WorkoutRow]) -> InsightsLoadCache {
         let entries = Repository.mergeJournal(imported: imported, native: native)
@@ -522,14 +526,14 @@ struct InsightsView: View {
 
         // The imported metricSeries only exists after a CSV import; fill the days it doesn't cover from
         // the merged daily metrics so an account-free user's logging still gets effects
-        // (recovery/hrv/rhr have daily columns; sleep_performance stays import-only).
+        // (Rest is scored from the same row, with its stored traits).
         var byKey: [String: [String: Double]] = [:]
         var seriesMap: [String: [(day: String, value: Double)]] = [:]
         for (key, rows) in rawSeries {
             var dict: [String: Double] = [:]
             for row in rows { dict[row.day] = row.value }
             for d in mergedDays where dict[d.day] == nil {
-                if let v = dailyOutcome(key: key, day: d) { dict[d.day] = v }
+                if let v = dailyOutcome(key: key, day: d, restTraits: restTraits) { dict[d.day] = v }
             }
             byKey[key] = dict
             seriesMap[key] = dict.sorted { $0.key < $1.key }.map { (day: $0.key, value: $0.value) }
@@ -577,14 +581,15 @@ struct InsightsView: View {
         recomputeExperiment()
     }
 
-    /// The merged DailyMetric column backing an outcome key, for days the imported metricSeries
-    /// doesn't cover (strap-only users). sleep_performance has no daily column, so it stays
-    /// import-only, never seeded here.
-    nonisolated private static func dailyOutcome(key: String, day d: DailyMetric) -> Double? {
+    /// The merged daily value backing an outcome key, for days the imported metricSeries doesn't cover
+    /// (strap-only users). Rest has no column of its own, so it is the same composite the Rest score shows.
+    nonisolated private static func dailyOutcome(key: String, day d: DailyMetric, restTraits: RestTraitLookup) -> Double? {
         switch key {
         case "recovery": return d.recovery
         case "hrv":      return d.avgHrv
         case "rhr":      return d.restingHr.map(Double.init)
+        case "sleep_performance":
+            return AnalyticsEngine.Rest.composite(daily: d, inputs: restTraits.inputs(forDay: d.day))
         default:         return nil
         }
     }

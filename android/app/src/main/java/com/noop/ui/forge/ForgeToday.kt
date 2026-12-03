@@ -183,6 +183,13 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             more.push(MoreRoute.Dest(MoreDest.Weight))
         }
     }
+    val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
+    LaunchedEffect(openJournal) {
+        if (openJournal) {
+            com.noop.notif.JournalNavigation.open.value = false
+            more.push(MoreRoute.Dest(MoreDest.Journal))
+        }
+    }
     val selectTab = LocalForgeTabSelect.current
     val openMore = LocalForgeOpenMore.current
     val openSettings = LocalForgeOpenSettings.current

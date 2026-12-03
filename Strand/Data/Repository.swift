@@ -3204,6 +3204,7 @@ final class Repository: ObservableObject {
         _ = try? await store.upsertJournal(
             [JournalEntry(day: day, question: question, answeredYes: answeredYes, notes: notes)],
             deviceId: Self.journalDeviceId)
+        JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
     }
 
@@ -3217,6 +3218,7 @@ final class Repository: ObservableObject {
             [JournalEntry(day: day, question: question, answeredYes: true, notes: notes,
                           numericValue: value)],
             deviceId: Self.journalDeviceId)
+        JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
     }
 

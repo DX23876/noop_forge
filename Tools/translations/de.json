@@ -2534,7 +2534,7 @@
   "Body, distance, temperature and score display": "Körper, Distanz, Temperatur und Anzeige der Werte",
   "Connection, sync and Live Activities": "Verbindung, Synchronisierung und Live-Aktivitäten",
   "Optional trackers and everyday features": "Optionale Tracker und Alltagsfunktionen",
-  "Charge baseline, HRV and sleep staging": "Energie-Basislinie, HRV und Schlafphasen",
+  "Charge baseline, HRV and sleep staging": "Basislinie der Erholung, HRV und Schlafphasen",
   "Refresh tools, diagnostics and device experiments": "Aktualisierungswerkzeuge, Diagnose und Geräteexperimente",
   "Indoor": "Drinnen",
   "Outdoor": "Draußen",
@@ -3088,7 +3088,7 @@
   "Provider, model and memory": "Anbieter, Modell und Gedächtnis",
   "Records only in your quiet hours (22:00 to 07:00 by default), which roughly halves the battery cost. Daytime stress and naps get fewer readings. For a daytime reading, use \"Take an HRV reading\" on Live.": "Zeichnet nur in deinen Ruhezeiten auf (standardmäßig 22:00 bis 07:00), das halbiert ungefähr den Akkuverbrauch. Stress am Tag und Nickerchen bekommen weniger Messungen. Für eine Messung am Tag nutze „HRV-Messung durchführen“ auf Live.",
   "Reduce motion": "Bewegung reduzieren",
-  "Reset Charge baseline": "Energie-Basislinie zurücksetzen",
+  "Reset Charge baseline": "Basislinie der Erholung zurücksetzen",
   "Restarts the roughly 4-night build-up for Charge and your HRV baseline from tonight. Use it if a bad first week, like wearing it while sick, set your baseline off. Your history stays.": "Startet den Aufbau von Energie und HRV-Basislinie ab heute Nacht neu, das dauert etwa 4 Nächte. Nutze das, wenn eine schlechte erste Woche, etwa Tragen während einer Krankheit, die Basislinie verzogen hat. Dein Verlauf bleibt.",
   "Sets, rest timers and weights": "Sätze, Pausen und Gewichte",
   "Share heart rate via the strap": "Puls über den Strap teilen",
@@ -4938,5 +4938,13 @@
   "Nothing off up to about 4 g salt a day": "Kein Abzug bis etwa 4 g Salz am Tag",
   "The note counts from a third of your usual day: %@ of %@ kcal so far.": "Die Note zählt ab einem Drittel deines üblichen Tages: %1$@ von %2$@ kcal bisher.",
   "Nothing off without sausage and cured meat": "Kein Abzug ohne Wurst und Geräuchertes",
-  "Added sugar and juice": "Zugesetzter Zucker und Saft"
+  "Added sugar and juice": "Zugesetzter Zucker und Saft",
+  "Daily reminder": "Tägliche Erinnerung",
+  "Only on days without a journal entry.": "Nur an Tagen ohne Tagebucheintrag.",
+  "Nothing logged today yet. It takes a minute.": "Heute ist noch nichts eingetragen. Es dauert nur eine Minute.",
+  "Training, planned for you": "Training, für dich geplant",
+  "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**Ein Training-Tab zum Loslegen.** Eine Taste startet die Einheit, deine Kraft-, Geh- und Laufpläne stehen nebeneinander und die Woche zeigt, was geplant und was geschafft ist.",
+  "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**EKG auf Android.** Ein WHOOP MG nimmt jetzt auch auf Android ein EKG auf und beide Apps vergleichen, markieren und teilen Messungen.",
+  "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**Eine Tagebuch-Erinnerung.** Eine Mitteilung am Abend zu deiner Wunschzeit, nur an Tagen ohne Eintrag. Aus, bis du sie einschaltest.",
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Jede Nacht neu gelesen.** Nach dem Update berechnet NOOP deinen Verlauf noch einmal. Ein Abend auf dem Sofa, den dein Strap als wach gewertet hat, zählt nicht mehr als Schlaf."
 }

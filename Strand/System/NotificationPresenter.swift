@@ -24,6 +24,7 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     var onCoachBriefTapped: (() -> Void)?
     /// Wired by the app root: a tapped goal notification opens the goals page.
     var onGoalTapped: (() -> Void)?
+    var onJournalTapped: (() -> Void)?
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
@@ -79,6 +80,8 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
                     NotificationCenter.default.post(name: .noopOpenCoachCheckIn, object: nil)
                 }
             }
+        } else if request.identifier.hasPrefix(JournalReminder.requestPrefix) {
+            if response.actionIdentifier != UNNotificationDismissActionIdentifier { onJournalTapped?() }
         } else if request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {
             onCoachBriefTapped?()
         } else if request.content.categoryIdentifier.hasPrefix(ActivitySuggestionNotifier.categoryPrefix) {

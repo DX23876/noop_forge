@@ -46,6 +46,8 @@ struct StrandApp: App {
         _router = StateObject(wrappedValue: router)
         NotificationPresenter.shared.onCoachBriefTapped = { [weak router] in router?.openCoach() }
         NotificationPresenter.shared.onGoalTapped = { [weak router] in router?.openGoals() }
+        NotificationPresenter.shared.onJournalTapped = { [weak router] in router?.openJournal() }
+        JournalReminder.refresh()
     }
 
     /// Held, not observed (`AppModelOwner`): the views that show the model's state observe it themselves.

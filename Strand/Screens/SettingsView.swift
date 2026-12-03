@@ -4173,6 +4173,15 @@ private struct SettingsPageContent: View, Equatable {
                 .appleInspiredTint("settings.controls")
                 Text("Shows your last 7 journal days and reminds you when today is still missing.")
                     .settingsCaption()
+
+                rowDivider
+
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    Text("Journal")
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                    JournalReminderRow()
+                }
             }
         }
     }

@@ -5038,5 +5038,13 @@
   "Nothing off up to about 4 g salt a day": "每天不超过约 4 克盐不扣分",
   "The note counts from a third of your usual day: %@ of %@ kcal so far.": "评分从平常一天的三分之一起算：目前 %1$@ / %2$@ 千卡。",
   "Nothing off without sausage and cured meat": "没有香肠和腌肉就不扣分",
-  "Added sugar and juice": "添加糖和果汁"
+  "Added sugar and juice": "添加糖和果汁",
+  "Daily reminder": "每日提醒",
+  "Only on days without a journal entry.": "仅在没有日记记录的日子提醒。",
+  "Nothing logged today yet. It takes a minute.": "今天还没有记录，只需一分钟。",
+  "Training, planned for you": "为你规划的训练",
+  "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**为行动而设的训练页。** 一键开始训练，力量、步行和跑步计划并排显示，本周的计划与完成情况一目了然。",
+  "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**Android 上的心电图。** WHOOP MG 现在也能在 Android 上记录心电图，两个应用都可比较、标记和分享记录。",
+  "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**日记提醒。** 每晚在你选择的时间提醒一次，仅限没有记录的日子。默认关闭。",
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**重新读取每一夜。** 更新后 NOOP 会再次计算你的历史。被 strap 判定为清醒的沙发夜晚不再算作睡眠。"
 }

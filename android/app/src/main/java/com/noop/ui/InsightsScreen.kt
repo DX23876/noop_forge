@@ -101,24 +101,24 @@ private enum class Outcome(
      *  Behaviour Effects section sits in one world (Charge→green, HRV/Rest→indigo,
      *  RHR→Stress teal), mirroring the Swift Outcome.domain. */
     val domain: DomainTheme,
-    val pick: (DailyMetric) -> Double?,
+    val pick: (DailyMetric, com.noop.analytics.RestTraitLookup) -> Double?,
     val format: (Double) -> String,
 ) {
     Recovery(
         label = uiString(R.string.l10n_insights_screen_charge_d4e1aee4), outcomeName = "Charge", higherIsBetter = true, domain = DomainTheme.Charge,
-        pick = { it.recovery }, format = { "${it.roundToInt()}%" },
+        pick = { d, _ -> d.recovery }, format = { "${it.roundToInt()}%" },
     ),
     Hrv(
         label = "HRV", outcomeName = "HRV", higherIsBetter = true, domain = DomainTheme.Rest,
-        pick = { it.avgHrv }, format = { "${it.roundToInt()} ms" },
+        pick = { d, _ -> d.avgHrv }, format = { "${it.roundToInt()} ms" },
     ),
     Sleep(
         label = uiString(R.string.l10n_insights_screen_rest_b79e5f48), outcomeName = "Rest", higherIsBetter = true, domain = DomainTheme.Rest,
-        pick = { it.efficiency }, format = { "${it.roundToInt()}%" },
+        pick = { d, traits -> com.noop.analytics.RestScorer.restFromDaily(d, traits) }, format = { "${it.roundToInt()}%" },
     ),
     Rhr(
         label = uiString(R.string.l10n_insights_screen_rhr_04edf9b3), outcomeName = "Resting HR", higherIsBetter = false, domain = DomainTheme.Stress,
-        pick = { it.restingHr?.toDouble() }, format = { "${it.roundToInt()} bpm" },
+        pick = { d, _ -> d.restingHr?.toDouble() }, format = { "${it.roundToInt()} bpm" },
     ),
 }
 
@@ -283,8 +283,9 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
 
     // Build outcome day-maps + ordered series off the cached daily metrics. Cheap and
     // recomputed only when `days` changes (not on every recomposition).
-    val model = remember(days, behaviours, controls, numericJournalSeries) {
-        buildModel(days, behaviours, controls, numericJournalSeries)
+    val restTraits by vm.restTraits.collectAsStateWithLifecycle()
+    val model = remember(days, restTraits, behaviours, controls, numericJournalSeries) {
+        buildModel(days, restTraits, behaviours, controls, numericJournalSeries)
     }
 
     // Ranked behaviour effects for the current outcome (recomputed when outcome/data change).
@@ -393,6 +394,8 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
             onRestoreQuestion = { q -> applyCatalog(restoreJournalItem(catalogItems, q)) },
         )
         }
+
+        item { com.noop.ui.forge.SettingsCard(title = null, blurb = null) { com.noop.ui.forge.JournalReminderRows() } }
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
@@ -1610,6 +1613,7 @@ private fun RBar(r: Double, color: Color) {
 /** Build the per-outcome day maps + ordered series from cached daily metrics. */
 private fun buildModel(
     days: List<DailyMetric>,
+    restTraits: com.noop.analytics.RestTraitLookup,
     behaviours: Map<String, Set<String>>,
     controls: Map<String, Set<String>>,
     numericJournalSeries: Map<String, Map<String, Double>> = emptyMap(),
@@ -1618,7 +1622,7 @@ private fun buildModel(
     val seriesByOutcome = mutableMapOf<Outcome, List<Pair<String, Double>>>()
     for (o in Outcome.entries) {
         // Oldest → newest; one value per day (DailyMetric PK is (deviceId, day)).
-        val series = days.mapNotNull { d -> o.pick(d)?.let { d.day to it } }
+        val series = days.mapNotNull { d -> o.pick(d, restTraits)?.let { d.day to it } }
         seriesByOutcome[o] = series
         outcomeByDay[o] = series.toMap()
     }

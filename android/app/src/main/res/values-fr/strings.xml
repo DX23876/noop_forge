@@ -8594,4 +8594,10 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_max_hr_history_title">Utiliser cette fréquence cardiaque maximale pour les 21 derniers jours ?</string>
     <string name="forge_max_hr_history_body">Une nouvelle fréquence cardiaque maximale compte normalement à partir d’aujourd’hui. Ceci recalcule l’Effort, les zones et les entraînements des 21 derniers jours avec %1$d bpm. Les données brutes et vos corrections restent inchangées.</string>
     <string name="forge_energy_digestion_in_burn">Digestion : environ %1$d kcal par jour, déjà comprises dans la dépense</string>
+    <string name="journal_reminder">Rappel quotidien</string>
+    <string name="journal_reminder_note">Seulement les jours sans entrée dans le journal.</string>
+    <string name="journal_reminder_body">Rien de noté aujourd’hui. Cela prend une minute.</string>
+    <string name="journal_reminder_title">Journal</string>
+    <string name="journal_reminder_time">Temps</string>
+    <string name="l10n_app_changelog_training_planned_for_you_22dd0426">L’entraînement, planifié pour vous</string>
 </resources>

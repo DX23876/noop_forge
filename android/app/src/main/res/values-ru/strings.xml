@@ -8620,4 +8620,10 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_max_hr_history_title">Применить этот максимальный пульс к последним 21 дням?</string>
     <string name="forge_max_hr_history_body">Новый максимальный пульс обычно действует с сегодняшнего дня. Это пересчитает Effort, зоны и тренировки за последние 21 день с %1$d уд/мин. Исходные данные и ваши исправления не изменятся.</string>
     <string name="forge_energy_digestion_in_burn">Пищеварение: около %1$d ккал в день, уже входит в расход</string>
+    <string name="journal_reminder">Ежедневное напоминание</string>
+    <string name="journal_reminder_note">Только в дни без записи в дневнике.</string>
+    <string name="journal_reminder_body">Сегодня ещё ничего не записано. Это займёт минуту.</string>
+    <string name="journal_reminder_title">Журнал</string>
+    <string name="journal_reminder_time">Время</string>
+    <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Тренировки по вашему плану</string>
 </resources>

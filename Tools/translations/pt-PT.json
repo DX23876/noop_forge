@@ -4936,5 +4936,13 @@
   "Nothing off up to about 4 g salt a day": "Nada descontado até cerca de 4 g de sal por dia",
   "The note counts from a third of your usual day: %@ of %@ kcal so far.": "A nota conta a partir de um terço do teu dia habitual: %1$@ de %2$@ kcal até agora.",
   "Nothing off without sausage and cured meat": "Nada descontado sem salsichas nem carnes curadas",
-  "Added sugar and juice": "Açúcar adicionado e sumo"
+  "Added sugar and juice": "Açúcar adicionado e sumo",
+  "Daily reminder": "Lembrete diário",
+  "Only on days without a journal entry.": "Só nos dias sem registo no diário.",
+  "Nothing logged today yet. It takes a minute.": "Hoje ainda não há nada registado. Demora um minuto.",
+  "Training, planned for you": "Treino, planeado para si",
+  "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**Um separador Treino para agir.** Um botão inicia a sessão, os planos de força, caminhada e corrida ficam lado a lado e a semana mostra o que está planeado e o que está feito.",
+  "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**ECG no Android.** Um WHOOP MG também regista um ECG no Android, e ambas as apps comparam, marcam e partilham leituras.",
+  "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**Um lembrete do diário.** Uma notificação à noite à hora que escolher, só nos dias sem registo. Desligado até o ligar.",
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Cada noite lida de novo.** Após a atualização, o NOOP recalcula o seu histórico. Um serão no sofá que a strap marcou como acordado já não conta como sono."
 }

@@ -65,6 +65,7 @@ class NoopApplication : Application() {
         com.noop.notif.StaleBatteryWorker.ensureScheduled(this)
         // The Body page's reminders re-arm at their clock time, as iOS refreshes them on launch.
         com.noop.notif.BodyMeasurementReminder.refresh(this)
+        com.noop.notif.JournalReminder.refresh(this)
         // Fork (DX23876), Android plan D-5: load the shared Swift core on the main thread (its main actor binds
         // there) and log its recipe; nothing reads it yet.
         com.noop.core.SwiftCore.start(this)

@@ -4914,5 +4914,13 @@
   "Nothing off up to about 4 g salt a day": "Без вычета до примерно 4 г соли в день",
   "The note counts from a third of your usual day: %@ of %@ kcal so far.": "Оценка считается от трети обычного дня: %1$@ из %2$@ ккал пока.",
   "Nothing off without sausage and cured meat": "Без вычета без колбас и копчёностей",
-  "Added sugar and juice": "Добавленный сахар и соки"
+  "Added sugar and juice": "Добавленный сахар и соки",
+  "Daily reminder": "Ежедневное напоминание",
+  "Only on days without a journal entry.": "Только в дни без записи в дневнике.",
+  "Nothing logged today yet. It takes a minute.": "Сегодня ещё ничего не записано. Это займёт минуту.",
+  "Training, planned for you": "Тренировки по вашему плану",
+  "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**Вкладка «Тренировки» для дела.** Одна кнопка начинает занятие, планы силовых, ходьбы и бега стоят рядом, а неделя показывает, что запланировано и что сделано.",
+  "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**ЭКГ на Android.** WHOOP MG записывает ЭКГ и на Android, а оба приложения сравнивают, отмечают и отправляют записи.",
+  "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**Напоминание о дневнике.** Одно вечернее уведомление в выбранное время, только в дни без записи. Выключено, пока вы его не включите.",
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Каждая ночь прочитана заново.** После обновления NOOP ещё раз пересчитает историю. Вечер на диване, который браслет счёл бодрствованием, больше не считается сном."
 }

@@ -97,6 +97,15 @@ fun ForgeRoot(viewModel: AppViewModel) {
             androidx.compose.runtime.LaunchedEffect(openWeight, tab) {
                 if (openWeight && tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
             }
+            // The journal reminder's tap, the same way; whatever covers Today closes first.
+            val openJournal by com.noop.notif.JournalNavigation.open.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(openJournal, tab) {
+                if (!openJournal) return@LaunchedEffect
+                moreOpen = false
+                settingsOpen = false
+                coachOpen = false
+                if (tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
+            }
             // A help topic's "Show me" (guide page, coach, tips): what covers Today closes and Today opens the place.
             val helpTarget = ForgeHelpRequest.target
             androidx.compose.runtime.LaunchedEffect(helpTarget) {

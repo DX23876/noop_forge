@@ -8660,4 +8660,10 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_max_hr_history_title">Użyć tego tętna maksymalnego dla ostatnich 21 dni?</string>
     <string name="forge_max_hr_history_body">Nowe tętno maksymalne zwykle obowiązuje od dziś. To przelicza Effort, strefy i treningi z ostatnich 21 dni przy %1$d bpm. Surowe dane i Twoje poprawki pozostają bez zmian.</string>
     <string name="forge_energy_digestion_in_burn">Trawienie: około %1$d kcal dziennie, już wliczone w spalanie</string>
+    <string name="journal_reminder">Codzienne przypomnienie</string>
+    <string name="journal_reminder_note">Tylko w dni bez wpisu w dzienniku.</string>
+    <string name="journal_reminder_body">Dziś jeszcze nic nie zapisano. To zajmie minutę.</string>
+    <string name="journal_reminder_title">Dziennik</string>
+    <string name="journal_reminder_time">Czas</string>
+    <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Trening zaplanowany dla Ciebie</string>
 </resources>

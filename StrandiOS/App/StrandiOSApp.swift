@@ -218,6 +218,10 @@ struct StrandiOSApp: App {
         NotificationPresenter.shared.onGoalTapped = { [weak services] in
             services?.router.openGoals()
         }
+        NotificationPresenter.shared.onJournalTapped = { [weak services] in
+            services?.router.openJournal()
+        }
+        JournalReminder.refresh()
         // The pull gesture's sources, set once here for the same reason `AppModel.healthWriteBack` is a
         // closure: HealthKit, Hevy's store and the strap live in types the view layer should not reach
         // into. Who may be asked, how often and what the line says stays the shared core's.

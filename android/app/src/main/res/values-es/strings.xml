@@ -8597,4 +8597,10 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_max_hr_history_title">¿Usar esta frecuencia cardíaca máxima para los últimos 21 días?</string>
     <string name="forge_max_hr_history_body">Una nueva frecuencia cardíaca máxima normalmente cuenta desde hoy. Esto recalcula el Effort, las zonas y los entrenamientos de los últimos 21 días con %1$d ppm. Los datos sin procesar y tus correcciones no cambian.</string>
     <string name="forge_energy_digestion_in_burn">Digestión: unas %1$d kcal al día, ya incluidas en el gasto</string>
+    <string name="journal_reminder">Recordatorio diario</string>
+    <string name="journal_reminder_note">Solo los días sin entrada en el diario.</string>
+    <string name="journal_reminder_body">Hoy aún no hay nada anotado. Solo lleva un minuto.</string>
+    <string name="journal_reminder_title">Diario</string>
+    <string name="journal_reminder_time">Tiempo</string>
+    <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Entrenamiento, planificado para ti</string>
 </resources>
