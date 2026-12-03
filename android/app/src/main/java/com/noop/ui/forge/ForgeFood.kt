@@ -1435,10 +1435,16 @@ internal class FoodDataPrefs(context: android.content.Context) {
     companion object {
         const val NONE = "none"; const val ONLINE = "online"; const val PACKS = "packs"
         /** Region -> Open Food Facts tag for the common countries (the full table is `FoodCountries` in the core). */
-        fun countryTag(region: String): String? = mapOf(
+        private val commonTags = mapOf(
             "DE" to "germany", "AT" to "austria", "CH" to "switzerland", "FR" to "france", "IT" to "italy", "ES" to "spain",
             "NL" to "netherlands", "BE" to "belgium", "GB" to "united-kingdom", "US" to "united-states", "PL" to "poland",
-            "PT" to "portugal", "RU" to "russia", "CN" to "china").get(region.uppercase())
+            "PT" to "portugal", "RU" to "russia", "CN" to "china")
+        fun countryTag(region: String): String? = commonTags[region.uppercase()]
+
+        /** The countries to choose from when no pack manifest was read: every common country and the wearer's own. A
+         *  fixed list of six left a Spanish wearer, whose own default is Spain, unable to pick Spain back (2026-12-02). */
+        fun offlineChoices(): List<String> =
+            (commonTags.values + listOfNotNull(countryTag(Locale.getDefault().country))).distinct()
         fun countryName(tag: String): String {
             val region = mapOf("germany" to "DE", "austria" to "AT", "switzerland" to "CH", "france" to "FR", "italy" to "IT",
                 "spain" to "ES", "netherlands" to "NL", "belgium" to "BE", "united-kingdom" to "GB", "united-states" to "US",
@@ -1514,7 +1520,7 @@ internal fun FoodProductDataCards() {
     }
     if (mode == FoodDataPrefs.ONLINE) {
         ForgeTitledCard(stringResource(R.string.food_countries), null) {
-            (offered?.map { it.country } ?: listOf("germany", "austria", "switzerland", "france", "united-kingdom", "united-states"))
+            (offered?.map { it.country } ?: FoodDataPrefs.offlineChoices())
                 .sortedBy { FoodDataPrefs.countryName(it) }.forEach { tag ->
                     Row(Modifier.fillMaxWidth().clickable {
                         countries = if (tag in countries) countries - tag else if (countries.size < 3) countries + tag else countries
