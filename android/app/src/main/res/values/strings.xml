@@ -7441,7 +7441,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="project_report_sending">Sending…</string>
     <string name="project_report_preparing">Preparing…</string>
     <string name="project_report_switched_off_title">Sending is switched off</string>
-    <string name="project_report_switched_off_body">Nothing leaves this device while that is off, so a report cannot go out either. The switch is on the Project page, under Taking part.</string>
+    <string name="project_report_switched_off_body">To protect your privacy, nothing leaves this device right now: no reports, no wishes, no recordings. To report a problem or take part, turn it on here. You can turn it off again at any time on the Project page.</string>
     <string name="project_report_failed_not_sending">Sending from this device is switched off, so nothing left it. Your text is still here.</string>
     <string name="project_report_failed_too_many">This device has sent a lot in the last hour. Your text is still here; try again in a while.</string>
     <string name="project_report_failed_refused">The service did not take it. Your text is still here.</string>

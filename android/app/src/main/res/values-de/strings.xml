@@ -7385,7 +7385,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="project_report_sending">Wird gesendet…</string>
     <string name="project_report_preparing">Wird vorbereitet …</string>
     <string name="project_report_switched_off_title">Senden ist ausgeschaltet</string>
-    <string name="project_report_switched_off_body">Solange das aus ist, verlässt nichts dieses Gerät, also auch kein Bericht. Der Schalter steht auf der Projektseite unter Mitmachen.</string>
+    <string name="project_report_switched_off_body">Aus Datenschutzgründen verlässt gerade nichts dieses Gerät: keine Meldungen, keine Wünsche, keine Aufnahmen. Möchtest du ein Problem melden oder mitmachen, schalte es hier ein. Auf der Projektseite kannst du es jederzeit wieder ausschalten.</string>
     <string name="project_report_failed_not_sending">Senden ist auf diesem Gerät ausgeschaltet, es hat nichts verlassen. Dein Text steht noch da.</string>
     <string name="project_report_failed_too_many">Dieses Gerät hat in der letzten Stunde viel gesendet. Dein Text steht noch da, versuch es gleich nochmal.</string>
     <string name="project_report_failed_refused">Der Dienst hat es nicht angenommen. Dein Text steht noch da.</string>

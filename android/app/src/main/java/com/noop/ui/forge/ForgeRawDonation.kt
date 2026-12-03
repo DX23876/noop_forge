@@ -76,6 +76,8 @@ internal fun RawDonationSection() {
     }
 
     LaunchedEffect(Unit) { reload() }
+    ProjectSharingAsk()
+    ProjectSharingOffCard()
 
     SectionHeader(stringResource(R.string.donation_what_title))
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {

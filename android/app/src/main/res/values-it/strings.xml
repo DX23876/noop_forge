@@ -7338,7 +7338,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="project_report_sending">Invio…</string>
     <string name="project_report_preparing">Preparazione…</string>
     <string name="project_report_switched_off_title">L\'invio è disattivato</string>
-    <string name="project_report_switched_off_body">Finché è disattivato non esce nulla da questo dispositivo, nemmeno una segnalazione. L\'interruttore è nella pagina Progetto, sotto Partecipare.</string>
+    <string name="project_report_switched_off_body">Per proteggere la tua privacy, ora nulla lascia questo dispositivo: niente segnalazioni, desideri o registrazioni. Per segnalare un problema o partecipare, attivalo qui. Puoi disattivarlo in qualsiasi momento nella pagina Progetto.</string>
     <string name="project_report_failed_not_sending">L\'invio da questo dispositivo è disattivato, quindi non è partito nulla. Il tuo testo è ancora qui.</string>
     <string name="project_report_failed_too_many">Questo dispositivo ha inviato molto nell\'ultima ora. Il tuo testo è ancora qui, riprova tra poco.</string>
     <string name="project_report_failed_refused">Il servizio non lo ha accettato. Il tuo testo è ancora qui.</string>

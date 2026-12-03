@@ -48,6 +48,7 @@ struct RawDonationView: View {
                        subtitle: "Short recordings of how you move, so NOOP can learn to spot a workout") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                 ProjectScene(name: "scene_helping")
+                ProjectSharingOffCard()
                 explainer
                 sportsCard
                 recordingsCard
@@ -57,6 +58,7 @@ struct RawDonationView: View {
         .task {
             service = await ProjectPageStore(directory: RoadmapModel.cacheDirectory).forWriting().service
         }
+        .asksForProjectSharing()
         .confirmationDialog("Delete this recording?",
                             isPresented: Binding(get: { deleting != nil },
                                                  set: { if !$0 { deleting = nil } }),

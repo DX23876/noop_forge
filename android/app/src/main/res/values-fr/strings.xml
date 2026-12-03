@@ -7367,7 +7367,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="project_report_sending">Envoi…</string>
     <string name="project_report_preparing">Préparation…</string>
     <string name="project_report_switched_off_title">L\'envoi est désactivé</string>
-    <string name="project_report_switched_off_body">Tant que c\'est désactivé, rien ne quitte cet appareil, pas même un signalement. Le réglage se trouve sur la page Projet, sous Participer.</string>
+    <string name="project_report_switched_off_body">Pour protéger votre vie privée, rien ne quitte cet appareil pour l’instant : ni signalements, ni souhaits, ni enregistrements. Pour signaler un problème ou participer, activez-le ici. Vous pouvez le désactiver à tout moment sur la page Projet.</string>
     <string name="project_report_failed_not_sending">L\'envoi depuis cet appareil est désactivé, rien n\'est donc parti. Votre texte est toujours là.</string>
     <string name="project_report_failed_too_many">Cet appareil a beaucoup envoyé dans la dernière heure. Votre texte est toujours là ; réessayez dans un moment.</string>
     <string name="project_report_failed_refused">Le service ne l\'a pas accepté. Votre texte est toujours là.</string>

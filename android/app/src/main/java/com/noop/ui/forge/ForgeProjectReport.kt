@@ -101,7 +101,11 @@ internal fun statusText(status: String): String = stringResource(
  */
 @Composable
 internal fun ProjectReportSection(canWrite: Boolean, viewModel: AppViewModel) {
-    if (!canWrite) return
+    ProjectSharingAsk()
+    if (!canWrite) {
+        ProjectSharingOffCard()
+        return
+    }
     var mine by remember { mutableStateOf(emptyList<MyReport>()) }
     // Saveable: a light or dark switch or a turned phone rebuilds the page, and a half-written report went with it.
     var composing by rememberSaveable { mutableStateOf(false) }
@@ -128,6 +132,7 @@ internal fun ProjectReportSection(canWrite: Boolean, viewModel: AppViewModel) {
                                      onGone = { openCode = null; scope.launch { reload() } })
         composing -> ReportForm(viewModel, draft, onDraft = { draft = it }, onDone = { composing = false })
         else -> {
+            ProjectSharingOffCard()
             SectionHeader(stringResource(R.string.project_report_broken))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                 HubRow(androidx.compose.material.icons.Icons.Rounded.BugReport,
@@ -236,18 +241,9 @@ private fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String)
     var logFailed by rememberSaveable { mutableStateOf(false) }
     var staged by remember { mutableStateOf<com.noop.ui.PendingReport?>(null) }
     var picture by remember { mutableStateOf<ByteArray?>(null) }
-    // Read here, not trusted from the page: the switch that decides it sits on the same screen as
-    // the way in, so it can be thrown after this row was drawn. The Apple twin calls this `canWrite`.
-    var sharingOn by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val builder = remember { LogBuilder(scope) }
     val preparing = builder.isBuilding
-    LaunchedEffect(Unit) {
-        sharingOn = runCatching {
-            JSONObject(withContext(Dispatchers.IO) { SwiftCore.call("project.sharing", "{}") } ?: "")
-                .optBoolean("on", true)
-        }.getOrDefault(true)
-    }
     val pick = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
@@ -335,14 +331,8 @@ private fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String)
         return
     }
 
-    if (!sharingOn) {
-        // Named as the switch it is, and pointing at where that switch lives, rather than offering a
-        // Send that cannot send.
-        SectionHeader(stringResource(R.string.project_report_switched_off_title))
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            Text(stringResource(R.string.project_report_switched_off_body), style = Forge.type.body,
-                 color = Forge.colors.textSecondary)
-        }
+    if (!ProjectSharingState.isOn) {
+        ProjectSharingOffCard()
         return
     }
 
@@ -507,9 +497,6 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
     var messages by remember { mutableStateOf(emptyList<Triple<Boolean, String, String>>()) }
     var loaded by remember { mutableStateOf(false) }
     var reached by remember { mutableStateOf(true) }
-    // Switched off is not the same as unreachable, and saying "could not be checked" would blame the
-    // network for a switch the wearer threw themselves.
-    var sharingOn by remember { mutableStateOf(true) }
     var draft by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var replyFailure by remember { mutableStateOf<String?>(null) }
@@ -537,13 +524,7 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
         }
         loaded = true
     }
-    LaunchedEffect(code) {
-        sharingOn = runCatching {
-            JSONObject(withContext(Dispatchers.IO) { SwiftCore.call("project.sharing", "{}") } ?: "")
-                .optBoolean("on", true)
-        }.getOrDefault(true)
-        reload()
-    }
+    LaunchedEffect(code, ProjectSharingState.isOn) { reload() }
 
     Row(
         Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
@@ -559,7 +540,7 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
         if (!loaded) {
             Text(stringResource(R.string.project_report_checking), style = Forge.type.caption,
                  color = Forge.colors.textTertiary)
-        } else if (!sharingOn) {
+        } else if (!ProjectSharingState.isOn) {
             Text(stringResource(R.string.project_report_sharing_off), style = Forge.type.caption,
                  color = Forge.colors.textTertiary)
         } else if (!reached) {
@@ -593,7 +574,9 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
         }
     }
 
-    if (sharingOn) {
+    if (!ProjectSharingState.isOn) {
+        ProjectSharingOffCard()
+    } else {
         SectionHeader(stringResource(R.string.project_report_answer))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             OutlinedTextField(

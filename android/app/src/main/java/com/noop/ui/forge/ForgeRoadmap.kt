@@ -320,21 +320,12 @@ private fun ProjectHubCard(drawable: Int, title: String, line: String, status: S
  */
 @Composable
 private fun ProjectSharingCard() {
-    var on by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        val answer = withContext(Dispatchers.IO) { SwiftCore.call("project.sharing", "{}") }
-        on = runCatching { JSONObject(answer ?: "") }.getOrNull()?.optBoolean("on", true) ?: true
-    }
+    LaunchedEffect(Unit) { ProjectSharingState.read() }
     val scope = rememberCoroutineScope()
     SectionHeader(stringResource(R.string.project_sharing_title))
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        ToggleRow(stringResource(R.string.project_sharing_row), null, on) { wanted ->
-            on = wanted
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    SwiftCore.call("project.sharing", JSONObject().put("on", wanted).toString())
-                }
-            }
+        ToggleRow(stringResource(R.string.project_sharing_row), null, ProjectSharingState.isOn) { wanted ->
+            scope.launch { ProjectSharingState.set(wanted) }
         }
     }
     Text(stringResource(R.string.project_sharing_note), style = Forge.type.caption,
@@ -475,7 +466,9 @@ internal fun WishesSection() {
         WishFact(Icons.Rounded.History, R.string.project_wish_fact_odds)
     }
 
-    if (page.canWrite) {
+    ProjectSharingAsk()
+    ProjectSharingOffCard()
+    if (page.canWrite && ProjectSharingState.isOn) {
         SectionHeader(stringResource(R.string.forge_roadmap_suggest))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             OutlinedTextField(
@@ -525,7 +518,7 @@ internal fun WishesSection() {
         SectionHeader(stringResource(R.string.forge_roadmap_suggestions))
         page.suggestions.forEach { suggestion ->
             SuggestionCard(suggestion, page.voted.contains(suggestion.id), counts[suggestion.id],
-                           page.canWrite, voteFailed == suggestion.id) { wants ->
+                           page.canWrite && ProjectSharingState.isOn, voteFailed == suggestion.id) { wants ->
                 scope.launch {
                     voteFailed = null
                     val answer = withContext(Dispatchers.IO) {

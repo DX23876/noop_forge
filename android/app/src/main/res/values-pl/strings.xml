@@ -7420,7 +7420,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="project_report_sending">Wysyłanie…</string>
     <string name="project_report_preparing">Przygotowywanie…</string>
     <string name="project_report_switched_off_title">Wysyłanie jest wyłączone</string>
-    <string name="project_report_switched_off_body">Dopóki jest wyłączone, nic nie opuszcza tego urządzenia, także zgłoszenie. Przełącznik jest na stronie Projekt, w sekcji Udział.</string>
+    <string name="project_report_switched_off_body">Dla ochrony Twojej prywatności nic teraz nie opuszcza tego urządzenia: ani zgłoszenia, ani życzenia, ani nagrania. Aby zgłosić problem lub wziąć udział, włącz je tutaj. Możesz je w każdej chwili wyłączyć na stronie Projekt.</string>
     <string name="project_report_failed_not_sending">Wysyłanie z tego urządzenia jest wyłączone, więc nic nie wyszło. Twój tekst nadal tu jest.</string>
     <string name="project_report_failed_too_many">To urządzenie wysłało dużo w ciągu ostatniej godziny. Twój tekst nadal tu jest, spróbuj za chwilę.</string>
     <string name="project_report_failed_refused">Usługa tego nie przyjęła. Twój tekst nadal tu jest.</string>

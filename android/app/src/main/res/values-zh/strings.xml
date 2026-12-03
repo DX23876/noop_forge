@@ -7312,7 +7312,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="project_report_sending">正在发送…</string>
     <string name="project_report_preparing">正在准备…</string>
     <string name="project_report_switched_off_title">发送已关闭</string>
-    <string name="project_report_switched_off_body">关闭期间没有任何内容离开这台设备，报告也不例外。开关在项目页面的参与一节。</string>
+    <string name="project_report_switched_off_body">为保护你的隐私，目前没有任何内容离开这台设备：没有报告、愿望或录制。要报告问题或参与，请在此打开。你可以随时在项目页面再次关闭。</string>
     <string name="project_report_failed_not_sending">这台设备的发送已关闭，所以什么都没有发出去。你的文字还在。</string>
     <string name="project_report_failed_too_many">这台设备在过去一小时里发送了很多。你的文字还在，过一会儿再试。</string>
     <string name="project_report_failed_refused">服务没有接受。你的文字还在。</string>

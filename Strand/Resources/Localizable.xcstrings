@@ -723432,70 +723432,6 @@
         }
       }
     },
-    "Nothing leaves this device while that is off, so a report cannot go out either. The switch is on the Project page, under Taking part." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing leaves this device while that is off, so a report cannot go out either. The switch is on the Project page, under Taking part."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solange das aus ist, verlässt nichts dieses Gerät, also auch kein Bericht. Der Schalter steht auf der Projektseite unter Mitmachen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mientras esté desactivado no sale nada de este dispositivo, tampoco un informe. El interruptor está en la página Proyecto, en Participar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tant que c'est désactivé, rien ne quitte cet appareil, pas même un signalement. Le réglage se trouve sur la page Projet, sous Participer."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enquanto estiver desligado, nada sai deste dispositivo, nem um relato. O interruptor está na página Projeto, em Participar."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dopóki jest wyłączone, nic nie opuszcza tego urządzenia, także zgłoszenie. Przełącznik jest na stronie Projekt, w sekcji Udział."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finché è disattivato non esce nulla da questo dispositivo, nemmeno una segnalazione. L'interruttore è nella pagina Progetto, sotto Partecipare."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока она выключена, с этого устройства ничего не уходит, в том числе и сообщение о проблеме. Переключатель на странице проекта, в разделе участия."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭期间没有任何内容离开这台设备，报告也不例外。开关在项目页面的参与一节。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉期間沒有任何內容離開這台裝置，回報也不例外。開關在專案頁面的參與一節。"
-          }
-        }
-      }
-    },
     "Sending from this device is switched off, so nothing left it. Your text is still here." : {
       "localizations" : {
         "en" : {
@@ -745418,6 +745354,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日誌已就緒，但部分資料庫未及時回應，因此缺少。"
+          }
+        }
+      }
+    },
+    "To protect your privacy, nothing leaves this device right now: no reports, no wishes, no recordings. To report a problem or take part, turn it on here. You can turn it off again at any time on the Project page." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Datenschutzgründen verlässt gerade nichts dieses Gerät: keine Meldungen, keine Wünsche, keine Aufnahmen. Möchtest du ein Problem melden oder mitmachen, schalte es hier ein. Auf der Projektseite kannst du es jederzeit wieder ausschalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para proteger tu privacidad, ahora nada sale de este dispositivo: ni informes, ni deseos, ni grabaciones. Para informar de un problema o participar, actívalo aquí. Puedes desactivarlo cuando quieras en la página Proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour protéger votre vie privée, rien ne quitte cet appareil pour l’instant : ni signalements, ni souhaits, ni enregistrements. Pour signaler un problème ou participer, activez-le ici. Vous pouvez le désactiver à tout moment sur la page Projet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per proteggere la tua privacy, ora nulla lascia questo dispositivo: niente segnalazioni, desideri o registrazioni. Per segnalare un problema o partecipare, attivalo qui. Puoi disattivarlo in qualsiasi momento nella pagina Progetto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla ochrony Twojej prywatności nic teraz nie opuszcza tego urządzenia: ani zgłoszenia, ani życzenia, ani nagrania. Aby zgłosić problem lub wziąć udział, włącz je tutaj. Możesz je w każdej chwili wyłączyć na stronie Projekt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para proteger a sua privacidade, nada sai agora deste dispositivo: nem relatos, nem desejos, nem gravações. Para comunicar um problema ou participar, ligue-o aqui. Pode desligá-lo a qualquer momento na página Projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ради защиты вашей приватности с этого устройства сейчас ничего не уходит: ни сообщения, ни пожелания, ни записи. Чтобы сообщить о проблеме или участвовать, включите её здесь. Выключить её можно в любой момент на странице проекта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为保护你的隐私，目前没有任何内容离开这台设备：没有报告、愿望或录制。要报告问题或参与，请在此打开。你可以随时在项目页面再次关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為保護你的隱私，目前沒有任何內容離開這台裝置：沒有回報、願望或錄製。要回報問題或參與，請在此打開。你可以隨時在專案頁面再次關閉。"
           }
         }
       }

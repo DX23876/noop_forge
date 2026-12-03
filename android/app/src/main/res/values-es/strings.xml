@@ -7371,7 +7371,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="project_report_sending">Enviando…</string>
     <string name="project_report_preparing">Preparando…</string>
     <string name="project_report_switched_off_title">El envío está desactivado</string>
-    <string name="project_report_switched_off_body">Mientras esté desactivado no sale nada de este dispositivo, tampoco un informe. El interruptor está en la página Proyecto, en Participar.</string>
+    <string name="project_report_switched_off_body">Para proteger tu privacidad, ahora nada sale de este dispositivo: ni informes, ni deseos, ni grabaciones. Para informar de un problema o participar, actívalo aquí. Puedes desactivarlo cuando quieras en la página Proyecto.</string>
     <string name="project_report_failed_not_sending">El envío desde este dispositivo está desactivado, así que no ha salido nada. Tu texto sigue aquí.</string>
     <string name="project_report_failed_too_many">Este dispositivo ha enviado mucho en la última hora. Tu texto sigue aquí; inténtalo dentro de un rato.</string>
     <string name="project_report_failed_refused">El servicio no lo ha aceptado. Tu texto sigue aquí.</string>

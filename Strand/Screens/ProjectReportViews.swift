@@ -205,6 +205,7 @@ final class ProjectReportModel: ObservableObject {
 struct ReportProblemView: View {
     @ObservedObject var model: ProjectReportModel
     @ObservedObject private var builder: LogBuilder
+    @ObservedObject private var sharing = ProjectSharingState.shared
     #if os(iOS)
     @State private var picked: PhotosPickerItem?
     #endif
@@ -233,8 +234,8 @@ struct ReportProblemView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                } else if !model.canWrite {
-                    switchedOffCard
+                } else if !sharing.isOn {
+                    ProjectSharingOffCard()
                 } else {
                     form
                 }
@@ -247,6 +248,7 @@ struct ReportProblemView: View {
             opened = true
             model.startFresh()
         }
+        .onChangeCompat(of: sharing.isOn) { _ in Task { await model.refreshCanWrite() } }
         .onChangeCompat(of: model.wantsThread) { wants in
             // Switching questions off takes the log and the picture with it, visibly, rather than
             // leaving them on the screen to be dropped at the end.
@@ -268,17 +270,6 @@ struct ReportProblemView: View {
                     }
                 }
             }
-        }
-    }
-
-    /// Shown instead of the form when sending is off. Named as the switch it is, and pointing at
-    /// where that switch lives, rather than offering a Send that cannot send.
-    private var switchedOffCard: some View {
-        ForgeListGroup("Sending is switched off") {
-            Text("Nothing leaves this device while that is off, so a report cannot go out either. The switch is on the Project page, under Taking part.")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -630,6 +621,7 @@ struct MyReportsSection: View {
 struct ProjectThreadView: View {
     @ObservedObject var model: ProjectReportModel
     let entry: ProjectReportStore.Entry
+    @ObservedObject private var sharing = ProjectSharingState.shared
 
     @State private var thread: ProjectThread?
     @State private var loaded = false
@@ -657,6 +649,11 @@ struct ProjectThreadView: View {
             }
         }
         .task { await reload() }
+        .onChangeCompat(of: sharing.isOn) { on in
+            guard on else { return }
+            loaded = false
+            Task { await reload() }
+        }
         .confirmationDialog("Withdraw this report?", isPresented: $showingWithdraw,
                             titleVisibility: .visible) {
             Button("Withdraw", role: .destructive) {
@@ -690,7 +687,7 @@ struct ProjectThreadView: View {
                 Text("Checking…")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textTertiary)
-            } else if !ProjectSharing.standard.isOn {
+            } else if !sharing.isOn {
                 // Not the same as unreachable, and saying so would blame the network for a switch
                 // the wearer threw themselves.
                 Text("Sending from this device is switched off, so this cannot be checked. It is what was last known.")
@@ -735,8 +732,10 @@ struct ProjectThreadView: View {
 
     @ViewBuilder
     private var replyCard: some View {
-        if ProjectSharing.standard.isOn {
+        if sharing.isOn {
             answerBox
+        } else {
+            ProjectSharingOffCard()
         }
     }
 
@@ -811,17 +810,85 @@ struct ProjectThreadView: View {
     }
 }
 
-/// The one switch over everything this app sends. A quiet row, at the bottom, where a decision of this
-/// size belongs: not in a banner, and not asked on first launch.
+/// The switch over everything this app sends, as every screen reads it. One object, so a switch thrown on one
+/// page is thrown on all of them.
+@MainActor
+final class ProjectSharingState: ObservableObject {
+    static let shared = ProjectSharingState()
+
+    @Published private(set) var isOn = ProjectSharing.standard.isOn
+    /// The pop-up comes once per start of the app. The card stays for as long as the switch is off.
+    var hasAsked = false
+
+    func set(_ on: Bool) {
+        ProjectSharing.standard.set(on)
+        isOn = on
+    }
+}
+
+/// The one switch over everything this app sends. At the bottom of the Project page; the pages that need it say
+/// so themselves with `ProjectSharingOffCard`.
 struct ProjectSharingRow: View {
-    @State private var on = ProjectSharing.standard.isOn
+    @ObservedObject private var sharing = ProjectSharingState.shared
 
     var body: some View {
         ForgeListGroup("Taking part",
                        note: "Off means nothing leaves this device: no thumbs, no wishes, no reports, no recordings. Reading stays.") {
             ForgeToggleRow(title: "Send things from this device",
-                           isOn: Binding(get: { on },
-                                         set: { on = $0; ProjectSharing.standard.set($0) }))
+                           isOn: Binding(get: { sharing.isOn }, set: { sharing.set($0) }))
         }
+    }
+}
+
+/// On every page that sends: what is off, why, and the way to turn it on right there. Draws nothing while it is on.
+struct ProjectSharingOffCard: View {
+    @ObservedObject private var sharing = ProjectSharingState.shared
+
+    static let words: LocalizedStringKey = "To protect your privacy, nothing leaves this device right now: no reports, no wishes, no recordings. To report a problem or take part, turn it on here. You can turn it off again at any time on the Project page."
+
+    var body: some View {
+        if !sharing.isOn {
+            ForgeListGroup("Sending is switched off") {
+                Text(Self.words)
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Divider().overlay(StrandPalette.hairline)
+                // A button, not a row: the row's chevron promises another page.
+                Button { sharing.set(true) } label: {
+                    Text("Turn on")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Says once, on the way in, that sending is off, so nobody looks for a button that cannot work.
+    func asksForProjectSharing() -> some View { modifier(ProjectSharingAsk()) }
+}
+
+private struct ProjectSharingAsk: ViewModifier {
+    @ObservedObject private var sharing = ProjectSharingState.shared
+    @State private var asking = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard !sharing.isOn, !sharing.hasAsked else { return }
+                sharing.hasAsked = true
+                asking = true
+            }
+            .alert("Sending is switched off", isPresented: $asking) {
+                Button("Turn on") { sharing.set(true) }
+                Button("Not now", role: .cancel) { }
+            } message: {
+                Text(ProjectSharingOffCard.words)
+            }
     }
 }

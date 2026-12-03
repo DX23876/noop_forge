@@ -931,6 +931,7 @@ enum DemoScreens {
             return AnyView(NavigationStack { MetricDetailView(metric: metric) })
         case "compare":  return AnyView(CompareView())
         case "settings": return AnyView(SettingsView())
+        case "project": return AnyView(NavigationStack { ProjectHubView() })
         // Analysis migration required: no. This DEBUG-only route only makes the existing filtered
         // Training settings state directly screenshot-able; it changes no stored data or analysis.
         case "trainingsettings": return AnyView(SettingsView(initialPage: .training))

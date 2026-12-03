@@ -153,6 +153,7 @@ private struct ProjectHubCard<Destination: View>: View {
 struct ProjectProblemsView: View {
     @ObservedObject var model: RoadmapModel
     @StateObject private var reports = ProjectReportModel()
+    @ObservedObject private var sharing = ProjectSharingState.shared
     @State private var showAllReported = false
 
     var body: some View {
@@ -172,13 +173,17 @@ struct ProjectProblemsView: View {
             }
         }
         .task { await reports.load() }
+        .onChangeCompat(of: sharing.isOn) { _ in Task { await reports.load() } }
+        .asksForProjectSharing()
     }
 
     /// The way in, first on the page: somebody who opens this because something is broken should not
     /// have to read the state of everyone else's problems to find out where to say so.
     @ViewBuilder
     private var reportSection: some View {
-        if reports.canWrite {
+        ProjectSharingOffCard()
+        // The row stays while sending is off: a way in that vanished read as a broken app.
+        if reports.canWrite || (!sharing.isOn && model.canWrite) {
             ForgeListGroup("Something broken?") {
                 ForgeLinkRow(title: "Report a problem",
                              subtitle: "Goes to the developer with your log, if you let it") {
@@ -294,6 +299,7 @@ struct ProjectWishesView: View {
 
     /// This screen's first appearance, so the last wish's confirmation does not greet the next one.
     @State private var opened = false
+    @ObservedObject private var sharing = ProjectSharingState.shared
 
     var body: some View {
         ScreenScaffold(
@@ -308,6 +314,7 @@ struct ProjectWishesView: View {
                 suggestionsSection
             }
         }
+        .asksForProjectSharing()
         .task {
             guard !opened else { return }
             opened = true
@@ -340,7 +347,8 @@ struct ProjectWishesView: View {
     /// Hidden entirely without a service address, rather than offered and then failing.
     @ViewBuilder
     private var suggestBox: some View {
-        if model.canWrite {
+        ProjectSharingOffCard()
+        if model.canWrite && sharing.isOn {
             ForgeListGroup("Ask for something") {
                 TextField("What would you like NOOP to do?", text: $model.draft, axis: .vertical)
                     .lineLimit(1...4)
@@ -393,7 +401,7 @@ struct ProjectWishesView: View {
                     SuggestionCard(suggestion: suggestion,
                                    voted: model.myVotes.contains(suggestion.id),
                                    count: model.counts[suggestion.id],
-                                   canVote: model.canWrite,
+                                   canVote: model.canWrite && sharing.isOn,
                                    failed: model.voteFailed == suggestion.id) {
                         Task { await model.vote(suggestion) }
                     }
