@@ -1222,7 +1222,10 @@ final class Repository: ObservableObject {
     /// scoring, no @Published mutation, so calling it never perturbs the screens it is measuring.
     func dataVolumeSnapshot() async -> DataVolume? {
         guard let store = await ensureStore() else { return nil }
-        let dbRows = (try? await store.storageStats().decodedRows) ?? 0
+        // Estimated, not counted: `storageStats` scans every raw table, over 30 seconds on a 5 GB store, and the
+        // strap log waited for it. Table by table, so it does not queue behind a sync either.
+        var dbRows = 0
+        for index in 0..<WhoopStore.footprintTableCount { dbRows += await store.tableFootprint(at: index)?.rows ?? 0 }
         // Imported daily-metric rows live under the UNION of the active strap + the canonical "my-whoop"
         // (computed scores are merged UNDER them from the computed siblings). A wide day range covers the
         // full local-history span an import can carry. Union-deduped per day so a re-add's history still counts.

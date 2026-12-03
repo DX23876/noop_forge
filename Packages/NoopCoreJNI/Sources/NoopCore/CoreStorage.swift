@@ -37,8 +37,25 @@ enum CoreStorage {
         case "storage.cleanUp":
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
             return CoreRead.json(await cleanUp(store: store))
+        case "storage.table":
+            // One table of the footprint, so the screen can show how far it is; `count` says how many there are.
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            let index = (args["index"] as? NSNumber)?.intValue ?? -1
+            return CoreRead.json(await table(store: store, index: index))
         default:
             return nil
         }
+    }
+
+    struct Table: Encodable, Equatable {
+        let count: Int
+        let key: String?
+        let rows: Int?
+        let bytes: Int?
+    }
+
+    static func table(store: WhoopStore, index: Int) async -> Table {
+        let line = await store.tableFootprint(at: index)
+        return Table(count: WhoopStore.footprintTableCount, key: line?.key, rows: line?.rows, bytes: line?.bytes)
     }
 }

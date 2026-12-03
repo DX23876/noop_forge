@@ -8675,4 +8675,11 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_workout_remove_import">Usunąć z NOOP?</string>
     <string name="forge_workout_remove_import_hc">Pozostanie w Health Connect. NOOP nie zaimportuje go ponownie.</string>
     <string name="forge_workout_remove_import_apple">Pozostanie w Apple Health. NOOP nie zaimportuje go ponownie.</string>
+    <string name="log_build_percent">Przygotowywanie dziennika, %1$d %%</string>
+    <string name="log_build_send_without">Wyślij bez dziennika</string>
+    <string name="log_build_no_space">Na urządzeniu brakuje miejsca na dziennik. Zwolnij miejsce i spróbuj ponownie.</string>
+    <string name="log_build_not_written">Nie udało się zapisać dziennika. Spróbuj ponownie.</string>
+    <string name="log_build_empty">Nie było nic do umieszczenia w dzienniku.</string>
+    <string name="log_build_partial">Dziennik jest gotowy, ale część bazy danych nie odpowiedziała na czas i jej w nim brakuje.</string>
+    <string name="project_report_log_failed">Zgłoszenie dotarło. Dziennik nie: był za duży albo usługa go odrzuciła.</string>
 </resources>

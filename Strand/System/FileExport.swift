@@ -43,13 +43,15 @@ enum FileExport {
 
     /// Write `text` to a file and let the user choose where it goes.
     @MainActor
-    static func exportText(_ text: String, suggestedName: String) {
+    /// The error when the file could not be written; nil when it was offered or the person cancelled.
+    @discardableResult
+    static func exportText(_ text: String, suggestedName: String) -> Error? {
         #if os(macOS)
         let panel = NSSavePanel()
         panel.nameFieldStringValue = suggestedName
         panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        try? text.write(to: url, atomically: true, encoding: .utf8)
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        do { try text.write(to: url, atomically: true, encoding: .utf8) } catch { return error }
         #else
         // Write to a temp file FIRST and only present the share sheet if the file actually exists.
         // The previous `try?` swallowed write failures, then handed an empty/missing path to the
@@ -59,10 +61,11 @@ enum FileExport {
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
         } catch {
-            return
+            return error
         }
         present(activityItems: [url], cleanup: [url])
         #endif
+        return nil
     }
 
     /// Let the user save / share an existing file at `src`. On macOS this copies to a chosen

@@ -8626,4 +8626,11 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_workout_remove_import">Aus NOOP löschen?</string>
     <string name="forge_workout_remove_import_hc">Das Training bleibt in Health Connect. NOOP importiert es nicht noch einmal.</string>
     <string name="forge_workout_remove_import_apple">Das Training bleibt in Apple Health. NOOP importiert es nicht noch einmal.</string>
+    <string name="log_build_percent">Das Protokoll wird vorbereitet, %1$d %%</string>
+    <string name="log_build_send_without">Ohne Protokoll senden</string>
+    <string name="log_build_no_space">Auf deinem Gerät ist kein Platz mehr für das Protokoll. Gib Speicher frei und versuche es noch einmal.</string>
+    <string name="log_build_not_written">Das Protokoll konnte nicht gespeichert werden. Bitte versuche es noch einmal.</string>
+    <string name="log_build_empty">Für das Protokoll war nichts vorhanden.</string>
+    <string name="log_build_partial">Das Protokoll ist fertig. Ein Teil der Datenbank hat aber nicht rechtzeitig geantwortet und fehlt darin.</string>
+    <string name="project_report_log_failed">Die Meldung ist angekommen. Das Protokoll nicht: Es war zu groß, oder der Dienst hat es abgelehnt.</string>
 </resources>

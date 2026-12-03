@@ -254,15 +254,6 @@ fun SettingsScreen(
     // nothing else. Held here and shown in a dialog instead.
     var backupFailure by remember { mutableStateOf<String?>(null) }
 
-    // #646/#651: LogExport's zip build + file read now run on Dispatchers.IO instead of blocking the
-    // caller, so these buttons no longer freeze the UI — but nothing else stopped a second tap mid-export
-    // either. A big raw capture is exactly when someone taps twice, firing two zips / two chooser
-    // intents. Same disable-while-busy + spinner shape as backupBusy above, one flag per button.
-    // Each clears in a `finally`, not after the call: they only cleared correctly before because every
-    // LogExport entry point happens to wrap its body in runCatching. The guard should not depend on a
-    // callee's error handling - a throw would strand the button disabled behind a spinner that never
-    // stops, with no way back short of leaving the screen.
-    var strapLogBusy by remember { mutableStateOf(false) }
 
     // Re-scan must request the runtime Bluetooth permission before scanning — without this the
     // button calls connect() directly and silently no-ops on Android 12+ when the permission was
@@ -2272,22 +2263,10 @@ fun SettingsScreen(
                     leadingIcon = Icons.Filled.Upload,
                     kind = NoopButtonKind.Secondary,
                     fullWidth = true,
-                    enabled = !strapLogBusy,
-                    onClick = {
-                        strapLogBusy = true
-                        scope.launch {
-                            // try/finally: the flag must clear on any exit, not just the happy path (#961 follow-up).
-                            try {
-                                LogExport.shareStrapLog(context, vm.ble.exportLogText())
-                            } finally {
-                                strapLogBusy = false
-                            }
-                        }
-                    },
+                    enabled = !vm.strapLog.isBuilding,
+                    onClick = { vm.shareStrapLog(context) },
                 )
-                if (strapLogBusy) {
-                    NoopBusyRow()
-                }
+                LogBuildStatus(vm.strapLog)
 
                 // "WHOOP 4.0 vs 5.0/MG — what each can read and why" (FI-2 / #490). Shown to BOTH model
                 // owners, so either generation's supported features and protocol differences are clear.

@@ -25,9 +25,8 @@ struct TestCentreView: View {
 
     /// Re-read activation on appear so a toggle flip elsewhere reflects here.
     @State private var refreshToken = 0
-    /// True while the strap log is put together for "Save…": the store reads behind its header take seconds on a
-    /// large store, and the share sheet only opens after them.
-    @State private var preparingLog = false
+    /// Puts the strap log together for "Save…" and shows how far it is.
+    @StateObject private var logBuilder = LogBuilder()
 
     // Section 2: recalibrate confirm.
     @State private var showRecalibrateConfirm = false
@@ -239,6 +238,7 @@ struct TestCentreView: View {
                     if idx > 0 { Divider().overlay(StrandPalette.hairline) }
                     TestModeRow(mode: mode, report: report)
                 }
+                LogBuildStatus(builder: report.builder)
             }
         }
     }
@@ -377,10 +377,7 @@ struct TestCentreView: View {
                 Text("Grab this when you report a bug. It tells me what the app saw.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if preparingLog {
-                    Text("Preparing the strap log…")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                }
+                LogBuildStatus(builder: logBuilder)
 
                 Divider().overlay(StrandPalette.hairline)
 
@@ -651,16 +648,7 @@ struct TestCentreView: View {
 
     /// The strap log with its diagnostic header, offered through the share sheet. Says so while it is being put
     /// together and ignores a second tap meanwhile.
-    private func saveStrapLog() {
-        guard !preparingLog else { return }
-        preparingLog = true
-        Task {
-            let extra = await DebugDataDiagnostics.dynamicLines(repo: model.repo)
-            preparingLog = false
-            FileExport.exportText(live.exportableLogText(extraHeaderLines: extra),
-                                  suggestedName: FileExport.timestampedName("noop-strap-log", ext: "txt"))
-        }
-    }
+    private func saveStrapLog() { logBuilder.shareLog(live: live, repo: model.repo) }
 
     // MARK: - Section 3: Export and auto-export (manual Report + scheduled export)
 
@@ -681,6 +669,7 @@ struct TestCentreView: View {
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
+                LogBuildStatus(builder: report.builder)
                 if let status = report.lastStatus {
                     Text(status)
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -767,14 +756,13 @@ struct TestCentreView: View {
                     SettingsSubRowLabel(title: "Strap log", hint: Text("Grab this when you report a bug. It tells me what the app saw."))
                 }
                 .buttonStyle(.plain)
-                if preparingLog {
-                    Text("Preparing the strap log…").settingsCaption()
-                }
+                LogBuildStatus(builder: logBuilder)
                 Divider().overlay(StrandPalette.hairline)
                 SettingsSubAction(title: "Report a bug with my log",
                                   hint: Text("Builds a redacted .zip and shows you what it contains.")) {
                     report.start(mode: TestCentreView.masterReportMode, live: live, repo: model.repo)
                 }
+                LogBuildStatus(builder: report.builder)
                 if let status = report.lastStatus {
                     Text(status).settingsCaption()
                 }

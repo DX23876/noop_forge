@@ -8653,4 +8653,11 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_workout_remove_import">Delete from NOOP?</string>
     <string name="forge_workout_remove_import_hc">It stays in Health Connect. NOOP will not import it again.</string>
     <string name="forge_workout_remove_import_apple">It stays in Apple Health. NOOP will not import it again.</string>
+    <string name="log_build_percent">Preparing the log, %1$d %%</string>
+    <string name="log_build_send_without">Send without the log</string>
+    <string name="log_build_no_space">Your device has no space left for the log. Free some space and try again.</string>
+    <string name="log_build_not_written">The log could not be saved. Please try again.</string>
+    <string name="log_build_empty">There was nothing to put into the log.</string>
+    <string name="log_build_partial">The log is ready, but part of the database did not answer in time and is missing from it.</string>
+    <string name="project_report_log_failed">The report arrived. The log did not: it was too large, or the service refused it.</string>
 </resources>

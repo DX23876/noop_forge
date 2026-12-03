@@ -8579,4 +8579,11 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_workout_remove_import">Eliminare da NOOP?</string>
     <string name="forge_workout_remove_import_hc">Resta in Health Connect. NOOP non lo importerà di nuovo.</string>
     <string name="forge_workout_remove_import_apple">Resta in Apple Health. NOOP non lo importerà di nuovo.</string>
+    <string name="log_build_percent">Preparazione del registro, %1$d %%</string>
+    <string name="log_build_send_without">Invia senza il registro</string>
+    <string name="log_build_no_space">Sul dispositivo non c’è più spazio per il registro. Libera spazio e riprova.</string>
+    <string name="log_build_not_written">Non è stato possibile salvare il registro. Riprova.</string>
+    <string name="log_build_empty">Non c’era nulla da inserire nel registro.</string>
+    <string name="log_build_partial">Il registro è pronto, ma una parte del database non ha risposto in tempo e manca.</string>
+    <string name="project_report_log_failed">La segnalazione è arrivata. Il registro no: era troppo grande o il servizio l\'ha rifiutato.</string>
 </resources>

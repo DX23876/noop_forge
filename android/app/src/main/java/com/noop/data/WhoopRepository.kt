@@ -2228,10 +2228,10 @@ class WhoopRepository(
     suspend fun dataVolumeSnapshot(
         strapDeviceId: String = WHOOP_SOURCE,
     ): com.noop.analytics.DataVolume {
-        val dbRows = runCatching {
-            dao.countHr() + dao.countRr() + dao.countEvents() + dao.countSpo2() +
-                dao.countSkinTemp() + dao.countSteps() + dao.countResp() + dao.countGravity()
-        }.getOrDefault(0)
+        // Estimated by the core, not counted: a COUNT walks every raw table, over 30 seconds on a 5 GB store.
+        val dbRows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.noop.core.CoreStorage.estimatedRows()
+        }
         val imported = runCatching { dao.days(strapDeviceId) }.getOrDefault(emptyList())
         val workouts = runCatching {
             dao.workouts(strapDeviceId, 0L, 4_102_444_800L, 1_000_000)
@@ -2251,38 +2251,6 @@ class WhoopRepository(
             lastRenderRows = renderDays.size,
         )
     }
-
-    /**
-     * #1002: per-table row counts for meta.json's storage block, read via the store (the same COUNTs
-     * [dataVolumeSnapshot] sums), so a Test Centre export shows the REAL on-device footprint instead of
-     * the Phase-1 zeros. Keys mirror the Swift probe (TestCentreReport.storageProbe) so a maintainer
-     * reads the same map from either platform. Best-effort: a read failure returns empty (the caller's
-     * zeroed fallback stays an honest "unreadable"), never a fabricated figure.
-     *
-     * THE KEY SET IS A CROSS-PLATFORM CONTRACT. Apple pins it in `WhoopStoreTests.ReadTests`
-     * (`testStorageRowCountsNamesEveryAccumulatingTable`) against this exact list, so adding a table
-     * there fails loudly until both sides agree. There is no equivalent pin on this side: these counts
-     * need a DAO, and the JVM unit tests have no in-memory Room, so a key added HERE and not there goes
-     * unnoticed. Add it to `WhoopStore.rawTableKeys` in the same change - the Apple probe reads that list
-     * for both its total and its breakdown, so a table missing from it is invisible in the footprint,
-     * which is how ppgWaveform - the only blob table, and the one a row-count model misprices worst -
-     * stayed unreported on Apple until #1911 asked which table was large.
-     */
-    suspend fun storageRowCounts(): Map<String, Int> = runCatching {
-        mapOf(
-            "hr" to dao.countHr(), "rr" to dao.countRr(), "events" to dao.countEvents(),
-            "battery" to dao.countBattery(), "spo2" to dao.countSpo2(),
-            "skinTemp" to dao.countSkinTemp(), "steps" to dao.countSteps(),
-            "resp" to dao.countResp(), "gravity" to dao.countGravity(),
-            // The rest of the accumulating decoded raw streams, so the Test-Centre footprint counts ALL of
-            // them (keep in sync with Swift storageStats / TimestampHeal's raw-table list). ppgHr/ppgWaveform
-            // /v18Aux can each be large.
-            "ppgHr" to dao.countPpgHr(), "sleepState" to dao.countSleepState(),
-            "ppgWaveform" to dao.countPpgWaveform(),
-            "ecgWaveform" to dao.countEcgWaveform(),
-            "v18Aux" to dao.countV18Aux(),
-        )
-    }.getOrDefault(emptyMap())
 
     /**
      * All cached daily metrics for [deviceId], oldest first, MERGED with the on-device

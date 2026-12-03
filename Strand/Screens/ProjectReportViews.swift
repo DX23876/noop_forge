@@ -58,7 +58,8 @@ final class ProjectReportModel: ObservableObject {
     /// view: a pushed screen's `@State` does not survive its parent re-rendering, and this one has to
     /// outlive exactly that.
     @Published var staged: ReportReviewGate?
-    @Published var isPreparing = false
+    /// Builds the log. Here, not in the view, so a build and its bar survive the screen being rebuilt.
+    let builder = LogBuilder()
     /// A picture the wearer chose, already scaled and compressed. Most of what gets reported is seen
     /// rather than described, and a log says nothing about a wrong label or a chart drawn badly.
     @Published var picture: Data?
@@ -133,7 +134,7 @@ final class ProjectReportModel: ObservableObject {
         logFailed = false
         picture = nil
         staged = nil
-        isPreparing = false
+        builder.reset()
     }
 
     func forget(code: String) {
@@ -203,6 +204,7 @@ final class ProjectReportModel: ObservableObject {
 /// The form: what happened, whether questions may come back, and whether the log rides along.
 struct ReportProblemView: View {
     @ObservedObject var model: ProjectReportModel
+    @ObservedObject private var builder: LogBuilder
     #if os(iOS)
     @State private var picked: PhotosPickerItem?
     #endif
@@ -213,6 +215,10 @@ struct ReportProblemView: View {
     @EnvironmentObject private var live: LiveState
     @Environment(\.dismiss) private var dismiss
 
+    init(model: ProjectReportModel) {
+        self.model = model
+        builder = model.builder
+    }
 
     var body: some View {
         ScreenScaffold(title: "Report a problem",
@@ -253,9 +259,12 @@ struct ReportProblemView: View {
                 ReportLogReviewSheet(gate: gate) { confirmed in
                     let entries = gate.entries
                     model.staged = nil
+                    // "Without the log" leaves the log behind, not the picture.
+                    let kept = confirmed ? entries : entries.filter { $0.name == "picture.jpg" }
                     Task {
-                        let log = confirmed ? await ReportProblemView.zipOffMain(entries) : nil
-                        await model.send(log: log)
+                        let bundle = kept.isEmpty ? nil : await ReportProblemView.zipOffMain(kept)
+                        await model.send(log: bundle)
+                        if !kept.isEmpty, bundle == nil { model.logFailed = true }
                     }
                 }
             }
@@ -313,7 +322,12 @@ struct ReportProblemView: View {
 
             ForgeListGroup {
                 ForgeActionRow(title: sendTitle) { startSending() }
-                    .disabled(!model.canSend || model.isPreparing)
+                    .disabled(!model.canSend || builder.isBuilding)
+                LogBuildStatus(builder: builder)
+                if builder.failure != nil {
+                    ForgeActionRow(title: "Send without the log") { sendWithoutLog() }
+                        .disabled(!model.canSend)
+                }
                 if let why = model.failure {
                     Text(ProjectReportWording.sentence(why))
                         .font(StrandFont.caption)
@@ -328,7 +342,7 @@ struct ReportProblemView: View {
     /// sending, and saying "Sending…" while nothing has left would be a line that claims more than
     /// it observes.
     private var sendTitle: LocalizedStringKey {
-        if model.isPreparing { return "Preparing…" }
+        if builder.isBuilding { return "Preparing…" }
         return model.isSending ? "Sending…" : "Send"
     }
 
@@ -412,74 +426,26 @@ struct ReportProblemView: View {
     /// With a log: build it, show it, and send only on an explicit press. Without: straight out.
     private func startSending() {
         guard model.attachLog else {
-            // A picture without a log is still worth sending, and it needs no probe and no assembler.
-            let picture = model.picture.map {
-                [FileExport.BundleEntry(name: "picture.jpg", data: $0)]
-            }
-            Task {
-                let log = picture == nil ? nil : await ReportProblemView.zipOffMain(picture!)
-                await model.send(log: log)
-            }
+            sendWithoutLog()
             return
         }
-        model.isPreparing = true
-        Task { @MainActor in
-            let storage = await ReportProblemView.storageWithinReach(repo: app.repo, live: live)
-            let strap = UserDefaults.standard.string(forKey: "selectedWhoopModel")
-            var entries = TestBundleAssembler.assemble(profile: .master, live: live,
-                                                       storage: storage, strapModel: strap)
+        builder.buildReport(profile: .master, live: live, repo: app.repo) { entries in
+            var entries = entries
             if let picture = model.picture {
                 entries.append(FileExport.BundleEntry(name: "picture.jpg", data: picture))
-            }
-            model.isPreparing = false
-            // Nothing to show means nothing to attach. The report still goes, rather than opening an
-            // empty sheet and asking somebody to confirm a bundle that is not there.
-            guard !entries.isEmpty else {
-                await model.send(log: nil)
-                return
             }
             model.staged = ReportReviewGate(entries: entries)
         }
     }
 
-    /// The storage block: the part that is free always, the part that is expensive only if it is quick.
-    ///
-    /// `storageProbe` does two different things under one name. Reading file sizes is a stat call and
-    /// costs nothing. Counting rows walks every accumulating table, waveform blobs included, which on a
-    /// store with years of history is minutes on the phone. Both hung on the same deadline, so missing
-    /// the deadline threw away the database size too, and that is the number somebody usually wants.
-    ///
-    /// So the sizes are read here and kept whatever happens, and the full probe is raced against a
-    /// deadline on top. Its answer is a superset, so when it arrives it wins. What is not read stays
-    /// zero, which is what meta.json already means by zero: not measured, never a claim that it is
-    /// empty.
-    static func storageWithinReach(repo: Repository?, live: LiveState,
-                                   seconds: Double = 6) async -> TestBundleMeta.Storage? {
-        let quick = ReportProblemView.fileSizesOnly()
-        let full = await withTaskGroup(of: TestBundleMeta.Storage?.self) { group in
-            group.addTask { await TestCentreReport.storageProbe(repo: repo, live: live) }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                return nil
-            }
-            let first = await group.next() ?? nil
-            group.cancelAll()
-            return first
+    /// A picture without a log is still worth sending, and it needs no probe and no assembler.
+    private func sendWithoutLog() {
+        builder.reset()
+        let picture = model.picture.map { [FileExport.BundleEntry(name: "picture.jpg", data: $0)] }
+        Task {
+            let bundle = picture == nil ? nil : await ReportProblemView.zipOffMain(picture!)
+            await model.send(log: bundle)
         }
-        return full ?? quick
-    }
-
-    /// Database and raw-capture sizes off the filesystem. No query, no scan, no store handle.
-    static func fileSizesOnly() -> TestBundleMeta.Storage? {
-        let fm = FileManager.default
-        var dbBytes = 0
-        if let path = try? StorePaths.defaultDatabasePath() {
-            for suffix in ["", "-wal", "-shm"] {
-                dbBytes += (try? fm.attributesOfItem(atPath: path + suffix))?[.size] as? Int ?? 0
-            }
-        }
-        guard dbBytes > 0 else { return nil }
-        return TestBundleMeta.Storage(dbBytes: dbBytes, rows: [:], rawCaptureBytes: 0, rowBytes: [:])
     }
 
     /// The staged bundle as bytes. Nil when it cannot be written, and then the report goes without it

@@ -967,32 +967,56 @@ extension WhoopStore {
                 guard let rows = known ?? (try? Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table)")),
                       rows > 0
                 else { continue }
-                let cols = try? Row.fetchAll(db, sql: "PRAGMA table_info(\(table))")
-                guard let cols, !cols.isEmpty else { continue }
-                // Table and column names come from the schema, never from user input, so interpolating
-                // them is safe here in the same way the COUNT above is.
-                // `typeof()` at runtime, not the DECLARED type, and byte length via CAST rather than
-                // LENGTH: SQLite is dynamically typed, so a column declared INTEGER can hold text, and
-                // LENGTH on text counts CHARACTERS while the store spends bytes. Mirrors the expression
-                // Kotlin already uses in `PushSnapshotPreflight.rowEstimateExpression`.
-                let terms = cols.compactMap { c -> String? in
-                    guard let name = c["name"] as String? else { return nil }
-                    let q = "\"\(name)\""
-                    return "(CASE WHEN \(q) IS NULL THEN 0 "
-                        + "WHEN typeof(\(q)) IN ('text','blob') THEN length(CAST(\(q) AS BLOB)) "
-                        + "ELSE 8 END)"
-                }
-                guard !terms.isEmpty else { continue }
-                let sql = "SELECT AVG(n) FROM (SELECT (\(terms.joined(separator: " + "))) AS n "
-                    // Clamped: SQLite reads a NEGATIVE limit as no limit at all, so an unchecked value
-                    // here would full-scan the very tables the sampling exists to avoid scanning.
-                    + "FROM \(table) LIMIT \(max(1, sampleRows)))"
-                if let mean = try? Double.fetchOne(db, sql: sql), mean.isFinite, mean >= 0 {
-                    out[key] = Int((mean * Double(rows)).rounded())
-                }
+                if let bytes = Self.payloadEstimate(db, table: table, rows: rows, sampleRows: sampleRows) { out[key] = bytes }
             }
             return out
         }
+    }
+
+    /// One table's line in the footprint: its key, its rows and, when it has any, its estimated payload.
+    public struct TableFootprint: Sendable, Equatable {
+        public let key: String
+        public let rows: Int
+        public let bytes: Int?
+    }
+
+    /// How many tables `tableFootprint(at:)` answers for.
+    public static var footprintTableCount: Int { rawTableKeys.count }
+
+    /// The estimates of `storageRowEstimates` and `storageByteEstimates` for ONE table, so a caller can show how
+    /// far it is and stop between tables. `nonisolated`: it reads beside the store's own work instead of queueing
+    /// behind a sync. Nil for an index out of range or a table that could not be read; absent is not zero.
+    public nonisolated func tableFootprint(at index: Int) async -> TableFootprint? {
+        guard Self.rawTableKeys.indices.contains(index) else { return nil }
+        let (key, table) = Self.rawTableKeys[index]
+        return try? await asyncRead { db in
+            let rows = try Int.fetchOne(db, sql: "SELECT COALESCE(MAX(rowid), 0) FROM \(table)") ?? 0
+            return TableFootprint(key: key, rows: rows,
+                                  bytes: rows > 0 ? Self.payloadEstimate(db, table: table, rows: rows, sampleRows: 500) : nil)
+        }
+    }
+
+    /// Mean payload of up to `sampleRows` rows times `rows`.
+    private static func payloadEstimate(_ db: Database, table: String, rows: Int, sampleRows: Int) -> Int? {
+        guard let cols = try? Row.fetchAll(db, sql: "PRAGMA table_info(\(table))"), !cols.isEmpty else { return nil }
+        // Table and column names come from the schema, never from user input, so interpolating them is safe here.
+        // `typeof()` at runtime, not the DECLARED type, and byte length via CAST rather than LENGTH: SQLite is
+        // dynamically typed, so a column declared INTEGER can hold text, and LENGTH on text counts CHARACTERS
+        // while the store spends bytes.
+        let terms = cols.compactMap { c -> String? in
+            guard let name = c["name"] as String? else { return nil }
+            let q = "\"\(name)\""
+            return "(CASE WHEN \(q) IS NULL THEN 0 "
+                + "WHEN typeof(\(q)) IN ('text','blob') THEN length(CAST(\(q) AS BLOB)) "
+                + "ELSE 8 END)"
+        }
+        guard !terms.isEmpty else { return nil }
+        let sql = "SELECT AVG(n) FROM (SELECT (\(terms.joined(separator: " + "))) AS n "
+            // Clamped: SQLite reads a NEGATIVE limit as no limit at all, so an unchecked value here would
+            // full-scan the very tables the sampling exists to avoid scanning.
+            + "FROM \(table) LIMIT \(max(1, sampleRows)))"
+        guard let mean = try? Double.fetchOne(db, sql: sql), mean.isFinite, mean >= 0 else { return nil }
+        return Int((mean * Double(rows)).rounded())
     }
 
     /// The decoded stream tables and the key each reports under. The keys are Android's, verbatim.

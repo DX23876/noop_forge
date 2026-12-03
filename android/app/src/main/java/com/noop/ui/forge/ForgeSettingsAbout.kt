@@ -184,7 +184,6 @@ private const val SUPPORT_URL = "https://ko-fi.com/dx23876"
 @Composable
 internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
     val context = LocalContext.current
-    val sharing by viewModel.strapLogSharing.collectAsStateWithLifecycle()
     SettingsCard(title = stringResource(R.string.forge_settings_guides), blurb = null) {
         TileLinkRow(Icons.Rounded.HelpOutline, ForgeTokens.Color.systemIndigo.resolve(),
                 stringResource(R.string.l10n_settings_screen_how_noop_works_3396b27a),
@@ -212,9 +211,10 @@ internal fun HelpSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> 
         LinkRow(stringResource(R.string.fsp6_help_open_tc), null) { onOpen(ForgeSettingsSub.TestCentre) }
         RowDivider()
         LinkRow(stringResource(R.string.forge_strap_log_share), stringResource(R.string.forge_strap_log_detail),
-                busy = sharing) {
+                busy = viewModel.strapLog.isBuilding) {
             viewModel.shareStrapLog(context)
         }
+        com.noop.ui.LogBuildStatus(viewModel.strapLog)
     }
     // iOS `rawSensorDiagnosticsCard` (HLP-06): the last 24 hours of decoded sensor streams as one CSV, read-only.
     val scope = rememberCoroutineScope()

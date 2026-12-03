@@ -1616,6 +1616,7 @@ private struct LiveLogCard: View {
 
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var model: AppModel
+    @StateObject private var logBuilder = LogBuilder()
     /// Backgrounded, nothing is on screen to keep current, and a `LiveState` publish still re-evaluates this
     /// body because an `ObservableObject` invalidates every observer on ANY published change, not only the
     /// property a view reads. So what is cut is the COST of that re-evaluation, which is what the CPU limit
@@ -1646,6 +1647,7 @@ private struct LiveLogCard: View {
                 Button("Save…") { saveStrapLog() }
                     .buttonStyle(.plain).font(StrandFont.mono).foregroundStyle(StrandPalette.accent)
             }
+            LogBuildStatus(builder: logBuilder)
             if scenePhase == .background {
                 // Same height so returning to the app does not shift the card's layout.
                 Color.clear.frame(height: 200)
@@ -1722,16 +1724,7 @@ private struct LiveLogCard: View {
         PlatformPasteboard.copy(live.exportableLogText())
     }
 
-    private func saveStrapLog() {
-        Task {
-            // Settings (#507) and Test Centre fetch these extras before exporting; without them this
-            // site wrote a same-named file silently missing the "Strap & data" + funnel sections, so
-            // which button someone pressed changed what a triager received.
-            let extra = await DebugDataDiagnostics.dynamicLines(repo: model.repo)
-            FileExport.exportText(live.exportableLogText(extraHeaderLines: extra),
-                                  suggestedName: FileExport.timestampedName("noop-strap-log", ext: "txt"))
-        }
-    }
+    private func saveStrapLog() { logBuilder.shareLog(live: live, repo: model.repo) }
 }
 
 // MARK: - Shared sync-label formatting

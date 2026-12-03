@@ -409,6 +409,24 @@ final class ReadTests: XCTestCase {
         XCTAssertEqual(Set(emptyEstimates.values), [0])
     }
 
+    /// Table by table it is the same two maps the whole-store reads give, and no index past the end answers.
+    func testTableFootprintMatchesTheWholeStoreEstimates() async throws {
+        let store = try await seeded()
+        var rows: [String: Int] = [:], bytes: [String: Int] = [:]
+        for index in 0..<WhoopStore.footprintTableCount {
+            let answer = await store.tableFootprint(at: index)
+            let table = try XCTUnwrap(answer)
+            rows[table.key] = table.rows
+            if let b = table.bytes { bytes[table.key] = b }
+        }
+        let allRows = try await store.storageRowEstimates()
+        let allBytes = try await store.storageByteEstimates(rowCounts: allRows)
+        XCTAssertEqual(rows, allRows)
+        XCTAssertEqual(bytes, allBytes)
+        let past = await store.tableFootprint(at: WhoopStore.footprintTableCount)
+        XCTAssertNil(past)
+    }
+
     /// The total and the breakdown are derived from ONE list, so they cannot disagree about which tables
     /// exist. Pinned because they used to be two hand-maintained lists, and the older one had already
     /// drifted once — the comment on `storageStats` records it omitting six tables.

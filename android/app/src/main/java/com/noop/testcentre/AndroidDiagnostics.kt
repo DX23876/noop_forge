@@ -765,7 +765,11 @@ object AndroidDiagnostics {
 
     /** The DB/prefs-backed diagnostic lines appended to the export header. Suspends (reads the local store);
      *  guarded per-section so it never throws into the export. */
-    suspend fun dynamicLines(context: Context): List<String> =
+    suspend fun dynamicLines(
+        context: Context,
+        /** Hears which step is running and how far it is, from 0 to 1. The steps are the core's. */
+        progress: (String, Double) -> Unit = { _, _ -> },
+    ): List<String> =
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             // Resolved HERE because the registry accessors suspend and alarmLines is a plain builder. An
             // unreadable or empty registry counts as ONE strap, matching the Apple twin: at a literal 0 the
@@ -780,8 +784,14 @@ object AndroidDiagnostics {
             }.getOrNull()
             val clockAddr = clockRows.firstOrNull { it.id == clockActiveId }?.peripheralId
             val clockPaired = maxOf(1, clockRows.size)
-            strapAndDataLines(context) + funnelLines(context) + workoutSourceLines(context) +
-                dailyDataLines(context) + alarmLines(context, clockAddr, clockPaired) + circadianLines(context)
+            progress("device", 0.0)
+            val device = strapAndDataLines(context) + funnelLines(context)
+            progress("workouts", 0.0)
+            val workouts = workoutSourceLines(context)
+            progress("days", 0.0)
+            val days = dailyDataLines(context)
+            progress("night", 0.0)
+            device + workouts + days + alarmLines(context, clockAddr, clockPaired) + circadianLines(context)
         }
 
     /**

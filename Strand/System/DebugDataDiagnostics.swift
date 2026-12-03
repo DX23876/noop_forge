@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import WhoopProtocol
 import WhoopStore
 
@@ -186,7 +187,11 @@ enum DebugDataDiagnostics {
 
     /// The full dynamic block: strap state + data spine (preloaded `repo.days`) + the REM/skin-temp funnels
     /// recomputed for the most recent night. Async — it reads the on-device store. Never throws.
-    @MainActor static func dynamicLines(repo: Repository) async -> [String] {
+    /// `progress` hears which step is running and how far that step is, from 0 to 1.
+    @MainActor static func dynamicLines(
+        repo: Repository, progress: (@MainActor (LogBuildStep, Double) -> Void)? = nil
+    ) async -> [String] {
+        progress?(.device, 0)
         var lines = strapStateLines()
 
         // #1770 follow-up: which streams the ACTIVE strap actually delivered over the last 48 h. Four
@@ -262,8 +267,11 @@ enum DebugDataDiagnostics {
 
         // Workout & imported-activity source breakdown (#28/#29 "counted but not shown" class). Runs BEFORE
         // the funnels since those can early-return, so this always lands in the export.
+        progress?(.workouts, 0)
         lines += await workoutSourceLines(repo: repo)
+        progress?(.days, 0)
         lines += await dailyDataLines(repo: repo)
+        progress?(.night, 0)
         lines += alarmLines(activePeripheralId: clockPeripheralId, pairedCount: clockPairedCount)
 
         // Funnels for the latest night — best-effort, self-reporting.
@@ -336,6 +344,7 @@ enum DebugDataDiagnostics {
                                              otherLiveStrapIds: otherStraps))
             return lines
         }
+        progress?(.night, 0.5)
         if let rem = SleepStager.remFunnelDiagnostic(start: cs.startTs, end: cs.endTs, grav: grav, hr: hr, rr: rr, resp: resp) {
             // The funnel replays the V1 classifier, but the shipped hypnogram is staged by V2 whenever
             // the default-on flag says so — name both, or the two totals read as one fact disagreeing.

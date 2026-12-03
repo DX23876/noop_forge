@@ -43,14 +43,14 @@ internal fun TestCentreSettingsPage(viewModel: AppViewModel, title: String, onBa
         SettingsTileHead(Icons.Filled.MonitorHeart, ForgeTokens.Color.systemIndigo.resolve(), stringResource(R.string.fsw3_tc_blurb))
         // iOS `forgeBody`, "Report a problem": the strap log, the report with it, the daily auto-export and clearing the
         // scheduled files. The export's time of day and how many files to keep stay on the report page.
-        val sharing by viewModel.strapLogSharing.collectAsStateWithLifecycle()
         val exportSettings = remember { DebugExportSettings.from(context) }
         var dailyExport by remember { mutableStateOf(exportSettings.enabled) }
         var confirmClear by remember { mutableStateOf(false) }
         SettingsCard(title = stringResource(R.string.forge_roadmap_report), blurb = null) {
-            LinkRow(stringResource(R.string.fsw4_tc_strap_log), stringResource(R.string.fsw4_tc_strap_log_hint), busy = sharing) {
+            LinkRow(stringResource(R.string.fsw4_tc_strap_log), stringResource(R.string.fsw4_tc_strap_log_hint), busy = viewModel.strapLog.isBuilding) {
                 viewModel.shareStrapLog(context)
             }
+            com.noop.ui.LogBuildStatus(viewModel.strapLog)
             RowDivider()
             LinkRow(stringResource(R.string.l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49),
                     stringResource(R.string.fsw4_tc_report_hint)) { onOpen(ForgeSettingsSub.TestCentreExport) }

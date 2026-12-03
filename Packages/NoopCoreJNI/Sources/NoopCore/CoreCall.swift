@@ -160,6 +160,15 @@ public enum CoreCall {
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }
         if op.hasPrefix("analysis."), let answer = await CoreAnalysisMaintenance.run(op, args) { return answer }
+        if op == "log.percent" {
+            // The bar's rule is the core's, so both platforms move it the same way.
+            let percent = LogBuildFlow(rawValue: args["flow"] as? String ?? "").flatMap { flow in
+                LogBuildStep(rawValue: args["step"] as? String ?? "").map {
+                    flow.percent($0, part: (args["part"] as? NSNumber)?.doubleValue ?? 0)
+                }
+            }
+            return CoreRead.json(["percent": percent ?? 0])
+        }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         func string(_ k: String) -> String { args[k] as? String ?? "" }

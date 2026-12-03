@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +46,8 @@ import com.noop.R
 import com.noop.core.SwiftCore
 import com.noop.ui.LogExport
 import com.noop.ui.MASTER_REPORT_MODE
-import com.noop.ui.buildPending
+import com.noop.ui.LogBuildStatus
+import com.noop.ui.LogBuilder
 import com.noop.ui.AppViewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
@@ -100,8 +103,10 @@ internal fun statusText(status: String): String = stringResource(
 internal fun ProjectReportSection(canWrite: Boolean, viewModel: AppViewModel) {
     if (!canWrite) return
     var mine by remember { mutableStateOf(emptyList<MyReport>()) }
-    var composing by remember { mutableStateOf(false) }
-    var openCode by remember { mutableStateOf<String?>(null) }
+    // Saveable: a light or dark switch or a turned phone rebuilds the page, and a half-written report went with it.
+    var composing by rememberSaveable { mutableStateOf(false) }
+    var openCode by rememberSaveable { mutableStateOf<String?>(null) }
+    var draft by rememberSaveable { mutableStateOf("") }
     var typing by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -111,12 +116,17 @@ internal fun ProjectReportSection(canWrite: Boolean, viewModel: AppViewModel) {
     }
     LaunchedEffect(composing, openCode) { reload() }
 
+    // Back leaves the form or the conversation first, not the whole page. The text stays for the next visit.
+    BackHandler(enabled = composing || openCode != null) {
+        if (openCode != null) openCode = null else composing = false
+    }
+
     val code = openCode
     when {
         code != null -> ThreadScreen(code, mine.firstOrNull { it.code == code }?.status,
                                      onBack = { openCode = null },
                                      onGone = { openCode = null; scope.launch { reload() } })
-        composing -> ReportForm(viewModel, onDone = { composing = false })
+        composing -> ReportForm(viewModel, draft, onDraft = { draft = it }, onDone = { composing = false })
         else -> {
             SectionHeader(stringResource(R.string.project_report_broken))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
@@ -212,27 +222,26 @@ internal object ProjectReportWording {
 
 /** What happened, whether questions may come back, and whether the log rides along. */
 @Composable
-private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
+private fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String) -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
-    var draft by remember { mutableStateOf("") }
-    var wantsThread by remember { mutableStateOf(true) }
-    var attachLog by remember { mutableStateOf(true) }
+    var wantsThread by rememberSaveable { mutableStateOf(true) }
+    var attachLog by rememberSaveable { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
-    // Building the log reads the strap archive and probes the store, which takes seconds. Without a
-    // state of its own the button said "Send" throughout, so a second tap built a second bundle and
-    // opened a second sheet over the first. The Apple twin calls this `isPreparing`.
-    var preparing by remember { mutableStateOf(false) }
     // Not a Bool: the core names WHICH of the four reasons it was, and one sentence for all of them
     // is what left a tester with nothing to act on. The Apple twin calls this `failure`.
     var failure by remember { mutableStateOf<String?>(null) }
-    var code by remember { mutableStateOf<String?>(null) }
-    var sentWithoutThread by remember { mutableStateOf(false) }
+    var code by rememberSaveable { mutableStateOf<String?>(null) }
+    var sentWithoutThread by rememberSaveable { mutableStateOf(false) }
+    // The report arrived, what was attached to it did not. The Apple twin has the same name.
+    var logFailed by rememberSaveable { mutableStateOf(false) }
     var staged by remember { mutableStateOf<com.noop.ui.PendingReport?>(null) }
     var picture by remember { mutableStateOf<ByteArray?>(null) }
     // Read here, not trusted from the page: the switch that decides it sits on the same screen as
     // the way in, so it can be thrown after this row was drawn. The Apple twin calls this `canWrite`.
     var sharingOn by remember { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
+    val builder = remember { LogBuilder(scope) }
+    val preparing = builder.isBuilding
     LaunchedEffect(Unit) {
         sharingOn = runCatching {
             JSONObject(withContext(Dispatchers.IO) { SwiftCore.call("project.sharing", "{}") } ?: "")
@@ -262,19 +271,39 @@ private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
                 // The log goes second: without a code there is nowhere to put it, and a report that
                 // arrived without its log is still a report.
                 if (log != null) {
-                    withContext(Dispatchers.IO) {
+                    val logAnswer = withContext(Dispatchers.IO) {
                         SwiftCore.call("project.reportLog", JSONObject().put("code", handed)
                             .put("data", Base64.encodeToString(log, Base64.NO_WRAP)).toString())
+                    }
+                    if (runCatching { JSONObject(logAnswer ?: "") }.getOrNull()?.optBoolean("ok") != true) {
+                        logFailed = true
                     }
                 }
                 code = handed
             } else {
                 sentWithoutThread = true
             }
+            onDraft("")
         } else {
             failure = root?.optString("why")?.takeIf { it.isNotEmpty() } ?: "unreachable"
         }
         sending = false
+    }
+
+    /** Zips what is attached and sends; a zip that fails costs the attachment, never the report. */
+    suspend fun sendWith(entries: List<Pair<String, ByteArray>>) {
+        sending = true
+        val bundle = if (entries.isEmpty()) null else withContext(Dispatchers.IO) {
+            runCatching { LogExport.zipEntries(entries) }.getOrNull()
+        }
+        logFailed = entries.isNotEmpty() && bundle == null
+        send(bundle)
+    }
+
+    /** A picture without a log is still worth sending. */
+    fun sendWithoutLog() {
+        builder.reset()
+        scope.launch { sendWith(listOfNotNull(picture?.let { "picture.jpg" to it })) }
     }
 
     val handed = code
@@ -284,6 +313,10 @@ private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
             Text(stringResource(R.string.project_report_keep_code), style = Forge.type.body,
                  color = Forge.colors.textSecondary)
             Text(handed, style = Forge.type.title2, color = Forge.colors.text)
+            if (logFailed) {
+                Text(stringResource(R.string.project_report_log_failed), style = Forge.type.caption,
+                     color = Forge.colors.textSecondary)
+            }
             Row(
                 Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
                     .clickable(role = Role.Button) { onDone() },
@@ -316,7 +349,7 @@ private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
     SectionHeader(stringResource(R.string.project_report_what))
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         OutlinedTextField(
-            value = draft, onValueChange = { if (it.length <= MAX_REPORT) draft = it },
+            value = draft, onValueChange = { if (it.length <= MAX_REPORT) onDraft(it) },
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.project_report_hint)) },
             textStyle = Forge.type.body, maxLines = 8,
@@ -394,25 +427,13 @@ private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
             Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
                 .clickable(enabled = draft.isNotBlank() && !sending && !preparing,
                            role = Role.Button) {
-                    scope.launch {
-                        if (!attachLog) {
-                            // A picture without a log is still worth sending.
-                            val shot = picture
-                            send(if (shot == null) null else withContext(Dispatchers.IO) {
-                                LogExport.zipEntries(listOf("picture.jpg" to shot))
-                            })
-                            return@launch
-                        }
+                    if (!attachLog) {
+                        sendWithoutLog()
+                    } else {
                         // With a log: build it, show it, and send only on an explicit press.
-                        preparing = true
-                        staged = runCatching {
-                            buildPending(context, MASTER_REPORT_MODE,
-                                         viewModel.ble.exportLogText(), viewModel)
-                        }.getOrNull()
-                        preparing = false
-                        // Nothing to show means nothing to attach. The report still goes, rather
-                        // than opening an empty sheet over a bundle that is not there.
-                        if (staged == null) send(null)
+                        failure = null
+                        builder.buildReport(context, MASTER_REPORT_MODE,
+                                            { viewModel.ble.exportLogText() }) { staged = it }
                     }
                 },
             verticalAlignment = Alignment.CenterVertically,
@@ -431,6 +452,17 @@ private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
             Text(stringResource(ProjectReportWording.sentence(why)), style = Forge.type.caption,
                  color = Forge.colors.textSecondary)
         }
+        LogBuildStatus(builder)
+        if (builder.failure != null) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                    .clickable(enabled = draft.isNotBlank() && !sending, role = Role.Button) { sendWithoutLog() },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.log_build_send_without), style = Forge.type.body,
+                     color = Forge.colors.accent)
+            }
+        }
     }
 
     val pending = staged
@@ -447,15 +479,15 @@ private fun ReportForm(viewModel: AppViewModel, onDone: () -> Unit) {
                 TextButton(onClick = {
                     staged = null
                     scope.launch {
-                        val shot = picture
-                        val entries = if (shot == null) pending.entries
-                                      else pending.entries + ("picture.jpg" to shot)
-                        send(withContext(Dispatchers.IO) { LogExport.zipEntries(entries) })
+                        sendWith(pending.entries + listOfNotNull(picture?.let { "picture.jpg" to it }))
                     }
                 }) { Text(stringResource(R.string.project_report_review_with)) }
             },
             dismissButton = {
-                TextButton(onClick = { staged = null; scope.launch { send(null) } }) {
+                TextButton(onClick = { staged = null }) {
+                    Text(stringResource(R.string.l10n_test_centre_screen_cancel_77dfd213))
+                }
+                TextButton(onClick = { staged = null; sendWithoutLog() }) {
                     Text(stringResource(R.string.project_report_review_without))
                 }
             },
@@ -478,7 +510,7 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
     // Switched off is not the same as unreachable, and saying "could not be checked" would blame the
     // network for a switch the wearer threw themselves.
     var sharingOn by remember { mutableStateOf(true) }
-    var draft by remember { mutableStateOf("") }
+    var draft by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     var replyFailure by remember { mutableStateOf<String?>(null) }
     var withdrawFailed by remember { mutableStateOf(false) }
@@ -642,7 +674,7 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
             },
             dismissButton = {
                 TextButton(onClick = { confirming = false }) {
-                    Text(stringResource(R.string.project_report_review_without))
+                    Text(stringResource(R.string.l10n_test_centre_screen_cancel_77dfd213))
                 }
             },
         )

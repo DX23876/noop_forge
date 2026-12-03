@@ -8635,4 +8635,11 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_workout_remove_import">Удалить из NOOP?</string>
     <string name="forge_workout_remove_import_hc">Она останется в Health Connect. NOOP больше не импортирует её.</string>
     <string name="forge_workout_remove_import_apple">Она останется в Apple Health. NOOP больше не импортирует её.</string>
+    <string name="log_build_percent">Подготовка журнала, %1$d %%</string>
+    <string name="log_build_send_without">Отправить без журнала</string>
+    <string name="log_build_no_space">На устройстве нет места для журнала. Освободите место и попробуйте снова.</string>
+    <string name="log_build_not_written">Не удалось сохранить журнал. Попробуйте снова.</string>
+    <string name="log_build_empty">Для журнала нет данных.</string>
+    <string name="log_build_partial">Журнал готов, но часть базы данных не ответила вовремя и в него не вошла.</string>
+    <string name="project_report_log_failed">Сообщение дошло. Журнал нет: он был слишком большим или сервис его отклонил.</string>
 </resources>

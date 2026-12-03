@@ -46,7 +46,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
@@ -444,10 +443,11 @@ internal fun WishesSection() {
     val (initial, _) = rememberProjectPage()
     var page by remember(initial) { mutableStateOf(initial) }
     var counts by remember { mutableStateOf(emptyMap<String, Int>()) }
-    var draft by remember { mutableStateOf("") }
+    var draft by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
-    // 0 nothing said yet, 1 arrived, 2 did not go out.
-    var sentState by remember { mutableIntStateOf(0) }
+    var arrived by remember { mutableStateOf(false) }
+    // Why it did not go out, by the core's name for it.
+    var sendFailure by remember { mutableStateOf<String?>(null) }
     // The wish whose thumb did not go out. Without it a refused vote was a thumb that simply did not
     // move, which is what a tap the screen never received looks like.
     var voteFailed by remember { mutableStateOf<String?>(null) }
@@ -498,19 +498,22 @@ internal fun WishesSection() {
                                                JSONObject().put("text", draft).toString())
                             }
                             sending = false
-                            val ok = runCatching { JSONObject(answer ?: "") }.getOrNull()
-                                ?.optBoolean("ok") == true
-                            if (ok) draft = ""
-                            sentState = if (ok) 1 else 2
+                            val root = runCatching { JSONObject(answer ?: "") }.getOrNull()
+                            arrived = root?.optBoolean("ok") == true
+                            sendFailure = if (arrived) null
+                                          else root?.optString("why")?.takeIf { it.isNotEmpty() } ?: "unreachable"
+                            if (arrived) draft = ""
                         }
                     },
                 ) { Text(stringResource(R.string.forge_roadmap_send), color = Forge.colors.accent) }
             }
-            when (sentState) {
-                1 -> Text(stringResource(R.string.forge_roadmap_sent), style = Forge.type.caption,
-                          color = Forge.colors.textSecondary)
-                2 -> Text(stringResource(R.string.forge_roadmap_send_failed), style = Forge.type.caption,
-                          color = Forge.colors.textSecondary)
+            val why = sendFailure
+            if (arrived) {
+                Text(stringResource(R.string.forge_roadmap_sent), style = Forge.type.caption,
+                     color = Forge.colors.textSecondary)
+            } else if (why != null) {
+                Text(stringResource(ProjectReportWording.sentence(why)), style = Forge.type.caption,
+                     color = Forge.colors.textSecondary)
             }
         }
         Text(stringResource(R.string.forge_roadmap_suggest_note), style = Forge.type.caption,

@@ -71,7 +71,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
 /**
@@ -130,6 +129,8 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
     // A report awaiting the mandatory review-before-share gate (spec section 12). Non-null shows the
     // review dialog; confirming runs TestReportFlow.run.
     var pendingReport by remember { mutableStateOf<PendingReport?>(null) }
+    val reportScope = rememberCoroutineScope()
+    val reportBuilder = remember { LogBuilder(reportScope) }
 
     // #646/#651: TestReportFlow.run now awaits LogExport.exportBundle's off-main zip build instead of
     // blocking the caller, so a re-entrancy guard is needed on the dialog's Share button — without it a
@@ -228,11 +229,11 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
                             }
                         },
                         onReport = {
-                            // Launched (#1002): buildPending is now suspend (storage probe reads the store).
-                            scope.launch { pendingReport = buildPending(context, mode, vm.ble.exportLogText(), vm) }
+                            reportBuilder.buildReport(context, mode, { vm.ble.exportLogText() }) { pendingReport = it }
                         },
                     )
                 }
+                LogBuildStatus(reportBuilder)
             }
         }
 
@@ -484,9 +485,9 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
         // --- Section 3: Export and auto-export ---
         if (section == null || section == TestCentreSection.Export) ExportCard(
             vm = vm,
+            reportBuilder = reportBuilder,
             onReport = {
-                // Launched (#1002): buildPending is now suspend (storage probe reads the store).
-                scope.launch { pendingReport = buildPending(context, MASTER_REPORT_MODE, vm.ble.exportLogText(), vm) }
+                reportBuilder.buildReport(context, MASTER_REPORT_MODE, { vm.ble.exportLogText() }) { pendingReport = it }
             },
         )
 
@@ -570,71 +571,6 @@ internal val MASTER_REPORT_MODE = TestMode(
     questionnaire = emptyList(), liveReadout = emptyList(),
     capture = com.noop.testcentre.CaptureKind.Toggle, includesScreenshot = false, requires5MG = false,
 )
-
-/** How long the row counts may take before the report goes out with the sizes alone. */
-internal const val STORAGE_PROBE_MILLIS = 6_000L
-
-/** Assemble the redacted, capped bundle for a profile and wrap it in the review gate. Suspend (#1002):
- *  the storage probe reads the store, so the callers launch it on the UI scope; the dialog presents off
- *  the same `pendingReport` state a beat after the tap. */
-internal suspend fun buildPending(
-    context: android.content.Context,
-    mode: TestMode,
-    // Stays a STRING: TestBundleAssembler renders a report file, the one consumer that genuinely wants the
-    // joined text. Its two callers are user taps, not the 250 ms refresh.
-    logText: String,
-    vm: AppViewModel,
-): PendingReport {
-    // #1002 REAL storage probe, replacing the Phase-1 zeros in meta.json:
-    //  - db_bytes: the Room store's on-disk footprint (noop_whoop.db + its -wal/-shm sidecars);
-    //  - rows: per-table row counts via the store (WhoopRepository.storageRowCounts);
-    //  - raw_capture_bytes: the 5/MG frame-recorder JSONL on disk (both rotation generations).
-    // Everything read, never guessed; when nothing was readable the probe stays null and meta keeps the
-    // honest zeroed block. Mirrors the Swift TestCentreReport.storageProbe.
-    val dbPath = context.getDatabasePath(com.noop.data.WhoopDatabase.DB_NAME)
-    var dbBytes = 0L
-    for (suffix in listOf("", "-wal", "-shm")) {
-        val f = java.io.File(dbPath.path + suffix)
-        if (f.exists()) dbBytes += f.length()
-    }
-    // Two different costs under one heading. The file sizes above are stat calls. Counting rows walks
-    // every accumulating table, waveform blobs included, which on a store with years of history is
-    // minutes on the phone, and this is now a tap in a bug report rather than a Test Centre visit: the
-    // Apple twin (`ReportProblemView.storageWithinReach`) races the same work against six seconds and
-    // keeps the sizes whatever happens. What is not read stays absent, which is what meta.json already
-    // means by a missing number: not measured, never a claim that it is empty.
-    val rows = withTimeoutOrNull(STORAGE_PROBE_MILLIS) { vm.repo.storageRowCounts() } ?: emptyMap()
-    // #1911: bytes beside the counts, reusing the counts just read rather than a second COUNT(*) pass over
-    // thirteen tables - each is a full scan on the large stores this report is pulled from.
-    val rowBytes = if (rows.isEmpty()) emptyMap() else withTimeoutOrNull(STORAGE_PROBE_MILLIS) {
-        com.noop.data.StorageFootprint(com.noop.data.WhoopDatabase.get(context)).byteEstimates(rows)
-    } ?: emptyMap()
-    var rawBytes = 0L
-    for (name in listOf(
-        com.noop.ble.WhoopBleClient.WHOOP5_CAPTURE_FILE,
-        com.noop.ble.WhoopBleClient.WHOOP5_CAPTURE_FILE + ".1",
-    )) {
-        val f = java.io.File(context.filesDir, name)
-        if (f.exists()) rawBytes += f.length()
-    }
-    val storage = if (dbBytes > 0L || rows.isNotEmpty() || rawBytes > 0L) {
-        com.noop.testcentre.TestBundleMeta.Storage(
-            dbBytes = dbBytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-            rows = rows,
-            rawCaptureBytes = rawBytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
-            rowBytes = rowBytes,
-        )
-    } else {
-        null
-    }
-    // #1002: the connected model - the scan/connect path persists the DETECTED family to this pref, so
-    // it reflects the strap that actually linked; the display name matches the Swift wire value.
-    val strapModel = NoopPrefs.of(context).getString("noop.selectedWhoopModel", null)
-        ?.let { name -> runCatching { WhoopModel.valueOf(name).displayName }.getOrNull() }
-    val entries = TestBundleAssembler.assemble(context, mode.domain, logText, storage, strapModel)
-    val modeInactive = mode.domain != TestDomain.MASTER && !TestCentre.from(context).active(mode.domain)
-    return PendingReport(mode.domain, mode.title, entries, ReportReviewGate(entries), modeInactive)
-}
 
 @Composable
 private fun TestModeRow(
@@ -878,11 +814,6 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
     }
     var detailedCapture by remember { mutableStateOf(NoopPrefs.detailedCapture(context)) }
     var captureShareBusy by remember { mutableStateOf(false) }
-    // #646/#651: LogExport.shareStrapLog's file write now runs on Dispatchers.IO instead of blocking the
-    // caller, so nothing else stops a second tap mid-share. Same disable-while-busy + spinner shape as
-    // Settings' backupBusy pattern — this screen has its own local flag, this button being a separate
-    // instance from the Settings "Share strap log" button.
-    var strapLogBusy by remember { mutableStateOf(false) }
     SettingsSectionTC(
         icon = Icons.Filled.Info,
         title = uiString(R.string.l10n_test_centre_screen_diagnostic_tools_04ba4d3f),
@@ -895,22 +826,10 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
                 leadingIcon = Icons.Filled.Upload,
                 kind = NoopButtonKind.Secondary,
                 fullWidth = true,
-                enabled = !strapLogBusy,
-                onClick = {
-                    strapLogBusy = true
-                    scope.launch {
-                        // try/finally: the flag must clear on any exit, not just the happy path (#961 follow-up).
-                        try {
-                            LogExport.shareStrapLog(context, vm.ble.exportLogText())
-                        } finally {
-                            strapLogBusy = false
-                        }
-                    }
-                },
+                enabled = !vm.strapLog.isBuilding,
+                onClick = { vm.shareStrapLog(context) },
             )
-            if (strapLogBusy) {
-                NoopBusyRow()
-            }
+            LogBuildStatus(vm.strapLog)
             // Recalibrate Charge baseline, the same Baselines.recalibrateRecoveryBaselines call.
             NoopButton(
                 text = uiString(R.string.l10n_test_centre_screen_recalibrate_charge_baseline_52a05a26),
@@ -1072,7 +991,7 @@ private fun DiagnosticToolsCard(vm: AppViewModel) {
 
 @Composable
 @Suppress("UNUSED_PARAMETER")
-private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
+private fun ExportCard(vm: AppViewModel, reportBuilder: LogBuilder, onReport: () -> Unit) {
     val context = LocalContext.current
     val settings = remember { DebugExportSettings.from(context) }
     var enabled by remember { mutableStateOf(settings.enabled) }
@@ -1093,8 +1012,10 @@ private fun ExportCard(vm: AppViewModel, onReport: () -> Unit) {
                 leadingIcon = Icons.Filled.BugReport,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,
+                enabled = !reportBuilder.isBuilding,
                 onClick = onReport,
             )
+            LogBuildStatus(reportBuilder)
             // Daily auto-export, the same DebugExportSettings writes the Settings card uses.
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
