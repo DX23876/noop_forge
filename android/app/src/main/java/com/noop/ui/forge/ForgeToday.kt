@@ -88,6 +88,8 @@ import com.noop.ui.TodayLayoutPrefs
 import com.noop.ui.TodaySection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -128,20 +130,26 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     // The logical day, as the classic Today and iOS: past midnight the night still belongs to the evening before,
     // and a calendar date would open an empty new day until morning (#144).
     var date by rememberSaveable { mutableStateOf(com.noop.ui.logicalDayNow().toEpochDay()) }
-    var model by remember { mutableStateOf<TodayModel?>(null) }
+    // Opens on the figures Today showed last (`ForgeTabCache`) and reads again behind them.
+    var model by remember { mutableStateOf(ForgeTabCache.get<TodayModel>("today")?.takeIf { it.date.toEpochDay() == date }) }
     // Read again whenever the core's data changes (a sync, an import, a new steps source) while Today stays open,
     // not only when the day changes: the rings and tiles kept the figures of the moment the page opened.
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     LaunchedEffect(date, coreRevision) {
         val d = LocalDate.ofEpochDay(date)
-        model = withContext(Dispatchers.IO) {
+        model = ForgeTabCache.put("today", withContext(Dispatchers.IO) {
             CoreRead.open(context)
             val from = d.minusDays(7).toString(); val to = d.minusDays(1).toString()
-            val baselines = baselineMetrics.mapNotNull { m ->
-                CoreRead.series(m, from, to).map { it.value }.takeIf { it.isNotEmpty() }?.let { m to it.average() }
-            }.toMap()
-            TodayModel(d, CoreRead.day(d.toString()), baselines)
-        }
+            // The day and the five baselines are asked for together: each read waits its turn on the core's store,
+            // and one after the other they waited six turns.
+            kotlinx.coroutines.coroutineScope {
+                val day = async { CoreRead.day(d.toString()) }
+                val baselines = baselineMetrics.map { m ->
+                    async { CoreRead.series(m, from, to).map { it.value }.takeIf { it.isNotEmpty() }?.let { m to it.average() } }
+                }.awaitAll().filterNotNull().toMap()
+                TodayModel(d, day.await(), baselines)
+            }
+        })
     }
     val today = com.noop.ui.logicalDayNow()
     val shown = LocalDate.ofEpochDay(date)
