@@ -69,6 +69,10 @@ final class HealthKitBridge: ObservableObject {
     /// Without this, a strap offload finishing during the foreground read/write pass was deferred until
     /// the next app open even though the newly-banked rows were already available locally.
     private var writeBackPending = false
+    /// The pending write follows a pass whose reads failed, so its success must not clear that message.
+    private var writeBackFollowsFailedRead = false
+    /// The permission request for types HealthKit still calls undecided went out in this process.
+    private var askedForUndecidedTypes = false
     /// How many days the last COMPLETED sync covered, so an observer wake can tell whether a sync that
     /// just ran already read its window. Paired with `lastSync` (the time). Reset to 0 by a failed sync,
     /// so a failure never lets a later wake be skipped on the strength of it.
@@ -338,14 +342,21 @@ final class HealthKitBridge: ObservableObject {
         // FOREGROUND only. `sync` is also driven by background observer wakes, and asking there would
         // spend the one request we get where no sheet can be presented — if that call reported success
         // without showing anything, the signature would be stored and the user never asked at all.
-        guard auth == .authorized,
-              UIApplication.shared.applicationState == .active,
-              UserDefaults.standard.string(forKey: HealthKitBridge.readTypeSignatureKey)
-                  != authorizationTypeSignature
-        else { return }
+        guard auth == .authorized, UIApplication.shared.applicationState == .active else { return }
+        let changed = UserDefaults.standard.string(forKey: HealthKitBridge.readTypeSignatureKey)
+            != authorizationTypeSignature
+        // The stored signature only proves that a request was sent. HealthKit itself knows whether a type, read
+        // or write, was never decided: a request that ran where no sheet could show, or a grant that did not
+        // survive a re-signed install. Asking it needs no sheet.
+        let undecided = askedForUndecidedTypes || changed ? false
+            : (try? await store.statusForAuthorizationRequest(toShare: writeTypes, read: readTypes)) == .shouldRequest
+        guard HealthConnectionPolicy.asksAgain(
+            inForeground: UIApplication.shared.applicationState == .active, typeListChanged: changed,
+            healthReportsUndecided: undecided, askedThisLaunch: askedForUndecidedTypes) else { return }
+        askedForUndecidedTypes = true
         do {
             try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
-            persistAuthorizationTypeSignature()
+            persistAuthorizationTypeSignature(rewindHistory: undecided)
         } catch {
             // Leave the signature unset so the next sync tries again. Not surfaced in `lastError`: the
             // user did not ask for this, and the rest of the sync is unaffected. The export keeps it.
@@ -374,6 +385,11 @@ final class HealthKitBridge: ObservableObject {
             // normal Settings guidance — never the file-import reroute. The provisioning-profile check is
             // the authoritative signal; the `.notDetermined` fallback only matters when that check can't
             // run, which on iOS means an App Store build that by definition has the entitlement.
+            // A request that decided nothing at all is the exception: no sheet was answered, so the page
+            // keeps offering the connection instead of claiming it (`HealthConnectionPolicy`).
+            guard HealthConnectionPolicy.requestConnects(everyWriteUndecided: await writeStatuses().everyUndecided)
+            else { auth = .unknown; return }
+            askedForUndecidedTypes = true
             auth = .authorized
             // Record the current read and share sets — see `requestNewAuthorizationTypesIfNeeded`.
             persistAuthorizationTypeSignature(rewindHistory: true)
@@ -393,6 +409,16 @@ final class HealthKitBridge: ObservableObject {
         enableLiveDelivery()
     }
 
+    /// The share status of every write type, read off the main actor: each is a synchronous round trip to healthd.
+    private func writeStatuses() async -> (granted: Bool, pending: Bool, everyUndecided: Bool) {
+        let store = self.store, types = writeTypes
+        return await Task.detached(priority: .userInitiated) {
+            let statuses = types.map { store.authorizationStatus(for: $0) }
+            return (statuses.contains(.sharingAuthorized), statuses.contains(.notDetermined),
+                    statuses.allSatisfy { $0 == .notDetermined })
+        }.value
+    }
+
     /// Resume a prior grant on launch without re-prompting. `auth` is a fresh `.unknown` every
     /// process (the bridge isn't persisted), so a user who already enabled Apple Health would
     /// otherwise have to re-tap "Enable" each session before the scenePhase sync runs. HealthKit
@@ -407,14 +433,12 @@ final class HealthKitBridge: ObservableObject {
         // Each status read is a synchronous round trip to healthd; off the main actor, so a slow daemon
         // on launch leaves the UI responsive instead of frozen.
         // The not-determined probe below is read in the same pass, for the same reason.
-        let store = self.store, types = writeTypes
-        let (granted, newTypesPending) = await Task.detached(priority: .userInitiated) {
-            let statuses = types.map { store.authorizationStatus(for: $0) }
-            return (statuses.contains(.sharingAuthorized), statuses.contains(.notDetermined))
-        }.value
+        let (granted, newTypesPending, everyUndecided) = await writeStatuses()
         // Another caller may have resolved `auth` while this one waited.
         guard auth == .unknown else { return }
-        if granted || UserDefaults.standard.string(forKey: Self.readTypeSignatureKey) != nil {
+        if HealthConnectionPolicy.resumes(
+            anyWriteGranted: granted, everyWriteUndecided: everyUndecided,
+            askedBefore: UserDefaults.standard.string(forKey: Self.readTypeSignatureKey) != nil) {
             auth = .authorized
             // A returning user who already granted access should get the live stream re-armed for this
             // process. enableLiveDelivery is idempotent (HealthKit dedups observers + background
@@ -443,6 +467,7 @@ final class HealthKitBridge: ObservableObject {
             let readGrew = UserDefaults.standard.string(forKey: HealthKitBridge.readTypeSignatureKey)
                 != authorizationTypeSignature
             if (newTypesPending || readGrew), UIApplication.shared.applicationState == .active {
+                askedForUndecidedTypes = true
                 Task {
                     do {
                         try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
@@ -881,6 +906,7 @@ final class HealthKitBridge: ObservableObject {
         guard stepsReadOk != .failed else {
             lastSyncDays = 0
             reportFailure(nil, detail: String(localized: "Steps"), owing: .sync)
+            writeDespiteFailedRead(repairingHistory: repairingHistory)
             return refuse(.stepsUnreadable)
         }
         let activeEnergyBurnedRead = await collectPreferredCumulative(.activeEnergyBurned, unit: .kilocalorie(), start: start, end: end) { day, v in
@@ -982,6 +1008,7 @@ final class HealthKitBridge: ObservableObject {
         guard failedReads.isEmpty else {
             lastSyncDays = 0
             reportFailure(nil, detail: failedReads.joined(separator: ", "), owing: .sync)
+            writeDespiteFailedRead(repairingHistory: repairingHistory)
             return refuse(.readsFailed, failedReads.joined(separator: ","))
         }
 
@@ -1040,6 +1067,7 @@ final class HealthKitBridge: ObservableObject {
         guard let workoutImport = await collectWorkouts(start: start, end: end) else {
             lastSyncDays = 0
             reportFailure(nil, detail: String(localized: "Workouts"), owing: .sync)
+            writeDespiteFailedRead(repairingHistory: repairingHistory)
             return refuse(.workoutsUnreadable)
         }
         let workoutRows = workoutImport.rows
@@ -1327,16 +1355,26 @@ final class HealthKitBridge: ObservableObject {
             return true
         }
         syncing = true
+        let afterFailedRead = writeBackFollowsFailedRead
+        writeBackFollowsFailedRead = false
         defer { finishHealthPass() }
         guard let store = await repo.storeHandle() else { return false }
         do {
             try await writeBack(whoopStore: store)
-            lastError = nil
+            if !afterFailedRead { lastError = nil }
             return true
         } catch {
             reportFailure(error, owing: .writeBack)
             return false
         }
+    }
+
+    /// A pass that could not read Health still writes the strap's own values: the two have nothing to do with
+    /// each other, and a read that keeps failing must not keep the strap's data out of Health.
+    private func writeDespiteFailedRead(repairingHistory: Bool) {
+        guard !repairingHistory else { return }
+        writeBackPending = true
+        writeBackFollowsFailedRead = true
     }
 
     /// Release the single-flight gate and service one coalesced fresh-data signal. Scheduling a new task

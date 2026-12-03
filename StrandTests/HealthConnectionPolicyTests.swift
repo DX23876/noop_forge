@@ -1,0 +1,32 @@
+import XCTest
+@testable import Strand
+
+final class HealthConnectionPolicyTests: XCTestCase {
+    func testAnAskedButNeverDecidedInstallIsNotConnected() {
+        XCTAssertFalse(HealthConnectionPolicy.resumes(anyWriteGranted: false, everyWriteUndecided: true, askedBefore: true))
+        XCTAssertFalse(HealthConnectionPolicy.requestConnects(everyWriteUndecided: true))
+    }
+
+    func testAReadOnlyDecisionStaysConnected() {
+        // Every write declined: decided, so the reads may have been allowed.
+        XCTAssertTrue(HealthConnectionPolicy.resumes(anyWriteGranted: false, everyWriteUndecided: false, askedBefore: true))
+        XCTAssertTrue(HealthConnectionPolicy.requestConnects(everyWriteUndecided: false))
+    }
+
+    func testOneGrantedWriteResumesEvenWithoutARecord() {
+        XCTAssertTrue(HealthConnectionPolicy.resumes(anyWriteGranted: true, everyWriteUndecided: false, askedBefore: false))
+        XCTAssertFalse(HealthConnectionPolicy.resumes(anyWriteGranted: false, everyWriteUndecided: false, askedBefore: false))
+    }
+
+    func testUndecidedTypesAskOnceALaunchAndOnlyOnScreen() {
+        func asks(_ foreground: Bool, _ changed: Bool, _ undecided: Bool, _ asked: Bool) -> Bool {
+            HealthConnectionPolicy.asksAgain(inForeground: foreground, typeListChanged: changed,
+                                             healthReportsUndecided: undecided, askedThisLaunch: asked)
+        }
+        XCTAssertTrue(asks(true, false, true, false))
+        XCTAssertFalse(asks(true, false, true, true))
+        XCTAssertFalse(asks(false, true, true, false))
+        XCTAssertTrue(asks(true, true, false, true))
+        XCTAssertFalse(asks(true, false, false, false))
+    }
+}
