@@ -922,6 +922,23 @@ extension WhoopStore {
         }
     }
 
+    /// Rows per decoded stream table as each table's highest rowid, keyed as `storageRowCounts()`.
+    ///
+    /// One index seek per table instead of a full scan. On a 5.3 GB store (an owner's iPhone, 2026-11-30)
+    /// the exact counts took 34 seconds on a Mac, and the Test Centre report waited for them before it
+    /// showed anything, so "Report a bug with my log" looked like it did nothing. The raw tables are
+    /// append-mostly rowid tables, so the highest rowid equals the count until rows are deleted and stays
+    /// an upper bound after; a footprint diagnostic needs the order of magnitude, not the last row.
+    public func storageRowEstimates() async throws -> [String: Int] {
+        try syncRead { db in
+            var out: [String: Int] = [:]
+            for (key, table) in Self.rawTableKeys {
+                if let n = try? Int.fetchOne(db, sql: "SELECT COALESCE(MAX(rowid), 0) FROM \(table)") { out[key] = n }
+            }
+            return out
+        }
+    }
+
     /// Estimated payload bytes per decoded stream table, keyed as `storageRowCounts()` keys.
     ///
     /// #1911 asks which table holds a multi-gigabyte database, and row counts alone cannot answer it: the

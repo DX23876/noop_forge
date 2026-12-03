@@ -96,7 +96,7 @@ public final class DailyAnalysis {
     private let dayCycleWorker = DayCycleIntelligenceIntegration()
 
     let repo: any AnalysisDataServices
-    private let profile: any AnalysisProfileSource
+    let profile: any AnalysisProfileSource
     /// The CANONICAL id under whose `-noop` sibling this engine WRITES the computed daily rows, and from
     /// which it reads the imported-only baseline (`hist`). STABLE on "my-whoop", it must NOT follow the
     /// active strap, or a remove+re-add would orphan the computed history banked under the canonical id
@@ -105,7 +105,7 @@ public final class DailyAnalysis {
     /// below) and pulls each day's raw under the resolved owner, then persists the result to this STABLE
     /// canonical `-noop` sibling. The Repository's union read then surfaces both the canonical computed
     /// history and the active strap's live data together. So this never moves after construction.
-    private let deviceId: String
+    let deviceId: String
 
     public var results: [Computed] = [] { willSet { observation.willChange() } }      // newest first
     public var computing = false { willSet { observation.willChange() } }

@@ -211,6 +211,20 @@ enum CoreAnalysisMaintenance {
             // handing history over, as every other pass does.
             ShadowSession.send(.analyze(profile, settings))
             return #"{"started":true}"#
+        case "analysis.applyMaxHeartRateRecent":
+            // The wearer's max heart rate put over the last 21 days (`MaxHeartRateHistory`), then the recent pass:
+            // the rewritten journal changes those days' signatures, so the pass scores them again.
+            guard let (profile, settings) = request(args) else { return #"{"error":"invalid"}"# }
+            guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }
+            guard AnalysisMaintenanceState.begin(.recent) else { return #"{"started":false,"reason":"busy"}"# }
+            let fromDay = MaxHeartRateHistory.firstDay(now: Date(), offsetSec: TimeZone.current.secondsFromGMT())
+            guard await MaxHeartRateHistory.apply(store: store, deviceId: ShadowSession.activeDeviceId,
+                                                  value: profile.hrMaxOverride, fromDay: fromDay) else {
+                AnalysisMaintenanceState.finish(failure: "maxHeartRateNotStored")
+                return #"{"started":false,"reason":"store"}"#
+            }
+            ShadowSession.send(.analyze(profile, settings))
+            return #"{"started":true}"#
         case "analysis.refreshToday":
             guard let (profile, settings) = request(args) else { return #"{"error":"invalid"}"# }
             guard let (store, _) = ShadowSession.storeAndPath else { return #"{"error":"noStore"}"# }

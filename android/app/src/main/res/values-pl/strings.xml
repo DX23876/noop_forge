@@ -4238,7 +4238,6 @@
     <string name="forge_energy_logged_of">Zapisano %1$d z %2$d dni</string>
     <string name="forge_energy_basal">Podstawowa przemiana materii</string>
     <string name="forge_energy_kcal_day">%1$d kcal/dzień</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d kcal/dzień</string>
     <string name="forge_energy_how_active">Jak aktywny jest zwykły dzień?</string>
     <string name="forge_energy_basal_formula">Formuła podstawowa</string>
     <string name="forge_energy_needs_bodyfat">Wymaga wartości tkanki tłuszczowej</string>
@@ -8657,4 +8656,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="tc_imu_stopped">Zatrzymano, luki uzupełniane z historii opaski</string>
     <string name="tc_imu_receiving">Odbieranie pakietów IMU (typ %1$s)</string>
     <string name="tc_imu_write_failed">Błąd zapisu: %1$s</string>
+    <string name="forge_max_hr_history_action">Użyj dla ostatnich 21 dni</string>
+    <string name="forge_max_hr_history_title">Użyć tego tętna maksymalnego dla ostatnich 21 dni?</string>
+    <string name="forge_max_hr_history_body">Nowe tętno maksymalne zwykle obowiązuje od dziś. To przelicza Effort, strefy i treningi z ostatnich 21 dni przy %1$d bpm. Surowe dane i Twoje poprawki pozostają bez zmian.</string>
+    <string name="forge_energy_digestion_in_burn">Trawienie: około %1$d kcal dziennie, już wliczone w spalanie</string>
 </resources>

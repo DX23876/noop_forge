@@ -49,7 +49,7 @@ on:
         required: false
         default: release
       ref:
-        description: "Branch, tag or FULL 40-character commit sha to build (default main); a short sha fails the checkout"
+        description: "Branch, tag or FULL 40-character commit sha to build (default main); to attach, it must be the release tag's commit, so pass the tag itself"
         required: false
         default: main
 
@@ -200,6 +200,17 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$TAG" ] || { echo "::error::no release tag given"; exit 1; }
+          # The APK joins a release only when it was built from the commit that release names. On
+          # 2026-11-28 a hand dispatch built feature/training-load-phase2 (5816350) and attached it to
+          # testing-latest, whose title and tag said a4aa0ab: testers installed an unmerged branch under
+          # another build's name. The tag's commit is the release's own statement of what it carries.
+          git fetch --quiet --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+          TAGGED=$(git rev-parse "refs/tags/$TAG^{commit}")
+          BUILT=$(git rev-parse HEAD)
+          if [ "$TAGGED" != "$BUILT" ]; then
+            echo "::error::built ${BUILT:0:7} but release $TAG is tagged at ${TAGGED:0:7}; dispatch again with ref=$TAGGED"
+            exit 1
+          fi
           SUMS="${FILE%.apk}.sha256"
           (cd "$(dirname "$FILE")" && sha256sum "$(basename "$FILE")") > "$SUMS"
           cat "$SUMS"

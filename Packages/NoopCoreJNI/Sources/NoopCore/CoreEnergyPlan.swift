@@ -74,16 +74,10 @@ enum CoreEnergyPlan {
         let nutrition = await NutritionReads.nutritionByDay(store: reader.store,
             from: StoreReader.localDayKey(now.addingTimeInterval(-Double(windowDays) * 86_400)), to: today)
         let intake = nutrition.compactMapValues(\.calories)
-        let thermic = intake.compactMap { day, kcal in
-            EnergyPlanning.thermicEffect(intakeKcal: kcal, proteinG: nutrition[day]?.proteinG,
-                                         carbsG: nutrition[day]?.carbsG, fatG: nutrition[day]?.fatG)
-        }
         let todayNutrition = nutrition[today]
         let todaySummary = summaries.last { $0.day == today }
         let todayBalance = EnergyPlanning.dailyBalance(
             intakeKcal: todayNutrition?.calories,
-            thermicKcal: EnergyPlanning.thermicEffect(intakeKcal: todayNutrition?.calories, proteinG: todayNutrition?.proteinG,
-                                                      carbsG: todayNutrition?.carbsG, fatG: todayNutrition?.fatG),
             projectedBurnKcal: todaySummary?.projectedTotalBurn, projectedBurnRange: todaySummary?.projectedRangeKcal)
 
         let measuredBasal = settings.measuredBasal
@@ -112,7 +106,7 @@ enum CoreEnergyPlan {
             balanceIntakeDays: balance?.intakeDays,
             balanceKcal: balance?.estimatedDailyKcal, balanceLowKcal: balance?.lowerBoundKcal, balanceHighKcal: balance?.upperBoundKcal,
             balanceConfidence: balance.map { "\($0.confidence)" }, balanceWindowDays: balance?.windowDays,
-            intakeDays: intake.count, thermicEffectKcal: thermic.isEmpty ? nil : thermic.reduce(0, +) / Double(thermic.count),
+            intakeDays: intake.count, thermicEffectKcal: Digestion.dailyMean(summaries, before: today),
             todayIntakeKcal: todayNutrition?.calories, todayProteinG: todayNutrition?.proteinG,
             todayCarbsG: todayNutrition?.carbsG, todayFatG: todayNutrition?.fatG,
             todayProjectedBurnKcal: todaySummary?.projectedTotalBurn,

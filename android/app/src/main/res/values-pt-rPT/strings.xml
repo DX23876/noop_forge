@@ -4212,7 +4212,6 @@
     <string name="forge_energy_logged_of">%1$d de %2$d dias registados</string>
     <string name="forge_energy_basal">Taxa basal</string>
     <string name="forge_energy_kcal_day">%1$d kcal/dia</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d kcal/dia</string>
     <string name="forge_energy_how_active">Como é um dia normal?</string>
     <string name="forge_energy_basal_formula">Fórmula basal</string>
     <string name="forge_energy_needs_bodyfat">Precisa de um valor de gordura corporal</string>
@@ -8586,4 +8585,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="tc_imu_stopped">Parado, a preencher falhas com o histórico da pulseira</string>
     <string name="tc_imu_receiving">A receber pacotes IMU (tipo %1$s)</string>
     <string name="tc_imu_write_failed">Falha ao escrever: %1$s</string>
+    <string name="forge_max_hr_history_action">Usar nos últimos 21 dias</string>
+    <string name="forge_max_hr_history_title">Usar esta frequência cardíaca máxima nos últimos 21 dias?</string>
+    <string name="forge_max_hr_history_body">Uma nova frequência cardíaca máxima conta normalmente a partir de hoje. Isto recalcula o Effort, as zonas e os treinos dos últimos 21 dias com %1$d bpm. Os dados em bruto e as suas correções ficam inalterados.</string>
+    <string name="forge_energy_digestion_in_burn">Digestão: cerca de %1$d kcal por dia, já incluídas no gasto</string>
 </resources>

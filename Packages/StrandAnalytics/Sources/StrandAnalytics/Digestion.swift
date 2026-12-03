@@ -28,4 +28,13 @@ public enum Digestion {
         let other = max(0, total - macros)
         return protein * proteinShare + carbs * carbShare + fat * fatShare + other * otherShare
     }
+
+    /// What digestion cost on an average finished day of `summaries`, the figure the energy plan shows beside the burn.
+    /// It reads the summaries' own digestion share (`DailyEnergySummary.digestionBurnedSoFar`), the part of the burn the
+    /// day was priced with, so the page can say what digestion is worth without counting it a second time. Today is
+    /// left out, being still in progress; nil without a finished day that carries a digestion share.
+    public static func dailyMean(_ summaries: [DailyEnergySummary], before today: String) -> Double? {
+        let values = summaries.filter { $0.day < today }.compactMap(\.digestionBurnedSoFar).filter(\.isFinite)
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
 }

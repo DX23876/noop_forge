@@ -421,7 +421,7 @@ struct EnergyPlanView: View {
                         Text("≈\(Int(thermic.rounded())) kcal/day").font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.textPrimary).monospacedDigit()
                     }
-                    Text("Digesting food burns energy too — roughly a tenth of what you eat, more on a high-protein day. No band measures it, so it is counted here against your food rather than in the burn figures above.")
+                    Text("Digesting food burns energy too, roughly a tenth of the day, more on a high-protein day. It is already part of the burn figures above, so it is shown here and not added again.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -521,9 +521,6 @@ struct EnergyPlanView: View {
                     Divider().background(StrandPalette.hairline)
                     verdictRow(balance)
                     row("Burn, projected", kcal(balance.projectedBurnKcal))
-                    if balance.thermicKcal > 0 {
-                        row("Digesting food", kcal(balance.thermicKcal))
-                    }
                     if let target = model.targetDailyKcal {
                         row("Your target", signed(target))
                     }

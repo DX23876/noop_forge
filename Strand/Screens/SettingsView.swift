@@ -388,6 +388,8 @@ private struct SettingsPageContent: View, Equatable {
     /// The Profile card opens read-only: its values feed zones, calories and baselines, and a stray tap
     /// on a stepper while scrolling changed them silently. "Edit" unlocks the controls, "Done" locks them.
     @State private var profileEditing = false
+    /// Asks before the max heart rate is put over the last 21 days (`MaxHeartRateHistory`).
+    @State private var confirmingMaxHeartRateHistory = false
     /// True when the newest energy day priced workouts from the formula for a body it was not fitted
     /// on (`PeakMETResolver.measurementAdvised`), so the VO₂max field suggests a measurement.
     @State private var vo2maxFormulaHint = false
@@ -776,7 +778,25 @@ private struct SettingsPageContent: View, Equatable {
                             .foregroundStyle(profile.hrMaxOverride > 0
                                              ? StrandPalette.accent
                                              : StrandPalette.textTertiary)
+                        // A changed value counts from today on. A wrong one has to reach the workouts it
+                        // already scored, so the wearer can put it over the last 21 days. Only a value they set:
+                        // on automatic each past day keeps its own measured level, whatever the dialog would name.
+                        if profileEditing && profile.hrMaxOverride > 0 {
+                            Button("Use for the last 21 days") { confirmingMaxHeartRateHistory = true }
+                                .font(StrandFont.footnote)
+                                .buttonStyle(.plain)
+                                .foregroundStyle(StrandPalette.accent)
+                        }
                     }
+                }
+                .confirmationDialog("Use this max heart rate for the last 21 days?",
+                                    isPresented: $confirmingMaxHeartRateHistory, titleVisibility: .visible) {
+                    Button("Recalculate") {
+                        Task { _ = await model.intelligence.applyMaxHeartRateToRecentDays() }
+                    }
+                    Button("Cancel", role: .cancel) { }
+                } message: {
+                    Text("A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with \(profile.hrMax) bpm. Raw data and your corrections stay unchanged.")
                 }
                 rowDivider
                 // The aerobic capacity the energy model scales workouts to (`PeakMETResolver`). Empty is

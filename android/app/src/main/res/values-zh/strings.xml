@@ -4177,7 +4177,6 @@
     <string name="forge_energy_logged_of">已记录 %1$d/%2$d 天</string>
     <string name="forge_energy_basal">基础代谢率</string>
     <string name="forge_energy_kcal_day">%1$d 千卡/天</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d 千卡/天</string>
     <string name="forge_energy_how_active">平常的一天有多活跃？</string>
     <string name="forge_energy_basal_formula">基础代谢公式</string>
     <string name="forge_energy_needs_bodyfat">需要体脂数值</string>
@@ -8526,4 +8525,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="tc_imu_stopped">已停止，正在用手环历史补全空缺</string>
     <string name="tc_imu_receiving">正在接收 IMU 数据包（类型 %1$s）</string>
     <string name="tc_imu_write_failed">写入失败：%1$s</string>
+    <string name="forge_max_hr_history_action">用于最近 21 天</string>
+    <string name="forge_max_hr_history_title">将此最大心率用于最近 21 天？</string>
+    <string name="forge_max_hr_history_body">新的最大心率通常从今天起生效。这会以 %1$d 次/分重新计算最近 21 天的 Effort、心率区间和训练。原始数据和你的修正保持不变。</string>
+    <string name="forge_energy_digestion_in_burn">消化食物：每天约 %1$d 千卡，已包含在消耗中</string>
 </resources>

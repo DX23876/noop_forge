@@ -4256,7 +4256,6 @@
     <string name="forge_energy_logged_of">%1$d days logged out of %2$d</string>
     <string name="forge_energy_basal">Basal rate</string>
     <string name="forge_energy_kcal_day">%1$d kcal/day</string>
-    <string name="forge_energy_approx_kcal_day">≈%1$d kcal/day</string>
     <string name="forge_energy_how_active">How active is an ordinary day?</string>
     <string name="forge_energy_basal_formula">Basal formula</string>
     <string name="forge_energy_needs_bodyfat">Needs a body-fat reading</string>
@@ -8635,4 +8634,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="tc_imu_stopped">Stopped, filling gaps from the strap\'s history</string>
     <string name="tc_imu_receiving">Receiving IMU packets (type %1$s)</string>
     <string name="tc_imu_write_failed">Write failed: %1$s</string>
+    <string name="forge_max_hr_history_action">Use for the last 21 days</string>
+    <string name="forge_max_hr_history_title">Use this max heart rate for the last 21 days?</string>
+    <string name="forge_max_hr_history_body">A new max heart rate normally counts from today. This recalculates Effort, zones and workouts of the last 21 days with %1$d bpm. Raw data and your corrections stay unchanged.</string>
+    <string name="forge_energy_digestion_in_burn">Digesting food: about %1$d kcal a day, already part of the burn</string>
 </resources>
