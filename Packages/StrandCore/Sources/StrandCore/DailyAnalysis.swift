@@ -2175,6 +2175,9 @@ public final class DailyAnalysis {
             // D1: per-day reuse-miss reasons, carried out and replayed on the main actor (the sink is
             // main-actor bound), same pattern as `skippedDayLines`. Empty when reuse was not attempted.
             var reuseMissesByDay: [(day: String, misses: [String])] = []
+            // The day after this one is derived again for its own inputs, so this day's cycle is counted again up to
+            // the new onset. Detected workouts are not stored, so a kept day could not bring its own to that count.
+            var newerDayMoved = false
             // The FIRST day that missed on the signature, with the signature it had stored. The day
             // rides along because the signature is no longer wholly pass-global: every field except
             // `weight` holds for the whole window, `weight` is that day's own. Rebuilding the current
@@ -2233,11 +2236,18 @@ public final class DailyAnalysis {
                 // A repair/import caller may know the exact UTC span it changed. Preserve all existing
                 // reconciliation semantics while avoiding raw-stream reads for days whose read window
                 // cannot intersect that span. A missing persisted row still falls through and scans.
+                let bringsWorkouts = newerDayMoved && (persistedRowsByDay[day]?.exerciseCount ?? 0) > 0
+                newerDayMoved = false
                 if let affectedUTCInterval,
                    (to < affectedUTCInterval.lowerBound || from >= affectedUTCInterval.upperBound),
                    persistedRowsByDay[day] != nil {
-                    reusedDays.append(day)
-                    continue
+                    if !bringsWorkouts {
+                        reusedDays.append(day)
+                        continue
+                    }
+                    reuseMissesByDay.append((day: day, misses: [Self.newerDayMovedMiss]))
+                } else if affectedUTCInterval != nil {
+                    newerDayMoved = true
                 }
 
                 // I2: pick the single device that owns this day, and read ITS streams below. With one device
@@ -2286,19 +2296,22 @@ public final class DailyAnalysis {
                                                          scoringVersion: scoringVersion,
                                                          semanticSignature: semanticSignature(day))
                         let misses = stored.reuseMisses(current)
-                        if misses.isEmpty {
+                        if misses.isEmpty, !bringsWorkouts {
                             reusedDays.append(day)
                             continue
                         }
                         if misses.contains(.semanticSignature), firstSemanticMismatch == nil {
                             firstSemanticMismatch = (day: day, stored: stored.semanticSignature ?? "")
                         }
-                        reuseMissesByDay.append((day: day, misses: misses.map(\.rawValue)))
+                        newerDayMoved = !misses.isEmpty
+                        reuseMissesByDay.append((day: day, misses: misses.isEmpty ? [Self.newerDayMovedMiss]
+                                                                                  : misses.map(\.rawValue)))
                     } else {
                         // Not a condition mismatch: there was nothing to compare against. Recorded
                         // separately so it can never be mistaken for a real invalidation.
                         let why = probe == nil ? "noProbe"
                             : (storedFingerprints[day] == nil ? "noStoredFingerprint" : "noPersistedRow")
+                        newerDayMoved = true
                         reuseMissesByDay.append((day: day, misses: [why]))
                     }
                 }
@@ -3036,6 +3049,8 @@ public final class DailyAnalysis {
         // because each of them deletes-then-reinserts and a reused day has nothing to re-insert.
         let scannedDays = Set(scanned.map { $0.result.daily.day })
         let reusedDaySet = Set(reusedDays)
+        // A day derived again only to bring its detected workouts did not move, so the day before it keeps its cycle.
+        let unmovedDays = reusedDaySet.union(reuseMissesByDay.filter { $0.misses == [Self.newerDayMovedMiss] }.map(\.day))
         host.diagnostic("re-score: scanned \(scannedDays.count) day(s), reused \(reusedDays.count) "
             + "unchanged day(s) from their stored scores", domain: nil)
         // The energy model prices buckets by this pass's sleep sessions and workouts, which are written to
@@ -3305,7 +3320,7 @@ public final class DailyAnalysis {
                     sleeps: night.cachedSleep,
                     workouts: night.workouts,
                     owner: resolvedScoreOwnerByDay[night.daily.day] ?? regActiveId,
-                    reused: reusedDaySet.contains(night.daily.day),
+                    reused: unmovedDays.contains(night.daily.day),
                     effortRestingHR: effortRestingHRByDay[night.daily.day])
             },
             editedRows: editedRows,
@@ -4959,6 +4974,9 @@ public final class DailyAnalysis {
         guard let d = dayKeyParser.date(from: day) else { return nil }
         return Int(d.timeIntervalSince1970) - offsetSec
     }
+
+    /// Why an unmoved day is derived again (see `newerDayMoved` in the scan).
+    nonisolated static let newerDayMovedMiss = "newerDayMoved"
 
     /// The OLDEST day key a `maxDays` scan window covers, as the store's `yyyy-MM-dd` text key. The scan
     /// walks `offset in 0..<maxDays` back from `nowLocalMidnight`, so the oldest day is `maxDays - 1` days

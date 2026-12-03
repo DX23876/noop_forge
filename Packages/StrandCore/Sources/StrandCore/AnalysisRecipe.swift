@@ -327,6 +327,9 @@ public enum AnalysisRecipe {
     // AI-40 also carries (2026-12-03, DX23876/noop#80): a workout's own Effort asks for five minutes of heart rate
     // instead of ten (`StrainScorer.hasEnoughHeartRate`, `WorkoutHeartRateFill.minimumCoveredMinutes`). A day's
     // Effort and the cardio load keep ten. The rebuild's fill pass scores the short sessions that qualify now.
+    // AI-40 also carries (2026-12-03, fork): the day before a day derived again lost its detected workouts from its
+    // exercise count and Effort, because a kept day brings no detected bouts to the cycle that is counted again.
+    // Such a day is now derived again with it. The full rebuild scores every affected day again.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

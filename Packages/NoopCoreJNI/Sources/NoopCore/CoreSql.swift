@@ -73,7 +73,11 @@ enum CoreSql {
     /// Runs every statement in one write transaction; `{"changes": [...], "rowids": [...]}` per statement, or an
     /// error, in which case nothing was written.
     static func exec(_ args: [String: Any]) async -> String {
-        guard let writer = ShadowSession.storeAndPath?.0.registryWriter else { return #"{"error":"noStore"}"# }
+        guard let store = ShadowSession.storeAndPath?.0 else { return #"{"error":"noStore"}"# }
+        return await exec(args, in: store.registryWriter)
+    }
+
+    static func exec(_ args: [String: Any], in writer: any DatabaseWriter) async -> String {
         let raw = args["statements"] as? [[String: Any]] ?? []
         let statements = raw.compactMap(statement)
         guard !statements.isEmpty, statements.count == raw.count else { return #"{"error":"invalid"}"# }
