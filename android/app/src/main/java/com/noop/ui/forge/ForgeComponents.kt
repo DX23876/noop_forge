@@ -259,8 +259,16 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
  */
 @Stable
 class ForgeOverlay {
-    internal var page by mutableStateOf<(@Composable () -> Unit)?>(null)
-    internal var dismiss: () -> Unit = {}
+    /** One open page. Pages stack: a page opened from another lies over it, and closing it shows the one below. */
+    private class Entry(val page: @Composable () -> Unit, val dismiss: () -> Unit)
+
+    // A single slot let the page opened second (ECG from Heart and vitals) replace the first, and its closing
+    // emptied the slot, so Back from ECG landed on the Health tab instead of the area it came from (2026-12-02).
+    private val entries = androidx.compose.runtime.mutableStateListOf<Entry>()
+    internal val page: (@Composable () -> Unit)? get() = entries.lastOrNull()?.page
+    internal fun dismiss() { entries.lastOrNull()?.dismiss?.invoke() }
+    internal fun open(page: @Composable () -> Unit, dismiss: () -> Unit): Any = Entry(page, dismiss).also { entries.add(it) }
+    internal fun close(token: Any) { entries.remove(token) }
 }
 
 val LocalForgeOverlay = staticCompositionLocalOf { ForgeOverlay() }
@@ -314,9 +322,8 @@ fun ForgeOverlayPage(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val page by rememberUpdatedState(content)
     val dismiss by rememberUpdatedState(onDismiss)
     DisposableEffect(overlay) {
-        overlay.page = { page() }
-        overlay.dismiss = { dismiss() }
-        onDispose { overlay.page = null }
+        val token = overlay.open(page = { page() }, dismiss = { dismiss() })
+        onDispose { overlay.close(token) }
     }
 }
 
