@@ -50,6 +50,18 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
         XCTAssertEqual(60000.0 / mean, 109, accuracy: 3)
     }
 
+    func testRealWhoop4QualityMotionAndCoarseTemp() {
+        // The real worn record: two R-R at full beat confidence, awake motion, coarse temperature 28.0 °C.
+        let p = parseFrame(bytes(realV24Hex)).parsed
+        XCTAssertEqual(p["beat_confidence"]?.intValue, 255)
+        XCTAssertEqual(p["coarse_temp"]?.intValue, 280)
+        guard case .double(let m)? = p["motion_intensity"] else { return XCTFail("motion_intensity must be .double") }
+        XCTAssertEqual(m, 0.013276338577270508)
+        // gravity2 is a byte-identical copy of gravity; "skin_contact" is the top byte of the f32 @52 (4.0 here).
+        XCTAssertEqual(p["gravity2_x"], p["gravity_x"]); XCTAssertEqual(p["gravity2_z"], p["gravity_z"])
+        XCTAssertEqual(p["skin_contact"]?.intValue, 64)
+    }
+
     func testRealWhoop4GravityIsUnitVector() {
         let p = parseFrame(bytes(realV24Hex)).parsed
         guard case .double(let gx)? = p["gravity_x"],
