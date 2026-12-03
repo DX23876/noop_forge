@@ -5,15 +5,15 @@ NOOP Forge is a free project built in spare time, an independent fork of
 [FAQ](docs/FAQ.md#help-bug-reports-and-support) explains the channels below in more detail.
 
 - **❓ First stop → the [FAQ](docs/FAQ.md)** and the wiki's
-  [Troubleshooting](https://github.com/DX23876/noop/wiki/Troubleshooting) (pairing, sync, "no data")
-  and [WHOOP 5.0 / MG status](https://github.com/DX23876/noop/wiki/WHOOP-5.0-and-MG-Status) pages.
+  [Troubleshooting](https://github.com/DX23876/noop_forge/wiki/Troubleshooting) (pairing, sync, "no data")
+  and [WHOOP 5.0 / MG status](https://github.com/DX23876/noop_forge/wiki/WHOOP-5.0-and-MG-Status) pages.
   Most questions are answered there.
 - **💬 Questions, setup help, "is this normal?" → [Discord](https://discord.com/invite/wKgyqVdjrP)** or
-  [GitHub Discussions](https://github.com/DX23876/noop/discussions).
-- **💡 Ideas and feature requests → [GitHub Discussions](https://github.com/DX23876/noop/discussions).**
-- **🐞 A confirmed bug → a [GitHub issue](https://github.com/DX23876/noop/issues/new/choose)** with the
+  [GitHub Discussions](https://github.com/DX23876/noop_forge/discussions).
+- **💡 Ideas and feature requests → [GitHub Discussions](https://github.com/DX23876/noop_forge/discussions).**
+- **🐞 A confirmed bug → a [GitHub issue](https://github.com/DX23876/noop_forge/issues/new/choose)** with the
   bug template (Android testing builds have their own form). Search the
-  [existing issues](https://github.com/DX23876/noop/issues?q=is%3Aissue) first. Include the **NOOP
+  [existing issues](https://github.com/DX23876/noop_forge/issues?q=is%3Aissue) first. Include the **NOOP
   version**, **platform** and **strap model**, plus a **strap log**: NOOP runs entirely on your device,
   so without one a real fault usually cannot be told apart from a setup detail.
   - iPhone, iPad and Mac: Settings → **Connection diagnostics** → *Strap log* → **Save…** or **Copy**

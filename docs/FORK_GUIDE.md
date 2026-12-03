@@ -168,7 +168,7 @@ The fork runs the macOS workflows only around a release, which changes what vali
 fork. The Actions tab then shows "Workflows on this fork have been disabled" with a button to enable them
 again, while Settings › Actions still reads enabled; only the owner can press it. While no runs appear, a
 push to `main` is checked only by `Tools/local-tests.sh`, the `Tools/` Python tests and the local i18n
-audit; check `gh run list -R DX23876/noop --commit <sha>` before calling anything green. (The weekly
+audit; check `gh run list -R DX23876/noop_forge --commit <sha>` before calling anything green. (The weekly
 schedules ran on Monday 2026-11-02 and were next due on 2026-11-09.)
 
 **`StrandTests` runs in exactly one place in CI** — `app-build.yml`'s macOS leg. Since a push to `main` no longer triggers it, a change to app-target Swift is built for macOS and iOS and its `StrandTests` run **locally before the push**; a release runs the workflow as its gate. `Test Strand` is a later
@@ -182,7 +182,7 @@ plus, for any app or package change, the macOS `StrandTests` and the iOS build, 
 it records the tree hash in the git dir. A push to `main` that changes app code, a package or `project.yml`
 is refused without a record for exactly that tree; `NOOP_SKIP_LOCAL_TESTS=1` skips the check on purpose.
 
-**Always pass `-R DX23876/noop` to `gh`, or check what it resolved to.** This clone has two remotes
+**Always pass `-R DX23876/noop_forge` to `gh`, or check what it resolved to.** This clone has two remotes
 and no `gh repo set-default`, so a bare `gh run list` silently answers about **`ryanbr/noop`** —
 where `app-build.yml` is disabled and the last run is old. Reading the upstream answer as the fork's
 is an easy and very misleading mistake.

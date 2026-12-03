@@ -169,7 +169,7 @@ import com.noop.update.UpdateWatch
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private const val ISSUES_URL = "https://github.com/DX23876/noop/issues"
+private const val ISSUES_URL = "https://github.com/DX23876/noop_forge/issues"
 
 /**
  * The Forge Settings pages, as the iOS hub lists them (`SettingsPage`): title, subtitle and icon. [hosted] marks the

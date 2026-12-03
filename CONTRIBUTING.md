@@ -91,7 +91,7 @@ secrets, no release. The table is the source of truth, deliberately — the sect
 replaced led with a count, and a count in prose is what goes stale while the list below it
 looks fine.
 
-> **Fork note:** no GitHub Actions run has started on `DX23876/noop` since 2026-11-02, and in this
+> **Fork note:** no GitHub Actions run has started on `DX23876/noop_forge` since 2026-11-02, and in this
 > fork Swift Packages CI runs only on demand; the table describes the workflow triggers, not what
 > ran. See "CI actually runs here" in [`docs/FORK_GUIDE.md`](docs/FORK_GUIDE.md).
 

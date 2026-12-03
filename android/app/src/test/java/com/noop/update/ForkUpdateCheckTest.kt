@@ -11,7 +11,7 @@ import org.junit.Test
  */
 class ForkUpdateCheckTest {
     private fun release(tag: String, assets: List<String>, draft: Boolean = false, prerelease: Boolean = false) =
-        """{"tag_name":"$tag","html_url":"https://github.com/DX23876/noop/releases/tag/$tag",""" +
+        """{"tag_name":"$tag","html_url":"https://github.com/DX23876/noop_forge/releases/tag/$tag",""" +
             """"draft":$draft,"prerelease":$prerelease,"assets":[${assets.joinToString(",") { """{"name":"$it"}""" }}]}"""
 
     @Test

@@ -14,7 +14,7 @@ a run by hand must match the workflow's (so the page survives a dead Actions run
 is only rewritten when something other than `generated` changed.
 
 Usage:
-    gh issue list -R DX23876/noop --state all --limit 300 \
+    gh issue list -R DX23876/noop_forge --state all --limit 300 \
         --json number,title,labels,state,stateReason,createdAt,closedAt > issues.json
     python3 Tools/build_app_feed.py --issues-file issues.json
 """

@@ -196,7 +196,7 @@ If you never build the lane in, your binary cannot call `ouraring.com` — the c
 ### 1.1c Check for updates (metadata only, on by default)
 
 `Strand/System/UpdateChecker.swift` performs an unauthenticated HTTPS GET to
-`https://api.github.com/repos/DX23876/noop/releases/latest` (Android: `com.noop.update.UpdateCheck`, the
+`https://api.github.com/repos/DX23876/noop_forge/releases/latest` (Android: `com.noop.update.UpdateCheck`, the
 releases list on the same repository). The same reader backs the manual **Check for updates** button and
 the **Check automatically** switch under Settings › About, which is **on by default** (`UpdateAvailability.defaultEnabled`)
 and runs at most once a day after onboarding and the terms screen. It sends no health data, database
@@ -254,8 +254,8 @@ history; a separate, confirmed action removes both.
 Settings › **Roadmap** shows what is being built and which problems are already reported. It reads two
 static files from this repository over HTTPS:
 
-- `https://raw.githubusercontent.com/DX23876/noop/main/docs/roadmap.json`, written by hand;
-- `https://raw.githubusercontent.com/DX23876/noop/main/docs/app-feed.json`, generated from the public
+- `https://raw.githubusercontent.com/DX23876/noop_forge/main/docs/roadmap.json`, written by hand;
+- `https://raw.githubusercontent.com/DX23876/noop_forge/main/docs/app-feed.json`, generated from the public
   issues by `Tools/build_app_feed.py`.
 
 Both reads happen **only while the page is open** — no background poll, no check on launch, nothing on
@@ -405,7 +405,7 @@ strap over Bluetooth and to the store on the phone; the core's network code is t
 
 | Path | When | What leaves the phone |
 |---|---|---|
-| Check for updates (`com.noop.update.UpdateCheck`) | Settings button, and at most once a day after onboarding while **Check automatically** is on (the default; switching it off stops the request) | An unauthenticated HTTPS GET to `https://api.github.com/repos/DX23876/noop/releases?per_page=30`; nothing about the wearer. It reads public release metadata and never downloads or installs anything |
+| Check for updates (`com.noop.update.UpdateCheck`) | Settings button, and at most once a day after onboarding while **Check automatically** is on (the default; switching it off stops the request) | An unauthenticated HTTPS GET to `https://api.github.com/repos/DX23876/noop_forge/releases?per_page=30`; nothing about the wearer. It reads public release metadata and never downloads or installs anything |
 | AI Coach (`com.noop.core.CoreCoach`, the shared core's coach compiled from `Strand/AI/`; ryanbr's Kotlin `com.noop.ai.AiCoach` remains as a fallback for the classic screens and the daily brief) | Only after the wearer saved their own API key and asked a question | A compact text summary of their metrics plus the question, to the provider they picked (Anthropic, OpenAI, Google Gemini, or an OpenAI-compatible endpoint they enter; no OpenRouter on Android); no raw samples, no identifiers. Kotlin keeps the key in encrypted storage and hands it to the core, which holds it in memory only |
 | Hevy (`com.noop.core.CoreHevyImport`, `CoreHevyClient`, `CoreCoachDrafts` in the core) | Only after the wearer saved their own Hevy API key; optional automatic import | HTTPS GETs to `https://api.hevyapp.com/v1` carrying the key; no health data. A coach routine or workout draft is written to Hevy only after the wearer presses send on its review screen |
 | Roadmap and project writes (§1.1f, §1.1g) | Reads while the page is open; writes only after a press, and only while **Send things from this device** is on (the default) | Public files in; the vote, wish, report or raw-motion donation the wearer sent out |

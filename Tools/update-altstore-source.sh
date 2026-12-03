@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # update-altstore-source.sh <version> <ipa> [desc] — refresh altstore-source.json with a new iOS release.
-# The downloadURL points at the canonical fork release asset (github.com/DX23876/noop/releases);
+# The downloadURL points at the canonical fork release asset (github.com/DX23876/noop_forge/releases);
 # noop.fans stays a mirror. Everything else reads CFBundleVersion + size from the IPA,
 # prepends/replaces apps[0].versions[0], and mirrors legacy top-level fields.
 #
@@ -13,7 +13,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$HERE/../deploy.env" ] && source "$HERE/../deploy.env"
 DOMAIN="${FORGE_DOMAIN:-${NOOP_DOMAIN:-noop.fans}}"
 ORG="${FORGE_ORG:-NoopApp}"; REPO="${FORGE_REPO:-noop}"
-GH_REPO="${GH_REPO:-DX23876/noop}"
+GH_REPO="${GH_REPO:-DX23876/noop_forge}"
 GH_ORG="${GH_REPO%/*}"; GH_PROJECT="${GH_REPO#*/}"
 
 VERSION="${1:?usage: $0 <version> <ipa> [desc]}"

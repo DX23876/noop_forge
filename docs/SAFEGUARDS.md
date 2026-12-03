@@ -17,7 +17,7 @@ Actions is disabled.
 5. **GitHub Actions is enabled and scoped.** Current workflows live in `.github/workflows/`.
    Package/i18n/source checks run on their declared triggers; app and release builds are manual or
    release-scoped. Release workflows receive `contents: write` only where they must create assets or
-   update `altstore-source.json`. Since 2026-11-02 no workflow run has started on `DX23876/noop`
+   update `altstore-source.json`. Since 2026-11-02 no workflow run has started on `DX23876/noop_forge`
    (cause unresolved); check `gh run list` before treating a push as checked, and rely on
    `Tools/local-tests.sh` and the pre-push hook meanwhile (see the fork CI guide below).
 6. **Pin and review automation.** Changes to action versions, permissions, release assets, or bot

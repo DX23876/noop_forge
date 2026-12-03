@@ -56,7 +56,7 @@ else
 fi
 
 MAINTAINERS="${MAINTAINERS:-DX23876}"
-REPO="${GH_REPO:-DX23876/noop}"
+REPO="${GH_REPO:-DX23876/noop_forge}"
 LIMIT=300
 
 # Field-exact, case-insensitive. The rows are "handle<TAB>#N<TAB>title", so a whole-line anchor never

@@ -265,7 +265,7 @@ public struct FoodPackManifest: Codable, Equatable, Sendable {
 
     /// The fork's release that carries the packs (`.github/workflows/food-packs.yml`): a public file host,
     /// not a NOOP server; no request carries anything about the wearer.
-    public static let releaseBase = "https://github.com/DX23876/noop/releases/download/food-packs/"
+    public static let releaseBase = "https://github.com/DX23876/noop_forge/releases/download/food-packs/"
     public static var manifestURL: URL { URL(string: releaseBase + "manifest.json")! }
 
     public func url(for pack: Pack) -> URL? { URL(string: Self.releaseBase + pack.file) }

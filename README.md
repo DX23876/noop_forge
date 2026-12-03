@@ -186,7 +186,7 @@ Building on NOOP Forge? You are welcome to, within the license. It carries two R
 
 ```
 Required Notice: Copyright 2026 NoopApp
-Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop
+Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop_forge
 ```
 
 Anyone who passes on any part of this code, changed or not, has to include both lines with the license

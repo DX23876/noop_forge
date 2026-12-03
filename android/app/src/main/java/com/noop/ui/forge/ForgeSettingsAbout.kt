@@ -176,7 +176,7 @@ import kotlinx.coroutines.launch
 
 // Settings › Help, Lab and About.
 
-private const val SOURCE_URL = "https://github.com/DX23876/noop"
+private const val SOURCE_URL = "https://github.com/DX23876/noop_forge"
 
 /** The fork's optional donation page, opened in the browser (iOS `ProjectLinks.support`); the app never contacts it. */
 private const val SUPPORT_URL = "https://ko-fi.com/dx23876"

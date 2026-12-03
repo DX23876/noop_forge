@@ -9,7 +9,7 @@ body:
 
         NOOP runs **entirely on your device**, so a bug is diagnosed from your **strap log**. In the app: **More → Share strap log**, then attach the file below. A report without a log usually can't be investigated.
 
-        Questions and "is this normal?" go to **[Discussions](https://github.com/DX23876/noop/discussions)**; this form is for bugs.
+        Questions and "is this normal?" go to **[Discussions](https://github.com/DX23876/noop_forge/discussions)**; this form is for bugs.
   - type: input
     id: version
     attributes:

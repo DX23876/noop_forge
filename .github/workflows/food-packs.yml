@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/products.csv.gz" \
-            -A "NOOP-Forge food-packs workflow (github.com/DX23876/noop)" \
+            -A "NOOP-Forge food-packs workflow (github.com/DX23876/noop_forge)" \
             https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz
           ls -l "$RUNNER_TEMP/products.csv.gz"
 

@@ -27,7 +27,7 @@ object UpdateCheck {
 
     // Fork (DX23876): NOOP Forge's own releases. Most of them carry only the iOS build, so the newest
     // release is not necessarily one this app can install; [latestWithApk] picks the newest that has an APK.
-    private const val ENDPOINT = "https://api.github.com/repos/DX23876/noop/releases?per_page=30"
+    private const val ENDPOINT = "https://api.github.com/repos/DX23876/noop_forge/releases?per_page=30"
 
     sealed interface Result {
         data class UpToDate(val version: String) : Result

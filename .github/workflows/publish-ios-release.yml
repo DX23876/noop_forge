@@ -12,7 +12,7 @@ permissions:
   contents: write
   # Build provenance: each attached file gets a signed GitHub attestation (actions/attest-build-provenance)
   # that ties it to this repository, commit and workflow run. Verify with
-  # `gh attestation verify <file> --repo DX23876/noop`.
+  # `gh attestation verify <file> --repo DX23876/noop_forge`.
   id-token: write
   attestations: write
 

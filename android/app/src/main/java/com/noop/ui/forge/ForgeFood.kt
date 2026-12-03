@@ -1188,7 +1188,8 @@ private fun ForgeFoodAddPage(day: LocalDate, slot: CoreFood.Slot? = null, onBack
                 }
             }
         }
-        ForgeCard(Modifier.fillMaxWidth()) {
+        // The hint is for someone who has not chosen a source yet, as on iOS; with one there is nothing to say here.
+        if (query.isNotBlank() || prefs.mode == FoodDataPrefs.NONE) ForgeCard(Modifier.fillMaxWidth()) {
             if (query.isBlank()) {
                 Text(stringResource(R.string.food_branded_hint), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             } else {
@@ -1503,7 +1504,7 @@ internal class FoodDataPrefs(context: android.content.Context) {
 /** One pack the release offers (`manifest.json` from `Tools/build_food_packs.py`). */
 private data class OfferedPack(val country: String, val rows: Int, val file: String, val bytes: Long, val sha256: String)
 
-private const val PACKS_BASE = "https://github.com/DX23876/noop/releases/download/food-packs/"
+private const val PACKS_BASE = "https://github.com/DX23876/noop_forge/releases/download/food-packs/"
 
 @Composable
 private fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit) {

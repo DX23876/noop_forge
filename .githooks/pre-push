@@ -31,7 +31,7 @@
 set -uo pipefail
 
 REMOTE_NAME="${1:-origin}"
-REPO="DX23876/noop"
+REPO="DX23876/noop_forge"
 
 note() { echo "pre-push: $*" >&2; }
 
