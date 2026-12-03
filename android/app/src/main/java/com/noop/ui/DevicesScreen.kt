@@ -134,6 +134,7 @@ fun DevicesScreen(
     val live by viewModel.live.collectAsStateWithLifecycle()
     // #2075: a ring reports its OWN charge and does not funnel into live.batteryPct.
     val ouraBatteryPct by viewModel.ouraBatteryPct.collectAsStateWithLifecycle()
+    val ouraWearState by viewModel.ouraWearState.collectAsStateWithLifecycle()
     // #592 extended-battery probe result — non-null (incl. the " waiting" sentinel) shows the result dialog.
     val batteryProbeResult by viewModel.extendedBatteryProbe.collectAsStateWithLifecycle()
     // #690 body-location probe result — same non-null-shows-the-dialog contract.
@@ -324,6 +325,9 @@ fun DevicesScreen(
                         whoopPct = live.batteryPct,
                         ringPct = ouraBatteryPct,
                     ) else null,
+                liveCharging = device.status == DeviceStatus.active.name && live.connected &&
+                    (if (SourceCoordinator.isWhoop(device)) live.charging == true
+                     else ouraWearState == com.noop.oura.OuraWearState.CHARGING),
                 liveBatteryMv = if (device.status == DeviceStatus.active.name && live.connected)
                     live.batteryMv else null,
                 livePackSocPct = if (device.status == DeviceStatus.active.name && live.connected)
@@ -816,6 +820,8 @@ private fun DeviceCard(
     /** The active+connected device's live battery percent (0–100) — surfaced the same way for WHOOP, a
      *  generic strap, or an FTMS machine. null when not active/connected or no battery was reported. */
     liveBatteryPct: Int? = null,
+    /** The active+connected device is on its charger: a bolt beside the percent. */
+    liveCharging: Boolean = false,
     liveBatteryMv: Int? = null,
     /** Battery-pack charge % (5/MG only), from the pushed pack event. Null when no pack is attached or
      *  none has been reported yet — the row is simply absent then, which is the "only show it when a
@@ -935,7 +941,7 @@ private fun DeviceCard(
             // progress bar, so a static (posed) LiquidTube is exactly right; it replaces the "· Battery x%"
             // that used to sit in the text line below. The SAME `liveBatteryPct` binding drives it.
             if (liveBatteryPct != null) {
-                BatteryTube(pct = liveBatteryPct)
+                BatteryTube(pct = liveBatteryPct, charging = liveCharging)
             }
 
             // #592: strap pack voltage (mV → volts, 2dp) beside the percent, when the battery event has
@@ -1015,12 +1021,14 @@ private fun DeviceCard(
  * that used to read as "· Battery x%" in the meta line now reads as the liquid vessel the design calls for.
  */
 @Composable
-private fun BatteryTube(pct: Int) {
+private fun BatteryTube(pct: Int, charging: Boolean) {
     val clamped = pct.coerceIn(0, 100)
+    val spoken = uiString(R.string.l10n_devices_screen_battery_clamped_2494c8c9, clamped) +
+        if (charging) ", " + uiString(R.string.l10n_live_screen_charging_5f99fe21) else ""
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.semantics { contentDescription = uiString(R.string.l10n_devices_screen_battery_clamped_2494c8c9, clamped) },
+        modifier = Modifier.semantics { contentDescription = spoken },
     ) {
         Text(uiString(R.string.l10n_devices_screen_battery_4a9be042), style = NoopType.footnote, color = Palette.textTertiary)
         LiquidTube(
@@ -1029,6 +1037,9 @@ private fun BatteryTube(pct: Int) {
             animated = false,
             modifier = Modifier.weight(1f),
         )
+        if (charging) {
+            ChargingBolt(tint = Palette.statusPositive, size = 14.dp)
+        }
         Text(uiString(R.string.l10n_devices_screen_clamped_1f39cebb, clamped), style = NoopType.footnote, color = Palette.textSecondary)
     }
 }

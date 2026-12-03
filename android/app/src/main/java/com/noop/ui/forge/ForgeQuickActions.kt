@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Battery0Bar
 import androidx.compose.material.icons.rounded.BatteryFull
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.EditNote
@@ -61,6 +60,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.ui.platform.LocalContext
 import com.noop.R
@@ -130,12 +130,10 @@ internal fun TodayHeaderBattery(viewModel: AppViewModel, onBattery: () -> Unit) 
     val name by viewModel.activeDeviceName.collectAsState()
     val row = StrapRowStatus.of(named = name != null, onAir = live.connected || live.bonded,
                                 syncing = live.backfilling, charging = live.charging, batteryPct = live.batteryPct)
-    if (row == StrapRow.None) return
-    val charging = live.charging == true
-    // Only while it needs attention (owner 2026-11-28), as iOS's `needsAttention`: not connected, or low and not
-    // charging. Android has no runtime estimate, so the level alone decides there.
-    val low = live.batteryPct?.let { it <= 20.0 } == true && !charging
-    if (row != StrapRow.Disconnected && !low) return
+    val activeIsWhoop by viewModel.activeIsWhoop.collectAsState()
+    // The strap's flag only speaks for the strap, as iOS's `notActiveDevice`.
+    val charging = live.charging == true && activeIsWhoop
+    if (!StrapRowStatus.showsInHeader(row, charging, live.batteryPct)) return
     val pct = if (row == StrapRow.Disconnected) null else live.batteryPct
     // Spoken with the words the sheet's own battery row uses, so nothing new has to be translated for a
     // control that says what that row says. A charging strap with a reading is announced by its reading:
@@ -161,17 +159,20 @@ internal fun TodayHeaderBattery(viewModel: AppViewModel, onBattery: () -> Unit) 
                         size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
                         style = Stroke(width = stroke, cap = StrokeCap.Round))
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (charging) Icon(Icons.Rounded.Bolt, contentDescription = null, tint = tint, modifier = Modifier.size(10.dp))
+            // On the charger the bolt stands above the number, as on iOS: beside it, the two touched the ring.
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (charging) com.noop.ui.ChargingBolt(tint = colors.text, size = 10.dp)
                 // The number alone, without the per-cent sign: at this size the sign costs a third of the
                 // room and says nothing the ring has not already said.
-                Text(pct.roundToInt().toString(), style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold),
-                     color = tint, maxLines = 1)
+                Text(pct.roundToInt().toString(), style = Forge.type.captionNumber.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 13.sp),
+                     // Over the header's sky the band colour was hard to read; the ring carries it.
+                     color = colors.text, maxLines = 1)
             }
         } else {
-            Icon(if (charging) Icons.Rounded.Bolt else if (row == StrapRow.Disconnected) Icons.Rounded.Battery0Bar else Icons.Rounded.MoreHoriz,
+            if (charging) com.noop.ui.ChargingBolt(tint = ForgeTokens.Color.systemGreen.resolve(), size = 16.dp)
+            else Icon(if (row == StrapRow.Disconnected) Icons.Rounded.Battery0Bar else Icons.Rounded.MoreHoriz,
                  contentDescription = null, modifier = Modifier.size(16.dp),
-                 tint = if (charging) ForgeTokens.Color.systemGreen.resolve() else colors.textSecondary)
+                 tint = colors.textSecondary)
         }
     }
 }

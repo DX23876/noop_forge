@@ -72,6 +72,18 @@ final class StrapBatteryCopyTests: XCTestCase {
                        .charge(pct: 0, charging: false, isRing: false))
     }
 
+    /// The header ring shows on the charger (owner 2026-12-03) and while the charge is short, never otherwise.
+    func testTheHeaderRingShowsWhileChargingOrShort() {
+        func shows(_ state: StrapBatteryDisplayState, hours: Double? = nil) -> Bool { state.needsAttention(hoursRemaining: hours) }
+        XCTAssertTrue(shows(.charge(pct: 90, charging: true, isRing: false), hours: 200))
+        XCTAssertTrue(shows(.pending(charging: true)))
+        XCTAssertFalse(shows(.pending(charging: false)))
+        XCTAssertFalse(shows(.charge(pct: 90, charging: false, isRing: false), hours: 200))
+        XCTAssertTrue(shows(.charge(pct: 20, charging: false, isRing: false)))
+        XCTAssertTrue(shows(.offline))
+        XCTAssertFalse(shows(.notActiveDevice))
+    }
+
     func testPercentTextRounds() {
         XCTAssertEqual(StrapBatteryCopy.percentText(86.6), "87%")
     }

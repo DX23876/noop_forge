@@ -87,17 +87,41 @@ enum StrapBatteryCopy {
     static func percentText(_ pct: Double) -> String { "\(Int(pct.rounded()))%" }
 }
 
+/// The charging bolt breathing slowly while the strap is on its charger; still under Reduce Motion, Low Power Mode and
+/// "Reduce motion in NOOP" (`NoopMotionState`), as every looping animation in the app.
+struct ChargingBoltPulse: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
+    @State private var dimmed = false
+
+    private var still: Bool { motion.poseStill(reduceMotion) }
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(dimmed && !still ? 0.3 : 1)
+            .onAppear { start() }
+            .onChangeCompat(of: still) { _ in start() }
+    }
+
+    private func start() {
+        guard !still else { dimmed = false; return }
+        withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { dimmed = true }
+    }
+}
+
 /// Compact exact-fill header control shared by the two reference dashboards.
 extension StrapBatteryDisplayState {
     /// Whether the header should show the battery at all (owner 2026-11-28: "nur wenn knapp"): the strap is not
     /// connected, or what is left will not cover a night (`MomentumBuilder.nightRuntimeHours`), or, before an estimate
-    /// exists, the level is at a fifth or under. A full or charging strap stays off the header; the strap page shows it.
+    /// exists, the level is at a fifth or under. A strap on the charger shows too, with its bolt (owner 2026-12-03); a full
+    /// one off the charger stays off the header, the strap page shows it.
     func needsAttention(hoursRemaining: Double?) -> Bool {
         switch self {
-        case .notActiveDevice, .pending: return false
+        case .notActiveDevice: return false
+        case .pending(let charging): return charging
         case .offline: return true
         case .charge(let pct, let charging, _):
-            if charging { return false }
+            if charging { return true }
             if let hours = hoursRemaining, hours.isFinite, hours > 0 { return hours < MomentumBuilder.nightRuntimeHours }
             return pct <= 20
         }
@@ -172,8 +196,11 @@ struct DashboardBatteryButton: View {
             case .offline, .notActiveDevice:
                 Image(systemName: "battery.0").foregroundStyle(plainGround ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             case .pending(let charging):
-                Image(systemName: charging ? "bolt.fill" : "ellipsis")
-                    .foregroundStyle(charging ? StrandPalette.statusPositive : StrandPalette.textSecondary)
+                if charging {
+                    Image(systemName: "bolt.fill").foregroundStyle(StrandPalette.statusPositive).modifier(ChargingBoltPulse())
+                } else {
+                    Image(systemName: "ellipsis").foregroundStyle(StrandPalette.textSecondary)
+                }
             case .charge(let pct, let charging, _):
                 Circle()
                     .trim(from: 0, to: max(0.015, pct / 100))
@@ -183,15 +210,19 @@ struct DashboardBatteryButton: View {
                 if percentInside {
                     // The number alone, without the per-cent sign: at this size the sign costs a third of
                     // the room and says nothing the ring has not already said.
-                    HStack(spacing: 1) {
+                    // On the charger the bolt stands above it: beside it, the two touched the ring.
+                    VStack(spacing: -size * 0.06) {
                         if charging {
-                            Image(systemName: "bolt.fill").font(.system(size: size * 0.26, weight: .bold))
+                            Image(systemName: "bolt.fill").font(.system(size: size * 0.25, weight: .bold))
+                                .modifier(ChargingBoltPulse())
                         }
                         Text(verbatim: String(Int(pct.rounded())))
                             .font(.system(size: size * 0.34, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                     }
-                    .foregroundStyle(tint(pct))
+                    // Over the header's sky the band colour was hard to read; the ring carries it.
+                    .foregroundStyle(plainGround ? StrandPalette.textPrimary : tint(pct))
+                    .offset(y: charging ? -size * 0.03 : 0)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                 } else {

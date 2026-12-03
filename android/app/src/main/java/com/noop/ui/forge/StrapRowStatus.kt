@@ -46,4 +46,14 @@ object StrapRowStatus {
         batteryPct != null -> StrapRow.Battery
         else -> StrapRow.Connected
     }
+
+    /**
+     * Whether Today's header shows the strap's ring, as iOS's `needsAttention` (owner 2026-11-28 and 2026-12-03):
+     * not connected, on the charger, or low. Android has no runtime estimate, so the level alone decides "low".
+     */
+    fun showsInHeader(row: StrapRow, charging: Boolean, batteryPct: Double?): Boolean = when (row) {
+        StrapRow.None -> false
+        StrapRow.Disconnected -> true
+        else -> charging || (batteryPct != null && batteryPct <= 20.0)
+    }
 }

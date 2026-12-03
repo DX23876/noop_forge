@@ -710,6 +710,11 @@ final class AppModel: ObservableObject {
                 // Give the demo a plausible strap battery so the Today header badge renders (the live
                 // battery is runtime-only and nil without a connected strap).
                 self.live.batteryPct = 68
+                // `--demo-charging`: a strap on its charger, for the bolt in the header.
+                if CommandLine.arguments.contains("--demo-charging") {
+                    self.live.connected = true
+                    self.live.charging = true
+                }
             }
             #endif
             // First paint is bounded by recent display data, never the user's complete archive. Full

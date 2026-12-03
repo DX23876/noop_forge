@@ -55,6 +55,17 @@ class StrapRowStatusTest {
         )
     }
 
+    @Test
+    fun `the header ring shows off the air, on the charger or low`() {
+        assertEquals(true, StrapRowStatus.showsInHeader(StrapRow.Disconnected, charging = false, batteryPct = 90.0))
+        assertEquals(true, StrapRowStatus.showsInHeader(StrapRow.Charging, charging = true, batteryPct = 90.0))
+        assertEquals(true, StrapRowStatus.showsInHeader(StrapRow.Charging, charging = true, batteryPct = null))
+        assertEquals(true, StrapRowStatus.showsInHeader(StrapRow.Syncing, charging = true, batteryPct = 90.0))
+        assertEquals(true, StrapRowStatus.showsInHeader(StrapRow.Battery, charging = false, batteryPct = 20.0))
+        assertEquals(false, StrapRowStatus.showsInHeader(StrapRow.Battery, charging = false, batteryPct = 90.0))
+        assertEquals(false, StrapRowStatus.showsInHeader(StrapRow.None, charging = false, batteryPct = 10.0))
+    }
+
     /** A surface that does not name charging passes null for it and never gets that state back. */
     @Test
     fun `a surface that ignores charging gets the battery instead`() {

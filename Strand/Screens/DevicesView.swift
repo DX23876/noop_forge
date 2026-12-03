@@ -315,6 +315,8 @@ private struct DevicesContent: View {
                             activeIsWhoop: SourceCoordinator.isWhoop(device),
                             whoopPct: live.batteryPct, ringPct: live.ouraBatteryPct)
                         : nil,
+                    liveCharging: device.status == .active && live.connected
+                        && (SourceCoordinator.isWhoop(device) ? live.charging == true : live.ouraWearState == .charging),
                     liveBatteryMv: (device.status == .active && live.connected) ? live.batteryMv : nil,
                     livePackSocPct: (device.status == .active && live.connected
                                      && DeviceFamily.isWhoop5Registry(model: device.model,
@@ -898,6 +900,8 @@ private struct DeviceCard: View {
     /// for WHOOP, a generic strap, or an FTMS machine. nil when not the active/connected device or
     /// the source hasn't reported a battery (e.g. a strap/machine without the 0x180F service).
     var liveBatteryPct: Int? = nil
+    /// The active+connected device is on its charger: a bolt beside the percent.
+    var liveCharging = false
     /// #592: strap pack voltage (mV) for the active+connected strap; nil otherwise. Shown beside the percent.
     var liveBatteryMv: Int? = nil
     /// The attached WHOOP 5/MG battery pack's own charge. nil before its pushed pack-info event arrives,
@@ -1166,12 +1170,21 @@ private struct DeviceCard: View {
                 .frame(width: 18)
                 .accessibilityHidden(true)
             LiquidTube(frac: Double(pct) / 100, tint: batteryTint(pct), height: 8, animated: false)
-            Text("\(pct)%")
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.textSecondary)
+            HStack(spacing: 4) {
+                if liveCharging {
+                    Image(systemName: "bolt.fill")
+                        .font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.statusPositive)
+                        .modifier(ChargingBoltPulse())
+                }
+                Text("\(pct)%")
+                    .font(StrandFont.captionNumber)
+                    .foregroundStyle(StrandPalette.textSecondary)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Battery \(pct) percent")
+        .accessibilityValue(liveCharging ? Text("Charging") : Text(verbatim: ""))
     }
 
     /// The charge-band colour for the battery tube/icon (mirrors the menu-bar battery buckets).
@@ -1972,7 +1985,7 @@ struct DeviceCardCatalog: View {
                 DeviceCard(device: Self.dev("whoop-5d", "WHOOP", "5.0 MG",
                                             Self.whoopCaps.union([.steps])),
                            isActive: true, isLiveConnected: true,
-                           liveBatteryPct: 64, livePackSocPct: 56.9,
+                           liveBatteryPct: 64, liveCharging: true, livePackSocPct: 56.9,
                            onMakeActive: {}, onRename: {}, onRemove: {})
                 // #221: a WHOOP 5/MG that's BLE-connected but whose encrypted bond was refused (#78) — no
                 // data flows despite the link being up. Renders the "Connected · not paired" pill + the

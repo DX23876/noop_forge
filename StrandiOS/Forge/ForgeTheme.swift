@@ -390,8 +390,8 @@ extension View {
 
 // MARK: - Header
 
-/// The strap's ring in a page header, on the same glass as its neighbours, and only while it needs attention (owner
-/// 2026-11-28: `StrapBatteryDisplayState.needsAttention`). Otherwise it takes no room at all.
+/// The strap's ring in a page header, on the same glass as its neighbours, and only while it needs attention or charges (owner
+/// 2026-11-28 and 2026-12-03: `StrapBatteryDisplayState.needsAttention`). Otherwise it takes no room at all.
 struct ForgeHeaderBattery: View {
     @EnvironmentObject private var live: LiveState
 
