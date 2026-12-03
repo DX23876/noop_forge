@@ -4392,6 +4392,10 @@ public final class DailyAnalysis {
         if !wmKey.isEmpty { host.store(wmKey, forKey: Self.analyzeWatermarkKey) }
         markPostLoopPhase("tail")
         host.diagnostic(AnalysisPhaseTally.logLine(scope: "postLoop", postLoopPhases), domain: nil)
+        for line in await MetricResolver.stepsSourceLines(
+            store: store, actualWhoopSource: deviceId, days: [HealthspanWindow.dayKey(newestDay, plus: -1), newestDay]) {
+            host.diagnostic(line, domain: nil)
+        }
         // #1538: clear the started-mark and bank how long a COMPLETED pass costs on this install. The
         // measurement is what lets `RescoreBackgroundPolicy` tell an install that finishes comfortably in a
         // background wake from one that never could, instead of guessing from a constant — the cost varies
