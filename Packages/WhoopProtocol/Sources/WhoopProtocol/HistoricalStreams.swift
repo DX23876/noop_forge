@@ -376,7 +376,7 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
             // Band sleep_state (#175): the strap's OWN @81 high-nibble state (0 wake/1 still/2 asleep/3 up),
             // decoded but DROPPED here until now, so the whole band-state chain (persist → the H7 re-onset
             // confirm guard → Deep Timeline track) had no source. Carried VERBATIM including 0 (a real wake
-            // reading, not "absent"): only 5/MG v18 records emit the key, so a WHOOP 4.0 simply adds nothing.
+            // reading, not "absent"): 5/MG v18 records (@81) and WHOOP 4.0 v24 records (@84) emit the key.
             // `rawByte` carries the WHOLE @81 byte beside the high-nibble `state` this row already stored,
             // so the bits the mask throws away survive: b0-1 `onwrist` and b2-3 `wake_quality` are both
             // decoded by the Interpreter and were discarded right here, and b6-7 have no interpretation at

@@ -4204,6 +4204,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -4238,7 +4256,9 @@
 "rr[0]": 1000,
 "rr_intervals": [
 1000
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -4485,6 +4505,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -4519,7 +4557,9 @@
 "rr[0]": 983,
 "rr_intervals": [
 983
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -4766,6 +4806,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -4800,7 +4858,9 @@
 "rr[0]": 967,
 "rr_intervals": [
 967
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -5047,6 +5107,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5081,7 +5159,9 @@
 "rr[0]": 952,
 "rr_intervals": [
 952
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -5328,6 +5408,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5362,7 +5460,9 @@
 "rr[0]": 937,
 "rr_intervals": [
 937
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -5609,6 +5709,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5643,7 +5761,9 @@
 "rr[0]": 923,
 "rr_intervals": [
 923
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -5890,6 +6010,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -5924,7 +6062,9 @@
 "rr[0]": 909,
 "rr_intervals": [
 909
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -6171,6 +6311,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -6205,7 +6363,9 @@
 "rr[0]": 895,
 "rr_intervals": [
 895
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -6452,6 +6612,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -6486,7 +6664,9 @@
 "rr[0]": 882,
 "rr_intervals": [
 882
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -6733,6 +6913,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -6767,7 +6965,9 @@
 "rr[0]": 869,
 "rr_intervals": [
 869
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -7014,6 +7214,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7048,7 +7266,9 @@
 "rr[0]": 857,
 "rr_intervals": [
 857
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -7295,6 +7515,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7329,7 +7567,9 @@
 "rr[0]": 869,
 "rr_intervals": [
 869
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -7576,6 +7816,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7610,7 +7868,9 @@
 "rr[0]": 882,
 "rr_intervals": [
 882
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -7857,6 +8117,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -7891,7 +8169,9 @@
 "rr[0]": 895,
 "rr_intervals": [
 895
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -8138,6 +8418,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -8172,7 +8470,9 @@
 "rr[0]": 909,
 "rr_intervals": [
 909
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -8419,6 +8719,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -8453,7 +8771,9 @@
 "rr[0]": 923,
 "rr_intervals": [
 923
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -8700,6 +9020,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -8734,7 +9072,9 @@
 "rr[0]": 937,
 "rr_intervals": [
 937
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -8981,6 +9321,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9015,7 +9373,9 @@
 "rr[0]": 952,
 "rr_intervals": [
 952
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -9262,6 +9622,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9296,7 +9674,9 @@
 "rr[0]": 967,
 "rr_intervals": [
 967
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -9543,6 +9923,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9577,7 +9975,9 @@
 "rr[0]": 983,
 "rr_intervals": [
 983
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -9824,6 +10224,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -9858,7 +10276,9 @@
 "rr[0]": 1000,
 "rr_intervals": [
 1000
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -10105,6 +10525,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10139,7 +10577,9 @@
 "rr[0]": 983,
 "rr_intervals": [
 983
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -10386,6 +10826,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10420,7 +10878,9 @@
 "rr[0]": 967,
 "rr_intervals": [
 967
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -10667,6 +11127,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10701,7 +11179,9 @@
 "rr[0]": 952,
 "rr_intervals": [
 952
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -10948,6 +11428,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -10982,7 +11480,9 @@
 "rr[0]": 937,
 "rr_intervals": [
 937
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -11229,6 +11729,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -11263,7 +11781,9 @@
 "rr[0]": 923,
 "rr_intervals": [
 923
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -11510,6 +12030,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -11544,7 +12082,9 @@
 "rr[0]": 909,
 "rr_intervals": [
 909
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -11791,6 +12331,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -11825,7 +12383,9 @@
 "rr[0]": 895,
 "rr_intervals": [
 895
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -12072,6 +12632,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12106,7 +12684,9 @@
 "rr[0]": 882,
 "rr_intervals": [
 882
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -12353,6 +12933,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12387,7 +12985,9 @@
 "rr[0]": 869,
 "rr_intervals": [
 869
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -12634,6 +13234,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12668,7 +13286,9 @@
 "rr[0]": 857,
 "rr_intervals": [
 857
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -12915,6 +13535,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -12949,7 +13587,9 @@
 "rr[0]": 869,
 "rr_intervals": [
 869
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -13196,6 +13836,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -13230,7 +13888,9 @@
 "rr[0]": 882,
 "rr_intervals": [
 882
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -13477,6 +14137,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -13511,7 +14189,9 @@
 "rr[0]": 895,
 "rr_intervals": [
 895
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -13758,6 +14438,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -13792,7 +14490,9 @@
 "rr[0]": 909,
 "rr_intervals": [
 909
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -14039,6 +14739,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14073,7 +14791,9 @@
 "rr[0]": 923,
 "rr_intervals": [
 923
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -14320,6 +15040,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14354,7 +15092,9 @@
 "rr[0]": 937,
 "rr_intervals": [
 937
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -14601,6 +15341,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14635,7 +15393,9 @@
 "rr[0]": 952,
 "rr_intervals": [
 952
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -14882,6 +15642,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -14916,7 +15694,9 @@
 "rr[0]": 967,
 "rr_intervals": [
 967
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -15163,6 +15943,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -15197,7 +15995,9 @@
 "rr[0]": 983,
 "rr_intervals": [
 983
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -15444,6 +16244,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -15478,7 +16296,9 @@
 "rr[0]": 1000,
 "rr_intervals": [
 1000
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -15725,6 +16545,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -15759,7 +16597,9 @@
 "rr[0]": 983,
 "rr_intervals": [
 983
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -16006,6 +16846,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16040,7 +16898,9 @@
 "rr[0]": 967,
 "rr_intervals": [
 967
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -16287,6 +17147,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16321,7 +17199,9 @@
 "rr[0]": 952,
 "rr_intervals": [
 952
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -16568,6 +17448,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16602,7 +17500,9 @@
 "rr[0]": 937,
 "rr_intervals": [
 937
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -16849,6 +17749,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -16883,7 +17801,9 @@
 "rr[0]": 923,
 "rr_intervals": [
 923
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -17130,6 +18050,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -17164,7 +18102,9 @@
 "rr[0]": 909,
 "rr_intervals": [
 909
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -17411,6 +18351,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -17445,7 +18403,9 @@
 "rr[0]": 895,
 "rr_intervals": [
 895
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -17692,6 +18652,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -17726,7 +18704,9 @@
 "rr[0]": 882,
 "rr_intervals": [
 882
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -17973,6 +18953,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18007,7 +19005,9 @@
 "rr[0]": 869,
 "rr_intervals": [
 869
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -18254,6 +19254,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18288,7 +19306,9 @@
 "rr[0]": 857,
 "rr_intervals": [
 857
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -18535,6 +19555,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18569,7 +19607,9 @@
 "rr[0]": 869,
 "rr_intervals": [
 869
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -18816,6 +19856,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -18850,7 +19908,9 @@
 "rr[0]": 882,
 "rr_intervals": [
 882
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -19097,6 +20157,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19131,7 +20209,9 @@
 "rr[0]": 895,
 "rr_intervals": [
 895
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -19378,6 +20458,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19412,7 +20510,9 @@
 "rr[0]": 909,
 "rr_intervals": [
 909
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -19659,6 +20759,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19693,7 +20811,9 @@
 "rr[0]": 923,
 "rr_intervals": [
 923
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -19940,6 +21060,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -19974,7 +21112,9 @@
 "rr[0]": 937,
 "rr_intervals": [
 937
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -20221,6 +21361,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -20255,7 +21413,9 @@
 "rr[0]": 952,
 "rr_intervals": [
 952
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -20502,6 +21662,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -20536,7 +21714,9 @@
 "rr[0]": 967,
 "rr_intervals": [
 967
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 },
 {
@@ -20783,6 +21963,24 @@
 "note": "ms"
 },
 {
+"off": 84,
+"len": 1,
+"name": "sleep_state",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)"
+},
+{
+"off": 84,
+"len": 1,
+"name": "sleep_state_byte",
+"cat": "sleep",
+"value": 0,
+"raw": "00",
+"note": "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)"
+},
+{
 "off": 90,
 "len": 4,
 "name": "crc32",
@@ -20817,7 +22015,9 @@
 "rr[0]": 983,
 "rr_intervals": [
 983
-]
+],
+"sleep_state": 0,
+"sleep_state_byte": 0
 }
 }
 ]

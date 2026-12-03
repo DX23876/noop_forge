@@ -1255,7 +1255,7 @@ public enum SleepStager {
     /// real strap-disputed false wakes on HR-inflated nights (the n=12 that motivated it). Flip to true
     /// only with PSG evidence in hand — `sleeppsg --section variants` prints the wake%/bias row this
     /// decision keys on. The mechanism stays fully tested behind the flag (tests pass `enabled: true`
-    /// explicitly). An absent band stream (WHOOP 4.0 / unbanded window) is a no-op regardless.
+    /// explicitly). An absent band stream (an unbanded window) is a no-op regardless.
     public static let bandStateWakeVetoEnabled: Bool = false
 
     /// #1210 item 2 (retroactive-rescore story): the new-nights-only cutoff. When the veto is flipped on

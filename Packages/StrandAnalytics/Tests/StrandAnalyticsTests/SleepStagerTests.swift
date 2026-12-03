@@ -1261,7 +1261,7 @@ final class SleepStagerTests: XCTestCase {
     }
 
     func testSessionEpochSleepStateEmptyWhenNoBandSamples() {
-        // No band samples in the window → [] so the caller persists NULL (a WHOOP 4.0 / unbanded window),
+        // No band samples in the window → [] so the caller persists NULL (an unbanded window),
         // never a fabricated array. This is what keeps the derived-only path intact for straps without it.
         XCTAssertTrue(SleepStager.sessionEpochSleepState(start: 0, end: 1800, sleepState: []).isEmpty)
         // Samples entirely outside the window are also ignored.
@@ -1363,7 +1363,7 @@ final class SleepStagerTests: XCTestCase {
     }
 
     func testBandStateWakeVetoNoOpWhenBandAbsent() {
-        // No band stream (WHOOP 4.0 / unbanded window) → byte-identical hypnogram, whatever the flag.
+        // No band stream (an unbanded window) → byte-identical hypnogram, whatever the flag.
         XCTAssertEqual(
             SleepStager.applyBandStateWakeVeto(vetoHypnoFixture(), start: 0, end: 960, bandSleepState: [],
                                                enabled: true),
