@@ -8646,4 +8646,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="journal_reminder_title">Journal</string>
     <string name="journal_reminder_time">Time</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Training, planned for you</string>
+    <string name="forge_workout_remove_import">Delete from NOOP?</string>
+    <string name="forge_workout_remove_import_hc">It stays in Health Connect. NOOP will not import it again.</string>
+    <string name="forge_workout_remove_import_apple">It stays in Apple Health. NOOP will not import it again.</string>
 </resources>

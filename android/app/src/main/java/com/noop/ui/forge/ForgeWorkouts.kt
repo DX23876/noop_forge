@@ -22,12 +22,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import com.noop.core.CoreWorkouts
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -313,13 +316,14 @@ internal fun ForgeWorkoutMoreButton(onClick: () -> Unit) {
 
 /**
  * A workout's choices, the classic list's: a detected bout is re-labelled, edited or dismissed, a manual one edited or
- * deleted, imported history only copied. Shared by the Workouts page and the Training tab's recent list.
+ * deleted, imported history copied, or removed when it came from Health Connect or Apple Health. Shared by the Workouts page and the Training tab's recent list.
  */
 @Composable
 internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded: Boolean, onDismiss: () -> Unit,
                               onEdit: (WorkoutRow, Boolean) -> Unit, onRemoved: () -> Unit = {}) {
     val colors = Forge.colors
     var relabel by remember { mutableStateOf(false) }
+    var confirmRemoval by remember { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         when (WorkoutEditing.classify(row.source)) {
             WorkoutSource.DETECTED -> {
@@ -336,9 +340,31 @@ internal fun ForgeWorkoutMenu(viewModel: AppViewModel, row: WorkoutRow, expanded
                 DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
                                  onClick = { onDismiss(); viewModel.deleteWorkout(row); onRemoved() })
             }
-            else -> DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46)) },
-                                     onClick = { onDismiss(); onEdit(WorkoutEditing.asManualCopy(row), true) })
+            else -> {
+                DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_duplicate_as_manual_2d580d46)) },
+                                 onClick = { onDismiss(); onEdit(WorkoutEditing.asManualCopy(row), true) })
+                if (CoreWorkouts.canRemove(row.source)) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = colors.effort) },
+                                     onClick = { onDismiss(); confirmRemoval = true })
+                }
+            }
         }
+    }
+    if (confirmRemoval) {
+        AlertDialog(
+            onDismissRequest = { confirmRemoval = false },
+            title = { Text(stringResource(R.string.forge_workout_remove_import)) },
+            text = {
+                Text(stringResource(if (CoreWorkouts.isHealthConnect(row.source)) R.string.forge_workout_remove_import_hc
+                                    else R.string.forge_workout_remove_import_apple))
+            },
+            confirmButton = {
+                TextButton(onClick = { confirmRemoval = false; viewModel.removeImportedWorkout(row); onRemoved() }) {
+                    Text(stringResource(R.string.l10n_workouts_screen_delete_f6fdbe48), color = ForgeTokens.Color.systemRed.resolve())
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmRemoval = false }) { Text(stringResource(R.string.forge_bp_cancel)) } },
+        )
     }
     DropdownMenu(expanded = relabel, onDismissRequest = { relabel = false }) {
         WorkoutEditing.relabelSports.forEach { sport ->

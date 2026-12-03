@@ -6151,5 +6151,8 @@
   "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.": "**Karta Trening do działania.** Jeden przycisk zaczyna sesję, plany siłowe, marszowe i biegowe są obok siebie, a tydzień pokazuje, co zaplanowano i co zrobiono.",
   "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.": "**EKG na Androidzie.** WHOOP MG zapisuje EKG także na Androidzie, a obie aplikacje porównują, oznaczają i udostępniają pomiary.",
   "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.": "**Przypomnienie o dzienniku.** Jedno powiadomienie wieczorem o wybranej porze, tylko w dni bez wpisu. Wyłączone, dopóki go nie włączysz.",
-  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Każda noc odczytana na nowo.** Po aktualizacji NOOP przeliczy Twoją historię jeszcze raz. Wieczór na kanapie, który strap uznał za czuwanie, nie liczy się już jako sen."
+  "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.": "**Każda noc odczytana na nowo.** Po aktualizacji NOOP przeliczy Twoją historię jeszcze raz. Wieczór na kanapie, który strap uznał za czuwanie, nie liczy się już jako sen.",
+  "Delete from NOOP": "Usuń z NOOP",
+  "It stays in Health Connect. NOOP will not import it again.": "Pozostanie w Health Connect. NOOP nie zaimportuje go ponownie.",
+  "It stays in Apple Health. NOOP will not import it again.": "Pozostanie w Apple Health. NOOP nie zaimportuje go ponownie."
 }

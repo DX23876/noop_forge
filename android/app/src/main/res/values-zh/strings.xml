@@ -8537,4 +8537,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="journal_reminder_title">日志</string>
     <string name="journal_reminder_time">时间</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">为你规划的训练</string>
+    <string name="forge_workout_remove_import">从 NOOP 删除？</string>
+    <string name="forge_workout_remove_import_hc">它会保留在 Health Connect 中。NOOP 不会再次导入。</string>
+    <string name="forge_workout_remove_import_apple">它会保留在 Apple 健康中。NOOP 不会再次导入。</string>
 </resources>

@@ -6,8 +6,8 @@ import WhoopStore
 
 /// The visible "•••" on a workout (owner, 2026-11-21): the shipped list showed one on every row, the redesign
 /// only answered a long press, so removing a workout looked impossible. The same choices as the shipped list:
-/// a detected bout is re-labelled, edited or dismissed, a manual one edited or deleted, imported history only
-/// copied. Used on the Workouts page, the Training tab and a workout's own page.
+/// a detected bout is re-labelled, edited or dismissed, a manual one edited or deleted, imported history
+/// copied, or removed when it came from Apple Health or Health Connect. Used on the Workouts page, the Training tab and a workout's own page.
 struct ForgeWorkoutActionsButton: View {
     let row: WorkoutRow
     /// Called after the workout was deleted or dismissed, so a page showing only this workout can close.
@@ -58,6 +58,16 @@ struct ForgeWorkoutMenuItems: View {
             Button("Delete", role: .destructive, action: delete)
         case .whoop, .apple, .lifting, .activityFile, .hevy, .oura:
             Button("Duplicate as manual…") { edit(.init(editing: WorkoutsView.manualCopy(of: row), isCopy: true)) }
+            ImportedWorkoutDeleteMenu(row: row, remove: removeImport)
+        }
+    }
+
+    private func removeImport() {
+        Task {
+            guard await repo.removeImportedWorkout(row) else { return }
+            await intelligence.analyzeRecent(allowDayReuse: false)
+            await repo.refresh()
+            removed()
         }
     }
 

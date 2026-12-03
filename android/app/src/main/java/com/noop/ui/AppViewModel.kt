@@ -2866,6 +2866,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
+     * Remove an imported Apple Health or Health Connect session from NOOP only (DX23876/noop#73): the core marks its
+     * start so no later import brings it back. The session stays in the health store, so unlike [deleteWorkout] this
+     * never calls [HealthConnectWriter.deleteExercise].
+     */
+    fun removeImportedWorkout(row: WorkoutRow) {
+        viewModelScope.launch {
+            val done = withContext(Dispatchers.IO) { com.noop.core.CoreWorkouts.removeImported(row.source, row.startTs) }
+            if (!done) return@launch
+            loadWorkouts()
+            launchRescoreAfterEdit(thenReloadWorkouts = true)
+        }
+    }
+
+    /**
      * #64: merge the selected MANUAL / DETECTED sessions into one manual session, then reload. [sport] is
      * passed only when every selected row is a bare detected bout and the user picked a label. No-op when
      * the selection can't merge (fewer than two, or any imported row) — imported history is never touched.

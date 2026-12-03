@@ -2261,6 +2261,23 @@ extension WhoopStore {
                 """)
             try db.execute(sql: "CREATE INDEX plannedDay_day ON plannedDay(day)")
         }
+        // Imported workouts the wearer removed (DX23876/noop#73): source and exact start, nothing else. The trigger
+        // turns away every later import of one, whichever importer and platform writes it, so no import path can
+        // forget to ask. Wearer input, one new table, nothing existing touched. Analysis migration required: no.
+        migrator.registerMigration("v97-removed-import") { db in
+            try db.execute(sql: """
+                CREATE TABLE removedImport (
+                  deviceId TEXT NOT NULL,
+                  startTs INTEGER NOT NULL,
+                  PRIMARY KEY (deviceId, startTs)
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TRIGGER removedImport_staysRemoved BEFORE INSERT ON workout
+                WHEN EXISTS (SELECT 1 FROM removedImport r WHERE r.deviceId = NEW.deviceId AND r.startTs = NEW.startTs)
+                BEGIN SELECT RAISE(IGNORE); END
+                """)
+        }
         return migrator
     }
 }

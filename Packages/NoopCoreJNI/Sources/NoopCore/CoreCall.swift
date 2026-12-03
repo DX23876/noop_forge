@@ -410,6 +410,9 @@ public enum CoreCall {
                 return await CoreCoach.run(op, args: args, reader: reader)
             }
         }
+        if op == "workout.removeImported" {
+            return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
+        }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
         if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }

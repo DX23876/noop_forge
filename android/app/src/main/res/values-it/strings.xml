@@ -8572,4 +8572,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="journal_reminder_title">Diario</string>
     <string name="journal_reminder_time">Tempo</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Allenamento, pianificato per te</string>
+    <string name="forge_workout_remove_import">Eliminare da NOOP?</string>
+    <string name="forge_workout_remove_import_hc">Resta in Health Connect. NOOP non lo importerà di nuovo.</string>
+    <string name="forge_workout_remove_import_apple">Resta in Apple Health. NOOP non lo importerà di nuovo.</string>
 </resources>

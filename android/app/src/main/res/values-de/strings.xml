@@ -8619,4 +8619,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="journal_reminder_title">Tagebuch</string>
     <string name="journal_reminder_time">Zeit</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Training, für dich geplant</string>
+    <string name="forge_workout_remove_import">Aus NOOP löschen?</string>
+    <string name="forge_workout_remove_import_hc">Das Training bleibt in Health Connect. NOOP importiert es nicht noch einmal.</string>
+    <string name="forge_workout_remove_import_apple">Das Training bleibt in Apple Health. NOOP importiert es nicht noch einmal.</string>
 </resources>

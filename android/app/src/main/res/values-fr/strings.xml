@@ -8602,4 +8602,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="journal_reminder_title">Journal</string>
     <string name="journal_reminder_time">Temps</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">L’entraînement, planifié pour vous</string>
+    <string name="forge_workout_remove_import">Supprimer de NOOP ?</string>
+    <string name="forge_workout_remove_import_hc">Il reste dans Health Connect. NOOP ne l’importera plus.</string>
+    <string name="forge_workout_remove_import_apple">Il reste dans Apple Health. NOOP ne l’importera plus.</string>
 </resources>

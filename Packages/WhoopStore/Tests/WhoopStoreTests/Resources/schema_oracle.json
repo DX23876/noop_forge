@@ -97,7 +97,8 @@
   "v93-energy-everyday",
   "v94-weight-water-mark",
   "v95-food-classification",
-  "v96-planned-day"
+  "v96-planned-day",
+  "v97-removed-import"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6224,6 +6225,29 @@
      ]
     }
    ]
+  },
+  "removedImport": {
+   "platform": "ios_only",
+   "reason": "Fork imported workouts the wearer removed (GRDB v97): source and exact start. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "deviceId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "startTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "deviceId",
+    "startTs"
+   ],
+   "indices": []
   }
  }
 }

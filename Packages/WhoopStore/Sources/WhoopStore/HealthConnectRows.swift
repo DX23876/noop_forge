@@ -69,6 +69,9 @@ public enum HealthConnectRows {
         let key = table.key.map { row[$0] ?? .null }
         let fresh = table.owned.compactMap { column in row[column].flatMap { $0.isNull ? nil : (column, $0) } }
         guard !fresh.isEmpty else { return false }
+        // A session the wearer removed is neither stored nor reported as new on every later pull.
+        if name == "workout", let device = row["deviceId"], let start = row["startTs"],
+           try WhoopStore.isRemovedImport(deviceId: device, startTs: start, in: db) { return false }
         let matches = table.key.map { "\"\($0)\" = ?" }.joined(separator: " AND ")
         guard let stored = try GRDB.Row.fetchOne(db, sql: "SELECT * FROM \(name) WHERE \(matches)",
                                                  arguments: StatementArguments(key)) else {

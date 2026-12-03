@@ -8668,4 +8668,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="journal_reminder_title">Dziennik</string>
     <string name="journal_reminder_time">Czas</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Trening zaplanowany dla Ciebie</string>
+    <string name="forge_workout_remove_import">Usunąć z NOOP?</string>
+    <string name="forge_workout_remove_import_hc">Pozostanie w Health Connect. NOOP nie zaimportuje go ponownie.</string>
+    <string name="forge_workout_remove_import_apple">Pozostanie w Apple Health. NOOP nie zaimportuje go ponownie.</string>
 </resources>

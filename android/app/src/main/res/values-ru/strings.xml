@@ -8628,4 +8628,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="journal_reminder_title">Журнал</string>
     <string name="journal_reminder_time">Время</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Тренировки по вашему плану</string>
+    <string name="forge_workout_remove_import">Удалить из NOOP?</string>
+    <string name="forge_workout_remove_import_hc">Она останется в Health Connect. NOOP больше не импортирует её.</string>
+    <string name="forge_workout_remove_import_apple">Она останется в Apple Health. NOOP больше не импортирует её.</string>
 </resources>

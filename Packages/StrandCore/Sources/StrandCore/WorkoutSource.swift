@@ -68,6 +68,13 @@ public enum WorkoutSource: Equatable, Sendable {
         return .apple
     }
 
+    /// The namespace an imported row is removed from (`WhoopStore.removeImportedWorkout`), or nil for a source whose
+    /// rows cannot be removed.
+    public static func removableImport(_ source: String) -> String? {
+        if isAppleHealth(source) { return appleHealthSource }
+        return source.lowercased() == healthConnectSource ? healthConnectSource : nil
+    }
+
     /// True for an Apple Health workout row regardless of which spelling it was stored under —
     /// the canonical `apple-health` or the legacy `apple_health`. Case-insensitive. Counts that
     /// filter Apple-logged workouts (Today, the Apple Health page) MUST go through this so existing

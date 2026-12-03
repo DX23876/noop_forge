@@ -25,6 +25,29 @@ private struct WorkoutRecoveryTrendPoint: Identifiable, Equatable {
 //
 // No custom card heights, paddings, colours or surfaces — uniformity is the bar.
 
+/// "Delete" for an imported session: the second step says where the session stays. Empty for every other source.
+struct ImportedWorkoutDeleteMenu: View {
+    let row: WorkoutRow
+    let remove: () -> Void
+
+    var body: some View {
+        if let source = WorkoutSource.removableImport(row.source) {
+            Divider()
+            Menu("Delete") {
+                Section {
+                    Button("Delete from NOOP", role: .destructive, action: remove)
+                } header: {
+                    if source == WorkoutSource.healthConnectSource {
+                        Text("It stays in Health Connect. NOOP will not import it again.")
+                    } else {
+                        Text("It stays in Apple Health. NOOP will not import it again.")
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct WorkoutsView: View {
     @EnvironmentObject var repo: Repository
     /// The empty state's "Open Data Sources" button routes through the shell (`NavRouter`), because
@@ -547,6 +570,14 @@ struct WorkoutsView: View {
             // accident is gone — the day's fingerprint has not moved, since workout mutations deliberately
             // do not mark it (see the note on the manual-save path) — so the deletion has to say so itself,
             // or the day would keep scoring a workout that is no longer there.
+            await intelligence.analyzeRecent(allowDayReuse: false)
+            await reload()
+        }
+    }
+
+    private func removeImport(_ row: WorkoutRow) {
+        Task {
+            guard await repo.removeImportedWorkout(row) else { return }
             await intelligence.analyzeRecent(allowDayReuse: false)
             await reload()
         }
@@ -1877,7 +1908,7 @@ struct WorkoutsView: View {
 
     /// Right-click actions per row. A grandfathered DETECTED bout can be re-labelled as a real manual
     /// session or dismissed with its legacy marker retained. A MANUAL session can be edited or deleted.
-    /// Imported WHOOP / Apple rows are read-only (we never rewrite imported history).
+    /// Imported rows are never rewritten; an Apple Health or Health Connect session can be removed from NOOP.
     @ViewBuilder
     private func rowMenu(_ row: WorkoutRow) -> some View {
         switch WorkoutSource.classify(row.source) {
@@ -1895,8 +1926,9 @@ struct WorkoutsView: View {
             Divider()
             Button("Delete", role: .destructive) { delete(row) }
         case .whoop, .apple, .lifting, .activityFile, .hevy, .oura:
-            // Imported history is read-only; offer a copy-to-manual edit path that doesn't touch it.
+            // Imported history is never rewritten; offer a copy-to-manual edit path that doesn't touch it.
             Button("Duplicate as manual…") { editWorkout(asManualCopy(row), isCopy: true) }
+            ImportedWorkoutDeleteMenu(row: row) { removeImport(row) }
         }
     }
 

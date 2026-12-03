@@ -3738,7 +3738,8 @@ final class Repository: ObservableObject {
         // (#2278).
         //
         // Import namespaces are deliberately excluded, see `deletableWorkoutNamespaces`: imported
-        // history is read-only and no UI offers to remove it.
+        // history is read-only here; an Apple Health or Health Connect session goes through
+        // `removeImportedWorkout`.
         //
         // Narrow by construction. The natural key is exact (`sport` plus a single `startTs`), so this
         // removes the row the wearer tapped and its copies in the strap namespaces, nothing else. An
@@ -3748,6 +3749,17 @@ final class Repository: ObservableObject {
             _ = try? await store.deleteWorkouts(deviceId: id, sport: row.sport,
                                                 from: row.startTs, to: row.startTs)
         }
+    }
+
+    /// Remove an imported Apple Health or Health Connect session from NOOP only (DX23876/noop#73): it stays in the
+    /// health store and no later import brings it back. False when the source cannot be removed from.
+    @discardableResult
+    func removeImportedWorkout(_ row: WorkoutRow) async -> Bool {
+        guard let source = WorkoutSource.removableImport(row.source), let store = await ensureStore() else { return false }
+        defer { scheduleEnergyRefresh(coveringStart: row.startTs) }
+        guard (try? await store.removeImportedWorkout(deviceId: source, startTs: row.startTs)) == true else { return false }
+        RouteStore.remove(startTs: row.startTs, sport: row.sport)
+        return true
     }
 
     /// Delete a native strength session shown in the Workouts list.
