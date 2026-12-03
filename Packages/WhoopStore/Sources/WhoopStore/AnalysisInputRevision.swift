@@ -36,14 +36,14 @@ extension WhoopStore {
         }
     }
 
-    /// Conservatively invalidate every cached day for a source after an unbounded delete/repoint.
-    /// A host wrote inputs outside the store's own writers (Android's data access, `CoreSql`): every known
-    /// device's analysis is marked changed, since the statement does not say which device it touched.
+    /// A host wrote inputs outside the store's own writers and its statement does not say which days it touched:
+    /// every known device's analysis is marked changed. `HostWriteTracker` calls this only as the last resort.
     public static func markHostWrite(_ db: Database) throws {
         let ids = try String.fetchAll(db, sql: "SELECT id FROM pairedDevice UNION SELECT id FROM device")
         for id in ids where !id.isEmpty { try markAnalysisDeviceChanged(db, deviceId: id) }
     }
 
+    /// Conservatively invalidate every cached day for a source after an unbounded delete/repoint.
     static func markAnalysisDeviceChanged(_ db: Database, deviceId: String) throws {
         let revision = try bumpSensorWriteSeq(db)
         try db.execute(sql: """
