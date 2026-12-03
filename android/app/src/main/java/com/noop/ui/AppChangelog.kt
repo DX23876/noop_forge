@@ -26,7 +26,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "13.0.0"
+    const val CURRENT_VERSION = "13.1.0"
 
     data class Release(
         val version: String,
@@ -37,6 +37,17 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "13.1.0",
+            title = uiString(R.string.l10n_app_changelog_training_planned_for_you_22dd0426),
+            date = "December 2026",
+            items = listOf(
+                "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.",
+                "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.",
+                "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.",
+                "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.",
+            ),
+        ),
         Release(
             version = "13.0.0",
             title = uiString(R.string.l10n_app_changelog_effort_recalibrated_2e0ebab7),
