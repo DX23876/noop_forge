@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 9,
+    "reported": 10,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Native training sessions show no HR / Effort in workout lists (grey on Today)"
     }
   ],
-  "generated": "2026-12-01T09:19:12Z",
+  "generated": "2026-12-04T05:00:35Z",
   "issues": [
+    {
+      "n": 81,
+      "opened": "2026-12-04",
+      "status": "reported",
+      "title": "App crashes when it boots"
+    },
     {
       "n": 71,
       "opened": "2026-12-01",
