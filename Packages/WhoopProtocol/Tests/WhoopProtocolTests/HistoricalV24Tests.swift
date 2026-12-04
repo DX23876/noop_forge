@@ -33,14 +33,24 @@ final class HistoricalV24Tests: XCTestCase {
         XCTAssertEqual(p["heart_rate"]?.intValue, 63)
         XCTAssertEqual(p["rr_count"]?.intValue, 1)
         XCTAssertEqual(p["rr_intervals"]?.intArrayValue, [850])
-        XCTAssertEqual(p["ppg_green"]?.intValue, 1500)
-        XCTAssertEqual(p["ppg_red_ir"]?.intValue, 30000)
+        // @33 / @74 / @78 / @82 carry no named quantity on a WHOOP 4.0: kept in `fields` as unknown_*.
+        XCTAssertNil(p["ppg_green"]); XCTAssertNil(p["ppg_red_ir"])
+        XCTAssertEqual(p["beat_confidence"]?.intValue, 48)   // the byte @35 (was the low byte of ppg_red_ir)
+        XCTAssertEqual(p["coarse_temp"]?.intValue, 0)
         XCTAssertEqual(p["skin_contact"]?.intValue, 64)
         XCTAssertEqual(p["spo2_red"]?.intValue, 18000)
         XCTAssertEqual(p["spo2_ir"]?.intValue, 17000)
         XCTAssertEqual(p["skin_temp_raw"]?.intValue, 900)
         XCTAssertEqual(p["resp_rate_raw"]?.intValue, 3000)
-        XCTAssertEqual(p["signal_quality"]?.intValue, 3000)
+        XCTAssertNil(p["signal_quality"])
+        let fields = parseFrame(bytes(v24Hex), collectFields: true).fields
+        func field(_ off: Int) -> (String, Int?)? {
+            fields.first { $0.off == off }.map { ($0.name, $0.value?.intValue) }
+        }
+        XCTAssertEqual(field(33)?.0, "unknown_33"); XCTAssertEqual(field(33)?.1, 1500)
+        XCTAssertEqual(field(74)?.0, "unknown_74"); XCTAssertEqual(field(74)?.1, 800)
+        XCTAssertEqual(field(78)?.0, "unknown_78"); XCTAssertEqual(field(78)?.1, 100)
+        XCTAssertEqual(field(82)?.0, "unknown_82"); XCTAssertEqual(field(82)?.1, 3000)
     }
 
     func testV24GravityIsF32UnitVector() {
