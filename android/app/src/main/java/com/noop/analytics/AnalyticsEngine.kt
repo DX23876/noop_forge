@@ -1072,7 +1072,7 @@ object AnalyticsEngine {
         // onto each matched session's 30 s epochs, for the caller to persist beside `stagesJSON`. This is the
         // source the band-state chain lacked (persist → next pass's H7 re-onset CONFIRM). A session whose
         // window carries no band samples is omitted (no key) → the caller persists NULL, an absent signal
-        // stays absent. Empty on a WHOOP 4.0. The band code is carried verbatim; it NEVER overrides the
+        // stays absent. Empty for an unbanded window (a WHOOP 4.0 other than v24). The band code is carried verbatim; it NEVER overrides the
         // derived hypnogram, only confirms a borderline morning re-onset. Mirrors Swift.
         val sessionSleepStateByStart = HashMap<Long, List<Int>>()
         if (bandSleepState.isNotEmpty()) {

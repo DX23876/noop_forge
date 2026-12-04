@@ -418,6 +418,20 @@ func registerPostHooks() {
         }
         fb.parsed["rr_intervals"] = .intArray(rrVals)
 
+        // WHOOP 4.0 v24 band sleep_state: bits 4-5 of @84 carry the strap's own state machine, 0 wake /
+        // 1 still / 2 asleep / 3 up — the same codes and bit position as the 5/MG v18 @81 byte, so it feeds the
+        // same `sleep_state` key, persist path and H7/H9 guards. Measured on a WHOOP 4.0 (41.17.6.0): equal to
+        // @34 bits 5-6 in 114,971/114,971 records, and every firmware console "SLEEPFLAG: moving from state A
+        // to B" line (15/15) has a record transition with the same A→B. Version 24 only: v12 and the
+        // unmapped-version fallback have no measured records. `sleep_state_byte` keeps the whole byte; its
+        // other bits are not interpreted on a WHOOP 4.0 (the 5/MG b0-1 / b2-3 meanings are not assumed).
+        if version == 24, !usingFallback, let sb = u8(frame, 84, limit) {
+            fb.add(84, 1, "sleep_state", "sleep", value: .int((sb >> 4) & 3),
+                   note: "0 wake/1 still/2 asleep/3 up (WHOOP 4.0 band state, bits 4-5; not deep/REM/light)")
+            fb.add(84, 1, "sleep_state_byte", "sleep", value: .int(sb),
+                   note: "the RAW @84 byte, all 8 bits (b4-5 sleep_state; other bits not interpreted on a WHOOP 4.0)")
+        }
+
         // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated
         // orientation vector, so |gravity| ≈ 1 g on a real record regardless of motion. If the magnitude
         // isn't ~1 g (or HR is implausible), the layout doesn't fit this firmware — drop the decoded

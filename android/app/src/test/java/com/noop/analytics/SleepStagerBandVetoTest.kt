@@ -126,7 +126,7 @@ class SleepStagerBandVetoTest {
 
     @Test
     fun noOpWhenBandAbsent() {
-        // No band stream (WHOOP 4.0 / unbanded window) → byte-identical hypnogram, whatever the flag.
+        // No band stream (an unbanded window) → byte-identical hypnogram, whatever the flag.
         assertEquals(
             "absent band → veto is a no-op",
             vetoHypnoFixture(),

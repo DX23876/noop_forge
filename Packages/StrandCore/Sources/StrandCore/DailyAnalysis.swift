@@ -2433,7 +2433,7 @@ public final class DailyAnalysis {
                 // #175 wired the RAW `sleepStateSample` stream end to end: read it directly from `owner` (the
                 // strap that owns this night) so it is available THIS pass, not one pass behind, and it comes
                 // from the real offload rather than a read-its-own-write of the per-session JSON. Empty on a
-                // WHOOP 4.0 (no band_sleep_state stream) or an unbanded window → the guard falls back to the HR
+                // WHOOP 4.0 other than v24, or an unbanded window → the guard falls back to the HR
                 // bar and no per-session state is persisted. Honest: only real banded epochs are ever surfaced.
                 // Fall back to the prior pass's persisted per-session state when the raw stream is absent (an
                 // older DB banded before the v21 stream landed), so a legacy install keeps the H7 confirm.
