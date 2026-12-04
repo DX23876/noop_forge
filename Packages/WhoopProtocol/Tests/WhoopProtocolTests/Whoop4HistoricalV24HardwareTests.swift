@@ -50,6 +50,24 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
         XCTAssertEqual(60000.0 / mean, 109, accuracy: 3)
     }
 
+    /// Skin temp on a real frame: `@76` is a decidegree register (297 = 29.7 °C), and it agrees with the strap's
+    /// own whole-degree temperature at `@19` (u16, tenths: 280 = 28 °C) to within 2 °C. `@72`, read as skin temp
+    /// before, holds 861 here, which the old per-device anchor turned into 34.75 °C (826 ↔ 33.0, 0.05/count) —
+    /// a reading this frame cannot confirm, because nothing else in the record is on that scale.
+    func testRealWhoop4SkinTempIsDecidegreesAtFrame76() {
+        let b = bytes(realV24Hex)
+        let p = parseFrame(b).parsed
+        XCTAssertEqual(p["skin_temp_raw"]?.intValue, 297)
+        XCTAssertEqual(skinTempCelsius(raw: 297, family: .whoop4), 29.7, accuracy: 1e-9)
+        XCTAssertEqual(parseFrame(b, collectFields: true).fields.first { $0.name == "unknown_72" }?.value?.intValue, 861)
+        let wholeDegreeTenths = Int(b[19]) | Int(b[20]) << 8
+        XCTAssertEqual(wholeDegreeTenths, 280)
+        XCTAssertEqual(wholeDegreeTenths % 10, 0)
+        XCTAssertEqual(Double(297 - wholeDegreeTenths) / 10.0, 0.0, accuracy: 2.0)
+        let st = extractHistoricalStreams([parseFrame(b)], deviceClockRef: 0, wallClockRef: 0)
+        XCTAssertEqual(st.skinTemp, [SkinTempSample(ts: 1780928574, raw: 297)])
+    }
+
     func testRealWhoop4GravityIsUnitVector() {
         let p = parseFrame(bytes(realV24Hex)).parsed
         guard case .double(let gx)? = p["gravity_x"],

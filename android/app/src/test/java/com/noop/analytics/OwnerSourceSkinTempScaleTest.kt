@@ -22,8 +22,8 @@ import org.junit.Test
  * byte-identical, and this test is the proof: the same samples, read under the two families, do not merely
  * differ — one of them produces no reading at all.
  *
- * Values are from the reported strap log (WHOOP 4.0, fw 41.17.6.0): `raw[min=577 p50=772 max=820]`,
- * `anchor=794 → p50 maps 31.9 °C`, worn gate 28–42 °C.
+ * Values: a typical worn WHOOP 4.0 `@76` reading, 338 decidegrees = 33.8 °C; worn gate 28–42 °C. (The
+ * reported strap log's `raw[min=577 p50=772 max=820]` was the `@72` count read as skin temp before.)
  *
  * The *fix* is Kotlin-only, because Swift has no parameter to thread: its `analyzeRecent` reads
  * `registry.all()` itself, so no caller is able to omit it. The *flaw* is shared, though — Swift reaches
@@ -43,21 +43,21 @@ class OwnerSourceSkinTempScaleTest {
     private fun hr(ts: Long, bpm: Int = 55) = HrSample(deviceId = dev, ts = ts, bpm = bpm)
     private fun skin(ts: Long, raw: Int) = SkinTempSample(deviceId = dev, ts = ts, raw = raw)
 
-    /** A night of a real WHOOP 4.0's raw skin-temp ADC, at the reported median. */
+    /** A night of a WHOOP 4.0's `@76` skin-temp register at a typical worn value. */
     private fun night(): Triple<List<DetectedSleep>, List<HrSample>, List<SkinTempSample>> {
         val start = 1_787_000_000L
         return Triple(
             listOf(session(start, 600)),
             (0 until 600).map { hr(start + it) },
-            (0 until 600).map { skin(start + it, 772) },
+            (0 until 600).map { skin(start + it, 338) },
         )
     }
 
     /**
      * The bug, stated as the two numbers a user would get depending on which pass wrote last.
      *
-     * On the correct family the night reads as a plausible skin temperature. On the fallback the same raw
-     * ADC is interpreted as centidegrees — 772 → 7.72 °C — which fails the 28–42 °C worn gate, so every
+     * On the correct family the night reads as a plausible skin temperature. On the fallback the same
+     * decidegree value is interpreted as centidegrees — 338 → 3.38 °C — which fails the 28–42 °C worn gate, so every
      * sample is dropped and the night yields NOTHING. Not a small numeric drift: a present value versus an
      * absent one, from identical input.
      */
@@ -70,7 +70,7 @@ class OwnerSourceSkinTempScaleTest {
         assertTrue("expected a worn-range reading, got $correct", correct!! in 28.0..42.0)
 
         val fallback = AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP5)
-        assertNull("the WHOOP5 scale reads 772 as 7.72 C and drops the whole night", fallback)
+        assertNull("the WHOOP5 scale reads 338 as 3.38 C and drops the whole night", fallback)
     }
 
     /**

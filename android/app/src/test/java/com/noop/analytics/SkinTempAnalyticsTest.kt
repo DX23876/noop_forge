@@ -272,19 +272,16 @@ class SkinTempAnalyticsTest {
 
     // ── device-family-aware conversion (#938) ───────────────────────────────
 
-    /** A WHOOP 4.0 v24 worn night (raw ~840, the reporter's steady worn baseline) produced NO nightly mean
-     *  under the old family-blind /100 (8.4 °C, below the 28 °C worn gate). With the WHOOP4 scale it lands
-     *  ~33.7 °C and the night is kept. Mirrors Swift testWhoop4WornNightProducesMeanUnderFamilyAwareScale. */
+    /** A WHOOP 4.0 worn night of `@76` decidegrees (~33.8 °C) produces a mean under WHOOP4 (raw/10) and none
+     *  under the 5/MG centidegree scale (3.38 °C). Mirrors Swift testWhoop4WornNightProducesMeanUnderFamilyAwareScale. */
     @Test
     fun whoop4WornNightProducesMeanUnderFamilyAwareScale() {
         val start = 11_000_000L
         val sess = listOf(session(start, 600))
         val hrs = (0 until 600).map { hr(start + it) }
-        val temps = (0 until 600).map { skin(start + it, 840) } // raw 840 (NOT centi-°C for a 4.0)
+        val temps = (0 until 600).map { skin(start + it, 338) } // decidegrees for a 4.0
         assertNull(AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP5))
-        val mean = AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4)!!
-        assertTrue("worn 4.0 night must clear the 28 °C gate, was $mean", mean > 28.0)
-        assertTrue("worn 4.0 night must stay under 42 °C, was $mean", mean < 42.0)
+        assertEquals(33.8, AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4)!!, 1e-9)
     }
 
     /** A 5/MG worn night is identical whether family is defaulted or passed explicitly. Mirrors Swift
@@ -298,17 +295,16 @@ class SkinTempAnalyticsTest {
         val defaulted = AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps)!!
         val explicit = AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP5)!!
         assertEquals(34.0, defaulted, 1e-9)
-        assertEquals(defaulted, explicit, 1e-12)
+        assertEquals(defaulted, explicit, 0.0)
     }
 
-    /** The funnel diagnostic reports the SAME family-aware outcome: a worn 4.0 night is kept under WHOOP4 but
-     *  all-out-of-range under the family-blind WHOOP5 scale. Mirrors Swift testFunnelFamilyAwareAttribution. */
+    /** Mirrors Swift testFunnelFamilyAwareAttribution. */
     @Test
     fun funnelFamilyAwareAttribution() {
         val start = 13_000_000L
         val sess = listOf(session(start, 600))
         val hrs = (0 until 600).map { hr(start + it) }
-        val temps = (0 until 600).map { skin(start + it, 840) }
+        val temps = (0 until 600).map { skin(start + it, 338) }
         val w5 = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP5)
         assertEquals(600, w5.droppedOutOfRange)
         assertTrue(w5.isAbsent)
@@ -317,61 +313,56 @@ class SkinTempAnalyticsTest {
         assertFalse(w4.isAbsent)
     }
 
-    // ── per-device worn anchor, end-to-end (#938 second capture) ─────────────
+    // ── samples banked under the old @72 mapping ────────────────────────────
 
-    /** A second real 4.0 strap: worn raws ~1250–1330 (nightly mean raw ~1290). Under the GLOBAL 826 anchor
-     *  those map to ~54–58 °C, all failing the 28–42 °C worn gate (kept=0, no mean). With the device's OWN
-     *  learned anchor the worn band lands ~33 °C and the night is kept. Mirrors Swift
-     *  testHighRegisterDeviceKeptWithLearnedAnchor. */
+    /** Old `@72` counts lie above the `@76` band: a night made only of them has no mean, whatever anchor is
+     *  passed. Mirrors Swift testOldFrame72NightHasNoMean. */
     @Test
-    fun highRegisterDeviceKeptWithLearnedAnchor() {
+    fun oldFrame72NightHasNoMean() {
         val start = 20_000_000L
         val sess = listOf(session(start, 600))
         val hrs = (0 until 600).map { hr(start + it) }
-        // 600 worn samples sweeping raw 1250..1329 (nightly mean ~1290), a whole session inside worn seconds.
-        val temps = (0 until 600).map { skin(start + it, 1250 + (it % 80)) }
-        val anchor = Whoop4SkinTemp.deviceAnchorRaw(temps.map { it.raw })!!
-        // GLOBAL anchor (null → 826): every worn raw maps to ~54–58 °C, all out of range → absent.
-        assertNull(AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4, null))
-        // LEARNED anchor: kept, and the mean sits in the plausible worn band ≈ 33 °C.
-        val mean = AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4, anchor)!!
-        assertTrue("worn high-register 4.0 night must clear the 28 °C gate, was $mean", mean > 28.0)
-        assertTrue("worn high-register 4.0 night must stay under 42 °C, was $mean", mean < 42.0)
-        assertEquals("mean sits near the anchor's 33.0 °C", 33.0, mean, 1.5)
+        for (raws in listOf(listOf(826, 840, 859), listOf(1250, 1290, 1329))) {
+            val temps = (0 until 600).map { skin(start + it, raws[it % raws.size]) }
+            for (anchor in listOf(null, 826.0, 1290.0)) {
+                val f = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP4, anchor)
+                assertEquals(600, f.droppedOutOfRange)
+                assertEquals(0, f.kept)
+                assertNull(f.mean)
+            }
+        }
     }
 
-    /** Two nights whose raw means differ by +20, converted with the SAME window-wide anchor → nightly °C
-     *  means differ by exactly +1.0 (20 × 0.05 slope). This is WHY the anchor is window-wide, not per-night:
-     *  the shared constant offset cancels, leaving the true cross-night deviation intact. Mirrors Swift
-     *  testDeviationPreservedAcrossNightsWithSameAnchor. */
+    /** Mirrors Swift testMixedOldAndNewNightAveragesOnlyFrame76. */
     @Test
-    fun deviationPreservedAcrossNightsWithSameAnchor() {
-        val anchor = 1290.0
-        fun nightMean(startTs: Long, raw: Int): Double {
+    fun mixedOldAndNewNightAveragesOnlyFrame76() {
+        val start = 21_000_000L
+        val sess = listOf(session(start, 1200))
+        val hrs = (0 until 1200).map { hr(start + it) }
+        val temps = (0 until 600).map { skin(start + it, 1290) } + (600 until 1200).map { skin(start + it, 338) }
+        val f = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP4)
+        assertEquals(600, f.droppedOutOfRange)
+        assertEquals(600, f.kept)
+        assertEquals(33.8, f.mean!!, 1e-9)
+    }
+
+    // ── anchor no longer moves a 4.0 night ──────────────────────────────────
+
+    /** Mirrors Swift testWhoop4NightsDifferByTheRegisterDifference. */
+    @Test
+    fun whoop4NightsDifferByTheRegisterDifference() {
+        fun nightMean(startTs: Long, raw: Int, anchor: Double?): Double {
             val sess = listOf(session(startTs, 600))
             val hrs = (0 until 600).map { hr(startTs + it) }
             val temps = (0 until 600).map { skin(startTs + it, raw) }
             return AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4, anchor)!!
         }
-        val n1 = nightMean(21_000_000L, 1290)
-        val n2 = nightMean(22_000_000L, 1310) // +20 raw
-        assertEquals(1.0, n2 - n1, 1e-9)
-    }
-
-    /** Byte-compat: WHOOP4 with anchorRaw=null and reporter-band raws (~826) produces the IDENTICAL mean as
-     *  the explicit global anchor (ANCHOR_RAW=826) — the pre-per-device behaviour. Mirrors Swift
-     *  testWhoop4NullAnchorByteIdenticalToGlobal. */
-    @Test
-    fun whoop4NullAnchorByteIdenticalToGlobal() {
-        val start = 23_000_000L
-        val sess = listOf(session(start, 600))
-        val hrs = (0 until 600).map { hr(start + it) }
-        val temps = (0 until 600).map { skin(start + it, 826) }
-        val nullAnchor = AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4, null)!!
-        val explicitGlobal =
-            AnalyticsEngine.wornNightlySkinTempC(sess, hrs, temps, DeviceFamily.WHOOP4, Whoop4SkinTemp.ANCHOR_RAW)!!
-        assertEquals(33.0, nullAnchor, 1e-9) // raw 826 → exactly the 33.0 °C anchor
-        assertEquals(explicitGlobal, nullAnchor, 1e-12)
+        for (anchor in listOf(null, 330.0, 1290.0)) {
+            val n1 = nightMean(22_000_000L, 335, anchor)
+            val n2 = nightMean(23_000_000L, 345, anchor)
+            assertEquals(33.5, n1, 1e-9)
+            assertEquals(1.0, n2 - n1, 1e-9)
+        }
     }
 
     /** WHOOP5 is unchanged by the anchor parameter: a centidegree night is byte-identical with or without one.
@@ -388,22 +379,18 @@ class SkinTempAnalyticsTest {
         assertEquals(noAnchor, withAnchor, 1e-12)
     }
 
-    /** Doff-floor (509) and pegged-saturation (2047) samples on a WHOOP4 night count as outOfRange (dropped
-     *  BEFORE the anchor map) and the four buckets + kept still sum to totalSamples. Mirrors Swift
-     *  testWhoop4FloorAndSaturationCountAsOutOfRange. */
+    /** Mirrors Swift testWhoop4OutOfBandCountAsOutOfRange. */
     @Test
-    fun whoop4FloorAndSaturationCountAsOutOfRangeAndBucketsSum() {
+    fun whoop4OutOfBandCountAsOutOfRangeAndBucketsSum() {
         val start = 25_000_000L
         val sess = listOf(session(start, 900))
         val hrs = (0 until 900).map { hr(start + it) }
-        val worn = (0 until 600).map { skin(start + it, 1290) }        // in-band worn
-        val floor = (600 until 750).map { skin(start + it, 509) }      // no-contact floor
-        val pegged = (750 until 900).map { skin(start + it, 2047) }    // 11-bit saturation
-        val temps = worn + floor + pegged
-        val anchor = Whoop4SkinTemp.deviceAnchorRaw(temps.map { it.raw })!! // learned from the 600 in-band raws
-        val f = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP4, anchor)
+        val temps = (0 until 600).map { skin(start + it, 338) } +
+            (600 until 750).map { skin(start + it, 150) } +
+            (750 until 900).map { skin(start + it, 2047) }
+        val f = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP4)
         assertEquals(900, f.totalSamples)
-        assertEquals(300, f.droppedOutOfRange) // 150 floor + 150 saturation, out of the plausible worn ADC band
+        assertEquals(300, f.droppedOutOfRange)
         assertEquals(600, f.kept)
         assertEquals(f.totalSamples, f.droppedNotWorn + f.droppedOutOfWindow + f.droppedOutOfRange + f.kept)
     }
@@ -430,36 +417,32 @@ class SkinTempAnalyticsTest {
         assertTrue("a +0.8 °C night must read as a clear positive deviation, was $dev", dev > 0.5)
     }
 
-    /** #skin-diag: WHOOP 4.0 raw-band + resolved-anchor visibility. A worn night whose raws sit at 1290
-     *  (in the 550–2040 worn band) maps to ~56 °C under the GLOBAL 826 anchor → every worn sample fails the
-     *  28–42 °C gate (absent), but to 33 °C under the per-device anchor → kept. The new fields surface the
-     *  raw band + which anchor resolved, so an absent 4.0 skin temp explains WHY. Mirrors the Swift twin. */
+    /** #skin-diag: WHOOP 4.0 raw-band + resolved-anchor visibility. The funnel still reports the raw band and
+     *  which anchor resolved; the anchor no longer changes the mapped median (raw/10). Mirrors the Swift twin. */
     @Test
     fun funnelSurfacesRawBandAndResolvedAnchorWhoop4() {
         val start = 10_000_000L
         val sess = listOf(session(start, 600))
         val hrs = (0 until 600).map { hr(start + it) }
-        val temps = (0 until 600).map { skin(start + it, 1290) }
+        val temps = (0 until 600).map { skin(start + it, 338) }
 
-        // Global 826 fallback (no anchor passed): p50 1290 → ~56 °C → all out of range, mean absent.
         val g = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP4)
-        assertEquals(1290, g.rawMin)
-        assertEquals(1290, g.rawMedian)
-        assertEquals(1290, g.rawMax)
+        assertEquals(338, g.rawMin)
+        assertEquals(338, g.rawMedian)
+        assertEquals(338, g.rawMax)
         assertEquals(600, g.inBandCount)
         assertEquals(Whoop4SkinTemp.ANCHOR_RAW, g.resolvedAnchorRaw!!, 1e-9)
-        assertTrue("p50 must map above the 42 °C gate: ${g.medianMappedC}", g.medianMappedC!! > 42.0)
-        assertEquals(600, g.droppedOutOfRange)
-        assertTrue(g.isAbsent)
+        assertEquals(33.8, g.medianMappedC!!, 1e-9)
+        assertEquals(600, g.kept)
+        assertFalse(g.isAbsent)
         assertTrue("summary carries the raw line: ${g.summary}",
-            g.summary.contains("skin-temp-raw: raw[min=1290 p50=1290 max=1290]"))
+            g.summary.contains("skin-temp-raw: raw[min=338 p50=338 max=338]"))
 
-        // Per-device anchor 1290: p50 → 33 °C → in range → kept, mean present.
         val d = AnalyticsEngine.skinTempFunnel(sess, hrs, temps, DeviceFamily.WHOOP4, 1290.0)
         assertEquals(1290.0, d.resolvedAnchorRaw!!, 1e-9)
-        assertEquals(33.0, d.medianMappedC!!, 0.01)
+        assertEquals(33.8, d.medianMappedC!!, 1e-9)
         assertEquals(600, d.kept)
-        assertFalse(d.isAbsent)
+        assertEquals(g.mean!!, d.mean!!, 0.0)
     }
 
     /** #skin-diag: the new observation fields never perturb the gate/mean — a kept-path night's mean stays

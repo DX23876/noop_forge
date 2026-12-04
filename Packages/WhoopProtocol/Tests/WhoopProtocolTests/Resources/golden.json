@@ -4143,11 +4143,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 900,
 "raw": "8403",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -4161,11 +4161,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -4229,9 +4229,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18000,
 "spo2_ir": 17000,
-"skin_temp_raw": 900,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3000,
 "signal_quality": 3000,
@@ -4424,11 +4423,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 901,
 "raw": "8503",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -4442,11 +4441,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -4510,9 +4509,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18001,
 "spo2_ir": 17001,
-"skin_temp_raw": 901,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3001,
 "signal_quality": 3000,
@@ -4705,11 +4703,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 902,
 "raw": "8603",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -4723,11 +4721,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -4791,9 +4789,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18002,
 "spo2_ir": 17002,
-"skin_temp_raw": 902,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3002,
 "signal_quality": 3000,
@@ -4986,11 +4983,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 903,
 "raw": "8703",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -5004,11 +5001,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -5072,9 +5069,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18003,
 "spo2_ir": 17003,
-"skin_temp_raw": 903,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3003,
 "signal_quality": 3000,
@@ -5267,11 +5263,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 904,
 "raw": "8803",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -5285,11 +5281,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -5353,9 +5349,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18004,
 "spo2_ir": 17004,
-"skin_temp_raw": 904,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3004,
 "signal_quality": 3000,
@@ -5548,11 +5543,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 905,
 "raw": "8903",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -5566,11 +5561,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -5634,9 +5629,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18005,
 "spo2_ir": 17005,
-"skin_temp_raw": 905,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3005,
 "signal_quality": 3000,
@@ -5829,11 +5823,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 906,
 "raw": "8a03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -5847,11 +5841,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -5915,9 +5909,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18006,
 "spo2_ir": 17006,
-"skin_temp_raw": 906,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3006,
 "signal_quality": 3000,
@@ -6110,11 +6103,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 907,
 "raw": "8b03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -6128,11 +6121,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -6196,9 +6189,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18007,
 "spo2_ir": 17007,
-"skin_temp_raw": 907,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3007,
 "signal_quality": 3000,
@@ -6391,11 +6383,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 908,
 "raw": "8c03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -6409,11 +6401,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -6477,9 +6469,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18008,
 "spo2_ir": 17008,
-"skin_temp_raw": 908,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3008,
 "signal_quality": 3000,
@@ -6672,11 +6663,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 909,
 "raw": "8d03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -6690,11 +6681,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -6758,9 +6749,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18009,
 "spo2_ir": 17009,
-"skin_temp_raw": 909,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3009,
 "signal_quality": 3000,
@@ -6953,11 +6943,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 910,
 "raw": "8e03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -6971,11 +6961,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -7039,9 +7029,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18010,
 "spo2_ir": 17010,
-"skin_temp_raw": 910,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3010,
 "signal_quality": 3000,
@@ -7234,11 +7223,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 911,
 "raw": "8f03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -7252,11 +7241,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -7320,9 +7309,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18011,
 "spo2_ir": 17011,
-"skin_temp_raw": 911,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3011,
 "signal_quality": 3000,
@@ -7515,11 +7503,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 912,
 "raw": "9003",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -7533,11 +7521,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -7601,9 +7589,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18012,
 "spo2_ir": 17012,
-"skin_temp_raw": 912,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3012,
 "signal_quality": 3000,
@@ -7796,11 +7783,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 913,
 "raw": "9103",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -7814,11 +7801,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -7882,9 +7869,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18013,
 "spo2_ir": 17013,
-"skin_temp_raw": 913,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3013,
 "signal_quality": 3000,
@@ -8077,11 +8063,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 914,
 "raw": "9203",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -8095,11 +8081,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -8163,9 +8149,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18014,
 "spo2_ir": 17014,
-"skin_temp_raw": 914,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3014,
 "signal_quality": 3000,
@@ -8358,11 +8343,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 915,
 "raw": "9303",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -8376,11 +8361,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -8444,9 +8429,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18015,
 "spo2_ir": 17015,
-"skin_temp_raw": 915,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3015,
 "signal_quality": 3000,
@@ -8639,11 +8623,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 916,
 "raw": "9403",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -8657,11 +8641,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -8725,9 +8709,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18016,
 "spo2_ir": 17016,
-"skin_temp_raw": 916,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3016,
 "signal_quality": 3000,
@@ -8920,11 +8903,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 917,
 "raw": "9503",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -8938,11 +8921,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -9006,9 +8989,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18017,
 "spo2_ir": 17017,
-"skin_temp_raw": 917,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3017,
 "signal_quality": 3000,
@@ -9201,11 +9183,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 918,
 "raw": "9603",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -9219,11 +9201,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -9287,9 +9269,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18018,
 "spo2_ir": 17018,
-"skin_temp_raw": 918,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3018,
 "signal_quality": 3000,
@@ -9482,11 +9463,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 919,
 "raw": "9703",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -9500,11 +9481,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -9568,9 +9549,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18019,
 "spo2_ir": 17019,
-"skin_temp_raw": 919,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3019,
 "signal_quality": 3000,
@@ -9763,11 +9743,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 920,
 "raw": "9803",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -9781,11 +9761,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -9849,9 +9829,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18020,
 "spo2_ir": 17020,
-"skin_temp_raw": 920,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3020,
 "signal_quality": 3000,
@@ -10044,11 +10023,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 921,
 "raw": "9903",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -10062,11 +10041,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -10130,9 +10109,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18021,
 "spo2_ir": 17021,
-"skin_temp_raw": 921,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3021,
 "signal_quality": 3000,
@@ -10325,11 +10303,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 922,
 "raw": "9a03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -10343,11 +10321,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -10411,9 +10389,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18022,
 "spo2_ir": 17022,
-"skin_temp_raw": 922,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3022,
 "signal_quality": 3000,
@@ -10606,11 +10583,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 923,
 "raw": "9b03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -10624,11 +10601,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -10692,9 +10669,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18023,
 "spo2_ir": 17023,
-"skin_temp_raw": 923,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3023,
 "signal_quality": 3000,
@@ -10887,11 +10863,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 924,
 "raw": "9c03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -10905,11 +10881,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -10973,9 +10949,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18024,
 "spo2_ir": 17024,
-"skin_temp_raw": 924,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3024,
 "signal_quality": 3000,
@@ -11168,11 +11143,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 925,
 "raw": "9d03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -11186,11 +11161,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -11254,9 +11229,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18025,
 "spo2_ir": 17025,
-"skin_temp_raw": 925,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3025,
 "signal_quality": 3000,
@@ -11449,11 +11423,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 926,
 "raw": "9e03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -11467,11 +11441,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -11535,9 +11509,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18026,
 "spo2_ir": 17026,
-"skin_temp_raw": 926,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3026,
 "signal_quality": 3000,
@@ -11730,11 +11703,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 927,
 "raw": "9f03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -11748,11 +11721,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -11816,9 +11789,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18027,
 "spo2_ir": 17027,
-"skin_temp_raw": 927,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3027,
 "signal_quality": 3000,
@@ -12011,11 +11983,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 928,
 "raw": "a003",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -12029,11 +12001,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -12097,9 +12069,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18028,
 "spo2_ir": 17028,
-"skin_temp_raw": 928,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3028,
 "signal_quality": 3000,
@@ -12292,11 +12263,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 929,
 "raw": "a103",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -12310,11 +12281,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -12378,9 +12349,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18029,
 "spo2_ir": 17029,
-"skin_temp_raw": 929,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3029,
 "signal_quality": 3000,
@@ -12573,11 +12543,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 930,
 "raw": "a203",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -12591,11 +12561,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -12659,9 +12629,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18030,
 "spo2_ir": 17030,
-"skin_temp_raw": 930,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3030,
 "signal_quality": 3000,
@@ -12854,11 +12823,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 931,
 "raw": "a303",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -12872,11 +12841,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -12940,9 +12909,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18031,
 "spo2_ir": 17031,
-"skin_temp_raw": 931,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3031,
 "signal_quality": 3000,
@@ -13135,11 +13103,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 932,
 "raw": "a403",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -13153,11 +13121,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -13221,9 +13189,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18032,
 "spo2_ir": 17032,
-"skin_temp_raw": 932,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3032,
 "signal_quality": 3000,
@@ -13416,11 +13383,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 933,
 "raw": "a503",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -13434,11 +13401,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -13502,9 +13469,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18033,
 "spo2_ir": 17033,
-"skin_temp_raw": 933,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3033,
 "signal_quality": 3000,
@@ -13697,11 +13663,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 934,
 "raw": "a603",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -13715,11 +13681,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -13783,9 +13749,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18034,
 "spo2_ir": 17034,
-"skin_temp_raw": 934,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3034,
 "signal_quality": 3000,
@@ -13978,11 +13943,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 935,
 "raw": "a703",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -13996,11 +13961,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -14064,9 +14029,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18035,
 "spo2_ir": 17035,
-"skin_temp_raw": 935,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3035,
 "signal_quality": 3000,
@@ -14259,11 +14223,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 936,
 "raw": "a803",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -14277,11 +14241,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -14345,9 +14309,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18036,
 "spo2_ir": 17036,
-"skin_temp_raw": 936,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3036,
 "signal_quality": 3000,
@@ -14540,11 +14503,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 937,
 "raw": "a903",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -14558,11 +14521,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -14626,9 +14589,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18037,
 "spo2_ir": 17037,
-"skin_temp_raw": 937,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3037,
 "signal_quality": 3000,
@@ -14821,11 +14783,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 938,
 "raw": "aa03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -14839,11 +14801,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -14907,9 +14869,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18038,
 "spo2_ir": 17038,
-"skin_temp_raw": 938,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3038,
 "signal_quality": 3000,
@@ -15102,11 +15063,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 939,
 "raw": "ab03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -15120,11 +15081,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -15188,9 +15149,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18039,
 "spo2_ir": 17039,
-"skin_temp_raw": 939,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3039,
 "signal_quality": 3000,
@@ -15383,11 +15343,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 940,
 "raw": "ac03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -15401,11 +15361,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -15469,9 +15429,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18040,
 "spo2_ir": 17040,
-"skin_temp_raw": 940,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3040,
 "signal_quality": 3000,
@@ -15664,11 +15623,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 941,
 "raw": "ad03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -15682,11 +15641,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -15750,9 +15709,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18041,
 "spo2_ir": 17041,
-"skin_temp_raw": 941,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3041,
 "signal_quality": 3000,
@@ -15945,11 +15903,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 942,
 "raw": "ae03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -15963,11 +15921,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -16031,9 +15989,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18042,
 "spo2_ir": 17042,
-"skin_temp_raw": 942,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3042,
 "signal_quality": 3000,
@@ -16226,11 +16183,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 943,
 "raw": "af03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -16244,11 +16201,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -16312,9 +16269,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18043,
 "spo2_ir": 17043,
-"skin_temp_raw": 943,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3043,
 "signal_quality": 3000,
@@ -16507,11 +16463,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 944,
 "raw": "b003",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -16525,11 +16481,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -16593,9 +16549,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18044,
 "spo2_ir": 17044,
-"skin_temp_raw": 944,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3044,
 "signal_quality": 3000,
@@ -16788,11 +16743,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 945,
 "raw": "b103",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -16806,11 +16761,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -16874,9 +16829,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18045,
 "spo2_ir": 17045,
-"skin_temp_raw": 945,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3045,
 "signal_quality": 3000,
@@ -17069,11 +17023,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 946,
 "raw": "b203",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -17087,11 +17041,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -17155,9 +17109,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18046,
 "spo2_ir": 17046,
-"skin_temp_raw": 946,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3046,
 "signal_quality": 3000,
@@ -17350,11 +17303,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 947,
 "raw": "b303",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -17368,11 +17321,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -17436,9 +17389,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18047,
 "spo2_ir": 17047,
-"skin_temp_raw": 947,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3047,
 "signal_quality": 3000,
@@ -17631,11 +17583,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 948,
 "raw": "b403",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -17649,11 +17601,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -17717,9 +17669,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18048,
 "spo2_ir": 17048,
-"skin_temp_raw": 948,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3048,
 "signal_quality": 3000,
@@ -17912,11 +17863,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 949,
 "raw": "b503",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -17930,11 +17881,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -17998,9 +17949,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18049,
 "spo2_ir": 17049,
-"skin_temp_raw": 949,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3049,
 "signal_quality": 3000,
@@ -18193,11 +18143,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 950,
 "raw": "b603",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -18211,11 +18161,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -18279,9 +18229,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18050,
 "spo2_ir": 17050,
-"skin_temp_raw": 950,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3050,
 "signal_quality": 3000,
@@ -18474,11 +18423,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 951,
 "raw": "b703",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -18492,11 +18441,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -18560,9 +18509,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18051,
 "spo2_ir": 17051,
-"skin_temp_raw": 951,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3051,
 "signal_quality": 3000,
@@ -18755,11 +18703,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 952,
 "raw": "b803",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -18773,11 +18721,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -18841,9 +18789,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18052,
 "spo2_ir": 17052,
-"skin_temp_raw": 952,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3052,
 "signal_quality": 3000,
@@ -19036,11 +18983,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 953,
 "raw": "b903",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -19054,11 +19001,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -19122,9 +19069,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18053,
 "spo2_ir": 17053,
-"skin_temp_raw": 953,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3053,
 "signal_quality": 3000,
@@ -19317,11 +19263,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 954,
 "raw": "ba03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -19335,11 +19281,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -19403,9 +19349,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18054,
 "spo2_ir": 17054,
-"skin_temp_raw": 954,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3054,
 "signal_quality": 3000,
@@ -19598,11 +19543,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 955,
 "raw": "bb03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -19616,11 +19561,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -19684,9 +19629,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18055,
 "spo2_ir": 17055,
-"skin_temp_raw": 955,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3055,
 "signal_quality": 3000,
@@ -19879,11 +19823,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 956,
 "raw": "bc03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -19897,11 +19841,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -19965,9 +19909,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18056,
 "spo2_ir": 17056,
-"skin_temp_raw": 956,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3056,
 "signal_quality": 3000,
@@ -20160,11 +20103,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 957,
 "raw": "bd03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -20178,11 +20121,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -20246,9 +20189,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18057,
 "spo2_ir": 17057,
-"skin_temp_raw": 957,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3057,
 "signal_quality": 3000,
@@ -20441,11 +20383,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 958,
 "raw": "be03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -20459,11 +20401,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -20527,9 +20469,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18058,
 "spo2_ir": 17058,
-"skin_temp_raw": 958,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3058,
 "signal_quality": 3000,
@@ -20722,11 +20663,11 @@
 {
 "off": 72,
 "len": 2,
-"name": "skin_temp_raw",
-"cat": "temp",
+"name": "unknown_72",
+"cat": "unknown",
 "value": 959,
 "raw": "bf03",
-"note": "raw ADC; degC computed server-side"
+"note": "Unidentified. Read as skin_temp_raw until the change that moved skin temp to @76: it is the most volatile value in the block (one-second steps: median 3, p95 ~80 counts), saturates at 2047, and two straps sat ~500 counts apart while worn (#938). Not a temperature."
 },
 {
 "off": 74,
@@ -20740,11 +20681,11 @@
 {
 "off": 76,
 "len": 2,
-"name": "led_drive_1",
-"cat": "optical",
+"name": "skin_temp_raw",
+"cat": "temp",
 "value": 100,
 "raw": "6400",
-"note": null
+"note": "skin temperature, DECIdegrees (\u00b0C = raw/10; the 5/MG v18 @73 register is centidegrees). Convert via skinTempCelsius(raw:family:). ~335-343 worn overnight, ~230 off the body in a ~21.5 \u00b0C room; tracks @19 (whole-degree temperature, tenths). Absolute accuracy not checked against a thermometer. Was labelled led_drive_1."
 },
 {
 "off": 78,
@@ -20808,9 +20749,8 @@
 "gravity2_z": 0.9937340021133423,
 "spo2_red": 18059,
 "spo2_ir": 17059,
-"skin_temp_raw": 959,
 "ambient": 800,
-"led_drive_1": 100,
+"skin_temp_raw": 100,
 "led_drive_2": 100,
 "resp_rate_raw": 3059,
 "signal_quality": 3000,
