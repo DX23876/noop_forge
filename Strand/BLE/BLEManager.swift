@@ -843,6 +843,10 @@ public final class BLEManager: NSObject, ObservableObject {
     /// preference intent; the effective want is window-gated through `continuousCaptureWantsNow()` when
     /// "overnight only" is on, re-derived at every arm site.
     private var keepRealtimeForData = false
+    /// True while the Live heart rate banner (Lock Screen, Dynamic Island) is showing with its switch on. The third
+    /// input to `wantsRealtime`: without it the banner only read what a Live screen happened to arm, so a 5/MG with
+    /// its standard HR profile off showed the dash all day (tester report, Dec 2026). Set by `setBannerWantsRealtime`.
+    private var bannerWantsRealtime = false
     /// #477 battery (parity with Android): STRAP battery-% at/below which the periodic offload cadence
     /// stretches to `lowBatteryBackfillIntervalSeconds` (0 = off), and at/below which the background
     /// continuous-HRV stream is released. Both key off the STRAP's charge (not the phone's), and both are
@@ -3594,6 +3598,20 @@ public final class BLEManager: NSObject, ObservableObject {
         reconcileRealtime()
     }
 
+    /// The Live heart rate banner appeared or went away: hold the lightweight realtime toggle open while it shows,
+    /// so it has a heart rate to show. Never the heavy R10/R11 burst, which stays a Live screen's.
+    public func setBannerWantsRealtime(_ wants: Bool) {
+        guard bannerWantsRealtime != wants else { return }
+        bannerWantsRealtime = wants
+        log("Live HR banner \(wants ? "holds" : "released") the realtime toggle")
+        reconcileRealtime()
+    }
+
+    /// Every input to the realtime want: a Live screen, Continuous HRV, the Live heart rate banner.
+    private func realtimeWantNow() -> Bool {
+        screenWantsRealtime || continuousCaptureWantsNow() || bannerWantsRealtime
+    }
+
     /// #477 (Settings): battery-% at/below which the offload cadence stretches while discharging (0 = off).
     /// Applies on the next re-arm; a live sync in flight is never interrupted.
     public func setLowBatteryOffloadThrottle(_ thresholdPct: Int) {
@@ -3696,7 +3714,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// framing); otherwise the want is remembered and the post-bond branch arms it. Mirrors the Android
     /// `reconcileRealtime`.
     private func reconcileRealtime() {
-        let want = screenWantsRealtime || continuousCaptureWantsNow()
+        let want = realtimeWantNow()
         wantsRealtime = want   // keep-alive + post-bond arm-on-connect read this derived value
         guard want != realtimeArmed else { return }                      // no edge — nothing to send
         guard selectedModel.deviceFamily == .whoop4 || state.bonded else { return }   // can't reach the strap yet
@@ -5605,8 +5623,8 @@ public final class BLEManager: NSObject, ObservableObject {
         // the false→true edge. Ticks with no transition cost one predicate evaluation. This runs BEFORE
         // the WHOOP4-only guard below so a 5/MG stream also disarms/re-arms on the window edges (send()
         // routes the 5/MG toggle and drops the WHOOP4-framed R10/R11 stop for it).
-        let captureWantNow = screenWantsRealtime || continuousCaptureWantsNow()
-        if wantsRealtime != captureWantNow, keepRealtimeForData, !screenWantsRealtime {
+        let captureWantNow = realtimeWantNow()
+        if wantsRealtime != captureWantNow, keepRealtimeForData, !screenWantsRealtime, !bannerWantsRealtime {
             if captureWantNow {
                 log("Continuous HRV: overnight window opened; arming the realtime stream (#927)")
             } else {
@@ -5618,7 +5636,7 @@ public final class BLEManager: NSObject, ObservableObject {
         // A 5/MG gets the toggle once per connection and per screen hold; nothing else repeats it. While a
         // live screen waits and no heart rate arrives, send the same ON again (see `shouldResendToggle`).
         if selectedModel.deviceFamily == .whoop5, realtimeArmed,
-           LiveHeartRateResubscribe.shouldResendToggle(now: Date(), screenWants: screenWantsRealtime,
+           LiveHeartRateResubscribe.shouldResendToggle(now: Date(), screenWants: screenWantsRealtime || bannerWantsRealtime,
                                                        armedAt: realtimeArmedAt, lastValueAt: lastLiveHrValueAt,
                                                        lastResentAt: whoop5ToggleResentAt) {
             whoop5ToggleResentAt = Date()
@@ -7909,7 +7927,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             // #927: RE-DERIVE the want at arm time, never the precomputed `wantsRealtime`: that value can
             // be up to a keep-alive tick (30 s) stale, and a reconnect just OUTSIDE the overnight window
             // would re-arm the flood from it and stay armed until the next tick.
-            let realtimeWantNow = screenWantsRealtime || continuousCaptureWantsNow()
+            let realtimeWantNow = self.realtimeWantNow()
             wantsRealtime = realtimeWantNow
             if realtimeWantNow && !whoop5RealtimeArmed {
                 whoop5RealtimeArmed = true
@@ -8052,7 +8070,7 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
         // #927: RE-DERIVE the want at arm time (same reasoning as the 5/MG branch above): a reconnect
         // outside the overnight window must not arm the flood from a stale precomputed `wantsRealtime`
         // (up to a keep-alive tick stale); the keep-alive would then hold it armed for another 30 s.
-        let realtimeWantNow = screenWantsRealtime || continuousCaptureWantsNow()
+        let realtimeWantNow = self.realtimeWantNow()
         wantsRealtime = realtimeWantNow
         if realtimeWantNow {
             if standardHRFallback {

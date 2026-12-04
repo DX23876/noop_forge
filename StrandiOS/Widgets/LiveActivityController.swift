@@ -109,6 +109,8 @@ final class LiveActivityController {
     /// `staleAfter`).
     private func update(bpm: Int?, recovery: Int?, connected: Bool, standsAside: Bool, appActive: Bool,
                         effort: Int?) {
+        // Whatever this tick decides, the strap's realtime toggle follows whether the banner now shows.
+        defer { holdStreamWhileShowing() }
         guard authInfo.areActivitiesEnabled else { return }
         // A running workout owns the activity; the plain live-HR summary resumes after it ends.
         guard currentWorkout == nil, model?.session.hasLiveSession != true else { return }
@@ -474,6 +476,14 @@ final class LiveActivityController {
         }
     }
 
+    /// The banner needs a heart rate to show, and a strap only streams one while something asks for it: a Live
+    /// screen, Continuous HRV, or this. Held while a live-HR banner is up with its switch on, released otherwise.
+    private func holdStreamWhileShowing() {
+        let wants = activity != nil && !isEnding && currentWorkout == nil
+            && activity?.attributes.title != Self.workoutTitle && UnitPrefs.liveActivityEnabled()
+        model?.ble.setBannerWantsRealtime(wants)
+    }
+
     func end() async {
         // End every NOOP Live Activity, not just our cached handle — covers a straggler from a prior
         // session we never re-adopted (#341) and any rare duplicate. Iterating the live list is the
@@ -486,6 +496,7 @@ final class LiveActivityController {
         startedAt = nil
         isEnding = false
         if currentWorkout == nil { lastPush = .distantPast }
+        holdStreamWhileShowing()
     }
 }
 #endif
