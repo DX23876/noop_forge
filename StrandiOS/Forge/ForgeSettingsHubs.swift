@@ -7,50 +7,40 @@ import StrandCore
 // several. Each row opens the page that already holds those controls, so no setting moves or disappears;
 // only the index gets shorter.
 
-/// Strap: connection, steps and heart-rate sharing; recording and battery; double-tap and buzz. Before,
-/// these were three top-level Settings rows (Strap, Battery & Recording, Strap Actions).
+/// Strap: the connection, recording and battery and heart-rate sharing on one page, with what the strap
+/// does on a double-tap one tap further. Before, these were three top-level Settings rows.
 struct ForgeStrapSettingsView<DeviceRow: View>: View {
     @ViewBuilder var deviceRow: () -> DeviceRow
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                deviceRow()
-                ForgeGroup {
-                    row(.strap, "antenna.radiowaves.left.and.right", .green,
-                        String(localized: "Connection, steps and sharing"), String(localized: "Name, reconnecting, step estimate, heart-rate sharing"))
-                    ForgeRowDivider()
-                    row(.batteryRecording, "battery.75percent", .green,
-                        String(localized: "Recording and battery"), String(localized: "Continuous HRV and power saving"))
-                    ForgeRowDivider()
-                    row(.strapActions, "hand.tap.fill", .orange,
-                        String(localized: "Double-tap and buzz"), String(localized: "What a double-tap does, vibration and heart-rate alerts"))
+            VStack(alignment: .leading, spacing: 20) {
+                SettingsView(embedded: [.strap])
+                PowerSavingView(embedded: true)
+                SettingsList {
+                    link(.settingsPage(.strapActions), SettingsPage.strapActions.icon, "Strap Actions")
+                    link(.devices, "sensor.tag.radiowaves.forward", "Devices")
                 }
-                NavigationLink(value: MoreDestination.devices) {
-                    ForgeRow(systemImage: "sensor.tag.radiowaves.forward", tint: .indigo, title: String(localized: "Devices"),
-                             subtitle: String(localized: "Pair, find or restart the strap, other devices"), compact: true)
-                        .forgeCard(radius: ForgeRadius.card, padding: 0)
-                }
-                .buttonStyle(.plain)
+                SettingsView(embedded: [.heartRateSharing])
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(Text("Strap"))
-        .navigationBarTitleDisplayMode(.large)
+        .environment(\.settingsTint, .blue)
+        .settingsHeader("Strap")
     }
 
-    private func row(_ page: SettingsPage, _ image: String, _ tint: Color, _ title: String, _ subtitle: String) -> some View {
-        NavigationLink(value: MoreDestination.settingsPage(page)) {
-            ForgeRow(systemImage: image, tint: tint, title: title, subtitle: subtitle, compact: true)
+    private func link(_ destination: MoreDestination, _ symbol: String, _ title: LocalizedStringKey) -> some View {
+        NavigationLink(value: destination) {
+            SettingsLinkLabel(icon: SettingsIcon(symbol), title: Text(title))
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Devices and data sources: everything that feeds NOOP, and which source each of today's values uses
-/// (the former "Your Data, Fused").
+/// Devices and data sources: everything that feeds NOOP and where the steps come from.
 struct ForgeDevicesSourcesView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var intelligence: IntelligenceEngine
@@ -58,51 +48,49 @@ struct ForgeDevicesSourcesView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                ForgeGroup {
-                    link(.devices, "sensor.tag.radiowaves.forward", .indigo, String(localized: "Devices"),
-                         String(localized: "Strap, chest strap, ring, Apple Watch"))
-                    ForgeRowDivider()
-                    link(.dataSources, "arrow.triangle.branch", .indigo, String(localized: "Data sources"),
-                         String(localized: "Imports, exports and connected apps"))
-                    ForgeRowDivider()
-                    link(.appleHealth, "heart.text.square.fill", .red, "Apple Health", String(localized: "Sync, history and permissions"))
-                    ForgeRowDivider()
-                    link(.miBand, "figure.walk.motion", .blue, "Mi Band", String(localized: "Imported history"))
+            VStack(alignment: .leading, spacing: 20) {
+                SettingsList {
+                    link(.devices, "sensor.tag.radiowaves.forward.fill", .blue, Text("Devices"),
+                         info: Text("Strap, chest strap, ring, Apple Watch"))
                 }
-                ForgeGroup {
-                    link(.fusedRecord, "square.stack.3d.up.fill", .purple, String(localized: "Values by source"),
-                         String(localized: "Which device each of today's values comes from"))
+                SettingsListGroup(title: "Bring in history") {
+                    link(.dataSources, "square.and.arrow.down.fill", .indigo, Text("Imports"))
+                    link(.appleHealth, "heart.fill", .red, Text(verbatim: "Apple Health"))
+                    link(.miBand, "figure.walk.motion", .orange, Text(verbatim: "Mi Band"))
+                    link(.fusedRecord, "square.stack.3d.up.fill", .purple, Text("Values by source"))
                 }
                 stepsSourcePicker
+                SettingsView(embedded: [.steps])
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(Text("Devices and data sources"))
-        // Inline: the German title ("Geräte und Datenquellen") does not fit as a large title.
-        .navigationBarTitleDisplayMode(.inline)
+        .environment(\.settingsTint, .teal)
+        .settingsHeader("Data sources")
+    }
+
+    private func link(_ destination: MoreDestination, _ symbol: String, _ tint: Color, _ title: Text,
+                      info: Text? = nil) -> some View {
+        NavigationLink(value: destination) {
+            SettingsLinkLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
+        }
+        .buttonStyle(.plain)
     }
 
     /// Where the daily steps come from (`StepsSource`), read by the one steps resolver. A new choice rebuilds the
     /// AgeLess weeks, the only stored values that read steps, and refreshes the screens.
     private var stepsSourcePicker: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForgeGroup {
-                Picker(selection: $stepsSourceRaw) {
-                    Text("Automatic").tag(StepsSource.automatic.rawValue)
-                    Text("Strap").tag(StepsSource.strap.rawValue)
-                    Text(verbatim: "Apple Health").tag(StepsSource.phone.rawValue)
-                } label: {
-                    Label { Text("Steps from") } icon: { Image(systemName: "figure.walk").foregroundStyle(ForgeColor.charge) }
-                }
-                .tint(ForgeColor.accent)
-                .font(SettingsRowFont.value)
-                .padding(.horizontal, 16).padding(.vertical, 8)
-            }
-            Text("Automatic takes the strap's count first, then the phone's.")
-                .settingsCaption().padding(.horizontal, NoopMetrics.space4)
+        SettingsListGroup(title: "Steps from",
+                          info: Text("Automatic takes the strap's count first, then the phone's.")) {
+            SettingsSegments(options: [
+                (StepsSource.automatic.rawValue, Text("Automatic")),
+                (StepsSource.strap.rawValue, Text("Strap")),
+                (StepsSource.phone.rawValue, Text(verbatim: "Apple Health")),
+            ], selection: $stepsSourceRaw, tint: .teal)
+            .padding(.vertical, NoopMetrics.space1)
+            .accessibilityLabel(Text("Steps from"))
         }
         .onChange(of: stepsSourceRaw) { _, _ in
             Task {
@@ -113,13 +101,6 @@ struct ForgeDevicesSourcesView: View {
                 await repo.refresh()
             }
         }
-    }
-
-    private func link(_ destination: MoreDestination, _ image: String, _ tint: Color, _ title: String, _ subtitle: String) -> some View {
-        NavigationLink(value: destination) {
-            ForgeRow(systemImage: image, tint: tint, title: title, subtitle: subtitle, compact: true)
-        }
-        .buttonStyle(.plain)
     }
 }
 

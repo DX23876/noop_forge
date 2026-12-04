@@ -426,6 +426,15 @@ public enum StrandPalette {
         }
     }
 
+    /// Five data colours as one chart style would paint them, for the pictures of the Settings choice. Reads
+    /// each colour under that style and puts the chosen style straight back.
+    public static func swatch(for style: ChartStyle) -> [Color] {
+        let chosen = chartStyle
+        chartStyle = style
+        defer { chartStyle = chosen }
+        return [recoveryStops.first?.color ?? sleepDeep, zone2, sleepLight, sleepREM, recoveryStops.last?.color ?? sleepDeep]
+    }
+
     /// The signature recovery gradient (bronze → champagne, or Classic red→green).
     public static var recoveryGradient: Gradient { Gradient(stops: recoveryStops) }
 

@@ -116,7 +116,7 @@ public enum AccentColor: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .systemBlue: return "System Blue"
+        case .systemBlue: return String(localized: "System Blue", bundle: .module)
         case .mint:      return String(localized: "Mint", bundle: .module)
         case .whoopBlue: return String(localized: "WHOOP Blue", bundle: .module)
         case .custom:    return String(localized: "Custom", bundle: .module)

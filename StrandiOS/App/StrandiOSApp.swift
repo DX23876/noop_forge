@@ -932,6 +932,10 @@ enum DemoScreens {
             return AnyView(NavigationStack { MetricDetailView(metric: metric) })
         case "compare":  return AnyView(CompareView())
         case "settings": return AnyView(SettingsView())
+        // The new design's Settings overview, Strap page and data sources, which sit in a sheet over Today.
+        case "forgesettings": return AnyView(NavigationStack { ForgeSettingsView { EmptyView() } })
+        case "forgestrap": return AnyView(NavigationStack { ForgeStrapSettingsView { EmptyView() } })
+        case "forgesources": return AnyView(NavigationStack { ForgeDevicesSourcesView() })
         case "project": return AnyView(NavigationStack { ProjectHubView() })
         // Analysis migration required: no. This DEBUG-only route only makes the existing filtered
         // Training settings state directly screenshot-able; it changes no stored data or analysis.

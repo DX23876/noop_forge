@@ -8,7 +8,13 @@ struct SettingsPageBanner: View {
     let page: SettingsPage
 
     var body: some View {
+        // On the iPhone the page's picture sits beside its title (`.settingsPagePicture`), so the head takes
+        // no room of its own and the first setting starts right under the title.
+        #if os(macOS)
         SettingsSymbolBanner(symbol: page.icon, tint: page.forgeTint, text: Text(page.subtitle))
+        #else
+        EmptyView()
+        #endif
     }
 }
 
@@ -40,15 +46,34 @@ struct SettingsSymbolBanner: View {
     }
 }
 
+extension View {
+    /// The page's colour for its row tiles, and its name beside the back button (new design only).
+    @ViewBuilder
+    func settingsPageStyle(_ page: SettingsPage) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            environment(\.settingsTint, page.forgeTint)
+                .environment(\.settingsInlineTitle, true)
+        } else {
+            self
+        }
+    }
+}
+
 extension SettingsPage {
-    /// The tile colour of this page in the new design, in the Settings index and on the page's own head.
-    /// Four system colours only, so no area shouts louder than another; alerts keep red as iOS does.
+    /// The tile colour of this page in the new design, in the Settings index and on the page's own rows.
+    /// System colours, one per page, so a page is found by its colour; alerts keep red as iOS does.
     var forgeTint: Color {
         switch self {
-        case .profile, .goals, .strap, .batteryRecording, .todayTrends, .calculations: return .green
-        case .strapActions, .siri, .help, .training: return .orange
+        case .profile: return .pink
+        case .goals, .training: return .green
+        case .coach, .siri: return .purple
+        case .strap, .batteryRecording, .help: return .blue
+        case .strapActions, .todayTrends: return .orange
+        case .appearance, .about: return .cyan
+        case .languageUnits, .lab, .roadmap: return .indigo
         case .notifications: return .red
-        case .roadmap, .coach, .appearance, .languageUnits, .dataBackup, .lab, .about: return .indigo
+        case .dataBackup: return .teal
+        case .calculations: return .mint
         }
     }
 }

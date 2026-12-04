@@ -46,6 +46,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var skyBehindCards = false
     /// The page's picture beside its title in the new design, set with `.pagePicture(_:tint:)`.
     @Environment(\.pagePicture) private var pagePicture
+    @Environment(\.settingsInlineTitle) private var settingsInlineTitle
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -109,6 +110,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             #endif
         }
         .modifier(RefreshableIfNeeded(onRefresh: onRefresh))
+        .modifier(SettingsInlineTitle(name: settingsInlineTitle ? title : nil))
         .modifier(HardTopEdgeIfPinned(active: pinnedHeader != nil))
         #if DEBUG
         .task {
@@ -137,7 +139,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     @ViewBuilder private var column: some View {
         if let pinnedHeader {
             LazyVStack(alignment: .leading, spacing: contentSpacing, pinnedViews: [.sectionHeaders]) {
-                if title != nil || subtitle != nil { header }
+                if showsHeader { header }
                 Section {
                     content()
                 } header: {
@@ -146,16 +148,19 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             }
         } else if lazy {
             LazyVStack(alignment: .leading, spacing: contentSpacing) {
-                if title != nil || subtitle != nil { header }
+                if showsHeader { header }
                 content()
             }
         } else {
             VStack(alignment: .leading, spacing: contentSpacing) {
-                if title != nil || subtitle != nil { header }
+                if showsHeader { header }
                 content()
             }
         }
     }
+
+    /// A Settings page of the new design names itself beside the back button instead of in the column.
+    private var showsHeader: Bool { !settingsInlineTitle && (title != nil || subtitle != nil) }
 
     private var header: some View {
         // Which title colours read over the top backdrop. The scaffold sky (`liquidScaffoldSky`) is a pale
@@ -193,6 +198,30 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             }
             #endif
         }
+    }
+}
+
+private struct SettingsInlineTitle: ViewModifier {
+    let name: LocalizedStringKey?
+
+    func body(content: Content) -> some View {
+        if let name {
+            content.settingsHeader(name)
+        } else {
+            content
+        }
+    }
+}
+
+private struct SettingsInlineTitleKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Set on a Settings page of the new design: the scaffold's title moves beside the back button.
+    var settingsInlineTitle: Bool {
+        get { self[SettingsInlineTitleKey.self] }
+        set { self[SettingsInlineTitleKey.self] = newValue }
     }
 }
 

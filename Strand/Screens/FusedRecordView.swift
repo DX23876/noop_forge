@@ -127,10 +127,19 @@ struct FusedRecordView: View {
     }
 
     private var subtitle: LocalizedStringKey {
+        // Whole sentences per platform: a substituted "this device" cannot take the case a language needs
+        // after its preposition.
+        #if os(macOS)
         if isMultiSource {
             return "\(dayLabel) · best signal per metric, from \(record.contributingSourceCount) sources. Everything stays on \(deviceNoun)."
         }
         return "\(dayLabel) · your record, on \(deviceNoun)."
+        #else
+        if isMultiSource {
+            return "\(dayLabel) · best signal per metric. Everything stays on your iPhone. Sources: \(record.contributingSourceCount)"
+        }
+        return "\(dayLabel) · your record, kept on your iPhone."
+        #endif
     }
 
     /// "this Mac" / "this device" without pulling in the app's Platform helper (keeps the view's deps
@@ -172,7 +181,7 @@ struct FusedRecordView: View {
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
-            Text("Fused on \(deviceNoun). Nothing leaves it: no account, no cloud.")
+            Text("Fused locally. Nothing leaves the device: no account, no cloud.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
             Spacer(minLength: 0)
