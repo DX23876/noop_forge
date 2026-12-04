@@ -87,7 +87,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .goals: return "Number of goals, rest days and step goal"
         case .strap: return "Connection, steps and heart rate sharing"
         case .batteryRecording: return "Power saving and continuous HRV"
-        case .strapActions: return "Double-tap, buzzes and heart-rate alerts"
+        case .strapActions: return "Double-tap and buzzes"
         case .training: return "Sets, rest timers and weights"
         case .todayTrends: return "Optional cards on Today"
         case .notifications: return "Lock Screen, wrist alerts and reminders"
@@ -248,7 +248,7 @@ enum SettingsSearchCatalog {
             keywords: ["photo", "picture", "avatar", "name", "date of birth", "age",
                        "sex", "height", "weight", "waist", "heart-rate zones", "hr zones", "zone bands",
                        "custom zones", "zone 2", "max heart rate", "VO2max", "activity level",
-                       "calories", "body fat", "body measurements"]
+                       "calories", "body fat", "body measurements", "cycle awareness", "period"]
         ),
         SettingsSearchEntry(
             id: .goals,
@@ -283,8 +283,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .strapActions,
             title: "Strap Actions",
-            keywords: ["double-tap", "haptics", "buzz", "vibration", "heart-rate ceiling",
-                       "haptic coaching", "lock the Mac", "wear"]
+            keywords: ["double-tap", "haptics", "buzz", "vibration", "lock the Mac", "wear"]
         ),
         SettingsSearchEntry(
             id: .training,
@@ -317,7 +316,8 @@ enum SettingsSearchCatalog {
             title: "Notifications",
             keywords: ["live activity", "lock screen", "dynamic island", "wrist alerts", "inactivity",
                        "illness", "battery alerts", "sync reminder", "strain target", "training load alert",
-                       "cycle awareness", "reminders"]
+                       "fertile days", "heart-rate ceiling", "haptic coaching", "stress check-ins",
+                       "reminders"]
         ),
         SettingsSearchEntry(
             id: .coach,
@@ -367,7 +367,7 @@ enum SettingsSearchCatalog {
             id: .calculation,
             title: "Calculations",
             keywords: ["day start", "day cycle", "midnight",
-                       "HRV window", "deep sleep", "sleep stage method", "wake check", "scoring"]
+                       "HRV window", "deep sleep", "sleep stage method", "wake check", "scoring", "nap", "naps"]
         ),
         SettingsSearchEntry(
             id: .scoreRepair,
@@ -407,7 +407,8 @@ enum SettingsSearchCatalog {
             id: .lab,
             title: "Lab",
             keywords: ["experimental", "beta", "stress baseline", "training-based VO2max",
-                       "daily rhythm", "rhythm age", "CosinorAge", "blood oxygen", "SpO₂ estimate", "Oura"]
+                       "daily rhythm", "rhythm age", "rhythm visualization", "CosinorAge", "blood oxygen",
+                       "SpO₂ estimate", "Oura"]
         ),
         SettingsSearchEntry(
             id: .labWhoop5,

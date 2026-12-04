@@ -20,7 +20,22 @@ struct PowerSavingView: View {
     @AppStorage(PuffinExperiment.pauseHrvDisabledKey) private var pauseHrvDisabled = false
     @AppStorage(PuffinExperiment.lowRefreshKey) private var lowRefreshEnabled = false
 
+    /// Set when the Strap page draws these controls in its own column.
+    var embedded = false
+
+    @ViewBuilder
     var body: some View {
+        if embedded {
+            SettingsList {
+                ContinuousHrvSettingsCard(rowsOnly: true)
+                powerSavingRows
+            }
+        } else {
+            fullPage
+        }
+    }
+
+    private var fullPage: some View {
         ScreenScaffold(title: "Battery & Recording",
                        subtitle: classicOnlySubtitle("Power saving and continuous HRV"),
                        topBackground: liquidScaffoldSky()) {
@@ -32,27 +47,27 @@ struct PowerSavingView: View {
         }
     }
 
-    /// The new design's Power saving: the master switch and its sub-options on one card, what they do as the
-    /// footer under it (the master's explanation first, then each sub-option's, in the order of the rows).
+    /// The new design's Power saving: the master switch and, while it is on, its sub-options.
     private var powerSavingGroup: some View {
-        // One paragraph: the master's second sentence only repeated that nothing is lost.
-        let intro = Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it. Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low.")
-        let pause = Text("While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged.")
-        let refresh = Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.")
-        let gap = Text.paragraphBreak
-        let footer = powerSavingEnabled
-            ? intro + gap + pause + gap + refresh
-            : intro
-        return SettingsSubGroup(footer: footer) {
-            powerSavingToggle
-            if powerSavingEnabled {
-                rowDivider
-                powerSavingThreshold
-                rowDivider
-                pauseHrvToggle
-                rowDivider
-                lowRefreshToggle
-            }
+        SettingsList { powerSavingRows }
+    }
+
+    @ViewBuilder
+    private var powerSavingRows: some View {
+        SettingsToggleRow(icon: SettingsIcon("leaf.fill"), title: "Power saving mode",
+                          info: Text("The strap keeps banking data on its own, so nothing is lost — NOOP just talks to it less often to help it last until you can charge it. Slows background strap-sync (every 45 min instead of 15) while your strap's battery is low."),
+                          isOn: $powerSavingEnabled)
+            .onChangeCompat(of: powerSavingEnabled) { _ in model.applyPowerSaving() }
+        if powerSavingEnabled {
+            powerSavingThreshold
+            SettingsToggleRow(icon: SettingsIcon("pause.fill"), title: "Pause HRV capture",
+                              info: Text("While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged."),
+                              isOn: Binding(get: { !pauseHrvDisabled }, set: { pauseHrvDisabled = !$0 }))
+                .onChangeCompat(of: pauseHrvDisabled) { _ in model.applyPowerSaving() }
+            SettingsToggleRow(icon: SettingsIcon("tortoise.fill"), title: "Low refresh",
+                              info: Text("Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched."),
+                              isOn: $lowRefreshEnabled)
+                .onChangeCompat(of: lowRefreshEnabled) { _ in model.applyPowerSaving() }
         }
     }
 
@@ -68,7 +83,7 @@ struct PowerSavingView: View {
     }
 
     private var powerSavingThreshold: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Kick in at (strap battery)")
                     .font(SettingsRowFont.value)
@@ -146,10 +161,13 @@ struct PowerSavingView: View {
         }
     }
 
+    @ViewBuilder
     private var rowDivider: some View {
-        Rectangle()
-            .fill(StrandPalette.hairline)
-            .frame(height: 1)
-            .padding(.vertical, 4)
+        if NoopVisualStyle.skin != .forge {
+            Rectangle()
+                .fill(StrandPalette.hairline)
+                .frame(height: 1)
+                .padding(.vertical, 4)
+        }
     }
 }

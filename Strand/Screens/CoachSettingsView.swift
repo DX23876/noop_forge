@@ -212,8 +212,9 @@ struct CoachSettingsView: View {
         #if !os(macOS)
         // Opened as a Settings page in the new design it reads like the other pages: large title, then the
         // page's head. Opened on its own it keeps the compact title of a sheet.
-        .navigationBarTitleDisplayMode(showsPageBanner ? .large : .inline)
+        .navigationBarTitleDisplayMode(.inline)
         #endif
+        .coachRootHead(showsPageBanner)
         .toolbar {
             if !usesHostNavigation {
                 ToolbarItem(placement: .confirmationAction) {
@@ -321,6 +322,55 @@ struct CoachSettingsView: View {
                 coachFeatureBar
                 connectedHeader
 
+                if NoopVisualStyle.skin == .forge {
+                    hubRows
+                    privacyFootnote
+                } else {
+                    hubCards
+                }
+            }
+            .padding(16)
+        }
+        .background(StrandPalette.surfaceBase.ignoresSafeArea())
+    }
+
+    /// The new design's index of the Coach pages: one card of rows, what each holds behind its info symbol.
+    private var hubRows: some View {
+        SettingsList {
+            hubRow("key.fill", .orange, Text("Connection & model"), Text("Provider, API key and which model answers."),
+                   attention: connectionNeedsAttention) { connectionSubpage }
+            hubRow("target", .green, Text("Goal & Journey"), Text("Set a target and see your progress."),
+                   attention: goalNeedsAttention) { goalJourneySubpage }
+            hubRow("bubble.left.and.bubble.right.fill", .blue, Text("Coaching"),
+                   Text("Style, how you open Coach, and daily check-ins."),
+                   attention: coachingNeedsAttention) { coachingSubpage }
+            hubRow("brain", .pink, Text("Memory"), Text("What the coach remembers, and chat summaries."),
+                   attention: memoryNeedsAttention) { memorySubpage }
+            hubRow("lock.shield.fill", .mint, Text("Privacy & data"), Text("What's shared, and the coach's instructions."),
+                   attention: false) { privacySubpage }
+        }
+    }
+
+    private func hubRow<Page: View>(_ symbol: String, _ tint: Color, _ title: Text, _ info: Text,
+                                    attention: Bool, @ViewBuilder page: @escaping () -> Page) -> some View {
+        NavigationLink { page() } label: {
+            HStack(spacing: 8) {
+                SettingsRowLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
+                Spacer(minLength: 8)
+                attentionBadge(attention)
+                Image(systemName: "chevron.right")
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(attention ? "Needs attention" : "")
+    }
+
+    @ViewBuilder
+    private var hubCards: some View {
                 NavigationLink { connectionSubpage } label: {
                     NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
                         HStack(spacing: 10) {
@@ -450,10 +500,6 @@ struct CoachSettingsView: View {
                 .accessibilityElement(children: .combine)
 
                 privacyFootnote
-            }
-            .padding(16)
-        }
-        .background(StrandPalette.surfaceBase.ignoresSafeArea())
     }
 
     /// A small dot on a hub row when something on its subpage needs the user's attention — computed
@@ -496,6 +542,7 @@ struct CoachSettingsView: View {
             disconnectRow
         }
         .navigationTitle("Connection & model")
+        .coachSubpageHead("Connection & model")
         .sheet(item: $modelSearchTarget) { target in
             switch target {
             case .chat:         ModelSearchSheet(models: coach.availableModels, selection: $coach.model)
@@ -731,6 +778,7 @@ struct CoachSettingsView: View {
             CoachGoalJourneyView()
         }
         .navigationTitle("Goal & Journey")
+        .coachSubpageHead("Goal & Journey")
     }
 
     private var coachingSubpage: some View {
@@ -751,6 +799,7 @@ struct CoachSettingsView: View {
             planReminderBar
         }
         .navigationTitle("Coaching")
+        .coachSubpageHead("Coaching")
         .task { await refreshCheckInAuthorization() }
     }
 
@@ -935,6 +984,7 @@ struct CoachSettingsView: View {
             if coach.dataConsent { memoryMaintenanceBar }
         }
         .navigationTitle("Memory")
+        .coachSubpageHead("Memory")
     }
 
     private var semanticMemoryBar: some View {
@@ -1068,6 +1118,7 @@ struct CoachSettingsView: View {
             dataTransparencyNote
         }
         .navigationTitle("Privacy & data")
+        .coachSubpageHead("Privacy & data")
     }
 
     /// Entry into `dataAccessSubpage` — per-purpose tool consent (#coach-tool-consent), one level under
@@ -1117,6 +1168,7 @@ struct CoachSettingsView: View {
             }
         }
         .navigationTitle("Data access")
+        .coachSubpageHead("Data access")
     }
 
     /// Explains the boundary before showing switches. The provider receives only values returned through
@@ -1194,6 +1246,29 @@ struct CoachSettingsView: View {
     /// Global feature opt-in. It intentionally lives at the top of the settings hub, not under the
     /// appearance-only Today controls, because this governs the whole Coach rather than one entry point.
     private var coachFeatureBar: some View {
+        Group {
+            if NoopVisualStyle.skin == .forge {
+                SettingsList {
+                    SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Enable AI Coach",
+                                      info: Text(coachFeatureEnabled
+                                                 ? "Coach entry points and optional check-ins are available. Data sharing is still a separate choice."
+                                                 : "Off by default. Turn this on after you choose to use a provider; chats and local data stay saved."),
+                                      isOn: $coachFeatureEnabled)
+                }
+            } else {
+                coachFeatureCard
+            }
+        }
+        .onChangeCompat(of: coachFeatureEnabled) { enabled in
+            Task {
+                if enabled { await coach.prepareSemanticMemory() }
+                else { await coach.unloadSemanticMemory() }
+            }
+        }
+        .accessibilityHint("Turning this off hides Coach from the app and stops Coach check-ins. It does not delete chats or health data.")
+    }
+
+    private var coachFeatureCard: some View {
         NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
             Toggle(isOn: $coachFeatureEnabled) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -1207,14 +1282,7 @@ struct CoachSettingsView: View {
                 }
             }
             .appleInspiredTint("coach")
-            .onChangeCompat(of: coachFeatureEnabled) { enabled in
-                Task {
-                    if enabled { await coach.prepareSemanticMemory() }
-                    else { await coach.unloadSemanticMemory() }
-                }
-            }
         }
-        .accessibilityHint("Turning this off hides Coach from the app and stops Coach check-ins. It does not delete chats or health data.")
     }
 
     /// A `Binding` onto one `CoachPurpose`'s membership in `toolConsent.enabled` — thin projection, no
@@ -3007,5 +3075,27 @@ struct CoachSettingsView: View {
             keyDraft = ""
         }
         coach.connectCustom()
+    }
+}
+
+private extension View {
+    /// The Coach index as a page of the new design's Settings, with the same head as the others.
+    @ViewBuilder
+    func coachRootHead(_ isSettingsPage: Bool) -> some View {
+        if isSettingsPage {
+            environment(\.settingsTint, .purple).settingsHeader("AI Coach")
+        } else {
+            self
+        }
+    }
+
+    /// A Coach page opened from the new design's Settings carries its name beside the back button.
+    @ViewBuilder
+    func coachSubpageHead(_ title: LocalizedStringKey) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            environment(\.settingsTint, .purple).settingsHeader(title)
+        } else {
+            self
+        }
     }
 }

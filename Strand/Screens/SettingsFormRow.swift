@@ -4,7 +4,9 @@ import StrandDesign
 /// A settings label and control that falls back to a vertical layout when the horizontal row no
 /// longer fits, including long translations and larger accessibility text sizes.
 struct FormRow<Control: View>: View {
+    var icon: SettingsIcon? = nil
     let label: LocalizedStringKey
+    var info: Text? = nil
     @ViewBuilder let control: Control
 
     var body: some View {
@@ -18,15 +20,21 @@ struct FormRow<Control: View>: View {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 labelView
                 control
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // The new design keeps a control at the row's end, also when it drops under the name.
+                    .frame(maxWidth: .infinity, alignment: NoopVisualStyle.skin == .forge ? .trailing : .leading)
             }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: SettingsRowFont.rowHeight)
     }
 
+    @ViewBuilder
     private var labelView: some View {
-        Text(label)
-            .font(NoopVisualStyle.skin == .forge ? SettingsRowFont.title : StrandFont.body)
-            .foregroundStyle(StrandPalette.textPrimary)
+        if NoopVisualStyle.skin == .forge {
+            SettingsRowLabel(icon: icon, title: Text(label), info: info)
+        } else {
+            Text(label)
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textPrimary)
+        }
     }
 }

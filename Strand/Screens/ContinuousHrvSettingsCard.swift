@@ -12,9 +12,12 @@ struct ContinuousHrvSettingsCard: View {
     /// same key by different routes, and a mismatch shows the switch off while capture is nights-only.
     @AppStorage(PuffinExperiment.continuousHrvOvernightOnlyKey) private var continuousHrvOvernightOnly = true
 
+    /// Set when the surrounding card takes these rows as its own.
+    var rowsOnly = false
+
     var body: some View {
         if NoopVisualStyle.skin == .forge {
-            forgeGroup
+            if rowsOnly { forgeRows } else { SettingsList { forgeRows } }
         } else {
             classicCard
         }
@@ -45,15 +48,21 @@ struct ContinuousHrvSettingsCard: View {
         .onChangeCompat(of: continuousHrvEnabled) { on in model.ble.setKeepRealtimeForData(on) }
     }
 
-    /// The new design's card: the switch (and its Nights-only option) alone on the card, what they do as the
-    /// footer under it, as the Lab lists its features.
-    private var forgeGroup: some View {
-        let nightsNote = Text("Records only in your quiet hours (22:00 to 07:00 by default), which roughly halves the battery cost. Daytime stress and naps get fewer readings. For a daytime reading, use \"Take an HRV reading\" on Live.")
-        let blurb = Text("Keeps the beat-to-beat heart-rate stream running, not only while Live is open. More detail for night HRV, recovery and sleep. Uses more strap battery.")
-        return SettingsSubGroup(footer: continuousHrvEnabled ? blurb + Text.paragraphBreak + nightsNote : blurb) {
-            continuousHrvToggle
-            // #927: window-gate the continuous stream to the nightly quiet-hours window.
-            if continuousHrvEnabled { nightsOnlyToggle }
+    /// The new design's rows: the switch and, while it is on, its Nights-only option.
+    @ViewBuilder
+    private var forgeRows: some View {
+        SettingsToggleRow(icon: SettingsIcon("waveform.path.ecg"), title: "Continuous HRV",
+                          info: Text("Keeps the beat-to-beat heart-rate stream running, not only while Live is open. More detail for night HRV, recovery and sleep. Uses more strap battery."),
+                          isOn: $continuousHrvEnabled)
+            .onChangeCompat(of: continuousHrvEnabled) { on in model.ble.setKeepRealtimeForData(on) }
+        // #927: window-gate the continuous stream to the nightly quiet-hours window.
+        if continuousHrvEnabled {
+            SettingsToggleRow(icon: SettingsIcon("moon.fill"), title: "Nights only",
+                              info: Text("Records only in your quiet hours (22:00 to 07:00 by default), which roughly halves the battery cost. Daytime stress and naps get fewer readings. For a daytime reading, use \"Take an HRV reading\" on Live."),
+                              isOn: $continuousHrvOvernightOnly)
+                .onChangeCompat(of: continuousHrvOvernightOnly) { _ in
+                    model.ble.setKeepRealtimeForData(PuffinExperiment.keepRealtimeForDataEnabled)
+                }
         }
     }
 

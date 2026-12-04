@@ -16,11 +16,13 @@ struct ScoreRing: View {
     /// Whether the classic Charge ring names its band inside. A page that names it under the ring passes
     /// false, so the word is not shown twice.
     var namesBand = true
+    /// A fixed style, for the picture of each choice in Settings. Without one the wearer's setting holds.
+    var style: ScoreRingStyle? = nil
 
     @AppStorage(ScoreRingStyle.storageKey) private var styleRaw = ScoreRingStyle.defaultStyle.rawValue
 
     var body: some View {
-        switch ScoreRingStyle.resolve(styleRaw) {
+        switch style ?? ScoreRingStyle.resolve(styleRaw) {
         case .organic:
             OrganicScoreRing(model: model, tint: tint, score: score, decimals: decimals, frame: frame,
                              diameter: diameter, hitDiameter: hitDiameter, memoKey: memoKey)
