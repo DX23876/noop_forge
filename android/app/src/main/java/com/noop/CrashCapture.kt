@@ -18,6 +18,7 @@ object CrashCapture {
     private const val FILE = "last_crash.txt"
     private const val PREFS = "noop_crash_capture"
     private const val ACKNOWLEDGED = "acknowledged_fingerprint"
+    private const val EXIT_SEEN_AT = "exit_record_seen_at"
 
     fun install(context: Context) {
         val appContext = context.applicationContext
@@ -58,6 +59,80 @@ object CrashCapture {
             }
             previous?.uncaughtException(thread, throwable)
         }
+    }
+
+    /**
+     * Records a death the uncaught-exception handler cannot see: a crash in the native core (Swift over JNI),
+     * an ANR, or the system killing NOOP while it was on screen. Android keeps these as exit records
+     * (API 30+), so the next launch writes one into the same crash file and the recovery screen shows it.
+     * Without this, a start that dies in the core leaves nothing to copy (issue 81: "crashes as I boot,
+     * can't make a log"). A Java crash the handler already wrote is newer than its exit record and wins.
+     */
+    fun captureExitInfo(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        runCatching {
+            val app = context.applicationContext
+            val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val seenAt = prefs.getLong(EXIT_SEEN_AT, 0L)
+            val am = app.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val info = am.getHistoricalProcessExitReasons(app.packageName, 0, 1).firstOrNull() ?: return
+            if (info.timestamp <= seenAt) return
+            prefs.edit().putLong(EXIT_SEEN_AT, info.timestamp).commit()
+            val onScreen = info.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+            if (!exitWorthReporting(info.reason, onScreen)) return
+            // A death under a build since replaced is not news, as for [pendingCrash].
+            val lastUpdate = runCatching {
+                app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
+            }.getOrDefault(0L)
+            if (isPreUpgradeCrash(info.timestamp, lastUpdate)) return
+            val file = File(app.filesDir, FILE)
+            if (file.exists() && file.lastModified() >= info.timestamp - 5_000L) return
+            val text = buildString {
+                append(crashHeader(
+                    whenText = java.util.Date(info.timestamp).toString(),
+                    threadName = "(process exit record)",
+                    appVersion = BuildConfig.VERSION_NAME,
+                    versionCode = BuildConfig.VERSION_CODE,
+                    packageName = app.packageName,
+                    androidRelease = Build.VERSION.RELEASE,
+                    sdk = Build.VERSION.SDK_INT,
+                    manufacturer = Build.MANUFACTURER,
+                    model = Build.MODEL,
+                ))
+                appendLine("exit:   ${exitReasonName(info.reason)} · ${info.description ?: "no description"}")
+                appendLine("memory: pss ${info.pss / 1024} MB, rss ${info.rss / 1024} MB")
+                if (info.reason == android.app.ApplicationExitInfo.REASON_ANR) {
+                    runCatching {
+                        info.traceInputStream?.bufferedReader()?.use { r ->
+                            val chars = CharArray(16_000)
+                            val n = r.read(chars)
+                            if (n > 0) append(String(chars, 0, n))
+                        }
+                    }
+                }
+            }
+            file.writeText(text)
+        }
+    }
+
+    internal fun exitWorthReporting(reason: Int, onScreen: Boolean): Boolean = when (reason) {
+        android.app.ApplicationExitInfo.REASON_CRASH_NATIVE,
+        android.app.ApplicationExitInfo.REASON_ANR,
+        android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> true
+        android.app.ApplicationExitInfo.REASON_LOW_MEMORY,
+        android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE,
+        android.app.ApplicationExitInfo.REASON_SIGNALED -> onScreen
+        else -> false
+    }
+
+    private fun exitReasonName(reason: Int): String = when (reason) {
+        android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash (core)"
+        android.app.ApplicationExitInfo.REASON_ANR -> "not responding (ANR)"
+        android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "failed to start"
+        android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "killed for low memory"
+        android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "killed for excessive resource use"
+        android.app.ApplicationExitInfo.REASON_SIGNALED -> "killed by a signal"
+        else -> "reason $reason"
     }
 
     /** The captured crash text, or null if there hasn't been one. Surfaced by [LogExport]. */

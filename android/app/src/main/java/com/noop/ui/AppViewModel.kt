@@ -3226,7 +3226,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val now = System.currentTimeMillis()
         if (!force && last != 0L && now - last < intervalMs) return
         if (_hcSyncing.value) return
-        viewModelScope.launch { runHealthConnectImport() }
+        // Issue 81: a catch-up that took the app down with it never recorded its sync, so every launch ran it
+        // again and died again before the wearer could do anything. A run still marked as in flight at the next
+        // catch-up died that way: automatic sync is switched off and the wearer starts the next one by hand.
+        val flight = appContext.getSharedPreferences("noop_hc_catchup", android.content.Context.MODE_PRIVATE)
+        if (!force && flight.getBoolean("in_flight", false)) {
+            flight.edit().putBoolean("in_flight", false).commit()
+            setHcAutoSync(false)
+            return
+        }
+        viewModelScope.launch {
+            flight.edit().putBoolean("in_flight", true).commit()
+            try {
+                runHealthConnectImport()
+            } finally {
+                flight.edit().putBoolean("in_flight", false).commit()
+            }
+        }
     }
 
     /**
