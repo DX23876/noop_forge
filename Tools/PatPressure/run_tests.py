@@ -12,6 +12,7 @@ import test_patbp
 EXPECTED = {
     'StatTests.test_ols_recovers_known_coefficients',
     'StatTests.test_ols_refuses_constant_feature',
+    'StatTests.test_pearson_is_none_without_variance',
     'StatTests.test_feature_modes_and_positive_guard',
     'StatTests.test_bland_altman_bias_near_zero_on_symmetric',
     'StatTests.test_binned_mae_covers_multiple_bins',
@@ -22,9 +23,17 @@ EXPECTED = {
     'ValidationTests.test_range_guard_flags_narrow_span',
     'ValidationTests.test_leave_one_session_out_folds_equal_sessions',
     'ValidationTests.test_insufficient_sessions_reported',
+    'ValidationTests.test_loso_fold_never_trains_on_held_out_session',
+    'ValidationTests.test_calibration_slope_near_one_for_unbiased_noisy_estimator',
+    'ValidationTests.test_verdict_inconclusive_when_a_control_did_not_run',
+    'DriftTests.test_drift_reports_days_since_calibration',
+    'DriftTests.test_drift_exposes_a_shift_after_calibration',
+    'DriftTests.test_within_session_r_ignores_between_session_offsets',
     'ModelTests.test_fit_model_summarizes_calibration',
     'ModelTests.test_estimate_matches_closed_form_and_confidence',
     'ModelTests.test_estimate_refuses_small_narrow_stale_or_extrapolated',
+    'ReferenceTests.test_combines_passing_runs_weighted_by_matched_beats',
+    'ReferenceTests.test_refuses_when_no_run_passes_quality_gates',
 }
 
 

@@ -69,6 +69,12 @@ public enum PatPressure {
         v < lo ? lo : (v > hi ? hi : v)
     }
 
+    /// Single-shot systolic estimate, or a refusal naming why none can be vouched for.
+    ///
+    /// `confidence` is a heuristic quality index in [0,1] (calibration size, BP span, in-sample
+    /// residual, distance from the calibrated PAT range). It is NOT a probability and NOT an error
+    /// bound, and must never be displayed as either. The 7-day `maxAgeSeconds` default is a
+    /// placeholder until a drift table from real captures supports a window.
     public static func estimate(_ m: PatModel, patMs: Double, nowUnix: Int,
                                 minPairs: Int = 4, minSpan: Double = 15.0,
                                 maxAgeSeconds: Int = 7 * 86_400) -> Estimate {

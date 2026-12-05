@@ -39,9 +39,21 @@ and in the clean-room spirit of this project. Three facts set the real shape of 
 - **PAT falls out of the existing offline tool.** `Tools/EcgPpgReference/reference.py` detects ECG
   R-peaks (`ecg_beats`) and optical fiducials (`optical_beats`: `foot`/`slope`/`peak` and the
   derivative-threshold variants), then in `compare()` fits a single constant latency in a predeclared
-  50–650 ms band and matches beats 1:1. That per-beat offset *is* PAT; it is already reported per
+  50–650 ms band and matches beats 1:1. The median offset is reported per
   segment/fiducial/slot/rate as `slots.<A|B>.<50|25>.<foot|slope|peak>.lag_median_ms`. A feasibility
-  pass needs **no new signal code** — tag each segment's `lag_median_ms` with a cuff reading.
+  pass needs no new *signal* code, but three things stand between that number and a usable PAT:
+  - **No timestamp per run.** The JSON does not say when a run happened, so reference.py has to run
+    once per measurement window (`--start`/`--end`) and `Tools/PatPressure/reference_to_pat.py` turns
+    each result into a timed, quality-gated `pat.csv` row.
+  - **The frames are perishable.** R16/R20 come from the reject archive (5 MiB soft cap, value-aware
+    eviction). Until the durable store below exists, run reference.py right after each session.
+  - **The offset is not pure PAT.** reference.py documents that the within-record sampling phase of
+    R16 and R20 is not independently calibrated. A constant inter-stream term is absorbed by the
+    calibration intercept; one that changes between captures is noise that looks like (or hides) a
+    BP change. That is why the tool reports a within-session correlation beside the between-day one.
+- **Resolution is a real feasibility risk.** The optical stream is 50 Hz (20 ms per sample) and the
+  tangent foot is interpolated, while the PAT change across a physiological BP range is small next to
+  that. Only medians over many matched beats are worth pairing with a cuff reading.
 - **Decoders exist:** `Whoop5Ecg`, `Whoop5EcgReading`, `Whoop5RawOptical` in `WhoopProtocol`.
 - **The instrumentation precedent is `PpgHr`** (`WhoopProtocol/PpgHr.swift`): a pure estimator that
   computes a candidate, stores it *beside* the measured value, refuses to fabricate below a
@@ -78,23 +90,37 @@ blood pressure actually moves, with the cuff as ground truth.
 **Validation standard** (implemented in `Tools/PatPressure`, below)
 - Fit per-user; validate **leave-one-session-out**, never a within-session random split
   (intra-session autocorrelation flatters the error).
-- Report whether the estimate **tracks** when BP moves (predicted-vs-true slope ≈ 1, not flat), MAE
-  **across the range** (binned), Bland–Altman with a proportional-bias check.
-- **Negative controls:** a shuffle control (break PAT↔BP correspondence → tracking must collapse);
-  a range guard (refuse to interpret a too-narrow BP span).
-- Compare fiducials (`foot`/`slope`/`peak`), slots A/B, 50 vs 25 Hz.
-- **Recalibration drift:** does yesterday's fit still hold today? This is the known weak point of
-  cuffless PAT BP; measure it explicitly.
+- **Tracking** is the held-out correlation; **calibration** is the cuff regressed on the prediction
+  (≈ 1 when well calibrated). Not the prediction regressed on the cuff: for least-squares
+  predictions that equals r², so any honest noisy estimator reads as attenuated.
+- MAE **across the range** (binned), Bland–Altman with a proportional-bias check.
+- **Negative controls:** a permutation test (500 shuffles of the PAT↔BP correspondence through the
+  whole pipeline, reported as a p-value; a single shuffle crossed a fixed threshold by luck for 17%
+  of seeds at 12 pairs), a within-session correlation (immune to whole-session confounds), and a
+  range guard (refuse to interpret a too-narrow BP span).
+- **Recalibration drift:** calibrate on the first session and on all earlier sessions, predict each
+  later one, and tabulate error against days elapsed. This is the known weak point of cuffless PAT
+  BP and the only legitimate source for a staleness limit.
+- Compare fiducials (`foot`/`slope`/`peak`), slots A/B and 50 vs 25 Hz by building one `pat.csv`
+  per setting and analysing each; never mix settings within one analysis.
+- The verdict thresholds are project heuristics for "worth pursuing as Experimental
+  instrumentation", not ISO 81060-2 or any clinical validation, which needs a defined
+  multi-subject protocol.
 
 ## (b) The offline feasibility tool
 
 [`Tools/PatPressure`](../../../Tools/PatPressure/) — pure standard library (no numpy/scipy), so it
 runs anywhere and is self-contained (its own gated test roster; it does not touch the
-`EcgPpgReference` suite). It consumes a `pat.csv` (segment PATs, e.g. the `lag_median_ms` values) and
-a `cuff.csv`, pairs them by time, and produces the leave-one-session-out report, shuffle control,
-range guard and a conservative one-line verdict. It also carries the single-shot calibration model
-(`fit_model` / `estimate`) with confidence + an explicit refusal path, the reference twin of the
-Swift model below. Reports and real captures are private health data — keep them outside git.
+`EcgPpgReference` suite). `reference_to_pat.py` turns one reference.py result per window into a
+timed, quality-gated `pat.csv` row; `patbp.py` pairs `pat.csv` with a `cuff.csv` and produces the
+leave-one-session-out report, permutation test, within-session correlation, drift table, range guard
+and a conservative verdict that is `inconclusive` whenever a control did not run. It also carries the
+single-shot calibration model (`fit_model` / `estimate`) with an explicit refusal path, the reference
+twin of the Swift model below; its `confidence` is a heuristic quality index, not a probability or
+an error bound. The 24 synthetic tests were checked against deliberately broken copies (a leaking
+fold, a vacuous control, the r²-shaped slope, a drift fit that peeks ahead) and each one fails.
+Nothing runs this suite in CI yet. Reports and real captures are private health data — keep them
+outside git.
 
 ## (c) Where a proven estimator would dock
 
@@ -111,7 +137,11 @@ Following the `PpgHr` precedent, never replacing an incumbent and never feeding 
    confidence and staleness**, stored beside the incumbent, consumed by no scoring path. The arithmetic
    layer is already prototyped and twinned: `Tools/PatPressure/patbp.py` ↔
    `Tools/PatPressure/swift/PatPressureModel.swift`.
-4. **Surface** — MG-gated via `Whoop5Variant.isMG` (the capability gate the code already anticipates),
+4. **Surface** — **issue first.** A blood-pressure number sits closer to a medical claim than RR
+   instrumentation does, so before any in-app surface, open an issue as
+   [`SCOPE.md`](../../SCOPE.md) §"Proposing a scope change" asks, naming the constraint it touches
+   and how it is satisfied; the `decisions.md` entry follows that issue. If accepted:
+   MG-gated via `Whoop5Variant.isMG` (the capability gate the code already anticipates),
    as default-off Test Centre instrumentation (a new disabled-by-default emitter; `TestDomain` is the
    mechanism) and/or a default-off Experimental display mirroring `Spo2Display`, with explicit
    non-diagnostic wording. Never an alert, never "possible hypertension", never a downstream gate.
@@ -130,6 +160,8 @@ a number is shown.
 
 ## Open questions
 
+- Is the R16/R20 inter-stream timing offset constant across captures, strap restarts and firmware
+  versions? If it moves, between-day PAT comparisons are unusable without a correction.
 - Which fiducial (`foot` vs `slope`) gives the most BP-stable PAT on real MG captures?
 - How fast does the per-user fit drift — hours, days? What recalibration cadence keeps MAE bounded?
 - Does adding arm-height / posture as a covariate materially reduce error?
