@@ -2,6 +2,7 @@ package com.noop.ingest
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -102,6 +103,20 @@ class HealthExportPlanTest {
         assertEquals(900L, out[0].endSec)
         assertTrue(out[0].stages.isEmpty()) // null stagesJSON -> session bounds only
         assertTrue(out[0].absorbedClientIds.isEmpty())
+        assertFalse(out[0].timed) // and nothing the writer may send as sleep (#88)
+    }
+
+    /** #88: a WHOOP export night keeps stage minutes without times; Health Connect would read it as asleep from
+     *  end to end, so it is planned (its span stamps the vitals) but not timed, and the writer leaves it out. */
+    @Test fun sleep_whoopExportMinutesAreNotTimed() {
+        val minutes = """{"light":200,"deep":70,"rem":71,"awake":159}"""
+        val plan = HealthExportPlan.sleepSessions(
+            listOf(input(100, 30_580, minutes)), nowSec = 40_000L, offsetSec = 0L).single()
+        assertFalse(plan.timed)
+        assertTrue(plan.stages.isEmpty())
+        val staged = HealthExportPlan.sleepSessions(
+            listOf(input(100, 200, """[{"start":100,"end":200,"stage":"deep"}]""")), nowSec = 1000L, offsetSec = 0L)
+        assertTrue(staged.single().timed)
     }
 
     @Test fun sleep_preservesDetailedStagesAndCoalescesAwakeAliases() {

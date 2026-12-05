@@ -154,8 +154,8 @@ public enum HealthWriteback {
 
     /// A HealthKit-agnostic sleep stage. The bridge maps these onto `HKCategoryValueSleepAnalysis`
     /// (`awake → .awake`, `light → .asleepCore`, `deep → .asleepDeep`, `rem → .asleepREM`,
-    /// `unspecified → .asleepUnspecified` — the honest block for a fragment whose `stagesJSON`
-    /// carries no timing).
+    /// `unspecified → .asleepUnspecified`, which the plan no longer produces: a fragment whose
+    /// `stagesJSON` carries no timing contributes nothing, #88).
     public enum StageKind: String, Equatable {
         case awake, light, deep, rem, unspecified
     }
@@ -175,7 +175,7 @@ public enum HealthWriteback {
     /// carries timing, so only it yields intervals. The two aggregate shapes NOOP has also
     /// persisted (`{"deep":min,…}` and `[{"stage","min"}]` — see `WhoopCsvExporter.stageMinutes`)
     /// have no placement information; fabricating positions for them would write fiction into
-    /// Health, so they return `[]` and the caller falls back to one `.asleepUnspecified` block.
+    /// Health, so they return `[]` and the fragment writes no stage at all (#88).
     ///
     /// Normalization: the stager labels awake as `"wake"`, importers as `"awake"` — both map to
     /// `.awake`. Unknown labels are dropped. Segments are clamped to `[sessionStart, sessionEnd]`
@@ -246,18 +246,23 @@ public enum HealthWriteback {
         /// Earliest edited onset → latest wake across the group: the one `.inBed` span.
         public let spanStart: Int
         public let spanEnd: Int
-        /// The fragments' stage intervals in time order — a fragment with no decodable timing
-        /// contributes one honest `.unspecified` block over its own window — with every
-        /// inter-fragment seam as an explicit `.awake` interval.
+        /// The fragments' stage intervals in time order, with every inter-fragment seam as an explicit
+        /// `.awake` interval. A fragment with no decodable timing contributes nothing: its stored minutes
+        /// say how long each stage lasted, not when, and one asleep block over its whole window claimed
+        /// every minute in bed as sleep (DX23876/noop#88, an imported WHOOP night of 5h41 asleep in 8h28
+        /// in bed reached Health as 8h28 asleep).
         public let intervals: [StageInterval]
+        /// Whether any fragment carried stage timing. A night where none did has nothing true to write
+        /// as sleep; the sleep write leaves it out (#88), the vitals stamps still read its span.
+        public let timed: Bool
         /// EVERY fragment's immutable `startTs`, ascending. The delete predicate must carry all of
         /// them: a night previously exported as two entries would otherwise orphan the absorbed
         /// fragment's old entry when it becomes one.
         public let allKeyStartTs: [Int]
         public init(keyStartTs: Int, spanStart: Int, spanEnd: Int,
-                    intervals: [StageInterval], allKeyStartTs: [Int]) {
+                    intervals: [StageInterval], allKeyStartTs: [Int], timed: Bool = true) {
             self.keyStartTs = keyStartTs; self.spanStart = spanStart; self.spanEnd = spanEnd
-            self.intervals = intervals; self.allKeyStartTs = allKeyStartTs
+            self.intervals = intervals; self.allKeyStartTs = allKeyStartTs; self.timed = timed
         }
     }
 
@@ -303,6 +308,7 @@ public enum HealthWriteback {
             var intervals: [StageInterval] = []
             var prevEnd: Int? = nil
             var spanStart: Int? = nil
+            var timed = false
             for f in frags {
                 guard f.endTs > f.effectiveStartTs else { continue }
                 if spanStart == nil { spanStart = f.effectiveStartTs }
@@ -311,12 +317,8 @@ public enum HealthWriteback {
                 }
                 let stages = stageIntervals(stagesJSON: f.stagesJSON,
                                             sessionStart: f.effectiveStartTs, sessionEnd: f.endTs)
-                if stages.isEmpty {
-                    intervals.append(StageInterval(start: f.effectiveStartTs, end: f.endTs,
-                                                   kind: .unspecified))
-                } else {
-                    intervals.append(contentsOf: stages)
-                }
+                if !stages.isEmpty { timed = true }
+                intervals.append(contentsOf: stages)
                 prevEnd = max(prevEnd ?? f.endTs, f.endTs)
             }
             guard let start = spanStart, let end = prevEnd, end > start else { continue }
@@ -325,7 +327,8 @@ public enum HealthWriteback {
                 spanStart: start,
                 spanEnd: end,
                 intervals: intervals,
-                allKeyStartTs: frags.map(\.startTs).sorted()))
+                allKeyStartTs: frags.map(\.startTs).sorted(),
+                timed: timed))
         }
         return out
     }

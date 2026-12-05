@@ -323,16 +323,26 @@ final class HealthWritebackTests: XCTestCase {
             stagesJSON: a.stagesJSON, sessionStart: t, sessionEnd: t + 7_200))
     }
 
-    func testMergedPlanUnstagedFragmentsDegradeToUnspecifiedPlusSeam() {
+    func testMergedPlanUnstagedFragmentsWriteNoSleepAndAreNotTimed() {
         let t = 1_767_312_000
-        let a = frag(t, t + 7_200)                       // no stagesJSON → honest unspecified block
+        let a = frag(t, t + 7_200)                       // no stagesJSON → no stage written
         let b = frag(t + 7_200 + 960, t + 14_400)
         let e = HealthWriteback.mergedSleepPlan(groups: [[a, b]])[0]
-        XCTAssertEqual(e.intervals, [
-            .init(start: t, end: t + 7_200, kind: .unspecified),
-            .init(start: t + 7_200, end: t + 7_200 + 960, kind: .awake),
-            .init(start: t + 7_200 + 960, end: t + 14_400, kind: .unspecified),
-        ])
+        XCTAssertFalse(e.timed)
+        XCTAssertEqual(e.intervals, [.init(start: t + 7_200, end: t + 7_200 + 960, kind: .awake)])
+        XCTAssertEqual(e.spanStart, t)                   // the span still stamps the vitals
+        XCTAssertEqual(e.spanEnd, t + 14_400)
+    }
+
+    /// #88: a night from a WHOOP export keeps its stage minutes, not their times. It reached Health as one
+    /// asleep block over the whole time in bed (5h41 asleep in 8h28 in bed became 8h28 asleep).
+    func testWhoopExportNightIsNotWrittenAsOneAsleepBlock() {
+        let t = 1_767_312_000
+        let minutes = #"{"light":200,"deep":70,"rem":71,"awake":159}"#
+        let e = HealthWriteback.mergedSleepPlan(groups: [[frag(t, t + 30_480, stages: minutes)]])[0]
+        XCTAssertFalse(e.timed)
+        XCTAssertTrue(e.intervals.isEmpty)
+        XCTAssertFalse(e.intervals.contains { $0.kind == .unspecified })
     }
 
     func testMergedPlanMixedStagedAndUnstagedFragments() {
@@ -340,10 +350,10 @@ final class HealthWritebackTests: XCTestCase {
         let a = frag(t, t + 7_200, stages: stagesJSON([(t, t + 7_200, "light")]))
         let b = frag(t + 7_200 + 960, t + 14_400)        // second fragment carries no timing
         let e = HealthWriteback.mergedSleepPlan(groups: [[a, b]])[0]
+        XCTAssertTrue(e.timed)
         XCTAssertEqual(e.intervals, [
             .init(start: t, end: t + 7_200, kind: .light),
             .init(start: t + 7_200, end: t + 7_200 + 960, kind: .awake),
-            .init(start: t + 7_200 + 960, end: t + 14_400, kind: .unspecified),
         ])
     }
 
@@ -353,7 +363,7 @@ final class HealthWritebackTests: XCTestCase {
         let e = HealthWriteback.mergedSleepPlan(groups: [[a]])[0]
         XCTAssertEqual(e.keyStartTs, t)                  // immutable key
         XCTAssertEqual(e.spanStart, t + 600)             // edited onset drives the span
-        XCTAssertEqual(e.intervals, [.init(start: t + 600, end: t + 7_200, kind: .unspecified)])
+        XCTAssertEqual(e.spanEnd, t + 7_200)
     }
 
     func testMergedPlanSkipsDegenerateFragmentsAndEmptyGroups() {
@@ -366,7 +376,7 @@ final class HealthWritebackTests: XCTestCase {
         // The degenerate fragment still contributes its key to the delete set (its old export, if
         // any, must clear), but produces no interval.
         XCTAssertEqual(plan[0].allKeyStartTs, [t, t + 600])
-        XCTAssertEqual(plan[0].intervals, [.init(start: t + 600, end: t + 7_200, kind: .unspecified)])
+        XCTAssertEqual(plan[0].spanEnd, t + 7_200)
     }
 
     // MARK: - Apple Health external UUID keys (#1503)
