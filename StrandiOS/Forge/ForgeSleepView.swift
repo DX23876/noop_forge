@@ -462,6 +462,16 @@ struct ForgeSleepView: View {
         let key = wakeKey ?? ""
         let recent = Array(repo.days.filter { $0.day <= key }.suffix(14))
         func series(_ f: (DailyMetric) -> Double?) -> [Double?] { recent.map(f) }
+        // The same phrase the alert banner and the Health tiles use: the reader's unit and the decimals of the
+        // app's language ("+0,1 °C"), where a bare `%+.1f` printed "+0.1" in every language.
+        let skinTemp: (number: String, unit: String)? = row?.skinTempDevC.map { value in
+            let defaults = UserDefaults.standard
+            let system = UnitSystem(rawValue: defaults.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
+            let unit = UnitPrefs.resolveTemperature(system: system, override: defaults.string(forKey: UnitPrefs.temperatureKey) ?? "")
+            let phrase = UnitFormatter.skinTempSignalPhrase(value, fahrenheit: unit == .fahrenheit, locale: AppLanguage.activeLocale)
+            let parts = phrase.split(separator: " ", maxSplits: 1).map(String.init)
+            return (parts.first ?? phrase, parts.count > 1 ? parts[1] : "")
+        }
         var facts: [NightSignal] = [
             NightSignal(label: String(localized: "Wake-ups"), value: row?.disturbances.map(String.init), unit: "",
                         symbol: "eye.fill", series: series { $0.disturbances.map(Double.init) }),
@@ -469,8 +479,8 @@ struct ForgeSleepView: View {
                         symbol: "heart.fill", series: series { $0.restingHr.map(Double.init) }),
             NightSignal(label: String(localized: "HRV"), value: row?.avgHrv.map { "\(Int($0.rounded()))" }, unit: "ms",
                         symbol: "waveform.path.ecg", series: series { $0.avgHrv }),
-            NightSignal(label: String(localized: "Skin temperature"), value: row?.skinTempDevC.map { String(format: "%+.1f", $0) },
-                        unit: "°C", symbol: "thermometer.medium", series: series { $0.skinTempDevC }),
+            NightSignal(label: String(localized: "Skin temperature"), value: skinTemp?.number,
+                        unit: skinTemp?.unit ?? "°C", symbol: "thermometer.medium", series: series { $0.skinTempDevC }),
         ]
         if (night?.stages.total ?? 0) <= 0 {
             facts.insert(NightSignal(label: String(localized: "Breaths/min"), value: row?.respRateBpm.map { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
