@@ -137,8 +137,8 @@ extension DailyAnalysis {
             var zone13 = 0.0, zone45 = 0.0
             for w in recentWorkouts where w.end > dayStart && w.start < dayStart + 86_400 {
                 let s = max(w.start, dayStart), e = min(w.end, dayStart + 86_400)
-                let hr = try await store.hrSamples(deviceId: strapId, from: s, to: e - 1, limit: Int.max)
-                guard let m = HealthspanEngine.zoneMinutes(hr: hr, restingHR: restingHR, maxHR: maxHR) else { continue }
+                guard let m = try await healthspanWorkoutZoneMinutes(store: store, strapId: strapId, start: s, end: e,
+                                                                     restingHR: restingHR, maxHR: maxHR) else { continue }
                 zone13 += m.zone13; zone45 += m.zone45
             }
             banked += [MetricPoint(day: day, key: healthspanZone13Key, value: zone13),
@@ -321,13 +321,23 @@ extension DailyAnalysis {
         return out
     }
 
+    /// Zone minutes of one workout slice from the strap's raw heart rate. A workout with no raw samples in the
+    /// slice (a Health Connect session the strap did not record, say) yields nil and contributes nothing.
+    nonisolated static func healthspanWorkoutZoneMinutes(store: WhoopStore, strapId: String, start: Int, end: Int,
+                                                         restingHR: Double, maxHR: Double) async throws
+        -> (zone13: Double, zone45: Double)? {
+        let hr = try await store.hrSamples(deviceId: strapId, from: start, to: end - 1, limit: Int.max)
+        guard !hr.isEmpty else { return nil }
+        return HealthspanEngine.zoneMinutes(hr: hr, restingHR: restingHR, maxHR: maxHR)
+    }
+
     /// Workouts from every source the analysis reads (strap imports and manual rows, detected bouts, Apple
-    /// Health, Hevy), merged into non-overlapping intervals so a session logged twice counts once.
+    /// Health, Hevy, Health Connect), merged into non-overlapping intervals so a session logged twice counts once.
     public nonisolated static func healthspanWorkouts(store: WhoopStore, strapId: String, computedId: String,
                                                from: Int, to: Int,
                                                strengthOnly: Bool = false) async throws -> [(start: Int, end: Int)] {
         var rows: [WorkoutRow] = []
-        for source in Set([strapId, computedId, "apple-health", "hevy"]) {
+        for source in Set([strapId, computedId, "apple-health", "hevy", WorkoutSource.healthConnectSource]) {
             rows += try await store.workouts(deviceId: source, from: from, to: to, limit: 100_000)
         }
         let intervals = rows
