@@ -121,6 +121,7 @@ extension DailyAnalysis {
         // worn day whose raw HR is already gone keeps the value banked while it still existed.
         let recentWorkouts = try await healthspanWorkouts(store: store, strapId: strapId, computedId: computedId,
                                                           from: windowStart - 86_400, to: windowEnd)
+        let watchMinutes = try await healthspanWatchMinutes(store: store, from: windowStart - 86_400, to: windowEnd)
         let worn = Set(try await store.dailyMetrics(deviceId: computedId, from: bankFrom, to: newestDay).map(\.day))
         let sleepHR = Dictionary(try await store.metricSeries(deviceId: computedId, key: "rhr_primary_session",
                                                               from: bankFrom, to: newestDay)
@@ -138,6 +139,7 @@ extension DailyAnalysis {
             for w in recentWorkouts where w.end > dayStart && w.start < dayStart + 86_400 {
                 let s = max(w.start, dayStart), e = min(w.end, dayStart + 86_400)
                 guard let m = try await healthspanWorkoutZoneMinutes(store: store, strapId: strapId, start: s, end: e,
+                                                                     watchMinutes: watchMinutes,
                                                                      restingHR: restingHR, maxHR: maxHR) else { continue }
                 zone13 += m.zone13; zone45 += m.zone45
             }
@@ -321,14 +323,39 @@ extension DailyAnalysis {
         return out
     }
 
-    /// Zone minutes of one workout slice from the strap's raw heart rate. A workout with no raw samples in the
-    /// slice (a Health Connect session the strap did not record, say) yields nil and contributes nothing.
+    /// Zone minutes of one workout slice `[start, end)`. The trace is the one a workout's Effort is computed from
+    /// (`WorkoutHeartRateFill.chosenTrace`): the strap's raw heart rate when it covers the slice, else the minute
+    /// heart rate Apple Health or Health Connect keeps with an imported session (`watchMinutes`). When neither
+    /// covers it, whatever strap samples the slice has count, as they did before the fallback; a slice with no
+    /// heart rate at all yields nil and contributes nothing.
     nonisolated static func healthspanWorkoutZoneMinutes(store: WhoopStore, strapId: String, start: Int, end: Int,
+                                                         watchMinutes: [(start: Int, bpm: Double)] = [],
                                                          restingHR: Double, maxHR: Double) async throws
         -> (zone13: Double, zone45: Double)? {
         let hr = try await store.hrSamples(deviceId: strapId, from: start, to: end - 1, limit: Int.max)
-        guard !hr.isEmpty else { return nil }
-        return HealthspanEngine.zoneMinutes(hr: hr, restingHR: restingHR, maxHR: maxHR)
+        let chosen = WorkoutHeartRateFill.chosenTrace(band: hr, watchMinutes: watchMinutes, start: start, end: end - 1)
+        let trace = chosen?.source == .watch ? chosen?.trace ?? [] : hr
+        guard !trace.isEmpty else { return nil }
+        return HealthspanEngine.zoneMinutes(hr: trace, restingHR: restingHR, maxHR: maxHR)
+    }
+
+    /// The minute heart rate Apple Health and Health Connect keep with their sessions starting in `[from, to]`,
+    /// as one list for the zone-minute fallback, one value per minute (two sessions carrying the same minute are
+    /// averaged). Workouts the WHOOP app copied into Apple Health are left out, as the workout fill leaves them
+    /// (`WorkoutHeartRateFills.isWhoopAuthored`).
+    nonisolated static func healthspanWatchMinutes(store: WhoopStore, from: Int, to: Int) async throws
+        -> [(start: Int, bpm: Double)] {
+        var byMinute: [Int: (sum: Double, n: Double)] = [:]
+        for meta in try await store.workoutSourceMetadata(from: from, to: to)
+        where (WorkoutSource.isAppleHealth(meta.source) || meta.source == WorkoutSource.healthConnectSource)
+            && !WorkoutHeartRateFills.isWhoopAuthored(bundleId: meta.sourceBundleId) {
+            for bucket in try await store.workoutHeartRateBuckets(componentKey: meta.componentKey)
+            where bucket.bpm.isFinite && bucket.bpm > 0 {
+                byMinute[bucket.bucketStart, default: (0, 0)].sum += bucket.bpm
+                byMinute[bucket.bucketStart, default: (0, 0)].n += 1
+            }
+        }
+        return byMinute.keys.sorted().map { (start: $0, bpm: byMinute[$0]!.sum / byMinute[$0]!.n) }
     }
 
     /// Workouts from every source the analysis reads (strap imports and manual rows, detected bouts, Apple

@@ -79,7 +79,7 @@ public enum Acknowledgements {
         Contributor(handle: "@christophersarmiento", work: "Strap model stamped only after a scan accepts it"),
         Contributor(handle: "@goodgord", work: "No sleep merge across a data gap"),
         Contributor(handle: "@spidervirus", work: "No startup zero heart rate"),
-        Contributor(handle: "@rome6", work: "Health Connect import runner, steps without swims and rides, Effort of confirmed activities, food search fallback"),
+        Contributor(handle: "@rome6", work: "Health Connect import runner, steps without swims and rides, Effort of confirmed activities, food search fallback, AgeLess with Health Connect workouts"),
         Contributor(handle: "@59n", work: "One HRV value per night when the history is rebuilt in Apple Health"),
         Contributor(handle: "@sondrealf", work: "The whole day's heart rate as a Today card"),
         Contributor(handle: "@pilleuspulcher-blip", work: "Widgets that show today's Rest and Effort"),

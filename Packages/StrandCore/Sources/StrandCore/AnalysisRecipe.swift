@@ -327,10 +327,13 @@ public enum AnalysisRecipe {
     // AI-40 also carries (2026-12-03, DX23876/noop#80): a workout's own Effort asks for five minutes of heart rate
     // instead of ten (`StrainScorer.hasEnoughHeartRate`, `WorkoutHeartRateFill.minimumCoveredMinutes`). A day's
     // Effort and the cardio load keep ten. The rebuild's fill pass scores the short sessions that qualify now.
-    // AI-41 (2026-12-05, fork): AgeLess banks zone minutes from Health Connect workouts too. AI-40 has shipped
-    // (testing-13.1.0-android), so this is its own bump. The rebuild resets the AgeLess weeks and the daily pass
-    // banks the minutes again from raw heart rate; a workout without heart rate contributes nothing.
-    public static let currentVersion = 41
+    // AI-40 also carries (2026-12-05, DX23876/noop#90): AgeLess banks zone minutes from Health Connect workouts too,
+    // and a workout slice the strap's trace does not cover takes the minute heart rate Apple Health or Health Connect
+    // keeps with the session, chosen by the rule a workout's Effort uses (`WorkoutHeartRateFill.chosenTrace`).
+    // AI-40 rides along because 13.1 has not been released; only testing builds carry it. The rebuild's
+    // `.healthspanReset` step clears the AgeLess weeks and the daily pass banks every day with raw strap heart rate
+    // again. A testing build that already ran AI-40 rebanks only the days its daily pass covers.
+    public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
     /// repairs of older recipes, which fix stored inputs rather than derive anything (`LegacyRepair`).
