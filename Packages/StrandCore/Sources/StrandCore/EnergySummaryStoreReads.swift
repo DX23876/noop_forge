@@ -12,8 +12,7 @@ public enum EnergySummaryStoreReads {
         let toDate = calendar.date(byAdding: .day, value: 1, to: now) ?? now
         let from = Int(fromDate.timeIntervalSince1970)
         let to = Int(toDate.timeIntervalSince1970)
-        guard let rows = try? await store.appleStepHours(deviceId: MetricResolver.appleHealthSource,
-                                                         fromTs: from, toTs: to) else { return [:] }
+        guard let rows = try? await PhoneHealthReads.stepHours(store: store, fromTs: from, toTs: to) else { return [:] }
         var byDay: [String: Set<Int>] = [:]
         for row in rows where row.steps > 0 {
             let date = Date(timeIntervalSince1970: TimeInterval(row.ts))
@@ -106,7 +105,7 @@ public enum EnergySummaryStoreReads {
         let cutoff = StoreReader.localDayKey(cutoffDate)
         let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
         let store = reader.store
-        let appleRows = (try? await store.appleDaily(deviceId: MetricResolver.appleHealthSource,
+        let appleRows = (try? await PhoneHealthReads.daily(store: store,
             from: StoreReader.localDayKey(now.addingTimeInterval(-Double(days) * 86_400)), to: to)) ?? []
         let appleByDay = Dictionary(appleRows.map { ($0.day, $0) }, uniquingKeysWith: { _, b in b })
         let strapByDay = Dictionary(dailyRows.filter { $0.day >= cutoff }.map { ($0.day, $0) },

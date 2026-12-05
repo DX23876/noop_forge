@@ -44,8 +44,7 @@ public enum CoreMomentum {
         let baselines = ChargeBaselines.resolve(imported: await reader.unionDailyMetrics(from: chargeFrom, to: to),
                                                 own: await reader.unionComputedDailyMetrics(from: chargeFrom, to: to),
                                                 scoredDay: anchor, hrvEpoch: hrvEpoch, recoveryEpoch: recoveryEpoch)
-        let appleSteps = ((try? await reader.store.appleDaily(deviceId: MetricResolver.appleHealthSource,
-                                                              from: todayKey, to: todayKey)) ?? [])
+        let appleSteps = ((try? await PhoneHealthReads.daily(store: reader.store, from: todayKey, to: todayKey)) ?? [])
             .first { $0.day == todayKey }?.steps
 
         var c = MomentumBuilder.Context()

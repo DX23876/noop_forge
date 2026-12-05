@@ -339,6 +339,10 @@ public enum AnalysisRecipe {
     // AI-40 rides along because 13.1 has not been released; only testing builds carry it. The rebuild's
     // `.healthspanReset` step clears the AgeLess weeks and the daily pass banks every day with raw strap heart rate
     // again. A testing build that already ran AI-40 rebanks only the days its daily pass covers.
+    // AI-40 also carries (2026-12-05, contributed): the phone's daily steps that calibrate the strap's step count, and
+    // the measured VO₂max AgeLess reads, come from both phone namespaces (`PhoneHealthReads`), so an Android wearer's
+    // Health Connect values count as an iPhone wearer's Apple Health values do. The full rebuild's daily pass reads
+    // them; a Health Connect VO₂max reaches the `vo2max` series with the next Health Connect import.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
