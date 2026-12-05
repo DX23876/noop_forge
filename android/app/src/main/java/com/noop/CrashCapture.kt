@@ -60,6 +60,72 @@ object CrashCapture {
         }
     }
 
+    private const val LAST_EXIT = "last_system_exit_ms"
+
+    /**
+     * Writes the previous process's end into the crash file when Android ended it in a way the handler above
+     * cannot see: a crash in native code (the Swift core runs there), an app that stopped responding, or one
+     * closed for memory while on screen. Without this such a crash leaves nothing, and a tester whose app
+     * closes at every start has no log to send (DX23876/noop#81). The recovery screen and the strap log then
+     * show it like any other crash. A Java crash is left to the handler, whose trace says more. Android 11 on.
+     */
+    fun recordSystemExit(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        runCatching {
+            val app = context.applicationContext
+            val am = app.getSystemService(android.app.ActivityManager::class.java) ?: return
+            val info = am.getHistoricalProcessExitReasons(null, 0, 1).firstOrNull() ?: return
+            val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (info.timestamp <= prefs.getLong(LAST_EXIT, 0L)) return
+            prefs.edit().putLong(LAST_EXIT, info.timestamp).commit()
+            val installed = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }
+                .getOrDefault(0L)
+            if (info.timestamp < installed) return
+            val kind = systemExitKind(info.reason, info.importance) ?: return
+            val trace = if (info.reason == android.app.ApplicationExitInfo.REASON_ANR) {
+                runCatching { info.traceInputStream?.bufferedReader()?.use { it.readLines().take(150) } }.getOrNull()
+            } else null
+            val text = buildString {
+                append(crashHeader(
+                    whenText = java.util.Date(info.timestamp).toString(),
+                    threadName = "(process ended by Android)",
+                    appVersion = BuildConfig.VERSION_NAME,
+                    versionCode = BuildConfig.VERSION_CODE,
+                    packageName = app.packageName,
+                    androidRelease = Build.VERSION.RELEASE,
+                    sdk = Build.VERSION.SDK_INT,
+                    manufacturer = Build.MANUFACTURER,
+                    model = Build.MODEL,
+                ))
+                append(systemExitLines(kind, info.description, info.status, info.importance,
+                                       pssKb = info.pss, rssKb = info.rss))
+                trace?.forEach { appendLine(it) }
+            }
+            File(app.filesDir, FILE).writeText(text)
+        }
+    }
+
+    /** What a system exit is called in the report, or null when it is not a crash worth showing: a Java crash
+     *  (the handler wrote it), a normal exit, or a memory kill while in the background, which is routine. */
+    internal fun systemExitKind(reason: Int, importance: Int): String? = when (reason) {
+        android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash"
+        android.app.ApplicationExitInfo.REASON_ANR -> "not responding (ANR)"
+        android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "failed to start"
+        android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "ended for excessive resource use"
+        android.app.ApplicationExitInfo.REASON_LOW_MEMORY ->
+            if (importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE)
+                "closed for lack of memory while on screen" else null
+        else -> null
+    }
+
+    internal fun systemExitLines(kind: String, description: String?, status: Int, importance: Int,
+                                 pssKb: Long, rssKb: Long) = buildString {
+        appendLine("exit:   $kind")
+        description?.takeIf { it.isNotBlank() }?.let { appendLine("detail: $it") }
+        appendLine("status: $status · importance $importance")
+        appendLine("memory: ${pssKb / 1024} MB proportional, ${rssKb / 1024} MB resident")
+    }
+
     /** The captured crash text, or null if there hasn't been one. Surfaced by [LogExport]. */
     fun lastCrash(context: Context): String? {
         val f = File(context.applicationContext.filesDir, FILE)
