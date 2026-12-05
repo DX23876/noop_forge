@@ -155,6 +155,7 @@ struct TrainingExerciseLibraryView: View {
                     exercise: exercise, isFavorite: favorites.contains(exercise.id),
                     records: performance.records(for: exercise.id, mode: exercise.mode),
                     recent: Array(performance.entries(for: exercise.id).reversed().prefix(5)),
+                    history: performance.entries(for: exercise.id),
                     onAddToWorkout: pickAction.map { pick in
                         { pick(exercise); selected = nil }
                     },
@@ -359,14 +360,38 @@ private struct TrainingExerciseDetailView: View {
     let isFavorite: Bool
     let records: TrainingPerformanceHistory.Records
     let recent: [TrainingPerformanceHistory.Entry]
+    /// Every session of the exercise, oldest first, for the chart's longer ranges.
+    var history: [TrainingPerformanceHistory.Entry] = []
     let onAddToWorkout: (() -> Void)?
     var actionTitle: String = String(localized: "Add to workout")
     let onToggleFavorite: () -> Void
     @ObservedObject private var media = ExerciseMediaStore.shared
     @State private var showingMediaManager = false
+    @State private var chartRange: ChartRange = .quarter
     @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
     private var weightUnit: TrainingWeightUnit {
         TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+    }
+
+    /// How far back the history chart reaches.
+    enum ChartRange: CaseIterable, Hashable {
+        case month, quarter, year, all
+        var title: String {
+            switch self {
+            case .month: return String(localized: "1M")
+            case .quarter: return String(localized: "3M")
+            case .year: return String(localized: "1Y")
+            case .all: return String(localized: "All")
+            }
+        }
+        var days: Int? {
+            switch self {
+            case .month: return 31
+            case .quarter: return 92
+            case .year: return 366
+            case .all: return nil
+            }
+        }
     }
 
     var body: some View {
@@ -550,10 +575,15 @@ private struct TrainingExerciseDetailView: View {
 
     /// The heaviest set of each recent session on a line, the sessions themselves under it.
     private var forgeHistory: some View {
-        let points = recent.reversed().compactMap { entry -> TrendPoint? in
+        // The chart reads the whole history over a chosen range (openGym review 2026-12-05); the list under it
+        // stays the last few sessions.
+        let source = history.isEmpty ? Array(recent.reversed()) : history
+        let allPoints = source.compactMap { entry -> TrendPoint? in
             guard let top = entry.workingSets.compactMap(\.weightKg).filter({ $0 > 0 }).max() else { return nil }
             return TrendPoint(date: Date(timeIntervalSince1970: TimeInterval(entry.startTs)), value: top)
         }
+        let cutoff = chartRange.days.flatMap { Calendar.current.date(byAdding: .day, value: -$0, to: Date()) }
+        let points = cutoff.map { cut in allPoints.filter { $0.date >= cut } } ?? allPoints
         let values = points.map(\.value)
         return NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
@@ -562,9 +592,22 @@ private struct TrainingExerciseDetailView: View {
                     Spacer()
                     Text("\(records.sessionCount) sessions").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
+                if allPoints.count >= 2 {
+                    Picker("Range", selection: $chartRange) {
+                        ForEach(ChartRange.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                if points.count < 2, allPoints.count >= 2 {
+                    Text("Fewer than two sessions in this range.")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 130)
+                }
                 if points.count >= 2, let lo = values.min(), let hi = values.max() {
                     let range = (lo - 1)...(hi + 1)
-                    TrendChart(points: points, gradient: Gradient(colors: [StrandPalette.restColor, StrandPalette.restColor]),
+                    // Training's orange: violet is Rest's colour (the Meaning Stays rule).
+                    TrendChart(points: points, gradient: Gradient(colors: [StrandPalette.forgeTrainingAccent,
+                                                                           StrandPalette.forgeTrainingAccent]),
                                valueRange: range, showsArea: false, height: 130,
                                valueFormat: { TrainingPreferences.formattedWeight($0, unit: weightUnit) },
                                accessibilityLabel: String(localized: "Heaviest set per session"),
@@ -1115,6 +1158,7 @@ struct TrainingExerciseDetailSheet: View {
                 exercise: exercise, isFavorite: favorites.contains(exercise.id),
                 records: performance.records(for: exercise.id, mode: exercise.mode),
                 recent: Array(performance.entries(for: exercise.id).reversed().prefix(5)),
+                history: performance.entries(for: exercise.id),
                 onAddToWorkout: nil,
                 onToggleFavorite: {
                     var values = favorites

@@ -134,6 +134,20 @@ final class PeriodGoalPaceTests: XCTestCase {
         XCTAssertEqual(PeriodGoalPace.streak([]).current, 0)
     }
 
+    /// One list for every series readout: a reached running period counts, an open one neither adds nor
+    /// breaks. The weekly page said eleven weeks while the long-term page built on it said ten.
+    func testSeriesOutcomesCountTheRunningPeriodOnlyOnceReached() {
+        let finished: [PeriodOutcome] = [.missed, .achieved, .almost]
+        XCTAssertEqual(PeriodGoalPace.seriesOutcomes(finished: finished, current: .achieved),
+                       finished + [.achieved])
+        for open in PeriodGoalState.allCases where open != .achieved {
+            XCTAssertEqual(PeriodGoalPace.seriesOutcomes(finished: finished, current: open), finished,
+                           "\(open) is still running")
+        }
+        XCTAssertEqual(PeriodGoalPace.streak(PeriodGoalPace.seriesOutcomes(finished: finished, current: .achieved)).current, 3)
+        XCTAssertEqual(PeriodGoalPace.streak(PeriodGoalPace.seriesOutcomes(finished: finished, current: .behind)).current, 2)
+    }
+
     func testTypicalDailyUpper() {
         XCTAssertNil(PeriodGoalPace.typicalDailyUpper([0, 30, 0, 45]))
         XCTAssertEqual(PeriodGoalPace.typicalDailyUpper([0, 30, 45, 60, 0, 40]) ?? -1, 48.75, accuracy: 1e-9)

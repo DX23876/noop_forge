@@ -872,7 +872,9 @@ struct ExplainerRows: View {
     @ViewBuilder private func row(_ item: ExplainerItem) -> some View {
         if NoopVisualStyle.skin == .forge {
             // The same tile row as every other list in the new design, not a glowing badge of its own.
-            ForgeTileRow(symbol: item.symbol, tint: StrandPalette.metricCyan, title: item.title,
+            // The explainers in the quiet secondary colour (design round 2026-12-05): they open how a figure is made,
+            // and cyan beside the measures' own colours read as one more measure.
+            ForgeTileRow(symbol: item.symbol, tint: StrandPalette.textSecondary, title: item.title,
                          subtitle: item.subtitle, showsChevron: true) { EmptyView() }
                 .padding(.horizontal, NoopMetrics.cardPadding)
                 .padding(.vertical, NoopMetrics.space3)

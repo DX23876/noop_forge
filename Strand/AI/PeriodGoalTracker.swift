@@ -51,6 +51,8 @@ struct PeriodGoalSnapshot: Identifiable, Equatable {
         /// Why it did not count, for the "not counted" list.
         let reason: String?
         let startTs: Int?
+        /// A workout's length in minutes, so the week's columns can stack sessions by how long they ran.
+        var minutes: Double? = nil
     }
 
     struct HistoryEntry: Identifiable, Equatable {
@@ -82,9 +84,19 @@ struct PeriodGoalSnapshot: Identifiable, Equatable {
     /// A step-up the parent's plan suggests for this week, not answered yet (Q19).
     let rampSuggestion: Double?
     let isProtected: Bool
+    /// The day's own reading behind a day-based goal (sleep hours, steps), nil without data or in the future.
+    /// The columns show how far a day got, not only whether it passed.
+    var dayReadings: [Double?] = []
+
+    /// Today's value is already final (a sleep goal once last night is recorded), so the open days start
+    /// tomorrow. Without it Saturday's recorded night still read as open and the plan suggested Saturday.
+    var todayClosed = false
 
     var state: PeriodGoalState { result.state }
-    var daysLeft: Int { max(0, periodDays.count - max(0, todayIndex)) }
+    /// Calendar days to the end of the period, today included.
+    var calendarDaysLeft: Int { max(0, periodDays.count - max(0, todayIndex)) }
+    /// Days that can still add to the goal.
+    var daysLeft: Int { max(0, calendarDaysLeft - (todayClosed && todayIndex >= 0 ? 1 : 0)) }
 }
 
 enum PeriodGoalTracker {
@@ -136,14 +148,19 @@ enum PeriodGoalTracker {
         let protected = goal.status == .paused || isProtected(goal, days: currentDays, calendar: calendar)
             || restsWithoutAgeLess(goal, inputs: inputs)
 
+        // A night is over once it is recorded: the pace and the plan then start tomorrow.
+        let todayClosed = goal.metric == .sleepNights && currentDays.indices.contains(todayIndex)
+            && index.dailyByDay[today]?.totalSleepMin != nil
+        let paceToday = todayClosed ? todayIndex + 1 : todayIndex
+
         let capacity = typicalUpper(goal: goal, today: today, index: index, inputs: inputs,
                                     overrides: overrides, calendar: calendar)
         let input = PeriodPaceInput(
             aggregation: goal.metric.aggregation,
             target: goal.target(forPeriodStarting: start),
             days: zip(currentDays, values).map { PeriodDay(key: $0, value: $1, isRest: rest.contains($0)) },
-            todayIndex: todayIndex, activeFromIndex: createdDay > start ? activeFrom : 0,
-            todayElapsed: elapsedShareOfDay(now, calendar: calendar),
+            todayIndex: paceToday, activeFromIndex: createdDay > start ? activeFrom : 0,
+            todayElapsed: todayClosed ? 0 : elapsedShareOfDay(now, calendar: calendar),
             typicalDailyUpper: capacity, maxPerDay: goal.metric.maxPerDay, isProtected: protected)
         let result = PeriodGoalPace.evaluate(input)
 
@@ -177,9 +194,8 @@ enum PeriodGoalTracker {
             }
             history.reverse()
         }
-        var outcomes = history.map(\.outcome)
-        if result.state == .achieved { outcomes.append(.achieved) }
-        let streak = PeriodGoalPace.streak(outcomes)
+        let streak = PeriodGoalPace.streak(PeriodGoalPace.seriesOutcomes(finished: history.map(\.outcome),
+                                                                         current: result.state))
 
         return PeriodGoalSnapshot(
             id: goal.id, goal: goal, periodStart: start, periodDays: currentDays, todayIndex: todayIndex,
@@ -187,9 +203,27 @@ enum PeriodGoalTracker {
             currentStreak: streak.current, bestStreak: streak.best,
             counted: counted, notCounted: notCounted,
             suggestedDays: suggestedDays(goal: goal, result: result, days: currentDays, values: values,
-                                         todayIndex: todayIndex, rest: rest),
+                                         todayIndex: paceToday, rest: rest),
             rampSuggestion: rampSuggestion(goal: goal, parent: parent, periodStart: start, now: now),
-            isProtected: protected)
+            isProtected: protected,
+            dayReadings: dayReadings(goal: goal, days: currentDays, today: today, index: index, inputs: inputs),
+            todayClosed: todayClosed)
+    }
+
+    /// The raw reading per day for the goals that count days over a threshold.
+    static func dayReadings(goal: PeriodGoal, days: [String], today: String, index: DataIndex,
+                            inputs: PeriodGoalInputs) -> [Double?] {
+        days.map { day in
+            guard day <= today else { return nil }
+            switch goal.metric {
+            case .sleepNights:
+                return index.dailyByDay[day]?.totalSleepMin.map { $0 / 60 }
+            case .stepDays:
+                return (index.dailyByDay[day]?.steps ?? inputs.stepsByDay[day]).map(Double.init)
+            default:
+                return nil
+            }
+        }
     }
 
     // MARK: - Day values
@@ -230,7 +264,8 @@ enum PeriodGoalTracker {
                         id: key, day: day, title: row.sport, value: amount ?? 0, source: row.source,
                         isManual: override != nil,
                         reason: counts ? nil : notCountedReason(goal, row, matches: matches, amount: amount),
-                        startTs: row.startTs)
+                        startTs: row.startTs,
+                        minutes: row.durationS.map { $0 / 60 } ?? Double(max(0, row.endTs - row.startTs)) / 60)
                     if counts, goal.metric == .workouts || (amount ?? 0) > 0 {
                         total += goal.metric == .workouts ? 1 : (amount ?? 0)
                         counted.append(item)

@@ -18,11 +18,17 @@ struct PeriodGoalDetailView: View {
 
     @State private var selectedHistory: String?
     @State private var showNotCounted = false
+    /// The new design folds "What counted" away: the count above already says how many; the list is for checking.
+    @State private var showCounted = false
+    @State private var showSeriesRule = false
     @State private var showAdvanced = false
     @State private var showDeleteConfirm = false
     @State private var showPauseConfirm = false
     @State private var journeyId: UUID?
     @State private var draftTarget: Double?
+    /// Cross-source pairs in this period that wait for the wearer's "same session?" answer. Until it is
+    /// given they count twice here, as they show twice in Training; the answer is offered where it counts.
+    @State private var pendingPairs: [[TrainingSessionComponent]] = []
 
     private var snapshot: PeriodGoalSnapshot? { tracking.periodSnapshot(for: goalId) }
     private var goal: PeriodGoal? { store.goal(id: goalId) }
@@ -31,16 +37,15 @@ struct PeriodGoalDetailView: View {
         ScreenScaffold(title: nil, topBackground: liquidScaffoldSky()) {
             if let snapshot, let goal {
                 if NoopVisualStyle.skin == .forge {
-                    forgeHeader(snapshot)
+                    forgeStage(snapshot)
                 } else {
                     header(snapshot)
+                    hero(snapshot)
+                    facts(snapshot)
                 }
-                hero(snapshot)
-                facts(snapshot)
                 if let ramp = snapshot.rampSuggestion { rampCard(snapshot, suggested: ramp) }
                 planCard(snapshot)
                 historyCard(snapshot)
-                if NoopVisualStyle.skin == .forge { ForgeSectionHeading("What counted") }
                 countedCard(snapshot)
                 chainCard(goal)
                 settingsCard(goal)
@@ -60,6 +65,7 @@ struct PeriodGoalDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .task { await tracking.refresh(repo: repo) }
+        .task(id: snapshot.map { "\($0.periodStart)|\($0.counted.count)" }) { await loadPendingPairs() }
         .sheet(isPresented: Binding(get: { journeyId != nil }, set: { if !$0 { journeyId = nil } })) {
             if let journeyId { JourneyView(goalId: journeyId) }
         }
@@ -88,41 +94,201 @@ struct PeriodGoalDetailView: View {
 
     private func refresh() { Task { await tracking.refresh(repo: repo) } }
 
+    private func loadPendingPairs() async {
+        guard let s = snapshot, s.goal.metric.isWorkoutBased,
+              let first = s.periodDays.first.flatMap({ PeriodGoalTracker.date($0, calendar: .autoupdatingCurrent) }),
+              let last = s.periodDays.last.flatMap({ PeriodGoalTracker.date($0, calendar: .autoupdatingCurrent) })
+        else { pendingPairs = []; return }
+        let lo = Int(first.timeIntervalSince1970), hi = Int(last.timeIntervalSince1970) + 86_400
+        let counted = Set(s.counted.compactMap(\.startTs))
+        let fusion = await repo.trainingSessions(from: lo - 86_400, to: hi + 86_400)
+        pendingPairs = fusion.ambiguous.filter { group in
+            group.contains { $0.row.startTs >= lo && $0.row.startTs < hi && counted.contains($0.row.startTs) }
+        }
+    }
+
+    private func decide(_ group: [TrainingSessionComponent], merge: Bool) {
+        Task {
+            await repo.decideTrainingSessionPair(group, merge: merge)
+            await tracking.refresh(repo: repo)
+            await loadPendingPairs()
+        }
+    }
+
+    @ViewBuilder private var pendingPairsBlock: some View {
+        ForEach(Array(pendingPairs.enumerated()), id: \.offset) { _, group in
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Maybe recorded twice", systemImage: "rectangle.on.rectangle")
+                    .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                ForEach(group) { component in
+                    HStack(spacing: 8) {
+                        Text(WorkoutSource.localizedDisplaySport(component.row.sport))
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                        Text(Date(timeIntervalSince1970: TimeInterval(component.row.startTs)),
+                             format: .dateTime.weekday(.abbreviated).hour().minute())
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                        Spacer(minLength: 6)
+                        Text(Self.sourceLabel(component.row.source))
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+                Text("Until you decide, both count.")
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                HStack {
+                    Button("Keep separate") { decide(group, merge: false) }.buttonStyle(.bordered)
+                    Button("Same session") { decide(group, merge: true) }.buttonStyle(.borderedProminent)
+                }
+                .controlSize(.small)
+            }
+            Divider().overlay(StrandPalette.hairline)
+        }
+    }
+
     // MARK: - Header and hero
 
-    /// The new design's head: a ring with the count in it, the goal's name, where it stands.
-    private func forgeHeader(_ s: PeriodGoalSnapshot) -> some View {
-        NoopCard(padding: NoopMetrics.space3) {
-            HStack(spacing: NoopMetrics.space3) {
-                ZStack {
-                    Circle().stroke(StrandPalette.surfaceInset, lineWidth: 5)
-                    Circle()
-                        .trim(from: 0, to: min(1, s.result.fraction))
-                        .stroke(s.trackTint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    Text(GoalFormat.number(s.result.current, s.goal.metric))
-                        .font(StrandFont.number(15).monospacedDigit())
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(NoopMetrics.space1)
+    /// The new design's head (design round 2026-12-05, "as modern as Aura"): one large thin number inside an
+    /// open arc, the verdict under it, the days as dots, three quiet figures. Sentences moved out or behind a tap.
+    private func forgeStage(_ s: PeriodGoalSnapshot) -> some View {
+        let r = s.result
+        return VStack(spacing: NoopMetrics.space3) {
+            NoopCard(padding: NoopMetrics.space4) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                            Text(GoalFormat.title(s.goal))
+                                .font(StrandFont.footnote.weight(.semibold))
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space1) {
+                                Text(GoalFormat.number(r.current, s.goal.metric))
+                                    .font(StrandFont.rounded(48, weight: .light))
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                                Text(s.goal.metric.aggregation == .average
+                                     ? GoalFormat.unit(s.goal.metric, count: r.current)
+                                     : String(localized: "of \(GoalFormat.amount(r.target, s.goal.metric))"))
+                                    .font(StrandFont.subhead)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
+                            Text(GoalFormat.remainingLine(s))
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: NoopMetrics.space2)
+                        StatePill(s.style.word, tone: s.style.tone, showsDot: false)
+                    }
+                    if s.goal.period == .week,
+                       [.count, .hitDays].contains(s.goal.metric.aggregation) {
+                        let week = s.weekColumns()
+                        GoalWeekColumns(columns: week.columns, scale: week.scale, tint: s.trackTint)
+                    } else {
+                        // The bar alone: "by today" and the projection have their own tiles below.
+                        if s.goal.metric.aggregation != .average {
+                            PaceTrack(fraction: r.fraction, paceFraction: nil, tint: s.trackTint, height: 6,
+                                      animationKey: "detail-\(s.id)-\(s.periodStart)")
+                        }
+                        stageGraphic(s)
+                    }
                 }
-                .frame(width: 52, height: 52)
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(GoalFormat.title(s.goal))
-                        .font(StrandFont.title2)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(s.style.word)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(s.style.tone.color)
-                }
-                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            if !stageTileList(s).isEmpty { stageTiles(s) }
         }
+    }
+
+    /// The period itself, under the bar: the week's days as dots, the month as a calendar, an average as columns.
+    @ViewBuilder
+    private func stageGraphic(_ s: PeriodGoalSnapshot) -> some View {
+        switch s.goal.metric.aggregation {
+        case .count, .hitDays:
+            if s.goal.period == .week {
+                DayDotStrip(days: s.dayDots(diameter: 22, withSymbols: true), tint: s.trackTint,
+                            diameter: 22, suggested: Set(s.suggestedDays))
+            } else {
+                GoalMonthCalendar(snapshot: s)
+            }
+        case .sum:
+            if s.goal.period == .month { GoalMonthCalendar(snapshot: s) }
+        case .average:
+            TargetColumns(values: s.dayValues.enumerated().map { $0.offset <= s.todayIndex ? $0.element : nil },
+                          target: s.result.target, tint: s.trackTint, height: 90)
+        }
+    }
+
+    /// The figures as small tiles, two to a row (Aura's pattern): a light number with its unit beside it,
+    /// one short line under it. No sentence carries a figure the tiles already show.
+    private func stageTiles(_ s: PeriodGoalSnapshot) -> some View {
+        // One card, the figures side by side: separate cards repeated one shape three times.
+        let tiles = stageTileList(s)
+        return NoopCard(padding: NoopMetrics.space4) {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                ForEach(Array(tiles.enumerated()), id: \.offset) { index, tile in
+                    if index > 0 {
+                        Rectangle().fill(StrandPalette.hairline).frame(width: 1)
+                    }
+                    figure(tile)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func stageTileList(_ s: PeriodGoalSnapshot) -> [(value: String, unit: String, label: String)] {
+        let r = s.result
+        let metric = s.goal.metric
+        var tiles: [(value: String, unit: String, label: String)] = []
+        // The count and the target already stand in the head ("15 of 10 workouts"); the tiles carry only
+        // what the head does not say.
+        if let pace = r.paceFraction, pace < 0.999, s.state != .achieved, r.current < r.target {
+            let value = pace * r.target
+            tiles.append((GoalFormat.number(value, metric), GoalFormat.unit(metric, count: value),
+                          String(localized: "Target by today")))
+        } else if metric.aggregation == .average {
+            tiles.append((GoalFormat.number(r.target, metric), GoalFormat.unit(metric, count: r.target),
+                          String(localized: "Target")))
+        }
+        // A projection only says something while days are left to change it.
+        if let projected = r.projected, s.daysLeft > 1, metric.aggregation != .average,
+           ![.achieved, .outOfReach, .protected, .noData].contains(s.state) {
+            tiles.append(("≈ \(GoalFormat.number(projected, metric))", GoalFormat.unit(metric, count: projected),
+                          String(localized: "Projected")))
+        }
+        // When this period is the best one, the first tile already shows that number: no second copy.
+        if let best = s.history.map(\.value).max(), metric.aggregation != .average, best > r.current {
+            // The goal's own periods only (at most `historyCount` plus this one), so name the stretch: an
+            // all-time record elsewhere may be higher without either being wrong.
+            let periods = s.history.count + 1
+            tiles.append((GoalFormat.number(best, metric), GoalFormat.unit(metric, count: best),
+                          s.goal.period == .week ? String(localized: "Best of \(periods) weeks")
+                                                 : String(localized: "Best of \(periods) months")))
+        } else if let needed = r.requiredPerDay {
+            tiles.append((GoalFormat.number(needed, metric), GoalFormat.unit(metric, count: needed),
+                          String(localized: "Needed")))
+        }
+        return tiles
+    }
+
+    private func figure(_ tile: (value: String, unit: String, label: String)) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+            HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.spaceHalf) {
+                Text(tile.value)
+                    .font(StrandFont.rounded(28, weight: .light))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(tile.unit)
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Text(tile.label)
+                .font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
     }
 
     private func header(_ s: PeriodGoalSnapshot) -> some View {
@@ -209,14 +375,20 @@ struct PeriodGoalDetailView: View {
                     fact(label: "So far", value: GoalFormat.amount(r.current, metric))
                     factDivider
                 }
-                if let pace = r.paceFraction, pace < 0.999 {
+                // Once reached, a "by today" target is a hurdle already cleared: show the target itself.
+                if let pace = r.paceFraction, pace < 0.999, s.state != .achieved, r.current < r.target {
                     fact(label: "Target by today", value: GoalFormat.amount(pace * r.target, metric))
                 } else {
                     fact(label: "Target", value: GoalFormat.amount(r.target, metric))
                 }
-                if let best = s.history.map(\.value).max(), metric.aggregation != .average {
+                // When this period is the best one, the first tile already shows that number: no second copy.
+        if let best = s.history.map(\.value).max(), metric.aggregation != .average, best > r.current {
                     factDivider
-                    fact(label: "Best", value: GoalFormat.amount(max(best, r.current), metric))
+                    // The goal's own periods only (at most `historyCount` plus this one), so name the
+                    // stretch: an all-time record elsewhere may be higher without either being wrong.
+                    let periods = s.history.count + 1
+                    fact(label: s.goal.period == .week ? "Best of \(periods) weeks" : "Best of \(periods) months",
+                         value: GoalFormat.amount(max(best, r.current), metric))
                 } else if let needed = r.requiredPerDay {
                     factDivider
                     fact(label: "Needed", value: GoalFormat.amount(needed, metric))
@@ -244,12 +416,16 @@ struct PeriodGoalDetailView: View {
 
     @ViewBuilder
     private func planCard(_ s: PeriodGoalSnapshot) -> some View {
-        if !s.suggestedDays.isEmpty || !s.restDays.isEmpty, s.state != .achieved {
+        // Out of reach, a plan has nothing left to plan; the state line already looks ahead.
+        if !s.suggestedDays.isEmpty || !s.restDays.isEmpty, s.state != .achieved, s.state != .outOfReach {
             NoopCard(padding: 14) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Plan to the end of the \(GoalFormat.periodWord(s.goal.period))").strandOverline()
                     if !s.suggestedDays.isEmpty {
-                        Text("Suggested: \(dayNames(s.suggestedDays))")
+                        // When the suggestion is every day that is left, "suggested" would be a pretence.
+                        Text(s.suggestedDays.count >= openPlannedDays(s)
+                             ? String(localized: "Every day left counts: \(dayNames(s.suggestedDays))")
+                             : String(localized: "Suggested: \(dayNames(s.suggestedDays))"))
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                     }
                     let restLeft = s.restDays.filter { $0 >= (s.periodDays[safe: max(0, s.todayIndex)] ?? "") }.sorted()
@@ -257,13 +433,21 @@ struct PeriodGoalDetailView: View {
                         Text("Rest days: \(dayNames(restLeft))")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     }
-                    if [.close, .behind].contains(s.state), let needed = s.result.requiredPerDay {
+                    // For a days goal every planned day needs exactly one day: the line would say nothing.
+                    if [.close, .behind].contains(s.state), s.goal.metric.aggregation != .hitDays,
+                       let needed = s.result.requiredPerDay {
                         Text("That is \(GoalFormat.amount(needed, s.goal.metric)) per planned day.")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
             }
         }
+    }
+
+    /// Planned days that can still add to the goal: from today, or tomorrow once today is final.
+    private func openPlannedDays(_ s: PeriodGoalSnapshot) -> Int {
+        let first = max(0, s.todayIndex) + (s.todayClosed ? 1 : 0)
+        return s.periodDays.indices.filter { $0 >= first && !s.restDays.contains(s.periodDays[$0]) }.count
     }
 
     private func dayNames(_ days: [String]) -> String {
@@ -306,18 +490,40 @@ struct PeriodGoalDetailView: View {
         if !s.history.isEmpty {
             NoopCard(padding: 14) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(s.goal.period == .week ? "Last weeks" : "Last months").strandOverline()
+                    if NoopVisualStyle.skin == .forge {
+                        forgeSeriesHead(s)
+                    } else {
+                        Text(s.goal.period == .week ? "Last weeks" : "Last months").strandOverline()
+                    }
                     // Reached periods in the goal's colour, "almost" lighter, missed ones as a quiet grey:
                     // the eye counts the coloured columns. The dashed line is the target.
-                    PeriodHistoryBars(bars: s.history.map {
-                        .init(id: $0.periodStart, fraction: $0.fraction, tint: historyTint($0.outcome, s))
-                    } + [.init(id: s.periodStart, fraction: s.result.fraction, tint: s.identityColor, isCurrent: true)],
-                                      showsTarget: true, selection: $selectedHistory)
+                    if NoopVisualStyle.skin == .forge {
+                        // Each week as a tile with its own amount; the newest eleven plus the running one.
+                        GoalSeriesTiles(tiles: s.history.suffix(11).map { entry in
+                            .init(id: entry.periodStart, value: GoalFormat.number(entry.value, s.goal.metric),
+                                  outcome: entry.outcome, fraction: entry.fraction, spoken: spokenPeriod(entry, s))
+                        } + [.init(id: s.periodStart, value: GoalFormat.number(s.result.current, s.goal.metric),
+                                   outcome: nil, isCurrent: true,
+                                   spoken: "\(s.goal.period == .week ? String(localized: "This week") : String(localized: "This month")): \(GoalFormat.progress(s))")],
+                                        tint: s.identityColor, selection: $selectedHistory,
+                                        isWeek: s.goal.period == .week)
+                    } else {
+                        PeriodHistoryBars(bars: s.history.map {
+                            .init(id: $0.periodStart, fraction: $0.fraction, tint: historyTint($0.outcome, s))
+                        } + [.init(id: s.periodStart, fraction: s.result.fraction, tint: s.identityColor, isCurrent: true)],
+                                          height: 44, showsTarget: true, selection: $selectedHistory)
+                    }
                     if let id = selectedHistory, let entry = s.history.first(where: { $0.periodStart == id }) {
                         let days = PeriodGoalTracker.periodDays(s.goal.period, containing: entry.periodStart,
                                                                 calendar: TrainingPreferences.weekCalendar)
                         Text("\(GoalFormat.range(days)): \(GoalFormat.amount(entry.value, s.goal.metric)) of \(GoalFormat.amount(entry.target, s.goal.metric)) · \(GoalStatusStyle.of(entry.outcome).wordText)")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                    } else if NoopVisualStyle.skin == .forge {
+                        if showSeriesRule {
+                            Text("A period at 80 % or more keeps the series as “Almost”. Paused periods don't break it.")
+                                .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     } else {
                         let reached = s.history.filter { $0.outcome == .achieved }.count
                         Text(s.goal.period == .week
@@ -328,7 +534,7 @@ struct PeriodGoalDetailView: View {
                     }
                     // A series of zero is not news. Say the running series when there is one, otherwise
                     // the best one so far, otherwise nothing.
-                    if s.currentStreak > 0 || s.bestStreak > 0 {
+                    if NoopVisualStyle.skin != .forge, s.currentStreak > 0 || s.bestStreak > 0 {
                         Text(streakLine(s))
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         Text("A period at 80 % or more keeps the series as “Almost”. Paused periods don't break it.")
@@ -340,6 +546,13 @@ struct PeriodGoalDetailView: View {
         }
     }
 
+    /// A finished period as VoiceOver reads it: its dates, the amount against its own target and the verdict.
+    private func spokenPeriod(_ entry: PeriodGoalSnapshot.HistoryEntry, _ s: PeriodGoalSnapshot) -> String {
+        let days = PeriodGoalTracker.periodDays(s.goal.period, containing: entry.periodStart,
+                                                calendar: TrainingPreferences.weekCalendar)
+        return String(localized: "\(GoalFormat.range(days)): \(GoalFormat.amount(entry.value, s.goal.metric)) of \(GoalFormat.amount(entry.target, s.goal.metric)) · \(GoalStatusStyle.of(entry.outcome).wordText)")
+    }
+
     private func historyTint(_ outcome: PeriodOutcome, _ s: PeriodGoalSnapshot) -> Color {
         switch outcome {
         case .achieved: return s.identityColor
@@ -348,6 +561,61 @@ struct PeriodGoalDetailView: View {
         case .missed: return StrandPalette.textTertiary.opacity(0.45)
         case .protected, .noData: return StrandPalette.textTertiary.opacity(0.2)
         }
+    }
+
+    /// The new design's history head: the series as one large number, the rule behind the info symbol.
+    private func forgeSeriesHead(_ s: PeriodGoalSnapshot) -> some View {
+        let week = s.goal.period == .week
+        let number = s.currentStreak
+        return HStack(alignment: .firstTextBaseline) {
+            if number > 0 {
+                Text(emphasizing: number.formatted(), in: streakLine(s),
+                     numberFont: StrandFont.rounded(32, weight: .light), textFont: StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let tally = reachedTally(s) {
+                // No running series: how often the goal was met reads better than a row of grey tiles.
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    Text(emphasizing: tally.reached.formatted(), in: tally.line,
+                         numberFont: StrandFont.rounded(32, weight: .light), textFont: StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if s.bestStreak > 1 {
+                        Text(streakLine(s))
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+            } else {
+                // No running series: a past best of one week is no headline; name the stretch instead.
+                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                    Text(week ? "Last weeks" : "Last months").strandOverline()
+                    if s.bestStreak > 1 {
+                        Text(streakLine(s))
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+            }
+            Spacer(minLength: NoopMetrics.space2)
+            Button {
+                withAnimation(StrandMotion.fade) { showSeriesRule.toggle() }
+            } label: {
+                Image(systemName: "info.circle").foregroundStyle(StrandPalette.textTertiary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("How the series counts"))
+        }
+    }
+
+    /// "Reached in 2 of 11 weeks" over the finished periods the tiles show; protected and empty ones are left
+    /// out, since they never counted.
+    private func reachedTally(_ s: PeriodGoalSnapshot) -> (reached: Int, line: String)? {
+        let judged = s.history.suffix(11).filter { $0.outcome != .protected && $0.outcome != .noData }
+        guard judged.count >= 2 else { return nil }
+        let reached = judged.filter { $0.outcome == .achieved }.count
+        let line = s.goal.period == .week
+            ? String(localized: "Reached in \(reached) of \(judged.count) weeks")
+            : String(localized: "Reached in \(reached) of \(judged.count) months")
+        return (reached, line)
     }
 
     private func streakLine(_ s: PeriodGoalSnapshot) -> String {
@@ -367,31 +635,51 @@ struct PeriodGoalDetailView: View {
     private func countedCard(_ s: PeriodGoalSnapshot) -> some View {
         NoopCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                if NoopVisualStyle.skin != .forge { Text("What counted").strandOverline() }
-                if s.counted.isEmpty {
-                    Text("Nothing yet this \(GoalFormat.periodWord(s.goal.period)).")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                }
-                ForEach(s.counted) { item in contributionRow(item, goal: s.goal, counted: true) }
-                if s.goal.metric.isWorkoutBased {
-                    Text("Missing a workout? Add it as a manual workout and it counts here.")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !s.notCounted.isEmpty {
-                    Divider().overlay(StrandPalette.hairline)
-                    Button { withAnimation(StrandMotion.fade) { showNotCounted.toggle() } } label: {
+                let folded = NoopVisualStyle.skin == .forge && !showCounted
+                if NoopVisualStyle.skin == .forge {
+                    Button { withAnimation(StrandMotion.fade) { showCounted.toggle() } } label: {
                         HStack {
-                            Text("Not counted (\(s.notCounted.count))")
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            Text("What counted").strandOverline()
                             Spacer()
-                            Image(systemName: showNotCounted ? "chevron.up" : "chevron.down")
+                            Text(s.counted.count.formatted())
+                                .font(StrandFont.number(15, weight: .regular)).foregroundStyle(StrandPalette.textSecondary)
+                            Image(systemName: showCounted ? "chevron.up" : "chevron.down")
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if showNotCounted {
-                        ForEach(s.notCounted) { item in contributionRow(item, goal: s.goal, counted: false) }
+                } else {
+                    Text("What counted").strandOverline()
+                }
+                // A pair waiting for an answer stays open even when the list is folded: it changes the count.
+                if !pendingPairs.isEmpty { pendingPairsBlock }
+                if !folded {
+                    if s.counted.isEmpty {
+                        Text("Nothing yet this \(GoalFormat.periodWord(s.goal.period)).")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    ForEach(s.counted) { item in contributionRow(item, goal: s.goal, counted: true) }
+                    if s.goal.metric.isWorkoutBased {
+                        Text("Missing a workout? Add it as a manual workout and it counts here.")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !s.notCounted.isEmpty {
+                        Divider().overlay(StrandPalette.hairline)
+                        Button { withAnimation(StrandMotion.fade) { showNotCounted.toggle() } } label: {
+                            HStack {
+                                Text("Not counted (\(s.notCounted.count))")
+                                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                                Spacer()
+                                Image(systemName: showNotCounted ? "chevron.up" : "chevron.down")
+                                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        if showNotCounted {
+                            ForEach(s.notCounted) { item in contributionRow(item, goal: s.goal, counted: false) }
+                        }
                     }
                 }
             }
@@ -461,10 +749,11 @@ struct PeriodGoalDetailView: View {
         let date = PeriodGoalTracker.date(item.day, calendar: .autoupdatingCurrent)?
             .formatted(.dateTime.weekday(.abbreviated).day()) ?? item.day
         switch goal.metric {
+        // The sport in the wearer's language, as the pair above and Training name it.
         case .workouts:
-            return "\(date) · \(item.title)"
+            return "\(date) · \(WorkoutSource.localizedDisplaySport(item.title))"
         case .trainingMinutes, .distance, .zoneMinutes, .strengthMinutes:
-            return "\(date) · \(item.title) · \(GoalFormat.amount(item.value, goal.metric))"
+            return "\(date) · \(WorkoutSource.localizedDisplaySport(item.title)) · \(GoalFormat.amount(item.value, goal.metric))"
         case .moderateMinutes, .vigorousMinutes:
             return "\(date) · \(GoalFormat.amount(item.value, goal.metric))"
         case .stepDays:

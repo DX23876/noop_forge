@@ -28,7 +28,7 @@ enum MomentumCoachContext {
     /// Rows about goals and plans also carry what the wearer planned; every row carries body readings.
     static func purposes(_ kind: MomentumKind) -> Set<CoachPurpose> {
         switch kind {
-        case .planDeviation, .weeklyTrainingGoal, .milestone, .weightMilestone, .goalCheckIn, .trainingSuggestion:
+        case .planDeviation, .weeklyTrainingGoal, .milestone, .weightMilestone, .goalCheckIn, .trainingSuggestion, .trainingAdvice, .trainingNote:
             return [.coreBiometrics, .planning]
         default:
             return [.coreBiometrics]

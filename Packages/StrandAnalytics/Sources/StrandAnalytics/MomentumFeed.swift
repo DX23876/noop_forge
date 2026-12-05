@@ -68,6 +68,12 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
     /// a first-week check, upkeep of a goal that became easy or keeps slipping, or a goal the data
     /// suggests. The app emits at most one, and only in the windows where it applies.
     case goalCheckIn
+    /// Today's training advice, in words: what to do today and why. It lived as a card on the Training tab,
+    /// which is for acting; the feed says it once, where messages are read.
+    case trainingAdvice
+    /// Short notes about training that are news rather than controls: a moment worth marking, the way back
+    /// after a break, the pain check, a week carried or out of balance.
+    case trainingNote
 
     /// Ordering tier, lower is more important. The comment above is the contract; this is it in code.
     public var tier: Int {
@@ -77,7 +83,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // the tier the same way the existing ones do — the BUILDER only emits them when that is true.
         case .planDeviation, .weeklyTrainingGoal, .healthAlert, .strapBattery: return 1
         case .milestone, .weightMilestone, .goalCheckIn: return 2
-        case .restDayNeeded, .recoveryRead, .trainingSuggestion: return 3
+        case .restDayNeeded, .recoveryRead, .trainingSuggestion, .trainingAdvice, .trainingNote: return 3
         case .stepGoal, .stepsBelowUsual, .sleepCatchUp, .bedtimeTarget:      return 4
         case .streak, .hrvTrend, .cyclePhase:      return 5
         }
@@ -95,7 +101,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // out by 22:40" are nonsense on last Tuesday, and a health alert is a live state, not a record.
         case .statusOverride, .planDeviation, .weeklyTrainingGoal, .restDayNeeded,
              .trainingSuggestion, .stepGoal, .stepsBelowUsual, .sleepCatchUp,
-             .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn:
+             .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn, .trainingAdvice, .trainingNote:
             return false
         }
     }

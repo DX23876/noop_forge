@@ -127,7 +127,15 @@ public struct YearHeatStrip: View {
         return f.string(from: date)
     }
 
-    private let rowLabels = ["Mon", "", "Wed", "", "Fri", "", "Sun"]
+    /// Monday, Wednesday, Friday and Sunday in the reader's language (the month labels above already follow
+    /// it); the rows between stay blank so the gutter stays narrow.
+    private let rowLabels: [String] = {
+        let symbols = DateFormatter().shortStandaloneWeekdaySymbols ?? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        let mondayFirst = Array(symbols[1...]) + [symbols[0]]
+        return mondayFirst.enumerated().map { i, s in
+            i % 2 == 0 ? s.trimmingCharacters(in: CharacterSet(charactersIn: ".")) : ""
+        }
+    }()
 
     public var body: some View {
         // `weeks` is the layout built ONCE in init (see the stored property), not rebuilt per body eval.

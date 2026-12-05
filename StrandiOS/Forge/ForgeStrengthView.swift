@@ -115,7 +115,7 @@ struct ForgeStrengthView: View {
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(Array(tonnes.enumerated()), id: \.offset) { i, t in
                         RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(ForgeColor.trainingData.opacity(i == tonnes.count - 1 ? 1 : 0.55))
+                            .fill(ForgeColor.trainingAccent.opacity(i == tonnes.count - 1 ? 1 : 0.4))
                             .frame(height: max(4, 90 * t / top))
                             .frame(maxWidth: .infinity)
                     }
@@ -124,6 +124,12 @@ struct ForgeStrengthView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Volume per week"))
                 .accessibilityValue(Text(tonnes.map { String(format: "%.1f", $0) }.joined(separator: ", ")))
+                if let last = tonnes.last {
+                    Text("\(last.formatted(.number.precision(.fractionLength(1)))) t").font(ForgeFont.caption.weight(.semibold))
+                        .foregroundStyle(ForgeColor.text)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityHidden(true)
+                }
                 if let change = Self.fourWeekChange(tonnes) {
                     Text(change).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }

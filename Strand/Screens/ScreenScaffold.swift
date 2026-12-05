@@ -700,6 +700,9 @@ struct ForgeSectionHeading: View {
                     .foregroundStyle(StrandPalette.controlStyle)
             }
         }
+        // The same small inset as the Forge pages' own section titles (`ForgeSectionTitle`): a page that mixes the
+        // two, as Fitness & progress does, read with its headings at two different left edges.
+        .padding(.horizontal, 4)
         .padding(.top, 8)
         .legibleOnPhoto()
     }

@@ -412,6 +412,9 @@ struct BodyCareSheet: View {
                 }
             }
             .navigationTitle(TrainingFlagshipText.goEasyOn)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(TrainingFlagshipText.cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -424,6 +427,7 @@ struct BodyCareSheet: View {
                 }
             }
         }
+        .presentationDetents([.medium])
     }
 }
 

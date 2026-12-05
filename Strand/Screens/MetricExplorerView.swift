@@ -1850,15 +1850,18 @@ struct MetricDetailView: View {
                     }
                 }
 
-                // The "N readings · range" caption (auto-widen flagged when it happens).
-                Text(rangeCaption(effectiveRange: effectiveRange,
-                                  windowed: windowed,
-                                  windowFellBack: windowFellBack))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
-                    .accessibilityLabel(rangeCaption(effectiveRange: effectiveRange,
-                                                     windowed: windowed,
-                                                     windowFellBack: windowFellBack))
+                // The "N readings · range" caption (auto-widen flagged when it happens). Under Forge the chart
+                // card below says the same line, so it stays only when the window had to widen.
+                if NoopVisualStyle.skin != .forge || windowFellBack {
+                    Text(rangeCaption(effectiveRange: effectiveRange,
+                                      windowed: windowed,
+                                      windowFellBack: windowFellBack))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(windowFellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
+                        .accessibilityLabel(rangeCaption(effectiveRange: effectiveRange,
+                                                         windowed: windowed,
+                                                         windowFellBack: windowFellBack))
+                }
                 // The subtle reason the dimmed chips exist (#943); shown only while some are locked.
                 // Byte-identical wording to the Android HealthScreen's unlock hint.
                 if hasLockedRanges {
@@ -2067,12 +2070,17 @@ struct MetricDetailView: View {
         let hasDelta = cmp.current.n > 0 && cmp.previous.n > 0
         let deltaText: String? = hasDelta ? signed(cmp.delta) : nil
         let deltaColor: Color = {
-            guard hasDelta, cmp.direction != 0, let better = metric.higherIsBetter else {
+            // Under one percent is noise: it stays grey instead of reading as a verdict.
+            guard hasDelta, cmp.direction != 0, abs(cmp.pctChange ?? 100) >= 1, let better = metric.higherIsBetter else {
                 return StrandPalette.textTertiary
             }
             return ((cmp.direction > 0) == better)
                 ? StrandPalette.statusPositive : StrandPalette.statusCritical
         }()
+        // The sign is a real minus and the decimal follows the app language ("−0,2%", not "-0.2%").
+        let deltaPercent: String? = cmp.pctChange.map { pct in
+            (pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) + "%"
+        }
         let deltaCaption = hasDelta ? String(localized: "vs prev \(effectiveRange.name)")
             : (effectiveRange == .all ? String(localized: "all history") : String(localized: "no prior \(effectiveRange.name)"))
 
@@ -2101,7 +2109,7 @@ struct MetricDetailView: View {
                 // cannot carry both, and the shared one put a German verb ("Ändern") under a figure.
                 StatTile(label: LocalizedStringKey("metric.stat.change"), value: deltaText ?? "—",
                          caption: deltaCaption, accent: StrandPalette.textPrimary,
-                         delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
+                         delta: deltaPercent,
                          deltaColor: deltaColor)
                 StatTile(label: "Latest", value: latestPoint.map { fmt($0.value) } ?? "—",
                          caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
@@ -2129,7 +2137,7 @@ struct MetricDetailView: View {
                      caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
             StatTile(label: LocalizedStringKey("metric.stat.change"), value: deltaText ?? "—",
                      caption: deltaCaption, accent: StrandPalette.textPrimary,
-                     delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
+                     delta: deltaPercent,
                      deltaColor: deltaColor)
         }
         #endif

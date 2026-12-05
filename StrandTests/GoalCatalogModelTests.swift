@@ -231,7 +231,7 @@ final class GoalCatalogModelTests: XCTestCase {
         let d = defaults()
         let store = CoachGoalStore(defaults: d)
         let periods = PeriodGoalStore(defaults: d)
-        let existing = PeriodGoal(metric: .workouts, period: .week, target: 4)
+        let existing = PeriodGoal(metric: .workouts, period: .week, target: 3)
         periods.commit(existing, today: "2026-10-01")
         let goal = CoachGoal(kind: .consistency, title: "Train", target: 3)
         store.goals = [goal]
@@ -241,6 +241,26 @@ final class GoalCatalogModelTests: XCTestCase {
         XCTAssertEqual(periods.goals.count, 1)
         XCTAssertEqual(periods.goals.first?.parentGoalId, goal.id)
         XCTAssertEqual(store.goal(id: goal.id)?.measure?.weeklyGoalId, existing.id)
+    }
+
+    /// A weekly goal asking another number of sessions is not adopted: "Train four times a week" sat
+    /// above a page that judged ten a week.
+    func testTrainRegularlyDoesNotAdoptAWeeklyGoalWithAnotherTarget() throws {
+        let d = defaults()
+        let store = CoachGoalStore(defaults: d)
+        let periods = PeriodGoalStore(defaults: d)
+        let ten = PeriodGoal(metric: .workouts, period: .week, target: 10)
+        periods.commit(ten, today: "2026-10-01")
+        let goal = CoachGoal(kind: .consistency, title: "Train four times a week", baseline: 3, target: 4)
+        store.goals = [goal]
+
+        store.assignTemplatesToLegacyGoals(periodStore: periods, today: "2026-10-05")
+
+        XCTAssertNil(periods.goal(id: ten.id)?.parentGoalId, "the ten-a-week goal stays its own")
+        if let linked = store.goal(id: goal.id)?.measure?.weeklyGoalId {
+            XCTAssertNotEqual(linked, ten.id)
+            XCTAssertEqual(periods.goal(id: linked)?.target, 4, "the page judges the goal's own four")
+        }
     }
 
     func testKeepYourWeightIsAMaintainGoal() {

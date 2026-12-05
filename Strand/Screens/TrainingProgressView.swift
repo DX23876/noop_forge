@@ -222,7 +222,7 @@ private struct ProgressTrackLink: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: NoopMetrics.space2)
-                if text.curve.count > 1 && !typeSize.isAccessibilitySize {
+                if text.curve.count > 1 && (text.track.direction == .better || text.track.direction == .worse) && !typeSize.isAccessibilitySize {
                     Sparkline(values: text.curve, gradient: Gradient(colors: [text.color, text.color]),
                               showsArea: false, showsHover: false)
                         .frame(width: 64, height: 28)

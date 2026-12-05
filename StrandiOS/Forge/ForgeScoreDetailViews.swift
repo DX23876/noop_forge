@@ -493,23 +493,19 @@ struct ForgeWhyRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Label, value and direction on one line when they fit; otherwise the label takes its own line
-            // above the value, so neither is cut ("14…" or "Sk i…" both said nothing).
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    labelText.fixedSize()
-                    Spacer(minLength: 8)
-                    valueText
-                    ForgeDirection(delta: delta)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    labelText.fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        valueText
-                        Spacer(minLength: 8)
-                        ForgeDirection(delta: delta)
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            // The factor and what it did to the score on one line; the figure and the usual range under it.
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                labelText.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                ForgeDirection(delta: delta)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                valueText
+                Spacer(minLength: 8)
+                if let usual {
+                    Text(usual).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
             if let track {
@@ -534,9 +530,6 @@ struct ForgeWhyRow: View {
                     .frame(height: 14)
                 }
                 .frame(height: 14)
-            }
-            if let usual {
-                Text(usual).font(.system(.footnote)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .padding(.vertical, 12)

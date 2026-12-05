@@ -224,10 +224,13 @@ public struct GoalHeroCard<Background: View>: View {
             layout {
                 ForEach(plainStats) { stat in
                     VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+                        // Two lines: a label that names its window ("Consistency, 11 weeks") must not
+                        // lose the part that explains the figure.
                         Text(verbatim: stat.label)
                             .font(StrandFont.caption)
                             .foregroundStyle(StrandPalette.onDarkSecondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(verbatim: stat.value)
                             .font(StrandFont.number(17))
                             .foregroundStyle(StrandPalette.onDarkPrimary)
@@ -272,7 +275,8 @@ public struct GoalHeroCard<Background: View>: View {
                     Text(verbatim: stat.label)
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.onDarkSecondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: stat.value)
                         .font(compact ? StrandFont.bodyNumber : StrandFont.number(19))
                         .foregroundStyle(StrandPalette.onDarkPrimary)

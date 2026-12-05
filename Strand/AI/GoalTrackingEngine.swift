@@ -80,20 +80,20 @@ struct GoalTrackingSnapshot: Identifiable, Equatable {
         switch reading.state {
         case .achieved?, .ahead?, .onTrack?:
             copy.health = .onTrack
-            copy.reason = "The goal's own measure is on track."
-            copy.nextAction = "Keep the week going."
+            copy.reason = String(localized: "The goal's own measure is on track.")
+            copy.nextAction = String(localized: "Keep the week going.")
         case .close?:
             copy.health = .attention
-            copy.reason = "The goal's own measure is a little behind."
-            copy.nextAction = "This week's goal shows what closes the gap."
+            copy.reason = String(localized: "The goal's own measure is a little behind.")
+            copy.nextAction = String(localized: "This week's goal shows what closes the gap.")
         case .behind?, .outOfReach?:
             copy.health = .atRisk
-            copy.reason = "The goal's own measure is behind."
-            copy.nextAction = "Review the target, the date or this week's goal."
+            copy.reason = String(localized: "The goal's own measure is behind.")
+            copy.nextAction = String(localized: "Review the target, the date or this week's goal.")
         case .starting?, .noData?, .protected?, nil:
             copy.health = .building
-            copy.reason = "There is not enough measured data for a call yet."
-            copy.nextAction = "Keep going; the page fills in as data arrives."
+            copy.reason = String(localized: "There is not enough measured data for a call yet.")
+            copy.nextAction = String(localized: "Keep going; the page fills in as data arrives.")
         }
         return copy
     }
@@ -201,25 +201,25 @@ enum GoalTrackingEngine {
         let nextAction: String
         if goal.status == .paused {
             health = .paused
-            reason = "Monitoring is frozen while this goal is paused."
-            nextAction = "Resume when this goal fits again."
+            reason = String(localized: "Monitoring is frozen while this goal is paused.")
+            nextAction = String(localized: "Resume when this goal fits again.")
         } else if expired || hasReconciliationQuestion || hasPastPending {
             health = .decisionNeeded
             if expired {
-                reason = "The target date has passed without a closing decision."
-                nextAction = "Mark it achieved, extend the date, or set it aside."
+                reason = String(localized: "The target date has passed without a closing decision.")
+                nextAction = String(localized: "Mark it achieved, extend the date, or set it aside.")
             } else {
-                reason = "A past commitment still needs to be resolved."
-                nextAction = "Confirm what happened in Your plan."
+                reason = String(localized: "A past commitment still needs to be resolved.")
+                nextAction = String(localized: "Confirm what happened in Your plan.")
             }
         } else if (trend.verdict == .behind && judgeable) || twoFailed {
             health = .atRisk
             if trend.verdict == .behind {
-                reason = "Measured progress is behind the pace of the target date."
-                nextAction = "Review the target, date, or next plan with the coach."
+                reason = String(localized: "Measured progress is behind the pace of the target date.")
+                nextAction = String(localized: "Review the target, date, or next plan with the coach.")
             } else {
-                reason = "Two evaluated goal weeks in a row fell below the execution plan."
-                nextAction = "Make the next week smaller or easier to schedule."
+                reason = String(localized: "Two evaluated goal weeks in a row fell below the execution plan.")
+                nextAction = String(localized: "Make the next week smaller or easier to schedule.")
             }
         } else if latestFailed || currentImpossible {
             health = .attention
@@ -227,11 +227,11 @@ enum GoalTrackingEngine {
                 // Name the REAL threshold. The copy used to claim a flat "80%", which was never what
                 // the rule computed for a small week.
                 let planned = max(currentWeek.planPlanned, currentWeek.actionPlanned)
-                reason = "This week needs \(requiredCompletions(for: planned)) of \(planned) — that can no longer be reached."
-                nextAction = "Adjust the remaining plan instead of trying to catch up blindly."
+                reason = String(localized: "This week needs \(requiredCompletions(for: planned)) of \(planned) — that can no longer be reached.")
+                nextAction = String(localized: "Adjust the remaining plan instead of trying to catch up blindly.")
             } else {
-                reason = "The latest evaluated goal week fell below the plan."
-                nextAction = "Check what would make the next commitment easier to keep."
+                reason = String(localized: "The latest evaluated goal week fell below the plan.")
+                nextAction = String(localized: "Check what would make the next commitment easier to keep.")
             }
         } else if (trend.verdict == .ahead || trend.verdict == .onTrack) && judgeable
                     || evaluated.last?.state == .successful {
@@ -242,13 +242,13 @@ enum GoalTrackingEngine {
             nextAction = currentWeek.open > 0 ? "Complete the next planned commitment." : "Keep the next step realistic."
         } else if unmeasurable {
             health = .building
-            reason = "This goal is held, not measured — NOOP has no number that tracks it."
+            reason = String(localized: "This goal is held, not measured — NOOP has no number that tracks it.")
             nextAction = currentWeek.planned == 0
                 ? "Plan a concrete step, or talk it through with the coach."
                 : "Keep the planned steps going."
         } else {
             health = .building
-            reason = "There is not enough measured or planned history for a stable call yet."
+            reason = String(localized: "There is not enough measured or planned history for a stable call yet.")
             nextAction = currentWeek.planned == 0 ? "Plan one concrete step for this goal." : "Keep building evidence."
         }
 

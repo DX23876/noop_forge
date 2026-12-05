@@ -682,7 +682,7 @@ struct LongTermGoalSetupView: View {
                              stateTone: .neutral, icon: template.icon, iconTint: StrandPalette.accent,
                              heroValue: previewValue, heroCaption: previewCaption,
                              stats: [], compact: true) {
-                    LongTermGoalScene()
+                    GoalHeroImage(name: GoalPhoto.name(for: template.area))
                 }
                 NoopCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {

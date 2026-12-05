@@ -330,7 +330,7 @@ struct MomentumView: View {
         // No series behind these: a battery reading and a cycle phase are states, not trends this screen
         // holds history for. No chart beats a flat placeholder line.
         case .statusOverride, .calibrating, .planDeviation, .trainingSuggestion,
-             .strapBattery, .cyclePhase:
+             .strapBattery, .cyclePhase, .trainingAdvice, .trainingNote:
             EmptyView()
         }
     }
@@ -507,6 +507,8 @@ enum MomentumSymbol {
         case .strapBattery:       return "battery.25"
         case .cyclePhase:         return "drop.fill"
         case .goalCheckIn:        return "target"
+        case .trainingAdvice:     return "figure.run"
+        case .trainingNote:       return "sparkles"
         }
     }
 

@@ -147,8 +147,31 @@ struct TrainingWashCard<Content: View>: View {
     }
 
     var body: some View {
+        if NoopVisualStyle.skin == .forge, !filled { forgeBody } else { classicBody }
+    }
+
+    /// The new design's statement card: the colour as a faint wash and a thin rim, no watermark and no coloured
+    /// glow (design round 2026-12-05). The washed card with a tilted symbol behind it was the one loud surface left
+    /// on the analysis pages, louder than the warning it carried.
+    private var forgeBody: some View {
         let shape = RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-        content()
+        let colours = secondary.map { [$0.opacity(0.12), color.opacity(0.12)] }
+            ?? [color.opacity(0.14), color.opacity(0.05)]
+        return content()
+            .padding(NoopMetrics.cardPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                ZStack {
+                    shape.fill(StrandPalette.surfaceRaised)
+                    shape.fill(LinearGradient(colors: colours, startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+                .overlay(shape.strokeBorder(color.opacity(0.22), lineWidth: 1))
+            }
+    }
+
+    private var classicBody: some View {
+        let shape = RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
+        return content()
             .padding(NoopMetrics.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -190,12 +213,43 @@ struct StatusBadge: View {
     /// Pulses the glyph for as long as it is true — for a signal that asks for attention.
     var pulses: Bool = false
 
+    @Environment(\.forgeQuietSymbols) private var quiet
+
     private var shape: AnyShape {
         if let cornerRadius { return AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)) }
         return AnyShape(Circle())
     }
 
     var body: some View {
+        if NoopVisualStyle.skin == .forge { forgeBadge } else { glossyBadge }
+    }
+
+    /// The new design draws no glossy disc (design round 2026-12-05): on a quiet page the glyph stands plainly in its
+    /// colour, as the rows around it do; elsewhere it sits on a flat fill without gloss or glow.
+    @ViewBuilder private var forgeBadge: some View {
+        if quiet {
+            Image(systemName: symbol)
+                .font(StrandFont.rounded(size * 0.5, weight: .semibold))
+                .foregroundStyle(color)
+                .trainingSymbolBounce(trigger: bounceTrigger)
+                .trainingSymbolPulse(pulses)
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else {
+            ZStack {
+                shape.fill(color)
+                Image(systemName: symbol)
+                    .font(StrandFont.rounded(size * 0.44, weight: .bold))
+                    .foregroundStyle(StrandPalette.onDarkPrimary)
+                    .trainingSymbolBounce(trigger: bounceTrigger)
+                    .trainingSymbolPulse(pulses)
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var glossyBadge: some View {
         ZStack {
             shape.fill(color.gradient)
             shape.fill(LinearGradient(colors: [StrandPalette.onDarkPrimary.opacity(0.34),

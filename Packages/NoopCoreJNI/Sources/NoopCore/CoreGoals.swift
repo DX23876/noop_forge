@@ -552,10 +552,10 @@ public enum CoreGoals {
 
         func goalWorkoutRows(days: Int) async -> [WorkoutRow] {
             let now = Int(self.now.timeIntervalSince1970)
-            let raw = await reader.rawWorkoutRows(from: now - days * 86_400, to: now + 86_400,
-                                                  dismissedDetectedSpans: settings.dismissedWorkoutSpans)
-            let deduped = WorkoutSource.dedupCrossSource(raw)
-            return await WorkoutHeartRateFills.overlay(deduped.sorted { $0.startTs > $1.startTs }, store: reader.store)
+            // The fused sessions Training shows, so a pair the wearer merged counts once here too.
+            let fused = await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
+                                                           dismissedDetectedSpans: settings.dismissedWorkoutSpans)
+            return await WorkoutHeartRateFills.overlay(fused.countableRows, store: reader.store)
         }
 
         func goalWeightDailyValues(days: Int) async -> [(day: String, value: Double)] {

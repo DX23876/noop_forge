@@ -7,6 +7,8 @@ import SwiftUI
 /// restyling cards on Sleep, Health, Trends, or Settings.
 public struct TodayCardSurface: View {
     private let tint: Color?
+    /// Forge only: a wash of the measure's colour from the top edge, as the cards above carry it.
+    private let wash: Color?
     private let cornerRadius: CGFloat
     private let surfaceOpacity: Double
     /// nil follows the subtree default (`noopCardKind(_:)`), `.data` unless a screen sets it.
@@ -19,10 +21,12 @@ public struct TodayCardSurface: View {
     @Environment(\.noopQuietCardRims) private var quietRims
 
     public init(tint: Color? = nil,
+                wash: Color? = nil,
                 cornerRadius: CGFloat = NoopMetrics.cardRadius,
                 surfaceOpacity: Double = 1,
                 kind: NoopCardKind? = nil) {
         self.tint = tint
+        self.wash = wash
         self.cornerRadius = cornerRadius
         self.surfaceOpacity = surfaceOpacity
         self.kind = kind
@@ -53,6 +57,21 @@ public struct TodayCardSurface: View {
                 }
             }
             .overlay {
+                if NoopVisualStyle.skin == .forge, let wash {
+                    shape.fill(LinearGradient(colors: [wash.opacity(colorScheme == .dark ? 0.14 : 0.13), wash.opacity(0)],
+                                              startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.7)))
+                }
+            }
+            .overlay {
+                // Forge cards catch light from above: a rim that fades out down the side.
+                if NoopVisualStyle.skin == .forge {
+                    shape.strokeBorder(
+                        LinearGradient(colors: [.white.opacity(colorScheme == .light ? 0.9 : 0.10), .white.opacity(0)],
+                                       startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
+                        lineWidth: 1)
+                }
+            }
+            .overlay {
                 // The redesign's cards have no edge of their own.
                 switch NoopVisualStyle.skin == .forge ? .none : chrome.rim {
                 case .none:
@@ -67,9 +86,11 @@ public struct TodayCardSurface: View {
                                        lineWidth: chrome.rim == .tintedStrong ? 1.5 : 1)
                 }
             }
+            .shadow(color: NoopVisualStyle.skin == .forge && colorScheme == .light ? NoopVisualStyle.shadowTint.opacity(0.10) : .clear,
+                    radius: 3, x: 0, y: 1)
             .shadow(
                 color: colorScheme == .dark ? .black.opacity(0.18)
-                                            : (chrome.shadow ? .black.opacity(NoopCardChrome.lightShadowOpacity) : .clear),
+                                            : (NoopVisualStyle.skin == .forge ? NoopVisualStyle.shadowTint.opacity(0.12) : (chrome.shadow ? .black.opacity(NoopCardChrome.lightShadowOpacity) : .clear)),
                 radius: colorScheme == .dark ? 12 : NoopCardChrome.lightShadowRadius,
                 x: 0,
                 y: colorScheme == .dark ? 6 : NoopCardChrome.lightShadowOffsetY
@@ -99,11 +120,15 @@ public struct TodayMetricTile<Accessory: View>: View {
     private let surfaceOpacity: Double
     /// False keeps the tile's surface neutral and the tint on the icon, bar and sparkline only.
     private let tintsSurface: Bool
+    /// The figure alone, without a line under it: set larger to fill the tile.
+    private let largeFigure: Bool
     @ViewBuilder private let accessory: () -> Accessory
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title2) private var regularValueSize: CGFloat = 26
     @ScaledMetric(relativeTo: .title3) private var denseValueSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .largeTitle) private var largeValueSize: CGFloat = 40
+    @ScaledMetric(relativeTo: .title) private var largeDenseValueSize: CGFloat = 32
 
     public init(label: Text,
                 systemImage: String,
@@ -121,8 +146,10 @@ public struct TodayMetricTile<Accessory: View>: View {
                 dense: Bool = false,
                 surfaceOpacity: Double = 1,
                 tintsSurface: Bool = true,
+                largeFigure: Bool = false,
                 @ViewBuilder accessory: @escaping () -> Accessory) {
         self.tintsSurface = tintsSurface
+        self.largeFigure = largeFigure
         self.label = label
         self.systemImage = systemImage
         self.value = value
@@ -179,10 +206,13 @@ public struct TodayMetricTile<Accessory: View>: View {
                 accessory()
             }
 
+            // Without a line under it the figure sits at the foot of the tile, so the tile reads as a square
+            // with its number in it, not as a tall one with an empty lower half.
+            if largeFigure { Spacer(minLength: 0) }
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
                     // The new design writes figures at medium weight: large, not loud.
-                    .font(StrandFont.number(dense ? denseValueSize : regularValueSize,
+                    .font(StrandFont.number(largeFigure ? (dense ? largeDenseValueSize : largeValueSize) : (dense ? denseValueSize : regularValueSize),
                                             weight: NoopVisualStyle.skin == .forge ? .medium : .semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .lineLimit(1)
@@ -228,11 +258,15 @@ public struct TodayMetricTile<Accessory: View>: View {
             }
 
             #if !os(watchOS)
+            // The line sits at the foot of the tile: a tile taller than its words (its row follows the tallest)
+            // keeps its air between the figure and the line instead of an empty strip below it.
+            if sparklineHeight != nil, NoopVisualStyle.skin == .forge { Spacer(minLength: 0) }
             if let sparklineHeight {
                 if let sparkline, sparkline.count > 1 {
                     Sparkline(
                         values: sparkline,
-                        gradient: Gradient(colors: [sparkColor.opacity(0.42), sparkColor])
+                        gradient: Gradient(colors: [sparkColor.opacity(0.42), sparkColor]),
+                        lineWidth: NoopVisualStyle.skin == .forge ? 2.5 : 2
                     )
                     .frame(height: sparklineHeight)
                     .accessibilityHidden(true)
@@ -250,13 +284,13 @@ public struct TodayMetricTile<Accessory: View>: View {
             #endif
         }
         .padding(.horizontal, dense ? 12 : 14)
-        .padding(.vertical, dense ? 11 : 12)
+        .padding(.vertical, dense ? 10 : 12)
         // The surface fills the whole slot, so in a grid every tile of a row is as tall as the tallest
         // (a captioned SpO₂ tile no longer stands taller than its neighbour). It used to be drawn around
         // the content only, inside a taller frame.
         .frame(maxWidth: .infinity, minHeight: NoopMetrics.tileHeight, maxHeight: .infinity,
                alignment: .topLeading)
-        .background(TodayCardSurface(tint: tintsSurface ? tint : nil, cornerRadius: NoopMetrics.groupedRadius,
+        .background(TodayCardSurface(tint: tintsSurface ? tint : nil, wash: tint, cornerRadius: NoopMetrics.groupedRadius,
                                      surfaceOpacity: surfaceOpacity))
         .accessibilityElement(children: .combine)
         // The chip is drawn without a caption and hidden from VoiceOver, so its text is spoken here.
@@ -280,7 +314,8 @@ public extension TodayMetricTile where Accessory == EmptyView {
          sparklineHeight: CGFloat? = nil,
          dense: Bool = false,
          surfaceOpacity: Double = 1,
-         tintsSurface: Bool = true) {
+         tintsSurface: Bool = true,
+         largeFigure: Bool = false) {
         self.init(
             label: label,
             systemImage: systemImage,
@@ -298,6 +333,7 @@ public extension TodayMetricTile where Accessory == EmptyView {
             dense: dense,
             surfaceOpacity: surfaceOpacity,
             tintsSurface: tintsSurface,
+            largeFigure: largeFigure,
             accessory: { EmptyView() }
         )
     }

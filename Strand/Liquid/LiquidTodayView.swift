@@ -2034,6 +2034,7 @@ struct LiquidTodayView: View {
     /// variants lives in `MomentumBuilder.inputs(_:)`; this supplies only what is screen-specific.
     private func momentumContext() -> MomentumBuilder.Context {
         var c = MomentumBuilder.Context()
+        c.trainingGuidance = repo.trainingGuidance
         let d = displayDay
         c.displayDay = d
         c.lastScoredDay = cachedPriorScored

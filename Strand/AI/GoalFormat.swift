@@ -43,7 +43,8 @@ enum GoalFormat {
         case .trainingMinutes, .zoneMinutes, .strengthMinutes, .moderateMinutes, .vigorousMinutes:
             return String(localized: "min")
         case .distance:        return UnitFormatter.distanceUnit(distanceSystem)
-        case .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays:
+        case .sleepNights:     return one ? String(localized: "night") : String(localized: "nights")
+        case .stepDays, .restDays, .hydrationDays, .habitDays:
             return one ? String(localized: "day") : String(localized: "days")
         case .sleepAverage:    return String(localized: "h")
         case .workingSets:     return one ? String(localized: "set") : String(localized: "sets")
@@ -134,14 +135,15 @@ enum GoalFormat {
             // missing. Saturday read "10 workouts short, too few days left" on Training and the same on
             // Sleep, the week ending on two failures (design critique 2026-11-28, owner: neutral, with
             // what comes next).
-            if left <= 1 {
+            let untilNew = snapshot.calendarDaysLeft
+            if untilNew <= 1 {
                 return goal.period == .week
                     ? String(localized: "New week tomorrow")
                     : String(localized: "New month tomorrow")
             }
             return goal.period == .week
-                ? String(localized: "\(left) days left · then a new week")
-                : String(localized: "\(left) days left · then a new month")
+                ? String(localized: "\(untilNew) days left · then a new week")
+                : String(localized: "\(untilNew) days left · then a new month")
         default:
             break
         }

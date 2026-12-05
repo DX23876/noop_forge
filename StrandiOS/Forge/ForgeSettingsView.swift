@@ -18,14 +18,19 @@ enum ForgeSettingsRoute: Hashable {
 /// Settings pages grouped as in the prototype. Every row opens a page that already exists
 /// (`MoreDestination.settingsPage`), so this is a new index, not new settings.
 struct ForgeSettingsView<DeviceRow: View>: View {
+    /// False when pushed from the "You" page: the back button leads there, so no close button beside it.
+    var closes = true
     @ViewBuilder var deviceRow: () -> DeviceRow
 
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.forgeTab) private var tab
+    @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
+    @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 22) {
                 SettingsList {
                     NavigationLink(value: MoreDestination.settingsPage(.profile)) {
                         HStack(spacing: SettingsListMetrics.gap) {
@@ -48,12 +53,12 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     }
                     .buttonStyle(.plain)
                 }
-                group {
-                    pageRow(.goals)
+                // Goals live on the "You" page since 2026-12-05; one home, not two.
+                group("Plan and coach") {
                     pageRow(.training)
-                    pageRow(.coach)
+                    pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
                 }
-                group {
+                group("Strap and devices") {
                     pageRow(.strapActions)
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
                         SettingsLinkLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
@@ -61,18 +66,20 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     }
                     .buttonStyle(.plain)
                 }
-                group {
-                    pageRow(.appearance)
+                group("Look and language") {
+                    pageRow(.appearance, value: profileValue)
                     pageRow(.todayTrends)
-                    pageRow(.languageUnits)
+                    pageRow(.languageUnits, value: languageValue)
+                }
+                group("Reminders and shortcuts") {
                     pageRow(.notifications, title: "Alerts and reminders")
                     pageRow(.siri)
                 }
-                group {
+                group("Data and calculation") {
                     pageRow(.dataBackup)
                     pageRow(.calculations)
                 }
-                group {
+                group("Help and more") {
                     pageRow(.help)
                     pageRow(.roadmap)
                     pageRow(.lab)
@@ -83,9 +90,18 @@ struct ForgeSettingsView<DeviceRow: View>: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .background(ForgeColor.canvas.ignoresSafeArea())
+        .background(alignment: .top) {
+            // The page takes its area's wash at the top, as the tabs do, so Settings belongs to the app.
+            ZStack(alignment: .top) {
+                ForgeColor.canvas
+                LinearGradient(colors: [ForgeColor.wash(tab), ForgeColor.wash(tab).opacity(0)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 320)
+            }
+            .ignoresSafeArea()
+        }
         .safeAreaInset(edge: .bottom) { searchBar }
-        .settingsHeader("Settings") { dismiss() }
+        .settingsHeader("Settings", close: closes ? { dismiss() } : nil)
     }
 
     /// The one search, floating over the foot of the index where a thumb reaches it.
@@ -114,16 +130,34 @@ struct ForgeSettingsView<DeviceRow: View>: View {
             .allowsHitTesting(false))
     }
 
-    private func pageRow(_ page: SettingsPage, title: LocalizedStringKey? = nil) -> some View {
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
+
+    private var profileValue: String {
+        switch NoopVisualStyle.ForgeColorProfile.resolve(profileRaw) {
+        case .colorful: return String(localized: "Colorful")
+        case .stone: return String(localized: "Stone")
+        case .slate: return String(localized: "Slate")
+        case .sage: return String(localized: "Sage")
+        case .ember: return String(localized: "Ember")
+        }
+    }
+
+    /// The language the wearer picked, in its own name; nothing while the app follows the system.
+    private var languageValue: String? {
+        let language = AppLanguage.resolve(languageRaw)
+        return language == .system ? nil : language.autonym
+    }
+
+    private func pageRow(_ page: SettingsPage, title: LocalizedStringKey? = nil, value: String? = nil) -> some View {
         NavigationLink(value: MoreDestination.settingsPage(page)) {
             SettingsLinkLabel(icon: SettingsIcon(page.icon, tint: page.forgeTint),
-                              title: title.map { Text($0) } ?? Text(page.title))
+                              title: title.map { Text($0) } ?? Text(page.title), value: value)
         }
         .buttonStyle(.plain)
     }
 
-    private func group<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        SettingsList { content() }
+    private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        SettingsListGroup(title: title) { content() }
     }
 }
 
@@ -148,9 +182,35 @@ private struct ForgeStrapRow: View {
         return "\(Int(battery.rounded())) %"
     }
 
+    private var fraction: CGFloat? {
+        guard live.connected, let battery = live.batteryPct else { return nil }
+        return CGFloat(min(max(battery / 100, 0), 1))
+    }
+
     var body: some View {
-        SettingsLinkLabel(icon: SettingsIcon("sensor.tag.radiowaves.forward.fill", tint: .blue),
-                          title: Text("Strap"), value: state)
+        HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(ForgeColor.fill, lineWidth: 5)
+                if let fraction {
+                    Circle().trim(from: 0, to: fraction)
+                        .stroke(ForgeColor.charge, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+            }
+            .frame(width: 44, height: 44)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Strap").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text(state).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.tertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 }
 #endif

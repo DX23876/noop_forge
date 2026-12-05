@@ -7,9 +7,10 @@ enum TrainingMuscleMapAppearance {
     /// Under the redesign's chrome a share reads as one violet ramp (strength's colour there), and a selected
     /// muscle is outlined in the text colour: its ember accent drew a brown rim that read as an error.
     private static var forge: Bool { NoopVisualStyle.skin == .forge }
-    /// Training's data teal (OpenGym's), matched to the green controls around it; the violet clashed.
-    /// From the design system, so Android's generated token draws the same figure in the same colour.
-    private static let forgeStrength = StrandPalette.trainingData
+    /// The lit muscles take the Training area's orange (2026-12-05): worked muscles are load, which reads warm, and
+    /// graphite sat too close to the figure's own shading. From the design system, so Android's generated token
+    /// draws the same figure in the same colour.
+    private static let forgeStrength = StrandPalette.forgeTrainingAccent
 
     /// The colour training work is drawn in: the lit muscles, a plan's training days, a session's
     /// figure. One place, so the pictures of one subject are one colour.

@@ -187,13 +187,13 @@ struct OrganicScoreRing: View {
                 if score != nil {
                     CountUpNumber(
                         value: shown,
-                        font: StrandFont.rounded(diameter * 0.27, weight: .bold),
+                        font: StrandFont.rounded(diameter * 0.27, weight: NoopVisualStyle.skin == .forge ? .regular : .bold),
                         decimals: decimals
                     )
                 } else {
                     // Every empty ring shows the dash, the not-yet-computed Effort ring included.
                     Text(verbatim: "–")
-                        .font(StrandFont.rounded(diameter * 0.27, weight: .bold))
+                        .font(StrandFont.rounded(diameter * 0.27, weight: NoopVisualStyle.skin == .forge ? .regular : .bold))
                         .monospacedDigit()
                 }
             }
@@ -366,9 +366,9 @@ private enum OrganicScoreRingRenderer {
                         geometry.filamentRadius(index: index, count: strands, angle: angle, base: filamentGeometry)
                     }
                 let middle = strands == 1 ? 1 : 1 - abs(Double(index) / Double(strands - 1) * 2 - 1)
-                let alpha = isMissing ? 0.5 : (0.28 + 0.5 * middle) * (0.55 + glow * 0.45)
+                let alpha = isMissing ? 0.5 : min(1, (0.28 + 0.5 * middle) * (0.55 + glow * 0.45) * (onLight ? 1.35 : 1))
                 layer.stroke(strand, with: .color(tint.opacity(alpha)),
-                             lineWidth: isMissing ? 1.15 : 0.7 + middle * 0.8)
+                             lineWidth: isMissing ? 1.15 : (0.7 + middle * 0.8) * (onLight ? 1.25 : 1))
             }
         }
 

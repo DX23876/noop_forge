@@ -89,6 +89,8 @@ struct CardioView: View {
         .modifier(StatusBarContentFade())
         #endif
         .forgeScreenBackground()
+        // Plain symbols without a tile, as on Training Load (design round 2026-12-05).
+        .environment(\.forgeQuietSymbols, true)
         .navigationTitle("")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -361,7 +363,7 @@ struct CardioView: View {
     }
 
     private func forgeBestRow(_ title: String, _ symbol: String, _ value: String, _ day: String) -> some View {
-        ForgeTileRow(symbol: symbol, tint: StrandPalette.effortColor, title: title,
+        ForgeTileRow(symbol: symbol, tint: TrainingLane.cardio.color, title: title,
                      subtitle: StrengthView.shortDay(day)) {
             ForgeRowFigure(value: value)
         }
@@ -629,8 +631,7 @@ struct CardioView: View {
             let minutes = split.minutes
             let total = split.total
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                SectionHeader("Intensity", overline: "Time in zone",
-                              trailing: durationText(total * 60))
+                sectionHeading("Intensity", overline: "Time in zone", trailing: durationText(total * 60))
                 NoopCard(tint: NoopVisualStyle.skin == .forge ? nil : TrainingLane.cardio.color) {
                     VStack(alignment: .leading, spacing: 12) {
                         GeometryReader { geo in
@@ -706,7 +707,7 @@ struct CardioView: View {
     private var sportMix: some View {
         if model.week.bySport.count > 1, model.week.minutes > 0 {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                SectionHeader("How the week was spent", overline: "Moving time")
+                sectionHeading("How the week was spent", overline: "Moving time")
                 NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                         GeometryReader { geo in
@@ -789,7 +790,7 @@ struct CardioView: View {
 
     private var sportProgress: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Progress", overline: "Per sport")
+            sectionHeading("Progress", overline: "Per sport")
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     sportPicker
@@ -800,8 +801,9 @@ struct CardioView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         TrendChart(points: paceChartPoints,
-                                   gradient: Gradient(colors: [DomainTheme.effort.color.opacity(0.35),
-                                                               DomainTheme.effort.color]),
+                                   // The cardio lane's colour in the new design (design round 2026-12-05): a
+                                   // sport's speed is not Effort, whose orange it wore.
+                                   gradient: Gradient(colors: [progressColor.opacity(0.35), progressColor]),
                                    valueRange: paceRange,
                                    height: 150,
                                    valueFormat: { paceAxisLabel($0) },
@@ -821,6 +823,21 @@ struct CardioView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var progressColor: Color {
+        NoopVisualStyle.skin == .forge ? TrainingLane.cardio.color : DomainTheme.effort.color
+    }
+
+    /// A section's heading: on the page in the new design, the same large title as "Your bests" below it; the
+    /// small card title with its kicker in the classic one.
+    @ViewBuilder private func sectionHeading(_ title: LocalizedStringKey, overline: LocalizedStringKey,
+                                             trailing: String? = nil) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            ForgeSectionHeading(title, note: trailing)
+        } else {
+            SectionHeader(title, overline: overline, trailing: trailing)
         }
     }
 
@@ -1198,7 +1215,7 @@ struct CardioView: View {
         var parts: [String] = []
         parts.append("This week: \(model.week.sessionCount) cardio sessions, \(Int(model.week.minutes.rounded())) minutes")
         if model.week.distanceM > 0 {
-            parts.append(String(format: "%.1f km", model.week.distanceM / 1000))
+            parts.append(UnitFormatter.localizedMark(String(format: "%.1f", model.week.distanceM / 1000)) + " km")
         }
         if let load = model.lane?.trend {
             parts.append(String(format: "cardio load %+.0f%% vs own 28-day level", load.percentChange))

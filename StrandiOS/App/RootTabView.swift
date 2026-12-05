@@ -418,10 +418,17 @@ struct RootTabView: View {
         .sheet(isPresented: $showDevices) {
             devicesScreen
         }
-        // The redesign's "All features": the More index with its own stack, opened from the profile button.
+        // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
+        // button; its stack is the old More stack, so every deep link into Settings still lands.
         .sheet(isPresented: $showAllFeatures) {
             NavigationStack(path: $tabPaths[4]) {
-                ForgeSettingsView { MoreDeviceRow(model: model) }
+                ForgeYouView()
+                    .navigationDestination(for: ForgeYouRoute.self) { route in
+                        switch route {
+                        case .settings: ForgeSettingsView(closes: false) { MoreDeviceRow(model: model) }
+                        case .badges: GoalBadgesView()
+                        }
+                    }
                     .navigationDestination(for: MoreDestination.self) { route in
                         route.destination
                             .background(StrandPalette.surfaceBase.ignoresSafeArea())
@@ -452,6 +459,7 @@ struct RootTabView: View {
         }
         // Activity detection: a notification tap or "Other kind…" opens the logging sheet from any tab.
         .activitySuggestionSheetHost(repo)
+        .yesterdayCheckSheetHost()
         // Live Sessions: a full-screen cover (the guardian owns the display mid-session), presented from
         // the quick-action menu or a coach deep-link. Same helper the macOS Today row uses.
         .liveSessionCover(isPresented: $showLiveSession)

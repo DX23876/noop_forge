@@ -776,17 +776,21 @@ final class CoachGoalStore: ObservableObject {
             let goal = updated[index]
             var spec = GoalMeasureSpec(metric: template.metric)
             if template == .trainingWeekly {
+                // Only a weekly goal asking the same number of sessions: adopting one with another
+                // target put "Train four times a week" above a page that judged ten.
+                let sessions = max(1, (goal.target ?? 3).rounded())
                 let adoptable = periodStore.openGoals.first {
                     $0.metric == .workouts && $0.period == .week && $0.sportFilter.isEmpty
                         && $0.habitKey == nil && $0.oneOffPeriodStart == nil
                         && ($0.parentGoalId == nil || $0.parentGoalId == goal.id)
+                        && ($0.parentGoalId == goal.id || abs($0.target - sessions) < 0.5)
                 }
                 if let adoptable {
                     if adoptable.parentGoalId != goal.id { periodStore.link(adoptable.id, to: goal.id) }
                     spec.weeklyGoalId = adoptable.id
                 } else {
                     let weekly = PeriodGoal(metric: .workouts, period: .week,
-                                            target: max(1, (goal.target ?? 3).rounded()), parentGoalId: goal.id)
+                                            target: sessions, parentGoalId: goal.id)
                     guard periodStore.canAdd(weekly) == nil else { continue }
                     periodStore.commit(weekly, today: today)
                     spec.weeklyGoalId = weekly.id

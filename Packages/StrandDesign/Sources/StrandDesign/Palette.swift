@@ -175,13 +175,13 @@ public enum StrandPalette {
     /// A symbol or number on a bright system colour (mint, yellow, cyan), where white does not reach 3:1.
     public static let inkOnBright = Color(light: "#16181D", dark: "#16181D")
 
-    // MARK: Training's data teal — the colour the redesign lights worked muscles, a plan's training days
+    // MARK: Training's data graphite (was teal until 2026-12-05) — the colour the redesign lights worked muscles, a plan's training days
     // and a session's figure in. It lives here because Android draws the same figure from the generated
     // token (`Tools/design_tokens.py`): a copy of the hex on either side is two colours that can drift.
-    public static let trainingData = Color(light: "#0E8AA3", dark: "#40C8E0")
+    public static let trainingData = Color(light: "#3A3A3F", dark: "#C7C7CC")
     /// The Training tab's content colour (its main buttons, its tab mark), here so a screen shared with macOS can
     /// use it too; `ForgeColor.trainingAccent` on iOS is the same pair. With its text colour.
-    public static let forgeTrainingAccent = Color(light: "#248A3D", dark: "#30D158")
+    public static let forgeTrainingAccent = Color(light: "#F05A00", dark: "#FF7A00")
     public static let forgeOnTrainingAccent = Color(light: "#FFFFFF", dark: "#000000")
 
     // MARK: Glow — neutral Apple-blue bloom behind heroes / charts. Mint remains an optional user accent,
@@ -980,19 +980,20 @@ public enum StrandPalette {
         }
     }
 
-    /// Strength lane identity: electric teal in every style.
+    /// Strength lane identity: electric teal in every style; graphite in the new design (2026-12-05), which sits beside
+    /// the Training tab's orange and cardio's pink and stays readable in both appearances.
     public static var strengthDeep: Color {
-        if forgeCardio { return Color(light: "#08667A", dark: "#1B9DB8") }
+        if forgeCardio { return Color(light: "#2C2C30", dark: "#AEAEB2") }
         let hex = LaneColorTable.style(chartStyle).strengthDeep
         return Color(light: hex.light, dark: hex.dark)
     }
     public static var strengthColor: Color {
-        if forgeCardio { return Color(light: "#0E8AA3", dark: "#40C8E0") }
+        if forgeCardio { return Color(light: "#3A3A3F", dark: "#C7C7CC") }
         let hex = LaneColorTable.style(chartStyle).strengthColor
         return Color(light: hex.light, dark: hex.dark)
     }
     public static var strengthBright: Color {
-        if forgeCardio { return Color(light: "#2BB3CF", dark: "#7ADDF0") }
+        if forgeCardio { return Color(light: "#636366", dark: "#E5E5EA") }
         let hex = LaneColorTable.style(chartStyle).strengthBright
         return Color(light: hex.light, dark: hex.dark)
     }

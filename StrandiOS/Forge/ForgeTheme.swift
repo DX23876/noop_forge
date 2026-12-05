@@ -19,6 +19,8 @@ enum ForgeColor {
     }
 
     static let canvas = NoopVisualStyle.canvas
+    /// A warm brown for light-mode shadows, so depth on sand is not grey.
+    static let shadowTint = NoopVisualStyle.shadowTint
     static let card = NoopVisualStyle.surface
     static let raised = NoopVisualStyle.inset
     static let text = dyn(0x000000, 0xFFFFFF)
@@ -34,10 +36,11 @@ enum ForgeColor {
     static let hairline = dyn(0xFFFFFF, 0xFFFFFF, light: 0.9, dark: 0.12)
     static var accent: Color { StrandPalette.forgeAccent }
     static var onAccent: Color { StrandPalette.forgeOnAccent }
-    /// The Training area's one accent, OpenGym's green (#248A3D light, #30D158 dark): everything to press in
-    /// Training wears it, on neutral cards, the way the owner preferred that app's training screens.
-    static let trainingAccent = dyn(0x248A3D, 0x30D158)
-    /// Text on the training accent: white on the darker light-mode green, black on the bright dark-mode one.
+    /// The Training area's one accent, a strong orange (#F05A00 light, #FF7A00 dark; trial 2026-12-05, was OpenGym's
+    /// green #248A3D / #30D158): everything to press in Training wears it, on neutral cards. It matches the tab's own
+    /// colour, and it is more saturated than Effort's orange so the two are not mistaken.
+    static let trainingAccent = dyn(0xF05A00, 0xFF7A00)
+    /// Text on the training accent: white on the light-mode orange, black on the bright dark-mode one.
     static let onTrainingAccent = dyn(0xFFFFFF, 0x000000)
     /// Nutrition's action colour, a warm sand like the oats and almonds of its picture: the app's blue read as
     /// foreign on the page, and yellow is the fat ring's (owner, 2026-11-28). Text on it is dark in both
@@ -46,9 +49,9 @@ enum ForgeColor {
     static let onNutritionAccent = dyn(0x3A2A14, 0x2A1E0C)
     /// The same sand as text or tint on a card, dark enough to read on white.
     static let nutritionInk = dyn(0x7A5A2A, 0xE3CFA8)
-    /// Training's data colour beside the green: OpenGym's teal for strength (volume, muscles, routines).
-    /// Controls stay green; data and pictures take their own matched colours, Effort and energy orange.
-    static let trainingData = dyn(0x0E8AA3, 0x40C8E0)
+    /// Training's data colour beside the orange: graphite for strength (volume, muscles, routines).
+    /// Controls stay orange; data and pictures take their own matched colours, Effort and energy orange.
+    static let trainingData = dyn(0x3A3A3F, 0xC7C7CC)
 
     static let charge = dyn(0x13896B, 0x3DDC97)
     static let effort = dyn(0xD45F28, 0xFF8A3D)
@@ -102,6 +105,9 @@ enum ForgeColor {
         case .slate:
             table = [.today: (0xD3DBE6, 0x1E2835), .training: (0xD6DEE4, 0x1F2A32),
                      .sleep: (0xD8D9E8, 0x20233A), .health: (0xD4E0E3, 0x1C2C33), .nutrition: (0xE3D8D4, 0x2E2422)]
+        case .ember:
+            table = [.today: (0xEBD2B0, 0x3D2410), .training: (0xE9D3B8, 0x33200F),
+                     .sleep: (0xE2D2C4, 0x2E1F1A), .health: (0xE6D8B8, 0x30270F), .nutrition: (0xF0D2BC, 0x3F2013)]
         case .sage:
             table = [.today: (0xD6E0D2, 0x1F2C25), .training: (0xDCE3CE, 0x262D1E),
                      .sleep: (0xD6DDD8, 0x20292A), .health: (0xCFE0D4, 0x1A2E25), .nutrition: (0xE2DCCF, 0x2C2820)]
@@ -157,7 +163,7 @@ enum ForgeFont {
     static let cardTitle = Font.system(.headline)
     /// A value in a card: SF Rounded at medium weight, so the figure is large without shouting; its unit
     /// sits beside it in footnote grey.
-    static func figure(_ size: CGFloat) -> Font { rounded(size, .medium).monospacedDigit() }
+    static func figure(_ size: CGFloat) -> Font { rounded(size, size >= 24 ? .regular : .medium).monospacedDigit() }
     static let body = Font.system(.subheadline)
     static let caption = Font.system(.footnote)
     static let overDate = Font.system(.footnote, weight: .semibold)
@@ -207,10 +213,15 @@ struct ForgeBackground: View {
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var sky = ForgeDesignPrefs.skyDefaultInNewDesign
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var behindCards = false
     @ObservedObject private var photo = BackgroundImageStore.shared
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
 
     var body: some View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
+            // Ember's sand is not one flat tone: morning light from the top, a deeper sand toward the bottom.
+            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw) == .ember && !photo.isActive {
+                ForgeEmberAtmosphere()
+            }
             if photo.isActive {
                 // Today's own page keeps the photo clear; every other page veils it for its text.
                 BackgroundImageBackdrop(veil: !showsMotif)
@@ -225,6 +236,19 @@ struct ForgeBackground: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Depth for the Ember look: a soft warm glow at the top edge and a slow fade to a deeper sand at the bottom.
+/// It carries no information and stays quiet behind every card.
+struct ForgeEmberAtmosphere: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(colors: [.clear, Color(red: 0.86, green: 0.74, blue: 0.56).opacity(0.38)],
+                           startPoint: .center, endPoint: .bottom)
+            RadialGradient(colors: [Color(red: 1.0, green: 0.78, blue: 0.48).opacity(0.34), .clear],
+                           center: UnitPoint(x: 0.5, y: 0.0), startRadius: 0, endRadius: 420)
+        }
     }
 }
 
@@ -342,7 +366,7 @@ struct ForgeCardModifier: ViewModifier {
     /// the corners (the Today card's advice colour, owner 2026-11-28).
     var wash: Color? = nil
     /// The redesign's glass when no Card transparency was ever chosen.
-    static let defaultGlassPercent = 78
+    static let defaultGlassPercent = CardAppearancePrefs.forgeDefaultPercent
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
@@ -364,7 +388,16 @@ struct ForgeCardModifier: ViewModifier {
                                                   startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.6)))
                     }
                 }
-                .shadow(color: .black.opacity(light ? 0.07 : 0), radius: 14, x: 0, y: 5)
+                // Depth: the card catches light from above, and rests on two shadows, a tight one that
+                // seats it and a wide one that lifts it.
+                .overlay {
+                    shape.strokeBorder(
+                        LinearGradient(colors: [.white.opacity(light ? 0.9 : 0.10), .white.opacity(0)],
+                                       startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
+                        lineWidth: 1)
+                }
+                .shadow(color: ForgeColor.shadowTint.opacity(light ? 0.10 : 0), radius: 3, x: 0, y: 1)
+                .shadow(color: ForgeColor.shadowTint.opacity(light ? 0.12 : 0), radius: 18, x: 0, y: 8)
             }
     }
 }
@@ -481,20 +514,25 @@ struct ForgeLargeHeader<Trailing: View>: View {
     /// Today's header (owner 2026-11-28): the date and the wearer's status on a line of their own under the title,
     /// the status tappable (`ForgeStatusChip`).
     var showsStatus = false
+    /// The date opens something (Today's timeline with the days before); nil leaves it plain text.
+    var onDate: (() -> Void)? = nil
     let onProfile: () -> Void
     @ViewBuilder var trailing: () -> Trailing
     @EnvironmentObject private var profile: ProfileStore
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            topRow
+            // Today's date and status take a row of their own, so the chip keeps its words when the
+            // header carries four buttons beside the title.
+            if showsStatus { statusRow }
+        }
+    }
+
+    private var topRow: some View {
         HStack(alignment: .center, spacing: 0) {
             if showsStatus {
-                VStack(alignment: .leading, spacing: 2) {
-                    titleText.legibleOnPhoto()
-                    HStack(spacing: 6) {
-                        dateText.legibleOnPhoto()
-                        ForgeStatusChip()
-                    }
-                }
+                titleText.legibleOnPhoto()
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -521,6 +559,31 @@ struct ForgeLargeHeader<Trailing: View>: View {
         .padding(.trailing, 12)
     }
 
+    private var statusRow: some View {
+        HStack(spacing: 8) {
+            if let onDate {
+                Button(action: onDate) {
+                    HStack(spacing: 3) {
+                        dateText
+                        Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(ForgeColor.text.opacity(0.6))
+                    }
+                    .frame(minHeight: 32)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .legibleOnPhoto()
+            } else {
+                dateText.legibleOnPhoto()
+            }
+            ForgeStatusChip()
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 12)
+        .padding(.top, -6)
+    }
+
     private var dateText: some View {
         Text(subtitle ?? Date().formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)))
             .font(.system(.footnote, design: .rounded, weight: .medium))
@@ -539,7 +602,7 @@ struct ForgeLargeHeader<Trailing: View>: View {
 
 extension ForgeLargeHeader where Trailing == EmptyView {
     init(title: LocalizedStringKey, subtitle: String? = nil, onProfile: @escaping () -> Void) {
-        self.init(title: title, subtitle: subtitle, showsStatus: false, onProfile: onProfile, trailing: { EmptyView() })
+        self.init(title: title, subtitle: subtitle, showsStatus: false, onDate: nil, onProfile: onProfile, trailing: { EmptyView() })
     }
 }
 

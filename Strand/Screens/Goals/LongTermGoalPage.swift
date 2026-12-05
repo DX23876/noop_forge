@@ -37,12 +37,39 @@ extension WeekDotRow.Week {
     }
 }
 
-/// The scene behind a goal's hero: today's day-cycle image in the motif the wearer picked.
-struct LongTermGoalScene: View {
-    @AppStorage(SceneMotif.storageKey) private var motifRaw = SceneMotif.defaultMotif.rawValue
-    var body: some View {
-        GoalHeroImage(name: DayCycleScene.assetName(hour: Calendar.current.component(.hour, from: Date()),
-                                                    motif: SceneMotif.resolve(motifRaw)))
+/// The fixed photo behind a long-term goal's card: one per catalog area, and for endurance one per sport, so
+/// a cycling goal and a weight goal no longer share one picture (design round 2026-12-05; the day-cycle
+/// scenes would have meant a set per area and hour).
+enum GoalPhoto {
+    static func name(for goal: CoachGoal) -> String {
+        let sports = (goal.measure?.sportFilter ?? []).map { $0.lowercased() }
+        func has(_ keys: [String]) -> Bool { sports.contains { sport in keys.contains { sport.contains($0) } } }
+        if has(["cycl", "bik", "ride", "rad"]) { return "goalPhoto_ride" }
+        if has(["swim", "schwimm"]) { return "goalPhoto_swim" }
+        if has(["run", "lauf", "jog"]) { return "goalPhoto_run" }
+        if let area = GoalCatalog.template(for: goal)?.area { return name(for: area) }
+        switch goal.kind {
+        case .run, .endurance: return "goalPhoto_run"
+        case .consistency, .strength, .hardSets: return "goalPhoto_strength"
+        case .sleep, .recovery, .stress: return "goalPhoto_sleep"
+        case .weight, .body: return "goalPhoto_body"
+        case .fitness: return "goalPhoto_fitness"
+        case .activity: return "goalPhoto_daily"
+        case .habit: return "goalPhoto_habits"
+        case .custom: return "goalPhoto_other"
+        }
+    }
+
+    static func name(for area: GoalCatalogArea) -> String {
+        switch area {
+        case .endurance: return "goalPhoto_run"
+        case .training: return "goalPhoto_strength"
+        case .fitness: return "goalPhoto_fitness"
+        case .daily: return "goalPhoto_daily"
+        case .body: return "goalPhoto_body"
+        case .sleep: return "goalPhoto_sleep"
+        case .habits: return "goalPhoto_habits"
+        }
     }
 }
 
@@ -61,7 +88,7 @@ struct LongTermGoalHero: View {
                                            : StrandPalette.accent,
                      heroValue: content.heroValue, heroCaption: content.heroCaption,
                      stats: content.stats, compact: compact, showsChevron: compact) {
-            LongTermGoalScene()
+            GoalHeroImage(name: GoalPhoto.name(for: snapshot.goal))
         }
     }
 }

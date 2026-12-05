@@ -23,6 +23,28 @@ final class TrainingSessionResolverTests: XCTestCase {
         XCTAssertEqual(result.generatedLinks.count, 2)
     }
 
+    /// Goals count `countableRows`. A pair started seven minutes apart waits for the wearer and counts
+    /// twice until then; once merged it counts once, as it shows once in Training. Kept separate, twice.
+    func testCountableRowsFollowTheWearersPairDecision() {
+        let health = row(1_000, 4_600, sport: "Cycling", source: "apple-health")
+        let file = row(1_420, 4_900, sport: "Cycling", source: "activity-file")
+        let open = TrainingSessionResolver.resolve(rows: [health, file], metadata: [], links: [], preferences: [])
+        XCTAssertEqual(open.ambiguous.count, 1, "seven minutes apart is the wearer's call")
+        XCTAssertEqual(open.countableRows.count, 2)
+
+        let keys = ["apple-health|1000|\(WorkoutSource.sportKey("Cycling"))",
+                    "activity-file|1420|\(WorkoutSource.sportKey("Cycling"))"]
+        let merge = TrainingSessionPairDecisionRow(leftKey: keys[0], rightKey: keys[1], decision: "merge", updatedAtTs: 0)
+        let merged = TrainingSessionResolver.resolve(rows: [health, file], metadata: [], links: [],
+                                                     decisions: [merge], preferences: [])
+        XCTAssertEqual(merged.countableRows.count, 1)
+
+        let apart = TrainingSessionPairDecisionRow(leftKey: keys[0], rightKey: keys[1], decision: "separate", updatedAtTs: 0)
+        let separate = TrainingSessionResolver.resolve(rows: [health, file], metadata: [], links: [],
+                                                       decisions: [apart], preferences: [])
+        XCTAssertEqual(separate.countableRows.count, 2)
+    }
+
     func testAmbiguousCandidatesAreNotAutomaticallyMerged() {
         let health = row(1_000, 4_600, sport: "Running", source: "apple-health")
         let first = row(1_100, 4_500, sport: "Running", source: "whoop")

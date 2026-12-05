@@ -115,6 +115,23 @@ enum TrainingPreferences {
             ?? .kilograms
     }
 
+    /// The plates on each side of a barbell for a load, from the plates and bar saved in the plate
+    /// calculator (or the exercise's own bar). Nil when the load is the bar alone, below it, or cannot be
+    /// made exactly with those plates: a line that names the wrong plates is worse than none.
+    static func platesPerSide(totalKg: Double, barKg: Double? = nil) -> [Double]? {
+        let unit = weightUnit
+        let plateKey = unit == .pounds ? imperialPlatePairsKey : platePairsKey
+        let barKey = unit == .pounds ? "training.plateCalculator.barLbKg" : "training.plateCalculator.barKg"
+        let savedBar = UserDefaults.standard.object(forKey: barKey) as? Double
+        let bar = barKg ?? savedBar ?? (unit == .pounds ? 45 / UnitFormatter.poundsPerKilogram : 20)
+        let plates = (UserDefaults.standard.string(forKey: plateKey)
+                      ?? (unit == .pounds ? defaultImperialPlatePairsKg : defaultPlatePairs))
+            .split(separator: ",").compactMap { Double($0) }
+        guard let loading = PlateCalculator.loading(totalKg: totalKg, barKg: bar, availablePairsKg: plates),
+              loading.remainderKg < 0.01, !loading.platesPerSideKg.isEmpty else { return nil }
+        return loading.platesPerSideKg
+    }
+
     static func displayWeight(_ kilograms: Double, unit: TrainingWeightUnit? = nil) -> Double {
         LiftFormat.display(fromKilograms: kilograms, system: (unit ?? weightUnit).system)
     }

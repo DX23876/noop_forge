@@ -80,6 +80,11 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
                     NotificationCenter.default.post(name: .noopOpenCoachCheckIn, object: nil)
                 }
             }
+        } else if request.identifier.hasPrefix("session-rpe-reminder-") {
+            // The rating reminder opens "How was yesterday?" (`YesterdayCheckSheetHost`).
+            if response.actionIdentifier != UNNotificationDismissActionIdentifier {
+                Task { @MainActor in YesterdayCheckCenter.shared.open() }
+            }
         } else if request.identifier.hasPrefix(JournalReminder.requestPrefix) {
             if response.actionIdentifier != UNNotificationDismissActionIdentifier { onJournalTapped?() }
         } else if request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {

@@ -33,6 +33,8 @@ struct ForgeTodayWidget: Codable, Hashable, Identifiable {
     var wide: Bool? = nil
     /// A tile over two columns (2) instead of one; nil or 1 is one column.
     var span: Int? = nil
+    /// A measure tile without its thirty-day line: the figure alone, set larger (owner, 2026-12-04).
+    var numbersOnly: Bool? = nil
 
     /// Measures that exist ONLY across the whole row (2026-11-18): Charge, Effort and Rest.
     ///
@@ -192,6 +194,13 @@ final class ForgeTodayWidgetStore: ObservableObject {
     /// The onboarding's proposal, kept by the wearer, in place of whatever was placed before (round 7).
     func replace(with list: [ForgeTodayWidget]) { widgets = list; save() }
     func remove(_ id: UUID) { widgets.removeAll { $0.id == id }; save() }
+
+    /// Flips a small or two-column measure tile between the figure with its line and the figure alone.
+    func toggleNumbersOnly(_ id: UUID) {
+        guard let i = widgets.firstIndex(where: { $0.id == id }) else { return }
+        widgets[i].numbersOnly = !(widgets[i].numbersOnly ?? false)
+        save()
+    }
 
     /// A resizable widget to its next size: small, two columns, the whole row.
     func cycleSize(_ id: UUID) {
@@ -483,6 +492,19 @@ struct ForgeTodayWidgetArea: View {
                     .offset(x: -14, y: -14)
                     .accessibilityLabel(Text("Remove widget"))
                 }
+                .overlay(alignment: .bottomTrailing) {
+                    if w.kind == .measure && w.size != .wide {
+                        Button { withAnimation(.snappy) { store.toggleNumbersOnly(w.id) } } label: {
+                            Image(systemName: w.numbersOnly == true ? "chart.xyaxis.line" : "textformat.123")
+                                .font(.system(size: 12, weight: .semibold)).foregroundStyle(ForgeColor.onAccent)
+                                .frame(width: 28, height: 28).background(Circle().fill(ForgeColor.accent))
+                                .frame(width: 44, height: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .offset(x: 6, y: 6)
+                        .accessibilityLabel(Text(w.numbersOnly == true ? "Show the line" : "Show the figure only"))
+                    }
+                }
                 .overlay(alignment: .topTrailing) {
                     if w.resizable {
                         Button { withAnimation(.snappy) { store.cycleSize(w.id) } } label: {
@@ -549,7 +571,8 @@ struct ForgeTodayWidgetView: View {
     var body: some View {
         switch widget.kind {
         case .measure: ForgeMeasureWidget(key: widget.key ?? "hrv", source: widget.source,
-                                          detailed: widget.size == .medium, wide: widget.size == .wide)
+                                          detailed: widget.size == .medium, wide: widget.size == .wide,
+                                          numbersOnly: widget.numbersOnly == true)
         case .trainingLoad: LiquidTrainingLoadSection(surfaceOpacity: surfaceOpacity ?? Double(opacityPercent) / 100)
         // The name inside the card, as every other widget carries it.
         case .goals: GoalsTodaySection(headerOutside: false)
@@ -595,6 +618,8 @@ struct ForgeTodayTile: View {
     var deltaColor: Color? = nil
     let tint: Color
     var trend: [Double]? = nil
+    /// No thirty-day line: the figure is set larger and the tile ends under its words.
+    var numbersOnly = false
     @AppStorage(KeyMetricPrefs.columnsKey) private var columnsRaw = 0
     /// nil until the wearer sets Card transparency: until then close to solid, so figures stay clean.
     @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent: Int?
@@ -611,16 +636,19 @@ struct ForgeTodayTile: View {
                         value: value ?? "",
                         unit: value == nil ? "" : unit,
                         // A tile that knows why it is empty ("Strap not connected") says so; the rest say no data yet.
-                        caption: value == nil ? (caption ?? String(localized: "No data yet")) : caption,
+                        caption: value == nil
+                            ? (caption ?? ((trend?.count ?? 0) > 1 && !numbersOnly ? String(localized: "Nothing yet today") : String(localized: "No data yet")))
+                            : caption,
                         tint: tint,
                         delta: value == nil ? nil : delta,
                         deltaColor: deltaColor ?? StrandPalette.textTertiary,
-                        sparkline: trend,
+                        sparkline: numbersOnly ? nil : trend,
                         sparkColor: tint,
-                        sparklineHeight: dense ? 22 : 28,
+                        sparklineHeight: numbersOnly ? nil : (dense ? 18 : 24),
                         dense: dense,
                         surfaceOpacity: surfaceOpacity ?? opacityPercent.map { Double($0) / 100 } ?? 0.92,
-                        tintsSurface: false)
+                        tintsSurface: false,
+                        largeFigure: numbersOnly)
     }
 }
 
@@ -1090,6 +1118,8 @@ struct ForgeMeasureWidget: View {
     /// Across the whole row (owner, 2026-11-18): everything the two-column tile says, and under it the
     /// thirty days those words describe, drawn.
     var wide = false
+    /// The figure alone, without the thirty-day line, and larger (owner, 2026-12-04).
+    var numbersOnly = false
     @EnvironmentObject private var repo: Repository
     /// As stored, so a mass in kilograms. Only `leadFigure` reads these; everything else reads the scaled two below.
     @State private var storedValues: [Double] = []
@@ -1266,7 +1296,8 @@ struct ForgeMeasureWidget: View {
                            delta: Self.delta(key: key, values: values),
                            deltaColor: Self.deltaTone(key: key, values: values),
                            tint: Self.tint(key),
-                           trend: values.count > 1 ? Array(values.suffix(30)) : nil)
+                           trend: values.count > 1 ? Array(values.suffix(30)) : nil,
+                           numbersOnly: numbersOnly)
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.refreshSeq) { await load() }

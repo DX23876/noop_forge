@@ -97,7 +97,10 @@ enum TrainingGuidanceText {
     static func offer(_ offer: TrainingOffer) -> String {
         switch offer {
         case .planned(let title): return title
-        case .cardio(let sport, let minutes): return String(localized: "\(minutes) min \(sport)")
+        case .cardio(let sport, let minutes):
+            // The sport arrives as its stored English name; the catalogue holds its translation as a key.
+            let name = String(localized: String.LocalizationValue(sport))
+            return String(localized: "\(minutes) min \(name)")
         case .strength(let group, let sets): return String(localized: "Strength for \(muscleGroup(group)): \(sets) hard sets")
         case .easyMovement: return String(localized: "Easy walk or stretching")
         case .startWalk(let minutes): return String(localized: "\(minutes) min brisk walk")

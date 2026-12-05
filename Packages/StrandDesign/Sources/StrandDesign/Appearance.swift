@@ -336,6 +336,17 @@ public enum SceneBackgroundPrefs {
 public enum CardAppearancePrefs {
     public static let opacityKey = "noop.cardOpacityPercent"
     public static let defaultPercent = 100
+    /// The Forge glass when no percentage was ever chosen. Every card of the Forge look, the screens' own
+    /// `forgeCard` and the shared `NoopCard` surface alike, rests on it, so a page does not change its card
+    /// material from one screen to the next (design round 2026-12-05). Mirrors `ForgeCardModifier.defaultGlassPercent`.
+    public static let forgeDefaultPercent = 78
+
+    /// The percentage a card surface uses: the chosen one, or the Forge glass when the Forge look is on and
+    /// none was chosen.
+    public static func effectivePercent(stored: Int, forge: Bool) -> Int {
+        guard forge, UserDefaults.standard.object(forKey: opacityKey) == nil else { return stored }
+        return forgeDefaultPercent
+    }
 }
 
 /// "Sky behind cards" (opt-in, default OFF): extend the day-cycle sky behind the WHOLE Today scroll (not

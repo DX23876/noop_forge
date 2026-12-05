@@ -145,7 +145,7 @@ struct ForgeWorkoutsView: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.7)
+            Text(value).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.text).lineLimit(1).minimumScaleFactor(0.5)
             Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,7 +172,8 @@ struct ForgeWorkoutsView: View {
     }
 
     private func sessionRow(_ row: WorkoutRow) -> some View {
-        let tint = AppleInspiredColors.role(forSport: row.sport).color
+        // One quiet colour for every sport on Training pages (design round 2026-12-05).
+        let tint = ForgeColor.trainingData
         let start = Date(timeIntervalSince1970: TimeInterval(row.startTs))
         let secs = row.durationS ?? Double(max(row.endTs - row.startTs, 0))
         var parts = [start.formatted(.dateTime.weekday(.abbreviated).hour().minute().locale(AppLanguage.activeLocale)),
@@ -212,7 +213,8 @@ private struct ForgeWorkoutActionChip: View {
         Label(title, systemImage: symbol)
             .font(.system(.subheadline, weight: .semibold))
             .foregroundStyle(prominent ? ForgeColor.onTrainingAccent : ForgeColor.text)
-            .padding(.horizontal, 16)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 14)
             .frame(minHeight: 44)
             .background(Capsule().fill(prominent ? ForgeColor.trainingAccent : ForgeColor.fill))
     }

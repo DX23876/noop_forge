@@ -141,6 +141,8 @@ internal fun momentumIcon(kind: String): androidx.compose.ui.graphics.vector.Ima
     "strapBattery" -> Icons.Rounded.Battery2Bar
     "cyclePhase" -> Icons.Rounded.WaterDrop
     "goalCheckIn" -> Icons.Rounded.TrackChanges
+    "trainingAdvice" -> Icons.Rounded.DirectionsRun
+    "trainingNote" -> Icons.Rounded.AutoAwesome
     else -> Icons.Rounded.FavoriteBorder
 }
 
@@ -151,7 +153,7 @@ internal fun momentumIconOrNull(kind: String): androidx.compose.ui.graphics.vect
 private val MOMENTUM_KINDS = setOf(
     "statusOverride", "calibrating", "planDeviation", "weeklyTrainingGoal", "milestone", "weightMilestone", "restDayNeeded",
     "recoveryRead", "trainingSuggestion", "stepGoal", "stepsBelowUsual", "sleepCatchUp", "streak", "hrvTrend", "healthAlert",
-    "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn",
+    "bedtimeTarget", "strapBattery", "cyclePhase", "goalCheckIn", "trainingAdvice", "trainingNote",
 )
 
 /**

@@ -2516,6 +2516,7 @@ struct TodayView: View {
     /// this only supplies what is genuinely screen-specific.
     private func momentumContext(d: DailyMetric?) -> MomentumBuilder.Context {
         var c = MomentumBuilder.Context()
+        c.trainingGuidance = repo.trainingGuidance
         c.displayDay = d
         c.lastScoredDay = lastScoredRecoveryDay
         c.allDays = repo.days

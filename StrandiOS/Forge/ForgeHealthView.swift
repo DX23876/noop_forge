@@ -4,8 +4,9 @@ import StrandDesign
 import StrandAnalytics
 import StrandCore
 
-/// The redesign's Health tab (2026-11): last night's vitals against the wearer's own range first, then
-/// heart and stress, body and energy, and the long-term views (Trends moved here from its own tab).
+/// The redesign's Health tab (reordered 2026-12-05): the vitals against the wearer's own range first, then the
+/// cycle when it is on, the long view (AgeLess, the week as rings into Trends, the weekly report) and the three
+/// areas that have no tab of their own (heart, body, mind).
 ///
 /// The vitals come from `BodyVitalSigns.readings`, the same resolver the shipped Health screen draws its
 /// tiles from, so both designs always agree on what is in range.
@@ -13,6 +14,7 @@ struct ForgeHealthView: View {
     let onProfile: () -> Void
     var onAsk: (String) -> Void = { _ in }
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
+    @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
@@ -119,76 +121,36 @@ struct ForgeHealthView: View {
                     }
                     .id("forge-health-top")
                     VStack(alignment: .leading, spacing: 14) {
-                        ForgeTabHero(
-                            overline: String(localized: "Vitals last night"),
-                            headline: scored.isEmpty ? String(localized: "No readings yet")
-                                : String(localized: "\(inRange) of \(scored.count) in range")) {
-                            FlowRows(spacing: 6) {
-                                ForEach(scored) { r in
-                                    let ok = r.banding.band == .inRange
-                                    HStack(spacing: 6) {
-                                        Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                                            // In range reads green, as a check means "fine"; black said nothing.
-                                            .foregroundStyle(ok ? ForgeColor.charge : ForgeColor.effortInk)
-                                        Text(Self.plainLabel(r)).foregroundStyle(ok ? ForgeColor.text : ForgeColor.effortInk)
-                                    }
-                                    .font(.system(.footnote, weight: .semibold))
-                                    .padding(.horizontal, 10).frame(minHeight: 30)
-                                    .background(Capsule().fill(ok ? ForgeColor.card.opacity(0.75) : ForgeColor.effort.opacity(0.16)))
-                                }
-                            }
-                            .padding(.top, 6)
-                        }
+                        // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the
+                        // tiles straight under it. The chip list that named each vital a second time is gone, as
+                        // is "last night": the tiles carry their own state, and the night itself lives on Sleep.
+                        vitalsHead(scored: scored, inRange: inRange)
 
                         if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
                             offRangeCard(off)
                         }
 
-                        ForgeSectionTitle(title: "Vitals", action: editingTiles ? nil : (label: "Edit", run: {
-                            withAnimation(.snappy) { editingTiles = true }
-                        }))
                         vitalTiles(readings, all: all)
 
                         // The cycle at a glance, only while cycle tracking is on.
                         ForgeCycleSummaryCard()
 
-                        ForgeSectionTitle(title: "Focus areas")
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                            ForEach(ForgeFocusArea.allCases) { area in
-                                NavigationLink(value: ForgeRoute.focus(area)) { ForgeFocusTile(area: area) }
+                        // Where the body stands over months: AgeLess when it is on, then the last week as rings
+                        // (the way into Trends), then the read-backs.
+                        ForgeSectionTitle(title: "Long term")
+                        if healthspanEnabled { ForgeAgeLessHero(week: healthspan) }
+                        weekInRings
+                        longTermLinks
+
+                        // The three areas that have no tab of their own. Fitness, Sleep and the old "More" tile are
+                        // gone: Training and Sleep are tabs, and Explore and Compare live on the profile page.
+                        ForgeSectionTitle(title: "Areas")
+                        HStack(alignment: .top, spacing: 10) {
+                            ForEach([ForgeFocusArea.vitals, .body, .mind]) { area in
+                                NavigationLink(value: ForgeRoute.focus(area)) { ForgeAreaTile(area: area) }
                                     .buttonStyle(LiquidPressStyle())
                             }
                         }
-
-                        ForgeSectionTitle(title: "Long term and patterns", action: nil)
-                        if healthspanEnabled { agelessCard }
-                        weekInRings
-                        // The symbols alone in their colours, as the focus tiles above (owner, 2026-11-28); All metrics
-                        // shares More's grid and its neutral colour.
-                        ForgeGroup {
-                            NavigationLink(value: ForgeRoute.weeklyReport) {
-                                ForgeRow(systemImage: "calendar", tint: ForgeColor.accent,
-                                         title: String(localized: "Weekly report"),
-                                         subtitle: String(localized: "Your week read back"), plainMark: true)
-                            }
-                            ForgeRowDivider(inset: 56)
-                            NavigationLink(value: TabRoute.trends) {
-                                ForgeRow(systemImage: "chart.line.uptrend.xyaxis", tint: ForgeColor.charge,
-                                         title: String(localized: "Trends"),
-                                         subtitle: String(localized: "Charge, Effort and Rest over months"), plainMark: true)
-                            }
-                            ForgeRowDivider(inset: 56)
-                            NavigationLink(value: MoreDestination.insightsHub) {
-                                ForgeRow(systemImage: "lightbulb.fill", tint: .yellow, title: String(localized: "What works"),
-                                         subtitle: String(localized: "What helps you, what hurts you"), plainMark: true)
-                            }
-                            ForgeRowDivider(inset: 56)
-                            NavigationLink(value: TabRoute.metricExplorer) {
-                                ForgeRow(systemImage: "square.grid.2x2.fill", tint: ForgeColor.secondary, title: String(localized: "All metrics"),
-                                         subtitle: String(localized: "Every metric, compare freely"), plainMark: true)
-                            }
-                        }
-                        .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 16)
                 }
@@ -215,27 +177,93 @@ struct ForgeHealthView: View {
         }
     }
 
-    /// The last seven days' Charge, Effort and Rest as small stacked rings, titled "Last 7 days": "Your week" read
-    /// as the calendar week Training means by it (design critique 2026-11-28).
+    /// The vitals' head: how many of them sit in the wearer's own range, and Edit beside it, so the tiles under
+    /// it need no title of their own.
+    private func vitalsHead(scored: [BodyVitalReading], inRange: Int) -> some View {
+        HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your vitals").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
+                Text(scored.isEmpty ? String(localized: "No readings yet")
+                     : String(localized: "\(inRange) of \(scored.count) in range"))
+                    .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer(minLength: NoopMetrics.space2)
+            if !editingTiles {
+                Button { withAnimation(.snappy) { editingTiles = true } } label: {
+                    Text("Edit").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                        .padding(.horizontal, 14).frame(minHeight: 34)
+                        .background(Capsule().fill(StrandPalette.surfaceRaised.opacity(0.72)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 4)
+    }
+
+    /// The last seven days' Charge, Effort and Rest as small stacked rings under the name of the page they open:
+    /// the week is the near end of Trends, so the card is its door rather than a second list row beside it.
     private var weekInRings: some View {
         let days = Array(repo.days.suffix(7))
         return NavigationLink(value: TabRoute.trends) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Last 7 days").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
-                HStack(spacing: 0) {
-                    ForEach(days, id: \.day) { d in
-                        VStack(spacing: 4) {
-                            ForgeMiniRings(charge: d.recovery, effort: d.strain, rest: restByDay[d.day])
-                                .frame(width: 34, height: 34)
-                            Text(Self.weekday(d.day)).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .center, spacing: NoopMetrics.space3) {
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(ForgeColor.charge)
+                        .frame(width: 28)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Trends").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                        Text("Charge, Effort and Rest over months").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .lineLimit(2)
                     }
+                    Spacer(minLength: NoopMetrics.space2)
+                    Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(ForgeColor.tertiary)
+                }
+                if !days.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Last 7 days").font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                        HStack(spacing: 0) {
+                            ForEach(days, id: \.day) { d in
+                                VStack(spacing: 4) {
+                                    ForgeMiniRings(charge: d.recovery, effort: d.strain, rest: restByDay[d.day])
+                                        .frame(width: 34, height: 34)
+                                    Text(Self.weekday(d.day)).font(.system(.caption2)).foregroundStyle(ForgeColor.secondary)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                    }
+                    .padding(12)
+                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
                 }
             }
+            // No wash: AgeLess right above already carries the green, and two green cards ran together.
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
         .buttonStyle(LiquidPressStyle())
+    }
+
+    /// The read-backs of the long view: the weekly report, and Daily rhythm while it is switched on in the Lab.
+    /// Two sit side by side; one alone takes the row as a wide card.
+    @ViewBuilder private var longTermLinks: some View {
+        let report = ForgeLongTermTile(route: AnyHashable(ForgeRoute.weeklyReport), symbol: "calendar", tint: ForgeColor.accent,
+                                       title: String(localized: "Weekly report"), subtitle: String(localized: "Your week read back"),
+                                       wide: !rhythmAgeEnabled)
+        if rhythmAgeEnabled {
+            HStack(alignment: .top, spacing: 10) {
+                report
+                ForgeLongTermTile(route: AnyHashable(MoreDestination.rhythmAge), symbol: "sun.and.horizon", tint: ForgeColor.food,
+                                  title: String(localized: "Daily rhythm"),
+                                  subtitle: String(localized: "Your rhythm age from movement over the day"))
+            }
+        } else {
+            report
+        }
     }
 
     private static let dayKeyParser: DateFormatter = {
@@ -312,11 +340,6 @@ struct ForgeHealthView: View {
         let rest = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 14)
         restByDay = Dictionary(rest.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
     }
-}
-
-extension ForgeHealthView {
-    /// AgeLess on Health: the top of its page only, opening the full page (`ForgeAgeLessSummary`).
-    var agelessCard: some View { ForgeAgeLessSummary(week: healthspan) }
 }
 
 extension ForgeHealthView {
@@ -506,6 +529,115 @@ extension ForgeHealthView {
                     tileStore.set(current.map { $0 == old ? chosen : $0 })
                 }
             }
+        }
+    }
+}
+#endif
+
+#if os(iOS)
+/// One of the three areas at the foot of the Health tab: its symbol in its colour, its name, and a soft wash of
+/// the same colour from the top, as the tiles on the profile page, so the two pages read as one family.
+struct ForgeAreaTile: View {
+    let area: ForgeFocusArea
+    @ScaledMetric(relativeTo: .title2) private var markSize: CGFloat = 26
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 22, style: .continuous) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            Image(systemName: area.symbol)
+                .font(.system(size: markSize, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(area.tint)
+                .frame(height: markSize + 4, alignment: .leading)
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            Text(area.title)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(ForgeColor.text)
+                .multilineTextAlignment(.leading)
+                .lineLimit(2, reservesSpace: true)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
+        .background {
+            shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
+                .overlay(shape.fill(LinearGradient(colors: [area.tint.opacity(0.18), area.tint.opacity(0.03)],
+                                                   startPoint: .top, endPoint: .bottom)))
+        }
+        .contentShape(shape)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(area.title))
+        .accessibilityHint(Text(area.subtitle))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A read-back of the long view on the Health tab (weekly report, Daily rhythm): its symbol, name and one line of
+/// what it holds. Beside a second one it stands as a tile; alone it takes the row with the symbol at its side.
+struct ForgeLongTermTile: View {
+    let route: AnyHashable
+    let symbol: String
+    let tint: Color
+    let title: String
+    let subtitle: String
+    var wide = false
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 22, style: .continuous) }
+
+    var body: some View {
+        NavigationLink(value: route) {
+            Group {
+                if wide {
+                    HStack(spacing: NoopMetrics.space3) {
+                        mark
+                        words
+                        Spacer(minLength: NoopMetrics.space2)
+                        Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(ForgeColor.tertiary)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                        mark
+                        Spacer(minLength: 0)
+                        words
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, minHeight: 132, alignment: .leading)
+                }
+            }
+            .background {
+                shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
+                    .overlay(shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.02)],
+                                                       startPoint: .top, endPoint: .bottom)))
+            }
+            .contentShape(shape)
+        }
+        .buttonStyle(LiquidPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(Text(subtitle))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var mark: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 22, weight: .semibold))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(tint)
+            .frame(width: 28, height: 28, alignment: .leading)
+            .accessibilityHidden(true)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                .lineLimit(1).minimumScaleFactor(0.85)
+            Text(subtitle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .lineLimit(2, reservesSpace: !wide)
         }
     }
 }
