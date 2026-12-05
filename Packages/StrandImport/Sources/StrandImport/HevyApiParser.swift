@@ -77,12 +77,19 @@ public enum HevyApiParser {
 
     /// One exercise. Never nil: an exercise with an unreadable title or no sets still occupies its
     /// place in the session, and dropping it would silently renumber everything after it.
-    static func parseExercise(_ doc: [String: Any], fallbackIndex: Int,
+    ///
+    /// `prescribed` is true for a routine's exercise: there a set is a plan, not a record, and a plan may
+    /// name no target at all (an empty set, 0 × 0, or a rep range only), so it is kept rather than skipped.
+    static func parseExercise(_ doc: [String: Any], fallbackIndex: Int, prescribed: Bool = false,
                               skipped: inout Int) -> HevyExercise {
         var sets: [HevySet] = []
         for (fallback, raw) in ((doc["sets"] as? [Any]) ?? []).enumerated() {
             guard let s = raw as? [String: Any] else { skipped += 1; continue }
-            if let set = parseSet(s, fallbackIndex: fallback) { sets.append(set) } else { skipped += 1 }
+            if let set = parseSet(s, fallbackIndex: fallback, prescribed: prescribed) {
+                sets.append(set)
+            } else {
+                skipped += 1
+            }
         }
         return HevyExercise(
             index: WearableJSON.int(doc, "index") ?? fallbackIndex,
@@ -99,13 +106,17 @@ public enum HevyApiParser {
     ///
     /// Note what is deliberately NOT a reason to skip: a set with reps but no weight is a bodyweight
     /// set and entirely real; a set with no RPE simply was not rated.
-    static func parseSet(_ doc: [String: Any], fallbackIndex: Int) -> HevySet? {
+    ///
+    /// A `prescribed` set (a routine's plan, DX23876/noop#89) is never skipped for measuring nothing: Hevy
+    /// saves routine sets with no target, with 0 × 0, or with a `rep_range` alone, and none of those is a
+    /// fault. Its numbers stay nil; the routine import reads the range from the stored document.
+    static func parseSet(_ doc: [String: Any], fallbackIndex: Int, prescribed: Bool = false) -> HevySet? {
         let weight = WearableJSON.posDbl(doc, "weight_kg")
         let reps = WearableJSON.posInt(doc, "reps")
         let distance = WearableJSON.posDbl(doc, "distance_meters")
         let duration = WearableJSON.posDbl(doc, "duration_seconds")
         let custom = WearableJSON.dbl(doc, "custom_metric")
-        guard weight != nil || reps != nil || distance != nil || duration != nil || custom != nil else {
+        guard prescribed || weight != nil || reps != nil || distance != nil || duration != nil || custom != nil else {
             return nil
         }
         return HevySet(
@@ -191,7 +202,7 @@ public enum HevyApiParser {
             var exercises: [HevyExercise] = []
             for (fallbackIndex, raw) in ((doc["exercises"] as? [Any]) ?? []).enumerated() {
                 guard let e = raw as? [String: Any] else { setSkips += 1; continue }
-                exercises.append(parseExercise(e, fallbackIndex: fallbackIndex, skipped: &setSkips))
+                exercises.append(parseExercise(e, fallbackIndex: fallbackIndex, prescribed: true, skipped: &setSkips))
             }
             skipped += setSkips
             let raw = (try? JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys]))

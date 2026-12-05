@@ -246,6 +246,27 @@ final class HevyApiParserTests: XCTestCase {
                       "an unmodelled field must survive, or the first edit silently deletes it")
     }
 
+    /// DX23876/noop#89: a routine set is a plan, and Hevy saves plans with no target, with 0 × 0, or with a rep
+    /// range alone. Each is kept with empty numbers and counted as no skip; a logged workout still skips them.
+    func testARoutineKeepsSetsThatNameNoTarget() {
+        let doc = json("""
+        { "id": "r1", "title": "PUSH A", "updated_at": "2026-09-01T18:00:00Z",
+          "exercises": [ { "index": 0, "title": "Dead Bug", "exercise_template_id": "T9",
+            "sets": [ { "index": 0, "type": "normal" },
+                      { "index": 1, "type": "normal", "weight_kg": 0, "reps": 0 },
+                      { "index": 2, "type": "normal", "rep_range": { "start": 8, "end": 10 } } ] } ] }
+        """)
+        let r = HevyApiParser.parseRoutines([doc])
+        XCTAssertEqual(r.skipped, 0)
+        XCTAssertEqual(r.items[0].exercises[0].sets.map(\.index), [0, 1, 2])
+        XCTAssertNil(r.items[0].exercises[0].sets[2].reps)
+        var skipped = 0
+        _ = HevyApiParser.parseExercise(json("""
+        { "index": 0, "title": "Bench", "sets": [ { "index": 0, "type": "normal" } ] }
+        """), fallbackIndex: 0, skipped: &skipped)
+        XCTAssertEqual(skipped, 1, "a logged set that measures nothing is still dropped")
+    }
+
     // MARK: - Envelopes
 
     func testEnvelopeUnwrappingAndPageCount() {
