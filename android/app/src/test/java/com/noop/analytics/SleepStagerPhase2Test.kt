@@ -157,7 +157,7 @@ class SleepStagerPhase2Test {
 
     @Test
     fun sessionEpochSleepStateEmptyWhenNoBandSamples() {
-        // No band samples → [] so the caller persists NULL (a WHOOP 4.0 / unbanded window), never fabricated.
+        // No band samples → [] so the caller persists NULL (an unbanded window), never fabricated.
         assertTrue(SleepStager.sessionEpochSleepState(0L, 1800L, emptyList()).isEmpty())
         assertTrue("samples outside the window are ignored",
             SleepStager.sessionEpochSleepState(0L, 1800L, listOf(9_000L to 2)).isEmpty())

@@ -316,7 +316,7 @@ data class DayResult(
      * asleep/3 up) gridded per session, for the caller to persist via `WhoopRepository.persistSessionSleepState`.
      * A session with no band-state samples is OMITTED (no key), so the caller persists NULL there rather than a
      * fabricated array. Feeds the H7 re-onset CONFIRM guard on the NEXT pass; never overrides the derived
-     * hypnogram. Empty on a WHOOP 4.0. Mirrors Swift `DayResult.sessionSleepStateByStart`. (#175)
+     * hypnogram. Empty for an unbanded window (a WHOOP 4.0 other than v24). Mirrors Swift `DayResult.sessionSleepStateByStart`. (#175)
      */
     val sessionSleepStateByStart: Map<Long, List<Int>> = emptyMap(),
     /**

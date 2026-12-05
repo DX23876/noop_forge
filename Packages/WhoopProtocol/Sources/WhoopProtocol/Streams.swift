@@ -390,11 +390,15 @@ public struct StepSample: Equatable, Codable, Sendable {
 /// feeds the existing, already-verified H7 morning-stillness re-onset CONFIRM guard (KEEP-biased, never
 /// overrides) and a Deep Timeline display track. Mirrors Android `SleepStateRow`.
 ///
+/// A WHOOP 4.0 v24 record carries the same state in bits 4-5 of @84. There the non-zero codes are measured,
+/// not inferred: every firmware console "SLEEPFLAG: moving from state A to B" line in a WHOOP 4.0 capture
+/// (15/15) has a record transition with the same A→B (PostHooks "historical_data").
+///
 /// `rawByte` carries the WHOLE @81 byte alongside the interpreted `state`, so the bits `state` masks off
 /// are not thrown away: b0-1 `onwrist` and b2-3 `wake_quality` are both decoded by the Interpreter and
 /// were discarded at this boundary, and b6-7 have no interpretation at all (0 across every capture held
 /// here). `state` stays exactly `(rawByte >> 4) & 3` and is untouched, so every existing consumer is
-/// bit-identical; `rawByte` is nil on WHOOP 4.0, on any record without the byte, and on every row banked
+/// bit-identical; `rawByte` is the @84 byte on a WHOOP 4.0 v24, nil on any record without the byte and on every row banked
 /// before the column existed. Instrumentation only — nothing reads the extra bits yet.
 public struct SleepStateSample: Equatable, Codable {
     public let ts: Int

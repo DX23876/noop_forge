@@ -318,6 +318,17 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
     layout.gravityYOff?.let { off -> frame.histF32(off, limit)?.let { out["gravity_y"] = it } }
     layout.gravityZOff?.let { off -> frame.histF32(off, limit)?.let { out["gravity_z"] = it } }
 
+    // WHOOP 4.0 v24 band sleep_state: bits 4-5 of @84, 0 wake / 1 still / 2 asleep / 3 up (the same codes and
+    // bit position as the 5/MG v18 @81 byte). Version 24 only, never the fallback: v12 has no measured
+    // records. The whole byte rides along; its other bits are not interpreted on a WHOOP 4.0. Twin of
+    // Swift PostHooks "historical_data".
+    if (version == 24 && !usingFallback) {
+        frame.histU8(84, limit)?.let {
+            out["sleep_state"] = (it shr 4) and 3
+            out["sleep_state_byte"] = it
+        }
+    }
+
     // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated orientation
     // vector, so |gravity| ≈ 1 g on a real record regardless of motion, and HR is physiological. If the
     // guess doesn't fit this firmware the decoded values are random — drop the record rather than store

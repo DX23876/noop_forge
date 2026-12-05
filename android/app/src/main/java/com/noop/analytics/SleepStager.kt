@@ -187,7 +187,7 @@ object SleepStager {
      *  recipe UNDER-calling wake overall (bias -4.92 pp), so a veto that converts wake->light moves the
      *  population result AWAY from truth. Flip to true only with PSG evidence in hand (see #1210), and set
      *  [bandStateWakeVetoCutoffTs] alongside to spare history. It stays a single flip-point + fully tested
-     *  (tests pass `enabled = true` explicitly). An absent band stream (WHOOP 4.0 / unbanded window) makes the
+     *  (tests pass `enabled = true` explicitly). An absent band stream (an unbanded window) makes the
      *  veto a no-op regardless of this flag. Mirrors Swift `bandStateWakeVetoEnabled`. (band sleep_state veto) */
     const val bandStateWakeVetoEnabled: Boolean = false
 

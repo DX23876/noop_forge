@@ -81,6 +81,51 @@ final class Whoop4HistoricalV24HardwareTests: XCTestCase {
         XCTAssertEqual(st.gravity.first?.unit, "g")
     }
 
+    // MARK: - Band sleep_state at @84 bits 4-5 (WHOOP 4.0 v24)
+
+    func testRealWhoop4BandSleepStateIsWakeAndMatchesAt34() {
+        // This real record is a worn, awake second (HR 109). @84 = 0x00 → state 0 (wake). The strap keeps the
+        // same state in @34 bits 5-6; they agree here as in every record of the capture set behind this decode.
+        let f = bytes(realV24Hex)
+        let p = parseFrame(f).parsed
+        XCTAssertEqual(p["sleep_state"]?.intValue, 0)
+        XCTAssertEqual(p["sleep_state_byte"]?.intValue, 0)
+        XCTAssertEqual(Int((f[34] >> 5) & 3), 0)
+    }
+
+    func testWhoop4BandSleepStateCodesAndStreams() {
+        // The real record with only @84 changed, one per state: low bits ride in the raw byte only. The CRC32
+        // trailer (over frame[4..<length], at frame[length]) is recomputed so the stream extractor keeps it.
+        for (byte, state) in [(UInt8(0x00), 0), (0x1C, 1), (0x20, 2), (0x30, 3), (0x2D, 2)] {
+            var f = bytes(realV24Hex)
+            f[84] = byte
+            let length = Int(f[1]) | Int(f[2]) << 8
+            let crc = crc32(f, 4, length)
+            for i in 0..<4 { f[length + i] = UInt8((crc >> (8 * UInt32(i))) & 0xFF) }
+            XCTAssertEqual(parseFrame(f).crcOK, true)
+            let out = parseFrame(f)
+            XCTAssertEqual(out.parsed["sleep_state"]?.intValue, state, "byte 0x\(String(byte, radix: 16))")
+            XCTAssertEqual(out.parsed["sleep_state_byte"]?.intValue, Int(byte))
+            let st = extractHistoricalStreams([out], deviceClockRef: 0, wallClockRef: 0)
+            XCTAssertEqual(st.sleepState, [SleepStateSample(ts: 1780928574, state: state, rawByte: Int(byte))])
+        }
+    }
+
+    func testWhoop4BandSleepStateOnlyOnV24() {
+        // v12 shares the v24 map by reference but has no measured records; the unmapped-version fallback
+        // likewise. Neither emits a band state.
+        for version: UInt8 in [12, 99] {
+            var f = bytes(realV24Hex)
+            f[5] = version
+            f[84] = 0x20
+            let out = parseFrame(f)
+            XCTAssertEqual(out.parsed["heart_rate"]?.intValue, 109)     // the record itself still decodes
+            XCTAssertNil(out.parsed["sleep_state"], "v\(version)")
+            XCTAssertNil(out.parsed["sleep_state_byte"], "v\(version)")
+            XCTAssertTrue(extractHistoricalStreams([out], deviceClockRef: 0, wallClockRef: 0).sleepState.isEmpty)
+        }
+    }
+
     // MARK: - Unmapped-firmware-version fallback (#30: no-sleep on unsupported firmware)
 
     func testUnmappedVersionFallsBackToV24WhenPhysicallyValid() {
