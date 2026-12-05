@@ -1709,6 +1709,19 @@ struct MetricDetailView: View {
         recomputeCorrelations()
     }
 
+    /// Where the latest reading sits against the person's own spread over the shown window: inside one
+    /// standard deviation of the mean is "in your range". Needs a week of readings and some spread.
+    static func rangeVerdict(latest: Double, window: [Double]) -> (text: String, inRange: Bool)? {
+        guard window.count >= 7 else { return nil }
+        let mean = window.reduce(0, +) / Double(window.count)
+        let variance = window.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(window.count - 1)
+        let sd = variance.squareRoot()
+        guard sd > 0 else { return nil }
+        if latest > mean + sd { return (String(localized: "Above your range"), false) }
+        if latest < mean - sd { return (String(localized: "Below your range"), false) }
+        return (String(localized: "In your range"), true)
+    }
+
     // MARK: Scenic hero
 
     /// The detail's opening hero: the metric's latest value as either the signature liquid
@@ -1788,6 +1801,16 @@ struct MetricDetailView: View {
                                 .lineLimit(1).minimumScaleFactor(0.5)
                         }
                         Text(asOf).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                        // The verdict in a word, as the Health tab's tiles say it: where the latest value sits
+                        // against the person's own spread over the shown window (needs a week of readings).
+                        if let value, let verdict = Self.rangeVerdict(latest: value, window: windowed.map(\.value)) {
+                            Text(verdict.text)
+                                .font(.system(.footnote, weight: .semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .padding(.horizontal, 12).padding(.vertical, 5)
+                                .background(Capsule().fill((verdict.inRange ? StrandPalette.statusPositive : StrandPalette.statusWarning).opacity(0.28)))
+                                .padding(.top, 8)
+                        }
                     }
                     .padding(.top, 6)
                     .accessibilityElement(children: .ignore)
