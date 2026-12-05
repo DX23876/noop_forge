@@ -517,6 +517,18 @@ struct ForgeSleepView: View {
                         BarMark(x: .value("Night", p.0, unit: .day), y: .value("Hours", p.1))
                             .foregroundStyle(ForgeColor.rest.opacity(index == points.count - 1 ? 1 : 0.55))
                             .cornerRadius(historyRange == .year ? 1 : 5)
+                            // A week is seven bars, so each says its hours (the reference apps do too), inside the
+                            // bar's top so the dotted need line never crosses a figure; a month or a year is too
+                            // dense to label.
+                            .annotation(position: .overlay, alignment: .top, spacing: 6) {
+                                if historyRange == .week {
+                                    let isLast = index == points.count - 1
+                                    Text(UnitFormatter.localizedMark(String(format: "%.1f", p.1)))
+                                        .font(.system(.caption2, weight: isLast ? .bold : .semibold))
+                                        .foregroundStyle(isLast ? Color.white : ForgeColor.text.opacity(0.85))
+                                        .padding(.top, 6)
+                                }
+                            }
                     }
                     RuleMark(y: .value("Need", need / 60))
                         .foregroundStyle(ForgeColor.restInk)
