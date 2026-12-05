@@ -143,7 +143,7 @@ enum TrainingGuidanceText {
 
     // MARK: Enough
 
-    static let enoughTitle = String(localized: "Enough this week")
+    static let enoughTitle = String(localized: "Enough this week?")
     static var activeMinutesLabel: String { String(localized: "Active minutes") }
     static var strengthDaysLabel: String { String(localized: "Strength days") }
 
