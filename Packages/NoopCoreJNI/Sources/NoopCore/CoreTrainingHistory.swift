@@ -46,8 +46,7 @@ public enum CoreTrainingHistory {
         let ratings = await SessionRPEEntry.read(store: reader.store, from: from, to: now + 86_400)
         let today = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(now)))
         let first = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(from)))
-        let apple = (try? await reader.store.metricSeries(deviceId: MetricResolver.appleHealthSource,
-            key: "vo2max", from: first, to: today)) ?? []
+        let apple = (try? await PhoneHealthReads.vo2max(store: reader.store, from: first, to: today)) ?? []
         let estimates = await MetricResolver.resolve(store: reader.store, key: "vo2max_est",
             preferredSource: MetricResolver.whoopSource, actualWhoopSource: reader.activeDeviceId,
             from: first, to: today, suppressedSleepWakeDays: [])

@@ -262,13 +262,11 @@ public enum ActivitySuggestions {
     /// larger of the two for an hour rather than their sum: a phone and a watch writing the same hour are
     /// the same steps twice (#589). The core owns the rule, each platform only fills the table.
     static func phoneStepHours(store: WhoopStore, from: Int, to: Int) async -> [Int: Int] {
-        var out: [Int: Int] = [:]
-        for id in [MetricResolver.appleHealthSource, MetricResolver.healthConnectSource] {
-            for row in (try? await store.appleStepHours(deviceId: id, fromTs: from, toTs: to)) ?? [] {
-                out[row.ts] = max(out[row.ts] ?? 0, row.steps)
-            }
+        var perSource: [[(ts: Int, steps: Int)]] = []
+        for id in PhoneHealthReads.sources {
+            perSource.append((try? await store.appleStepHours(deviceId: id, fromTs: from, toTs: to)) ?? [])
         }
-        return out
+        return Dictionary(uniqueKeysWithValues: PhoneHealthReads.mergedHours(perSource).map { ($0.ts, $0.steps) })
     }
 
     /// The stored row of a computed candidate.

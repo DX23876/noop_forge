@@ -42,8 +42,8 @@ enum CoreWidgets {
         let rows = keys.map { byDay[$0] }
         let monthRows = month.map { byDay[$0] }
 
-        let apple = (try? await reader.store.appleDaily(deviceId: MetricResolver.appleHealthSource,
-                                                        from: keys.first ?? "", to: keys.last ?? "")) ?? []
+        let apple = (try? await PhoneHealthReads.daily(store: reader.store,
+                                                       from: keys.first ?? "", to: keys.last ?? "")) ?? []
         let stepsByDay = GoalMotivationBuilder.stepsByDay(days: rowsAll, apple: apple)
 
         // The most recent night of the last two days, with the need the Sleep screen uses.
