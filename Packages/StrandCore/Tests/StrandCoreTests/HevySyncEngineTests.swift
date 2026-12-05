@@ -117,4 +117,31 @@ final class HevySyncEngineTests: XCTestCase {
         let after = try await store.cursor("hevy:syncFrontier")
         XCTAssertEqual(after, frontier)
     }
+
+    /// DX23876/noop#89: routine sets that name no target (empty, 0 × 0, or a rep range alone) are plans, not faults.
+    /// They neither fail the sync nor hold the workout frontier back, and a catalogue entry without a title is left
+    /// out instead of failing every run.
+    func testRoutinesWithoutTargetsAndAnUnreadableTemplateDoNotFailTheSync() async throws {
+        let store = try await WhoopStore.inMemory()
+        let routine = """
+        {"id":"r1","title":"PUSH A","updated_at":"2026-09-01T18:00:00Z","exercises":[
+          {"index":0,"title":"Bench Press","exercise_template_id":"T1","sets":[
+            {"index":0,"type":"normal"},
+            {"index":1,"type":"normal","weight_kg":0,"reps":0},
+            {"index":2,"type":"normal","rep_range":{"start":8,"end":10}}]}]}
+        """
+        let untitled = #"{"id":"T2","type":"weight_reps"}"#
+        let summary = try await HevySyncEngine(fetcher: Fetcher([
+            "/exercise_templates": [page("exercise_templates", [template, untitled])],
+            "/workouts": [page("workouts", [workout("w1")])],
+            "/routines": [page("routines", [routine])]]), store: store).run()
+        XCTAssertEqual(summary.routines, 1)
+        XCTAssertEqual(summary.skipped, 1, "the untitled template is counted, the planned sets are not")
+        let routines = try await store.hevyRoutines()
+        XCTAssertTrue(routines.first?.rawJSON.contains("rep_range") == true)
+        let complete = try await store.cursor("hevy:backfillComplete")
+        XCTAssertEqual(complete, 1, "only a dropped workout may hold the frontier back")
+        let stored = try await store.hevyWorkoutCount()
+        XCTAssertEqual(stored, 1)
+    }
 }
