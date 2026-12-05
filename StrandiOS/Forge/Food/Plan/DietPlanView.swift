@@ -257,7 +257,7 @@ struct DietBurnModelNote: View {
                 Text(note > 0
                      ? String(localized: "Your burn is estimated more closely now: sitting, standing and digesting count too. Your goal rises by about \(FoodText.kcal(note)) kcal.")
                      : String(localized: "Your burn is estimated more closely now. Your goal falls by about \(FoodText.kcal(-note)) kcal."))
-                    .font(.body)
+                    .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
                 // An acknowledgement in the page's sand: the inherited Nutrition tint drew it red, which read as a
                 // warning (design critique 2026-11-28).
