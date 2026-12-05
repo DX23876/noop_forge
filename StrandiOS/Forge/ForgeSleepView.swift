@@ -216,11 +216,21 @@ struct ForgeSleepView: View {
                 ForgeMetricTile(label: String(localized: "Sleep duration"),
                                 value: ForgeTodayView.hoursMinutes(night.stages.asleep), unit: String(localized: "h"),
                                 trend: asleepWeek.count > 1 ? asleepWeek : nil, tint: ForgeColor.rest,
-                                badge: (String(localized: "Need \(ForgeTodayView.hoursMinutes(need)) h"), .attention),
+                                badge: sleepNeedBadge(asleepMinutes: night.stages.asleep),
                                 axisLabels: weekdayLabels(7))
             }
         }
         .buttonStyle(LiquidPressStyle())
+    }
+
+    /// The night against the need in one phrase, as the reference apps say it ("1h 18m short"): how far under, or that
+    /// the need is met. The need itself stays in the history's key and on the bedtime card.
+    private func sleepNeedBadge(asleepMinutes: Double) -> (text: String, tone: ForgeBadge.Tone) {
+        let short = need - asleepMinutes
+        if short >= 1 {
+            return (String(localized: "\(ForgeTodayView.hoursMinutes(short)) h under your need"), .attention)
+        }
+        return (String(localized: "Need met"), .good)
     }
 
     // MARK: Tonight
