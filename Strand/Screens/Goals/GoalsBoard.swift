@@ -388,6 +388,6 @@ struct GoalPhotoCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(title). \(stateWord). \(value) \(caption ?? "")"))
+        .accessibilityLabel(Text(verbatim: [title, stateWord, value, caption ?? ""].joined(separator: ". ")))
     }
 }
