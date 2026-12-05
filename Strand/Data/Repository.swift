@@ -2650,8 +2650,13 @@ final class Repository: ObservableObject {
         case .skinTemp:
             let s = (try? await store.skinTempSamples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
             return await Task.detached(priority: .utility) {
-                // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), 4.0 v24 raw ADC map.
-                s.map { Self.timelinePoint($0.ts, skinTempCelsius(raw: $0.raw, family: family)) }
+                // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), 4.0 v24 decidegrees at @76
+                // (raw/10, DX23876/noop#82). A 4.0 night offloaded before that change holds @72 counts (≥ ~509),
+                // which raw/10 would draw as 50–200 °C: outside the plausible @76 band they are left out, as the
+                // nightly mean leaves them out.
+                s.filter { family != .whoop4
+                        || ($0.raw >= Whoop4SkinTemp.wornMinRaw && $0.raw <= Whoop4SkinTemp.wornMaxRaw) }
+                    .map { Self.timelinePoint($0.ts, skinTempCelsius(raw: $0.raw, family: family)) }
             }.value
         case .respiration:
             // Two quantities share this table: a WHOOP's raw respiration ADC waveform (plotted verbatim,
