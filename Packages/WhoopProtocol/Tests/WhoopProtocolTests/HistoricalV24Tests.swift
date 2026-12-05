@@ -40,7 +40,15 @@ final class HistoricalV24Tests: XCTestCase {
         XCTAssertEqual(p["skin_contact"]?.intValue, 64)
         XCTAssertEqual(p["spo2_red"]?.intValue, 18000)
         XCTAssertEqual(p["spo2_ir"]?.intValue, 17000)
-        XCTAssertEqual(p["skin_temp_raw"]?.intValue, 900)
+        // Skin temp is the decidegree register at @76 (the synthetic generator wrote 100 there). @72, read as skin
+        // temp before, is unidentified: listed as `unknown_72` in `fields`, kept out of `parsed` like every
+        // "unknown"-category field.
+        XCTAssertEqual(p["skin_temp_raw"]?.intValue, 100)
+        XCTAssertNil(p["unknown_72"])
+        XCTAssertNil(p["led_drive_1"])
+        let f72 = parseFrame(bytes(v24Hex), collectFields: true).fields.first { $0.name == "unknown_72" }
+        XCTAssertEqual(f72?.off, 72)
+        XCTAssertEqual(f72?.value?.intValue, 900)
         XCTAssertEqual(p["resp_rate_raw"]?.intValue, 3000)
         XCTAssertNil(p["signal_quality"])
         let fields = parseFrame(bytes(v24Hex), collectFields: true).fields
@@ -73,7 +81,7 @@ final class HistoricalV24Tests: XCTestCase {
         XCTAssertEqual(st.rr, [RRInterval(ts: 1700000000, rrMs: 850,
                                          transport: .whoopHistorical)])
         XCTAssertEqual(st.spo2.first, SpO2Sample(ts: 1700000000, red: 18000, ir: 17000))
-        XCTAssertEqual(st.skinTemp.first, SkinTempSample(ts: 1700000000, raw: 900))
+        XCTAssertEqual(st.skinTemp.first, SkinTempSample(ts: 1700000000, raw: 100))
         XCTAssertEqual(st.resp.first?.raw, 3000)
         let g = try! XCTUnwrap(st.gravity.first)
         XCTAssertEqual(g.ts, 1700000000)

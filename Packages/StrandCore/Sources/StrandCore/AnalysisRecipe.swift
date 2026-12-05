@@ -327,6 +327,12 @@ public enum AnalysisRecipe {
     // AI-40 also carries (2026-12-03, DX23876/noop#80): a workout's own Effort asks for five minutes of heart rate
     // instead of ten (`StrainScorer.hasEnoughHeartRate`, `WorkoutHeartRateFill.minimumCoveredMinutes`). A day's
     // Effort and the cardio load keep ten. The rebuild's fill pass scores the short sessions that qualify now.
+    // AI-40 also carries (2026-12-03, contributed): a WHOOP 4.0 skin temperature is the decidegree register at
+    // v24 @76 (°C = raw/10), not @72 through a per-device anchor (`skinTempCelsius`, `Whoop4SkinTemp`). Samples
+    // banked from @72 before the change lie above the new plausible band (200–450) and drop out of every nightly
+    // mean; nights offloaded afterwards carry @76. The full rebuild scores every night's skin temperature and
+    // its deviation again from the stored samples; no stored input is rewritten, so a night that has only @72
+    // samples shows no skin temperature instead of an anchored estimate.
     // AI-40 also carries (2026-12-05, DX23876/noop#90): AgeLess banks zone minutes from Health Connect workouts too,
     // and a workout slice the strap's trace does not cover takes the minute heart rate Apple Health or Health Connect
     // keeps with the session, chosen by the rule a workout's Effort uses (`WorkoutHeartRateFill.chosenTrace`).

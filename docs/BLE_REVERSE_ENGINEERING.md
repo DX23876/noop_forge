@@ -314,9 +314,9 @@ record's **version is the `seq` byte** (`frame[5]`); the schema resolves it via 
 | 55 | `skin_contact` (u8) | **Not** a contact flag on a WHOOP 4.0: the top byte of the f32 at 52. Name kept for `ReTools`. |
 | 56/60/64 | `gravity2_x/y/z` (f32) | Byte-identical copy of 40/44/48 (120,145 / 120,145 WHOOP 4.0 records). |
 | 68 / 70 | `spo2_red` / `spo2_ir` (u16) | Raw ADC; no calibrated SpO₂ % is established by these fields. |
-| 72 | `skin_temp_raw` (u16) | Raw ADC; physical calibration is separate. |
+| 72 | `unknown_72` (u16) | Unidentified; not a temperature (read as skin temp before). |
 | 74 | `unknown_74` (u16; was `ambient`) | Not ambient light on a WHOOP 4.0. |
-| 76 | `led_drive_1` (u16) | Optical config. |
+| 76 | `skin_temp_raw` (u16) | Skin temperature in decidegrees (°C = raw/10); was labelled `led_drive_1`. Absolute accuracy unchecked. |
 | 78 | `unknown_78` (u16; was `led_drive_2`) | Optical slot-control word 1 of 3 (78/80/82). |
 | 80 | `resp_rate_raw` (u16) | Legacy raw respiration-related field; not independently a rate in breaths/min. |
 | 82 | `unknown_82` (u16; was `signal_quality`) | Optical slot-control word 3 of 3. |
