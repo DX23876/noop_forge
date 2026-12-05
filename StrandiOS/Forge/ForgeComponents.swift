@@ -219,7 +219,7 @@ struct ForgeMetricTile: View {
             }
             if let badge { ForgeBadge(text: badge.text, tone: badge.tone) }
         }
-        .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: max(0, minHeight - 32), alignment: .topLeading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .accessibilityElement(children: .combine)
     }
