@@ -223,6 +223,9 @@ struct TrainingSettingsSheet: View {
                 }
             }
             .navigationTitle(TrainingFlagshipText.trainingSettings)
+            // In the Forge look the sheet sits on the warm canvas like the pages behind it, not on the system grey.
+            .scrollContentBackground(NoopVisualStyle.skin == .forge ? .hidden : .automatic)
+            .background { if NoopVisualStyle.skin == .forge { NoopVisualStyle.canvas.ignoresSafeArea() } }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
