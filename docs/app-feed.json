@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 10,
+    "reported": 11,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Native training sessions show no HR / Effort in workout lists (grey on Today)"
     }
   ],
-  "generated": "2026-12-04T05:00:35Z",
+  "generated": "2026-12-05T03:40:37Z",
   "issues": [
+    {
+      "n": 89,
+      "opened": "2026-12-05",
+      "status": "reported",
+      "title": "Hevy sync fails with \"Couldn't read Hevy's response\" when any routine has a set with no weight or reps (incl. rep-range…"
+    },
     {
       "n": 81,
       "opened": "2026-12-04",
