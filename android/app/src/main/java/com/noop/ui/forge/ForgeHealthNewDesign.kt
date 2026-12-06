@@ -265,7 +265,12 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
         PageTitle(stringResource(area.titleRes), onBack)
         data class FocusTile(val key: String?, val label: String, val value: String, val unit: String, val values: List<Double>)
         val units = com.noop.ui.UnitPrefs.system(context)
-        val tiles = series.map { (m, points) ->
+        // On the heart page a vital the Health tab already shows as a tile is not shown twice (owner, 2026-12-06,
+        // as iOS `ForgeFocusView.tiles`); it returns once the wearer takes that tile off, so nothing is out of reach.
+        val onHealth = if (area == FocusArea.Vitals)
+            (VitalTilePrefs.chosen(context) ?: listOf("hrv", "rhr", "spo2", "resp", "skin")).take(VitalTilePrefs.MAX).toSet()
+        else emptySet()
+        val tiles = series.filter { (m, _) -> VITAL_TILE_FOR_MEASURE[m.key]?.let { it !in onHealth } ?: true }.map { (m, points) ->
             val v = points.map { it.second }
             // Steps have no older figure to stand in for today's (DX23876/noop#63).
             val figure = if (m.key == "steps" && !com.noop.ui.isRunningDay(points.last().first)) noData else focusValue(v.last(), m, units)
@@ -291,7 +296,7 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
                     // A lone last tile takes the whole row (iOS `ForgeFocusView`, design review 2026-11-28).
                 }
             }
-        } else if (area.measures().isNotEmpty()) {
+        } else if (area.measures().isNotEmpty() && series.isEmpty()) {
             Text(stringResource(R.string.forge_fo_none), style = Forge.type.body, color = Forge.sceneInk.secondary,
                  modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
         }
@@ -455,3 +460,6 @@ internal val CATALOG_VITAL_PAGES = mapOf("hrv" to "hrv", "rhr" to "rhr", "resp_r
     "spo2" to "spo2", "vo2max_est" to "vo2max_est", "steps" to "steps_est", "fitness_age" to "fitness_age",
     "vitality" to "vitality", "recovery" to "recovery", "strain" to "strain", "sleep_performance" to "rest",
     "active_kcal" to "active_kcal")
+
+/** The Health tab tile (`VitalTilePrefs` keys) that shows a focus page's measure key. */
+private val VITAL_TILE_FOR_MEASURE = mapOf("hrv" to "hrv", "rhr" to "rhr", "spo2" to "spo2", "resp_rate" to "resp", "skin_temp" to "skin")
