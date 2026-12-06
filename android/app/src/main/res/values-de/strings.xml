@@ -4146,6 +4146,7 @@
     <string name="forge_momentum_empty">Keine Warnung jetzt.</string>
     <string name="forge_momentum_quiet">Die Dynamik bleibt ruhig, wenn nichts Wertes passiert. Trage den Strap und protokolliere deinen Tag, dann wird alles aufgezeichnet.</string>
     <string name="forge_momentum_hide">Diese Meldung für heute ausblenden</string>
+    <string name="forge_momentum_swipe_hint">Nach links wischen blendet das für heute aus.</string>
     <string name="forge_momentum_unavailable">Momentum ist gerade nicht verfügbar.</string>
     <string name="forge_momentum_hide_failed">Die Nachricht konnte nicht ausgeblendet werden. Versuche es erneut.</string>
     <string name="forge_backup_inputs_unavailable">Es wurde keine Sicherung erstellt, weil deine Einträge nicht vollständig gelesen werden konnten. Bitte versuche es erneut.</string>

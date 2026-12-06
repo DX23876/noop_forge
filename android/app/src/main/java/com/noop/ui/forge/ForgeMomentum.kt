@@ -35,6 +35,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
@@ -171,6 +173,7 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
                             scope.launch { withContext(Dispatchers.IO) { CoreMomentum.hideOnTile(context, m.kind) } }
                         })
                     }
+                    MomentumSwipeHint()
                 }
             }
         }
@@ -258,6 +261,7 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
 @Composable
 private fun MomentumTileRow(m: CoreMomentum.Message, amber: androidx.compose.ui.graphics.Color, onHide: () -> Unit) {
     val colors = Forge.colors
+    val context = LocalContext.current
     val tint = when (m.tone) {
         "positive" -> colors.charge
         "caution" -> colors.effort
@@ -267,7 +271,10 @@ private fun MomentumTileRow(m: CoreMomentum.Message, amber: androidx.compose.ui.
     androidx.compose.runtime.key(m.kind) {
         val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
             confirmValueChange = { value ->
-                if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) onHide()
+                if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) {
+                    MomentumSwipeHintState.markSeen(context)
+                    onHide()
+                }
                 value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
             },
         )
@@ -285,5 +292,35 @@ private fun MomentumTileRow(m: CoreMomentum.Message, amber: androidx.compose.ui.
                 }
             }
         }
+    }
+}
+
+/** Whether the wearer has swiped a Momentum card away once (iOS `MomentumSwipeHint.seenKey`). One state for the whole
+ *  process, so a swipe on the tile also quiets the line under Today's card. */
+internal object MomentumSwipeHintState {
+    private const val KEY = "forge.momentum.swipeHintSeen"
+    private var seen: androidx.compose.runtime.MutableState<Boolean>? = null
+
+    fun state(context: android.content.Context): androidx.compose.runtime.MutableState<Boolean> =
+        seen ?: mutableStateOf(com.noop.ui.NoopPrefs.of(context).getBoolean(KEY, false)).also { seen = it }
+
+    fun markSeen(context: android.content.Context) {
+        state(context).value = true
+        com.noop.ui.NoopPrefs.of(context).edit().putBoolean(KEY, true).apply()
+    }
+}
+
+/** One line under a swipeable Momentum card until the wearer has swiped one away once (owner 2026-12-06, iOS
+ *  `MomentumSwipeHint`): the swipe had no visible sign, so it was only found by accident. */
+@Composable
+internal fun MomentumSwipeHint() {
+    val context = LocalContext.current
+    if (MomentumSwipeHintState.state(context).value) return
+    val colors = Forge.colors
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics {}) {
+        Icon(Icons.Rounded.Gesture, contentDescription = null,
+             tint = colors.textSecondary, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(ForgeMetrics.space2))
+        Text(stringResource(R.string.forge_momentum_swipe_hint), style = Forge.type.caption, color = colors.textSecondary)
     }
 }

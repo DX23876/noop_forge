@@ -349,6 +349,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                 com.noop.ui.NoopPrefs.of(context).edit().putString(TODAY_CARD_HIDDEN, raw).apply()
                 hiddenRaw = raw
                 justHidden = true
+                MomentumSwipeHintState.markSeen(context)
             }
             value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
         },
@@ -364,6 +365,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                           com.noop.ui.NoopPrefs.of(context).edit().putString(TODAY_CARD_HIDDEN, raw).apply()
                           hiddenRaw = raw
                           justHidden = true
+                          MomentumSwipeHintState.markSeen(context)
                           true
                       })
                   },
@@ -425,6 +427,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                     }
                 }
             }
+            MomentumSwipeHint()
         }
     }
     }

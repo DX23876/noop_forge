@@ -1075,6 +1075,7 @@ struct ForgeMomentumWidget: View {
                             row(m)
                         }
                     }
+                    MomentumSwipeHint()
                 }
             } else if !store.messages.isEmpty {
                 // Every row put away from the tile today: they are still on the page.

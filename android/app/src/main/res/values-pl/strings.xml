@@ -4153,6 +4153,7 @@
     <string name="forge_momentum_empty">W tej chwili nic do zgłaszania.</string>
     <string name="forge_momentum_quiet">Momentum milczy, gdy nic nie wymaga działania. Noszenie pasa i rejestrowanie dnia uzupełnia to dane.</string>
     <string name="forge_momentum_hide">Ukryj tę wiadomość na dziś</string>
+    <string name="forge_momentum_swipe_hint">Przesuń w lewo, aby ukryć to na dziś.</string>
     <string name="forge_momentum_unavailable">Momentum jest obecnie niedostępne.</string>
     <string name="forge_momentum_hide_failed">Nie udało się ukryć tej wiadomości. Spróbuj ponownie.</string>
     <string name="forge_backup_inputs_unavailable">Nie utworzono kopii zapasowej, ponieważ nie udało się odczytać wszystkich wpisów. Spróbuj ponownie.</string>

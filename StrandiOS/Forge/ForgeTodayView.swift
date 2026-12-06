@@ -1302,6 +1302,7 @@ struct ForgeTodayView: View {
                         ForEach(hints) { hint in todayHintRow(hint) }
                     }
                 }
+                MomentumSwipeHint()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // A wash of the advice's own colour from the top, so the card speaks in the same colours as the rings

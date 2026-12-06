@@ -393,6 +393,8 @@ struct MomentumSwipeToHide<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @State private var offset: CGFloat = 0
     @State private var width: CGFloat = 1
+    /// Any hide through here counts as having learnt the swipe, so `MomentumSwipeHint` stops saying it.
+    @AppStorage(MomentumSwipeHint.seenKey) private var hintSeen = false
 
     var body: some View {
         content()
@@ -420,13 +422,30 @@ struct MomentumSwipeToHide<Content: View>: View {
                     .onEnded { value in
                         if value.translation.width < -width / 3 || value.predictedEndTranslation.width < -width * 0.6 {
                             withAnimation(.snappy) { offset = -width }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { onHide() }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { hintSeen = true; onHide() }
                         } else {
                             withAnimation(.snappy) { offset = 0 }
                         }
                     }
             )
-            .accessibilityAction(named: Text("Hide this message for today")) { onHide() }
+            .accessibilityAction(named: Text("Hide this message for today")) { hintSeen = true; onHide() }
+    }
+}
+
+/// One line under a swipeable Momentum card until the wearer has swiped one away once (owner 2026-12-06): the swipe
+/// had no visible sign, so it was only found by accident. The long press offers the same and stays unmentioned.
+struct MomentumSwipeHint: View {
+    static let seenKey = "forge.momentum.swipeHintSeen"
+    @AppStorage(MomentumSwipeHint.seenKey) private var seen = false
+
+    var body: some View {
+        if !seen {
+            Label("Swipe left to hide this for today.", systemImage: "hand.draw")
+                .font(StrandFont.caption)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+        }
     }
 }
 

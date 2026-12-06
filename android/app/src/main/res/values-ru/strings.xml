@@ -4038,6 +4038,7 @@
     <string name="forge_momentum_empty">Ничего нет для опознавания сейчас</string>
     <string name="forge_momentum_quiet">Момент стабильности проявляется только при наличии значимых действий. Носите ремешок и фиксируйте свой день — это уже будет отражено.</string>
     <string name="forge_momentum_hide">Скрыть это сообщение сегодня</string>
+    <string name="forge_momentum_swipe_hint">Смахните влево, чтобы скрыть это на сегодня.</string>
     <string name="forge_momentum_unavailable">Momentum сейчас недоступен.</string>
     <string name="forge_momentum_hide_failed">Не удалось скрыть это сообщение. Попробуйте ещё раз.</string>
     <string name="forge_backup_inputs_unavailable">Резервная копия не создана: не удалось полностью прочитать ваши записи. Попробуйте ещё раз.</string>
