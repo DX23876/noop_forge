@@ -124,7 +124,7 @@ struct WatchTrainingView: View {
                                    symbol: planned.symbol, color: ForgeWatchPalette.training, kind: .routine(routine)))
             case .cardio(let sport):
                 items.append(.init(id: "planned-" + planned.id, title: planned.title, subtitle: subtitle,
-                                   symbol: sport.symbol, color: ForgeWatchPalette.effort, kind: .cardio(sport)))
+                                   symbol: sport.symbol, color: ForgeWatchPalette.training, kind: .cardio(sport)))
             case .unavailable:
                 items.append(.init(id: "planned-" + planned.id, title: planned.title,
                                    subtitle: String(localized: "Start it on your iPhone"), symbol: planned.symbol,
@@ -134,7 +134,7 @@ struct WatchTrainingView: View {
         for sport in WatchSportListStore.shared.sports(link) {
             items.append(.init(id: sport.id, title: sport.name,
                                subtitle: sport.isOutdoor ? String(localized: "Outdoor") : String(localized: "Indoor"),
-                               symbol: sport.symbol, color: ForgeWatchPalette.effort, kind: .cardio(sport)))
+                               symbol: sport.symbol, color: ForgeWatchPalette.training, kind: .cardio(sport)))
         }
         items.append(.init(id: "free", title: String(localized: "Free strength"),
                            subtitle: link.trainingPack == nil

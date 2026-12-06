@@ -26,7 +26,7 @@ struct WatchPickerItem: Identifiable {
 /// rising from the bottom and the Start button in the middle of the bottom row.
 struct WatchPickerPage<Leading: View>: View {
     /// A row's height while the list moves.
-    static var compactHeight: CGFloat { 52 }
+    static var compactHeight: CGFloat { 80 }
 
     let item: WatchPickerItem
     /// The height of the time and the buttons above the page, kept clear.
@@ -48,20 +48,20 @@ struct WatchPickerPage<Leading: View>: View {
     }
 
     private var row: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Image(systemName: item.symbol)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(item.color)
-                .frame(width: 38, height: 38)
+                .frame(width: 60, height: 60)
                 .background(item.color.opacity(0.2), in: Circle())
             Text(item.title)
-                .font(.system(.headline, design: .rounded, weight: .semibold))
+                .font(.system(.title3, design: .rounded, weight: .semibold))
                 .foregroundStyle(ForgeWatchPalette.primaryText)
                 .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 22)
-        .opacity(focused ? 1 : 0.55)
+        .padding(.horizontal, 18)
+        .opacity(focused ? 1 : 0.6)
         .scaleEffect(focused ? 1 : 0.92)
     }
 
