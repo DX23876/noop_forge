@@ -84,6 +84,8 @@ public enum ForgeWatchPalette {
         public static let value = SwiftUI.Font.system(.title3, design: .rounded).weight(.semibold).monospacedDigit()
         public static let label = SwiftUI.Font.system(.footnote, design: .rounded).weight(.medium)
         public static let caption = SwiftUI.Font.system(.caption2, design: .rounded)
+        /// The tiny marker inside a complication ("cal" under a calibrating score).
+        public static let complicationCaption = SwiftUI.Font.system(size: 8, weight: .semibold, design: .rounded)
         public static let unit = SwiftUI.Font.system(.footnote, design: .rounded).weight(.semibold)
     }
 }

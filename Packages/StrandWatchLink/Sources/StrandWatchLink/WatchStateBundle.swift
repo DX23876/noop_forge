@@ -352,6 +352,8 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
     public func headlineDiffers(from other: WatchStateBundle?) -> Bool {
         guard let other else { return true }
         return scoreSnapshot != other.scoreSnapshot || hydration?.totalMl != other.hydration?.totalMl
-            || nextSession != other.nextSession || day != other.day
+            || nextSession != other.nextSession || day != other.day || goals != other.goals
+            || fitness != other.fitness || stressTrace?.lastValue != other.stressTrace?.lastValue
+            || sleepNight != other.sleepNight
     }
 }
