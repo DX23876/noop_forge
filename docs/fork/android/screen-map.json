@@ -28,7 +28,7 @@
     },
     "food": {
       "ios": ["StrandiOS/Forge/Food/**"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeFood*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeFood*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeDiet*.kt"]
     },
     "goals": {
       "ios": ["Strand/Screens/Goals/**", "Strand/Screens/Goal*.swift", "Strand/Screens/MilestoneEditorSheet.swift"],
