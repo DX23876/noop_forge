@@ -8662,4 +8662,33 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="log_build_partial">Il registro è pronto, ma una parte del database non ha risposto in tempo e manca.</string>
     <string name="project_report_log_failed">La segnalazione è arrivata. Il registro no: era troppo grande o il servizio l\'ha rifiutato.</string>
     <string name="forge_vd_history">Andamento storico</string>
+    <string name="forge_hc_disconnect">Disconnetti Health Connect</string>
+    <string name="forge_hc_disconnect_title">Disconnettere Health Connect?</string>
+    <string name="forge_hc_disconnect_body">NOOP smette subito di leggere e scrivere e restituisce i suoi permessi di Health Connect. Ciò che è già in Health Connect e in NOOP resta. Puoi ricollegarti quando vuoi.</string>
+    <string name="forge_hc_disconnected">Health Connect disconnesso</string>
+    <string name="forge_hc_disconnect_partial">Lettura e scrittura sono ferme. Revoca i permessi rimanenti nelle impostazioni di Health Connect.</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">Oggi, %1$s</string>
+    <string name="journal_head_yesterday">Ieri, %1$s</string>
+    <string name="journal_head_tomorrow">Domani, %1$s</string>
+    <string name="journal_head_all_done">Tutto fatto</string>
+    <string name="journal_head_nothing_tracked">Nessuna domanda attiva</string>
+    <string name="journal_head_streak">%1$d di fila</string>
+    <string name="journal_head_same_as_before">Come il giorno prima</string>
+    <string name="journal_head_group_open">%1$s, tutte le %2$d con risposta. Apri.</string>
+    <string name="journal_head_fold">Comprimi %1$s</string>
+    <string name="journal_head_n_of_m">%1$d di %2$d con risposta</string>
+    <string name="journal_head_percent">%1$d per cento con risposta</string>
+    <string name="journal_head_yes">Sì</string>
+    <string name="journal_head_no">No</string>
+    <plurals name="journal_head_left">
+        <item quantity="one">Ne manca %1$d</item>
+        <item quantity="many">Ne mancano %1$d</item>
+        <item quantity="other">Ne mancano %1$d</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="one">%1$d risposta ripresa dal giorno prima</item>
+        <item quantity="many">%1$d risposte riprese dal giorno prima</item>
+        <item quantity="other">%1$d risposte riprese dal giorno prima</item>
+    </plurals>
 </resources>

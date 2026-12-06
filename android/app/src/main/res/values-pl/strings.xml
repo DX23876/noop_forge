@@ -8762,4 +8762,35 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="log_build_partial">Dziennik jest gotowy, ale część bazy danych nie odpowiedziała na czas i jej w nim brakuje.</string>
     <string name="project_report_log_failed">Zgłoszenie dotarło. Dziennik nie: był za duży albo usługa go odrzuciła.</string>
     <string name="forge_vd_history">Historia</string>
+    <string name="forge_hc_disconnect">Odłącz Health Connect</string>
+    <string name="forge_hc_disconnect_title">Odłączyć Health Connect?</string>
+    <string name="forge_hc_disconnect_body">NOOP od razu przestaje odczytywać i zapisywać oraz oddaje swoje uprawnienia Health Connect. To, co już jest w Health Connect i w NOOP, zostaje. Możesz połączyć się ponownie w każdej chwili.</string>
+    <string name="forge_hc_disconnected">Odłączono Health Connect</string>
+    <string name="forge_hc_disconnect_partial">Odczyt i zapis zatrzymane. Pozostałe uprawnienia cofniesz w ustawieniach Health Connect.</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">Dzisiaj %1$s</string>
+    <string name="journal_head_yesterday">Wczoraj %1$s</string>
+    <string name="journal_head_tomorrow">Jutro %1$s</string>
+    <string name="journal_head_all_done">Wszystko gotowe</string>
+    <string name="journal_head_nothing_tracked">Brak aktywnych pytań</string>
+    <string name="journal_head_streak">%1$d z rzędu</string>
+    <string name="journal_head_same_as_before">Jak poprzedniego dnia</string>
+    <string name="journal_head_group_open">%1$s, wszystkie %2$d z odpowiedzią. Otwórz.</string>
+    <string name="journal_head_fold">Zwiń %1$s</string>
+    <string name="journal_head_n_of_m">%1$d z %2$d z odpowiedzią</string>
+    <string name="journal_head_percent">Odpowiedziano: %1$d%%</string>
+    <string name="journal_head_yes">Tak</string>
+    <string name="journal_head_no">Nie</string>
+    <plurals name="journal_head_left">
+        <item quantity="one">Została %1$d</item>
+        <item quantity="few">Zostały %1$d</item>
+        <item quantity="many">Zostało %1$d</item>
+        <item quantity="other">Zostało %1$d</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="one">Przeniesiono %1$d odpowiedź z poprzedniego dnia</item>
+        <item quantity="few">Przeniesiono %1$d odpowiedzi z poprzedniego dnia</item>
+        <item quantity="many">Przeniesiono %1$d odpowiedzi z poprzedniego dnia</item>
+        <item quantity="other">Przeniesiono %1$d odpowiedzi z poprzedniego dnia</item>
+    </plurals>
 </resources>

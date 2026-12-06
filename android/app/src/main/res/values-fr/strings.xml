@@ -8694,4 +8694,33 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="log_build_partial">Le journal est prêt, mais une partie de la base de données n’a pas répondu à temps et y manque.</string>
     <string name="project_report_log_failed">Le signalement est arrivé. Le journal non : il était trop volumineux ou le service l\'a refusé.</string>
     <string name="forge_vd_history">Évolution historique</string>
+    <string name="forge_hc_disconnect">Déconnecter Health Connect</string>
+    <string name="forge_hc_disconnect_title">Déconnecter Health Connect ?</string>
+    <string name="forge_hc_disconnect_body">NOOP arrête aussitôt de lire et d’écrire et rend ses autorisations Health Connect. Ce qui est déjà dans Health Connect et dans NOOP reste. Tu peux te reconnecter à tout moment.</string>
+    <string name="forge_hc_disconnected">Health Connect déconnecté</string>
+    <string name="forge_hc_disconnect_partial">La lecture et l’écriture sont arrêtées. Retire les autorisations restantes dans les réglages de Health Connect.</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">Aujourd\'hui, %1$s</string>
+    <string name="journal_head_yesterday">Hier, %1$s</string>
+    <string name="journal_head_tomorrow">Demain, %1$s</string>
+    <string name="journal_head_all_done">Tout est fait</string>
+    <string name="journal_head_nothing_tracked">Aucune question active</string>
+    <string name="journal_head_streak">%1$d de suite</string>
+    <string name="journal_head_same_as_before">Comme la veille</string>
+    <string name="journal_head_group_open">%1$s, les %2$d répondues. Ouvrir.</string>
+    <string name="journal_head_fold">Replier %1$s</string>
+    <string name="journal_head_n_of_m">%1$d sur %2$d répondues</string>
+    <string name="journal_head_percent">%1$d pour cent répondu</string>
+    <string name="journal_head_yes">Oui</string>
+    <string name="journal_head_no">Non</string>
+    <plurals name="journal_head_left">
+        <item quantity="one">%1$d restante</item>
+        <item quantity="many">%1$d restantes</item>
+        <item quantity="other">%1$d restantes</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="one">%1$d réponse reprise de la veille</item>
+        <item quantity="many">%1$d réponses reprises de la veille</item>
+        <item quantity="other">%1$d réponses reprises de la veille</item>
+    </plurals>
 </resources>

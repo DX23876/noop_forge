@@ -192,6 +192,9 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
     // #322: the selected day's native numeric values (question -> value), drives the numeric fields.
     var dayNumeric by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     var preFilledFromYesterday by remember { mutableStateOf(false) }
+    // The Forge journal head's stored-row reads: the week strip, the days with an answer and the day before
+    // the shown one. Derived from the same native rows the load below already reads, so no extra query.
+    var journalHead by remember { mutableStateOf(com.noop.ui.forge.JournalHeadData()) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // #322: the v2 catalog (rename + numeric type + group + order), folding the legacy custom/hidden
@@ -265,6 +268,26 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
             preFilledFromYesterday = false
         }
         dayAnswers = answers
+        // Native rows only, as on iOS: imported WHOOP days do not fill the strip or count toward the run.
+        val shownDay = LocalDate.parse(key)
+        val weekFrom = journalDayKey(JOURNAL_BACKFILL_DAYS.toLong())
+        val weekTo = journalDayKey(-1L)
+        val weekAnswered = native.filter { it.day in weekFrom..weekTo }
+            .groupBy({ it.day }, { it.question }).mapValues { it.value.toSet() }.toMutableMap()
+        val answeredDays = native.map { it.day }.toMutableSet()
+        // A pre-fill above wrote today's rows after `native` was read.
+        if (preFilledFromYesterday) {
+            weekAnswered[key] = answers.keys
+            answeredDays.add(key)
+        }
+        val before = shownDay.minusDays(1).toString()
+        val beforeRows = native.filter { it.day == before }
+        journalHead = com.noop.ui.forge.JournalHeadData(
+            weekAnswered = weekAnswered,
+            answeredDays = answeredDays,
+            previousAnswers = beforeRows.associate { it.question to it.answeredYes },
+            previousNumbers = beforeRows.filter { it.numericValue != null }.associate { it.question to it.numericValue!! },
+        )
         journalLoaded = true
     }
 
@@ -394,6 +417,23 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}) {
             onSetKind = { q, kind -> applyCatalog(setJournalItemKind(catalogItems, q, kind)) },
             onRemoveQuestion = { q -> applyCatalog(removeJournalItem(catalogItems, q)) },
             onRestoreQuestion = { q -> applyCatalog(restoreJournalItem(catalogItems, q)) },
+            head = journalHead,
+            onFill = { day, fillAnswers, fillNumbers ->
+                scope.launch {
+                    // A number writes answeredYes=true with its value, like the numeric field does.
+                    val rows = fillAnswers.map { (q, yes) -> JournalEntry(JOURNAL_DEVICE_ID, day, q, yes) } +
+                        fillNumbers.map { (q, v) -> JournalEntry(JOURNAL_DEVICE_ID, day, q, answeredYes = true, numericValue = v) }
+                    vm.repo.upsertJournal(rows)
+                    com.noop.notif.JournalReminder.noteLogged(ctx, day)
+                    journalSeq++
+                }
+            },
+            onUndoFill = { day, questions ->
+                scope.launch {
+                    questions.forEach { vm.repo.deleteJournalEntry(JOURNAL_DEVICE_ID, day, it) }
+                    journalSeq++
+                }
+            },
         )
         }
 

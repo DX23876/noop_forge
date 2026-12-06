@@ -8709,4 +8709,31 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="log_build_partial">Das Protokoll ist fertig. Ein Teil der Datenbank hat aber nicht rechtzeitig geantwortet und fehlt darin.</string>
     <string name="project_report_log_failed">Die Meldung ist angekommen. Das Protokoll nicht: Es war zu groß, oder der Dienst hat es abgelehnt.</string>
     <string name="forge_vd_history">Historischer Verlauf</string>
+    <string name="forge_hc_disconnect">Health Connect trennen</string>
+    <string name="forge_hc_disconnect_title">Health Connect trennen?</string>
+    <string name="forge_hc_disconnect_body">NOOP hört sofort auf zu lesen und zu schreiben und gibt seine Health-Connect-Berechtigungen zurück. Was schon in Health Connect und in NOOP ist, bleibt. Du kannst dich jederzeit wieder verbinden.</string>
+    <string name="forge_hc_disconnected">Health Connect getrennt</string>
+    <string name="forge_hc_disconnect_partial">Lesen und Schreiben sind gestoppt. Die übrigen Berechtigungen nimmst du in den Einstellungen von Health Connect zurück.</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">Heute, %1$s</string>
+    <string name="journal_head_yesterday">Gestern, %1$s</string>
+    <string name="journal_head_tomorrow">Morgen, %1$s</string>
+    <string name="journal_head_all_done">Alles erledigt</string>
+    <string name="journal_head_nothing_tracked">Keine Fragen aktiv</string>
+    <string name="journal_head_streak">%1$d in Folge</string>
+    <string name="journal_head_same_as_before">Wie am Vortag</string>
+    <string name="journal_head_group_open">%1$s, alle %2$d beantwortet. Öffnen.</string>
+    <string name="journal_head_fold">%1$s einklappen</string>
+    <string name="journal_head_n_of_m">%1$d von %2$d beantwortet</string>
+    <string name="journal_head_percent">%1$d Prozent beantwortet</string>
+    <string name="journal_head_yes">Ja</string>
+    <string name="journal_head_no">Nein</string>
+    <plurals name="journal_head_left">
+        <item quantity="one">%1$d offen</item>
+        <item quantity="other">%1$d offen</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="one">%1$d vom Vortag übernommen</item>
+        <item quantity="other">%1$d vom Vortag übernommen</item>
+    </plurals>
 </resources>

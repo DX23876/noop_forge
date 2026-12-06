@@ -8736,4 +8736,31 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="log_build_partial">The log is ready, but part of the database did not answer in time and is missing from it.</string>
     <string name="project_report_log_failed">The report arrived. The log did not: it was too large, or the service refused it.</string>
     <string name="forge_vd_history">Historical trend</string>
+    <string name="forge_hc_disconnect">Disconnect Health Connect</string>
+    <string name="forge_hc_disconnect_title">Disconnect Health Connect?</string>
+    <string name="forge_hc_disconnect_body">NOOP stops reading and writing at once and gives back its Health Connect permissions. What is already in Health Connect and in NOOP stays. You can connect again any time.</string>
+    <string name="forge_hc_disconnected">Health Connect disconnected</string>
+    <string name="forge_hc_disconnect_partial">Reading and writing stopped. Take back the remaining permissions in Health Connect’s own settings.</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">Today, %1$s</string>
+    <string name="journal_head_yesterday">Yesterday, %1$s</string>
+    <string name="journal_head_tomorrow">Tomorrow, %1$s</string>
+    <string name="journal_head_all_done">All done</string>
+    <string name="journal_head_nothing_tracked">Nothing tracked</string>
+    <string name="journal_head_streak">%1$d in a row</string>
+    <string name="journal_head_same_as_before">Same as the day before</string>
+    <string name="journal_head_group_open">%1$s, all %2$d answered. Open.</string>
+    <string name="journal_head_fold">Fold %1$s</string>
+    <string name="journal_head_n_of_m">%1$d of %2$d answered</string>
+    <string name="journal_head_percent">%1$d percent answered</string>
+    <string name="journal_head_yes">Yes</string>
+    <string name="journal_head_no">No</string>
+    <plurals name="journal_head_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="one">Filled %1$d from the day before</item>
+        <item quantity="other">Filled %1$d from the day before</item>
+    </plurals>
 </resources>

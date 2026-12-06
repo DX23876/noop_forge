@@ -8722,4 +8722,35 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="log_build_partial">Журнал готов, но часть базы данных не ответила вовремя и в него не вошла.</string>
     <string name="project_report_log_failed">Сообщение дошло. Журнал нет: он был слишком большим или сервис его отклонил.</string>
     <string name="forge_vd_history">История</string>
+    <string name="forge_hc_disconnect">Отключить Health Connect</string>
+    <string name="forge_hc_disconnect_title">Отключить Health Connect?</string>
+    <string name="forge_hc_disconnect_body">NOOP сразу перестаёт читать и записывать данные и возвращает свои разрешения Health Connect. То, что уже есть в Health Connect и в NOOP, остаётся. Подключиться снова можно в любой момент.</string>
+    <string name="forge_hc_disconnected">Health Connect отключён</string>
+    <string name="forge_hc_disconnect_partial">Чтение и запись остановлены. Оставшиеся разрешения отзовите в настройках Health Connect.</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">Сегодня, %1$s</string>
+    <string name="journal_head_yesterday">Вчера, %1$s</string>
+    <string name="journal_head_tomorrow">Завтра, %1$s</string>
+    <string name="journal_head_all_done">Всё готово</string>
+    <string name="journal_head_nothing_tracked">Нет активных вопросов</string>
+    <string name="journal_head_streak">%1$d подряд</string>
+    <string name="journal_head_same_as_before">Как накануне</string>
+    <string name="journal_head_group_open">%1$s, все %2$d с ответом. Открыть.</string>
+    <string name="journal_head_fold">Свернуть %1$s</string>
+    <string name="journal_head_n_of_m">Отвечено %1$d из %2$d</string>
+    <string name="journal_head_percent">Отвечено: %1$d%%</string>
+    <string name="journal_head_yes">Да</string>
+    <string name="journal_head_no">Нет</string>
+    <plurals name="journal_head_left">
+        <item quantity="one">Остался %1$d</item>
+        <item quantity="few">Осталось %1$d</item>
+        <item quantity="many">Осталось %1$d</item>
+        <item quantity="other">Осталось %1$d</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="one">Перенесён %1$d ответ с предыдущего дня</item>
+        <item quantity="few">Перенесено %1$d ответа с предыдущего дня</item>
+        <item quantity="many">Перенесено %1$d ответов с предыдущего дня</item>
+        <item quantity="other">Перенесено %1$d ответа с предыдущего дня</item>
+    </plurals>
 </resources>

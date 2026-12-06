@@ -34,6 +34,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.data.JournalEntry
+import com.noop.ui.forge.ForgeJournalGroupBlock
+import com.noop.ui.forge.ForgeJournalHead
+import com.noop.ui.forge.JournalHeadData
+import com.noop.ui.forge.JournalUndoToast
+import com.noop.ui.forge.journalFilledLabel
 import java.time.LocalDate
 
 // MARK: - Native journal logging (pure helpers + the Insights logging card)
@@ -179,11 +184,45 @@ fun JournalLogCard(
     onSetKind: (String, JournalKind) -> Unit = { _, _ -> },
     onRemoveQuestion: (String) -> Unit = {},
     onRestoreQuestion: (String) -> Unit = {},
+    // The Forge head's data (week, run of days, the day before); null keeps the original header and day chips.
+    head: JournalHeadData? = null,
+    // "Same as the day before" and its undo: the day key the fill was made on, so an undo after a day
+    // switch still clears the right rows.
+    onFill: (String, Map<String, Boolean>, Map<String, Double>) -> Unit = { _, _, _ -> },
+    onUndoFill: (String, List<String>) -> Unit = { _, _ -> },
 ) {
     var editing by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<JournalCatalogItem?>(null) }
+    // Finished groups the wearer opened again; a finished group otherwise folds to one line.
+    var unfolded by remember { mutableStateOf(emptySet<JournalGroup>()) }
+    var lastFill by remember { mutableStateOf<JournalFillUndo?>(null) }
+    val forgeHead = head != null && !editing
+    // The notice lasts eight seconds, unless a newer fill replaces it first.
+    LaunchedEffect(lastFill) {
+        val shown = lastFill ?: return@LaunchedEffect
+        kotlinx.coroutines.delay(8_000)
+        if (lastFill === shown) lastFill = null
+    }
 
+    Box {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        if (forgeHead) {
+            ForgeJournalHead(
+                items = items,
+                answers = answers,
+                numericAnswers = numericAnswers,
+                dayOffset = dayOffset,
+                onDayOffset = onDayOffset,
+                data = head!!,
+                weekOffsets = remember { (JOURNAL_BACKFILL_DAYS.toLong() downTo -1L).toList() },
+                onEdit = { editing = true },
+                onFill = { fillAnswers, fillNumbers ->
+                    val day = journalDayKey(dayOffset)
+                    onFill(day, fillAnswers, fillNumbers)
+                    lastFill = JournalFillUndo(day, fillAnswers.keys.toList() + fillNumbers.keys.toList())
+                },
+            )
+        } else {
         // Header: title/overline on the left, the Tomorrow/Today/Yesterday toggle (or Edit/Done) on the right.
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
@@ -225,22 +264,45 @@ fun JournalLogCard(
                 }
             }
         }
+        }
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    stringResource(when {
-                        editing -> R.string.journal_help_editing
-                        dayOffset == -1L -> R.string.journal_help_tomorrow
-                        else -> R.string.journal_help_default
-                    }),
-                    style = NoopType.footnote,
-                    color = Palette.textTertiary,
-                )
+                // With the Forge head the standing attribution note moves below the questions.
+                if (!forgeHead || dayOffset == -1L) {
+                    Text(
+                        stringResource(when {
+                            editing -> R.string.journal_help_editing
+                            dayOffset == -1L -> R.string.journal_help_tomorrow
+                            else -> R.string.journal_help_default
+                        }),
+                        style = NoopType.footnote,
+                        color = Palette.textTertiary,
+                    )
+                }
                 // Grouped, collapsible blocks in the fixed display order. Empty groups hide outside edit.
                 JournalGroup.displayOrder.forEach { group ->
                     val groupItems = items.filter { it.group == group }
                         .sortedWith(compareBy({ it.sortIndex }, { it.display }))
-                    if (groupItems.isNotEmpty() || editing) {
+                    if (forgeHead) {
+                        ForgeJournalGroupBlock(
+                            group = group,
+                            items = groupItems,
+                            answers = answers,
+                            numericAnswers = numericAnswers,
+                            unfolded = group in unfolded,
+                            onUnfold = { unfolded = unfolded + group },
+                            onFold = { unfolded = unfolded - group },
+                            onAnswer = { q, yes -> if (answers[q] == yes) onClear(q) else onAnswer(q, yes) },
+                            numericField = { item ->
+                                JournalNumericField(
+                                    item = item,
+                                    value = numericAnswers[item.canonical],
+                                    onCommit = { onNumeric(item.canonical, it) },
+                                    onClear = { onClear(item.canonical) },
+                                )
+                            },
+                        )
+                    } else if (groupItems.isNotEmpty() || editing) {
                         JournalGroupBlock(
                             group = group,
                             items = groupItems,
@@ -260,8 +322,23 @@ fun JournalLogCard(
                 }
                 JournalDivider()
                 JournalAddRow(onAddCustom = onAddCustom)
+                if (forgeHead && dayOffset != -1L) {
+                    Text(
+                        stringResource(R.string.journal_help_default),
+                        style = NoopType.caption,
+                        color = Palette.textTertiary,
+                    )
+                }
             }
         }
+    }
+    lastFill?.let { fill ->
+        JournalUndoToast(
+            label = journalFilledLabel(fill.questions.size),
+            onUndo = { lastFill = null; onUndoFill(fill.day, fill.questions) },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Metrics.gap),
+        )
+    }
     }
 
     renaming?.let { item ->
@@ -272,6 +349,9 @@ fun JournalLogCard(
         )
     }
 }
+
+/** The last "same as the day before", kept for its undo notice. */
+private class JournalFillUndo(val day: String, val questions: List<String>)
 
 /** One collapsible group of journal items. Header shows the group title + count + a collapse chevron. */
 @Composable

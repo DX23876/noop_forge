@@ -59,21 +59,33 @@ struct JournalDayRing: View {
 
     let segments: [Segment]
     var size: CGFloat = 76
+    /// Up to this many questions each gets its own segment.
+    static let segmentLimit = 24
 
     var body: some View {
         let count = max(1, segments.count)
         let gap = segments.count > 1 ? min(0.012, 0.3 / Double(count)) : 0
+        let done = segments.filter(\.answered).count
         ZStack {
-            ForEach(Array(segments.enumerated()), id: \.element.id) { index, segment in
-                let start = Double(index) / Double(count) + gap / 2
-                let end = Double(index + 1) / Double(count) - gap / 2
+            if segments.count <= Self.segmentLimit {
+                ForEach(Array(segments.enumerated()), id: \.element.id) { index, segment in
+                    let start = Double(index) / Double(count) + gap / 2
+                    let end = Double(index + 1) / Double(count) - gap / 2
+                    Circle()
+                        .trim(from: start, to: max(start, end))
+                        .stroke(segment.answered ? segment.tint : StrandPalette.hairline,
+                                style: StrokeStyle(lineWidth: 7, lineCap: .butt))
+                        .rotationEffect(.degrees(-90))
+                }
+            } else {
+                // Past a few dozen questions the segments shrink to a dashed hairline (a real store tracks 78), so
+                // the ring shows one continuous share answered instead.
+                Circle().stroke(StrandPalette.hairline, lineWidth: 7)
                 Circle()
-                    .trim(from: start, to: max(start, end))
-                    .stroke(segment.answered ? segment.tint : StrandPalette.hairline,
-                            style: StrokeStyle(lineWidth: 7, lineCap: .butt))
+                    .trim(from: 0, to: Double(done) / Double(count))
+                    .stroke(StrandPalette.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
-            let done = segments.filter(\.answered).count
             Text(verbatim: "\(done)/\(segments.count)")
                 .font(StrandFont.footnote.monospacedDigit())
                 .foregroundStyle(StrandPalette.textSecondary)

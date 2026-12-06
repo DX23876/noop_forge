@@ -8625,4 +8625,29 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="log_build_partial">日志已就绪，但部分数据库未及时响应，因此缺失。</string>
     <string name="project_report_log_failed">报告已送达。日志没有：它太大，或者服务拒收了。</string>
     <string name="forge_vd_history">历史趋势</string>
+    <string name="forge_hc_disconnect">断开 Health Connect</string>
+    <string name="forge_hc_disconnect_title">要断开 Health Connect 吗？</string>
+    <string name="forge_hc_disconnect_body">NOOP 会立即停止读取和写入，并交还其 Health Connect 权限。Health Connect 和 NOOP 中已有的数据会保留。你可以随时重新连接。</string>
+    <string name="forge_hc_disconnected">已断开 Health Connect</string>
+    <string name="forge_hc_disconnect_partial">读取和写入已停止。请在 Health Connect 自己的设置中收回剩余权限。</string>
+    <!-- Journal head (Forge) -->
+    <string name="journal_head_today">今日%1$s</string>
+    <string name="journal_head_yesterday">昨天%1$s</string>
+    <string name="journal_head_tomorrow">明天%1$s</string>
+    <string name="journal_head_all_done">全部完成</string>
+    <string name="journal_head_nothing_tracked">没有启用的问题</string>
+    <string name="journal_head_streak">连续 %1$d 天</string>
+    <string name="journal_head_same_as_before">同前一天</string>
+    <string name="journal_head_group_open">%1$s，%2$d 项均已回答。打开。</string>
+    <string name="journal_head_fold">收起%1$s</string>
+    <string name="journal_head_n_of_m">已回答 %1$d/%2$d</string>
+    <string name="journal_head_percent">已回答 %1$d%%</string>
+    <string name="journal_head_yes">是</string>
+    <string name="journal_head_no">否</string>
+    <plurals name="journal_head_left">
+        <item quantity="other">还剩 %1$d 项</item>
+    </plurals>
+    <plurals name="journal_head_filled">
+        <item quantity="other">已沿用前一天的 %1$d 项</item>
+    </plurals>
 </resources>
