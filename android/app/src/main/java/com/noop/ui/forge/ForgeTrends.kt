@@ -193,7 +193,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             listOf(
-                Triple(CoreRead.Metric.Hrv, R.string.forge_tr_hrv to R.string.forge_unit_ms, colors.accent),
+                Triple(CoreRead.Metric.Hrv, R.string.today_card_hrv to R.string.forge_unit_ms, colors.accent),
                 Triple(CoreRead.Metric.RestingHr, R.string.forge_tr_rhr to R.string.forge_unit_bpm, colors.heart),
             ).forEach { (metric, names, tint) ->
                 val pts = window(metric)
