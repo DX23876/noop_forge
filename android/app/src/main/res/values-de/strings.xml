@@ -4718,6 +4718,7 @@
     <string name="forge_qa_battery">Akku</string>
     <string name="forge_qa_live_hr">Live-HF</string>
     <string name="forge_qa_start_workout">Workout starten</string>
+    <string name="forge_tr_start_training">Training starten</string>
     <string name="forge_qa_log_journal">Tagebuch erfassen</string>
     <string name="forge_qa_breathe">Atmen</string>
     <string name="forge_qa_customize_home">Startseite anpassen</string>

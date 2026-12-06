@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.foundation.horizontalScroll
@@ -278,8 +279,12 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             }
         }
         if (s == null) return@Column
+        // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
+        if (ForgeDesign.preview && !s.hasDraft && activeWorkout == null) {
+            TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
+                              onLive = { page = TrainingPage.Live }, onIntervals = { page = TrainingPage.Intervals })
+        }
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
-        if (ForgeDesign.preview) TrainingWeekHero(s.week, viewModel)
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
         var flagshipKey by remember { mutableIntStateOf(0) }
@@ -297,12 +302,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             // The new design starts from a row of capsules, as iOS's `startRow`: start (the shared start sheet picks
             // the activity), add one that already happened, then live heart rate. The interval timer and breathing
             // are in Tools below (design critique 2026-11-28).
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StartChip(stringResource(R.string.forge_qa_start_workout), Icons.Rounded.PlayArrow) { showAll = true }
-                StartChip(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc), Icons.Rounded.Add) { addingWorkout = true }
-                StartChip(stringResource(R.string.nav_live), Icons.Rounded.Favorite) { page = TrainingPage.Live }
-            }
             // Today's routine from the plan, ready to start, as iOS's `todayPlan`.
             // Only what is still to do: a routine already run today no longer offers its Start.
             val todayIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
@@ -330,6 +329,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
                     more.push(MoreRoute.Dest(MoreDest.Goals))
                 }
+                TrainingWeekHero(s.week, viewModel)
                 ForgeGoalsContextCard("training")
                 // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
                 guidance?.let { ForgeEnoughCard(it) }
@@ -650,6 +650,46 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
             trailing?.invoke()
         }
         content()
+    }
+}
+
+/**
+ * iOS's `startHero` (design round 2026-12-02): one flat training-orange capsule, the tab's one action, and under it a
+ * single quiet chip whose menu holds adding a session that already happened, live heart rate and the interval timer.
+ */
+@Composable
+private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onLive: () -> Unit, onIntervals: () -> Unit) {
+    val dark = Forge.colors.dark
+    val fill = if (dark) Color(0xFFFF7A00) else Color(0xFFF05A00)
+    val ink = if (dark) Color.Black else Color.White
+    var menu by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(fill, CircleShape)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart)
+                .padding(start = 12.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).background(ink.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.forge_tr_start_training), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+                 color = ink, modifier = Modifier.weight(1f))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
+        }
+        Box {
+            StartChip(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc), Icons.Rounded.Add) { menu = true }
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc)) },
+                    leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; onAdd() })
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.nav_live)) },
+                    leadingIcon = { Icon(Icons.Rounded.Favorite, null) }, onClick = { menu = false; onLive() })
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.forge_th_interval_timer)) },
+                    leadingIcon = { Icon(Icons.Rounded.Timer, null) }, onClick = { menu = false; onIntervals() })
+            }
+        }
     }
 }
 

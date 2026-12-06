@@ -4699,6 +4699,7 @@
     <string name="forge_qa_battery">Bateria</string>
     <string name="forge_qa_live_hr">FC em direto</string>
     <string name="forge_qa_start_workout">Iniciar treino</string>
+    <string name="forge_tr_start_training">Iniciar treino</string>
     <string name="forge_qa_log_journal">Registar no diário</string>
     <string name="forge_qa_breathe">Respirar</string>
     <string name="forge_qa_customize_home">Personalizar o início</string>

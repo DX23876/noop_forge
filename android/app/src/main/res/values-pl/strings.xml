@@ -4725,6 +4725,7 @@
     <string name="forge_qa_battery">Bateria</string>
     <string name="forge_qa_live_hr">HR na żywo</string>
     <string name="forge_qa_start_workout">Rozpocznij trening</string>
+    <string name="forge_tr_start_training">Rozpocznij trening</string>
     <string name="forge_qa_log_journal">Dziennik dziennika</string>
     <string name="forge_qa_breathe">Oddychać</string>
     <string name="forge_qa_customize_home">Dostosuj ekran główny</string>

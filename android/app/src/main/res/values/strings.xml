@@ -4743,6 +4743,7 @@
     <string name="forge_qa_battery">Battery</string>
     <string name="forge_qa_live_hr">Live HR</string>
     <string name="forge_qa_start_workout">Start workout</string>
+    <string name="forge_tr_start_training">Start training</string>
     <string name="forge_qa_log_journal">Log journal</string>
     <string name="forge_qa_breathe">Breathe</string>
     <string name="forge_qa_customize_home">Customize home</string>

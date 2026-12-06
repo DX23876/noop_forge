@@ -4610,6 +4610,7 @@
     <string name="forge_qa_battery">Батарея</string>
     <string name="forge_qa_live_hr">Пульс в реальном времени</string>
     <string name="forge_qa_start_workout">Начать тренировку</string>
+    <string name="forge_tr_start_training">Начать тренировку</string>
     <string name="forge_qa_log_journal">Запись в журнал</string>
     <string name="forge_qa_breathe">Дыхание</string>
     <string name="forge_qa_customize_home">Настроить главный экран</string>

@@ -4703,6 +4703,7 @@
     <string name="forge_qa_battery">Batterie</string>
     <string name="forge_qa_live_hr">FC en direct</string>
     <string name="forge_qa_start_workout">Démarrer l\'entraînement</string>
+    <string name="forge_tr_start_training">Commencer l’entraînement</string>
     <string name="forge_qa_log_journal">Enregistrer le journal</string>
     <string name="forge_qa_breathe">Respirer</string>
     <string name="forge_qa_customize_home">Personnaliser l’accueil</string>

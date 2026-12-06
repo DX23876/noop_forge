@@ -4664,6 +4664,7 @@
     <string name="forge_qa_battery">电量</string>
     <string name="forge_qa_live_hr">实时心率</string>
     <string name="forge_qa_start_workout">开始锻炼</string>
+    <string name="forge_tr_start_training">开始训练</string>
     <string name="forge_qa_log_journal">记录日志</string>
     <string name="forge_qa_breathe">呼吸</string>
     <string name="forge_qa_customize_home">自定义首页</string>
