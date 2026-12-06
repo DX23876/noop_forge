@@ -1545,7 +1545,7 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
                             Text(progressText(g), style = Forge.type.caption, color = colors.text, maxLines = 1)
                         }
                     }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    if (pair.size == 1 && shown.size > 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
