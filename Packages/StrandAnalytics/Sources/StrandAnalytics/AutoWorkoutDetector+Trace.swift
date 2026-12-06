@@ -83,7 +83,10 @@ extension AutoWorkoutDetector {
             spanStart = nil
             dipStart = nil
         }
+        var lastTs: Int? = nil
         for sample in seg {
+            if spanStart != nil, let last = lastTs, sample.ts - last > maxDipS { closeSpan() }
+            lastTs = sample.ts
             if sample.bpm >= floor {
                 if spanStart == nil { spanStart = sample.ts }
                 spanEnd = sample.ts
