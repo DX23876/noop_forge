@@ -8,8 +8,9 @@ import StrandCore
 /// cycle when it is on, the long view (AgeLess, the week as rings into Trends, the weekly report) and the three
 /// areas that have no tab of their own (heart, body, mind).
 ///
-/// The vitals come from `BodyVitalSigns.readings`, the same resolver the shipped Health screen draws its
-/// tiles from, so both designs always agree on what is in range.
+/// The vitals come from the shared vitals snapshot (`ForgeVitalsReadout`, built on `BodyVitalSigns.readings`,
+/// the resolver the shipped Health screen draws its tiles from), the same one Today's tiles and the heart page's
+/// bands read, so no two screens can disagree on a value, its night or whether it is in range.
 struct ForgeHealthView: View {
     let onProfile: () -> Void
     var onAsk: (String) -> Void = { _ in }
@@ -19,71 +20,27 @@ struct ForgeHealthView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
+    /// Not read here: they redraw the tab when the wearer changes units, which re-keys the vitals snapshot.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     @AppStorage(UnitPrefs.skinTempDisplayKey) private var skinTempDisplayRaw = ""
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @State private var healthspan: HealthspanWeek?
-    private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
 
-    @State private var hrvOverCountByDay: [String: Double] = [:]
-    /// The strap's own nightly blood-oxygen estimate, read the way Today reads it.
-    @State private var spo2CandidateByDay: [String: Double] = [:]
     @State private var restByDay: [String: Double] = [:]
-    /// The resolved vitals, kept between redraws: resolving walks every stored day of every source, and the
-    /// tab redraws for many reasons that do not touch the vitals (editing tiles, a tile store change, a
-    /// Repository publish of something else). Rebuilt only when `vitalsInputs` changes.
-    @State private var vitalsCache: VitalsCache?
+    /// The vitals every Forge screen shows, resolved once per refresh and day (`ForgeVitalsReadout`).
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
+    /// Whether an update is recalculating stored analysis: the head then says so instead of "No readings yet".
+    @EnvironmentObject private var engine: IntelligenceEngine
     @ObservedObject private var tileStore = ForgeVitalTileStore.shared
     @AppStorage(ForgeVitalTileStore.columnsKey) private var tileColumnsRaw = 2
     @State private var editingTiles = false
     @State private var tilePick: ForgeVitalTilePick?
-    /// Everything the vitals resolve from. `refreshSeq` stands for the source rows: the Repository assigns
-    /// `vitalRows` only in the publish that bumps it; `days.count` covers previews, which set `days` alone.
-    private struct VitalsInputs: Hashable {
-        let refreshSeq: Int
-        let dayCount: Int
-        let logicalDay: String
-        let unitSystem: String
-        let temperature: String
-        let skinTemp: String
-        let spo2Candidate: [String: Double]
-        let hrvOverCount: [String: Double]
-    }
+    /// Every vital the shared snapshot knows, empty ones included: a chosen tile shows "–" rather than vanishing.
+    private var allReadings: [BodyVitalReading] { vitals.snapshot?.readings ?? [] }
 
-    private struct VitalsCache {
-        let inputs: VitalsInputs
-        let all: [BodyVitalReading]
-    }
-
-    private var vitalsInputs: VitalsInputs {
-        VitalsInputs(refreshSeq: repo.refreshSeq, dayCount: repo.days.count,
-                     logicalDay: Repository.logicalDayKey(Date()), unitSystem: unitSystemRaw,
-                     temperature: temperatureRaw, skinTemp: skinTempDisplayRaw,
-                     spo2Candidate: spo2CandidateByDay, hrvOverCount: hrvOverCountByDay)
-    }
-
-    private func resolveVitals() -> [BodyVitalReading] {
-        BodyVitalSigns.readings(
-            sourceRows: repo.vitalMetricRows,
-            temperatureUnit: UnitPrefs.resolveTemperature(system: unitSystem, override: temperatureRaw),
-            spo2CandidateByDay: spo2CandidateByDay,
-            hrvOverCountByDay: hrvOverCountByDay,
-            skinTempPreferred: SkinTempDisplay.Kind(rawValue: skinTempDisplayRaw) ?? .absolute)
-    }
-
-    /// Every vital the resolver knows, empty ones included: a chosen tile shows "–" rather than vanishing.
-    /// Read from the cache when it matches; the first frame, before the cache is filled, resolves once.
-    private var allReadings: [BodyVitalReading] {
-        if let vitalsCache, vitalsCache.inputs == vitalsInputs { return vitalsCache.all }
-        return resolveVitals()
-    }
-
-    private func refreshVitalsCache() {
-        let inputs = vitalsInputs
-        guard vitalsCache?.inputs != inputs else { return }
-        vitalsCache = VitalsCache(inputs: inputs, all: resolveVitals())
-    }
+    /// What the snapshot is keyed on: the data refresh, the logical day and the reader's units.
+    private var vitalsKey: ForgeVitalsReadout.Key { vitals.key(repo: repo, now: Date()) }
 
     private static func ordered(_ all: [BodyVitalReading]) -> [BodyVitalReading] {
         all
@@ -94,11 +51,19 @@ struct ForgeHealthView: View {
     }
 
     private func vitalTile(_ r: BodyVitalReading, compact: Bool = false) -> some View {
-        NavigationLink(value: TabRoute.metric(r.key == "spo2raw" ? "spo2" : r.key)) {
+        // A value that is not from last night names its night beside the name, quietly: "HRV · from 3 Dec". The
+        // same line Today's tile prints, from the same snapshot and day.
+        let name = compact ? r.label : Self.plainLabel(r)
+        // A blank tile names its last figure and night ("Last 55 ms · 28 Nov") rather than only a dash; with no
+        // stored figure it stays quiet, since the head above already names the last reading.
+        let line = (r.value == nil && r.lastKnownText == nil) ? nil : vitals.snapshot.flatMap { s in
+            ForgeVitalsReadout.recencyLine(s.recency(r.key), todayKey: s.todayKey, lastKnown: r.lastKnownText)
+        }
+        return NavigationLink(value: TabRoute.metric(r.key == "spo2raw" ? "spo2" : r.key)) {
             // Three to a row leave no room for the state words; the hero above still names what is out.
-            ForgeMetricTile(label: compact ? r.label : Self.plainLabel(r), value: r.value.map(r.format), unit: r.unit,
+            ForgeMetricTile(label: name, value: r.value.map(r.format), unit: r.unit,
                             trend: r.sparkline, tint: r.metricColor,
-                            badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132)
+                            badge: compact ? nil : badge(r), minHeight: compact ? 96 : 132, note: line)
         }
         .buttonStyle(LiquidPressStyle())
     }
@@ -111,7 +76,6 @@ struct ForgeHealthView: View {
         let all = allReadings
         let readings = Self.ordered(all)
         let scored = readings.filter { $0.banding.band != .noData && $0.key != "spo2raw" }
-        let inRange = scored.filter { $0.banding.band == .inRange }.count
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -124,7 +88,7 @@ struct ForgeHealthView: View {
                         // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the
                         // tiles straight under it. The chip list that named each vital a second time is gone, as
                         // is "last night": the tiles carry their own state, and the night itself lives on Sleep.
-                        vitalsHead(scored: scored, inRange: inRange)
+                        vitalsHead
 
                         if let off = scored.first(where: { $0.banding.band == .outOfRange }) {
                             offRangeCard(off)
@@ -169,25 +133,29 @@ struct ForgeHealthView: View {
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sheet(item: $tilePick) { pick in tilePicker(pick) }
         .task(id: repo.days.count) { await load() }
-        .onAppear(perform: refreshVitalsCache)
-        .onChange(of: vitalsInputs) { _, _ in refreshVitalsCache() }
+        .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
         .task(id: "\(repo.refreshSeq)|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; return }
             healthspan = await HealthspanSnapshot.load(repo: repo, age: profile.age, sex: sex)?.weeks.last
         }
     }
 
-    /// The vitals' head: how many of them sit in the wearer's own range, and Edit beside it, so the tiles under
-    /// it need no title of their own.
-    private func vitalsHead(scored: [BodyVitalReading], inRange: Int) -> some View {
-        HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
+    /// The vitals' head: one plain sentence on how they sit against the wearer's usual range (or why there is
+    /// nothing to count), and Edit beside it, so the tiles under it need no title of their own. Worded by
+    /// `ForgeVitalsReadout.head`, which the heart page's bands read too.
+    private var vitalsHead: some View {
+        let head = ForgeVitalsReadout.head(vitals.snapshot, recalculating: ForgeVitalsReadout.isRecalculating(engine))
+        return HStack(alignment: .bottom, spacing: NoopMetrics.space3) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Your vitals").font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.secondary)
-                Text(scored.isEmpty ? String(localized: "No readings yet")
-                     : String(localized: "\(inRange) of \(scored.count) in range"))
+                Text(head.title)
                     .font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                if let detail = head.detail {
+                    Text(detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             // The head takes the width before Edit does, so a short line is not hyphenated beside empty space.
             .layoutPriority(1)
@@ -195,6 +163,7 @@ struct ForgeHealthView: View {
             if !editingTiles {
                 Button { withAnimation(.snappy) { editingTiles = true } } label: {
                     Text("Edit").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.accent)
+                        .lineLimit(1).fixedSize()
                         .padding(.horizontal, 14).frame(minHeight: 34)
                         .background(Capsule().fill(StrandPalette.surfaceRaised.opacity(0.72)))
                         .contentShape(Capsule())
@@ -289,8 +258,16 @@ struct ForgeHealthView: View {
             Text("\(Self.plainLabel(r)) is outside your usual range").font(.system(.title3, weight: .bold))
                 .foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
             if let value = r.value {
-                Text("**\(r.format(value)) \(r.unit)** last night. \(r.stateText).")
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                // Which night, from the shared snapshot: an older value is dated rather than called last night.
+                let figure = "\(r.format(value)) \(r.unit)"
+                if let s = vitals.snapshot, case .earlier(let day) = s.recency(r.key),
+                   let date = ForgeVitalsReadout.dayText(day, todayKey: s.todayKey) {
+                    Text("**\(figure)** on \(date). \(r.stateText).")
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                } else {
+                    Text("**\(figure)** last night. \(r.stateText).")
+                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                }
             }
             if let line = r.sparkline, line.count > 1 {
                 Sparkline(values: line, gradient: Gradient(colors: [ForgeColor.effort.opacity(0.6), ForgeColor.effort]),
@@ -334,11 +311,6 @@ struct ForgeHealthView: View {
     }
 
     private func load() async {
-        // Same flags the shipped Health tiles read, so an over-counted night is captioned identically.
-        let oc = await repo.exploreSeries(key: "hrv_rr_overcount", source: "my-whoop", days: 14)
-        hrvOverCountByDay = Dictionary(oc.map { ($0.day, $0.value) }, uniquingKeysWith: { a, _ in a })
-        let cand = await repo.exploreSeries(key: "spo2_candidate", source: "my-whoop", days: 30)
-        spo2CandidateByDay = Dictionary(cand.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
         let rest = await repo.exploreSeries(key: "sleep_performance", source: Repository.whoopSource, days: 14)
         restByDay = Dictionary(rest.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
     }

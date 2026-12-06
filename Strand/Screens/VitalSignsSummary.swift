@@ -35,6 +35,10 @@ struct BodyVitalReading: Identifiable {
     /// knowing it runs high for you. Pure formatted data (a number and a unit), never a sentence.
     /// Defaulted so existing call sites keep compiling unchanged.
     var secondary: String? = nil
+    /// The newest stored value, formatted with its unit, when it lies past the carry window and `value` is
+    /// therefore nil. Never a headline: a screen may name it beside its date ("Last 55 ms · 28 Nov") so an
+    /// old night is not read as today's, which is why `value` stays nil.
+    var lastKnownText: String? = nil
 
     var id: String { key }
 
@@ -296,7 +300,7 @@ enum BodyVitalSigns {
                 return "\(n) \(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: fahrenheit))"
             }
 
-        return [
+        let rows: [BodyVitalReading] = [
             BodyVitalReading(
                 key: "resp",
                 label: String(localized: "Resp Rate"),
@@ -433,6 +437,17 @@ enum BodyVitalSigns {
                 secondary: skinSecondary
             ),
         ]
+        // A vital whose newest night lies past the carry window keeps that night's figure aside, so a screen can
+        // name it with its date instead of showing a bare dash. Skin temperature is left out: its stored series
+        // is the deviation, which is not the figure its tile leads with.
+        let storedByKey: [String: [VitalPoint]] = ["resp": respPoints, "spo2": spo2Points, "rhr": rhrPoints,
+                                                   "hrv": hrvPoints]
+        return rows.map { row in
+            guard row.value == nil, let last = storedByKey[row.key]?.last else { return row }
+            var row = row
+            row.lastKnownText = "\(row.format(last.value)) \(row.unit)"
+            return row
+        }
     }
 
     /// The newest day any resolved reading was sourced from — drives the section's "Latest" trailing label.

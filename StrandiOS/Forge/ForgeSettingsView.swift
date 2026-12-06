@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 
 /// Pushes inside the redesign's Settings sheet that are not a `MoreDestination`.
 enum ForgeSettingsRoute: Hashable {
@@ -31,12 +32,23 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                // What this page is, in one line, so the index reads as a map rather than a list of names.
+                Text("Set up your strap, your plan, how NOOP looks and what happens to your data.")
+                    .font(.system(.subheadline))
+                    .foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 6)
                 SettingsList {
                     NavigationLink(value: MoreDestination.settingsPage(.profile)) {
                         HStack(spacing: SettingsListMetrics.gap) {
                             ProfileAvatarView(imageData: profile.avatarImageData, size: SettingsListMetrics.tile,
                                               fallbackTint: ForgeColor.accent)
-                            Text("Your profile").font(.system(.body)).foregroundStyle(ForgeColor.text)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Your profile").font(.system(.body)).foregroundStyle(ForgeColor.text)
+                                Text(SettingsPage.profile.subtitle)
+                                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                                    .lineLimit(2)
+                            }
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right")
                                 .font(.system(.footnote, weight: .semibold))
@@ -61,8 +73,9 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                 group("Strap and devices") {
                     pageRow(.strapActions)
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
-                        SettingsLinkLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
-                                          title: Text("Devices and data sources"))
+                        ForgeHubRowLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
+                                         title: Text("Devices and data sources"),
+                                         subtitle: Text("Devices, imports and where steps come from"))
                     }
                     .buttonStyle(.plain)
                 }
@@ -148,10 +161,13 @@ struct ForgeSettingsView<DeviceRow: View>: View {
         return language == .system ? nil : language.autonym
     }
 
+    /// A page's row: its name and, in grey under it, what the page holds (`SettingsPage.subtitle`, the same
+    /// line the Settings search shows, so the two never describe a page differently).
     private func pageRow(_ page: SettingsPage, title: LocalizedStringKey? = nil, value: String? = nil) -> some View {
         NavigationLink(value: MoreDestination.settingsPage(page)) {
-            SettingsLinkLabel(icon: SettingsIcon(page.icon, tint: page.forgeTint),
-                              title: title.map { Text($0) } ?? Text(page.title), value: value)
+            ForgeHubRowLabel(icon: SettingsIcon(page.icon, tint: page.forgeTint),
+                             title: title.map { Text($0) } ?? Text(page.title),
+                             subtitle: Text(page.subtitle), value: value)
         }
         .buttonStyle(.plain)
     }
@@ -171,29 +187,66 @@ private struct SearchGlass: ViewModifier {
     }
 }
 
-/// The strap's row at the head of the index with its state at the end. Its own view, so the strap's ticks
-/// redraw only this row.
-private struct ForgeStrapRow: View {
-    @EnvironmentObject private var live: LiveState
-
-    private var state: String {
-        guard live.connected else { return String(localized: "Not connected") }
-        guard let battery = live.batteryPct else { return String(localized: "Connected") }
-        return "\(Int(battery.rounded())) %"
-    }
-
-    private var fraction: CGFloat? {
-        guard live.connected, let battery = live.batteryPct else { return nil }
-        return CGFloat(min(max(battery / 100, 0), 1))
-    }
+/// A row of the index: the page's tile and name, and in grey under the name what the page holds. Also used
+/// by the grouped pages (`ForgeSettingsHubs`), so a link row reads the same wherever it sits.
+struct ForgeHubRowLabel: View {
+    let icon: SettingsIcon
+    let title: Text
+    let subtitle: Text
+    var value: String? = nil
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 8) {
+            HStack(spacing: SettingsListMetrics.gap) {
+                SettingsTile(icon: icon)
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                        .font(.system(.body))
+                        .foregroundStyle(ForgeColor.text)
+                        .multilineTextAlignment(.leading)
+                    subtitle
+                        .font(.system(.subheadline))
+                        .foregroundStyle(ForgeColor.secondary)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            if let value {
+                Text(value).font(.system(.body)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.tertiary)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: SettingsListMetrics.rowHeight - 16)
+        .contentShape(Rectangle())
+    }
+}
+
+/// The strap's row at the head of the index with its state under the name. Its own view, so the strap's
+/// ticks redraw only this row. The state is the one strap battery status (`StrapBatteryStatusReader`)
+/// the battery page and the strap settings show, so this row cannot claim a level they do not.
+private struct ForgeStrapRow: View {
+    var body: some View {
+        StrapBatteryStatusReader { status, _ in
+            row(status)
+        }
+    }
+
+    private func row(_ status: StrapBatteryStatus) -> some View {
+        let fraction = status.strapIsActive ? status.percent.map { CGFloat($0 / 100) } : nil
+        return HStack(spacing: 14) {
             ZStack {
                 Circle().stroke(ForgeColor.fill, lineWidth: 5)
                 if let fraction {
+                    // Full colour for a level from the live link; a level from an earlier link is drawn
+                    // quieter, so the ring never looks like a current reading it is not.
                     Circle().trim(from: 0, to: fraction)
-                        .stroke(ForgeColor.charge, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .stroke(ForgeColor.charge.opacity(status.isLive ? 1 : 0.4),
+                                style: StrokeStyle(lineWidth: 5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
             }
@@ -201,7 +254,7 @@ private struct ForgeStrapRow: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Strap").font(.system(.headline)).foregroundStyle(ForgeColor.text)
-                Text(state).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                Text(StrapBatteryCopy.summary(status)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")

@@ -21,7 +21,10 @@ struct ForgeYouView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NoopMetrics.space6) {
-                head
+                VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                    head
+                    ForgeYouGroundFacts()
+                }
                 HStack(spacing: NoopMetrics.space3) {
                     ForgeYouFeatureTile(item: .journal, tall: true)
                     ForgeYouFeatureTile(item: .goals, tall: true)
@@ -107,6 +110,69 @@ private struct ForgeYouStrapRuntime: View {
     }
 }
 
+/// Two quiet facts the app's sleep advice rests on, under the head: the sleep need and tonight's bedtime,
+/// each with where it comes from. Both read the existing sources and compute nothing: the need is the one
+/// the Sleep tab states (`WindDownNudge.sleepNeedMinutes`, kept in step with `SleepModel.currentNeedMin`),
+/// and the bedtime is `ForgeToday.plannedBedtime`, the one function every screen that names a bedtime reads.
+private struct ForgeYouGroundFacts: View {
+    var body: some View {
+        let now = Date()
+        let needLearned = WindDownNudge.hasLearnedSleepNeed
+        let wakeSet = WindDownNudge.hasSetWakeTime
+        let bed = ForgeToday.plannedBedtime(now: now)
+        HStack(spacing: NoopMetrics.space3) {
+            fact(symbol: "moon.zzz.fill", tint: ForgeColor.rest,
+                 label: Text("Sleep need"),
+                 value: Text(verbatim: ForgeSleepView.durationText(Double(WindDownNudge.sleepNeedMinutes))),
+                 source: needLearned ? Text("learned") : Text("starting value"))
+            NavigationLink(value: MoreDestination.alarms) {
+                fact(symbol: "bed.double.fill", tint: ForgeColor.rest,
+                     label: Text("Bedtime"),
+                     value: bed.map { Text($0, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)) }
+                        ?? Text("Not set yet"),
+                     source: wakeSet ? Text("from your wake time") : Text("starting value"))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens alarms, where the wake time is set."))
+        }
+    }
+
+    private func fact(symbol: String, tint: Color, label: Text, value: Text, source: Text) -> some View {
+        HStack(alignment: .center, spacing: NoopMetrics.space2) {
+            Image(systemName: symbol)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(tint.opacity(ForgeOpacity.wash)))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                label
+                    .font(.system(.caption))
+                    .foregroundStyle(ForgeColor.secondary)
+                    .lineLimit(1)
+                value
+                    .font(ForgeFont.rounded(17))
+                    .monospacedDigit()
+                    .foregroundStyle(ForgeColor.text)
+                    .lineLimit(1)
+                source
+                    .font(.system(.caption2))
+                    .foregroundStyle(ForgeColor.tertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, NoopMetrics.space3)
+        .padding(.vertical, NoopMetrics.space2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(StrandPalette.surfaceRaised.opacity(0.72)))
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// One entry on the "You" page: its words, its colour, its picture and where it leads.
 enum ForgeYouItem: String, Identifiable, CaseIterable {
     case journal, goals, whatWorks, momentum, badges, records, body, breathe, explore, compare
@@ -135,14 +201,18 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
         switch self {
         case .journal: String(localized: "Habits and experiments")
         case .goals: String(localized: "Week, month and long term")
-        case .whatWorks: String(localized: "What helps you, what hurts you")
-        case .momentum: String(localized: "What matters most right now")
-        case .badges: String(localized: "What you have earned")
-        case .records: String(localized: "Blood tests, blood pressure, measurements")
-        case .body: String(localized: "Measurements and composition")
-        case .breathe: String(localized: "Guided breathing")
-        case .explore: String(localized: "Every value over time")
-        case .compare: String(localized: "Two metrics side by side")
+        // The small tiles carry these under their names, so each says in a few words what the page behind
+        // it holds: the habits that go with Charge, the ranked list of what to do next, badges with personal
+        // records, every measure's history, the lab values the wearer keeps, dated body measurements, the
+        // paced-breathing trainer, and two to four measures on one chart.
+        case .whatWorks: String(localized: "What goes with your scores")
+        case .momentum: String(localized: "What is next")
+        case .badges: String(localized: "Badges and records")
+        case .records: String(localized: "Your lab values")
+        case .body: String(localized: "Weight and measurements")
+        case .breathe: String(localized: "Paced breathing")
+        case .explore: String(localized: "Every measure")
+        case .compare: String(localized: "Measures side by side")
         }
     }
 
@@ -243,14 +313,21 @@ struct ForgeYouFeatureTile: View {
     }
 
     private var small: some View {
-        VStack(spacing: 6) {
-            art(size: 52)
+        VStack(spacing: 4) {
+            art(size: 48)
             Text(item.title)
                 .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(ForgeColor.text)
                 .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
                 .minimumScaleFactor(0.8)
+            // What is behind the tile, in a few grey words.
+            Text(item.subtitle)
+                .font(.system(.caption2))
+                .foregroundStyle(ForgeColor.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2, reservesSpace: true)
+                .minimumScaleFactor(0.85)
         }
         .padding(.horizontal, 4)
         .padding(.vertical, NoopMetrics.space4)

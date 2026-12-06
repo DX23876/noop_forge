@@ -1139,6 +1139,38 @@ struct ForgeMeasureWidget: View {
     @State private var resolvedTarget: Double?
     /// The wearer's calendar age, which the two ages measured in years are read against.
     @EnvironmentObject private var profile: ProfileStore
+    /// The nightly vitals as the Health tab shows them (`ForgeVitalsReadout`): a vital's figure, its night and
+    /// whether it may still stand as the current reading come from there, so this tile and the Health tile
+    /// cannot print different values or days for the same night.
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
+
+    /// The reading key when this measure is a nightly vital, nil for every other measure.
+    private var vitalKey: String? { ForgeVitalsReadout.readingKey(forMeasure: key) }
+
+    /// This vital's shared reading and its night; nil for other measures and until the snapshot is resolved.
+    private var vitalReading: (reading: BodyVitalReading, recency: VitalReadout.Recency, todayKey: String)? {
+        guard let vitalKey, let snapshot = vitals.snapshot, let r = snapshot.reading(vitalKey) else { return nil }
+        return (r, snapshot.recency(vitalKey), snapshot.todayKey)
+    }
+
+    /// "from 28 Nov" under a night total (time asleep) whose newest night is not last night, by the same recency
+    /// rule and the same date words as the vitals.
+    private var olderNightLine: String? {
+        guard let day = storedPoints.last?.day else { return nil }
+        let todayKey = vitals.snapshot?.todayKey ?? Repository.logicalDayKey(Date())
+        switch VitalReadout.recency(day: day, todayKey: todayKey) {
+        case .earlier(let d), .stale(let d):
+            return ForgeVitalsReadout.dayText(d, todayKey: todayKey).map { String(localized: "from \($0)") }
+        case .lastNight, .none:
+            return nil
+        }
+    }
+
+    /// "from 3 Dec" under a vital that is not from last night, "Last reading 28 Nov" under a blank one.
+    private var vitalLine: String? {
+        vitalReading.flatMap { ForgeVitalsReadout.recencyLine($0.recency, todayKey: $0.todayKey,
+                                                              lastKnown: $0.reading.lastKnownText) }
+    }
 
     /// This tile's goal: the resolved one where the measure has one, else the stored one. One funnel, so
     /// the goal bar, the facts line and the strip cannot each answer differently.
@@ -1201,7 +1233,7 @@ struct ForgeMeasureWidget: View {
                 // instead, which is the window the bars show AND the one thing the strip under them does
                 // not already carry; every other measure draws thirty days and keeps the range, which is
                 // read over exactly those thirty.
-                if let line = Self.wideCaption(key: key, points: dayPoints, values: values, unit: unit) {
+                if let line = Self.joined([vitalLine, Self.wideCaption(key: key, points: dayPoints, values: values, unit: unit)]) {
                     Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
                 if Self.isDayTotal(key) {
@@ -1237,6 +1269,10 @@ struct ForgeMeasureWidget: View {
         }
         .buttonStyle(LiquidPressStyle())
         .task(id: repo.refreshSeq) { await load() }
+        .task(id: vitalKey == nil ? nil : vitals.key(repo: repo, now: Date())) {
+            guard vitalKey != nil else { return }
+            await vitals.resolve(repo: repo)
+        }
     }
 
     /// The measures that are a day total rather than a reading: what you did that day, not what you were.
@@ -1265,6 +1301,12 @@ struct ForgeMeasureWidget: View {
     /// The figure the tile leads with. Skin temperature is formatted on the scale it is actually on, so a
     /// wrist temperature reads "33.8" and a baseline move "+0.1" — never a deviation under a °C heading.
     private func leadFigure(_ m: MetricDescriptor?) -> String? {
+        if vitalKey != nil {
+            // The shared reading, and only while its night is inside the carry window: past it the tile is blank
+            // with the date of its last reading under it, as on the Health tab.
+            guard let v = vitalReading, v.recency.showsValue, let value = v.reading.value else { return nil }
+            return v.reading.format(value)
+        }
         if key == "stress" { return values.last.map { Self.stressWord($0) } }
         if let kind = skinKind, let v = values.last {
             return SkinTempDisplay.numberString(v, kind: kind, fahrenheit: Self.fahrenheit)
@@ -1278,6 +1320,7 @@ struct ForgeMeasureWidget: View {
     /// Steps speak for themselves, and the word would crowd the number in a small tile; stress reads as a
     /// word ("Medium"), and "/3" beside a word said nothing. Skin temperature names its own scale.
     private func leadUnit(_ m: MetricDescriptor?) -> String {
+        if let v = vitalReading { return v.reading.unit }
         if key == "steps" || key == "stress" { return "" }
         if let kind = skinKind { return SkinTempDisplay.unitSymbol(kind: kind, fahrenheit: Self.fahrenheit) }
         return m.map(ForgeFocusView.unit) ?? ""
@@ -1300,7 +1343,14 @@ struct ForgeMeasureWidget: View {
                            numbersOnly: numbersOnly)
         }
         .buttonStyle(LiquidPressStyle())
+        .accessibilityHint(key == "stress"
+                           ? Text("Stress is estimated from your heart rate over the hours. It describes load on your body, not a judgement.")
+                           : Text(verbatim: ""))
         .task(id: repo.refreshSeq) { await load() }
+        .task(id: vitalKey == nil ? nil : vitals.key(repo: repo, now: Date())) {
+            guard vitalKey != nil else { return }
+            await vitals.resolve(repo: repo)
+        }
     }
 
     /// What the tile says under its figure over two columns: the measure's own fact first, and the
@@ -1312,6 +1362,27 @@ struct ForgeMeasureWidget: View {
     }
 
     private func caption(_ m: MetricDescriptor?) -> String? {
+        if vitalKey != nil {
+            // Until the shared snapshot arrives the tile stays quiet rather than saying "No data yet" for a moment.
+            guard let v = vitalReading else { return "" }
+            // A blank vital says when it last had a reading, or the tile's own "no data" line when it never did.
+            guard v.recency.showsValue, v.reading.value != nil else { return vitalLine }
+            guard detailed else { return vitalLine }
+            let facts = Self.factsLine(key: key, points: dayPoints, unit: leadUnit(m),
+                                       calendarAge: profile.age > 0 ? Double(profile.age) : nil, target: target)
+                ?? Self.summaryLine(key: key, values: values, unit: leadUnit(m))
+            return Self.joined([vitalLine, facts])
+        }
+        // Time asleep is a night too: a total from an older night is dated, as the vitals beside it are, rather
+        // than standing under today's name as if it were last night's.
+        if key == "sleep_total_min", let line = olderNightLine {
+            guard detailed else { return line }
+            return Self.joined([line, Self.factsLine(key: key, points: dayPoints, unit: leadUnit(m))
+                                    ?? Self.summaryLine(key: key, values: values, unit: leadUnit(m))])
+        }
+        // Stress is a word on the small tile, so the tile says once what the word is (owner's round, 2026-12-06):
+        // an estimate from heart rate over the day, not a verdict on the wearer.
+        if key == "stress", !detailed, values.last != nil { return String(localized: "From your heart rate") }
         guard detailed else { return nil }
         // Weight says what lies ahead over two columns (owner, 2026-11-26): the next date with its expected weight,
         // else the trend's weekly change, both worded by the weight page from its one snapshot. Not on the small
@@ -1325,11 +1396,17 @@ struct ForgeMeasureWidget: View {
             // share says how it got there.
             return calmShare.map { share in
                 String(localized: "\(share.formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.activeLocale))) of today calm")
-            }
+            } ?? String(localized: "From your heart rate")
         }
         return Self.factsLine(key: key, points: dayPoints, unit: leadUnit(m),
                               calendarAge: profile.age > 0 ? Double(profile.age) : nil, target: target)
             ?? Self.summaryLine(key: key, values: values, unit: leadUnit(m))
+    }
+
+    /// Caption parts on one line, nil when none has anything to say.
+    static func joined(_ parts: [String?]) -> String? {
+        let kept = parts.compactMap { $0 }.filter { !$0.isEmpty }
+        return kept.isEmpty ? nil : kept.joined(separator: " · ")
     }
 
     /// The change against the wearer's usual and its colour, from the reading Android shares (`MeasureTileReading`).

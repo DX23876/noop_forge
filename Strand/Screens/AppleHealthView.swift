@@ -499,14 +499,28 @@ struct AppleHealthView: View {
                     // can never work and the app can never appear under Settings › Health › Data Access
                     // & Devices. Give the honest path instead of impossible Settings instructions: bring
                     // data in via a file import or the HealthKit-free Shortcuts export.
-                    Text("This install can't connect to Apple Health directly. It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP won't appear under Settings › Health.")
-                        .font(StrandFont.subhead)
+                    // One plain sentence first, then what works instead; the signing details that explain
+                    // it wait behind "Why?" for whoever wants them.
+                    Text("This install can't connect to Apple Health directly.")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Your Health data can still come in: import a Health export .zip in Data Sources, or turn on Shortcuts Export to send your strap data to Health.")
+                        .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("To get your Apple Health data in anyway: import a Health export .zip in Data Sources, or turn on Shortcuts Export to feed your strap data into Health without the entitlement. (A build installed from the App Store or signed with a paid Apple Developer account connects directly.)")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    DisclosureGroup {
+                        Text("It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP won't appear under Settings › Health. A build installed from the App Store or signed with a paid Apple Developer account connects directly.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, NoopMetrics.space1)
+                    } label: {
+                        Text("Why?")
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
+                    .tint(StrandPalette.textSecondary)
 
                 case .unknown, .denied:
                     if !forge {

@@ -687,17 +687,39 @@ struct CoachView: View {
             Text("Connect a provider to start")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text("Coach uses your own API key. Nothing leaves \(Platform.deviceNounPhrase) until you connect and ask a question.")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24)
+            // Three plain promises before the key: whose key it is, what the coach may read, and that the
+            // rest of the app does not depend on it.
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                notConnectedLine("key.fill",
+                                 Text("The key is yours. Nothing leaves \(Platform.deviceNounPhrase) until you connect and ask."))
+                notConnectedLine("eye",
+                                 Text("It reads only what you allow, and says so when data is missing."))
+                notConnectedLine("checkmark.circle",
+                                 Text("Everything else in NOOP works the same without it."))
+            }
+            .frame(maxWidth: 420, alignment: .leading)
+            .padding(.horizontal, NoopMetrics.space4)
             NoopButton("Connect a provider", systemImage: "link", kind: .primary) { activeSheet = .settings }
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(24)
+    }
+
+    private func notConnectedLine(_ symbol: String, _ text: Text) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3) {
+            Image(systemName: symbol)
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textTertiary)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            text
+                .font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Bubbles

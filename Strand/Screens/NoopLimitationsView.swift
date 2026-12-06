@@ -119,7 +119,9 @@ struct NoopLimitationsView: View {
                 .frame(width: 52)
         }
         ForEach(Array(rows.enumerated()), id: \.element.id) { idx, row in
-            if idx > 0 { Divider().overlay(StrandPalette.hairline) }
+            // The new design's card draws the line between its rows itself; a Divider there became a
+            // row of its own, at full row height, and left an empty band under every metric.
+            if idx > 0 && NoopVisualStyle.skin != .forge { Divider().overlay(StrandPalette.hairline) }
             HStack {
                 Text(row.feature).font(StrandFont.body)
                     .foregroundStyle(StrandPalette.textPrimary)

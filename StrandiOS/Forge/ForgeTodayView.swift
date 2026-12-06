@@ -104,6 +104,8 @@ struct ForgeTodayView: View {
     /// Entries whose "explain this" or inline answer is being written.
     @State private var asking: Set<String> = []
     @ObservedObject private var goalStore = CoachGoalStore.shared
+    /// The nightly vitals as the Health tab and Today's tiles read them; "a calm day so far" asks it.
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
 
     /// A driver's night placed on the wearer's usual range (`ForgeChargeDetailView.usualRange`).
     struct DriverRange: Equatable {
@@ -123,6 +125,9 @@ struct ForgeTodayView: View {
         var effortStored: Double?
         var effortDay = ""
         var timeline: [ForgeTimeline.Day] = []
+        /// Whether the strap has stored any heart rate today, asked only while today's timeline is empty, so
+        /// its empty line can say why. nil when it was not asked.
+        var todayHasHeartRate: Bool?
         var workouts: [String: WorkoutRow] = [:]
         /// Nights by their wake moment, as the Sleep tab resolves them.
         var nights: [Int: ForgeRecentSleep.Night] = [:]
@@ -519,15 +524,23 @@ struct ForgeTodayView: View {
 
     private var timeline: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if snapshot.loaded && snapshot.timeline.isEmpty {
-                Text("Workouts, nights and notes from the coach appear here as the day goes on.")
-                    .font(ForgeFont.body)
-                    .foregroundStyle(ForgeColor.secondaryOnPicture)
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
-            }
             let todayKey = Repository.logicalDayKey(Date())
             let yesterdayKey = Repository.logicalDayKey(Date().addingTimeInterval(-86_400))
             let hidden = Set(hiddenRaw.split(separator: "\n").map(String.init))
+            // Today with nothing to show is never a blank stretch of page: one line says why, in the words of the
+            // other empty states here. Not while the calm-day line already speaks for the day.
+            let todayDay = snapshot.timeline.first(where: { $0.id == todayKey })
+            let todayEmpty = !(todayDay?.entries.contains(where: { !hidden.contains($0.id) && $0.id != currentHints.first?.id }) ?? false)
+            if snapshot.loaded && todayEmpty && !(todayDay.map(calmSoFar) ?? false) {
+                Text(snapshot.todayHasHeartRate == false
+                     ? String(localized: "No heart rate from the strap yet today. The day fills in here once it syncs.")
+                     : String(localized: "Nothing logged yet today. Workouts, meals and notes from the coach appear here as the day goes on."))
+                    .font(ForgeFont.body)
+                    .foregroundStyle(ForgeColor.secondaryOnPicture)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
             // The day widget: today's latest three blocks; the whole day and the day before once opened.
             let shown = snapshot.timeline.filter {
                 TimelineFeed.isShown(day: $0.id, today: todayKey, yesterday: yesterdayKey) && (dayOpen || $0.id == todayKey)
@@ -1551,12 +1564,15 @@ struct ForgeTodayView: View {
     }
 
 
-    /// True when today has no notice and every night figure with a range lies inside it.
+    /// True when today has no notice, last night's vitals were measured, and every vital sits in the wearer's
+    /// usual range. Asked of the shared vitals snapshot, the one the Health tab's head counts from, so this line
+    /// and that head cannot disagree about whether the values are within range.
     private func calmSoFar(_ day: ForgeTimeline.Day) -> Bool {
-        guard snapshot.loaded, !day.entries.contains(where: { $0.kind == .notice }), !snapshot.driverRanges.isEmpty else {
+        guard snapshot.loaded, !day.entries.contains(where: { $0.kind == .notice }), let v = vitals.snapshot else {
             return false
         }
-        return snapshot.driverRanges.values.allSatisfy { $0.band.contains($0.position) }
+        let measuredLastNight = ForgeVitalsReadout.Snapshot.bandedKeys.contains { v.recency($0) == .lastNight }
+        return measuredLastNight && VitalReadout.allInsideUsual(v.headline)
     }
 
     /// The coach's emphasis rendered (bold figures), never raw asterisks.
@@ -2216,6 +2232,19 @@ struct ForgeTodayView: View {
                                  bedtime: momentum.contains { $0.kind == .sleepCatchUp } ? bedtime : nil)
         }
         next.timeline = ForgeTimeline.build(input, now: now, days: Self.timelineDays, dayKey: { Repository.logicalDayKey($0) })
+        // Today's empty line says whether the strap has sent anything yet. Hourly buckets of today only, and only
+        // asked while today has nothing to show.
+        let hiddenIds = Set(hiddenRaw.split(separator: "\n").map(String.init))
+        let todayShows = next.timeline.first(where: { $0.id == todayKey })?.entries.contains(where: { !hiddenIds.contains($0.id) }) ?? false
+        if !todayShows {
+            let start = Calendar.current.startOfDay(for: now)
+            next.todayHasHeartRate = !(await repo.hrBuckets(from: Int(start.timeIntervalSince1970),
+                                                             to: Int(now.timeIntervalSince1970),
+                                                             bucketSeconds: 3_600)).isEmpty
+        }
+        // The vitals snapshot every Forge screen shares, for the calm-day line; already resolved when a vital tile
+        // or the Health tab asked first.
+        await vitals.resolve(repo: repo, now: now)
         next.loaded = true
 
         // The heaviest read last, as on the shipped Today: Effort floors at the stored row, so the live

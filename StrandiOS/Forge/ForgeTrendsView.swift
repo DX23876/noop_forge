@@ -20,6 +20,12 @@ struct ForgeTrendsView: View {
     @State private var range: TrendsView.Range = .quarter
     @State private var score: Score = .charge
     @State private var metrics: [String: TrendsView.ResolvedMetric] = [:]
+    /// How much stored data stands behind each prepared measure, counted once with the metrics and the same
+    /// clock (`DataBasis.count`), so the line under a chart and the chart cannot disagree.
+    @State private var basis: [String: DataBasis] = [:]
+    @State private var calendarMode: CalendarMode = .charge
+    /// The wear calendar's days, classified by the core from stored tables once the view is chosen.
+    @State private var wearDays: [WearCalendar.Day] = []
     @State private var metricsKey: String?
     @State private var restByDay: [String: Double] = [:]
     @State private var rows: [TrendsChangeSummary.Row] = []
@@ -76,6 +82,10 @@ struct ForgeTrendsView: View {
             await prepareMetrics()
         }
         .task(id: "\(range.rawValue)") { await prepareMetrics() }
+        .task(id: "\(calendarMode.rawValue)-\(repo.refreshSeq)-\(range.rawValue)") {
+            guard calendarMode == .worn else { return }
+            await prepareWearDays()
+        }
         .task(id: "\(repo.refreshSeq)-\(span)") {
             let loaded = await TrendsChangeSummary.rows(repo: repo, span: span)
             guard !Task.isCancelled else { return }
@@ -88,10 +98,37 @@ struct ForgeTrendsView: View {
         let key = "\(repo.refreshSeq)-\(repo.days.count)-\(range.rawValue)-\(restByDay.count)"
         guard metricsKey != key else { return }
         let days = repo.days, rest = restByDay, range = self.range, now = Date()
-        let prepared = await runUnescalated { TrendsView.prepare(days: days, rest: rest, range: range, now: now) }
+        let firstWeekday = TrainingPreferences.firstWeekday
+        let (prepared, counted) = await runUnescalated { () -> ([String: TrendsView.ResolvedMetric], [String: DataBasis]) in
+            let prepared = TrendsView.prepare(days: days, rest: rest, range: range, now: now)
+            return (prepared, Self.countBasis(of: prepared, now: now, firstWeekday: firstWeekday))
+        }
         guard !Task.isCancelled else { return }
         metrics = prepared
+        basis = counted
         metricsKey = key
+    }
+
+    /// Each prepared measure's data basis over the window it actually shows (the widened one when the chosen
+    /// range held nothing), ending today on the same clock the points were prepared with.
+    nonisolated private static func countBasis(of prepared: [String: TrendsView.ResolvedMetric], now: Date,
+                                          firstWeekday: Int) -> [String: DataBasis] {
+        let today = Repository.localDayKey(now)
+        let keyFormatter = DateFormatter()
+        keyFormatter.locale = Locale(identifier: "en_US_POSIX")
+        keyFormatter.timeZone = TimeZone(identifier: "UTC")
+        keyFormatter.dateFormat = "yyyy-MM-dd"
+        return prepared.mapValues { metric in
+            // Trend points are dated at UTC midnight of their banked day (`HostedTrendData`), so the day key
+            // comes back out in UTC.
+            DataBasis.count(dayKeys: metric.points.map { keyFormatter.string(from: $0.date) }, today: today,
+                            windowDays: metric.effective.days, firstWeekday: firstWeekday)
+        }
+    }
+
+    /// The quiet basis line for a prepared measure, or nil before it was counted.
+    private func basisLine(_ seriesKey: String, catalogKey: String) -> String? {
+        basis[seriesKey].map { DataBasisWording.line($0, key: catalogKey) }
     }
 
     // MARK: Range
@@ -283,30 +320,45 @@ struct ForgeTrendsView: View {
                 }
                 Spacer(minLength: 0)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: mean(pts).map(fmt) ?? "–")
-                    .font(ForgeFont.rounded(40, .semibold)).monospacedDigit()
-                    .foregroundStyle(ForgeColor.text)
-                    .contentTransition(.numericText())
-                Text("average").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
-                Spacer(minLength: 8)
-                changeBadge(for: score)
+            if let avg = mean(pts) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: fmt(avg))
+                        .font(ForgeFont.rounded(40, .semibold)).monospacedDigit()
+                        .foregroundStyle(ForgeColor.text)
+                        .contentTransition(.numericText())
+                    Text("average").font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                    Spacer(minLength: 8)
+                    changeBadge(for: score)
+                }
             }
-            if shown.count >= 2 {
+            if pts.isEmpty, metricsKey != nil {
+                // Nothing stored for this score at all: say what is missing rather than draw an empty curve.
+                Text(DataBasisWording.emptyState(key: score.seriesKey))
+                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+                    .background(ForgeCardSurface(radius: ForgeRadius.inner))
+            } else if shown.count >= 2 {
                 TrendChart(points: shown, gradient: Self.gradient(score.color), valueRange: rangeY,
                            showsArea: true, showsBars: TrendChartStyle(rawValue: trendChartStyleRaw) == .bar,
                            height: 190, valueFormat: fmt, accessibilityLabel: mean(pts).map(fmt) ?? "",
                            nowCapColor: score.color)
                     .id("\(score.rawValue)-\(range.rawValue)")
                     .transition(.opacity)
-                if weekly {
-                    Text("Weekly averages").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
-                }
             } else {
                 Text("Not enough data for this window.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     .frame(maxWidth: .infinity, minHeight: 120)
                     .background(ForgeCardSurface(radius: ForgeRadius.inner))
+            }
+            if !pts.isEmpty {
+                let parts = [weekly && shown.count >= 2 ? String(localized: "Weekly averages") : nil,
+                             basisLine(score.seriesKey, catalogKey: score.seriesKey)].compactMap { $0 }
+                if !parts.isEmpty {
+                    Text(verbatim: parts.joined(separator: " · "))
+                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                }
             }
             NavigationLink(value: TabRoute.metric(score.metricKey)) {
                 HStack {
@@ -379,19 +431,42 @@ struct ForgeTrendsView: View {
                     ForgeMetricTile(label: String(localized: "HRV"),
                                     value: mean(hrv).map { "\(Int($0.rounded()))" }, unit: "ms",
                                     trend: line(hrv).map(\.value), tint: TrendIllustration.color("hrv"),
-                                    badge: moveBadge("hrv"), minHeight: 120)
+                                    badge: moveBadge("hrv") ?? emptyBadge("hrv", hrv), minHeight: 120)
                 }
                 .buttonStyle(LiquidPressStyle())
                 NavigationLink(value: TabRoute.metric("rhr")) {
                     ForgeMetricTile(label: String(localized: "Resting heart rate"),
                                     value: mean(rhr).map { "\(Int($0.rounded()))" }, unit: "bpm",
                                     trend: line(rhr).map(\.value), tint: TrendIllustration.color("rhr"),
-                                    badge: moveBadge("rhr"), minHeight: 120)
+                                    badge: moveBadge("rhr") ?? emptyBadge("rhr", rhr), minHeight: 120)
                 }
                 .buttonStyle(LiquidPressStyle())
             }
             .fixedSize(horizontal: false, vertical: true)
+            if let basisText = heartBasisLine(hrv: hrv, rhr: rhr) {
+                Text(verbatim: basisText)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
         }
+    }
+
+    /// A heart tile with nothing stored says so on its badge, so the tile never shows a bare dash alone.
+    private func emptyBadge(_ key: String, _ pts: [TrendPoint]) -> (text: String, tone: ForgeBadge.Tone)? {
+        guard pts.isEmpty, metricsKey != nil else { return nil }
+        return (DataBasisWording.line(.empty, key: key), .neutral)
+    }
+
+    /// One quiet line under both heart tiles: said once when both rest on the same basis, else per measure.
+    private func heartBasisLine(hrv: [TrendPoint], rhr: [TrendPoint]) -> String? {
+        guard !hrv.isEmpty || !rhr.isEmpty,
+              let h = basisLine("hrv", catalogKey: "hrv"), let r = basisLine("rhr", catalogKey: "rhr") else { return nil }
+        if h == r { return String(localized: "Both: \(h)") }
+        var parts: [String] = []
+        if !hrv.isEmpty { parts.append(String(localized: "HRV: \(h)")) }
+        if !rhr.isEmpty { parts.append(String(localized: "Resting heart rate: \(r)")) }
+        return parts.joined(separator: " · ")
     }
 
     /// A heart signal's move over the range from the summary's own row, as the tile's badge: the measure is
@@ -461,6 +536,9 @@ struct ForgeTrendsView: View {
                     .lineLimit(1)
                 Text(verbatim: "\(row.before) → \(row.now)").font(.system(.subheadline).monospacedDigit())
                     .foregroundStyle(ForgeColor.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                // The recent span's readings: the "now" figure above rests on these.
+                Text(verbatim: DataBasisWording.line(DataBasis.count(readings: row.values.count - row.split), key: row.key))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).lineLimit(1)
             }
             Spacer(minLength: 8)
             HStack(spacing: 3) {
@@ -570,32 +648,98 @@ struct ForgeTrendsView: View {
 
     // MARK: Calendar
 
-    /// Every day's Charge over the past year (all history on All), coloured from depleted to peaked.
-    private var calendarSection: some View {
-        let stripDays = max(range.days ?? repo.days.count, 365)
-        let days: [RecoveryDay] = repo.days.suffix(stripDays).compactMap { d in
-            Self.dayParser.date(from: d.day).map { RecoveryDay(date: $0, score: d.recovery) }
+    /// The calendar's two views over the same days: each day's Charge, or whether the strap was worn.
+    enum CalendarMode: String, CaseIterable, Identifiable {
+        case charge, worn
+        var id: String { rawValue }
+    }
+
+    /// How many days back the calendar reaches: the past year, or all history on All.
+    private var calendarSpan: Int { max(range.days ?? repo.days.count, 365) }
+
+    /// Classifies the calendar's days with the core (`WearCalendar`) from the daily rows already in memory and
+    /// the days a stored workout started on. No raw samples are read.
+    private func prepareWearDays() async {
+        let span = calendarSpan
+        let metrics = Array(repo.days.suffix(span))
+        guard let first = metrics.first?.day else { wearDays = []; return }
+        let workouts = await repo.rawWorkoutRows(days: span + 1)
+        guard !Task.isCancelled else { return }
+        let workoutDays = Set(workouts.map { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.startTs))) })
+        let today = Repository.localDayKey(Date())
+        wearDays = await runUnescalated {
+            WearCalendar.days(from: first, through: max(today, metrics.last?.day ?? today),
+                              metrics: metrics, workoutDays: workoutDays)
         }
-        let counted = days.filter { $0.score != nil }.count
-        return VStack(alignment: .leading, spacing: 10) {
-            ForgeSectionTitle(title: "Charge calendar")
+    }
+
+    /// Every day's Charge over the past year (all history on All), coloured from depleted to peaked; or, on the
+    /// second view, which days the strap was worn and which of those were active.
+    private var calendarSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForgeSectionTitle(title: calendarMode == .charge ? "Charge calendar" : "Wear calendar")
             VStack(alignment: .leading, spacing: 12) {
-                Text("\(counted) days with a Charge").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                ScrollView(.horizontal) {
-                    YearHeatStrip(days: days).padding(.vertical, 2).padding(.trailing, 16)
+                HStack(alignment: .center, spacing: 12) {
+                    Text(verbatim: calendarCaption).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Picker(selection: $calendarMode) {
+                        Text("Charge").tag(CalendarMode.charge)
+                        Text("Worn").tag(CalendarMode.worn)
+                    } label: {
+                        Text("Calendar view")
+                    }
+                    .pickerStyle(.segmented)
+                    .fixedSize()
+                    .accessibilityLabel(Text("Calendar view"))
                 }
-                .scrollIndicators(.hidden)
-                .defaultScrollAnchor(.trailing)
-                HStack(spacing: 8) {
-                    Text("Depleted").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize()
-                    LinearGradient(gradient: StrandPalette.recoveryGradient, startPoint: .leading, endPoint: .trailing)
-                        .frame(height: 6).clipShape(Capsule())
-                        .accessibilityHidden(true)
-                    Text("Peaked").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize()
+                if calendarMode == .charge {
+                    ScrollView(.horizontal) {
+                        YearHeatStrip(days: chargeCalendarDays).padding(.vertical, 2).padding(.trailing, 16)
+                    }
+                    .scrollIndicators(.hidden)
+                    .defaultScrollAnchor(.trailing)
+                    HStack(spacing: 8) {
+                        Text("Depleted").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize()
+                        LinearGradient(gradient: StrandPalette.recoveryGradient, startPoint: .leading, endPoint: .trailing)
+                            .frame(height: 6).clipShape(Capsule())
+                            .accessibilityHidden(true)
+                        Text("Peaked").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize()
+                    }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    ScrollView(.horizontal) {
+                        ForgeWearStrip(days: wearDays).padding(.vertical, 2).padding(.trailing, 16)
+                    }
+                    .scrollIndicators(.hidden)
+                    .defaultScrollAnchor(.trailing)
+                    .frame(minHeight: 120)
+                    ForgeWearLegend()
                 }
-                .accessibilityElement(children: .combine)
             }
             .forgeCard(radius: ForgeRadius.card, padding: 16)
+            .animation(.snappy, value: calendarMode)
+        }
+        .sensoryFeedback(.selection, trigger: calendarMode)
+    }
+
+    private var chargeCalendarDays: [RecoveryDay] {
+        repo.days.suffix(calendarSpan).compactMap { d in
+            Self.dayParser.date(from: d.day).map { RecoveryDay(date: $0, score: d.recovery) }
+        }
+    }
+
+    /// The line over the calendar: days with a Charge, or days worn and how many of them were active.
+    private var calendarCaption: String {
+        switch calendarMode {
+        case .charge:
+            let counted = repo.days.suffix(calendarSpan).filter { $0.recovery != nil }.count
+            return String(localized: "\(counted) days with a Charge")
+        case .worn:
+            let t = WearCalendar.tally(wearDays)
+            guard !wearDays.isEmpty else { return String(localized: "Reading your days…") }
+            return t.wornTotal == 0 ? String(localized: "No days worn yet")
+                : String(localized: "\(t.wornTotal) of \(wearDays.count) days worn · \(t.active) active")
         }
     }
 

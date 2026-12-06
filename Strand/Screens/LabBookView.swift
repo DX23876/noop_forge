@@ -94,7 +94,7 @@ struct LabBookView: View {
                 }
                 if NoopVisualStyle.skin == .forge {
                     Button { showingDisclaimer = true } label: {
-                        Label("What Lab Book is (and isn't)", systemImage: "info.circle")
+                        Label("What your health records are (and aren't)", systemImage: "info.circle")
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(minHeight: 44)
@@ -155,32 +155,43 @@ struct LabBookView: View {
 
     @State private var forgeQuery = ""
 
+    private var forgeAddButton: some View {
+        NoopButton("Add a reading", systemImage: "plus", kind: .primary, fullWidth: true) {
+            showingEditor = true
+        }
+    }
+
+    private var forgeImportMenu: some View {
+        Menu {
+            Button { presentCsvImporter() } label: {
+                Label("Choose CSV…", systemImage: "tray.and.arrow.down")
+            }
+            Button { presentReportImporter() } label: {
+                Label("Review PDF or photo…", systemImage: "doc.text.magnifyingglass")
+            }
+        } label: {
+            Label(csvImporting || reportImporting ? "Importing…" : "Import", systemImage: "square.and.arrow.down")
+                .font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(StrandPalette.surfaceInset, in: Capsule())
+        }
+        .disabled(csvImporting || reportImporting)
+    }
+
     /// What the page is in one line, the two ways in, and the search once there is enough to search.
     private var forgeHead: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     Text(countLine).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    HStack(spacing: NoopMetrics.space2) {
-                        NoopButton("Add a reading", systemImage: "plus", kind: .primary, fullWidth: true) {
-                            showingEditor = true
-                        }
-                        Menu {
-                            Button { presentCsvImporter() } label: {
-                                Label("Choose CSV…", systemImage: "tray.and.arrow.down")
-                            }
-                            Button { presentReportImporter() } label: {
-                                Label("Review PDF or photo…", systemImage: "doc.text.magnifyingglass")
-                            }
-                        } label: {
-                            Label(csvImporting || reportImporting ? "Importing…" : "Import", systemImage: "square.and.arrow.down")
-                                .font(StrandFont.subhead.weight(.semibold))
-                                .foregroundStyle(StrandPalette.textPrimary)
-                                .lineLimit(1)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(StrandPalette.surfaceInset, in: Capsule())
-                        }
-                        .disabled(csvImporting || reportImporting)
+                    // Side by side while both names fit whole; stacked when a language's longer name
+                    // ("Messwert hinzufügen") would otherwise be cut short in half the card.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: NoopMetrics.space2) { forgeAddButton; forgeImportMenu }
+                        VStack(spacing: NoopMetrics.space2) { forgeAddButton; forgeImportMenu }
                     }
                     if let s = lastNotice {
                         Text(s).font(StrandFont.footnote)
@@ -292,7 +303,7 @@ struct LabBookView: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("What Lab Book is (and isn't)")
+                    .accessibilityLabel("What your health records are (and aren't)")
                 }
                 Text("It's a notebook, not a lab. NOOP can help you review recognised text, but it doesn't test or judge your readings. Not medical advice.")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
@@ -486,7 +497,7 @@ struct LabBookView: View {
             try await store.upsertLabMarkers(rows)
             await repo.refresh()
             await load()
-            reportSummary = String(localized: "Saved \(rows.count) reviewed readings to your Lab Book.")
+            reportSummary = String(localized: "Saved \(rows.count) reviewed readings to your health records.")
             reportFailed = false
             logImport("Lab Book PDF: \(rows.count) user-confirmed readings")
         } catch {
@@ -690,7 +701,7 @@ struct LabBookView: View {
 
     private var disclaimerNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Lab Book is a private notebook, not a medical service. NOOP stores and lines up the numbers you confirm. It can recognise text locally for review, but it doesn't test, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
+            Text("Your health records are a private notebook, not a medical service. NOOP stores and lines up the numbers you confirm. It can recognise text locally for review, but it doesn't test, diagnose, or advise. Your records never leave \(Platform.deviceNounPhrase); there's no account or cloud, so it isn't \"HIPAA-covered.\" Always rely on your doctor or pharmacist to interpret results.")
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -698,7 +709,7 @@ struct LabBookView: View {
                 .buttonStyle(.plain)
                 .font(StrandFont.footnote)
                 .foregroundStyle(StrandPalette.accent)
-                .accessibilityLabel("Read the full Lab Book note")
+                .accessibilityLabel("Read the full note about your health records")
         }
     }
 
@@ -714,6 +725,30 @@ struct LabBookView: View {
         key.replacingOccurrences(of: "_", with: " ").capitalized
     }
 
+    /// A reading's day in the reader's language and date order ("14. Mai 2026", "May 14, 2026").
+    /// `LabBookFormat.day` stays pinned to English for the coach's tool output; a screen formats here.
+    static func localDay(epoch: Int) -> String {
+        Date(timeIntervalSince1970: TimeInterval(epoch))
+            .formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.activeLocale))
+    }
+
+    /// A stored `yyyy-MM-dd` day key in the reader's language, read and written in UTC so the day never
+    /// shifts with the device zone (the same reason as `LabBookFormat.dayFromKey`). The raw key when it
+    /// does not parse.
+    static func localDay(key: String) -> String {
+        guard let date = utcDayKeyParser.date(from: key), let utc = TimeZone(identifier: "UTC") else { return key }
+        return date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted,
+                                               locale: AppLanguage.activeLocale, timeZone: utc))
+    }
+
+    private static let utcDayKeyParser: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
     /// Readings for one marker, oldest-first (the store already returns them sorted by takenAt).
     private func readings(for key: String) -> [LabMarkerRow] {
         markers.filter { $0.markerKey == key }
@@ -727,7 +762,7 @@ struct LabBookView: View {
 
     private func lastTakenCaption(_ row: LabMarkerRow?) -> String {
         guard let row else { return String(localized: "no readings yet") }
-        return String(localized: "last taken \(LabBookFormat.day(row.takenAt))")
+        return String(localized: "last taken \(Self.localDay(epoch: row.takenAt))")
     }
 
     private var detailBinding: Binding<MarkerKeyID?> {
@@ -1076,7 +1111,7 @@ private struct MarkerDetailView: View {
                 Text(valueLabel(row))
                     .font(StrandFont.number(16))
                     .foregroundStyle(StrandPalette.textPrimary)
-                Text(LabBookFormat.dayFromKey(row.day))
+                Text(LabBookView.localDay(key: row.day))
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
                 if let note = row.note, !note.isEmpty {
@@ -1226,7 +1261,7 @@ private struct LabBookDisclaimerView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScreenScaffold(title: "About Lab Book", subtitle: "A private notebook, not a medical service.") {
+        ScreenScaffold(title: "About your health records", subtitle: "A private notebook, not a medical service.") {
             VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                 bullet(String(localized: "NOOP stores and lines up the numbers you confirm yourself. It can recognise text locally for review, but does not give medical advice or diagnose anything."))
                 bullet(String(localized: "Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))

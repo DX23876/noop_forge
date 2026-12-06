@@ -29,6 +29,15 @@ enum WindDownNudge {
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: K.enabled) }
 
+    /// Whether a need learned from the nights is stored (until then `sleepNeedMinutes` is the 8 h start).
+    nonisolated static var hasLearnedSleepNeed: Bool { UserDefaults.standard.object(forKey: K.sleepNeed) != nil }
+
+    /// Whether the wearer set a wake time in Alarms, as one time or per weekday.
+    nonisolated static var hasSetWakeTime: Bool {
+        let d = UserDefaults.standard
+        return d.object(forKey: K.wake) != nil || d.object(forKey: K.perDayWake) != nil
+    }
+
     /// The sleep need the nudge is timed from, in minutes: the SAME need the Sleep tab states and measures
     /// sleep debt against (`SleepModel.currentNeedMin`), kept in step by `adoptSleepNeed` whenever the sleep
     /// history changes. Stored rather than recomputed here because the scheduler has no repository and

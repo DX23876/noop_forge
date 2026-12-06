@@ -55,6 +55,10 @@ struct SmartAlarmView: View {
                     strapRejectedCard
                     ForgeSectionHeading("Strap wake-alarm")
                     strapAlarmCard
+                    if behavior.smartAlarmEnabled && strapAlarmWillArm {
+                        ForgeSectionHeading("When the strap will not wake you")
+                        strapAlarmLimitsCard
+                    }
                     ForgeSectionHeading("Schedule")
                     wakeScheduleCard
                     ForgeSectionHeading("Evening")
@@ -71,6 +75,7 @@ struct SmartAlarmView: View {
                     wakeScheduleCard
                     strapAlarmCard
                     strapRejectedCard   // #34: only shows when the strap keeps refusing the alarm
+                    if behavior.smartAlarmEnabled && strapAlarmWillArm { strapAlarmLimitsCard }
                     windDownCard
                     honestyCard
                 }
@@ -237,6 +242,66 @@ struct SmartAlarmView: View {
                 }
             }
         }
+    }
+
+    // The cases in which an armed strap alarm does not wake anyone, each one something the arming code
+    // actually does (BLEManager.armStrapAlarm / AppModel.applySmartAlarm), not a guess about firmware:
+    // - the alarm is one absolute instant, sent when the strap connects (connectSettled) or on a change;
+    //   a strap that is out of reach in between keeps no alarm or the one that already rang;
+    // - only a WHOOP 4.0 is asked what it stored (GET_ALARM_TIME), and the rejected card above appears
+    //   when it keeps reporting another time; a 5/MG is not asked, so its refusal cannot be seen;
+    // - an empty strap cannot buzz, and a buzz off the wrist is felt by nobody.
+    // Shown only while the alarm is on and will be armed: a 5/MG without Protocol probes already reads
+    // "not armed" in the card above, and listing exceptions to an alarm that is not set would mislead.
+    private var strapAlarmLimitsCard: some View {
+        StrandCard(padding: Self.forge ? 16 : 20) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                if !Self.forge {
+                    Text("When the strap will not wake you")
+                        .font(StrandFont.headline)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                strapAlarmLimit(symbol: "antenna.radiowaves.left.and.right.slash",
+                                title: "It never reached the strap",
+                                detail: "The strap holds one wake at a time and gets it from NOOP when it connects. If it stays out of reach of this phone from the moment you set or change the alarm until your wake time, it does not get that wake.")
+                if model.whoop5Detected {
+                    strapAlarmLimit(symbol: "questionmark.circle",
+                                    title: "The strap did not keep the time",
+                                    detail: "A 5.0 or MG strap is not asked what it stored, so NOOP cannot tell whether it kept your wake time.")
+                } else {
+                    strapAlarmLimit(symbol: "clock.badge.exclamationmark",
+                                    title: "The strap did not keep the time",
+                                    detail: "Each time NOOP sends your wake time it asks the strap what it stored. If the strap keeps answering with another time or none, a warning appears on this page.")
+                }
+                strapAlarmLimit(symbol: "battery.0",
+                                title: "The battery runs empty",
+                                detail: "A strap with no charge cannot buzz. Charge it before bed when it is low.")
+                strapAlarmLimit(symbol: "hand.raised.slash",
+                                title: "It is not on your wrist",
+                                detail: "The buzz is the only signal, and you will not feel it from the bedside table.")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func strapAlarmLimit(symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space3) {
+            Image(systemName: symbol)
+                .font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                Text(detail)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // The up-front, honest note about the difference between the strap's silent buzz (above) and a loud

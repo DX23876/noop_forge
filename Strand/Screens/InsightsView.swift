@@ -1137,12 +1137,15 @@ struct InsightsView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Text("With \(formatOutcome(e.meanWith)) · n = \(e.nWith)")
+                    Text("With \(formatOutcome(e.meanWith))")
                     Spacer()
-                    Text("Without \(formatOutcome(e.meanWithout)) · n = \(e.nWithout)")
+                    Text("Without \(formatOutcome(e.meanWithout))")
                 }
                 .font(StrandFont.caption.monospacedDigit())
                 .foregroundStyle(StrandPalette.textTertiary)
+                Text(verbatim: EffectDayCounts.phrase(with: e.nWith, without: e.nWithout))
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textTertiary)
             }
         }
     }
@@ -1226,13 +1229,13 @@ struct InsightsView: View {
                 ) {
                     StatTile(label: "With",
                              value: formatOutcome(e.meanWith),
-                             caption: "n = \(e.nWith)",
+                             caption: EffectDayCounts.days(e.nWith),
                              accent: tintColor,
                              delta: deltaText,
                              deltaColor: tintColor)
                     StatTile(label: "Without",
                              value: formatOutcome(e.meanWithout),
-                             caption: "n = \(e.nWithout)",
+                             caption: EffectDayCounts.days(e.nWithout),
                              accent: StrandPalette.textPrimary)
                 }
 

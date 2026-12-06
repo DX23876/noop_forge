@@ -971,6 +971,9 @@ private struct ForgeMetricRow: View {
     let isEmpty: Bool
     @EnvironmentObject private var repo: Repository
     @State private var latest: (day: String, value: Double)?
+    /// How much data stands behind the measure over the last `basisWeeks` weeks (`DataBasis`), read with the
+    /// latest value in the same small window read.
+    @State private var basis: DataBasis?
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
@@ -994,10 +997,31 @@ private struct ForgeMetricRow: View {
         return (String(text.dropLast(unit.count)).trimmingCharacters(in: .whitespaces), unit)
     }
 
+    /// The basis window: thirteen weeks, a quarter, long enough that "measured in 11 of 13 weeks" says how
+    /// regularly the measure is taken, short enough that a row on screen reads little.
+    private static let basisWeeks = 13
+    /// The latest value is still taken from this shorter window, as before, so an old reading is not shown as
+    /// the measure's current figure.
+    private static let latestWindowDays = 60
+
     private var subtitle: String {
         let origin = sources.joined(separator: ", ")
-        guard let day = latest?.day, let date = Self.dayParser.date(from: day) else { return origin }
-        return "\(origin) · \(date.formatted(.dateTime.day().month(.abbreviated)))"
+        var head = origin
+        if let day = latest?.day, let date = Self.dayParser.date(from: day) {
+            head = "\(origin) · \(date.formatted(.dateTime.day().month(.abbreviated)))"
+        }
+        guard let line = basisLine else { return head }
+        return [head, line].joined(separator: String(Character.lineFeed))
+    }
+
+    /// The quiet data-basis line, nil until read and for a measure with nothing stored at all (its trailing
+    /// text says so).
+    private var basisLine: String? {
+        guard let basis, !isEmpty else { return nil }
+        if basis.phrase == .nothingYet {
+            return String(localized: "Nothing in the last \(Self.basisWeeks) weeks")
+        }
+        return DataBasisWording.line(basis, key: metric.key)
     }
 
     private var tint: Color {
@@ -1017,13 +1041,20 @@ private struct ForgeMetricRow: View {
             if let figure {
                 ForgeRowFigure(value: figure.value, unit: figure.unit)
             } else if isEmpty {
-                Text("No data").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                Text(verbatim: DataBasisWording.line(.empty, key: metric.key))
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
         }
         .padding(.vertical, NoopMetrics.space1)
         .task(id: "\(metric.id)|\(repo.refreshSeq)") {
-            // A short window is enough for "latest", and it keeps the row's read small.
-            latest = await repo.exploreSeries(key: metric.key, source: metric.source, days: 60).last
+            // A short window is enough for "latest" and the basis, and it keeps the row's read small.
+            let now = Date()
+            let windowDays = Self.basisWeeks * 7
+            let rows = await repo.exploreSeries(key: metric.key, source: metric.source, days: windowDays)
+            let latestCutoff = Repository.localDayKey(now.addingTimeInterval(-Double(Self.latestWindowDays) * 86_400))
+            latest = rows.last.flatMap { $0.day >= latestCutoff ? $0 : nil }
+            basis = DataBasis.count(dayKeys: rows.map(\.day), today: Repository.localDayKey(now),
+                                    windowDays: windowDays, firstWeekday: TrainingPreferences.firstWeekday)
         }
     }
 }
@@ -2598,3 +2629,8 @@ private let exploreIndexInCategory: [String: Int] = {
     }
     return index
 }()
+
+private extension Character {
+    /// The break between the origin line and the data-basis line of a measure's subtitle.
+    static let lineFeed = Character(Unicode.Scalar(10))
+}

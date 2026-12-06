@@ -1,6 +1,7 @@
 import SwiftUI
 import Charts
 import StrandDesign
+import StrandAnalytics
 
 /// One truth table for every header battery control. A percentage that outlived its Bluetooth link is
 /// deliberately offline, never a current reading.
@@ -257,188 +258,222 @@ struct DashboardBatteryButton: View {
     }
 }
 
+/// The strap battery page, opened from the battery control on Today.
+///
+/// It leads with what is known: the last level the strap reported, when it was read and how the strap is
+/// linked now, all from `StrapBatteryStatusReader`, the same resolver the strap settings read. When the
+/// strap is not connected the page offers the search itself rather than a refresh that cannot run.
 struct BatteryDetailView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var router: NavRouter
 
-    private var state: StrapBatteryDisplayState { Self.state(live) }
-
-    /// The state the button draws, for a caller deciding whether to draw it at all.
-    static func state(_ live: LiveState) -> StrapBatteryDisplayState {
-        .resolve(activeIsWhoop: live.activeIsWhoop, connected: live.connected,
-                 batteryPct: live.batteryPct, charging: live.charging, ringPct: nil, ringCharging: false)
-    }
+    /// Set when the wearer taps "Search again", so the page can say it is looking.
+    @State private var searchingSince: Date?
 
     var body: some View {
         ScreenScaffold(title: "Strap battery",
-                       subtitle: "A live reading from your connected device.") {
-            VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-                NoopCard(tint: tint) {
-                    VStack(spacing: 18) {
-                        if NoopVisualStyle.skin == .forge { StrapBatteryGlyph(state: state, tint: tint) } else { batteryGauge }
-                        Text(statusText)
+                       subtitle: "The last level your strap reported, and when.") {
+            StrapBatteryStatusReader(searchingSince: searchingSince, tick: 5) { status, _ in
+                VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
+                    statusCard(status)
+                    actions(status)
+                    if NoopVisualStyle.skin == .forge, status.strapIsActive, live.batterySamples.count > 1 {
+                        BatteryHistoryCard(samples: live.batterySamples, tint: tint(status))
+                    }
+                    if status.link == .connected, status.strapIsActive, let mv = live.batteryMv {
+                        NoopCard {
+                            detailRow("Voltage", value: String(format: "%.2f V", Double(mv) / 1000))
+                        }
+                    }
+                    NoopButton("Manage devices", systemImage: "badge.plus.radiowaves.right", kind: .secondary) {
+                        router.openDevices()
+                    }
+                }
+            }
+        }
+        .task { if live.connected { model.getBattery() } }
+        .onChangeCompat(of: live.connected) { connected in
+            if connected {
+                searchingSince = nil
+                model.getBattery()
+            }
+        }
+    }
+
+    // MARK: Status card
+
+    /// The calm head of the page: the level ring, when it was read, and the link in words. A strap that
+    /// has never reported a level gets a sentence, never an empty picture.
+    @ViewBuilder
+    private func statusCard(_ status: StrapBatteryStatus) -> some View {
+        NoopCard(tint: tint(status)) {
+            VStack(spacing: NoopMetrics.space4) {
+                if !status.strapIsActive {
+                    message(title: "Your strap is not the active device",
+                            detail: "Another device is in use right now, so there is no strap level to show here.")
+                } else if let pct = status.percent {
+                    GlowRing(fraction: pct / 100, value: pct,
+                             format: { StrapBatteryCopy.percentText($0) }, color: tint(status),
+                             diameter: 148, lineWidth: 12)
+                        .overlay(alignment: .top) {
+                            if status.charging {
+                                Image(systemName: "bolt.fill")
+                                    .font(StrandFont.subhead.weight(.bold))
+                                    .foregroundStyle(tint(status))
+                                    .modifier(ChargingBoltPulse())
+                                    .padding(.top, 26)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    VStack(spacing: NoopMetrics.space1) {
+                        Text(headline(status))
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
-                        if let detailText {
-                            Text(detailText)
+                            .multilineTextAlignment(.center)
+                        if let detail = runtimeText(status) {
+                            Text(detail)
                                 .font(StrandFont.subhead)
                                 .foregroundStyle(StrandPalette.textSecondary)
                                 .multilineTextAlignment(.center)
                         }
                     }
-                    .frame(maxWidth: .infinity)
+                } else {
+                    message(title: "No battery reading yet",
+                            detail: status.link == .connected
+                                ? "The strap has not reported its level on this connection yet. It usually does within a few minutes."
+                                : "Your strap reports its level once it connects. Keep it close to this phone.")
                 }
+                if status.strapIsActive { linkChips(status) }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, NoopMetrics.space2)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(accessibilitySummary(status)))
+    }
 
-                if NoopVisualStyle.skin == .forge, live.connected, live.batterySamples.count > 1 {
-                    BatteryHistoryCard(samples: live.batterySamples, tint: tint)
-                }
-                NoopCard {
-                    VStack(spacing: NoopMetrics.rowSpacing) {
-                        detailRow("Connection", value: live.connected ? String(localized: "Connected") : String(localized: "Not connected"))
-                        if live.connected, let mv = live.batteryMv {
-                            Divider().overlay(StrandPalette.hairline)
-                            detailRow("Voltage", value: String(format: "%.2f V", Double(mv) / 1000))
-                        }
-                        if let sample = live.batterySamples.last, live.connected {
-                            Divider().overlay(StrandPalette.hairline)
-                            detailRow("Last reading", value: Date(timeIntervalSince1970: TimeInterval(sample.ts)).formatted(.relative(presentation: .named)))
-                        }
-                    }
-                }
+    private func message(title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
+        VStack(spacing: NoopMetrics.space2) {
+            Image(systemName: "battery.50")
+                .font(StrandFont.title2)
+                .foregroundStyle(StrandPalette.textTertiary)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(StrandFont.headline)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .multilineTextAlignment(.center)
+            Text(detail)
+                .font(StrandFont.subhead)
+                .foregroundStyle(StrandPalette.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
-                NoopButton("Refresh battery", systemImage: "arrow.clockwise", kind: .primary) {
+    /// The link and, when the strap has said so on this link, whether it is on the wrist.
+    private func linkChips(_ status: StrapBatteryStatus) -> some View {
+        HStack(spacing: NoopMetrics.space2) {
+            StatePill(LocalizedStringKey(StrapBatteryCopy.linkText(status.link)),
+                      tone: linkTone(status.link), pulsing: status.link == .searching)
+            if let onWrist = status.onWrist {
+                StatePill(onWrist ? "On wrist" : "Off wrist", tone: .neutral, showsDot: false)
+            }
+        }
+    }
+
+    private func linkTone(_ link: StrapBatteryStatus.Link) -> StrandTone {
+        switch link {
+        case .connected: return .positive
+        case .searching: return .accent
+        case .notConnected: return .neutral
+        }
+    }
+
+    // MARK: Actions
+
+    /// One prominent action that can actually run: refresh while connected, search while not.
+    @ViewBuilder
+    private func actions(_ status: StrapBatteryStatus) -> some View {
+        if status.strapIsActive {
+            switch status.link {
+            case .connected:
+                NoopButton("Refresh battery", systemImage: "arrow.clockwise", kind: .primary, fullWidth: true) {
                     model.getBattery()
                 }
-                .disabled(!live.connected)
-                NoopButton("Manage devices", systemImage: "badge.plus.radiowaves.right", kind: .secondary) {
-                    router.openDevices()
+            case .searching:
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    NoopButton("Searching for your strap", systemImage: "antenna.radiowaves.left.and.right",
+                               kind: .primary, fullWidth: true) {}
+                        .disabled(true)
+                    Text("Keep the strap close to this phone. The level updates as soon as it connects.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            case .notConnected:
+                NoopButton(status.percent == nil ? "Connect your strap" : "Search again",
+                           systemImage: "arrow.clockwise", kind: .primary, fullWidth: true) {
+                    searchingSince = Date()
+                    model.scan()
                 }
             }
         }
-        .task { if live.connected { model.getBattery() } }
     }
 
-    @ViewBuilder private var batteryGauge: some View {
-        switch state {
-        case .offline, .notActiveDevice:
-            Image(systemName: "battery.0")
-                .font(.system(size: 52, weight: .light)).foregroundStyle(StrandPalette.textTertiary)
-        case .pending(let charging):
-            ZStack {
-                Circle().stroke(StrandPalette.hairline, lineWidth: 8)
-                Image(systemName: charging ? "bolt.fill" : "ellipsis")
-                    .font(StrandFont.title2).foregroundStyle(charging ? StrandPalette.statusPositive : StrandPalette.textSecondary)
-            }.frame(width: 112, height: 112)
-        case .charge(let pct, let charging, _):
-            GlowRing(fraction: pct / 100, value: pct,
-                     format: { "\(Int($0.rounded()))%" }, color: tint,
-                     diameter: 132, lineWidth: 11)
-                .overlay(alignment: .top) {
-                    if charging { Image(systemName: "bolt.fill").foregroundStyle(tint).padding(.top, 23) }
-                }
-        }
+    // MARK: Words
+
+    /// "68%, read at 14:02" style headline: the level is in the ring, so this line says when, and
+    /// whether the strap is charging now.
+    private func headline(_ status: StrapBatteryStatus) -> String {
+        if status.charging { return String(localized: "Charging") }
+        return StrapBatteryCopy.readText(status) ?? String(localized: "Time of reading not known")
     }
 
-    private var tint: Color {
-        guard case .charge(let pct, _, _) = state else { return StrandPalette.textTertiary }
-        if pct <= 15 { return StrandPalette.statusCritical }
-        if pct <= 30 { return StrandPalette.statusWarning }
-        return StrandPalette.statusPositive
-    }
-
-    private var statusText: String {
-        switch state {
-        case .notActiveDevice: return String(localized: "Strap is not the active device")
-        case .offline: return String(localized: "Strap not connected")
-        case .pending(let charging): return charging ? String(localized: "Charging · waiting for a reading") : String(localized: "Waiting for a battery reading")
-        case .charge(_, let charging, _): return charging ? String(localized: "Charging") : String(localized: "On battery")
-        }
-    }
-
-    private var detailText: String? {
-        switch state {
-        case .notActiveDevice: return nil
-        case .offline: return String(localized: "Connect your device to request a current battery level.")
-        case .pending: return String(localized: "NOOP requested a fresh reading. Some devices report it only after the connection is fully ready.")
-        case .charge:
-            guard live.charging != true, let estimate = live.batteryEstimate,
-                  estimate.hoursRemaining.isFinite, estimate.hoursRemaining > 0 else { return nil }
-            if estimate.hoursRemaining < 48 {
-                return String(
-                    format: String(localized: "About %lld hours remaining"),
-                    locale: AppLanguage.activeLocale,
-                    Int64(estimate.hoursRemaining.rounded()))
-            }
+    /// "About 6 hours remaining", only for a level from the live link while it runs on battery.
+    private func runtimeText(_ status: StrapBatteryStatus) -> String? {
+        guard status.isLive, !status.charging, let estimate = live.batteryEstimate,
+              estimate.hoursRemaining.isFinite, estimate.hoursRemaining > 0 else { return nil }
+        if estimate.hoursRemaining < 48 {
             return String(
-                format: String(localized: "About %lld days remaining"),
+                format: String(localized: "About %lld hours remaining"),
                 locale: AppLanguage.activeLocale,
-                Int64((estimate.hoursRemaining / 24).rounded()))
+                Int64(estimate.hoursRemaining.rounded()))
         }
+        return String(
+            format: String(localized: "About %lld days remaining"),
+            locale: AppLanguage.activeLocale,
+            Int64((estimate.hoursRemaining / 24).rounded()))
+    }
+
+    private func accessibilitySummary(_ status: StrapBatteryStatus) -> String {
+        guard status.strapIsActive else { return String(localized: "Your strap is not the active device") }
+        var parts: [String] = []
+        if let pct = status.percent {
+            parts.append(String(format: String(localized: "Strap battery %lld percent"),
+                                locale: AppLanguage.activeLocale, Int64(pct.rounded())))
+            parts.append(headline(status))
+            if let runtime = runtimeText(status) { parts.append(runtime) }
+        } else {
+            parts.append(String(localized: "No battery reading yet"))
+        }
+        parts.append(StrapBatteryCopy.linkText(status.link))
+        if let onWrist = status.onWrist {
+            parts.append(onWrist ? String(localized: "On wrist") : String(localized: "Off wrist"))
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    /// The level's band colour (`StrapBatteryDisplayState.tone`, the one set of bands every battery
+    /// readout uses); grey without a level.
+    private func tint(_ status: StrapBatteryStatus) -> Color {
+        guard status.strapIsActive, let pct = status.percent else { return StrandPalette.textTertiary }
+        return StrapBatteryDisplayState.tint(pct)
     }
 
     private func detailRow(_ label: LocalizedStringKey, value: String) -> some View {
         HStack { Text(label).foregroundStyle(StrandPalette.textSecondary); Spacer(); Text(value).foregroundStyle(StrandPalette.textPrimary) }
             .font(StrandFont.subhead)
-    }
-}
-
-/// The new design's battery: a battery drawn as one, filled to the charge in its level colour, with the
-/// figure under it. Offline it is an empty dashed outline, never a stale level.
-private struct StrapBatteryGlyph: View {
-    let state: StrapBatteryDisplayState
-    let tint: Color
-    @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var fraction: Double {
-        if case .charge(let pct, _, _) = state { return pct / 100 }
-        return 0
-    }
-    private var charging: Bool {
-        switch state {
-        case .charge(_, let c, _), .pending(let c): return c
-        default: return false
-        }
-    }
-    private var isCharge: Bool { if case .charge = state { return true }; return false }
-
-    var body: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 4) {
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(isCharge ? tint.opacity(0.55) : StrandPalette.textTertiary.opacity(0.6),
-                                      style: StrokeStyle(lineWidth: 3, dash: isCharge ? [] : [6, 5]))
-                    GeometryReader { geo in
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(LinearGradient(colors: [tint.opacity(0.75), tint], startPoint: .leading, endPoint: .trailing))
-                            .frame(width: max(0, (geo.size.width) * (shown ? fraction : 0)))
-                            .shadow(color: tint.opacity(0.45), radius: 8)
-                    }
-                    .padding(7)
-                    if charging {
-                        Image(systemName: "bolt.fill").font(.system(size: 30, weight: .bold))
-                            .foregroundStyle(.white).shadow(color: .black.opacity(0.25), radius: 2)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .frame(width: 168, height: 76)
-                Capsule().fill(isCharge ? tint.opacity(0.55) : StrandPalette.textTertiary.opacity(0.6))
-                    .frame(width: 7, height: 26)
-            }
-            if case .charge(let pct, _, _) = state {
-                Text(verbatim: "\(Int(pct.rounded())) %")
-                    .font(StrandFont.rounded(40, weight: .bold)).monospacedDigit()
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .contentTransition(.numericText())
-            }
-        }
-        .padding(.top, 8)
-        .accessibilityHidden(true)
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.85).delay(0.15)) { shown = true }
-        }
     }
 }
 

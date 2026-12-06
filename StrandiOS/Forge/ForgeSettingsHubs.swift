@@ -18,8 +18,10 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
                 SettingsView(embedded: [.strap])
                 PowerSavingView(embedded: true)
                 SettingsList {
-                    link(.settingsPage(.strapActions), SettingsPage.strapActions.icon, "Strap Actions")
-                    link(.devices, "sensor.tag.radiowaves.forward", "Devices")
+                    link(.settingsPage(.strapActions), SettingsPage.strapActions.icon, "Strap Actions",
+                         subtitle: Text(SettingsPage.strapActions.subtitle))
+                    link(.devices, "sensor.tag.radiowaves.forward", "Devices",
+                         subtitle: Text("Strap, chest strap, ring, Apple Watch"))
                 }
                 SettingsView(embedded: [.heartRateSharing])
             }
@@ -32,9 +34,10 @@ struct ForgeStrapSettingsView<DeviceRow: View>: View {
         .settingsHeader("Strap")
     }
 
-    private func link(_ destination: MoreDestination, _ symbol: String, _ title: LocalizedStringKey) -> some View {
+    private func link(_ destination: MoreDestination, _ symbol: String, _ title: LocalizedStringKey,
+                      subtitle: Text) -> some View {
         NavigationLink(value: destination) {
-            SettingsLinkLabel(icon: SettingsIcon(symbol), title: Text(title))
+            ForgeHubRowLabel(icon: SettingsIcon(symbol), title: Text(title), subtitle: subtitle)
         }
         .buttonStyle(.plain)
     }

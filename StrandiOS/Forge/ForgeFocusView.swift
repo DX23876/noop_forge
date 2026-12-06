@@ -101,6 +101,9 @@ struct ForgeFocusView: View {
     @State private var scrolledPast = false
     /// Body and nutrition: each finished day's burn, oldest first, so Energy has a tile beside Weight.
     @State private var energyTotals: [Double] = []
+    /// Heart and vitals: the shared vitals snapshot the Health tab's tiles and head read, drawn here as bands.
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
+    @EnvironmentObject private var engine: IntelligenceEngine
 
     private struct Tile: Identifiable {
         let metric: MetricDescriptor
@@ -154,6 +157,13 @@ struct ForgeFocusView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ForgeDetailHeader(overline: nil, title: area.title, scrolledPast: $scrolledPast, picture: PagePicture(symbol: area.symbol, accent: "", tint: area.tint))
+                if area == .vitals {
+                    // Each vital on its own band against the wearer's usual. Not a second copy of the Health tiles:
+                    // the tiles give the figure, the bands show where it sits and how far from the usual.
+                    ForgeVitalBandsSection(snapshot: vitals.snapshot,
+                                           recalculating: ForgeVitalsReadout.isRecalculating(engine))
+                        .padding(.bottom, 6)
+                }
                 let tiles = self.tiles
                 if !tiles.isEmpty || !energyTotals.isEmpty {
                     // Two to a row; an odd last tile takes the whole row instead of standing half-width beside a
@@ -188,6 +198,10 @@ struct ForgeFocusView: View {
         .background(ForgeBackground(tab: .health))
         .forgeDetailBar(title: area.title, showsTitle: scrolledPast)
         .task(id: repo.refreshSeq) { await load() }
+        .task(id: area == .vitals ? vitals.key(repo: repo, now: Date()) : nil) {
+            guard area == .vitals else { return }
+            await vitals.resolve(repo: repo)
+        }
     }
 
     private func load() async {

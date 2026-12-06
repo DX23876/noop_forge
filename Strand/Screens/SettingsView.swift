@@ -707,47 +707,51 @@ private struct SettingsPageContent: View, Equatable {
                     profilePhotoRow
                     rowDivider
                 }
-                FormRow(icon: SettingsIcon("calendar"), label: "Date of birth") {
-                    HStack(spacing: 12) {
-                        Text("\(profile.age)")
-                            .font(StrandFont.bodyNumber)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .frame(minWidth: 28, alignment: .trailing)
-                        // #146: age is derived from the date of birth, so it advances on its own.
-                        DatePicker("Date of birth",
-                                   selection: $profile.dateOfBirth,
-                                   in: ProfileStore.dateOfBirthRange,
-                                   displayedComponents: .date)
-                            .labelsHidden()
-                            .appleInspiredTint("settings.controls")
-                            .disabled(!profileEditing)
-                            .accessibilityLabel("Date of birth, age \(profile.age) years")
+                profileField("For calories at rest, the max heart rate estimate and AgeLess.") {
+                    FormRow(icon: SettingsIcon("calendar"), label: "Date of birth") {
+                        HStack(spacing: 12) {
+                            Text("\(profile.age)")
+                                .font(StrandFont.bodyNumber)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .frame(minWidth: 28, alignment: .trailing)
+                            // #146: age is derived from the date of birth, so it advances on its own.
+                            DatePicker("Date of birth",
+                                       selection: $profile.dateOfBirth,
+                                       in: ProfileStore.dateOfBirthRange,
+                                       displayedComponents: .date)
+                                .labelsHidden()
+                                .appleInspiredTint("settings.controls")
+                                .disabled(!profileEditing)
+                                .accessibilityLabel("Date of birth, age \(profile.age) years")
+                        }
                     }
                 }
                 rowDivider
-                SettingsChoiceRow(icon: SettingsIcon("person.fill"), title: "Sex", options: [
-                    ("male", Text("Male")),
-                    ("female", Text("Female")),
-                    ("nonbinary", Text("Non-binary"))],
-                                  selection: $profile.sex) {
-                    FormRow(label: "Sex") {
-                        Picker("Sex", selection: $profile.sex) {
-                            Text("Male").tag("male")
-                            Text("Female").tag("female")
-                            Text("Non-binary").tag("nonbinary")
+                profileField("For the calorie and Effort formulas, your water goal and AgeLess.") {
+                    SettingsChoiceRow(icon: SettingsIcon("person.fill"), title: "Sex", options: [
+                        ("male", Text("Male")),
+                        ("female", Text("Female")),
+                        ("nonbinary", Text("Non-binary"))],
+                                      selection: $profile.sex) {
+                        FormRow(label: "Sex") {
+                            Picker("Sex", selection: $profile.sex) {
+                                Text("Male").tag("male")
+                                Text("Female").tag("female")
+                                Text("Non-binary").tag("nonbinary")
+                            }
+                            .labelsHidden()
+                            // #43: .menu, not .segmented + .fixedSize(). In FormRow's label(∞)+control HStack a
+                            // segmented picker collapses WITHOUT .fixedSize() but OVERFLOWS the screen WITH it once
+                            // the labels are long (German "Nicht-binär") or Text Size is enlarged — the oversized
+                            // Settings screen users reported. A menu is a compact button that fits any label length.
+                            .pickerStyle(.menu)
+                            .appleInspiredTint("settings.controls")
+                            .disabled(!profileEditing)
+                            .accessibilityLabel("Sex")
                         }
-                        .labelsHidden()
-                        // #43: .menu, not .segmented + .fixedSize(). In FormRow's label(∞)+control HStack a
-                        // segmented picker collapses WITHOUT .fixedSize() but OVERFLOWS the screen WITH it once
-                        // the labels are long (German "Nicht-binär") or Text Size is enlarged — the oversized
-                        // Settings screen users reported. A menu is a compact button that fits any label length.
-                        .pickerStyle(.menu)
-                        .appleInspiredTint("settings.controls")
-                        .disabled(!profileEditing)
-                        .accessibilityLabel("Sex")
                     }
+                    .disabled(!profileEditing)
                 }
-                .disabled(!profileEditing)
                 // Only when the field above cannot select an equation on its own. The Navy body-fat
                 // method was fitted separately on a male and a female cohort, and the two take
                 // different measurements — so unlike the basal coefficients, which take a midpoint,
@@ -773,25 +777,29 @@ private struct SettingsPageContent: View, Equatable {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 rowDivider
-                FormRow(icon: SettingsIcon("scalemass.fill"), label: "Weight") {
-                    // Imperial mode steps in pounds and stores the kg equivalent; metric steps in kg.
-                    if unitSystem == .imperial {
-                        poundsField(weightKg: $profile.weightKg)
-                    } else {
-                        measureField(value: $profile.weightKg, unit: "kg",
-                                     range: 30...250, step: 0.5, format: "%.1f",
-                                     accessibility: String(localized: "Weight in kilograms"))
+                profileField("For calories burned, your food targets and the fitness estimate.") {
+                    FormRow(icon: SettingsIcon("scalemass.fill"), label: "Weight") {
+                        // Imperial mode steps in pounds and stores the kg equivalent; metric steps in kg.
+                        if unitSystem == .imperial {
+                            poundsField(weightKg: $profile.weightKg)
+                        } else {
+                            measureField(value: $profile.weightKg, unit: "kg",
+                                         range: 30...250, step: 0.5, format: "%.1f",
+                                         accessibility: String(localized: "Weight in kilograms"))
+                        }
                     }
                 }
                 rowDivider
-                FormRow(icon: SettingsIcon("figure.stand"), label: "Height") {
-                    // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
-                    if unitSystem == .imperial {
-                        feetInchesField(heightCm: $profile.heightCm)
-                    } else {
-                        measureField(value: $profile.heightCm, unit: "cm",
-                                     range: 120...230, step: 1, format: "%.0f",
-                                     accessibility: String(localized: "Height in centimetres"))
+                profileField("For calories at rest and the fitness estimate.") {
+                    FormRow(icon: SettingsIcon("figure.stand"), label: "Height") {
+                        // Imperial mode steps in whole inches and stores the cm equivalent; metric steps in cm.
+                        if unitSystem == .imperial {
+                            feetInchesField(heightCm: $profile.heightCm)
+                        } else {
+                            measureField(value: $profile.heightCm, unit: "cm",
+                                         range: 120...230, step: 1, format: "%.0f",
+                                         accessibility: String(localized: "Height in centimetres"))
+                        }
                     }
                 }
                 rowDivider
@@ -834,22 +842,24 @@ private struct SettingsPageContent: View, Equatable {
                     .accessibilityLabel("Open body measurements")
                     rowDivider
                 }
-                FormRow(icon: SettingsIcon("heart.fill"), label: "Max heart rate") {
-                    VStack(alignment: .trailing, spacing: 6) {
-                        hrMaxField
-                        Text(maxHeartRateCaption)
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(profile.hrMaxOverride > 0
-                                             ? StrandPalette.accent
-                                             : StrandPalette.textTertiary)
-                        // A changed value counts from today on. A wrong one has to reach the workouts it
-                        // already scored, so the wearer can put it over the last 21 days. Only a value they set:
-                        // on automatic each past day keeps its own measured level, whatever the dialog would name.
-                        if profileEditing && profile.hrMaxOverride > 0 {
-                            Button("Use for the last 21 days") { confirmingMaxHeartRateHistory = true }
+                profileField("For your heart rate zones and your Effort score.") {
+                    FormRow(icon: SettingsIcon("heart.fill"), label: "Max heart rate") {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            hrMaxField
+                            Text(maxHeartRateCaption)
                                 .font(StrandFont.footnote)
-                                .buttonStyle(.plain)
-                                .foregroundStyle(StrandPalette.accent)
+                                .foregroundStyle(profile.hrMaxOverride > 0
+                                                 ? StrandPalette.accent
+                                                 : StrandPalette.textTertiary)
+                            // A changed value counts from today on. A wrong one has to reach the workouts it
+                            // already scored, so the wearer can put it over the last 21 days. Only a value they set:
+                            // on automatic each past day keeps its own measured level, whatever the dialog would name.
+                            if profileEditing && profile.hrMaxOverride > 0 {
+                                Button("Use for the last 21 days") { confirmingMaxHeartRateHistory = true }
+                                    .font(StrandFont.footnote)
+                                    .buttonStyle(.plain)
+                                    .foregroundStyle(StrandPalette.accent)
+                            }
                         }
                     }
                 }
@@ -865,13 +875,15 @@ private struct SettingsPageContent: View, Equatable {
                 rowDivider
                 // The aerobic capacity the energy model scales workouts to (`PeakMETResolver`). Empty is
                 // the normal state: a fresh Apple Watch reading or the Jurca estimate then applies.
-                FormRow(icon: SettingsIcon("lungs.fill"), label: "VO₂max") {
-                    VStack(alignment: .trailing, spacing: 6) {
-                        vo2maxField
-                        if profile.vo2maxManual > 0 {
-                            Text(vo2maxEnteredCaption)
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.accent)
+                profileField("Scales the calories of your workouts.") {
+                    FormRow(icon: SettingsIcon("lungs.fill"), label: "VO₂max") {
+                        VStack(alignment: .trailing, spacing: 6) {
+                            vo2maxField
+                            if profile.vo2maxManual > 0 {
+                                Text(vo2maxEnteredCaption)
+                                    .font(StrandFont.footnote)
+                                    .foregroundStyle(StrandPalette.accent)
+                            }
                         }
                     }
                 }
@@ -888,16 +900,18 @@ private struct SettingsPageContent: View, Equatable {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 rowDivider
-                FormRow(icon: SettingsIcon("figure.walk"), label: "Activity level") {
-                    Picker("Activity level", selection: $profile.activityLevelOverride) {
-                        Text("Auto").tag(0)
-                        ForEach(1...5, id: \.self) { level in Text("Level \(level)").tag(level) }
+                profileField("Used to estimate your fitness when no VO₂max is known.") {
+                    FormRow(icon: SettingsIcon("figure.walk"), label: "Activity level") {
+                        Picker("Activity level", selection: $profile.activityLevelOverride) {
+                            Text("Auto").tag(0)
+                            ForEach(1...5, id: \.self) { level in Text("Level \(level)").tag(level) }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.menu)
+                        .settingsMenuTint()
+                        .disabled(!profileEditing)
+                        .accessibilityLabel("Activity level")
                     }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
-                    .settingsMenuTint()
-                    .disabled(!profileEditing)
-                    .accessibilityLabel("Activity level")
                 }
                 Text("Workout calories are scaled to your aerobic capacity. An entered VO₂max or an Apple Watch reading counts for six months, converted to your current weight. Otherwise it is estimated from resting heart rate, body size and activity level. Changes apply from the next strap sync.")
                     .font(StrandFont.footnote)
@@ -930,6 +944,18 @@ private struct SettingsPageContent: View, Equatable {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// A profile field with one grey line under it saying what NOOP uses the value for, so a wearer knows
+    /// what changes when they change it. In the new design the line starts under the name, past the tile.
+    private func profileField<Row: View>(_ purpose: LocalizedStringKey, @ViewBuilder _ row: () -> Row) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            row()
+            Text(purpose)
+                .settingsCaption()
+                .padding(.leading, NoopVisualStyle.skin == .forge ? SettingsListMetrics.separatorInset : 0)
+                .padding(.bottom, NoopMetrics.space1)
         }
     }
 
@@ -2619,12 +2645,9 @@ private struct SettingsPageContent: View, Equatable {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 StatePill(LocalizedStringKey(strapStatusTitle), tone: strapTone, pulsing: live.connected)
-                if let pct = live.batteryPct {
-                    StatePill(live.charging == true
-                              ? "Battery \(Int(pct.rounded()))% · Charging"
-                              : "Battery \(Int(pct.rounded()))%",
-                              tone: batteryTone(pct), showsDot: false)
-                }
+                // The one strap battery status the battery page shows too: a level from an earlier link
+                // carries the time it was read and a quiet tone, never a live look beside "Disconnected".
+                StrapBatteryPill()
                 Spacer(minLength: 0)
             }
             Text(strapStatusDetail)
@@ -2786,12 +2809,6 @@ private struct SettingsPageContent: View, Equatable {
         if live.connected { return String(localized: "Connected. Finishing the secure pairing handshake…") }
         if live.bonded { return String(localized: "Previously paired but not currently connected. Re-scan to reconnect.") }
         return String(localized: "No strap connected. Put your WHOOP nearby and tap Re-scan to pair.")
-    }
-
-    private func batteryTone(_ pct: Double) -> StrandTone {
-        if pct <= 15 { return .critical }
-        if pct <= 30 { return .warning }
-        return .positive
     }
 
     // MARK: - Recovery (Charge baseline)
@@ -3431,10 +3448,42 @@ private struct SettingsPageContent: View, Equatable {
 
     @ViewBuilder
     private var backupCard: some View {
+        // "Your data" leads the page: what is recorded, where it is kept and every way it can leave,
+        // before the actions that move it.
+        yourDataEntry
         if NoopVisualStyle.skin == .forge {
             backupGroups
         } else {
             backupClassicCard
+        }
+    }
+
+    /// The way into `YourDataView`. A destination link, like the donation row: the page is not a
+    /// `SettingsSubpage`, so no route or deep link has to learn about it.
+    private var yourDataEntry: some View {
+        SettingsList {
+            NavigationLink { YourDataView() } label: {
+                HStack(spacing: 8) {
+                    HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
+                        SettingsTile(icon: SettingsIcon("hand.raised.fill", tint: .teal))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Your data")
+                                .font(.system(.body))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Text("What is recorded, where it is kept and what can leave.")
+                                .settingsCaption()
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(LiquidPressStyle())
+            .accessibilityElement(children: .combine)
         }
     }
 

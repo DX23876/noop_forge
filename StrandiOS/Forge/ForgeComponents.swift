@@ -171,6 +171,8 @@ struct ForgeMetricTile: View {
     var axisLabels: [String]? = nil
     /// Three to a row the tile carries no badge, so it need not keep the room for one.
     var minHeight: CGFloat = 132
+    /// A quiet line under the figure: which night it is from, or the last figure and its night under a dash.
+    var note: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -184,6 +186,10 @@ struct ForgeMetricTile: View {
                 if value != nil {
                     Text(unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
                 }
+            }
+            if let note {
+                Text(note).font(.system(.caption)).foregroundStyle(ForgeColor.tertiary)
+                    .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
             }
             if let bars, bars.contains(where: { $0 > 0 }) {
                 let top = max(bars.max() ?? 1, 1)
