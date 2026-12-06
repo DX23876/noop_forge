@@ -460,8 +460,6 @@ private fun epochDate(epoch: Double): String = if (epoch <= 0) "" else
 
 private fun whole(v: Double): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(v.roundToInt())
 
-/** A long-term value with its unit (`LongTermMetric`): kilometres, minutes, kilograms, beats, a pace per km… */
-@Composable
 /**
  * One press of a goal stepper, as iOS `LongTermGoalSetupView.shownStep`: weight and lean mass move by whole pounds and
  * the waist by half inches under Imperial, landing on a round number in the unit shown; the goal keeps kilograms and
@@ -477,6 +475,7 @@ private fun shownStep(value: Double, metric: String?, step: Double, direction: I
     }
 }
 
+/** A long-term value with its unit (`LongTermMetric`): kilometres, minutes, kilograms, beats, a pace per km… */
 @Composable
 private fun levelText(value: Double, metric: String?): String {
     val n = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
