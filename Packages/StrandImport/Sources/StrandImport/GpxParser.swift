@@ -54,7 +54,19 @@ enum GpxParser {
 // MARK: - Delegate
 
 private final class GpxDelegate: NSObject, XMLParserDelegate {
-    var samples: [ActivityFileImporter.TrackSample] = []
+    /// Points by the element that carried them. Only the recorded track forms the activity; planned
+    /// route points, then waypoints, stand in only when the file has no track at all (a waypoint or
+    /// a planned route added to a track would lengthen it by the jumps to and from those points).
+    private var trackSamples: [ActivityFileImporter.TrackSample] = []
+    private var routeSamples: [ActivityFileImporter.TrackSample] = []
+    private var waypointSamples: [ActivityFileImporter.TrackSample] = []
+    private var pointKind = "trkpt"
+
+    var samples: [ActivityFileImporter.TrackSample] {
+        if !trackSamples.isEmpty { return trackSamples }
+        if !routeSamples.isEmpty { return routeSamples }
+        return waypointSamples
+    }
     var sport: String?
     var skipped = 0
     var aborted = false
@@ -95,6 +107,7 @@ private final class GpxDelegate: NSObject, XMLParserDelegate {
         switch local {
         case "trkpt", "rtept", "wpt":
             inTrkpt = true
+            pointKind = local
             curLat = attributeDict["lat"].flatMap(Double.init)
             curLon = attributeDict["lon"].flatMap(Double.init)
             curEle = nil; curTime = nil; curHr = nil
@@ -155,8 +168,13 @@ private final class GpxDelegate: NSObject, XMLParserDelegate {
     }
 
     private func appendSample(_ s: ActivityFileImporter.TrackSample) {
-        if samples.count >= ActivityFileImporter.maxPoints { aborted = true; return }
-        samples.append(s)
+        let total = trackSamples.count + routeSamples.count + waypointSamples.count
+        if total >= ActivityFileImporter.maxPoints { aborted = true; return }
+        switch pointKind {
+        case "rtept": routeSamples.append(s)
+        case "wpt": waypointSamples.append(s)
+        default: trackSamples.append(s)
+        }
     }
 
     /// Parse a GPX/ISO-8601 timestamp (`2026-06-01T10:00:00Z`, with optional fractional seconds /
