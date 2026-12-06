@@ -11,13 +11,6 @@ struct TrendsChangeSummary: View {
     @State private var rows: [Row] = []
     @State private var loaded = false
 
-    /// A measure, where it is read from, and which way is good (nil: neither way is better).
-    private struct Measure {
-        let key: String
-        let source: String
-        let higherIsBetter: Bool?
-    }
-
     struct Row: Identifiable, Equatable {
         let id: String
         /// The catalog key, for the measure's picture and colour.
@@ -40,23 +33,9 @@ struct TrendsChangeSummary: View {
         var source: String = ""
     }
 
-    enum Verdict { case better, worse, steady, neutral }
-
-    private static let measures: [Measure] = {
-        let strap = Repository.whoopSource
-        return [
-            Measure(key: "recovery", source: strap, higherIsBetter: true),
-            Measure(key: "hrv", source: strap, higherIsBetter: true),
-            Measure(key: "rhr", source: strap, higherIsBetter: false),
-            Measure(key: "sleep_total_min", source: strap, higherIsBetter: true),
-            Measure(key: "sleep_consistency", source: strap, higherIsBetter: true),
-            Measure(key: "resp_rate", source: strap, higherIsBetter: nil),
-            Measure(key: "stress", source: strap, higherIsBetter: false),
-            Measure(key: "steps", source: strap, higherIsBetter: true),
-            Measure(key: "strain", source: strap, higherIsBetter: nil),
-            Measure(key: "weight", source: "noop-weight", higherIsBetter: nil),
-        ]
-    }()
+    /// The verdicts, the measures and their order are the shared core's (`WhatChanged`), so Android's card
+    /// reads the same rows; only the wording and the formatting are this screen's.
+    typealias Verdict = WhatChanged.Verdict
 
     /// What a move of this measure means, by its verdict and direction. Plain words, no diagnosis:
     /// the sentence says what such a change usually goes with and what helps, never what the wearer has.
@@ -96,9 +75,6 @@ struct TrendsChangeSummary: View {
             return String(localized: "Day-to-day weight is mostly water. The trend over several weeks is what counts.")
         }
     }
-
-    /// Moves smaller than this read as steady: day-to-day noise, not a change.
-    private static let deadband = 0.02
 
     var body: some View {
         // Apple's grouping: the summary is one card, every measure that moved its own white card under it,
@@ -152,28 +128,26 @@ struct TrendsChangeSummary: View {
 
     /// The span in a word and the measure behind it, for this card and Today's widget alike.
     static func headline(_ rows: [Row]) -> (title: String, detail: String) {
-        let better = rows.filter { $0.verdict == .better }.count
-        let worse = rows.filter { $0.verdict == .worse }.count
-        guard let top = lead(rows) else {
+        let resolved = WhatChanged.resolve(verdicts: rows.map(\.verdict))
+        guard let index = resolved.leadIndex else {
             return (String(localized: "Steady"), String(localized: "No real change. Steady is good when the level is where you want it."))
         }
-        if better > worse {
+        let top = rows[index]
+        switch resolved.headline {
+        case .strong:
             return (String(localized: "Strong stretch"), String(localized: "\(top.title) improved the most."))
-        }
-        if worse > better {
+        case .tougher:
             return (String(localized: "Tougher stretch"), String(localized: "\(top.title) needs the most attention."))
+        case .mixed, .steady:
+            return (String(localized: "Mixed picture"), String(localized: "\(top.title) moved the most."))
         }
-        return (String(localized: "Mixed picture"), String(localized: "\(top.title) moved the most."))
     }
 
-    /// The one measure the headline names: the first that moved the way most of them moved. Every line that
-    /// speaks about "the" measure (the headline, its meaning under it) reads it here, so they cannot disagree.
+    /// The one measure the headline names, from the same core resolver as the headline's word. Every line
+    /// that speaks about "the" measure (the headline, its meaning under it) reads it here, so they cannot
+    /// disagree, on this phone or with Android's card.
     static func lead(_ rows: [Row]) -> Row? {
-        let better = rows.filter { $0.verdict == .better }
-        let worse = rows.filter { $0.verdict == .worse }
-        if better.count > worse.count { return better.first }
-        if worse.count > better.count { return worse.first }
-        return better.first ?? worse.first
+        WhatChanged.resolve(verdicts: rows.map(\.verdict)).leadIndex.map { rows[$0] }
     }
 
     /// How many measures moved which way: one bar, then the counts as a dotted legend.
@@ -308,46 +282,28 @@ struct TrendsChangeSummary: View {
     }
 
     /// The measures that moved over `span` days against the span before, largest move first. The one
-    /// reading Trends and Today's widget share, so the two never disagree.
+    /// reading Trends and Today's widget share, so the two never disagree; the comparison, the verdicts and
+    /// the order are the shared core's (`WhatChanged.summarize`), the same Android's card reads.
     static func rows(repo: Repository, span: Int) async -> [Row] {
-        var out: [Row] = []
-        for m in measures {
+        var series: [String: [(day: String, value: Double)]] = [:]
+        var metrics: [String: MetricDescriptor] = [:]
+        for m in WhatChanged.measures {
             guard let d = MetricCatalog.metric(key: m.key, source: m.source) else { continue }
-            let series = await repo.exploreSeries(key: m.key, source: m.source, days: span * 2 + 1)
-            guard let row = row(series, span: span, measure: m, metric: d) else { continue }
-            out.append(row)
+            metrics[m.key] = d
+            series[m.key] = await repo.exploreSeries(key: m.key, source: m.source,
+                                                     days: WhatChanged.readDays(forSpan: span))
         }
-        return out.sorted { abs($0.change) > abs($1.change) }
+        let today = Repository.localDayKey(Date())
+        return WhatChanged.summarize(series: series, span: span, today: today).rows.compactMap { core in
+            metrics[core.key].map { row(core, metric: $0) }
+        }
     }
 
-    private static func row(_ series: [(day: String, value: Double)], span: Int, measure: Measure,
-                            metric: MetricDescriptor) -> Row? {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
-        guard let cut = cal.date(byAdding: .day, value: -span, to: today),
-              let start = cal.date(byAdding: .day, value: -2 * span, to: today) else { return nil }
-        let key = { (d: Date) in Repository.localDayKey(d) }
-        let cutKey = key(cut), startKey = key(start)
-        // Through the one resolver (`TrendWindow`), so this verdict and the chip beside the metric's own
-        // chart cannot answer the same question differently. It owns the split and the coverage rule;
-        // the deadband and the wording stay here, where they are shown.
-        guard let moved = TrendWindow.change(of: series.map { (key: $0.day, value: $0.value) },
-                                             after: startKey, cut: cutKey,
-                                             minimumReadings: TrendWindow.minimumReadings(forSpan: span)),
-              let change = moved.relative
-        else { return nil }
-        let ordered = series.filter { $0.day > startKey }.sorted { $0.day < $1.day }
-        let split = ordered.firstIndex { $0.day > cutKey } ?? ordered.count
-        let now = moved.nowMean
-        let before = moved.beforeMean
-        let verdict: Verdict
-        if abs(change) < deadband { verdict = .steady }
-        else if let up = measure.higherIsBetter { verdict = (change > 0) == up ? .better : .worse }
-        else { verdict = .neutral }
-        return Row(id: metric.id, key: measure.key, title: metric.title, icon: metric.icon, values: ordered.map(\.value), split: split,
-                   beforeMean: before, nowMean: now, before: format(before, metric),
-                   now: format(now, metric), change: change, verdict: verdict,
-                   meaning: meaning(key: measure.key, verdict: verdict, up: change > 0), source: measure.source)
+    private static func row(_ core: WhatChanged.Row, metric: MetricDescriptor) -> Row {
+        Row(id: metric.id, key: core.key, title: metric.title, icon: metric.icon, values: core.values, split: core.split,
+            beforeMean: core.beforeMean, nowMean: core.nowMean, before: format(core.beforeMean, metric),
+            now: format(core.nowMean, metric), change: core.change, verdict: core.verdict,
+            meaning: meaning(key: core.key, verdict: core.verdict, up: core.change > 0), source: core.source)
     }
 
     /// Minutes as hours and minutes, everything else with the catalog's precision and unit.

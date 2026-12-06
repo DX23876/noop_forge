@@ -637,6 +637,12 @@ public enum CoreCall {
             let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
             return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
+        case "trends.changeSummary":
+            // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
+            // the headline the iPhone shows, from the store, for a span in days.
+            return CoreRead.json(await CoreTrendsChange.summary(
+                reader: reader, span: int("span", 7), today: args["today"] as? String,
+                suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? [])))
         case "metric.detailInsights":
             // A measure's detail page (`MetricDetailInsights`): statistics, change and correlations over the window
             // the page shows. Series arrive as [[day, value], ...].

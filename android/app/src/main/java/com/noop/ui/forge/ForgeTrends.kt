@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.Dp
 import com.noop.R
 import com.noop.core.CoreRead
+import com.noop.core.CoreTrendsChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -162,7 +164,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             return@Column
         }
         RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
-        ChangeSummaryCard(all, range, today)
+        ChangeSummaryCard(range)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
         val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
@@ -788,54 +790,58 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
     }
 }
 
-/** One measure's move: the mean of the last [days] days against the [days] before (iOS `TrendsChangeSummary` rows). */
-private class ChangeRow(val titleRes: Int, val change: Double, val verdict: Int) // verdict: 1 better, -1 worse, 0 steady
+/**
+ * The measure names for the shared summary's keys, from strings the app already carries. They match the iPhone's
+ * catalog titles except in letter case and in one wording, "Time asleep" for the iPhone's "Asleep Time".
+ */
+private fun changeTitleRes(key: String): Int? = when (key) {
+    "recovery" -> R.string.forge_charge
+    "hrv" -> R.string.forge_tr_hrv
+    "rhr" -> R.string.forge_tr_rhr
+    "sleep_total_min" -> R.string.forge_sl_time_asleep
+    "sleep_consistency" -> R.string.forge_ageless_c_sleepConsistency
+    "resp_rate" -> R.string.today_driver_respiratory
+    "stress" -> R.string.forge_mc_day_stress
+    "steps" -> R.string.forge_steps
+    "strain" -> R.string.forge_effort
+    "weight" -> R.string.forge_body_weight
+    else -> null
+}
 
 /**
- * iOS `TrendsChangeSummary` headline card: every key daily measure against the span before it, a headline from the
- * counts and the better, worse and steady tally. Moves under 2 percent read as steady (the iOS dead band).
+ * iOS `TrendsChangeSummary` headline card: every key daily measure against the span before it, the headline and
+ * the better, worse and steady tally. The rows, their verdicts, the measure the headline names and the headline's
+ * kind all come from the shared core (`CoreTrendsChange`), so this card and the iPhone's cannot disagree; only the
+ * words are chosen here.
  */
 @Composable
-private fun ChangeSummaryCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, range: TrendRange, today: LocalDate) {
-    val days = (range.days ?: 90).coerceAtMost(365)
+private fun ChangeSummaryCard(range: TrendRange) {
+    // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
+    val days = (range.days ?: 365).coerceAtMost(365)
     val colors = Forge.colors
-    val measures = listOf(
-        Triple(CoreRead.Metric.Charge, R.string.forge_charge, true as Boolean?),
-        Triple(CoreRead.Metric.Hrv, R.string.forge_tr_hrv, true),
-        Triple(CoreRead.Metric.RestingHr, R.string.forge_tr_rhr, false),
-        Triple(CoreRead.Metric.Rest, R.string.forge_rest, true),
-        Triple(CoreRead.Metric.Effort, R.string.forge_effort, null),
-    )
-    val rows = measures.mapNotNull { (m, title, higher) ->
-        val pts = all[m].orEmpty()
-        fun mean(from: Long, to: Long) = pts.filter {
-            val d = LocalDate.parse(it.day).toEpochDay()
-            d in (today.toEpochDay() - from)..(today.toEpochDay() - to)
-        }.map { it.value }.takeIf { it.isNotEmpty() }?.average()
-        val now = mean(days - 1L, 0L) ?: return@mapNotNull null
-        val before = mean(2L * days - 1, days.toLong()) ?: return@mapNotNull null
-        if (before == 0.0) return@mapNotNull null
-        val change = (now - before) / kotlin.math.abs(before)
-        val verdict = when {
-            kotlin.math.abs(change) < 0.02 || higher == null -> 0
-            (change > 0) == higher -> 1
-            else -> -1
-        }
-        ChangeRow(title, change, verdict)
-    }.sortedByDescending { kotlin.math.abs(it.change) }
+    val context = LocalContext.current
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    var summary by remember { mutableStateOf<CoreTrendsChange.Summary?>(null) }
+    LaunchedEffect(days, revision) {
+        // Opening waits for a session the screen may still be starting, so the first read is not refused.
+        summary = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(days) }
+    }
+    val loaded = summary ?: return
+    val rows = loaded.rows
     if (rows.isEmpty()) return
-    val better = rows.filter { it.verdict > 0 }
-    val worse = rows.filter { it.verdict < 0 }
-    val steady = rows.size - better.size - worse.size
+    val leadTitle = loaded.lead?.let { changeTitleRes(it.key) }?.let { stringResource(it) }
     val (title, detail) = when {
-        better.size > worse.size -> stringResource(R.string.forge_tr_strong) to
-            stringResource(R.string.forge_tr_improved_most, stringResource(better.first().titleRes))
-        worse.size > better.size -> stringResource(R.string.forge_tr_tougher) to
-            stringResource(R.string.forge_tr_needs_attention, stringResource(worse.first().titleRes))
-        (better + worse).isNotEmpty() -> stringResource(R.string.forge_tr_mixed) to
-            stringResource(R.string.forge_tr_moved_most, stringResource((better + worse).maxBy { kotlin.math.abs(it.change) }.titleRes))
+        loaded.headline == CoreTrendsChange.Headline.Strong && leadTitle != null ->
+            stringResource(R.string.forge_tr_strong) to stringResource(R.string.forge_tr_improved_most, leadTitle)
+        loaded.headline == CoreTrendsChange.Headline.Tougher && leadTitle != null ->
+            stringResource(R.string.forge_tr_tougher) to stringResource(R.string.forge_tr_needs_attention, leadTitle)
+        loaded.headline == CoreTrendsChange.Headline.Mixed && leadTitle != null ->
+            stringResource(R.string.forge_tr_mixed) to stringResource(R.string.forge_tr_moved_most, leadTitle)
         else -> stringResource(R.string.forge_tr_steady_title) to stringResource(R.string.forge_tr_no_change)
     }
+    val better = loaded.better
+    val worse = loaded.worse
+    val steady = loaded.steady
     val good = colors.charge
     val bad = colors.effort
     val quiet = colors.textTertiary
@@ -847,13 +853,13 @@ private fun ChangeSummaryCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, r
         Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
         Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            listOf(better.size to good, worse.size to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
+            listOf(better to good, worse to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
                 Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(c, RoundedCornerShape(percent = 50)))
             }
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            listOf(Triple(better.size, R.string.forge_tr_better, good), Triple(worse.size, R.string.forge_tr_worse, bad),
+            listOf(Triple(better, R.string.forge_tr_better, good), Triple(worse, R.string.forge_tr_worse, bad),
                    Triple(steady, R.string.forge_tr_steady_word, quiet)).forEach { (n, word, c) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).background(c, CircleShape))
