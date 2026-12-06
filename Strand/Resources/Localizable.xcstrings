@@ -99884,25 +99884,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "%lld in Folge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "%lld seguidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "%lld d’affilée"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "%lld di fila"
           }
         },
         "pl" : {
@@ -99914,25 +99914,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "%lld seguidos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "%lld подряд"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "连续 %lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld in a row"
+            "value" : "連續 %lld"
           }
         }
       }
@@ -391270,7 +391270,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NIE"
+            "value" : "Nie"
           }
         },
         "pt-PT" : {
