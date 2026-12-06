@@ -24,7 +24,7 @@ Last updated: 2026-12-06
 | 0 | Save unsaved work, free disk space | done 2026-12-06 |
 | R | Working rules, model choice, platform parity gate, autonomy table, this file | done 2026-12-06 |
 | 1 | Merge the open fixes (live heart-rate banner, Android 45 s re-ask, crash report and Health Connect brake, large heap, Aura import, Apple Health steps and disconnect, Imperial units check, whole-day heart card check) and review PR #92 | done 2026-12-06 (PR #92 merged with rome6's commit) |
-| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | in progress: three agents on branches `claude/core-fix-a`, `-b`, `-c` |
+| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | a and b merged 2026-12-06 (20 fixes, migration v98); c done, merged after the C1 build |
 | 3 | iOS redesign finish: Journal, You page strap runtime, heart duplicates, Apple Health page | done on iOS 2026-12-06 except the ten You page pictures (owner delivers); Trends, Goals, Today and Yesterday gaps are Android-side, see package 4 |
 | T | App copy since 13.0.0 plus `COPY_GUIDE.md` | guide written, plural gate green; review of the 672 new iOS lines running |
 | C1 | iOS simulator build on real data, photo round | open |
@@ -45,3 +45,20 @@ Last updated: 2026-12-06
 - One unpushed commit message (acd691b54) names another app as the design source; rewording it needs a history
   rewrite of the branch, the owner decides.
 - App-target Swift is compiled locally only (newer Xcode than the workflows pin), see `AGENT_RULES.md`.
+
+## Open decisions for the owner
+
+- Imported rows already read wrong (decimal comma, kJ energy, day-first dates) stay wrong until the file is
+  imported again; there is no repair.
+- A rep or rest range in a program sheet is stored as its lower bound; the upper bound or the middle is a
+  one-line change.
+- The volume summary counts a per-implement dumbbell weight once.
+- Re-importing a lift program clears secondary muscles set by hand, as it already overwrites the primary.
+- After an Android restore every history ack is held until the app restarts, as on iOS.
+- Sleep window reclip (#14, an earlier bed time adds its time in bed as awake) is real but reverted: it changes
+  the committed Android parity oracle and the Kotlin twin `SleepWindowReclip.kt`. Landing it means regenerating
+  the oracle and porting the twin, or moving Android onto the core for it.
+- Diet plans already moved to the v10 energy model are not repaired by the burn model fix; a typed average heart
+  rate that an earlier rescore overwrote is lost.
+- Not fixed, reported: the WHOOP 4.0 path still lets a NaN gravity value through; the week always starts on
+  Monday in strength load and muscle stimulus; integers from 2^53 through the Android SQL bridge.
