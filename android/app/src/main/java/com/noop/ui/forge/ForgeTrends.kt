@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -220,9 +221,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
         YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today)
         // `exportReportRow`: ryanbr's Android report export (range picker and PDF), in the Forge colours.
-        val forgeColors = Forge.colors
-        val tokens = remember(forgeColors) { hostedTokens(forgeColors) }
-        com.noop.ui.HostedPalette(tokens, forgeColors.dark) { com.noop.ui.TrendsReportExportSection(viewModel) }
+        ForgeExportReportCard(viewModel)
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     if (history) {
@@ -860,6 +859,40 @@ private fun ChangeSummaryCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, r
                     Spacer(Modifier.width(6.dp))
                     Text("$n " + stringResource(word), style = Forge.type.footnote, color = colors.textSecondary)
                 }
+            }
+        }
+    }
+}
+
+
+/** The PDF report export in the Forge card: a short blurb, the range, and one accent capsule (iOS `exportReportRow`). */
+@Composable
+private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val days by vm.recentDays.collectAsStateWithLifecycle()
+    var range by rememberSaveable { mutableStateOf(com.noop.ui.ReportRange.Days90) }
+    var stressByDay by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
+    LaunchedEffect(Unit) {
+        val rows = runCatching { vm.repo.metricSeries("my-whoop", "stress", "0000-01-01", "9999-12-31") }.getOrDefault(emptyList())
+        stressByDay = rows.associate { it.day to it.value }
+    }
+    val ranges = com.noop.ui.ReportRange.entries.toList()
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.l10n_trends_report_trends_report_pdf_481e8a5f), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
+        Spacer(Modifier.height(ForgeMetrics.space1))
+        Text(stringResource(R.string.l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889), style = Forge.type.subhead, color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        ForgeSegmented(ranges.map { it.label }, ranges.indexOf(range), Modifier.fillMaxWidth()) { range = ranges[it] }
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accent, CircleShape)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                    com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
+                }, contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(Icons.Rounded.IosShare, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.l10n_trends_report_export_pdf_3dd7d56a), style = Forge.type.headline, color = Color.White)
             }
         }
     }
