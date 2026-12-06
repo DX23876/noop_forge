@@ -346,12 +346,14 @@ public enum AnalysisRecipe {
     // the measured VO₂max AgeLess reads, come from both phone namespaces (`PhoneHealthReads`), so an Android wearer's
     // Health Connect values count as an iPhone wearer's Apple Health values do. The full rebuild's daily pass reads
     // them; a Health Connect VO₂max reaches the `vo2max` series with the next Health Connect import.
-    // AI-40 also carries (2026-12-06, fork): three core fixes that change stored derived values. A sleep that
+    // AI-40 also carries (2026-12-06, fork): four core fixes that change stored derived values. An earlier bed
+    // time adds its time in bed as leading wake in the reclipped stages of an edited night (`SleepWindowReclip`,
+    // on Android its twin with the parity oracle rewritten); a sleep that
     // began between 6 and 8 stays the open day until its fallback midnight has passed
     // (`DayCycleResolver.activeWindow`); a reading at a filled workout's end counts in its last minute, so coverage
     // never exceeds the window (`WorkoutHeartRateFill.coverage`); a strength session's load goes to its local day
     // with the offset in force at its start (`DailyAnalysis.strengthLoadByDay`). The full rebuild scores every day
-    // again with them.
+    // again; edited nights it has raw data for are staged again, the others keep the stages stored at the edit.
     // AI-40 also carries (2026-12-06, DX23876/noop community report on ryanbr/noop#2945): the WHOOP 4.0 v24 @80
     // is an optical slot-control word, not a breathing waveform, so stored WHOOP `respSample` rows no longer steer
     // sleep staging (`OuraRespScale.forScoring`). The rebuild restages every 4.0 night without them; 5/MG nights
