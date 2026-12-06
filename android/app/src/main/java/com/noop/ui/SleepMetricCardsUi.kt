@@ -68,12 +68,18 @@ internal fun NightDetailHostCard(m: SleepModel, onMetricClick: (String) -> Unit 
     MetricGrid(m, onMetricClick = onMetricClick)
 }
 
+/** The same grid in the Forge look (Forge cards, type and colours), for the Forge Sleep tab. */
 @Composable
-private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
+internal fun ForgeNightDetailCard(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
+    MetricGrid(m, onMetricClick = onMetricClick, forge = true)
+}
+
+@Composable
+private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forge: Boolean = false) {
     val tiles = listOf<@Composable (Modifier) -> Unit>(
         { mod ->
             SparkTile(
-                mod, "Rest",
+                mod, forge = forge, label = "Rest",
                 value = pctValue(m.performance.latest),
                 caption = tileCaption(m.performance.latestDay, m.performance.latest, m.performance.typical, "%"),
                 accent = m.performance.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
@@ -83,7 +89,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
         },
         { mod ->
             SparkTile(
-                mod, "Efficiency",
+                mod, forge = forge, label = "Efficiency",
                 value = pctValue(m.efficiency.latest),
                 caption = tileCaption(m.efficiency.latestDay, m.efficiency.latest, m.efficiency.typical, "%"),
                 accent = Palette.statusPositive,
@@ -93,7 +99,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
         },
         { mod ->
             SparkTile(
-                mod, "Consistency",
+                mod, forge = forge, label = "Consistency",
                 value = pctValue(m.consistency.latest),
                 caption = tileCaption(m.consistency.latestDay, m.consistency.latest, m.consistency.typical, "%"),
                 accent = m.consistency.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
@@ -103,7 +109,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
         },
         { mod ->
             SparkTile(
-                mod, "Hours vs Needed",
+                mod, forge = forge, label = "Hours vs Needed",
                 value = pctValue(m.hoursVsNeeded.latest),
                 caption = tileCaption(m.hoursVsNeeded.latestDay, m.hoursVsNeeded.latest, m.hoursVsNeeded.typical, "%"),
                 accent = m.hoursVsNeeded.latest?.let { Palette.recoveryColor(minOf(100.0, it)) } ?: Palette.textPrimary,
@@ -113,7 +119,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
         },
         { mod ->
             SparkTile(
-                mod, "Restorative",
+                mod, forge = forge, label = "Restorative",
                 value = pctValue(m.restorative.latest),
                 caption = tileCaption(m.restorative.latestDay, m.restorative.latest, m.restorative.typical, "%"),
                 accent = Palette.sleepREM,
@@ -123,7 +129,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
         },
         { mod ->
             SparkTile(
-                mod, "Respiratory",
+                mod, forge = forge, label = "Respiratory",
                 value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
                 caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
                 accent = Palette.metricPurple,
@@ -134,12 +140,21 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}) {
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-        SectionHeader(stringResource(R.string.l10n_sleep_screen_night_detail_8f271bcf), overline = stringResource(R.string.forge_sl_metrics), trailing = stringResource(R.string.forge_sl_vs_typical_short))
+        if (forge) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.l10n_sleep_screen_night_detail_8f271bcf), style = com.noop.ui.forge.Forge.type.title2,
+                     color = com.noop.ui.forge.Forge.colors.text, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.forge_sl_vs_typical_short), style = com.noop.ui.forge.Forge.type.footnote,
+                     color = com.noop.ui.forge.Forge.colors.textSecondary)
+            }
+        } else {
+            SectionHeader(stringResource(R.string.l10n_sleep_screen_night_detail_8f271bcf), overline = stringResource(R.string.forge_sl_metrics), trailing = stringResource(R.string.forge_sl_vs_typical_short))
+        }
 
         // Sleep Debt is the actionable summary for the section, so it leads at the full
         // two-column width. The remaining six peer metrics keep the established 2 × 3 grid.
         SparkTile(
-            Modifier.fillMaxWidth(), "Sleep Debt",
+            Modifier.fillMaxWidth(), forge = forge, label = "Sleep Debt",
             value = m.sleepDebt.latest?.let { durationText(it) } ?: "—",
             caption = debtCaption(m.sleepDebt.latest),
             accent = debtColor(m.sleepDebt.latest),
@@ -620,6 +635,7 @@ private fun SleepChartFooter(items: List<Pair<String, String>>) {
 @Composable
 private fun SparkTile(
     modifier: Modifier,
+    forge: Boolean = false,
     label: String,
     value: String,
     caption: String?,
@@ -640,6 +656,25 @@ private fun SparkTile(
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     } else {
         modifier.heightIn(min = Metrics.tileHeight)
+    }
+    if (forge) {
+        val fc = com.noop.ui.forge.Forge.colors
+        com.noop.ui.forge.ForgeCard(clickMod, contentPadding = 14.dp) {
+            Text(label, style = com.noop.ui.forge.Forge.type.subhead, color = fc.textSecondary, maxLines = 1)
+            Text(value, style = com.noop.ui.forge.Forge.type.heroNumber, color = fc.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                 modifier = Modifier.padding(top = 4.dp))
+            if (caption != null) {
+                Text(caption, style = com.noop.ui.forge.Forge.type.footnote, color = accent, maxLines = 1,
+                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            val tail = spark.takeLast(30)
+            if (tail.size >= 2) {
+                Sparkline(values = tail, color = sparkColor, area = true, endDot = true,
+                          modifier = Modifier.fillMaxWidth().padding(top = 10.dp).height(Metrics.sparkHeight))
+            }
+        }
+        return
     }
     NoopCard(modifier = clickMod, padding = Metrics.space14) {
         // fillMaxHeight so the weight-spacer can pin the sparkline to the card bottom once the

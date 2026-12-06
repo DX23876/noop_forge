@@ -379,11 +379,7 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
                 }
                 SleepSection.ASLEEP_DURATION -> AsleepDurationCard(model?.days.orEmpty())
                 SleepSection.SLEEP_MARKS -> ForgeSleepMarkCard(viewModel)
-                SleepSection.NIGHT_DETAIL -> tiles?.let { m ->
-                    val forgeColors = Forge.colors
-                    val tokens = androidx.compose.runtime.remember(forgeColors) { hostedTokens(forgeColors) }
-                    com.noop.ui.HostedPalette(tokens, forgeColors.dark) { com.noop.ui.NightDetailHostCard(m) }
-                }
+                SleepSection.NIGHT_DETAIL -> tiles?.let { m -> com.noop.ui.ForgeNightDetailCard(m) }
                 // The 24-hour body-clock dial (`SleepBodyClockCard`): drawn only for a readable rhythm, from
                 // the circadian estimate the view model already keeps, in the Forge colours.
                 SleepSection.BODY_CLOCK -> {
