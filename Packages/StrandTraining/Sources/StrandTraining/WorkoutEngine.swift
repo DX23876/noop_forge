@@ -403,7 +403,11 @@ public enum NativeWorkoutEngine {
         let sets = workout.exercises.flatMap(\.sets).filter(\.isCompleted)
         let work = sets.filter { $0.phase == .work }
         let warmup = sets.filter { $0.phase == .warmup }
-        let loadedVolume = work.reduce(0.0) { total, set in
+        // An assisted movement records the help it got, which is not load the wearer moved.
+        let loadedWork = workout.exercises
+            .filter { $0.equipmentSnapshot?.loadSemantics != .assistance }
+            .flatMap(\.sets).filter { $0.isCompleted && $0.phase == .work }
+        let loadedVolume = loadedWork.reduce(0.0) { total, set in
             guard let weight = set.weightKg, weight >= 0 else { return total }
             let reps = set.reps ?? ((set.leftReps ?? 0) + (set.rightReps ?? 0))
             return total + weight * Double(max(0, reps))
