@@ -172,10 +172,11 @@ struct WatchBreatheView: View {
                     .frame(width: guideDiameter, height: guideDiameter)
                     .animation(ringAnimation, value: ringProgress)
 
-                // The page width, not the ring's: a long localized pace unit may graze the hairline track
-                // rather than truncate.
+                // Inside the ring: a long localized pace unit wraps to a second line instead of running
+                // across the hairline track.
                 centerLabel
-                    .frame(maxWidth: geo.size.width)
+                    .frame(maxWidth: maxDiameter * 0.86)
+                    .minimumScaleFactor(0.7)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }

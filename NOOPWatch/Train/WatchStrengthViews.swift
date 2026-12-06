@@ -148,7 +148,9 @@ struct WatchStrengthLoggerPage: View {
 
     static func text(_ field: WatchStrengthSessionModel.Field, _ value: Double) -> String {
         switch field {
-        case .weight, .rpe, .distance: return TrainingWeightDisplay.trim(value)
+        // The watch's decimal separator ("77,5" in German), the phone's rounding (two decimals at most).
+        case .weight, .rpe, .distance:
+            return ((value * 100).rounded() / 100).formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
         case .reps, .left, .right: return String(Int(value.rounded()))
         case .seconds: return WatchTrainFormat.clock(value)
         }

@@ -23,7 +23,8 @@ enum WatchTrainFormat {
     /// The distance number in the wearer's unit, two decimals.
     static func distanceValue(_ meters: Double) -> String {
         let value = usesMiles ? meters / metersPerMile : meters / 1000
-        return String(format: "%.2f", value)
+        // The watch's locale writes the decimal separator ("5,24" in German).
+        return value.formatted(.number.precision(.fractionLength(2)))
     }
 
     static var distanceUnit: String { usesMiles ? String(localized: "mi") : String(localized: "km") }
@@ -49,7 +50,9 @@ enum WatchTrainFormat {
     /// A stored weight in the wearer's training unit, without the unit: 60 -> "60", 102.06 kg -> "225".
     static func weightValue(_ kg: Double, pounds: Bool) -> String {
         let display = TrainingWeightDisplay.display(fromKilograms: kg, pounds: pounds)
-        return TrainingWeightDisplay.trim(pounds ? (display * 2).rounded() / 2 : display)
+        let value = pounds ? (display * 2).rounded() / 2 : display
+        // Same rounding as the phone's trim (two decimals, no trailing zeros), in the watch's locale.
+        return ((value * 100).rounded() / 100).formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
     }
 
     static func weightUnit(pounds: Bool) -> String { pounds ? String(localized: "lb") : String(localized: "kg") }
