@@ -25,8 +25,8 @@ struct WatchCardioViewsPage: View {
     @State private var view = 0
 
     var body: some View {
-        let showsZones = link.workoutSettings.showsZones && !link.heartRateZones.isEmpty
-        let showsPace = workout.descriptor?.tracksDistance == true
+        let showsZones = workout.options.showsZones && !link.heartRateZones.isEmpty
+        let showsPace = workout.descriptor?.tracksDistance == true && workout.options.showsPace
         if !showsZones && !showsPace {
             WatchCardioMetricsPage()
         } else {

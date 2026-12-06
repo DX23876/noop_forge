@@ -130,6 +130,10 @@ final class WatchWorkoutSession: NSObject {
     /// Pace over the last stretch (seconds per km or mile), nil until enough distance is covered or
     /// while standing still.
     private(set) var currentPace: TimeInterval?
+    /// The options this session runs with (views, goal, alerts, media), fixed at its start.
+    private(set) var options = WatchSportOptions().resolved(.standard)
+    /// The goal was reached; the wrist was told once.
+    private(set) var goalReached = false
     /// The finished recording, until `reset()`.
     private(set) var result: WatchSessionResult?
     /// Non-nil only while recording beside the phone's strength logger (companion mode). A separately
@@ -242,6 +246,7 @@ final class WatchWorkoutSession: NSObject {
         guard !isBusy || phase == .saved else { return }
         clearMetrics()
         self.descriptor = descriptor
+        options = WatchSportOptionsStore.shared.resolved(for: descriptor.sportId)
         persistDescriptor()
         #if canImport(HealthKit)
         guard HKHealthStore.isHealthDataAvailable() else { phase = .unavailable; return }
@@ -441,6 +446,7 @@ final class WatchWorkoutSession: NSObject {
         currentPace = nil
         lastZoneElapsed = nil
         lastSplitElapsed = 0
+        goalReached = false
         paceWindow = []
         lapStart = nil
         lapStartDistance = 0
@@ -628,6 +634,7 @@ final class WatchWorkoutSession: NSObject {
         let now = Date()
         let descriptor = WatchCardioSport.builtIn.first.map { $0.descriptor(outdoor: true) }
         s.descriptor = descriptor
+        s.options.goal = .distance(meters: 8_000)
         s.phase = withResult ? .saved : .active
         s.bpm = 152
         s.avgBpm = 147
@@ -667,12 +674,24 @@ final class WatchWorkoutSession: NSObject {
         }
         lastZoneElapsed = now
         let newZone = WatchLink.shared.bundle?.profile?.zone(forBpm: bpm)
-        let settings = WatchLink.shared.workoutSettings
         if let newZone, let zone, newZone != zone, descriptor?.purpose == .cardio,
-           settings.showsZones, settings.zoneAlerts {
+           options.showsZones, options.zoneAlerts {
             WKInterfaceDevice.current().play(newZone > zone ? .directionUp : .directionDown)
         }
         zone = newZone
+    }
+
+    /// Main queue. How far along the goal is, 0...1; nil for an open session.
+    func goalProgress(elapsed: TimeInterval) -> Double? {
+        options.goal.progress(elapsed: elapsed, meters: distanceMeters, kcal: activeKcal)
+    }
+
+    /// Main queue. One tap and the success chime when the goal is reached, once per session.
+    private func checkGoal() {
+        guard !goalReached, phase == .active, descriptor?.purpose == .cardio,
+              let progress = goalProgress(elapsed: elapsed), progress >= 1 else { return }
+        goalReached = true
+        WKInterfaceDevice.current().play(.success)
     }
 
     /// Main queue. Distance moved: the current pace over the last 20 to 60 seconds, and a split at each
@@ -694,7 +713,7 @@ final class WatchWorkoutSession: NSObject {
         let each = max(0, now - lastSplitElapsed) / Double(count)
         for _ in 0..<count { splits.append(WatchSplit(index: splits.count + 1, duration: each)) }
         lastSplitElapsed = now
-        if WatchLink.shared.workoutSettings.splitAlerts, let last = splits.last {
+        if options.splitAlerts, let last = splits.last {
             announcedSplit = last
             WKInterfaceDevice.current().play(.notification)
         }
@@ -780,6 +799,7 @@ extension WatchWorkoutSession: HKLiveWorkoutBuilderDelegate {
             if let newKcal { self.activeKcal = newKcal }
             if let newDistance { self.updateDistance(newDistance, elapsed: elapsedNow) }
             self.elapsed = elapsedNow
+            self.checkGoal()
         }
     }
 }

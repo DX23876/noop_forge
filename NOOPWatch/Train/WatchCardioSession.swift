@@ -148,7 +148,7 @@ struct WatchCardioLiveView: View {
             TabView(selection: $page) {
                 WatchCardioControlsPage(onAction: { page = 1 }).tag(0)
                 WatchCardioViewsPage().tag(1)
-                WatchNowPlayingPage().tag(2)
+                if workout.options.showsMedia { WatchNowPlayingPage().tag(2) }
             }
             .tabViewStyle(.page)
             .toolbar(.hidden, for: .navigationBar)
@@ -221,6 +221,10 @@ struct WatchCardioMetricsPage: View {
                     .foregroundStyle(ForgeWatchPalette.effort)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
+                if let progress = workout.goalProgress(elapsed: elapsed) {
+                    WatchGoalLine(goal: workout.options.goal, progress: progress)
+                        .padding(.vertical, 2)
+                }
                 heartLine
                 if workout.descriptor?.tracksDistance == true {
                     metricLine(workout.distanceMeters.map(WatchTrainFormat.distanceValue),
@@ -435,5 +439,36 @@ struct WatchCardioSummaryView: View {
                  WatchTrainFormat.clock(lap.duration)].compactMap { $0 }.joined(separator: " · ")))
         }
         return rows
+    }
+}
+
+/// The session's goal under the clock: what it is, how far along, and a bar that fills.
+struct WatchGoalLine: View {
+    let goal: WatchWorkoutGoal
+    let progress: Double
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: progress >= 1 ? "checkmark.circle.fill" : goal.symbol)
+                Text(goal.label)
+                Spacer(minLength: 0)
+                Text(progress, format: .percent.precision(.fractionLength(0)))
+                    .monospacedDigit()
+            }
+            .font(ForgeWatchPalette.Font.caption)
+            .foregroundStyle(progress >= 1 ? ForgeWatchPalette.training : ForgeWatchPalette.secondaryText)
+            Capsule()
+                .fill(ForgeWatchPalette.training.opacity(0.25))
+                .frame(height: 4)
+                .overlay(alignment: .leading) {
+                    GeometryReader { proxy in
+                        Capsule().fill(ForgeWatchPalette.training)
+                            .frame(width: proxy.size.width * progress)
+                    }
+                }
+        }
+        .accessibilityElement(children: .combine)
+        .watchDimmable(hides: true)
     }
 }

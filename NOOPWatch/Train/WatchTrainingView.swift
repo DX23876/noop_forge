@@ -74,7 +74,7 @@ struct WatchTrainingView: View {
             let insets = proxy.safeAreaInsets
             let full = CGSize(width: proxy.size.width + insets.leading + insets.trailing,
                               height: proxy.size.height + insets.top + insets.bottom)
-            let rowHeight = compact ? WatchPickerPage<EmptyView>.compactHeight : full.height
+            let rowHeight = compact ? WatchPickerPage<EmptyView, EmptyView>.compactHeight : full.height
             let margin = compact ? (full.height - rowHeight) / 2 : 0
             ScrollView(.vertical) {
                 LazyVStack(spacing: 0) {
@@ -82,6 +82,8 @@ struct WatchTrainingView: View {
                         WatchPickerPage(item: item, topInset: insets.top, compact: compact,
                                         focused: item.id == selection, start: { start(item) }) {
                             leadingButton(item)
+                        } trailing: {
+                            trailingButton(item)
                         }
                         .frame(width: full.width, height: rowHeight)
                         .id(item.id)
@@ -103,6 +105,42 @@ struct WatchTrainingView: View {
             }
         }
         .navigationDestination(isPresented: $addingWorkout) { WatchAddWorkoutView() }
+        .toolbar {
+            // The views and the goal of the workout on screen; gone while the list moves.
+            if !compact, let sport = sport(of: items.first { $0.id == selection } ?? items.first) {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { WatchSportViewsSheet(sport: sport) } label: {
+                        Image(systemName: "rectangle.stack")
+                    }
+                    .accessibilityLabel(Text("Views"))
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { WatchSportGoalSheet(sport: sport) } label: {
+                        Image(systemName: "target")
+                    }
+                    .accessibilityLabel(Text("Goal"))
+                }
+            }
+        }
+    }
+
+    private func sport(of item: WatchPickerItem?) -> WatchCardioSport? {
+        if case .cardio(let sport)? = item?.kind { return sport }
+        return nil
+    }
+
+    /// Bottom right: a sport's alerts.
+    @ViewBuilder
+    private func trailingButton(_ item: WatchPickerItem) -> some View {
+        if let sport = sport(of: item) {
+            NavigationLink { WatchSportAlertsSheet(sport: sport) } label: {
+                WatchPickerSideButton(symbol: "bell.fill")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Alerts"))
+        } else {
+            Color.clear.frame(width: WatchPickerSideButton.size, height: WatchPickerSideButton.size)
+        }
     }
 
     private var pickerItems: [WatchPickerItem] {
@@ -155,11 +193,13 @@ struct WatchTrainingView: View {
         }
     }
 
-    /// Bottom left: a routine's exercises, or on the last page the list to edit. Indoor and outdoor are
+    /// Bottom left: a sport's media page, a routine's exercises, or on the last page the list to edit. Indoor and outdoor are
     /// separate sports in the list (Treadmill run beside Running), so a sport page has nothing here.
     @ViewBuilder
     private func leadingButton(_ item: WatchPickerItem) -> some View {
         switch item.kind {
+        case .cardio(let sport):
+            WatchSportMediaButton(sport: sport)
         case .add:
             NavigationLink { WatchEditWorkoutsView() } label: {
                 WatchPickerSideButton(symbol: "list.bullet")
@@ -312,6 +352,15 @@ enum WatchTrainingDemo {
         switch key {
         case "training":
             return AnyView(NavigationStack { WatchTrainingView() })
+        case "sport-views", "sport-goal", "sport-alerts":
+            guard let sport = WatchCardioSport.builtIn.first else { return nil }
+            return AnyView(NavigationStack {
+                switch key {
+                case "sport-views": WatchSportViewsSheet(sport: sport)
+                case "sport-goal": WatchSportGoalSheet(sport: sport)
+                default: WatchSportAlertsSheet(sport: sport)
+                }
+            })
         case "picker-add":
             return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "add") })
         case "picker-moving":

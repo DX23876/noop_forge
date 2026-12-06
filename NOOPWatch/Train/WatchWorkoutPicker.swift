@@ -26,7 +26,7 @@ struct WatchPickerItem: Identifiable {
 
 /// A workout filling the screen, as on watchOS 26: the symbol large in its colour, the name below, a glow
 /// rising from the bottom and the Start button in the middle of the bottom row.
-struct WatchPickerPage<Leading: View>: View {
+struct WatchPickerPage<Leading: View, Trailing: View>: View {
     /// A row's height while the list moves.
     static var compactHeight: CGFloat { 80 }
 
@@ -39,6 +39,7 @@ struct WatchPickerPage<Leading: View>: View {
     var focused = false
     let start: () -> Void
     @ViewBuilder var leading: () -> Leading
+    @ViewBuilder var trailing: () -> Trailing
 
     private var isAdd: Bool {
         if case .add = item.kind { return true }
@@ -117,7 +118,7 @@ struct WatchPickerPage<Leading: View>: View {
                 .disabled(!canStart)
                 .accessibilityLabel(isAdd ? Text("Add workout") : Text("Start \(item.title)"))
                 Spacer()
-                Color.clear.frame(width: WatchPickerSideButton.size, height: WatchPickerSideButton.size)
+                trailing()
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 18)
