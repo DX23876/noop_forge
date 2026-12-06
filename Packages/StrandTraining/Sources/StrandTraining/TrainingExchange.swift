@@ -93,9 +93,10 @@ public enum TrainingCSVImporter {
         let distanceColumn = table.column(named: ["distancem", "distance"])
         let notesColumn = table.column(named: ["notes", "note", "workoutnotes"])
 
-        var knownByName = Dictionary(uniqueKeysWithValues: existingExercises.map {
-            (normalizeName($0.title), $0)
-        })
+        // The library carries repeated titles (the bundled catalogue alone has several); the first
+        // one wins so the same file always maps to the same exercise.
+        var knownByName = Dictionary(existingExercises.map { (normalizeName($0.title), $0) },
+                                     uniquingKeysWith: { first, _ in first })
         var importedById: [String: TrainingExercise] = [:]
         var grouped: [SessionKey: SessionAccumulator] = [:]
         var skipped = 0
