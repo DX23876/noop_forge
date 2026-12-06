@@ -142,6 +142,14 @@ final class DeviceRegistryStoreTests: XCTestCase {
         XCTAssertEqual(try statuses(store), ["whoop-5AG": .active])
     }
 
+    /// Activating an id the registry does not hold changes nothing: the active strap stays active rather than
+    /// leaving the registry with no active device at all.
+    func testSetActiveWithAnUnknownIdKeepsTheActiveDevice() throws {
+        let store = DeviceRegistryStore(dbQueue: try makeDB())
+        try store.setActive("whoop-unknown")
+        XCTAssertEqual(try statuses(store)["my-whoop"], .active)
+    }
+
     func testArchiveKeepsRowAndClearsActive() throws {
         let store = DeviceRegistryStore(dbQueue: try makeDB())
         try store.archive("my-whoop")
