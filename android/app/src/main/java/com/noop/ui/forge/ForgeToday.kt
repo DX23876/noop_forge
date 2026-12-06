@@ -8,6 +8,8 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -410,7 +412,12 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var drag by remember { mutableStateOf(0f) }
     // iOS's `forgeSurfaceOpacity`: Today's tiles and notes follow their own "Transparency on Today" setting.
     val todaySurface = TodaySurfacePrefs.percent(context) / 100f
+    val scrollState = rememberScrollState()
+    val topScope = rememberCoroutineScope()
+    // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
+    var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
     androidx.compose.runtime.CompositionLocalProvider(LocalTodaySurface provides if (ForgeDesign.preview) todaySurface else null) {
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize()
             // Swipe sideways for another day, as on iOS; screen readers get the same as two actions.
@@ -434,7 +441,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     },
                 )
             }
-            .verticalScroll(rememberScrollState()).padding(padding)
+            .verticalScroll(scrollState).padding(padding)
             .padding(horizontal = ForgeMetrics.screenPadding),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
@@ -521,10 +528,19 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 d.copy(charge = scores?.charge ?: d.charge, rest = scores?.rest ?: d.rest,
                        effort = scores?.effort ?: d.effort)
             }
+            androidx.compose.runtime.SideEffect { pinnedScores = listOf(heroDay.charge, heroDay.effort, heroDay.rest) }
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel,
                  // The rings keep more room under them than an ordinary section break, as on iOS, so the
                  // chamber reads as the page's head rather than as the first of a list.
                  modifier = Modifier.padding(bottom = ForgeMetrics.heroGap - ForgeMetrics.sectionGap))
+            // Under the rings, only when Charge is carried from an earlier night: whose night it is, as iOS's `dayAnswer`.
+            scores?.chargeCarriedDay?.let { day ->
+                val stamp = runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(
+                    DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())) }.getOrDefault(day)
+                Text(stringResource(R.string.trends_charge) + " · " + stringResource(R.string.forge_last_night) + " · " + stamp,
+                     style = Forge.type.caption, color = Forge.sceneInk.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
+            }
             if (shown == today) ForgeActivityPrompt()
             // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
             // against the goal, the suggestion waiting for an answer and every hint, open.
@@ -599,6 +615,33 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
+    if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,
+                                               onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
+    }
+    }
+}
+
+/**
+ * The three scores in one glass bar while the rings are scrolled away, as iOS's `pinnedBar`; a tap returns to the top.
+ */
+@Composable
+private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean, onTop: () -> Unit) {
+    if (!visible || scores == null) return
+    val colors = Forge.colors
+    val names = listOf(R.string.trends_charge, R.string.trends_effort, R.string.trends_rest)
+    val tints = listOf(colors.charge, colors.effort, colors.rest)
+    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp)
+            .background(colors.surface.copy(alpha = 0.92f), CircleShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        scores.forEachIndexed { i, v ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(8.dp).background(tints[i], CircleShape))
+                Text(v?.let { it.roundToInt().toString() } ?: "–", style = Forge.type.bodyNumber, color = colors.text)
+                Text(stringResource(names[i]), style = Forge.type.footnote, color = colors.textSecondary)
+            }
+        }
     }
 }
 

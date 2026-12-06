@@ -13,15 +13,16 @@ import java.time.LocalDate
  * Blocking; call off the main thread.
  */
 object TodayScores {
-    data class Scores(val charge: Double?, val effort: Double?, val rest: Double?)
+    data class Scores(val charge: Double?, val effort: Double?, val rest: Double?, val chargeCarriedDay: String? = null)
 
     /** The rings for [shown], given that day's core row [day] (null when the store has none). */
     fun resolve(context: Context, shown: LocalDate, day: CoreRead.Day?, isToday: Boolean): Scores {
         val from = shown.minusDays(14).toString(); val to = shown.toString()
-        val charge = day?.charge ?: CoreRead.series(CoreRead.Metric.Charge, from, to).lastOrNull()?.value
+        val carried = if (day?.charge == null) CoreRead.series(CoreRead.Metric.Charge, from, to).lastOrNull() else null
+        val charge = day?.charge ?: carried?.value
         val rest = day?.rest ?: CoreRead.series(CoreRead.Metric.Rest, from, to).lastOrNull()?.value
         val effort = (if (isToday) com.noop.core.CoreLiveEffort.today(context, day?.effort) else null) ?: day?.effort
-        return Scores(charge, effort, rest)
+        return Scores(charge, effort, rest, chargeCarriedDay = carried?.day?.takeIf { it != shown.toString() })
     }
 
     @Volatile private var cached: Pair<String, Scores>? = null
