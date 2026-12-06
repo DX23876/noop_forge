@@ -88,7 +88,7 @@ struct WatchIntervalView: View {
         // The countdown ring is the page: phase word, seconds and round all live inside it, the title sits
         // in the system bar, and one compact control row closes the face. The ring sizes itself to the
         // space the controls leave, so Start/Pause + Reset stay on screen from 40 mm up to an Ultra.
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             heroRing
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             controls
@@ -121,36 +121,22 @@ struct WatchIntervalView: View {
     /// Flat phase-progress ring (visible track + solid reset-token arc, no glow) with the phase, the
     /// countdown and the round centred. Track and arc share one stroke so the arc sits on its track.
     private var heroRing: some View {
-        GeometryReader { geo in
-            let diameter = min(geo.size.width, geo.size.height)
-            // Stroke scales with the ring so it stays proportional from a 40 mm right up to an Ultra.
-            let lineWidth: CGFloat = max(7, min(11, diameter * 0.075))
-            let fraction = isFinished ? 1 : intervalProgress
-            ZStack {
-                Circle()
-                    .stroke(phaseColor.opacity(0.22), lineWidth: lineWidth)
-                Circle()
-                    .trim(from: 0, to: max(0.0001, CGFloat(fraction)))
-                    .stroke(phaseColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.snappy, value: fraction)
-                VStack(spacing: 0) {
-                    Text(phase.label)
-                        .font(ForgeWatchPalette.Font.label)
-                        .foregroundStyle(phaseColor)
-                    Text(isFinished ? "✓" : "\(remaining)")
-                        .font(ForgeWatchPalette.Font.hero)
-                        .minimumScaleFactor(0.5)
-                        .foregroundStyle(ForgeWatchPalette.primaryText)
-                        .monospacedDigit()
-                        .contentTransition(.numericText(countsDown: true))
-                    roundLabel
-                }
-                .lineLimit(1)
+        let fraction = isFinished ? 1 : intervalProgress
+        return WatchDial(fraction: fraction, color: phaseColor, trackColor: phaseColor.opacity(0.22)) { diameter in
+            VStack(spacing: 0) {
+                Text(phase.label)
+                    .font(ForgeWatchPalette.Font.label)
+                    .foregroundStyle(phaseColor)
+                Text(isFinished ? "✓" : "\(remaining)")
+                    .font(ForgeWatchPalette.Font.dial(diameter))
+                    .minimumScaleFactor(0.5)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
+                    .contentTransition(.numericText(countsDown: true))
+                roundLabel
             }
-            .frame(width: diameter, height: diameter)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .lineLimit(1)
         }
+        .animation(.snappy, value: fraction)
         .animation(.snappy, value: remaining)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isFinished ? String(localized: "Session done")

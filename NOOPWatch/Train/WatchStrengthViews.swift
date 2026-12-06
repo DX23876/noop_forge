@@ -218,24 +218,23 @@ struct WatchRestView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let remaining = WorkoutTimerCoordinator.remaining(timer, now: Int(context.date.timeIntervalSince1970))
             let total = max(1, timer.endsAtTs - timer.startedAtTs)
-            VStack(spacing: 6) {
-                ZStack {
-                    WatchRing(fraction: Double(remaining) / Double(total), color: ForgeWatchPalette.rest)
+            VStack(spacing: 10) {
+                WatchDial(fraction: Double(remaining) / Double(total), color: ForgeWatchPalette.rest) { diameter in
                     VStack(spacing: 0) {
                         (timer.kind == .restPause ? Text("Rest-pause") : Text("Rest"))
                             .font(ForgeWatchPalette.Font.label)
                             .foregroundStyle(ForgeWatchPalette.rest)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         Text(WatchTrainFormat.clock(TimeInterval(remaining)))
-                            .font(ForgeWatchPalette.Font.hero)
+                            .font(ForgeWatchPalette.Font.dial(diameter))
                             .foregroundStyle(ForgeWatchPalette.primaryText)
-                            .monospacedDigit()
-                            .minimumScaleFactor(0.6)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                             .contentTransition(.numericText(countsDown: true))
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(4)
-                HStack(spacing: 4) {
+                HStack(spacing: 6) {
                     Button { model.adjustRest(by: -15) } label: { Text(verbatim: "−15").frame(width: 34) }
                         .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
                         .accessibilityLabel(Text("15 seconds less"))
@@ -275,8 +274,7 @@ struct WatchStrengthControlsPage: View {
                 } label: {
                     tile(String(localized: "End"), symbol: "xmark", color: ForgeWatchPalette.negative)
                 }
-                .buttonStyle(.bordered)
-                .tint(ForgeWatchPalette.negative)
+                .buttonStyle(.watchPress)
                 if model.isPaused {
                     button(String(localized: "Resume"), symbol: "play.fill", color: ForgeWatchPalette.positive) {
                         model.togglePause()
@@ -298,17 +296,16 @@ struct WatchStrengthControlsPage: View {
                     }
                 }
                 button(String(localized: "Skip exercise"), symbol: "forward.end.fill",
-                       color: ForgeWatchPalette.secondaryText) {
+                       color: ForgeWatchPalette.weight) {
                     model.skipExercise()
                     onAction()
                 }
                 NavigationLink {
                     WatchExercisePickerView(model: model)
                 } label: {
-                    tile(String(localized: "Add exercise"), symbol: "text.badge.plus", color: ForgeWatchPalette.training)
+                    tile(String(localized: "Add exercise"), symbol: "plus.square.on.square", color: ForgeWatchPalette.training)
                 }
-                .buttonStyle(.bordered)
-                .tint(ForgeWatchPalette.training)
+                .buttonStyle(.watchPress)
                 button(String(localized: "Lock"), symbol: "drop.fill", color: ForgeWatchPalette.hydration) {
                     WKInterfaceDevice.current().enableWaterLock()
                 }
@@ -319,22 +316,12 @@ struct WatchStrengthControlsPage: View {
     }
 
     private func tile(_ title: String, symbol: String, color: Color) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: symbol)
-                .font(.title3)
-            Text(title)
-                .font(ForgeWatchPalette.Font.caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-        }
-        .foregroundStyle(color)
-        .frame(maxWidth: .infinity, minHeight: 52)
+        WatchControlTile(title: title, symbol: symbol, color: color)
     }
 
     private func button(_ title: String, symbol: String, color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) { tile(title, symbol: symbol, color: color) }
-            .buttonStyle(.bordered)
-            .tint(color)
+            .buttonStyle(.watchPress)
     }
 }
 
@@ -541,25 +528,29 @@ struct WatchStrengthFinishView: View {
                         .foregroundStyle(ForgeWatchPalette.caution)
                         .multilineTextAlignment(.center)
                 }
-                Button {
-                    model.setSessionRPE(ratesEffort ? rpe : nil)
-                    model.finish()
-                } label: {
-                    if model.isFinishing { ProgressView() } else { Text("Save workout").frame(maxWidth: .infinity) }
+                VStack(spacing: ForgeWatchPalette.Metrics.actionGap) {
+                    Button {
+                        model.setSessionRPE(ratesEffort ? rpe : nil)
+                        model.finish()
+                    } label: {
+                        if model.isFinishing { ProgressView() } else { Text("Save workout").frame(maxWidth: .infinity) }
+                    }
+                    .buttonStyle(.watchAction(ForgeWatchPalette.training))
+                    .disabled(model.isFinishing)
+                    Button(role: .destructive) {
+                        confirmingDiscard = true
+                    } label: {
+                        Text("Discard").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.watchAction(ForgeWatchPalette.negative, filled: false))
+                    .disabled(model.isFinishing)
                 }
-                .buttonStyle(.watchAction(ForgeWatchPalette.training))
-                .disabled(model.isFinishing)
-                Button(role: .destructive) {
-                    confirmingDiscard = true
-                } label: {
-                    Text("Discard").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.watchAction(ForgeWatchPalette.negative, filled: false))
-                .disabled(model.isFinishing)
+                .padding(.top, 6)
             }
             .scenePadding(.horizontal)
         }
         .navigationTitle(Text("End workout"))
+        .toolbarTitleDisplayMode(.inline)
         .watchCanvas()
         .onAppear {
             if let rated = model.sessionRPE {

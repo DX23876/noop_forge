@@ -69,8 +69,8 @@ struct WatchLogView: View {
                 ForEach(link.utteranceProposals, id: \.utteranceId) { proposal in
                     proposalCard(proposal)
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3),
-                          spacing: ForgeWatchPalette.Metrics.spacing) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3),
+                          spacing: 10) {
                     ForEach(tiles) { tile in
                         NavigationLink {
                             destination(tile.kind)
@@ -107,7 +107,7 @@ struct WatchLogView: View {
             Image(systemName: "mic.fill")
                 .font(ForgeWatchPalette.Font.large)
                 .foregroundStyle(ForgeWatchPalette.canvas)
-                .frame(width: 64, height: 64)
+                .frame(width: 56, height: 56)
                 .background(ForgeWatchPalette.primaryText, in: Circle())
                 .accessibilityLabel(Text("Speak an entry"))
         } onSubmit: { text in
@@ -176,13 +176,14 @@ struct WatchLogRoundButton: View {
             Image(systemName: symbol)
                 .font(ForgeWatchPalette.Font.value)
                 .foregroundStyle(color)
-                .frame(width: 46, height: 46)
-                .background(ForgeWatchPalette.tile, in: Circle())
+                .frame(width: 44, height: 44)
+                .background(color.opacity(0.18), in: Circle())
             Text(title)
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
+                .allowsTightening(true)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

@@ -53,22 +53,22 @@ struct TodayHero: View {
 
     var body: some View {
         let scores = ctx.scores
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                TodayRings(scores: scores, onSelect: onSelect)
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: 84, maxHeight: 84)
-                VStack(alignment: .leading, spacing: 3) {
-                    ForEach(scores) { score in
-                        NavigationLink(value: score.detail) { TodayLegendRow(score: score) }
-                            .buttonStyle(.plain)
-                    }
+        // Activity-style: the rings centred where the round display is widest, the three numbers in a
+        // row beneath them, each opening its score, then the wrist's heart rate.
+        VStack(spacing: 8) {
+            TodayRings(scores: scores, onSelect: onSelect)
+                .frame(width: 108, height: 108)
+                .frame(maxWidth: .infinity)
+            HStack(spacing: 4) {
+                ForEach(scores) { score in
+                    NavigationLink(value: score.detail) { TodayLegendRow(score: score) }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity)
                 }
-                .fixedSize()
             }
             // Heart rate and the scores' age on two lines: side by side, a long localized heart-rate
             // state ("HF nicht verfügbar") cut the age off.
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(spacing: 2) {
                 TodayLiveHeartRate(liveHR: liveHR)
                 // Fresh scores need no stamp; only an old bundle says how old it is.
                 if let snap = ctx.snapshot, snap.isStale(now: ctx.now) {
@@ -79,7 +79,9 @@ struct TodayHero: View {
                         .watchDimmable()
                 }
             }
+            .frame(maxWidth: .infinity)
         }
+        .padding(.bottom, 2)
     }
 }
 
@@ -96,7 +98,7 @@ struct TodayRings: View {
             ZStack {
                 ForEach(Array(scores.enumerated()), id: \.element.id) { index, score in
                     WatchRing(fraction: score.fraction, color: score.color, lineWidth: line)
-                        .padding(CGFloat(index) * (line + gap) + line / 2)
+                        .padding(CGFloat(index) * (line + gap))
                 }
             }
             .frame(width: side, height: side)
@@ -115,32 +117,37 @@ struct TodayRings: View {
     }
 }
 
-/// A score's number (or a dash and "cal") and its name beside the rings.
+/// A score's number (or a dash and "cal") above its name, under the rings.
 struct TodayLegendRow: View {
     let score: TodayScore
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            if let number = score.numberText {
-                Text(number)
-                    .font(ForgeWatchPalette.Font.value)
-                    .foregroundStyle(score.color)
-            } else {
-                Text("–")
-                    .font(ForgeWatchPalette.Font.value)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
-                if score.calibrating && !score.stale {
-                    Text("cal")
-                        .font(ForgeWatchPalette.Font.caption)
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                if let number = score.numberText {
+                    Text(number)
+                        .font(ForgeWatchPalette.Font.value)
                         .foregroundStyle(score.color)
+                } else {
+                    Text("–")
+                        .font(ForgeWatchPalette.Font.value)
+                        .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                    if score.calibrating && !score.stale {
+                        Text("cal")
+                            .font(ForgeWatchPalette.Font.caption)
+                            .foregroundStyle(score.color)
+                    }
                 }
             }
             Text(score.label)
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .watchDimmable()
         }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(score.label)
         .accessibilityValue(score.numberText ?? String(localized: "Needs more data"))

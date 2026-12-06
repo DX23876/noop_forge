@@ -78,6 +78,8 @@ public enum ForgeWatchPalette {
         /// The height of a watch action button. The system `.borderedProminent` runs past 50 pt on an
         /// Ultra and leaves the number it acts on the smaller thing on screen.
         public static let actionHeight: CGFloat = 38
+        /// The gap between two stacked action buttons, so a thumb aimed at one never lands on the other.
+        public static let actionGap: CGFloat = 12
     }
 
     // MARK: Type (SF Rounded, as Apple's fitness apps)
@@ -85,6 +87,9 @@ public enum ForgeWatchPalette {
         public static let hero = SwiftUI.Font.system(size: 44, weight: .semibold, design: .rounded).monospacedDigit()
         public static let large = SwiftUI.Font.system(size: 30, weight: .semibold, design: .rounded).monospacedDigit()
         public static let value = SwiftUI.Font.system(.title3, design: .rounded).weight(.semibold).monospacedDigit()
+        /// A short line of text that is the point of a card ("500 ml water"): bolder than a label, well
+        /// below a value, so two entries fit without wrapping.
+        public static let title = SwiftUI.Font.system(.headline, design: .rounded).weight(.semibold)
         public static let label = SwiftUI.Font.system(.footnote, design: .rounded).weight(.medium)
         public static let caption = SwiftUI.Font.system(.caption2, design: .rounded)
         /// The tiny marker inside a complication ("cal" under a calibrating score).
@@ -110,15 +115,64 @@ public struct WatchRing: View {
 
     public var body: some View {
         ZStack {
-            Circle().stroke(ForgeWatchPalette.track, lineWidth: lineWidth)
+            Circle().inset(by: lineWidth / 2).stroke(ForgeWatchPalette.track, lineWidth: lineWidth)
             if let fraction {
                 Circle()
+                    .inset(by: lineWidth / 2)
                     .trim(from: 0, to: max(0.001, min(1, fraction)))
                     .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// A countdown dial: a ring as large as the space allows, with its content sized from the ring itself,
+/// so the number always sits inside the ring with air around it, from a 41 mm case to an Ultra. The
+/// content gets the ring's diameter to size its type by.
+public struct WatchDial<Content: View>: View {
+    public var fraction: Double?
+    public var color: Color
+    /// The empty part of the ring; nil for the watch track.
+    public var trackColor: Color?
+    @ViewBuilder public var content: (_ diameter: CGFloat) -> Content
+
+    public init(fraction: Double?, color: Color, trackColor: Color? = nil,
+                @ViewBuilder content: @escaping (_ diameter: CGFloat) -> Content) {
+        self.fraction = fraction
+        self.color = color
+        self.trackColor = trackColor
+        self.content = content
+    }
+
+    public var body: some View {
+        GeometryReader { geo in
+            let diameter = min(geo.size.width, geo.size.height)
+            let line = max(6, min(10, diameter * 0.065))
+            ZStack {
+                Circle().inset(by: line / 2).stroke(trackColor ?? ForgeWatchPalette.track, lineWidth: line)
+                if let fraction {
+                    Circle()
+                        .inset(by: line / 2)
+                        .trim(from: 0, to: max(0.001, min(1, fraction)))
+                        .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                // The widest text that fits inside the ring with a margin: the chord at the text's height.
+                content(diameter)
+                    .frame(width: diameter * 0.66)
+            }
+            .frame(width: diameter, height: diameter)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+public extension ForgeWatchPalette.Font {
+    /// The countdown inside a `WatchDial`, sized from its diameter.
+    static func dial(_ diameter: CGFloat) -> SwiftUI.Font {
+        .system(size: max(24, diameter * 0.27), weight: .semibold, design: .rounded).monospacedDigit()
     }
 }
 
@@ -230,32 +284,51 @@ public struct WatchConfirmCard: View {
     public var body: some View {
         VStack(spacing: ForgeWatchPalette.Metrics.spacing) {
             Image(systemName: symbol)
-                .font(.title2)
+                .font(.title3)
                 .foregroundStyle(color)
             // One line per entry ("500 ml water", "Espresso, 63 mg caffeine"), so two entries never run
             // together into one paragraph.
-            VStack(spacing: 2) {
-                ForEach(Array(title.split(separator: "\n").enumerated()), id: \.offset) { _, line in
-                    Text(String(line))
-                        .font(ForgeWatchPalette.Font.value)
-                        .foregroundStyle(ForgeWatchPalette.primaryText)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            // Every entry on one line when they all fit, then all one size smaller, and only then
+            // wrapped, so "63 mg" is never split and two entries never differ in size.
+            ViewThatFits(in: .horizontal) {
+                entryLines(ForgeWatchPalette.Font.title, wraps: false)
+                entryLines(ForgeWatchPalette.Font.label.weight(.semibold), wraps: false)
+                entryLines(ForgeWatchPalette.Font.title, wraps: true)
             }
             Text(detail)
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .multilineTextAlignment(.center)
-            Button(action: onConfirm) {
-                Text(confirmTitle).frame(maxWidth: .infinity)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: ForgeWatchPalette.Metrics.actionGap) {
+                Button(action: onConfirm) {
+                    Text(confirmTitle).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.watchAction(color))
+                Button(role: .cancel, action: onCancel) {
+                    Text(cancelTitle).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
             }
-            .buttonStyle(.watchAction(color))
-            Button(role: .cancel, action: onCancel) {
-                Text(cancelTitle).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
+            .padding(.top, 4)
         }
+    }
+}
+
+extension WatchConfirmCard {
+    /// One line per entry ("500 ml water", "Espresso, 63 mg caffeine"), so two entries never run
+    /// together into one paragraph.
+    fileprivate func entryLines(_ font: SwiftUI.Font, wraps: Bool) -> some View {
+        VStack(spacing: 2) {
+            ForEach(Array(title.split(separator: "\n").enumerated()), id: \.offset) { _, line in
+                Text(String(line))
+                    .font(font)
+                    .lineLimit(wraps ? nil : 1)
+                    .fixedSize(horizontal: false, vertical: wraps)
+            }
+        }
+        .foregroundStyle(ForgeWatchPalette.primaryText)
+        .multilineTextAlignment(.center)
     }
 }
 
@@ -394,4 +467,54 @@ public extension ButtonStyle where Self == WatchActionButtonStyle {
     static func watchAction(_ color: Color, filled: Bool = true) -> WatchActionButtonStyle {
         WatchActionButtonStyle(color: color, filled: filled)
     }
+}
+
+/// A workout control (End, Pause, Add set): a bright disc in the action's colour with a dark symbol, the
+/// name in white below, on the tile grey. Lit like Apple's own workout controls, so each one reads at a
+/// glance mid-set.
+public struct WatchControlTile: View {
+    public var title: String
+    public var symbol: String
+    public var color: Color
+
+    public init(title: String, symbol: String, color: Color) {
+        self.title = title
+        self.symbol = symbol
+        self.color = color
+    }
+
+    public var body: some View {
+        VStack(spacing: 5) {
+            Image(systemName: symbol)
+                .font(ForgeWatchPalette.Font.label.weight(.bold))
+                .foregroundStyle(Color.black)
+                .frame(width: 34, height: 34)
+                .background(color, in: Circle())
+            Text(title)
+                .font(ForgeWatchPalette.Font.caption.weight(.medium))
+                .foregroundStyle(ForgeWatchPalette.primaryText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, minHeight: 72)
+        .background(color.opacity(0.18),
+                    in: RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Presses a `WatchControlTile` without the system's bordered plate around it.
+public struct WatchPressStyle: ButtonStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+public extension ButtonStyle where Self == WatchPressStyle {
+    static var watchPress: WatchPressStyle { WatchPressStyle() }
 }
