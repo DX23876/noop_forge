@@ -19,6 +19,7 @@ struct WatchTrainingView: View {
     /// Demo screenshots only: the page the list opens on ("cardio", "strength" or a sport id).
     var demoAnchor: String? = nil
     @State private var selection: String?
+    @State private var compact = false
 
     private var strength: WatchStrengthSessionModel { .shared }
     private var launcher: WatchTrainingLauncher { .shared }
@@ -64,29 +65,41 @@ struct WatchTrainingView: View {
         let items = pickerItems
         // Each page is the whole screen, under the time and the buttons too, so the crown turns exactly
         // one workout and the glow reaches the bottom edge.
+        //
+        // While the crown or a finger moves the list, the pages shrink into rows (symbol and name, as in
+        // Apple's Workout app) so several pass by at once; when it comes to rest, the row in the middle
+        // grows back into its page.
         return GeometryReader { proxy in
             let insets = proxy.safeAreaInsets
             let full = CGSize(width: proxy.size.width + insets.leading + insets.trailing,
                               height: proxy.size.height + insets.top + insets.bottom)
+            let rowHeight = compact ? WatchPickerPage<EmptyView>.compactHeight : full.height
+            let margin = compact ? (full.height - rowHeight) / 2 : 0
             ScrollView(.vertical) {
                 LazyVStack(spacing: 0) {
                     ForEach(items) { item in
-                        WatchPickerPage(item: item, topInset: insets.top, start: { start(item) }) {
+                        WatchPickerPage(item: item, topInset: insets.top, compact: compact,
+                                        focused: item.id == selection, start: { start(item) }) {
                             leadingButton(item)
                         }
-                        .frame(width: full.width, height: full.height)
+                        .frame(width: full.width, height: rowHeight)
                         .id(item.id)
                     }
                 }
                 .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $selection)
+            .contentMargins(.vertical, margin, for: .scrollContent)
+            .scrollTargetBehavior(WatchPickerSnap(rowHeight: rowHeight))
+            .scrollPosition(id: $selection, anchor: .center)
             .scrollIndicators(.hidden)
             .ignoresSafeArea()
+            .modifier(WatchPickerCompactOnScroll(compact: $compact))
         }
         .onAppear {
-            if selection == nil, let demoAnchor { selection = anchorId(demoAnchor, in: items) }
+            if selection == nil, let demoAnchor {
+                selection = anchorId(demoAnchor == "moving" ? "hike" : demoAnchor, in: items)
+                compact = demoAnchor == "moving"
+            }
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -302,6 +315,8 @@ enum WatchTrainingDemo {
         switch key {
         case "training":
             return AnyView(NavigationStack { WatchTrainingView() })
+        case "picker-moving":
+            return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "moving") })
         case "picker-cardio":
             return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "cardio") })
         case "add-workout":

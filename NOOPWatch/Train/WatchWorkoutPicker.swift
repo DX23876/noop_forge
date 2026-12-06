@@ -25,9 +25,16 @@ struct WatchPickerItem: Identifiable {
 /// A workout filling the screen, as on watchOS 26: the symbol large in its colour, the name below, a glow
 /// rising from the bottom and the Start button in the middle of the bottom row.
 struct WatchPickerPage<Leading: View>: View {
+    /// A row's height while the list moves.
+    static var compactHeight: CGFloat { 52 }
+
     let item: WatchPickerItem
     /// The height of the time and the buttons above the page, kept clear.
     var topInset: CGFloat = 0
+    /// Shown as a row: the list is moving.
+    var compact = false
+    /// The row in the middle, the one that becomes the page when the list stops.
+    var focused = false
     let start: () -> Void
     @ViewBuilder var leading: () -> Leading
 
@@ -37,6 +44,28 @@ struct WatchPickerPage<Leading: View>: View {
     }
 
     var body: some View {
+        if compact { row } else { page }
+    }
+
+    private var row: some View {
+        HStack(spacing: 12) {
+            Image(systemName: item.symbol)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(item.color)
+                .frame(width: 38, height: 38)
+                .background(item.color.opacity(0.2), in: Circle())
+            Text(item.title)
+                .font(.system(.headline, design: .rounded, weight: .semibold))
+                .foregroundStyle(ForgeWatchPalette.primaryText)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 22)
+        .opacity(focused ? 1 : 0.55)
+        .scaleEffect(focused ? 1 : 0.92)
+    }
+
+    private var page: some View {
         VStack(spacing: 4) {
             Color.clear.frame(height: topInset)
             Spacer(minLength: 0)
@@ -96,5 +125,33 @@ struct WatchPickerSideButton: View {
             .foregroundStyle(ForgeWatchPalette.primaryText)
             .frame(width: Self.size, height: Self.size)
             .background(ForgeWatchPalette.tileRaised, in: Circle())
+    }
+}
+
+/// Snaps the list to whole rows: a page at rest, a row while the list moves.
+struct WatchPickerSnap: ScrollTargetBehavior {
+    let rowHeight: CGFloat
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        guard rowHeight > 0 else { return }
+        target.rect.origin.y = (target.rect.origin.y / rowHeight).rounded() * rowHeight
+    }
+}
+
+/// Rows while the list moves, the page once it rests (watchOS 11 reports the scroll phase; on 10 the
+/// picker stays in pages).
+struct WatchPickerCompactOnScroll: ViewModifier {
+    @Binding var compact: Bool
+
+    func body(content: Content) -> some View {
+        if #available(watchOS 11.0, *) {
+            content.onScrollPhaseChange { _, phase in
+                let moving = phase != .idle
+                guard moving != compact else { return }
+                withAnimation(.snappy(duration: 0.3)) { compact = moving }
+            }
+        } else {
+            content
+        }
     }
 }
