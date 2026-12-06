@@ -213,12 +213,25 @@ public enum LiftProgramSheetImporter {
             // Notes are capped to the same lengths the in-app editors enforce. A spreadsheet cell
             // holds far more than a phone can show, and a note that arrives longer than the editor
             // would ever let you type is a note you can never fully see or edit afterwards.
+            // "3x8" is three sets of eight, whichever of the two columns it was typed in. A sets cell
+            // of its own wins over the sets half of a "3x8" in the reps column.
+            var targetSets = intValue(row, setsKeys)
+            var targetReps = intValue(row, repsKeys)
+            if let pair = value(row, repsKeys).flatMap(setsByReps) {
+                targetReps = pair.reps
+                if value(row, setsKeys) == nil { targetSets = pair.sets }
+            }
+            if let pair = value(row, setsKeys).flatMap(setsByReps) {
+                targetSets = pair.sets
+                if value(row, repsKeys) == nil { targetReps = pair.reps }
+            }
+
             let line = ImportedProgramLine(
                 exercise: exercise,
                 primaryMuscle: primary,
                 secondaryMuscles: secondary,
-                targetSets: intValue(row, setsKeys),
-                targetReps: intValue(row, repsKeys),
+                targetSets: targetSets,
+                targetReps: targetReps,
                 targetWeightKg: doubleValue(row, weightKeys),
                 targetMaxRpe: maxRpe,
                 restSec: intValue(row, restKeys),
@@ -289,20 +302,38 @@ public enum LiftProgramSheetImporter {
     /// Numbers as spreadsheets actually write them: "60", "60.5", "60,5" (comma decimal in most of
     /// Europe), "60 kg", "2 min". Anything with no digits at all is nil rather than 0 — a blank cell
     /// means "not planned", and 0 would be a planned zero.
+    ///
+    /// Only the FIRST number in the cell is read. A range ("8-10", "90-120 s") keeps its lower bound,
+    /// since a line holds one target and the bottom of the range is what the plan asks for at least;
+    /// joining the digits would read "8-10" as 810.
     static func doubleFrom(_ raw: String) -> Double? {
         var cleaned = ""
         var seenSeparator = false
         for ch in raw {
             if ch.isNumber { cleaned.append(ch) }
-            else if (ch == "." || ch == ",") && !seenSeparator && !cleaned.isEmpty {
+            else if (ch == "." || ch == ",") && !seenSeparator && cleaned.last?.isNumber == true {
                 cleaned.append(".")
                 seenSeparator = true
             } else if ch == "-" && cleaned.isEmpty {
                 cleaned.append(ch)
+            } else if cleaned.contains(where: { $0.isNumber }) {
+                break
             }
         }
+        if cleaned.hasSuffix(".") { cleaned.removeLast() }
         guard cleaned.contains(where: { $0.isNumber }) else { return nil }
         return Double(cleaned)
+    }
+
+    /// "3x8", "4 × 6-8", "3*10": sets by reps, in that order, as training plans write them. Nil for
+    /// anything else, which then reads as a single number.
+    static func setsByReps(_ raw: String) -> (sets: Int, reps: Int)? {
+        let parts = raw.split(maxSplits: 1, whereSeparator: { "xX×*".contains($0) })
+        guard parts.count == 2,
+              let sets = doubleFrom(String(parts[0])), let reps = doubleFrom(String(parts[1])),
+              parts[0].allSatisfy({ $0.isNumber || $0.isWhitespace }),
+              (1...1_000).contains(sets), (1...1_000).contains(reps) else { return nil }
+        return (Int(sets), Int(reps.rounded()))
     }
 }
 
