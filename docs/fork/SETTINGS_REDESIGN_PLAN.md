@@ -4,7 +4,7 @@ Entwurf zur Abstimmung. Noch nichts gebaut, noch nicht committet. Vor einem Comm
 
 ## Ziel
 
-Größer, ruhiger, weniger Text. Das Gefühl von Aura mit dem Gesicht von Forge. Keine Einstellung fällt weg.
+Größer, ruhiger, weniger Text. Mit dem Gesicht von Forge. Keine Einstellung fällt weg.
 Keine Markenlogos. Geräte und Quellen bekommen große leuchtende Symbole in eigener Farbe.
 
 ## Was heute stört (im Simulator geprüft)
