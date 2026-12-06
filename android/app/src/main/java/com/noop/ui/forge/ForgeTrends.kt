@@ -149,7 +149,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             // Opened as a page (from Health) it heads itself with a back arrow, as every page does; as a tab, plainly.
             if (onBack != null) PageTitle(stringResource(R.string.nav_trends), onBack)
             else Text(stringResource(R.string.nav_trends), style = Forge.type.title1, color = Forge.sceneInk.text)
-            Text(stringResource(R.string.forge_trends_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+            Text(range.days?.let { stringResource(R.string.forge_tr_last_days, it) } ?: stringResource(R.string.forge_tr_all_history),
+                 style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
         val all = series ?: return@Column
         if (all.values.all { it.isEmpty() }) {
