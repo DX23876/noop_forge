@@ -52,6 +52,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
@@ -117,8 +121,29 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         else -> null
     }
     Box(modifier
-            .then(if (lifted) Modifier.shadow(if (newDesign) 10.dp else 6.dp, shape, ambientColor = shadow, spotColor = shadow)
-                  else Modifier)
+            .then(when {
+                // The new design draws iOS's two soft warm shadows OUTSIDE the card only: a framework shadow shows
+                // through the translucent glass as a second, square-looking card inside it.
+                lifted && newDesign -> Modifier.drawBehind {
+                    val rr = androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height,
+                        androidx.compose.ui.geometry.CornerRadius(radius.toPx()))
+                    val outline = androidx.compose.ui.graphics.Path().apply { addRoundRect(rr) }
+                    clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference) {
+                        drawIntoCanvas { canvas ->
+                            val paint = android.graphics.Paint().apply { isAntiAlias = true }
+                            fun layer(blur: Float, dy: Float, alpha: Float) {
+                                paint.setShadowLayer(blur.dp.toPx(), 0f, dy.dp.toPx(),
+                                    Color(0xFF5C3D1F).copy(alpha = alpha * opacity).toArgb())
+                                paint.color = android.graphics.Color.BLACK
+                                canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, radius.toPx(), radius.toPx(), paint)
+                            }
+                            layer(3f, 1f, 0.10f); layer(18f, 8f, 0.12f)
+                        }
+                    }
+                }
+                lifted -> Modifier.shadow(6.dp, shape, ambientColor = shadow, spotColor = shadow)
+                else -> Modifier
+            })
             .clip(shape).onGloballyPositioned { position.value = it.positionInWindow() }) {
         if (blur && scene != null) {
             Box(Modifier.matchParentSize().graphicsLayer {
