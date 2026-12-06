@@ -155,16 +155,11 @@ struct WatchTrainingView: View {
         }
     }
 
-    /// Bottom left: the indoor or outdoor choice for a sport done both ways, a routine's exercises.
+    /// Bottom left: a routine's exercises, or on the last page the list to edit. Indoor and outdoor are
+    /// separate sports in the list (Treadmill run beside Running), so a sport page has nothing here.
     @ViewBuilder
     private func leadingButton(_ item: WatchPickerItem) -> some View {
         switch item.kind {
-        case .cardio(let sport) where sport.offersIndoorChoice:
-            NavigationLink { WatchCardioStartView(sport: sport) } label: {
-                WatchPickerSideButton(symbol: "ellipsis")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Options"))
         case .add:
             NavigationLink { WatchEditWorkoutsView() } label: {
                 WatchPickerSideButton(symbol: "list.bullet")
