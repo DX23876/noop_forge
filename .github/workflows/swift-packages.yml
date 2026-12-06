@@ -32,6 +32,9 @@ jobs:
           - StrandAnalytics
           - StrandCore
           - StrandTraining
+          # Fork-only: the iPhone <-> Apple Watch contract and the offline voice-entry reader.
+          - StrandWatchLink
+          - StrandUtterance
           - MuscleMap
           - StrandImport
           - StrandDesign

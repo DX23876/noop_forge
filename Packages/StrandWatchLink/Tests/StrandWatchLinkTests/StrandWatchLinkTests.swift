@@ -1,0 +1,216 @@
+import XCTest
+@testable import StrandWatchLink
+
+final class EnvelopeTests: XCTestCase {
+    func testBundleRoundTrip() throws {
+        let bundle = WatchStateBundle(day: "2026-12-06", generatedAt: Date(timeIntervalSince1970: 1_000),
+                                      hydration: .init(day: "2026-12-06", totalMl: 750, goalMl: 2500, presetsMl: [250]),
+                                      mood: 4, appliedWriteIds: [UUID()])
+        let data = try WatchLinkCoder.encode(WatchEnvelope(kind: WatchStateBundle.kind, payload: bundle))
+        let back = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data)
+        XCTAssertEqual(back.payload, bundle)
+        XCTAssertEqual(back.schema, WatchLinkSchema.current)
+    }
+
+    func testNewerSchemaIsParked() throws {
+        let env = WatchEnvelope(kind: WatchWrite.kind, schema: WatchLinkSchema.current + 1,
+                                payload: WatchWrite(day: "2026-12-06", loggedAt: Date(), kind: .mood(value: 3)))
+        let data = try WatchLinkCoder.encode(env)
+        XCTAssertThrowsError(try WatchLinkCoder.decode(WatchWrite.self, kind: WatchWrite.kind, from: data)) {
+            XCTAssertEqual($0 as? WatchLinkDecodeError, .newerSchema(WatchLinkSchema.current + 1))
+        }
+    }
+
+    func testWrongKindAndGarbage() throws {
+        let data = try WatchLinkCoder.encode(WatchEnvelope(kind: "x", payload: 1))
+        XCTAssertThrowsError(try WatchLinkCoder.decode(Int.self, kind: "y", from: data))
+        XCTAssertThrowsError(try WatchLinkCoder.decode(Int.self, kind: "x", from: Data("nope".utf8))) {
+            XCTAssertEqual($0 as? WatchLinkDecodeError, .unreadable)
+        }
+    }
+
+    func testEveryWriteKindRoundTrips() throws {
+        let kinds: [WatchWrite.Kind] = [
+            .hydration(ml: 250), .caffeine(drinkId: "espresso", mg: 63),
+            .journal(questionId: "alcohol", yes: true, value: nil), .mood(value: 2), .activityStatus(id: "sick"),
+            .weight(kg: 80.5), .breath(protocolId: "box", seconds: 120, start: Date(timeIntervalSince1970: 5)),
+            .rawUtterance(text: "zwei Espresso", locale: "de-DE"),
+        ]
+        for k in kinds {
+            let w = WatchWrite(day: "2026-12-06", loggedAt: Date(timeIntervalSince1970: 9), kind: k, source: "voice")
+            let data = try WatchLinkCoder.encode(WatchEnvelope(kind: WatchWrite.kind, payload: w))
+            XCTAssertEqual(try WatchLinkCoder.decode(WatchWrite.self, kind: WatchWrite.kind, from: data).payload, w)
+            XCTAssertTrue(w.isPlausible, "\(k)")
+        }
+    }
+
+    func testPlausibility() {
+        func w(_ k: WatchWrite.Kind) -> WatchWrite { WatchWrite(day: "d", loggedAt: Date(), kind: k) }
+        XCTAssertFalse(w(.hydration(ml: 0)).isPlausible)
+        XCTAssertFalse(w(.hydration(ml: 9_000)).isPlausible)
+        XCTAssertFalse(w(.mood(value: 6)).isPlausible)
+        XCTAssertFalse(w(.weight(kg: 5)).isPlausible)
+        XCTAssertFalse(w(.journal(questionId: "q", yes: nil, value: nil)).isPlausible)
+        XCTAssertFalse(w(.rawUtterance(text: "  ", locale: "en")).isPlausible)
+    }
+
+    func testDayKeyUsesCalendarZone() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Pacific/Auckland")!
+        let date = Date(timeIntervalSince1970: 1_796_515_200) // 2026-12-06 00:00 UTC
+        XCTAssertEqual(WatchWrite.dayKey(for: date, calendar: cal), "2026-12-06")
+        cal.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        XCTAssertEqual(WatchWrite.dayKey(for: date, calendar: cal), "2026-12-05")
+    }
+
+    func testBudgetDropsTracesFirstKeepsHeadline() throws {
+        let big = Data(repeating: 0x41, count: 40_000)
+        let bundle = WatchStateBundle(day: "2026-12-06", scoreSnapshot: Data("score".utf8), fitness: Data(count: 10),
+                                      stressDay: big, hrDay: big)
+        let data = try bundle.encodedWithinBudget()
+        XCTAssertLessThanOrEqual(data.count, WatchStateBundle.contextBudgetBytes)
+        let back = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data).payload
+        // Dropping the heart-rate trace alone fits the budget; the stress trace stays.
+        XCTAssertNil(back.hrDay)
+        XCTAssertNotNil(back.stressDay)
+        XCTAssertEqual(back.scoreSnapshot, Data("score".utf8))
+        XCTAssertNotNil(back.fitness)
+    }
+
+    func testZones() {
+        let p = WatchStateBundle.Profile(hrMax: 190, restingHr: 50,
+                                         zones: [.init(index: 1, lowerBpm: 95, upperBpm: 114),
+                                                 .init(index: 2, lowerBpm: 114, upperBpm: 133)],
+                                         weightUnit: "kg", latestWeightKg: nil)
+        XCTAssertNil(p.zone(forBpm: 80))
+        XCTAssertEqual(p.zone(forBpm: 95), 1)
+        XCTAssertEqual(p.zone(forBpm: 114), 2)
+        XCTAssertEqual(p.zone(forBpm: 170), 2)
+    }
+}
+
+final class OutboxTests: XCTestCase {
+    func write(_ ml: Double = 250, day: String = "2026-12-06") -> WatchWrite {
+        WatchWrite(day: day, loggedAt: Date(), kind: .hydration(ml: ml))
+    }
+
+    func testEnqueueIsIdempotentAndPersists() {
+        let storage = InMemoryOutboxStorage()
+        let box = WatchOutbox(storage: storage)
+        let w = write()
+        box.enqueue(w)
+        box.enqueue(w)
+        XCTAssertEqual(box.pending, [w])
+        XCTAssertEqual(WatchOutbox(storage: storage).pending, [w])
+    }
+
+    func testRetryBackoff() {
+        let box = WatchOutbox(storage: InMemoryOutboxStorage())
+        let w = write()
+        box.enqueue(w)
+        let t0 = Date(timeIntervalSince1970: 0)
+        XCTAssertEqual(box.due(now: t0), [w])
+        XCTAssertEqual(box.due(now: t0.addingTimeInterval(30)), [])
+        XCTAssertEqual(box.due(now: t0.addingTimeInterval(60)), [w])
+        XCTAssertEqual(box.due(now: t0.addingTimeInterval(200)), [])
+        XCTAssertEqual(box.due(now: t0.addingTimeInterval(360)), [w])
+    }
+
+    func testAckSettles() {
+        let box = WatchOutbox(storage: InMemoryOutboxStorage())
+        let a = write(), b = write(500), c = write(100)
+        [a, b, c].forEach(box.enqueue)
+        let removed = box.settle(WatchAck(applied: [a.id], rejected: [.init(id: b.id, reason: "implausible")]))
+        XCTAssertEqual(Set(removed.map(\.id)), [a.id, b.id])
+        XCTAssertEqual(box.pending, [c])
+    }
+
+    func testLedgerNeverCountsTwice() {
+        var ledger = WatchOptimisticLedger()
+        let w = write(300)
+        ledger.add(w)
+        ledger.add(w)
+        let before = WatchStateBundle(day: "2026-12-06",
+                                      hydration: .init(day: "2026-12-06", totalMl: 500, goalMl: nil, presetsMl: []))
+        XCTAssertEqual(ledger.hydrationMl(bundle: before, day: "2026-12-06"), 800)
+        // The phone stored it: its total now includes the 300 and it lists the id.
+        let after = WatchStateBundle(day: "2026-12-06",
+                                     hydration: .init(day: "2026-12-06", totalMl: 800, goalMl: nil, presetsMl: []),
+                                     appliedWriteIds: [w.id])
+        ledger.reconcile(with: after)
+        XCTAssertEqual(ledger.hydrationMl(bundle: after, day: "2026-12-06"), 800)
+        XCTAssertFalse(ledger.isWaiting)
+    }
+
+    func testLedgerIgnoresOtherDaysBundle() {
+        var ledger = WatchOptimisticLedger()
+        ledger.add(write(250, day: "2026-12-07"))
+        let yesterday = WatchStateBundle(day: "2026-12-06",
+                                         hydration: .init(day: "2026-12-06", totalMl: 2000, goalMl: nil, presetsMl: []))
+        XCTAssertEqual(ledger.hydrationMl(bundle: yesterday, day: "2026-12-07"), 250)
+        var old = WatchOptimisticLedger()
+        old.add(write(250, day: "2026-12-05"))
+        old.reconcile(with: yesterday)
+        XCTAssertFalse(old.isWaiting)
+    }
+
+    func testLedgerMoodAndStatus() {
+        var ledger = WatchOptimisticLedger()
+        let bundle = WatchStateBundle(day: "d", mood: 2, activityStatusId: "normal")
+        XCTAssertEqual(ledger.mood(bundle: bundle, day: "d"), 2)
+        ledger.add(WatchWrite(day: "d", loggedAt: Date(), kind: .mood(value: 5)))
+        ledger.add(WatchWrite(day: "d", loggedAt: Date(), kind: .activityStatus(id: "sick")))
+        XCTAssertEqual(ledger.mood(bundle: bundle, day: "d"), 5)
+        XCTAssertEqual(ledger.activityStatusId(bundle: bundle, day: "d"), "sick")
+    }
+
+    func testRegistryDedupesAndForgets() {
+        var reg = WatchAppliedWriteRegistry()
+        let id = UUID()
+        let t = Date(timeIntervalSince1970: 0)
+        XCTAssertTrue(reg.record(id, at: t))
+        XCTAssertFalse(reg.record(id, at: t.addingTimeInterval(10)))
+        XCTAssertEqual(reg.recent(), [id])
+        reg.prune(now: t.addingTimeInterval(WatchAppliedWriteRegistry.retention + 1))
+        XCTAssertFalse(reg.contains(id))
+    }
+}
+
+final class PackTests: XCTestCase {
+    func pack() -> WatchTrainingPack {
+        WatchTrainingPack(revision: "", generatedAt: Date(), routines: [], exercises: [], history: [],
+                          plannedRoutineIds: [UUID(uuidString: "00000000-0000-0000-0000-000000000001")!],
+                          settings: .init(weightUnit: "kg", defaultRestSeconds: 90, autoStartRest: true),
+                          cardioSports: [.init(id: "running", name: "Run", symbol: "figure.run", activityTypeRaw: 37,
+                                               isOutdoor: true, tracksDistance: true)])
+    }
+
+    func testRevisionIsStableAndContentSensitive() {
+        let a = pack().stamped()
+        var later = pack()
+        later.generatedAt = Date(timeIntervalSince1970: 99)
+        XCTAssertEqual(a.revision, later.stamped().revision)
+        XCTAssertEqual(a.revision.count, 16)
+        var changed = pack()
+        changed.settings.defaultRestSeconds = 120
+        XCTAssertNotEqual(a.revision, changed.stamped().revision)
+    }
+
+    func testFnvKnownValue() {
+        XCTAssertEqual(WatchLinkHash.fnv1a64(Data()), 0xcbf2_9ce4_8422_2325)
+        XCTAssertEqual(WatchLinkHash.fnv1a64(Data("a".utf8)), 0xaf63_dc4c_8601_ec8c)
+    }
+
+    func testMediaBudgetSelection() {
+        let items = (0..<5).map {
+            WatchMediaManifest.Item(exerciseId: "e\($0)", fileName: "e\($0).heic", bytes: 10, frameCount: 8,
+                                    frameDuration: 0.1)
+        }
+        let chosen = WatchMediaManifest.selecting(items + [items[0]], budget: 35)
+        XCTAssertEqual(chosen.map(\.exerciseId), ["e0", "e1", "e2"])
+        let manifest = WatchMediaManifest(revision: "r", items: chosen, enabled: true)
+        XCTAssertEqual(manifest.stale(stored: ["e0.heic", "old.heic"]), ["old.heic"])
+        XCTAssertEqual(WatchMediaManifest(revision: "r", items: chosen, enabled: false).stale(stored: ["e0.heic"]),
+                       ["e0.heic"])
+    }
+}
