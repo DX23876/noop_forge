@@ -346,6 +346,13 @@ public enum AnalysisRecipe {
     // the measured VO₂max AgeLess reads, come from both phone namespaces (`PhoneHealthReads`), so an Android wearer's
     // Health Connect values count as an iPhone wearer's Apple Health values do. The full rebuild's daily pass reads
     // them; a Health Connect VO₂max reaches the `vo2max` series with the next Health Connect import.
+    // AI-40 also carries (2026-12-06, fork): four core fixes that change stored derived values. An earlier bed
+    // time adds its time in bed as leading wake in the reclipped stages of an edited night (`SleepWindowReclip`);
+    // a sleep that began between 6 and 8 stays the open day until its fallback midnight has passed
+    // (`DayCycleResolver.activeWindow`); a reading at a filled workout's end counts in its last minute, so coverage
+    // never exceeds the window (`WorkoutHeartRateFill.coverage`); a strength session's load goes to its local day
+    // with the offset in force at its start (`DailyAnalysis.strengthLoadByDay`). The full rebuild scores every day
+    // again; edited nights it has raw data for are staged again, the others keep the stages stored at the edit.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
