@@ -189,6 +189,8 @@ struct ForgeHealthView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
             }
+            // The head takes the width before Edit does, so a short line is not hyphenated beside empty space.
+            .layoutPriority(1)
             Spacer(minLength: NoopMetrics.space2)
             if !editingTiles {
                 Button { withAnimation(.snappy) { editingTiles = true } } label: {

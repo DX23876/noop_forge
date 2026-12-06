@@ -157,7 +157,7 @@ struct ForgeTrendsView: View {
         let better = rows.filter { $0.verdict == .better }
         let worse = rows.filter { $0.verdict == .worse }
         let (title, detail) = TrendsChangeSummary.headline(rows)
-        let top = rows.first { $0.verdict == .better || $0.verdict == .worse }
+        let top = TrendsChangeSummary.lead(rows)
         let wash: Color? = better.count > worse.count ? ForgeColor.charge
             : worse.count > better.count ? ForgeColor.effort : nil
         return VStack(alignment: .leading, spacing: 12) {

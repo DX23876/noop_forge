@@ -179,21 +179,6 @@ enum ForgeYouItem: String, Identifiable, CaseIterable {
         case .compare: "scalemass.fill"
         }
     }
-
-    var route: AnyHashable {
-        switch self {
-        case .journal: AnyHashable(MoreDestination.insights)
-        case .goals: AnyHashable(TabRoute.goals)
-        case .whatWorks: AnyHashable(MoreDestination.insightsHub)
-        case .momentum: AnyHashable(MoreDestination.momentum)
-        case .badges: AnyHashable(ForgeYouRoute.badges)
-        case .records: AnyHashable(MoreDestination.labBook)
-        case .body: AnyHashable(MoreDestination.body)
-        case .breathe: AnyHashable(MoreDestination.breathe)
-        case .explore: AnyHashable(MoreDestination.explore)
-        case .compare: AnyHashable(MoreDestination.compare)
-        }
-    }
 }
 
 /// A tile: the item's picture, its name and, on the two large tiles, one line of what it holds. A soft wash
@@ -205,7 +190,30 @@ struct ForgeYouFeatureTile: View {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: tall ? 24 : 20, style: .continuous) }
 
     var body: some View {
-        NavigationLink(value: item.route) {
+        // Each tile links with its route's own type: a value wrapped in `AnyHashable` reaches the path as
+        // `AnyHashable`, which no `navigationDestination(for:)` matches, so the tap would open nothing.
+        Group {
+            switch item {
+            case .journal: link(MoreDestination.insights)
+            case .goals: link(TabRoute.goals)
+            case .whatWorks: link(MoreDestination.insightsHub)
+            case .momentum: link(MoreDestination.momentum)
+            case .badges: link(ForgeYouRoute.badges)
+            case .records: link(MoreDestination.labBook)
+            case .body: link(MoreDestination.body)
+            case .breathe: link(MoreDestination.breathe)
+            case .explore: link(MoreDestination.explore)
+            case .compare: link(MoreDestination.compare)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(item.title))
+        .accessibilityHint(Text(item.subtitle))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func link<Route: Hashable>(_ route: Route) -> some View {
+        NavigationLink(value: route) {
             Group { if tall { large } else { small } }
                 .background {
                     shape.fill(StrandPalette.surfaceRaised.opacity(0.72))
@@ -215,10 +223,6 @@ struct ForgeYouFeatureTile: View {
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(item.title))
-        .accessibilityHint(Text(item.subtitle))
-        .accessibilityAddTraits(.isButton)
     }
 
     private var large: some View {

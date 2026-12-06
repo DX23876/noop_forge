@@ -152,18 +152,28 @@ struct TrendsChangeSummary: View {
 
     /// The span in a word and the measure behind it, for this card and Today's widget alike.
     static func headline(_ rows: [Row]) -> (title: String, detail: String) {
-        let better = rows.filter { $0.verdict == .better }
-        let worse = rows.filter { $0.verdict == .worse }
-        if better.count > worse.count, let top = better.first {
+        let better = rows.filter { $0.verdict == .better }.count
+        let worse = rows.filter { $0.verdict == .worse }.count
+        guard let top = lead(rows) else {
+            return (String(localized: "Steady"), String(localized: "No real change. Steady is good when the level is where you want it."))
+        }
+        if better > worse {
             return (String(localized: "Strong stretch"), String(localized: "\(top.title) improved the most."))
         }
-        if worse.count > better.count, let top = worse.first {
+        if worse > better {
             return (String(localized: "Tougher stretch"), String(localized: "\(top.title) needs the most attention."))
         }
-        if let top = better.first ?? worse.first {
-            return (String(localized: "Mixed picture"), String(localized: "\(top.title) moved the most."))
-        }
-        return (String(localized: "Steady"), String(localized: "No real change. Steady is good when the level is where you want it."))
+        return (String(localized: "Mixed picture"), String(localized: "\(top.title) moved the most."))
+    }
+
+    /// The one measure the headline names: the first that moved the way most of them moved. Every line that
+    /// speaks about "the" measure (the headline, its meaning under it) reads it here, so they cannot disagree.
+    static func lead(_ rows: [Row]) -> Row? {
+        let better = rows.filter { $0.verdict == .better }
+        let worse = rows.filter { $0.verdict == .worse }
+        if better.count > worse.count { return better.first }
+        if worse.count > better.count { return worse.first }
+        return better.first ?? worse.first
     }
 
     /// How many measures moved which way: one bar, then the counts as a dotted legend.

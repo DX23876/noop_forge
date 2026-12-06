@@ -785,8 +785,8 @@ struct AppleHealthView: View {
             forgeGroup("Heart and vitals", [
                 forgeTile("resting_hr", "Resting HR", unit: "bpm", { "\(Int($0.rounded()))" }),
                 forgeTile("hrv", "HRV", unit: "ms", { "\(Int($0.rounded()))" }),
-                forgeTile("spo2", "Blood oxygen", unit: "%", { String(format: "%.1f", $0) }),
-                forgeTile("vo2max", "VO₂ Max", unit: "ml/kg", { String(format: "%.1f", $0) }),
+                forgeTile("spo2", "Blood oxygen", unit: "%", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
+                forgeTile("vo2max", "VO₂ Max", unit: "ml/kg", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
             ])
             forgeGroup("Activity and energy", [
                 forgeTile("steps", "Steps", { intString($0) }),
@@ -796,12 +796,12 @@ struct AppleHealthView: View {
             ])
             forgeGroup("Body", [
                 forgeTile("weight", "Weight", { massLabel($0) }),
-                forgeTile("body_fat", "Body Fat", unit: "%", { String(format: "%.1f", $0) }),
+                forgeTile("body_fat", "Body Fat", unit: "%", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
                 forgeTile("lean_mass", "Lean Mass", { massLabel($0) }),
             ])
             forgeGroup("Sleep", [
                 forgeTile("asleep_min", "Asleep avg", { durationString($0) }, mean: true),
-                forgeTile("resp_rate", "Respiratory rate", unit: "/min", { String(format: "%.1f", $0) }),
+                forgeTile("resp_rate", "Respiratory rate", unit: "/min", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
             ])
         }
     }
@@ -855,13 +855,13 @@ struct AppleHealthView: View {
                      fmt: { "\(Int($0.rounded()))" })
             statTile(key: "vo2max", label: "VO₂ Max",
                      accent: StrandPalette.accent, unit: "ml/kg",
-                     fmt: { String(format: "%.1f", $0) })
+                     fmt: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) })
             statTile(key: "weight", label: "Weight",
                      accent: StrandPalette.accent,
                      fmt: { massLabel($0) })
             statTile(key: "body_fat", label: "Body Fat",
                      accent: StrandPalette.metricAmber, unit: "%",
-                     fmt: { String(format: "%.1f", $0) })
+                     fmt: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) })
             statTile(key: "lean_mass", label: "Lean Mass",
                      accent: StrandPalette.accent,
                      fmt: { massLabel($0) })
@@ -970,7 +970,7 @@ struct AppleHealthView: View {
                       fmt: { massLabel($0) })
             chartCard(title: "BMI", key: "bmi",
                       gradient: purpleGradient, fallback: 16...35,
-                      fmt: { String(format: "%.1f", $0) })
+                      fmt: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) })
         }
     }
 

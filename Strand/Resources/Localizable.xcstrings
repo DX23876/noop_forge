@@ -416570,7 +416570,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier ist noch nichts. Tippe oben auf „Apple Health aktivieren“, um deine Daten live zu lesen, oder importiere eine Health-Export-.zip unter „Datenquellen“."
+            "value" : "Hier ist noch nichts. Tippe oben auf „Apple Health aktivieren“, um deine Daten live zu lesen, oder importiere die ZIP-Datei eines Health-Exports unter „Datenquellen“."
           }
         },
         "es" : {
@@ -416628,7 +416628,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hier ist noch nichts. Diese sideloadete Installation kann Apple Health nicht direkt lesen. Importiere eine Health-Export-.zip unter „Datenquellen“ oder schalte den Kurzbefehle-Export ein, um deine Strap-Daten in Health zu bringen."
+            "value" : "Hier ist noch nichts. Diese sideloadete Installation kann Apple Health nicht direkt lesen. Importiere die ZIP-Datei eines Health-Exports unter „Datenquellen“ oder schalte den Kurzbefehle-Export ein, um deine Strap-Daten in Health zu bringen."
           }
         },
         "es" : {
@@ -569680,7 +569680,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So bekommst du deine Apple-Health-Daten trotzdem herein: Importiere eine Health-Export-.zip unter „Datenquellen“ oder schalte den Kurzbefehle-Export ein, um deine Strap-Daten ohne die Berechtigung in Health einzuspeisen. (Ein Build aus dem App Store oder mit bezahltem Apple-Developer-Konto signiert verbindet sich direkt.)"
+            "value" : "So bekommst du deine Apple-Health-Daten trotzdem herein: Importiere die ZIP-Datei eines Health-Exports unter „Datenquellen“ oder schalte den Kurzbefehle-Export ein, um deine Strap-Daten ohne die Berechtigung in Health einzuspeisen. (Ein Build aus dem App Store oder mit bezahltem Apple-Developer-Konto signiert verbindet sich direkt.)"
           }
         },
         "es" : {
