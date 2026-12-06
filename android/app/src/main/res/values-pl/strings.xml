@@ -4809,7 +4809,12 @@
     <string name="forge_tr_trailing">Kończący</string>
     <string name="forge_tr_trailing_days">Końcowe dni %1$d</string>
     <string name="forge_tr_all_history">Cała historia</string>
-    <string name="forge_tr_last_days">Ostatnie %1$d dni</string>
+    <plurals name="forge_tr_last_days">
+        <item quantity="one">Ostatni %1$d dzień</item>
+        <item quantity="few">Ostatnie %1$d dni</item>
+        <item quantity="many">Ostatnie %1$d dni</item>
+        <item quantity="other">Ostatnie %1$d dnia</item>
+    </plurals>
     <string name="forge_tr_one_reading">1 czytanie · %1$s</string>
     <string name="forge_tr_week">tydzień</string>
     <string name="forge_tr_month">miesiąc</string>
@@ -4832,7 +4837,12 @@
     <string name="forge_tr_mixed">Mieszany obraz</string>
     <string name="forge_tr_tougher">Trudniejszy okres</string>
     <string name="forge_tr_strong">Dobra passa</string>
-    <string name="forge_tr_compared">W porównaniu z %1$d dniami wcześniej</string>
+    <plurals name="forge_tr_compared">
+        <item quantity="one">W porównaniu z %1$d dniem wcześniej</item>
+        <item quantity="few">W porównaniu z %1$d dniami wcześniej</item>
+        <item quantity="many">W porównaniu z %1$d dniami wcześniej</item>
+        <item quantity="other">W porównaniu z %1$d dnia wcześniej</item>
+    </plurals>
     <string name="forge_tr_changed">Co się zmieniło</string>
     <string name="forge_tr_training_history">Historia treningów</string>
     <string name="forge_tr_training_history_sub">Siła, cardio i obciążenie sesji na przestrzeni miesięcy i lat</string>
@@ -5834,6 +5844,7 @@
     <string name="forge_sl_shaped">Co ukształtowało noc</string>
     <string name="forge_sl_hours_need">Godziny wobec potrzeby</string>
     <string name="forge_sl_efficiency">Efektywność</string>
+    <string name="forge_sl_restorative">Regenerujący</string>
     <string name="forge_sl_steadiness">Regularność</string>
     <string name="forge_sl_restorative">Sen regenerujący</string>
     <string name="forge_sl_breathing">Częstość oddechów</string>

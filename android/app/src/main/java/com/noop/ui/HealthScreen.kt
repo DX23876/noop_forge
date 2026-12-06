@@ -2153,7 +2153,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = metricDurationSpelling(detail.unit, latest.second)
-                        ?: "${detail.format(latest.second)} ${detail.unit}".trim(),
+                        ?: listOf(detail.format(latest.second), detail.unit).filter { it.isNotBlank() }.joinToString(" "),
                     style = com.noop.ui.forge.Forge.type.heroNumber.copy(fontSize = 56.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, lineHeight = 60.sp),
                     color = fc.text, maxLines = 1,
                 )

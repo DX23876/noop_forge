@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -152,7 +153,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             // Opened as a page (from Health) it heads itself with a back arrow, as every page does; as a tab, plainly.
             if (onBack != null) PageTitle(stringResource(R.string.nav_trends), onBack)
             else Text(stringResource(R.string.nav_trends), style = Forge.type.title1, color = Forge.sceneInk.text)
-            Text(range.days?.let { stringResource(R.string.forge_tr_last_days, it) } ?: stringResource(R.string.forge_tr_all_history),
+            Text(range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
                  style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
         val all = series ?: return@Column
@@ -840,7 +841,7 @@ private fun ChangeSummaryCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, r
     val quiet = colors.textTertiary
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.forge_tr_changed).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
-        Text(stringResource(R.string.forge_tr_compared, days), style = Forge.type.footnote, color = colors.textSecondary)
+        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days), style = Forge.type.footnote, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space2))
         Text(title, style = Forge.type.title2, color = colors.text)
         Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
@@ -857,7 +858,7 @@ private fun ChangeSummaryCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, r
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).background(c, CircleShape))
                     Spacer(Modifier.width(6.dp))
-                    Text("$n " + stringResource(word), style = Forge.type.footnote, color = colors.textSecondary)
+                    Text(listOf(n.toString(), stringResource(word)).joinToString(" "), style = Forge.type.footnote, color = colors.textSecondary)
                 }
             }
         }

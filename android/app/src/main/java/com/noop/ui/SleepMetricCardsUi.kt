@@ -79,7 +79,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
     val tiles = listOf<@Composable (Modifier) -> Unit>(
         { mod ->
             SparkTile(
-                mod, forge = forge, label = "Rest",
+                mod, forge = forge, label = stringResource(R.string.trends_rest),
                 value = pctValue(m.performance.latest),
                 caption = tileCaption(m.performance.latestDay, m.performance.latest, m.performance.typical, "%"),
                 accent = m.performance.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
@@ -89,7 +89,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         },
         { mod ->
             SparkTile(
-                mod, forge = forge, label = "Efficiency",
+                mod, forge = forge, label = stringResource(R.string.forge_sl_efficiency),
                 value = pctValue(m.efficiency.latest),
                 caption = tileCaption(m.efficiency.latestDay, m.efficiency.latest, m.efficiency.typical, "%"),
                 accent = Palette.statusPositive,
@@ -99,7 +99,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         },
         { mod ->
             SparkTile(
-                mod, forge = forge, label = "Consistency",
+                mod, forge = forge, label = stringResource(R.string.l10n_sleep_screen_consistency_0ea7b95e),
                 value = pctValue(m.consistency.latest),
                 caption = tileCaption(m.consistency.latestDay, m.consistency.latest, m.consistency.typical, "%"),
                 accent = m.consistency.latest?.let { Palette.recoveryColor(it) } ?: Palette.textPrimary,
@@ -109,7 +109,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         },
         { mod ->
             SparkTile(
-                mod, forge = forge, label = "Hours vs Needed",
+                mod, forge = forge, label = stringResource(R.string.l10n_sleep_screen_hours_vs_needed_500a0aca),
                 value = pctValue(m.hoursVsNeeded.latest),
                 caption = tileCaption(m.hoursVsNeeded.latestDay, m.hoursVsNeeded.latest, m.hoursVsNeeded.typical, "%"),
                 accent = m.hoursVsNeeded.latest?.let { Palette.recoveryColor(minOf(100.0, it)) } ?: Palette.textPrimary,
@@ -119,7 +119,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         },
         { mod ->
             SparkTile(
-                mod, forge = forge, label = "Restorative",
+                mod, forge = forge, label = stringResource(R.string.forge_sl_restorative),
                 value = pctValue(m.restorative.latest),
                 caption = tileCaption(m.restorative.latestDay, m.restorative.latest, m.restorative.typical, "%"),
                 accent = Palette.sleepREM,
@@ -129,7 +129,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         },
         { mod ->
             SparkTile(
-                mod, forge = forge, label = "Respiratory",
+                mod, forge = forge, label = stringResource(R.string.l10n_health_screen_respiratory_1cd8c175),
                 value = m.respiratory.latest?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
                 caption = tileCaption(m.respiratory.latestDay, m.respiratory.latest, m.respiratory.typical, " rpm", decimals = 1),
                 accent = Palette.metricPurple,
@@ -154,7 +154,7 @@ private fun MetricGrid(m: SleepModel, onMetricClick: (String) -> Unit = {}, forg
         // Sleep Debt is the actionable summary for the section, so it leads at the full
         // two-column width. The remaining six peer metrics keep the established 2 × 3 grid.
         SparkTile(
-            Modifier.fillMaxWidth(), forge = forge, label = "Sleep Debt",
+            Modifier.fillMaxWidth(), forge = forge, label = stringResource(R.string.l10n_sleep_screen_sleep_debt_3aec7d9c),
             value = m.sleepDebt.latest?.let { durationText(it) } ?: "—",
             caption = debtCaption(m.sleepDebt.latest),
             accent = debtColor(m.sleepDebt.latest),

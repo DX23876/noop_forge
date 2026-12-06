@@ -314,7 +314,7 @@ private fun Choice(title: String, detail: String? = null, selected: Boolean, ena
 @Composable
 private fun rateText(kg: Double): String {
     val units = com.noop.ui.UnitPrefs.system(androidx.compose.ui.platform.LocalContext.current)
-    val value = NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
+    val value = java.text.NumberFormat.getNumberInstance(java.util.Locale.getDefault()).apply { minimumFractionDigits = 2; maximumFractionDigits = 2 }
         .format(com.noop.ui.UnitFormatter.mass(kg, units))
     return "$value ${com.noop.ui.UnitFormatter.massUnit(units)}"
 }

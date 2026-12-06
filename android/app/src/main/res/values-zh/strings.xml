@@ -4748,7 +4748,9 @@
     <string name="forge_tr_trailing">近</string>
     <string name="forge_tr_trailing_days">近 %1$d 天</string>
     <string name="forge_tr_all_history">全部历史</string>
-    <string name="forge_tr_last_days">最近 %1$d 天</string>
+    <plurals name="forge_tr_last_days">
+        <item quantity="other">最近 %1$d 天</item>
+    </plurals>
     <string name="forge_tr_one_reading">1 条读数 · %1$s</string>
     <string name="forge_tr_week">周</string>
     <string name="forge_tr_month">月</string>
@@ -4771,7 +4773,9 @@
     <string name="forge_tr_mixed">有好有坏</string>
     <string name="forge_tr_tougher">状态稍差</string>
     <string name="forge_tr_strong">状态很好</string>
-    <string name="forge_tr_compared">与之前的 %1$d 天相比</string>
+    <plurals name="forge_tr_compared">
+        <item quantity="other">与之前的 %1$d 天相比</item>
+    </plurals>
     <string name="forge_tr_changed">有何变化</string>
     <string name="forge_tr_training_history">训练历史</string>
     <string name="forge_tr_training_history_sub">力量、有氧和整场负荷跨越数月和数年</string>
@@ -5768,6 +5772,7 @@
     <string name="forge_sl_shaped">影响这一夜的因素</string>
     <string name="forge_sl_hours_need">时长与需求对比</string>
     <string name="forge_sl_efficiency">效率</string>
+    <string name="forge_sl_restorative">修复性</string>
     <string name="forge_sl_steadiness">规律性</string>
     <string name="forge_sl_restorative">恢复性睡眠</string>
     <string name="forge_sl_breathing">呼吸频率</string>

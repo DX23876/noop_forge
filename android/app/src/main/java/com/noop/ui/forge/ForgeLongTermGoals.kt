@@ -477,6 +477,7 @@ private fun shownStep(value: Double, metric: String?, step: Double, direction: I
     }
 }
 
+@Composable
 private fun levelText(value: Double, metric: String?): String {
     val n = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
     return when (metric) {

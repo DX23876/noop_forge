@@ -472,7 +472,7 @@ private fun MomentumSection(m: com.noop.core.CoreMomentum.Message, waiting: Int,
         }
         Text(stringResource(topicRes(m.kind)), style = Forge.type.headline.copy(fontWeight = FontWeight.Medium), color = colors.text,
              modifier = Modifier.weight(1f))
-        if (waiting > 0) Text("+$waiting", style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
+        if (waiting > 0) Text("+" + waiting, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
                               modifier = Modifier.background(tint.copy(alpha = 0.14f), CircleShape).padding(horizontal = 9.dp, vertical = 4.dp))
         val done = stringResource(R.string.forge_mt_done)
         Box(Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = done, onClick = onDone), contentAlignment = Alignment.Center) {

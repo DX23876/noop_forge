@@ -4783,7 +4783,10 @@
     <string name="forge_tr_trailing">Últimos</string>
     <string name="forge_tr_trailing_days">Últimos %1$d dias</string>
     <string name="forge_tr_all_history">Toda a histórico</string>
-    <string name="forge_tr_last_days">Últimos %1$d dias</string>
+    <plurals name="forge_tr_last_days">
+        <item quantity="one">Último %1$d dia</item>
+        <item quantity="other">Últimos %1$d dias</item>
+    </plurals>
     <string name="forge_tr_one_reading">1 leitura · %1$s</string>
     <string name="forge_tr_week">week</string>
     <string name="forge_tr_month">month</string>
@@ -4806,7 +4809,10 @@
     <string name="forge_tr_mixed">Quadro misto</string>
     <string name="forge_tr_tougher">Fase mais difícil</string>
     <string name="forge_tr_strong">Boa fase</string>
-    <string name="forge_tr_compared">Comparado com os %1$d dias anteriores</string>
+    <plurals name="forge_tr_compared">
+        <item quantity="one">Comparado com o %1$d dia anterior</item>
+        <item quantity="other">Comparado com os %1$d dias anteriores</item>
+    </plurals>
     <string name="forge_tr_changed">O que mudou</string>
     <string name="forge_tr_training_history">Histórico de treino</string>
     <string name="forge_tr_training_history_sub">Força, cardio e carga da sessão ao longo de meses e anos</string>
@@ -5804,6 +5810,7 @@
     <string name="forge_sl_shaped">O que marcou a noite</string>
     <string name="forge_sl_hours_need">Horas face à necessidade</string>
     <string name="forge_sl_efficiency">Eficiência</string>
+    <string name="forge_sl_restorative">Reparador</string>
     <string name="forge_sl_steadiness">Regularidade</string>
     <string name="forge_sl_restorative">Sono reparador</string>
     <string name="forge_sl_breathing">Frequência respiratória</string>
