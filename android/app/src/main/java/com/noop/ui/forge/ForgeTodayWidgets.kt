@@ -47,6 +47,8 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Icon
@@ -132,6 +134,8 @@ internal data class TodayWidget(
      * rearranged overnight.
      */
     val wide: Boolean? = null,
+    /** A measure tile without its thirty-day line: the figure alone, set larger (iOS `numbersOnly`, owner 2026-12-04). */
+    val numbersOnly: Boolean? = null,
 ) {
     enum class Kind(val raw: String) {
         Measure("measure"), TrainingLoad("trainingLoad"), Goals("goals"), Energy("energy"), LiveHeart("liveHeart"),
@@ -281,6 +285,7 @@ internal object TodayWidgets {
             w.key?.let { put("key", it) }
             if (w.span != 1) put("span", w.span)
             w.wide?.let { put("wide", it) }
+            w.numbersOnly?.let { put("numbersOnly", it) }
         }
     }).toString()
 
@@ -307,7 +312,8 @@ internal object TodayWidgets {
                 }
                 TodayWidget(o.optString("id").ifEmpty { UUID.randomUUID().toString() }, kind,
                             key, o.optInt("span", 1),
-                            if (o.has("wide")) o.optBoolean("wide") else null)
+                            if (o.has("wide")) o.optBoolean("wide") else null,
+                            if (o.has("numbersOnly")) o.optBoolean("numbersOnly") else null)
             }
         }.getOrDefault(emptyList())
     }
@@ -376,7 +382,10 @@ internal object TodayWidgets {
         val prefs = context.getSharedPreferences(NoopPrefs.NAME, Context.MODE_PRIVATE)
         val stored = decode(prefs.getString(KEY, null))
         if (prefs.getBoolean(SEEDED_KEY, false)) return stored
-        val seeded = firstTiles(KeyMetricPrefs.enabledRaw(context)) + stored
+        // A tile the stored list already carries is not added again: a list saved before the seed flag existed
+        // would otherwise show its first tiles twice.
+        val have = stored.filter { it.kind == TodayWidget.Kind.Measure }.mapNotNull { it.key }.toSet()
+        val seeded = firstTiles(KeyMetricPrefs.enabledRaw(context)).filter { it.key !in have } + stored
         prefs.edit().putBoolean(SEEDED_KEY, true).putString(KEY, encode(seeded)).apply()
         return seeded
     }
@@ -704,7 +713,8 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                         } else Modifier),
                                onRemove = { bounds.remove(w.id); update(widgets.filter { it.id != w.id }) },
                                onSize = { update(widgets.map { if (it.id == w.id) it.nextSize() else it }) },
-                               onShift = { by -> update(TodayWidgets.shift(widgets, w.id, by)) }) {
+                               onShift = { by -> update(TodayWidgets.shift(widgets, w.id, by)) },
+                               onFigure = { update(widgets.map { if (it.id == w.id) it.copy(numbersOnly = !(it.numbersOnly ?: false)) else it }) }) {
                         when (w.kind) {
                             TodayWidget.Kind.Measure -> MeasureTile(w.key, keyTiles, sleepMinutes, sleepTrend,
                                                                      factSeries, date.toString(), noData,
@@ -775,11 +785,14 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
 
 @Composable
 private fun WidgetCell(w: TodayWidget, editing: Boolean, modifier: Modifier, onRemove: () -> Unit, onSize: () -> Unit,
-                       onShift: (Int) -> Unit, content: @Composable () -> Unit) {
+                       onShift: (Int) -> Unit, onFigure: () -> Unit = {}, content: @Composable () -> Unit) {
+    // Only a small or medium measure tile can lose its line; the row-wide form brings its own chart.
+    val figureCapable = w.kind == TodayWidget.Kind.Measure && w.size != TodayWidget.Size.Wide
     val removeLabel = stringResource(R.string.forge_w_remove)
     val sizeLabel = stringResource(R.string.forge_w_size)
     val earlier = stringResource(R.string.forge_w_earlier)
     val later = stringResource(R.string.forge_w_later)
+    androidx.compose.runtime.CompositionLocalProvider(LocalNumbersOnly provides (figureCapable && w.numbersOnly == true)) {
     Box(modifier.semantics {
         if (editing) customActions = listOf(
             CustomAccessibilityAction(earlier) { onShift(-1); true },
@@ -796,9 +809,18 @@ private fun WidgetCell(w: TodayWidget, editing: Boolean, modifier: Modifier, onR
                        modifier = Modifier.align(Alignment.TopStart).offset((-10).dp, (-10).dp))
             if (w.resizable) EditButton(Icons.Rounded.OpenInFull, sizeLabel, onSize,
                                         modifier = Modifier.align(Alignment.TopEnd).offset(10.dp, (-10).dp))
+            if (figureCapable) {
+                val figureLabel = stringResource(if (w.numbersOnly == true) R.string.forge_w_show_line else R.string.forge_w_figure_only)
+                EditButton(if (w.numbersOnly == true) Icons.Rounded.ShowChart else Icons.Rounded.Pin, figureLabel, onFigure,
+                           modifier = Modifier.align(Alignment.BottomEnd).offset(10.dp, 10.dp))
+            }
         }
     }
+    }
 }
+
+/** True while a Today tile is drawn as its figure alone, without the thirty-day line (iOS `numbersOnly`). */
+internal val LocalNumbersOnly = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable
 private fun EditButton(icon: ImageVector, label: String, onClick: () -> Unit,

@@ -5141,6 +5141,8 @@
     <string name="forge_w_add">添加小组件</string>
     <string name="forge_w_remove">移除小组件</string>
     <string name="forge_w_size">更改大小</string>
+    <string name="forge_w_show_line">显示曲线</string>
+    <string name="forge_w_figure_only">只显示数字</string>
     <string name="forge_w_earlier">前移</string>
     <string name="forge_w_later">后移</string>
     <string name="forge_w_customize">自定义“今天”</string>

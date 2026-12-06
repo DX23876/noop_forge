@@ -5180,6 +5180,8 @@
     <string name="forge_w_add">Ajouter un widget</string>
     <string name="forge_w_remove">Retirer le widget</string>
     <string name="forge_w_size">Changer la taille</string>
+    <string name="forge_w_show_line">Afficher la courbe</string>
+    <string name="forge_w_figure_only">Afficher seulement le chiffre</string>
     <string name="forge_w_earlier">Déplacer avant</string>
     <string name="forge_w_later">Déplacer après</string>
     <string name="forge_w_customize">Personnaliser Aujourd’hui</string>

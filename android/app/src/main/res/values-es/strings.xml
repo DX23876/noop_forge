@@ -5184,6 +5184,8 @@
     <string name="forge_w_add">Añadir un widget</string>
     <string name="forge_w_remove">Quitar widget</string>
     <string name="forge_w_size">Cambiar tamaño</string>
+    <string name="forge_w_show_line">Mostrar la línea</string>
+    <string name="forge_w_figure_only">Mostrar solo la cifra</string>
     <string name="forge_w_earlier">Mover antes</string>
     <string name="forge_w_later">Mover después</string>
     <string name="forge_w_customize">Personalizar Hoy</string>

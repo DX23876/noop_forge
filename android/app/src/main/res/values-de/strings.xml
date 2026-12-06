@@ -5195,6 +5195,8 @@
     <string name="forge_w_add">Widget hinzufügen</string>
     <string name="forge_w_remove">Widget entfernen</string>
     <string name="forge_w_size">Größe ändern</string>
+    <string name="forge_w_show_line">Linie zeigen</string>
+    <string name="forge_w_figure_only">Nur die Zahl zeigen</string>
     <string name="forge_w_earlier">Nach vorne</string>
     <string name="forge_w_later">Nach hinten</string>
     <string name="forge_w_customize">Heute anpassen</string>

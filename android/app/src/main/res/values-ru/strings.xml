@@ -5093,6 +5093,8 @@
     <string name="forge_w_add">Добавить виджет</string>
     <string name="forge_w_remove">Удалить виджет</string>
     <string name="forge_w_size">Изменить размер</string>
+    <string name="forge_w_show_line">Показывать линию</string>
+    <string name="forge_w_figure_only">Показывать только число</string>
     <string name="forge_w_earlier">Переместить выше</string>
     <string name="forge_w_later">Переместить ниже</string>
     <string name="forge_w_customize">Настроить «Сегодня»</string>

@@ -5242,6 +5242,8 @@
     <string name="forge_w_add">Add a widget</string>
     <string name="forge_w_remove">Remove widget</string>
     <string name="forge_w_size">Change size</string>
+    <string name="forge_w_show_line">Show the line</string>
+    <string name="forge_w_figure_only">Show the figure only</string>
     <string name="forge_w_earlier">Move earlier</string>
     <string name="forge_w_later">Move later</string>
     <string name="forge_w_customize">Customize Today</string>
