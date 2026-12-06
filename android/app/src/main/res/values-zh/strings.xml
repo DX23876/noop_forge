@@ -6730,6 +6730,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_ap_stone">石色</string>
     <string name="forge_ap_slate">板岩</string>
     <string name="forge_ap_sage">鼠尾草</string>
+    <string name="forge_ap_ember">余烬</string>
     <string name="forge_ap_reduce_motion">减弱动态效果</string>
     <string name="forge_ap_reduce_motion_note">让液态仪表、天空和倾斜响应保持静止，并关闭驱动它们的运动传感器。省电。低电量模式和系统的“减弱动态效果”设置已经会这样做。</string>
     <string name="forge_ap_score_rings">评分圆环</string>

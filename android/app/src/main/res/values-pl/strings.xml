@@ -6796,6 +6796,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_ap_stone">Kamień</string>
     <string name="forge_ap_slate">Łupek</string>
     <string name="forge_ap_sage">Szałwia</string>
+    <string name="forge_ap_ember">Żar</string>
     <string name="forge_ap_reduce_motion">Ogranicz ruch</string>
     <string name="forge_ap_reduce_motion_note">Utrzymuje wskaźniki cieczy, niebo i reakcję pochylenia w bezruchu oraz wyłącza czujnik ruchu, który je napędza. Oszczędza baterię. Tryb niskiego zużycia energii i ustawienie Systemu Redukuj ruch już to robią.</string>
     <string name="forge_ap_score_rings">Pierścienie wyników</string>

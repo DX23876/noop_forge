@@ -6844,6 +6844,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_ap_stone">Stone</string>
     <string name="forge_ap_slate">Slate</string>
     <string name="forge_ap_sage">Sage</string>
+    <string name="forge_ap_ember">Ember</string>
     <string name="forge_ap_reduce_motion">Reduce motion</string>
     <string name="forge_ap_reduce_motion_note">Holds the liquid gauges, the sky and the tilt response still, and turns off the motion sensor that drives them. Saves battery. Low Power Mode and the system Reduce Motion setting already do this.</string>
     <string name="forge_ap_score_rings">Score rings</string>

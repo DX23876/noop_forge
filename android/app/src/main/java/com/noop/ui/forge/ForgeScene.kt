@@ -213,7 +213,7 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
     }) {
         when {
             image -> BackgroundImageBackdrop(Modifier.matchParentSize())
-            plain -> Unit
+            plain -> if (ForgeDesign.preview && ForgeColorProfile.current == ForgeColorProfile.Ember) EmberAtmosphere()
             fullScene -> Box(Modifier.fillMaxWidth().height(SCENE_BEHIND_CARDS_HEIGHT)) {
                 Image(painter, contentDescription = null, contentScale = ContentScale.Crop,
                       alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize())
@@ -286,4 +286,17 @@ object LiquidSky {
 
     private fun mix(a: Long, b: Long, t: Float): Color =
         lerp(Color(0xFF000000 or a), Color(0xFF000000 or b), t)
+}
+
+/**
+ * Depth for the Ember look, as iOS's `ForgeEmberAtmosphere`: a soft warm glow at the top edge and a slow fade to a
+ * deeper sand toward the bottom. It carries no information and stays quiet behind every card.
+ */
+@Composable
+private fun BoxScope.EmberAtmosphere() {
+    Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+        0f to Color.Transparent, 0.5f to Color.Transparent, 1f to Color(0xFFDBBD8F).copy(alpha = 0.38f))))
+    Box(Modifier.matchParentSize().background(Brush.radialGradient(
+        listOf(Color(0xFFFFC77A).copy(alpha = 0.34f), Color.Transparent),
+        center = Offset(540f, 0f), radius = 1100f)))
 }

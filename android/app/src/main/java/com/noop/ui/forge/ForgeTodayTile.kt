@@ -62,7 +62,7 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
     val colors = Forge.colors
     val sparkHeight = sparkHeightOverride ?: if (dense) 22.dp else 28.dp
     Box(modifier.heightIn(min = ForgeTokens.NoopMetrics.tileHeight.dp)) {
-        ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
+        ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp, wash = tint) {
             Column(Modifier.fillMaxWidth().padding(horizontal = if (dense) 12.dp else 14.dp, vertical = if (dense) 11.dp else 12.dp),
                    verticalArrangement = Arrangement.spacedBy(if (dense) 5.dp else 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

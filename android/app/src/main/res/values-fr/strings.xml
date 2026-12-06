@@ -6771,6 +6771,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_ap_stone">Pierre</string>
     <string name="forge_ap_slate">Ardoise</string>
     <string name="forge_ap_sage">Sauge</string>
+    <string name="forge_ap_ember">Braise</string>
     <string name="forge_ap_reduce_motion">Réduire les animations</string>
     <string name="forge_ap_reduce_motion_note">Fige les jauges liquides, le ciel et la réaction à l’inclinaison, et coupe le capteur de mouvement qui les anime. Économise la batterie. Le mode économie d’énergie et le réglage système « Réduire les animations » font déjà cela.</string>
     <string name="forge_ap_score_rings">Anneaux de score</string>

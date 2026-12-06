@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.noop.ui.forge
 
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.systemBars
@@ -436,6 +439,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
+        var timelineRequest by remember { mutableStateOf(0) }
+        val timelineAnchor = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
         if (ForgeDesign.preview) {
             // The new design's Today, as iOS's `ForgeTodayView`: the header, the rings, a detected activity and the
             // morning's suggestion, the widgets, then the day as a time rail. One Today, whatever the dashboard style.
@@ -445,7 +451,8 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                             workoutRunning = viewModel.activeWorkout.collectAsState().value != null,
                             onCustomize = { editingWidgets = true }, viewModel = viewModel,
                             onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
-                            unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true })
+                            unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true },
+                            onDate = if (shown == today) ({ timelineRequest += 1; scope.launch { timelineAnchor.bringIntoView() } }) else null)
             // The running-import banner moved to `ForgePullToRefresh`, which wraps all four tabs a source
             // feeds: it used to hang on Today alone, and the page an import was started from is not the
             // page the wearer waits on.
@@ -536,8 +543,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
-            if (shown == today && timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
-                                                                 onOpen = { more.push(MoreRoute.Dest(it)) })
+            if (shown == today && timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
+                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                                   onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
             ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
                                  onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
                                  onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
@@ -552,8 +560,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
                                  onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
                                  onOpenDest = { more.push(MoreRoute.Dest(it)) })
-            if (shown == today && showsTimeline != false && !timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
-                                                                 onOpen = { more.push(MoreRoute.Dest(it)) })
+            if (shown == today && showsTimeline != false && !timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
+                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                                   onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
         } else if (style != "liquid") {
             // The Trends and Overview styles (Settings › Dashboard) draw their own header and blocks.
             val live by viewModel.live.collectAsState()
@@ -602,7 +611,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
 private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
                             onQuickActions: () -> Unit, onWorkout: () -> Unit, workoutRunning: Boolean, onCustomize: () -> Unit,
                             viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
-                            onUpdates: () -> Unit = {}) {
+                            onUpdates: () -> Unit = {}, onDate: (() -> Unit)? = null) {
     val locale = Locale.getDefault()
     val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
@@ -629,8 +638,14 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
         // The date with the wearer's status on its own line under the title row: beside the header's buttons the
         // chip was cut to "Ak" on a phone (design review 2026-11-28).
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
-                 style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
+            // The date leads to the day's timeline (iOS `onDate`), a chevron says so.
+            Row(Modifier.then(if (onDate != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDate) else Modifier),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
+                     style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
+                if (onDate != null) Icon(androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown, contentDescription = null,
+                                         tint = Forge.sceneInk.secondary, modifier = Modifier.size(18.dp))
+            }
             if (isToday) ForgeStatusChip()
         }
         ForgeSyncLine(backfilling)

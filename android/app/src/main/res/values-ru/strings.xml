@@ -6755,6 +6755,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_ap_stone">Камень</string>
     <string name="forge_ap_slate">Сланец</string>
     <string name="forge_ap_sage">Шалфей</string>
+    <string name="forge_ap_ember">Угли</string>
     <string name="forge_ap_reduce_motion">Уменьшить движение</string>
     <string name="forge_ap_reduce_motion_note">Останавливает жидкостные шкалы, небо и отклик на наклон и отключает датчик движения, который их питает. Экономит заряд батареи. Режим энергосбережения и системная настройка «Уменьшение движения» уже делают это.</string>
     <string name="forge_ap_score_rings">Кольца оценок</string>

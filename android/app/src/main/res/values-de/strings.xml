@@ -6789,6 +6789,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_ap_stone">Stein</string>
     <string name="forge_ap_slate">Schiefer</string>
     <string name="forge_ap_sage">Salbei</string>
+    <string name="forge_ap_ember">Glut</string>
     <string name="forge_ap_reduce_motion">Bewegung reduzieren</string>
     <string name="forge_ap_reduce_motion_note">Hält die Flüssigkeitsanzeigen, den Himmel und die Neigungsreaktion still und schaltet den Bewegungssensor ab, der sie antreibt. Spart Akku. Der Stromsparmodus und die Systemeinstellung „Bewegung reduzieren“ tun dies bereits.</string>
     <string name="forge_ap_score_rings">Ringe</string>

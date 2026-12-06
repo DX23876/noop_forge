@@ -338,6 +338,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
                     ForgeColorProfile.Stone -> R.string.forge_ap_stone
                     ForgeColorProfile.Slate -> R.string.forge_ap_slate
                     ForgeColorProfile.Sage -> R.string.forge_ap_sage
+                    ForgeColorProfile.Ember -> R.string.forge_ap_ember
                 }) }
                 MenuPicker(profileLabel(ForgeColorProfile.current), ForgeColorProfile.entries.toList(), label = profileLabel,
                           onSelect = { profile ->

@@ -6775,6 +6775,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_ap_stone">Piedra</string>
     <string name="forge_ap_slate">Pizarra</string>
     <string name="forge_ap_sage">Salvia</string>
+    <string name="forge_ap_ember">Brasa</string>
     <string name="forge_ap_reduce_motion">Reducir movimiento</string>
     <string name="forge_ap_reduce_motion_note">Mantiene quietos los medidores líquidos, el cielo y la respuesta a la inclinación, y apaga el sensor de movimiento que los impulsa. Ahorra batería. El modo de bajo consumo y el ajuste del sistema «Reducir movimiento» ya hacen esto.</string>
     <string name="forge_ap_score_rings">Anillos de puntuación</string>
