@@ -409,7 +409,9 @@ public enum LiftingImporter {
                 // A LOGGED set carries `completedReps`; a template/planned set has only `reps` and is
                 // skipped (don't import work that wasn't done). No fallback to `reps` — that was
                 // counting template sets into the volume load.
-                guard let r = liftosaurInt(set["completedReps"]), r > 0 else { continue }
+                // A set of a million reps is not a set; the bound also keeps the running sums from
+                // overflowing on a hostile file.
+                guard let r = liftosaurInt(set["completedReps"]), r > 0, r < 1_000_000 else { continue }
                 sets += 1
                 reps += r
                 let weight = liftosaurWeightKg(set, entryUnit: entryUnit)

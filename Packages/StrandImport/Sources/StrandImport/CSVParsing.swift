@@ -436,6 +436,14 @@ struct CSVTable {
 
 // MARK: - Cell accessors
 
+extension Double {
+    /// This number as an `Int`, or nil when it is not finite or beyond any count, score or offset an
+    /// import can mean. `Int(_:)` traps on such values, and an import must never crash on a file.
+    var importInt: Int? {
+        isFinite && Swift.abs(self) < 1e15 ? Int(self) : nil
+    }
+}
+
 extension Dictionary where Key == String, Value == String {
     /// First non-empty cell among the given normalized keys, trimmed; `nil` if
     /// absent or blank.
@@ -531,6 +539,9 @@ enum WhoopTime {
                 hours = Int(digits) ?? 0
             }
         }
+        // No zone is more than 18 hours from UTC; anything further is not an offset, so UTC. Checked
+        // before the arithmetic, which a long run of digits would otherwise overflow.
+        guard (0...18).contains(hours), (0...59).contains(minutes) else { return 0 }
         return sign * (hours * 60 + minutes)
     }
 
@@ -552,7 +563,8 @@ enum WhoopTime {
         // imports with tens of thousands of rows). Imports run on a single thread, so the shared
         // mutable formatter is safe; only timeZone/dateFormat are set per parse.
         let fmt = plainFormatter
-        fmt.timeZone = TimeZone(secondsFromGMT: offsetMinutes * 60) ?? TimeZone(identifier: "UTC")!
+        let (offsetSeconds, overflow) = offsetMinutes.multipliedReportingOverflow(by: 60)
+        fmt.timeZone = (overflow ? nil : TimeZone(secondsFromGMT: offsetSeconds)) ?? TimeZone(identifier: "UTC")!
         for pattern in ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd"] {
             fmt.dateFormat = pattern
             if let d = fmt.date(from: normalized) { return d }

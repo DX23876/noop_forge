@@ -205,7 +205,7 @@ public enum LiftProgramSheetImporter {
             if let rpe = maxRpe, !(1...10).contains(rpe) {
                 maxRpe = nil
                 if warnings.count < maxWarnings {
-                    let shown = rpe == rpe.rounded() ? String(Int(rpe)) : String(rpe)
+                    let shown = rpe == rpe.rounded() ? (rpe.importInt.map(String.init) ?? String(rpe)) : String(rpe)
                     warnings.append(rowMessage(i, "max RPE \(shown) is not between 1 and 10, so \"\(exercise)\" has none"))
                 }
             }
@@ -291,7 +291,7 @@ public enum LiftProgramSheetImporter {
 
     private static func intValue(_ row: [String: String], _ keys: [String]) -> Int? {
         guard let raw = value(row, keys) else { return nil }
-        return doubleFrom(raw).map { Int($0.rounded()) }
+        return doubleFrom(raw).flatMap { $0.rounded().importInt }
     }
 
     private static func doubleValue(_ row: [String: String], _ keys: [String]) -> Double? {
@@ -322,7 +322,8 @@ public enum LiftProgramSheetImporter {
         }
         if cleaned.hasSuffix(".") { cleaned.removeLast() }
         guard cleaned.contains(where: { $0.isNumber }) else { return nil }
-        return Double(cleaned)
+        // A run of hundreds of digits parses to infinity, which is not a target.
+        return Double(cleaned).flatMap { $0.isFinite ? $0 : nil }
     }
 
     /// "3x8", "4 × 6-8", "3*10": sets by reps, in that order, as training plans write them. Nil for

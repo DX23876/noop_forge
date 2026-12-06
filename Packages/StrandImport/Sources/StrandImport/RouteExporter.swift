@@ -185,8 +185,16 @@ public enum RouteExporter {
             }
         }
 
-        let elapsedMs = UInt32(max(0, endTs - startTs)) &* 1000
-        let distCenti: UInt32? = distanceM.map { UInt32(max(0, ($0 * 100.0).rounded())) }
+        // Clamped rather than converted: a stored workout with absurd times or distance must still
+        // export, and UInt32(_:) traps on anything out of range. 0xFFFF_FFFF is FIT's "invalid".
+        let elapsed = endTs.subtractingReportingOverflow(startTs)
+        let elapsedS = elapsed.overflow ? (endTs > startTs ? Int.max : 0) : elapsed.partialValue
+        let elapsedMs = UInt32(clamping: max(0, elapsedS)) &* 1000
+        let distCenti: UInt32? = distanceM.map { metres in
+            let centi = (metres * 100.0).rounded()
+            guard centi.isFinite else { return centi > 0 ? 0xFFFF_FFFE : 0 }
+            return UInt32(min(max(0, centi), Double(0xFFFF_FFFE)))
+        }
 
         // lap (global 19): external tools expect at least one; our decoder folds it under session.
         // Distance uses the FIT 0xFFFFFFFF "invalid" value when absent — the decoder special-cases it.
@@ -236,12 +244,19 @@ public enum RouteExporter {
     static func interpolatedTimes(_ n: Int, _ startTs: Int, _ endTs: Int) -> [Int] {
         if n <= 0 { return [] }
         if n == 1 { return [startTs] }
-        let span = Double(max(0, endTs - startTs))
-        return (0..<n).map { i in startTs + Int((span * Double(i) / Double(n - 1)).rounded()) }
+        let span = max(0, Double(endTs) - Double(startTs))
+        return (0..<n).map { i in
+            // Saturates instead of trapping for a span no real workout has.
+            guard let step = Int(exactly: (span * Double(i) / Double(n - 1)).rounded()) else { return Int.max }
+            let (time, overflow) = startTs.addingReportingOverflow(step)
+            return overflow ? Int.max : time
+        }
     }
 
     private static func fitTime(_ unix: Int) -> UInt32 {
-        UInt32(min(max(0, unix - fitEpoch), 0xFFFF_FFFF))
+        let (since, overflow) = unix.subtractingReportingOverflow(fitEpoch)
+        if overflow { return unix > 0 ? 0xFFFF_FFFF : 0 }
+        return UInt32(min(max(0, since), 0xFFFF_FFFF))
     }
 
     private static func semicircles(_ deg: Double) -> Int32 {
