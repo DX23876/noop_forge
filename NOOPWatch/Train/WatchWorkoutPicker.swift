@@ -10,6 +10,8 @@ struct WatchPickerItem: Identifiable {
         case cardio(WatchCardioSport)
         case routine(TrainingRoutine)
         case free
+        /// The last page: add a sport to the list.
+        case add
         /// Planned today but only the phone can start it.
         case unavailable
     }
@@ -37,6 +39,11 @@ struct WatchPickerPage<Leading: View>: View {
     var focused = false
     let start: () -> Void
     @ViewBuilder var leading: () -> Leading
+
+    private var isAdd: Bool {
+        if case .add = item.kind { return true }
+        return false
+    }
 
     private var canStart: Bool {
         if case .unavailable = item.kind { return false }
@@ -100,7 +107,7 @@ struct WatchPickerPage<Leading: View>: View {
                 leading()
                 Spacer()
                 Button(action: start) {
-                    Image(systemName: "play.fill")
+                    Image(systemName: isAdd ? "plus" : "play.fill")
                         .font(.system(size: 26, weight: .bold))
                         .foregroundStyle(.black)
                         .frame(width: 64, height: 64)
@@ -108,7 +115,7 @@ struct WatchPickerPage<Leading: View>: View {
                 }
                 .buttonStyle(.watchPress)
                 .disabled(!canStart)
-                .accessibilityLabel(Text("Start \(item.title)"))
+                .accessibilityLabel(isAdd ? Text("Add workout") : Text("Start \(item.title)"))
                 Spacer()
                 Color.clear.frame(width: WatchPickerSideButton.size, height: WatchPickerSideButton.size)
             }

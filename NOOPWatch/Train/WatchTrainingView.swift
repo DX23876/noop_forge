@@ -20,6 +20,7 @@ struct WatchTrainingView: View {
     var demoAnchor: String? = nil
     @State private var selection: String?
     @State private var compact = false
+    @State private var addingWorkout = false
 
     private var strength: WatchStrengthSessionModel { .shared }
     private var launcher: WatchTrainingLauncher { .shared }
@@ -101,16 +102,7 @@ struct WatchTrainingView: View {
                 compact = demoAnchor == "moving"
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { WatchEditWorkoutsView() } label: { Image(systemName: "list.bullet") }
-                    .accessibilityLabel(Text("Edit workouts"))
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink { WatchAddWorkoutView() } label: { Image(systemName: "plus") }
-                    .accessibilityLabel(Text("Add workout"))
-            }
-        }
+        .navigationDestination(isPresented: $addingWorkout) { WatchAddWorkoutView() }
     }
 
     private var pickerItems: [WatchPickerItem] {
@@ -147,6 +139,9 @@ struct WatchTrainingView: View {
                                subtitle: exerciseCountText(routine), symbol: "dumbbell.fill",
                                color: ForgeWatchPalette.training, kind: .routine(routine)))
         }
+        // Last, as in Apple's Workout app: put another sport on the list, or take one off.
+        items.append(.init(id: "add", title: String(localized: "Add workout"), subtitle: nil, symbol: "plus",
+                           color: ForgeWatchPalette.training, kind: .add))
         return items
     }
 
@@ -155,6 +150,7 @@ struct WatchTrainingView: View {
         case .cardio(let sport): launcher.startCardio(sport, outdoor: sport.isOutdoor)
         case .routine(let routine): launcher.startRoutines([routine])
         case .free: launcher.startFree()
+        case .add: addingWorkout = true
         case .unavailable: break
         }
     }
@@ -169,6 +165,12 @@ struct WatchTrainingView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Options"))
+        case .add:
+            NavigationLink { WatchEditWorkoutsView() } label: {
+                WatchPickerSideButton(symbol: "list.bullet")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Edit workouts"))
         case .routine(let routine):
             NavigationLink { WatchRoutineDetailView(routine: routine) } label: {
                 WatchPickerSideButton(symbol: "list.bullet")
@@ -315,6 +317,8 @@ enum WatchTrainingDemo {
         switch key {
         case "training":
             return AnyView(NavigationStack { WatchTrainingView() })
+        case "picker-add":
+            return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "add") })
         case "picker-moving":
             return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "moving") })
         case "picker-cardio":
