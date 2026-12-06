@@ -746,7 +746,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                 else AgeLessTile(dense = columns > 2, modifier = Modifier.fillMaxSize(), onOpen = onOpenAgeLess, detailed = w.size == TodayWidget.Size.Medium)
                             TodayWidget.Kind.CoachNote -> CoachNoteCard()
                             TodayWidget.Kind.DietGoal -> TodayDietGoalCard(onOpenFood)
-                            TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel)
+                            TodayWidget.Kind.DayHeart -> DayHeartWideCard(viewModel) { onOpenDest(MoreDest.Stress) }
                         }
                     }
                 } }

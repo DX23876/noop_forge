@@ -161,5 +161,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
         // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
         ForgeYesterdayCheckHost()
+        // "Last night" once after waking, as iOS's morning sheet.
+        ForgeMorningSheetHost(viewModel)
     }
 }

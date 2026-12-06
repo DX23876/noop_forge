@@ -571,15 +571,21 @@ public enum StrandPalette {
     // so a pulse reads the same everywhere: blue at the resting pulse, then teal, green, yellow, orange and red
     // at the lower edge of zones 1 to 5. The bpm of each step comes from `HeartRateColorScale` (StrandAnalytics).
 
+    /// Level 0, the resting pulse: blue.
+    public static let pulse0 = Color(light: "#3F74D8", dark: "#6E9BF5")
+    /// Level 1, zone 1: teal.
+    public static let pulse1 = Color(light: "#2A9DAA", dark: "#4CC9D6")
+    /// Level 2, zone 2: green.
+    public static let pulse2 = Color(light: "#3A9F60", dark: "#5CD48A")
+    /// Level 3, zone 3: yellow.
+    public static let pulse3 = Color(light: "#C99A1E", dark: "#F2C94C")
+    /// Level 4, zone 4: orange.
+    public static let pulse4 = Color(light: "#D9702A", dark: "#FF9A4D")
+    /// Level 5, zone 5: red.
+    public static let pulse5 = Color(light: "#CF3434", dark: "#FF5A5A")
+
     /// The six steps, index = level 0 (rest) ... 5 (zone 5).
-    public static var pulseLevels: [Color] {
-        [Color(light: "#3F74D8", dark: "#6E9BF5"),
-         Color(light: "#2A9DAA", dark: "#4CC9D6"),
-         Color(light: "#3A9F60", dark: "#5CD48A"),
-         Color(light: "#C99A1E", dark: "#F2C94C"),
-         Color(light: "#D9702A", dark: "#FF9A4D"),
-         Color(light: "#CF3434", dark: "#FF5A5A")]
-    }
+    public static var pulseLevels: [Color] { [pulse0, pulse1, pulse2, pulse3, pulse4, pulse5] }
 
     /// The colour at a fractional level (0...5) on the pulse scale.
     public static func pulseColor(level: Double) -> Color {

@@ -277,7 +277,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         val photos by androidx.compose.runtime.produceState(false, coachOn) {
             value = coachOn && withContext(Dispatchers.IO) { com.noop.core.CoreCoach.acceptsPhotos() }
         }
-        ForgeLogSheet(coachOn = coachOn, onDismiss = { logOpen = false }, coachPhotos = photos) { choice ->
+        ForgeLogSheet(coachOn = coachOn, onDismiss = { logOpen = false }, coachPhotos = photos, repo = viewModel.repo) { choice ->
             logOpen = false
             when (choice) {
                 ForgeLogChoice.CoachWrite, ForgeLogChoice.CoachSpeak -> selectTab(ForgeTab.Coach)

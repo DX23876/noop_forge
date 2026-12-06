@@ -605,7 +605,7 @@ private fun SignalTile(s: Signal, highlightLast: Boolean, modifier: Modifier) {
 @Composable
 internal fun SleepHistory(days: List<DailyMetric>, need: Double) {
     val colors = Forge.colors
-    var range by rememberSaveable { mutableStateOf(7) }
+    var range by rememberSaveable { mutableStateOf(30) }
     val points = days.takeLast(range).mapNotNull { d -> d.totalSleepMin?.let { d.day to it / 60 } }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SleepSectionTitle(stringResource(R.string.forge_sl_history))

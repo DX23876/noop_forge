@@ -2236,6 +2236,34 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 // normal, which does not change because they narrowed the range to a week. Null for every
                 // metric but HRV and resting HR, and null until the baseline is trusted.
                 val baseline = remember(detail.readings, key) { vitalBaseline(key, detail.readings) }
+                // The normal range (HRV and resting HR only), the 7-day mean and the 30-day direction come from
+                // the shared core (`MetricDetailTrend`), as iOS draws them. While the range is null the dashed
+                // baseline above stays.
+                val detailTrend by produceState<com.noop.core.CoreForgeDisplay.DetailTrend?>(null, detail.readings, key, forgeDesign) {
+                    value = if (!forgeDesign || isStepsDetail) null
+                    else withContext(Dispatchers.IO) {
+                        val points = detail.readings.mapNotNull { r ->
+                            runCatching { java.time.LocalDate.parse(r.day) }.getOrNull()
+                                ?.let { d -> d.toEpochDay() * 86_400L to r.value }
+                        }
+                        val today = java.time.LocalDateTime.now()
+                        val now = today.toLocalDate().toEpochDay() * 86_400L + today.toLocalTime().toSecondOfDay()
+                        com.noop.core.CoreRead.open(context)
+                        com.noop.core.CoreForgeDisplay.detailTrend(key, points, now)
+                    }
+                }
+                val trendBand = detailTrend?.let { t ->
+                    val lo = t.normalLow
+                    val hi = t.normalHigh
+                    if (lo != null && hi != null) lo..hi else null
+                }
+                // iOS `valueRange`: the window's readings and the band, padded by 12% of their span.
+                val bandDomain = trendBand?.let { band ->
+                    val all = values + listOf(band.start, band.endInclusive)
+                    val lo = all.min()
+                    val hi = all.max()
+                    if (hi <= lo) (lo - 1.0)..(hi + 1.0) else (lo - (hi - lo) * 0.12)..(hi + (hi - lo) * 0.12)
+                }
                 val bars = remember(filteredReadings, stepsSeries, key, chartStyle) {
                     when {
                         stepsSeries != null -> stepsSeries.points
@@ -2279,6 +2307,11 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         chart()
                     }
                 } else {
+                val chartTimestamps = dayEpochSeconds(filteredReadings)
+                Box(Modifier.fillMaxWidth().height(Metrics.chartHeight)) {
+                if (trendBand != null && bandDomain != null) {
+                    DetailTrendLayer(values, chartTimestamps, bandDomain, trendBand, emptyList(), Modifier.matchParentSize())
+                }
                 LineChart(
                     values = values,
                     modifier = Modifier.height(Metrics.chartHeight),
@@ -2314,12 +2347,20 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                     segmentIds = if (key == "vo2max_est") vo2MaxTrendSegmentIds(filteredReadings) else null,
                     // Anchor the metrics whose natural range IS their interesting range, so a calm one
                     // stops being drawn as violently as a wild one.
-                    yDomain = vitalChartYDomain(key),
-                    baselineValue = baseline,
+                    yDomain = bandDomain ?: vitalChartYDomain(key),
+                    // The normal range replaces the dashed baseline while it is drawn, as on iOS.
+                    baselineValue = if (trendBand != null) null else baseline,
                     // A daily trend has few enough readings for a marker each, and they are what say where
                     // the measurements actually are once gaps stretch the line between them.
                     showsPoints = true,
                 )
+                val trendMean = detailTrend?.mean
+                if (trendMean != null && chartTimestamps != null) {
+                    val windowStart = chartTimestamps.first()
+                    DetailTrendLayer(values, chartTimestamps, bandDomain ?: vitalChartYDomain(key), null, trendMean.filter { it.first >= windowStart },
+                                     Modifier.matchParentSize())
+                }
+                }
                 }
                 // The window's first and last day under the chart, as iOS's date axis names its ends.
                 if (forgeDesign && dayLabels.size > 1 && (barValues == null || barLabels == null)) {
@@ -2329,6 +2370,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         Text(dayLabels.last(), style = com.noop.ui.forge.Forge.type.footnote, color = Palette.textSecondary)
                     }
                 }
+                if (forgeDesign) DetailTrendCaption(detail.title, detailTrend, trendBand != null)
                 // #1662: the VO2max line is SPLIT on purpose wherever the estimator changes, so two
                 // non-adjacent Nes runs are never joined across an incompatible Uth stretch. Nothing said
                 // so, and a silent gap in a trend is indistinguishable from a rendering fault - it was

@@ -9,7 +9,7 @@ import WhoopStore
 /// then one lane per stage (awake, REM, light, deep) with its share and length, ruled at the pulse chart's time marks.
 ///
 /// The same data the classic stage timeline draws (`StageDetailView`): the night's intervals smoothed for display
-/// (`Hypnogram.displaySmoothed`, 90 s), the shares from `Stages.sharePercent` (which sum to 100) and three-minute
+/// (`StageRunSmoothing`, 90 s), the shares from `Stages.sharePercent` (which sum to 100) and three-minute
 /// pulse buckets for this night. The lowest pulse is read from the same buckets the curve draws.
 ///
 /// The colour runs over the night's own range on the shared pulse colours (`StrandPalette.pulseColor`): its
@@ -23,7 +23,12 @@ struct ForgeStageLanes: View {
     fileprivate static var clock: DateFormatter { AppClock.hourMinuteFormatter() }
 
     var body: some View {
-        let smoothed = Hypnogram.displaySmoothed(night.intervals.sorted { $0.start < $1.start }, minDuration: 90)
+        // Smoothed in the core (`StageRunSmoothing`, 90 s), the one implementation Android's lanes draw from too.
+        let smoothed = StageRunSmoothing.smooth(night.intervals.sorted { $0.start < $1.start }.map {
+            StageRunSmoothing.Run(stage: $0.stage.rawValue, start: $0.start, end: $0.end)
+        }, minDuration: 90).compactMap { run in
+            SleepStage(rawValue: run.stage).map { SleepInterval(stage: $0, start: run.start, end: run.end) }
+        }
         let origin = smoothed.first?.start ?? 0
         let span = max(1, (smoothed.map(\.end).max() ?? 1) - origin)
         let s = night.stages

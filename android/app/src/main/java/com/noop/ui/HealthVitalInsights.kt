@@ -30,7 +30,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.CoreForgeDisplay
 import com.noop.core.CoreMetricDetail
+import com.noop.ui.forge.Forge
+import com.noop.ui.forge.ForgeMetrics
+import androidx.compose.foundation.shape.RoundedCornerShape
 import java.util.Locale
 import kotlin.math.abs
 
@@ -278,3 +282,74 @@ private val CATALOG_TITLES: Map<String, Int> = mapOf(
     "Vitality" to R.string.forge_mc_vitality,
     "Weight" to R.string.forge_mc_weight,
 )
+
+/**
+ * The normal range as a filled band and the 7-day mean as a second line over the detail's line chart, as iOS
+ * `TrendChart` draws `normalBand` and its overlay line. It shares the chart's geometry (the same y bounds and
+ * paddings, x by day) so both sit exactly under and over the series. Drawing only: the figures come from the core.
+ */
+@Composable
+internal fun DetailTrendLayer(values: List<Double>, timestamps: List<Long>?, yDomain: ClosedFloatingPointRange<Double>?,
+                              band: ClosedFloatingPointRange<Double>?, mean: List<Pair<Long, Double>>, modifier: Modifier) {
+    val bandColor = Forge.colors.charge.copy(alpha = 0.12f)
+    val meanColor = Forge.colors.textSecondary
+    androidx.compose.foundation.Canvas(modifier) {
+        if (values.size < 2 || values.any { !it.isFinite() }) return@Canvas
+        val (lo, hi) = yBounds(values, yDomain) ?: return@Canvas
+        val pad = 6.5f
+        val usable = (size.height - 2 * pad).coerceAtLeast(1f)
+        fun yOf(v: Double): Float {
+            val norm = if (hi > lo) ((v - lo) / (hi - lo)).toFloat() else 0.5f
+            return pad + (1f - norm) * usable
+        }
+        if (band != null) {
+            val top = yOf(band.endInclusive).coerceIn(0f, size.height)
+            val bottom = yOf(band.start).coerceIn(0f, size.height)
+            if (bottom > top) drawRect(bandColor, androidx.compose.ui.geometry.Offset(0f, top),
+                                       androidx.compose.ui.geometry.Size(size.width, bottom - top))
+        }
+        val ts = timestamps
+        if (mean.size >= 2 && ts != null && ts.size == values.size && ts.last() > ts.first()) {
+            val span = (ts.last() - ts.first()).toDouble()
+            val path = androidx.compose.ui.graphics.Path()
+            mean.forEachIndexed { i, (t, v) ->
+                val x = (((t - ts.first()) / span).toFloat() * size.width).coerceIn(0f, size.width)
+                if (i == 0) path.moveTo(x, yOf(v)) else path.lineTo(x, yOf(v))
+            }
+            drawPath(path, meanColor, style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = 1.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+    }
+}
+
+/**
+ * Under the detail chart, as iOS's footer: one sentence on which way the last 30 days went, then the key to the
+ * band and the mean line. The direction word comes from the core (`MetricDetailTrend.direction`).
+ */
+@Composable
+internal fun DetailTrendCaption(title: String, trend: CoreForgeDisplay.DetailTrend?, showsBand: Boolean) {
+    if (trend == null) return
+    val colors = Forge.colors
+    val sentence = when (trend.direction) {
+        "rose" -> stringResource(R.string.forge_detail_went_up, title)
+        "fell" -> stringResource(R.string.forge_detail_went_down, title)
+        "steady" -> stringResource(R.string.forge_detail_held_steady, title)
+        else -> null
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        sentence?.let { Text(it, style = Forge.type.body, color = colors.textSecondary) }
+        if (showsBand || trend.mean.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (showsBand) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(16.dp).height(10.dp).background(colors.charge.copy(alpha = 0.25f), RoundedCornerShape(3.dp)))
+                    Text(stringResource(R.string.forge_detail_normal_range), style = Forge.type.footnote, color = colors.textTertiary)
+                }
+                if (trend.mean.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(16.dp).height(1.5.dp).background(colors.textSecondary))
+                    Text(stringResource(R.string.forge_strip_week_average), style = Forge.type.footnote, color = colors.textTertiary)
+                }
+            }
+        }
+    }
+}
