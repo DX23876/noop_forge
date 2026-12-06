@@ -21,6 +21,18 @@ final class DaytimeStressTests: XCTestCase {
             plain.hours.count)
     }
 
+    /// A broken gravity record (NaN or infinite axis, CRC-valid) must not crash the Stress screen: the cache key
+    /// converted each axis with `Int(_:)`, which traps on a non-finite value.
+    func testANonFiniteGravityAxisDoesNotCrash() {
+        let (hr, rr) = wornMorning()
+        let gravity = [GravitySample(ts: 7 * 3_600, x: .nan, y: 0, z: 1),
+                       GravitySample(ts: 7 * 3_600 + 1, x: 0, y: .infinity, z: 1),
+                       GravitySample(ts: 7 * 3_600 + 2, x: 0, y: 0, z: 1e300)]
+        let res = DaytimeStress.analyze(hr: hr, rr: rr, gravity: gravity)
+        XCTAssertFalse(res.hours.isEmpty)
+        XCTAssertNotEqual(DaytimeStress.gravityQuant(.nan), DaytimeStress.gravityQuant(0))
+    }
+
     // MARK: - the half-step display timeline
 
     /// A plain worn morning: several waking hours of steady HR with a little R-R jitter.
