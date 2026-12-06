@@ -8699,4 +8699,5 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="log_build_empty">Für das Protokoll war nichts vorhanden.</string>
     <string name="log_build_partial">Das Protokoll ist fertig. Ein Teil der Datenbank hat aber nicht rechtzeitig geantwortet und fehlt darin.</string>
     <string name="project_report_log_failed">Die Meldung ist angekommen. Das Protokoll nicht: Es war zu groß, oder der Dienst hat es abgelehnt.</string>
+    <string name="forge_vd_history">Historischer Verlauf</string>
 </resources>

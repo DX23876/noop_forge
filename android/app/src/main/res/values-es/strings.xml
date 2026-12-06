@@ -8685,4 +8685,5 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="log_build_empty">No había nada que incluir en el registro.</string>
     <string name="log_build_partial">El registro está listo, pero una parte de la base de datos no respondió a tiempo y falta en él.</string>
     <string name="project_report_log_failed">El informe llegó. El registro no: era demasiado grande o el servicio lo rechazó.</string>
+    <string name="forge_vd_history">Evolución histórica</string>
 </resources>

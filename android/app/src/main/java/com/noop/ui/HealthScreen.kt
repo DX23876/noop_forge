@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -2139,9 +2140,40 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
             } ?: pluralStringResource(R.plurals.forge_hl_n_readings,
                                       filteredReadings.size, filteredReadings.size),
         )
+        if (forgeDesign) {
+            // As iOS's `MetricDetailView`: the window picker on the page, the figure large under it with the day it is
+            // from, then the chart in its own card.
+            val fc = com.noop.ui.forge.Forge.colors
+            val ranges = FORGE_VITAL_RANGES
+            com.noop.ui.forge.ForgeSegmented(
+                options = ranges.map { if (isStepsDetail) context.resources.getStringArray(R.array.steps_ranges)[it.ordinal] else it.label },
+                selected = ranges.indexOf(effectiveRange).coerceAtLeast(0),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            ) { i -> if (ranges[i] in unlockedRanges) range = ranges[i] }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = metricDurationSpelling(detail.unit, latest.second)
+                        ?: "${detail.format(latest.second)} ${detail.unit}".trim(),
+                    style = com.noop.ui.forge.Forge.type.heroNumber.copy(fontSize = 56.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, lineHeight = 60.sp),
+                    color = fc.text, maxLines = 1,
+                )
+                Text(uiString(if (isStepsDetail) R.string.steps_as_of else R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),
+                     style = com.noop.ui.forge.Forge.type.subhead, color = fc.textSecondary)
+            }
+            if (unlockedRanges.size < VitalDetailRange.entries.size) {
+                Text(uiString(if (isStepsDetail) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),
+                     style = com.noop.ui.forge.Forge.type.footnote, color = fc.textTertiary)
+            }
+        }
         NoopCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.Top) {
+                if (forgeDesign) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(stringResource(R.string.forge_vd_history), style = com.noop.ui.forge.Forge.type.subhead.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Palette.textSecondary)
+                        Text(pluralStringResource(R.plurals.forge_hl_n_readings, filteredReadings.size, filteredReadings.size) + " · " + effectiveRange.label,
+                             style = com.noop.ui.forge.Forge.type.body, color = Palette.textPrimary)
+                    }
+                } else Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(uiString(R.string.steps_latest))
                         Text(
@@ -2166,7 +2198,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         }
                     }
                 }
-                SegmentedPillControl(
+                if (!forgeDesign) SegmentedPillControl(
                     // The new design offers four windows, as iOS's `ExploreRange.displayCases`.
                     items = if (forgeDesign) FORGE_VITAL_RANGES else VitalDetailRange.entries,
                     selection = effectiveRange,
@@ -2175,7 +2207,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                     adaptsToAvailableWidth = true,
                     enabled = { it in unlockedRanges },
                 )
-                if (unlockedRanges.size < VitalDetailRange.entries.size) {
+                if (!forgeDesign && unlockedRanges.size < VitalDetailRange.entries.size) {
                     Text(
                         uiString(if (isStepsDetail) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),
                         style = NoopType.footnote,

@@ -8652,4 +8652,5 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="log_build_empty">Non c’era nulla da inserire nel registro.</string>
     <string name="log_build_partial">Il registro è pronto, ma una parte del database non ha risposto in tempo e manca.</string>
     <string name="project_report_log_failed">La segnalazione è arrivata. Il registro no: era troppo grande o il servizio l\'ha rifiutato.</string>
+    <string name="forge_vd_history">Andamento storico</string>
 </resources>

@@ -8677,4 +8677,5 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="log_build_empty">Não havia nada para incluir no registo.</string>
     <string name="log_build_partial">O registo está pronto, mas parte da base de dados não respondeu a tempo e está em falta.</string>
     <string name="project_report_log_failed">A comunicação chegou. O registo não: era demasiado grande ou o serviço recusou-o.</string>
+    <string name="forge_vd_history">Evolução histórica</string>
 </resources>

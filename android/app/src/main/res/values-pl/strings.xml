@@ -8748,4 +8748,5 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="log_build_empty">Nie było nic do umieszczenia w dzienniku.</string>
     <string name="log_build_partial">Dziennik jest gotowy, ale część bazy danych nie odpowiedziała na czas i jej w nim brakuje.</string>
     <string name="project_report_log_failed">Zgłoszenie dotarło. Dziennik nie: był za duży albo usługa go odrzuciła.</string>
+    <string name="forge_vd_history">Historia</string>
 </resources>
