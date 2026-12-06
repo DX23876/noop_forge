@@ -46,6 +46,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -185,11 +187,30 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             else -> RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
                               colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
         }
-        SectionHeader(stringResource(R.string.forge_tr_daily_signals))
-        RangeCard(stringResource(R.string.forge_tr_hrv), subtitle, stringResource(R.string.forge_unit_ms),
-                  window(CoreRead.Metric.Hrv), range, today, colors.accent, higherIsBetter = true, tall = tall)
-        RangeCard(stringResource(R.string.forge_tr_rhr), subtitle, stringResource(R.string.forge_unit_bpm),
-                  window(CoreRead.Metric.RestingHr), range, today, colors.heart, higherIsBetter = false, tall = tall)
+        // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
+        // the move against the window before and its line.
+        SectionHeader(stringResource(R.string.forge_mcat_heart))
+        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            listOf(
+                Triple(CoreRead.Metric.Hrv, R.string.forge_tr_hrv to R.string.forge_unit_ms, colors.accent),
+                Triple(CoreRead.Metric.RestingHr, R.string.forge_tr_rhr to R.string.forge_unit_bpm, colors.heart),
+            ).forEach { (metric, names, tint) ->
+                val pts = window(metric)
+                val mean = pts.map { it.value }.average().takeIf { pts.isNotEmpty() }
+                val change = TrendStats.of(all[metric].orEmpty(), range.days ?: 30, today).change
+                MetricTile(
+                    icon = if (metric == CoreRead.Metric.Hrv) Icons.Rounded.MonitorHeart else Icons.Rounded.Favorite,
+                    tint = tint, label = stringResource(names.first), value = mean?.roundToInt()?.toString(),
+                    unit = stringResource(names.second), noData = stringResource(R.string.forge_no_data),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    delta = change?.let { (if (it > 0) "+" else "") + "$it %" },
+                    below = if (pts.size >= 2) {
+                        { com.noop.ui.Sparkline(pts.map { it.value }, Modifier.padding(top = ForgeMetrics.space2), tint) }
+                    } else null,
+                )
+            }
+        }
         // iOS `weekSection`: the week in review sits below the range charts.
         WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         LargeRow(Icons.Rounded.BarChart, ForgeTokens.Color.systemOrange.resolve(),
