@@ -5167,6 +5167,7 @@
     <string name="forge_health_long_term">Sur le long terme</string>
     <string name="forge_health_all_metrics">Toutes les mesures</string>
     <string name="forge_timeline_now">Maintenant</string>
+    <string name="forge_tl_empty">Les séances, les nuits et les notes du coach apparaissent ici au fil de la journée.</string>
     <string name="forge_timeline_woke_up">Réveil</string>
     <string name="forge_timeline_h_asleep">h de sommeil</string>
     <string name="forge_timeline_minutes">%1$d min</string>

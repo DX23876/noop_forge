@@ -5080,6 +5080,7 @@
     <string name="forge_health_long_term">В долгосрочной перспективе</string>
     <string name="forge_health_all_metrics">Все показатели</string>
     <string name="forge_timeline_now">Сейчас</string>
+    <string name="forge_tl_empty">Тренировки, ночи и заметки коуча появляются здесь в течение дня.</string>
     <string name="forge_timeline_woke_up">Проснулся</string>
     <string name="forge_timeline_h_asleep">ч сна</string>
     <string name="forge_timeline_minutes">%1$d мин.</string>

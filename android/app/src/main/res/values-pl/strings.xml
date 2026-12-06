@@ -5189,6 +5189,7 @@
     <string name="forge_health_long_term">Długoterminowo</string>
     <string name="forge_health_all_metrics">Wszystkie wskaźniki</string>
     <string name="forge_timeline_now">Teraz</string>
+    <string name="forge_tl_empty">Treningi, noce i notatki coacha pojawiają się tu w ciągu dnia.</string>
     <string name="forge_timeline_woke_up">Pobudka</string>
     <string name="forge_timeline_h_asleep">h snu</string>
     <string name="forge_timeline_minutes">%1$d min</string>

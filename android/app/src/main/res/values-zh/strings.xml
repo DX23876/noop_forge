@@ -5128,6 +5128,7 @@
     <string name="forge_health_long_term">长期</string>
     <string name="forge_health_all_metrics">全部指标</string>
     <string name="forge_timeline_now">现在</string>
+    <string name="forge_tl_empty">训练、夜间睡眠和教练笔记会随着一天的进行显示在这里。</string>
     <string name="forge_timeline_woke_up">起床</string>
     <string name="forge_timeline_h_asleep">小时睡眠</string>
     <string name="forge_timeline_minutes">%1$d 分钟</string>

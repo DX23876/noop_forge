@@ -267,6 +267,12 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
                  style = Forge.type.subhead, color = Forge.colors.accent,
                  modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { open = !open }.padding(4.dp))
         }
+        // Nothing yet today: iOS says what will appear here, on a card of its own (`ForgeTodayView.timeline`).
+        if (entries.isEmpty() && ForgeDesign.preview) {
+            ForgeCard(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3)) {
+                Text(stringResource(R.string.forge_tl_empty), style = Forge.type.body, color = Forge.colors.textSecondary)
+            }
+        }
         RailRow(time = time(context, now), dot = Forge.colors.effort, last = entries.isEmpty()) {
             Text(stringResource(R.string.forge_timeline_now), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
                  color = Color.White,
