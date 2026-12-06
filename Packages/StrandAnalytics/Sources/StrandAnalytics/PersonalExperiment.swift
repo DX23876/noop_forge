@@ -66,10 +66,11 @@ public enum PersonalExperiment {
             .filter { $0 < startedDay && controlDays.contains($0) && !loggedDays.contains($0) }
             .sorted()
             .suffix(max(1, baselineWindowDays))
+        // The window is `duration` CALENDAR days from the start; taking the first `duration` days that carry
+        // a value let a missing day push the window past the experiment's end.
         let interventionDays = outcomeByDay.keys
-            .filter { $0 >= startedDay && $0 <= today }
+            .filter { $0 >= startedDay && $0 <= today && TrainingHistory.daysBetween(startedDay, $0) < duration }
             .sorted()
-            .prefix(duration)
             .filter { loggedDays.contains($0) }
         let baselineValues = baselineDays.compactMap { outcomeByDay[$0] }
         let interventionValues = interventionDays.compactMap { outcomeByDay[$0] }
