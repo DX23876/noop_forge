@@ -457,7 +457,11 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                 Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary)
             }
             if (points.isNotEmpty()) {
-                Text(withUnit(format(points.map { it.value }.average()), unit), style = Forge.type.title2, color = colors.text)
+                // The figure is the window's average, as iOS says in words beside it.
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(withUnit(format(points.map { it.value }.average()), unit), style = Forge.type.title2, color = colors.text)
+                    Text(stringResource(R.string.forge_hr_avg), style = Forge.type.caption, color = colors.textSecondary)
+                }
             }
         }
         if (points.size < 2) {
