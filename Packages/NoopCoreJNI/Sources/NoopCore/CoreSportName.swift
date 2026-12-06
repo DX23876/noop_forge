@@ -12,6 +12,7 @@ enum CoreSportName {
         "walking": "Walking",
         "hiking": "Hiking",
         "cycling": "Cycling",
+        "swimming": "Swimming",
         "open-water swim": "Open-water swim",
         "rowing": "Rowing",
         "treadmill run": "Treadmill run",
