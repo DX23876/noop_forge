@@ -272,6 +272,8 @@ fun Sparkline(
     values: List<Double>,
     modifier: Modifier = Modifier,
     color: Color = Palette.accent,
+    area: Boolean = false,
+    endDot: Boolean = false,
 ) {
     // PERF (#scroll-jank): the point mapping + Path were rebuilt inside the Canvas draw lambda EVERY
     // frame. drawWithCache tessellates the Path ONCE (keyed on the values + size — the cache block
@@ -298,8 +300,16 @@ fun Sparkline(
                         for (i in 1 until pts.size) lineTo(pts[i].x, pts[i].y)
                     }
                     val stroke = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    val areaPath = if (area) Path().apply {
+                        addPath(path)
+                        lineTo(pts.last().x, size.height)
+                        lineTo(pts.first().x, size.height)
+                        close()
+                    } else null
                     onDrawBehind {
+                        if (areaPath != null) drawPath(areaPath, color = color.copy(alpha = 0.14f))
                         drawPath(path = path, color = color, style = stroke)
+                        if (endDot) drawCircle(color, radius = 3.5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(pts.last().x, pts.last().y))
                     }
                 }
             },
