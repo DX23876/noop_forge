@@ -57,9 +57,8 @@ struct WatchZonesPage: View {
                     .font(ForgeWatchPalette.Font.hero)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
                     .contentTransition(.numericText())
-                Image(systemName: "heart.fill")
+                WatchBeatingHeart(bpm: workout.bpm, color: color)
                     .font(ForgeWatchPalette.Font.unit)
-                    .foregroundStyle(color)
             }
             Text(workout.zone.map { String(localized: "Zone \($0)") } ?? String(localized: "Below zones"))
                 .font(ForgeWatchPalette.Font.label)

@@ -94,3 +94,28 @@ struct WatchSetDots: View {
             .overlay(Circle().strokeBorder(current ? ForgeWatchPalette.training : .clear, lineWidth: 1.5))
     }
 }
+
+/// The heart that beats at the measured pulse: one bounce per beat. Still while no pulse is known, on the
+/// dimmed always-on screen and with Reduce Motion.
+struct WatchBeatingHeart: View {
+    let bpm: Int?
+    var color: Color = ForgeWatchPalette.heart
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let bpm, bpm > 0, !isLuminanceReduced, !reduceMotion {
+            TimelineView(.periodic(from: .now, by: 60 / Double(min(220, max(30, bpm))))) { context in
+                heart.symbolEffect(.bounce.down, options: .speed(1.6), value: context.date)
+            }
+        } else {
+            heart
+        }
+    }
+
+    private var heart: some View {
+        Image(systemName: "heart.fill")
+            .foregroundStyle(color)
+            .accessibilityHidden(true)
+    }
+}

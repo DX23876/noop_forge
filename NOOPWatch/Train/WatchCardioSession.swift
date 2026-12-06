@@ -275,9 +275,8 @@ struct WatchCardioMetricsPage: View {
             Text(workout.bpm.map(String.init) ?? "–")
                 .font(ForgeWatchPalette.Font.value)
                 .foregroundStyle(ForgeWatchPalette.primaryText)
-            Image(systemName: "heart.fill")
+            WatchBeatingHeart(bpm: workout.bpm, color: workout.zone.map(ForgeWatchPalette.zone) ?? ForgeWatchPalette.heart)
                 .font(ForgeWatchPalette.Font.unit)
-                .foregroundStyle(workout.zone.map(ForgeWatchPalette.zone) ?? ForgeWatchPalette.heart)
             if let zone = workout.zone {
                 Text("Zone \(zone)")
                     .font(ForgeWatchPalette.Font.unit)

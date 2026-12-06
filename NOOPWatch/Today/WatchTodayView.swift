@@ -162,9 +162,8 @@ struct TodayLiveHeartRate: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Image(systemName: "heart.fill")
+            WatchBeatingHeart(bpm: liveHR.denied ? nil : liveHR.bpm)
                 .font(ForgeWatchPalette.Font.caption)
-                .foregroundStyle(ForgeWatchPalette.heart)
             if liveHR.denied {
                 Text("HR unavailable")
                     .font(ForgeWatchPalette.Font.caption)

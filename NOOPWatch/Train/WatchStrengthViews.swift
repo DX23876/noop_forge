@@ -150,9 +150,12 @@ struct WatchStrengthLoggerPage: View {
                 }
                 Spacer(minLength: 0)
                 if let bpm = workout.bpm {
-                    Label(String(bpm), systemImage: "heart.fill")
-                        .foregroundStyle(ForgeWatchPalette.heart)
-                        .lineLimit(1)
+                    HStack(spacing: 2) {
+                        WatchBeatingHeart(bpm: bpm)
+                        Text(verbatim: String(bpm))
+                            .foregroundStyle(ForgeWatchPalette.heart)
+                    }
+                    .lineLimit(1)
                 }
             }
             .font(ForgeWatchPalette.Font.caption)

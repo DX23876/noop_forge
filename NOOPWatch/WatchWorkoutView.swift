@@ -183,9 +183,8 @@ struct WatchWorkoutView: View {
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Image(systemName: "heart.fill")
+                WatchBeatingHeart(bpm: workout.bpm)
                     .font(ForgeWatchPalette.Font.unit)
-                    .foregroundStyle(ForgeWatchPalette.heart)
                 Text(workout.bpm.map(String.init) ?? "–")
                     .font(ForgeWatchPalette.Font.hero)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
