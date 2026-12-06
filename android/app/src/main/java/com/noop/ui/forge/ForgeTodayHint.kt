@@ -356,7 +356,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     androidx.compose.material3.SwipeToDismissBox(state = swipe, enableDismissFromStartToEnd = false, backgroundContent = {}) {
     // A wash of the advice's own colour from the top, as on iOS, so the card speaks in the rings' colours.
     val hideLabel = stringResource(R.string.forge_momentum_hide)
-    ForgeCard(Modifier.fillMaxWidth().animateContentSize()
+    ForgeCard(Modifier.fillMaxWidth()
                   // The swipe has a twin TalkBack offers, as iOS's long press does.
                   .semantics {
                       customActions = listOf(androidx.compose.ui.semantics.CustomAccessibilityAction(hideLabel) {
@@ -368,7 +368,8 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                       })
                   },
               wash = tint) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // The size animation lives inside the card: on the card itself it clipped the shadow to a rectangle.
+        Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             top?.let { m ->
                 MomentumSection(m, waiting = pending.size - 1, onDone = {
                     val raw = day + "\n" + (doneKinds + m.kind).joinToString(",")
