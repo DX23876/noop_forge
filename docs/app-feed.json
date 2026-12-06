@@ -1,11 +1,17 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 3,
+    "reported": 2,
     "working": 0
   },
   "decided": [],
   "fixed": [
+    {
+      "closed": "2026-12-06",
+      "n": 89,
+      "status": "fixed",
+      "title": "Hevy sync fails with \"Couldn't read Hevy's response\" when any routine has a set with no weight or reps (incl. rep-range…"
+    },
     {
       "closed": "2026-12-06",
       "n": 71,
@@ -29,27 +35,15 @@
       "n": 66,
       "status": "fixed",
       "title": "German workout start sheet: untranslated section headings and malformed sport labels"
-    },
-    {
-      "closed": "2026-12-06",
-      "n": 65,
-      "status": "fixed",
-      "title": "Android 13.0.0: German localization lost in merge — 2x2 widget shows RUHE / GEBÜHR / ANSTRENGUNG"
     }
   ],
-  "generated": "2026-12-06T20:34:44Z",
+  "generated": "2026-12-06T20:35:10Z",
   "issues": [
     {
       "n": 91,
       "opened": "2026-12-05",
       "status": "reported",
       "title": "Android: pull-to-refresh grows the app cache, 46.6 GB within 3 days"
-    },
-    {
-      "n": 89,
-      "opened": "2026-12-05",
-      "status": "reported",
-      "title": "Hevy sync fails with \"Couldn't read Hevy's response\" when any routine has a set with no weight or reps (incl. rep-range…"
     },
     {
       "n": 81,
