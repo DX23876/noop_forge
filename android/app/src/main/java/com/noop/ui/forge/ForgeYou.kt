@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,12 +71,13 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit, onSearch
     var settings by rememberSaveable { mutableStateOf(false) }
     var profile by rememberSaveable { mutableStateOf(false) }
     var badges by rememberSaveable { mutableStateOf(false) }
+    var battery by rememberSaveable { mutableStateOf(false) }
     // Read again whenever a page closes, so a photo or name changed in Settings shows at once.
     remember(settings, profile) { ProfileStore.from(context).name }
 
     ForgeOverlayPage(onDismiss = onClose) {
-        YouContent(onClose, onProfile = { profile = true }, onSettings = { settings = true },
-                   onBadges = { badges = true }, onOpen = { more.push(MoreRoute.Dest(it)) })
+        YouContent(viewModel, onClose, onProfile = { profile = true }, onSettings = { settings = true },
+                   onBadges = { badges = true }, onBattery = { battery = true }, onOpen = { more.push(MoreRoute.Dest(it)) })
     }
     MoreOverlay(more, viewModel, onOpenSettings = { settings = true })
     if (settings) ForgeOverlayPage(onDismiss = { settings = false }) {
@@ -85,14 +87,19 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit, onSearch
     if (profile) ForgeOverlayPage(onDismiss = { profile = false }) {
         ForgeSettings(viewModel, onClose = { profile = false }, initialPage = ForgeSettingsPage.Profile)
     }
+    if (battery) ForgeOverlayPage(onDismiss = { battery = false }) {
+        ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
+            ForgeStrapBatteryPage(viewModel, onBack = { battery = false }, onDevices = { battery = false; settings = true })
+        }
+    }
     if (badges) ForgeOverlayPage(onDismiss = { badges = false }) {
         ForgeSceneBackdrop(ForgeBackdrop.Canvas) { ForgeGoalsPage(onBack = { badges = false }, initialPage = "badges") }
     }
 }
 
 @Composable
-private fun YouContent(onClose: () -> Unit, onProfile: () -> Unit, onSettings: () -> Unit, onBadges: () -> Unit,
-                       onOpen: (MoreDest) -> Unit) {
+private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: () -> Unit, onSettings: () -> Unit,
+                       onBadges: () -> Unit, onBattery: () -> Unit, onOpen: (MoreDest) -> Unit) {
     val colors = Forge.colors
     ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
         Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
@@ -105,6 +112,10 @@ private fun YouContent(onClose: () -> Unit, onProfile: () -> Unit, onSettings: (
                 ProfileAvatar(64.dp)
                 Text(stringResource(R.string.forge_you_profile), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.text, modifier = Modifier.weight(1f))
+                // The strap's runtime left beside its ring, as iOS's `ForgeYouStrapRuntime`: the battery page's own
+                // estimate and wording, hidden while charging or before an estimate can be trusted.
+                YouStrapRuntime(viewModel)
+                TodayHeaderBattery(viewModel, onBattery)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 YouTile(YouItem.Journal, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Journal) }
@@ -210,5 +221,14 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
                      color = colors.text, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
             }
         }
+    }
+}
+
+@Composable
+private fun YouStrapRuntime(viewModel: AppViewModel) {
+    val live by viewModel.live.collectAsState()
+    val hours = rememberStrapHoursLeft(viewModel, rememberBatterySamples(viewModel))
+    runtimeLeftText(live.charging == true, hours)?.let {
+        Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = Forge.colors.textSecondary, maxLines = 1)
     }
 }
