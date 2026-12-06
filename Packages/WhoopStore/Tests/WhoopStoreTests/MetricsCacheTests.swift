@@ -500,6 +500,22 @@ final class MetricsCacheTests: XCTestCase {
                        "main sleep's stages are unchanged — awake daytime is never backfilled as light sleep")
     }
 
+    /// A manual nap is a scoring input like an edited night: its UTC days are marked changed, so the next
+    /// analysis pass re-derives them instead of reusing what it stored before the nap existed.
+    func testInsertManualNapMarksItsDaysForAnalysis() async throws {
+        let store = try await WhoopStore.inMemory()
+        let before = try await store.analysisInputRevision(deviceId: "devA", from: 50_000, to: 51_800)
+        _ = try await store.insertManualSleepSession(
+            deviceId: "devA", startTs: 50_000, endTs: 51_800, efficiency: 0.8, stagesJSON: nil)
+        let after = try await store.analysisInputRevision(deviceId: "devA", from: 50_000, to: 51_800)
+        XCTAssertGreaterThan(after.inputRevision, before.inputRevision)
+        // A same-onset insert writes nothing and marks nothing.
+        _ = try await store.insertManualSleepSession(
+            deviceId: "devA", startTs: 50_000, endTs: 52_000, efficiency: 0.8, stagesJSON: nil)
+        let again = try await store.analysisInputRevision(deviceId: "devA", from: 50_000, to: 51_800)
+        XCTAssertEqual(again, after)
+    }
+
     /// `insertManualSleepSession` is purely additive: a conflicting onset is a no-op, so it can never
     /// clobber an existing detected/edited session that happens to share that exact onset second.
     func testInsertManualNapIsNoopOnConflictingOnset() async throws {

@@ -621,11 +621,7 @@ public final class Backfiller {
         // A restore replaced the database under this process. Whatever the insert below would report, the rows
         // cannot reach the restored store, so acking would let the strap trim history nobody kept. Hold the ack
         // like a persist failure; the relaunched process is offered the same chunks again.
-        if storeReplaced() {
-            if !persistStalled {
-                log?("Backfill: the database was replaced by a restore — NOT acking trim=\(trim); quit and reopen NOOP so the strap re-sends this history.")
-            }
-            persistStalled = true
+        if holdForReplacedStore(trim: trim) {
             chunk.removeAll(keepingCapacity: true)
             return
         }
@@ -1042,8 +1038,22 @@ public final class Backfiller {
         // The cursor write is the last await. `strap_trim` is written and never read back, so a stale one is
         // harmless, but the ack and `lastAckedTrim` must not follow it.
         if outlived(token, trim: trim, stored: !frames.isEmpty) { return }
+        // Asked again here: a restore can swap the file while this END was still writing, and then its rows went
+        // into the removed file whatever the writes reported.
+        if holdForReplacedStore(trim: trim) { return }
         ackTrim(trim, endData)
         lastAckedTrim = trim   // #364: record the advanced cursor for the auto-continue spin-detector
+    }
+
+    /// True when a restore replaced the database under this process: the ack is held, like a persist failure, for
+    /// this END and every later one, and the relaunched process is offered the same chunks again. Said once.
+    private func holdForReplacedStore(trim: UInt32) -> Bool {
+        guard storeReplaced() else { return false }
+        if !persistStalled {
+            log?("Backfill: the database was replaced by a restore — NOT acking trim=\(trim); quit and reopen NOOP so the strap re-sends this history.")
+        }
+        persistStalled = true
+        return true
     }
 
     /// True when the session `token` was read in has ended, with the one line that says so (always-on: rare, and

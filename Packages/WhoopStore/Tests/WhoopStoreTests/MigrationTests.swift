@@ -412,4 +412,23 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(complete.count, 200_001)
         XCTAssertEqual(complete.last?.ts, 200_000)
     }
+
+    /// v98 rebuilds `workoutRecording` so its key follows the workout's. Every stored recording survives the
+    /// copy, and afterwards moving the workout carries the recording with it.
+    func testV98KeepsRecordingsAndLetsThemFollowTheirWorkout() throws {
+        let dbQueue = try DatabaseQueue()
+        try WhoopStore.makeMigrator().migrate(dbQueue, upTo: "v97-removed-import")
+        try dbQueue.write { db in
+            try db.execute(sql: "INSERT INTO workout (deviceId, startTs, endTs, sport, source) VALUES ('A', 100, 700, 'Running', 'manual')")
+            try db.execute(sql: "INSERT INTO workoutRecording (deviceId, startTs, sport, payloadJSON) VALUES ('A', 100, 'Running', 'route')")
+        }
+        try WhoopStore.makeMigrator().migrate(dbQueue)
+        try dbQueue.write { db in
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT payloadJSON FROM workoutRecording"), ["route"])
+            try db.execute(sql: "UPDATE workout SET deviceId = 'B' WHERE deviceId = 'A'")
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT deviceId FROM workoutRecording"), ["B"])
+            try db.execute(sql: "DELETE FROM workout")
+            XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM workoutRecording"), 0)
+        }
+    }
 }

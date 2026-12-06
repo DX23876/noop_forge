@@ -59,6 +59,8 @@ public enum ShadowSession {
         var analysisPassForTesting: (@MainActor @Sendable () async -> Void)?
         /// The running session's offload watch, so work started outside its pass queue waits as a pass does.
         var offload: OffloadWatch?
+        /// Set by a restore immediately before it swaps the store file; never cleared in this process.
+        var storeReplaced = false
     }
     private static let state = State()
 
@@ -187,6 +189,25 @@ public enum ShadowSession {
         return state.processed
     }
 
+    /// True once a restore replaced the store file under this process. The session's pools (and every reader's)
+    /// still point at the removed file, so nothing written from now on reaches the restored store, and the writes
+    /// do not fail either. The Backfiller holds every ack and `awaitBanked` answers false, so the Kotlin client
+    /// sends no ack and the strap keeps its history for the restarted app. The Android twin of Apple's
+    /// `LiveStoreReplacement`.
+    public static var storeReplaced: Bool {
+        state.lock.withLock { state.storeReplaced }
+    }
+
+    /// Latches `storeReplaced`; the restore calls it immediately before the first byte of the store file moves.
+    static func markStoreReplaced() {
+        state.lock.withLock { state.storeReplaced = true }
+    }
+
+    /// A test restores over a throwaway store and must not latch the rest of the test process.
+    static func clearStoreReplacedForTesting() {
+        state.lock.withLock { state.storeReplaced = false }
+    }
+
     /// How many banked chunks are remembered; more than an offload acks between two Kotlin acks.
     static let bankedMemory = 256
 
@@ -202,13 +223,15 @@ public enum ShadowSession {
     /// `endData`; true once it has. Blocks the calling thread, which on Android is the Kotlin offload drain, never
     /// the main thread the core's Backfiller runs on.
     public static func awaitBanked(endData: [UInt8], timeout: TimeInterval) -> Bool {
+        // A chunk banked before a restore went into the file the restore removed: it is not in the restored store.
+        if storeReplaced { return false }
         let deadline = Date().addingTimeInterval(timeout)
         state.banked.lock()
         defer { state.banked.unlock() }
         while !state.bankedChunks.contains(endData) {
-            if !state.banked.wait(until: deadline) { return state.bankedChunks.contains(endData) }
+            if !state.banked.wait(until: deadline) { return state.bankedChunks.contains(endData) && !storeReplaced }
         }
-        return true
+        return !storeReplaced
     }
 
     /// Ends the session after the events already queued.
@@ -237,6 +260,8 @@ public enum ShadowSession {
                     state.tally.events += counts.events; state.tally.battery += counts.battery
                 }
             })
+        // A restore swaps the store file under this session (`Bridge.importBackup`); from then on every ack is held.
+        backfiller.storeReplaced = { ShadowSession.storeReplaced }
         let passForTesting = state.lock.withLock { state.analysisPassForTesting }
         // While the strap is handing history over, the daily pass waits: it would otherwise hold this actor
         // for longer than the client waits for a chunk to be banked (#53, finding 1).

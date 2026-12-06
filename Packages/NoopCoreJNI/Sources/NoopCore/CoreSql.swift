@@ -90,8 +90,11 @@ enum CoreSql {
                     try db.execute(sql: statement.sql, arguments: statement.arguments)
                     changes.append(db.changesCount)
                     tracker.note(sql: statement.sql, arguments: statement.values, changes: db.changesCount)
-                    // Room's insert answer: the new row's id, or -1 when the conflict clause kept the old row.
-                    rowids.append(db.changesCount > 0 ? db.lastInsertedRowID : -1)
+                    // Room's insert answer: the new row's id, or -1 when the conflict clause kept the old row. An
+                    // UPDATE or DELETE inserts no row, and `lastInsertedRowID` would still name an earlier insert's.
+                    let verb = statement.sql.drop { $0.isWhitespace }.prefix(7).uppercased()
+                    let inserts = verb.hasPrefix("INSERT") || verb.hasPrefix("REPLACE")
+                    rowids.append(inserts && db.changesCount > 0 ? db.lastInsertedRowID : -1)
                 }
                 try tracker.finish(db)
                 return ["changes": changes, "rowids": rowids]
