@@ -63,6 +63,25 @@ final class DayCycleTests: XCTestCase {
                        .syntheticMidnight)
     }
 
+    /// Falling asleep between 6 and 8 puts the fallback midnight more than 40 h after onset. Between the cap
+    /// and that midnight the window must not start after its own end: it stays on the sleep until the
+    /// midnight has passed.
+    func testCappedWindowNeverStartsAfterItsEnd() {
+        let onset = 6 * 3_600 + 1_800                     // 06:30
+        let sleep = DayCycleWindow(id: "sleep", startInclusive: onset, endExclusive: 0,
+                                   displayDay: "1970-01-01", source: .detectedSleep)
+        let fallback = DayCycleResolver.fallbackMidnight(after: onset, offsetSec: 0)
+        XCTAssertEqual(fallback, 2 * 86_400)
+        let now = onset + 41 * 3_600                       // past the 40 h cap, before that midnight
+        let active = DayCycleResolver.activeWindow(mode: .sleepOnset, latestSleep: sleep, now: now, offsetSec: 0)
+        XCTAssertLessThanOrEqual(active.startInclusive, active.endExclusive)
+        XCTAssertEqual(active.source, .detectedSleep)
+        let later = DayCycleResolver.activeWindow(mode: .sleepOnset, latestSleep: sleep, now: fallback + 60,
+                                                  offsetSec: 0)
+        XCTAssertEqual(later.source, .syntheticMidnight)
+        XCTAssertEqual(later.startInclusive, fallback)
+    }
+
     func testCoverageSegmentsPreferPriorityWithoutCrossingDeviceCounters() {
         let window = PhysiologicalSteps.CycleWindow(sleepId: "night", onset: 100, endExclusive: 500)
         let segments = PhysiologicalSteps.ownerSegmentsFromCoverage(window, coverage: [
