@@ -143,12 +143,15 @@ struct AppleHealthView: View {
         return f
     }()
 
-    private static let asOfFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM"
-        return f
-    }()
+    /// "5 Dec", or "5 Dec 2025" for a reading from another year, in the app's language. A day-and-month alone made
+    /// a weigh-in from last year read as recent.
+    private static func asOfText(_ date: Date, now: Date = Date()) -> String {
+        let calendar = Calendar.current
+        let style = calendar.isDate(date, equalTo: now, toGranularity: .year)
+            ? Date.FormatStyle.dateTime.day().month(.abbreviated)
+            : Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+        return date.formatted(style.locale(AppLanguage.activeLocale))
+    }
 
     /// Thousands-grouped integer formatter (steps / calories). Static so it isn't reallocated
     /// per tile on every render. (perf plan Q3)
@@ -820,7 +823,7 @@ struct AppleHealthView: View {
             return ForgeReading(label: label, value: format(mean(values) ?? last), unit: unit,
                                 note: String(localized: "avg · \(values.count)d"))
         }
-        let note = rows.last.flatMap { date($0.day) }.map { Self.asOfFormatter.string(from: $0) }
+        let note = rows.last.flatMap { date($0.day) }.map { Self.asOfText($0) }
         return ForgeReading(label: label, value: format(last), unit: unit, note: note)
     }
 
@@ -891,7 +894,7 @@ struct AppleHealthView: View {
             case .latest:
                 let v = values.last ?? 0
                 value = unit.isEmpty ? fmt(v) : "\(fmt(v)) \(unit)"
-                caption = rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfFormatter.string(from: $0))") }
+                caption = rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfText($0))") }
             case .mean:
                 let m = mean(values) ?? 0
                 value = unit.isEmpty ? fmt(m) : "\(fmt(m)) \(unit)"
@@ -1069,7 +1072,14 @@ struct AppleHealthView: View {
     // MARK: - Series helpers (sparse-data fallback to ALL)
 
     /// All-history rows for a key (ascending by day).
-    private func raw(_ key: String) -> [(day: String, value: Double)] { series[key] ?? [] }
+    /// A body-composition reading of zero is never a measurement (a scale that wrote an empty lean mass, a body fat
+    /// it could not read), so it would show as "Lean Mass 0.0 kg"; those keys drop it, the others keep their zeros.
+    private static let positiveOnlyKeys: Set<String> = ["weight", "body_fat", "lean_mass", "bmi"]
+
+    private func raw(_ key: String) -> [(day: String, value: Double)] {
+        let rows = series[key] ?? []
+        return Self.positiveOnlyKeys.contains(key) ? rows.filter { $0.value > 0 } : rows
+    }
 
     /// The latest recorded day for a key (anchors its windows).
     private func latestDate(_ key: String) -> Date? {

@@ -60,7 +60,7 @@
     },
     "settings": {
       "ios": ["StrandiOS/Forge/ForgeSettings*.swift", "Strand/Screens/Settings*.swift", "Strand/Screens/NotificationSettingsView.swift", "Strand/Screens/StorageView.swift", "Strand/Screens/BackupSyncView.swift", "Strand/Screens/DataSourcesView.swift", "Strand/Screens/DevicesView.swift", "Strand/Screens/HRZoneEditorView.swift", "Strand/Screens/TestCentreView.swift", "Strand/Screens/AppleHealthView.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSettings*.kt", "android/app/src/main/java/com/noop/ui/Settings*.kt", "android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "android/app/src/main/java/com/noop/ui/DevicesScreen.kt", "android/app/src/main/java/com/noop/ui/TestCentreScreen.kt", "android/app/src/main/java/com/noop/ui/BackupSyncScreen.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSettings*.kt", "android/app/src/main/java/com/noop/ui/Settings*.kt", "android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt", "android/app/src/main/java/com/noop/ui/DevicesScreen.kt", "android/app/src/main/java/com/noop/ui/TestCentreScreen.kt", "android/app/src/main/java/com/noop/ui/BackupSyncScreen.kt", "android/app/src/main/java/com/noop/ui/AppleHealthScreen.kt"]
     },
     "coach": {
       "ios": ["StrandiOS/Forge/ForgeCoach*.swift", "Strand/Screens/Coach*.swift"],

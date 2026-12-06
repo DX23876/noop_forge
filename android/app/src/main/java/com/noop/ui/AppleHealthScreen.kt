@@ -86,11 +86,16 @@ private fun List<HealthPoint>.windowFor(range: AppleRange): List<HealthPoint> {
 
 // MARK: - Loaded model: every series this page pulls, keyed by metric.
 
+/** Body-composition keys whose zero is dropped (`AppleData.raw`). */
+private val POSITIVE_ONLY_KEYS = setOf("weight", "body_fat", "lean_mass", "bmi")
+
 private class AppleData(
     val rows: List<AppleDaily>,
     val series: Map<String, List<HealthPoint>>,
 ) {
-    fun raw(key: String): List<HealthPoint> = series[key] ?: emptyList()
+    /** A body-composition reading of zero is never a measurement, so it would show as "Lean Mass 0.0 kg"; as iOS. */
+    fun raw(key: String): List<HealthPoint> =
+        (series[key] ?: emptyList()).let { pts -> if (key in POSITIVE_ONLY_KEYS) pts.filter { it.value > 0 } else pts }
 
     /** True if ANY per-day row or any series holds data (drives the empty state). */
     val hasAnyData: Boolean
