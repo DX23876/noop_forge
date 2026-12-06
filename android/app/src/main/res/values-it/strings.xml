@@ -8768,4 +8768,12 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_log_plus_cup">+ Tazza</string>
     <string name="forge_log_plus_bottle">+ Bottiglia</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Addormentato la scorsa notte</string>
+    <string name="forge_sh_asleep_days">Addormentato, %1$s</string>
+    <string name="forge_sh_on_need">Proprio quanto ti serve</string>
+    <string name="forge_sh_more">%1$s in più del necessario</string>
+    <string name="forge_sh_short">%1$s in meno del necessario</string>
+    <string name="forge_sh_none">Nessun sonno è stato misurato in questa notte.</string>
+    <string name="forge_sh_not_scored">Non ancora valutato</string>
 </resources>

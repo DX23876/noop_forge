@@ -8838,4 +8838,12 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_log_plus_cup">+ Чашка</string>
     <string name="forge_log_plus_bottle">+ Бутылка</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Сон прошлой ночью</string>
+    <string name="forge_sh_asleep_days">Сон, %1$s</string>
+    <string name="forge_sh_on_need">Ровно столько, сколько нужно</string>
+    <string name="forge_sh_more">На %1$s больше, чем нужно</string>
+    <string name="forge_sh_short">На %1$s меньше, чем нужно</string>
+    <string name="forge_sh_none">За эту ночь сон не измерен.</string>
+    <string name="forge_sh_not_scored">Пока без оценки</string>
 </resources>

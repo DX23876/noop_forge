@@ -687,6 +687,10 @@ public enum CoreCall {
             return CoreRead.json(CoreForgeDisplay.rangeVerdict(
                 latest: (args["latest"] as? NSNumber)?.doubleValue ?? 0,
                 window: ((args["window"] as? [NSNumber]) ?? []).map(\.doubleValue)))
+        case "forge.needGap":
+            // The Sleep head's verdict against the need (`SleepNeedGap`).
+            return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,
+                                                          needMin: (args["needMin"] as? NSNumber)?.doubleValue ?? 0))
         case "metric.detailInsights":
             // A measure's detail page (`MetricDetailInsights`): statistics, change and correlations over the window
             // the page shows. Series arrive as [[day, value], ...].

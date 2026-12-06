@@ -8878,4 +8878,12 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_log_plus_cup">+ Kubek</string>
     <string name="forge_log_plus_bottle">+ Butelka</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Sen ostatniej nocy</string>
+    <string name="forge_sh_asleep_days">Sen, %1$s</string>
+    <string name="forge_sh_on_need">Dokładnie tyle, ile potrzebujesz</string>
+    <string name="forge_sh_more">%1$s więcej, niż potrzebujesz</string>
+    <string name="forge_sh_short">%1$s mniej, niż potrzebujesz</string>
+    <string name="forge_sh_none">Dla tej nocy nie zmierzono snu.</string>
+    <string name="forge_sh_not_scored">Jeszcze nie oceniono</string>
 </resources>

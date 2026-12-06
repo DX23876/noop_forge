@@ -8813,4 +8813,12 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_log_plus_cup">+ Tasse</string>
     <string name="forge_log_plus_bottle">+ Flasche</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Letzte Nacht geschlafen</string>
+    <string name="forge_sh_asleep_days">Geschlafen, %1$s</string>
+    <string name="forge_sh_on_need">Genau dein Bedarf</string>
+    <string name="forge_sh_more">%1$s mehr als du brauchst</string>
+    <string name="forge_sh_short">%1$s weniger als du brauchst</string>
+    <string name="forge_sh_none">Für diese Nacht wurde kein Schlaf gemessen.</string>
+    <string name="forge_sh_not_scored">Noch nicht bewertet</string>
 </resources>

@@ -8801,4 +8801,12 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_log_plus_cup">+ Taza</string>
     <string name="forge_log_plus_bottle">+ Botella</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Dormido anoche</string>
+    <string name="forge_sh_asleep_days">Dormido, %1$s</string>
+    <string name="forge_sh_on_need">Justo lo que necesitas</string>
+    <string name="forge_sh_more">%1$s más de lo que necesitas</string>
+    <string name="forge_sh_short">%1$s menos de lo que necesitas</string>
+    <string name="forge_sh_none">No se midió sueño en esta noche.</string>
+    <string name="forge_sh_not_scored">Aún sin puntuar</string>
 </resources>

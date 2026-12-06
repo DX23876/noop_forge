@@ -8723,4 +8723,12 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_log_plus_cup">+ 一杯</string>
     <string name="forge_log_plus_bottle">+ 一瓶</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">昨晚入睡</string>
+    <string name="forge_sh_asleep_days">睡眠，%1$s</string>
+    <string name="forge_sh_on_need">正好满足你的需求</string>
+    <string name="forge_sh_more">比你的需求多 %1$s</string>
+    <string name="forge_sh_short">比你的需求少 %1$s</string>
+    <string name="forge_sh_none">这一晚没有测到睡眠。</string>
+    <string name="forge_sh_not_scored">尚未评分</string>
 </resources>

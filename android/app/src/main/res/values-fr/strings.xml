@@ -8800,4 +8800,12 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_log_plus_cup">+ Tasse</string>
     <string name="forge_log_plus_bottle">+ Bouteille</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Endormi la nuit dernière</string>
+    <string name="forge_sh_asleep_days">Endormi, %1$s</string>
+    <string name="forge_sh_on_need">Pile ce qu\'il te faut</string>
+    <string name="forge_sh_more">%1$s de plus que ton besoin</string>
+    <string name="forge_sh_short">%1$s de moins que ton besoin</string>
+    <string name="forge_sh_none">Aucun sommeil n\'a été mesuré cette nuit-là.</string>
+    <string name="forge_sh_not_scored">Pas encore noté</string>
 </resources>

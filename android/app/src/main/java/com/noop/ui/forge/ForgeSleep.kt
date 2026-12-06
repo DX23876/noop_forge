@@ -256,7 +256,9 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
         ) {
         // While last night is not in yet, the page says why, as iOS's Sleep pages (`SleepFreshnessNote`).
-        if (model != null) SleepFreshnessCard(viewModel, nights.lastOrNull()?.endTs)
+        // The new design carries the note inside its head when there is a night to show (iOS `ForgeSleepHead`).
+        val headCarriesNote = night != null && LocalForgeOpenMore.current != null
+        if (model != null && !headCarriesNote) SleepFreshnessCard(viewModel, nights.lastOrNull()?.endTs)
         if (model != null && night == null) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.forge_no_nights), style = Forge.type.body, color = Forge.colors.textSecondary)
@@ -267,8 +269,11 @@ fun ForgeSleepScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.n
             // The new design's summary, as iOS's `summaryTiles`: Rest and the night's sleep, each with its week; the
             // navigator above already carries the clock span, so the asleep and woke card stays in the shipped design.
             if (LocalForgeOpenMore.current != null) {
-                SleepSummaryTiles(night, rest, model, need, onRest = { restValue = rest; restPage = true },
-                                  onDuration = { durationPage = CoreRead.Metric.SleepMinutes })
+                // The head as iOS's `ForgeSleepHead`: time asleep, the gap to this night's need, Rest as a ring.
+                val nightNeed = wakeDay?.let { traits.needHoursFor(it.toString()) * 60 } ?: need
+                ForgeSleepHead(viewModel, night, zone, rest, nightNeed, model?.days.orEmpty(), nights.lastOrNull()?.endTs,
+                               onDuration = { durationPage = CoreRead.Metric.SleepMinutes },
+                               onRest = { restValue = rest; restPage = true })
                 // The coach is the header's button; a second one under the tiles said the same (iOS, owner 2026-11-28).
             } else {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -415,37 +420,6 @@ object RestWord {
 }
 
 /** Rest with its word and the night's sleep, each over its last seven days, side by side. */
-@Composable
-private fun SleepSummaryTiles(night: CoreRead.Night, rest: Double?, model: SleepModel?, need: Double,
-                              onRest: () -> Unit, onDuration: () -> Unit) {
-    val colors = Forge.colors
-    val restWeek = model?.restByDay?.toSortedMap()?.values?.toList()?.takeLast(7).orEmpty()
-    val asleepWeek = model?.days?.takeLast(7)?.map { (it.totalSleepMin ?: 0.0) / 60 }.orEmpty()
-    val asleep = SleepSummary.of(night).asleepMin
-    // As iOS's `summaryTiles`: the week under each line with its weekday initials, the Rest word as a toned badge and
-    // the night's need beside the duration.
-    val locale = Locale.getDefault()
-    val today = LocalDate.now()
-    val weekdays = (6 downTo 0).map { today.minusDays(it.toLong()).dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale) }
-    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        ForgeTrendTile(stringResource(R.string.forge_rest), rest?.roundToInt()?.toString(), "%", restWeek, colors.rest,
-                       Modifier.weight(1f),
-                       badge = rest?.let { r ->
-                           stringResource(RestWord.of(r)) to when { r >= 80 -> ForgeBadgeTone.Good; r >= 60 -> ForgeBadgeTone.Neutral
-                                                                    else -> ForgeBadgeTone.Attention }
-                       }, axisLabels = weekdays, onClick = onRest)
-        ForgeTrendTile(stringResource(R.string.forge_sleep_duration_tile),
-                       asleep.takeIf { it > 0 }?.let { TodayTimeline.hoursMinutes(it.toDouble()) }, stringResource(R.string.forge_goals_u_h), asleepWeek, colors.rest,
-                       Modifier.weight(1f),
-                       badge = (need - asleep).let { short ->
-                           // As iOS's `sleepNeedBadge`: how far the night is under the need, or that it is met.
-                           if (short >= 1) stringResource(R.string.forge_sl_short_h, TodayTimeline.hoursMinutes(short)) to ForgeBadgeTone.Attention
-                           else stringResource(R.string.forge_sl_need_met) to ForgeBadgeTone.Good
-                       },
-                       axisLabels = weekdays, onClick = onDuration)
-    }
-}
-
 /** Which night, and when it ran, between the arrows that page the nights. */
 @Composable
 private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, canBack: Boolean, canForward: Boolean,
@@ -952,7 +926,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
  * began, or no night found. The shared core decides and words it (`CoreSleepFreshness`), as on iOS.
  */
 @Composable
-private fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeTs: Long?) {
+internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeTs: Long?, embedded: Boolean = false) {
     val live by viewModel.live.collectAsState()
     val syncing = rememberDebouncedSyncing(live.backfilling)
     val note by produceState<com.noop.core.CoreSleepFreshness.Note?>(null, latestWakeTs, syncing, live.analyzingHistory,
@@ -968,6 +942,21 @@ private fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeTs
         "syncFailed" -> Icons.Rounded.SyncProblem
         "calculating" -> Icons.Rounded.Insights
         else -> Icons.Rounded.Bedtime
+    }
+    // Inside the Sleep head (iOS `ForgeSleepHead.statusLine`): the same note as its first line, over a hairline.
+    if (embedded) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(icon, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(shown.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+                    if (shown.message.isNotEmpty()) Text(shown.message, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(Forge.colors.divider))
+        }
+        return
     }
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.Top) {

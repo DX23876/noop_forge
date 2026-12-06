@@ -90,4 +90,12 @@ object CoreForgeDisplay {
         val json = SwiftCore.call("forge.rangeVerdict", args.toString()) ?: return null
         return runCatching { JSONObject(json).let { if (it.isNull("verdict")) null else it.getString("verdict") } }.getOrNull()
     }
+
+    /** The night against its need (`SleepNeedGap`): signed minutes (0 on the need), or null when there is no gap to say. */
+    fun needGap(asleepMin: Double, needMin: Double): Int? {
+        if (!SwiftCore.available) return null
+        val args = JSONObject().put("asleepMin", asleepMin).put("needMin", needMin)
+        val json = SwiftCore.call("forge.needGap", args.toString()) ?: return null
+        return runCatching { JSONObject(json).let { if (it.isNull("signedMinutes")) null else it.getInt("signedMinutes") } }.getOrNull()
+    }
 }

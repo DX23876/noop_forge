@@ -81,4 +81,11 @@ public enum CoreForgeDisplay {
             switch $0 { case .above: "above"; case .below: "below"; case .inRange: "in" }
         })
     }
+
+    public struct NeedGap: Encodable { public let signedMinutes: Int? }
+
+    /// The night against its need (`SleepNeedGap`): signed minutes, 0 on the need, nil when either figure is missing.
+    public static func needGap(asleepMin: Double, needMin: Double) -> NeedGap {
+        NeedGap(signedMinutes: SleepNeedGap.resolve(asleepMin: asleepMin, needMin: needMin)?.signedMinutes)
+    }
 }

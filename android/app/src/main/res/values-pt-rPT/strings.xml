@@ -8793,4 +8793,12 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_log_plus_cup">+ Chávena</string>
     <string name="forge_log_plus_bottle">+ Garrafa</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Adormecido esta noite</string>
+    <string name="forge_sh_asleep_days">Adormecido, %1$s</string>
+    <string name="forge_sh_on_need">Mesmo o que precisas</string>
+    <string name="forge_sh_more">%1$s a mais do que precisas</string>
+    <string name="forge_sh_short">%1$s a menos do que precisas</string>
+    <string name="forge_sh_none">Não foi medido sono nesta noite.</string>
+    <string name="forge_sh_not_scored">Ainda sem pontuação</string>
 </resources>

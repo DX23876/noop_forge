@@ -66,7 +66,7 @@ private fun clockHours(hours: Double): String {
 
 /** "1 h 12 min", "45 min", "2 h": a length said in words, as iOS `ForgeNightNeed.durationWords`. */
 @Composable
-private fun durationWords(minutes: Int): String {
+internal fun durationWords(minutes: Int): String {
     val m = max(0, minutes)
     return when {
         m < 60 -> stringResource(R.string.notif_duration_minutes, m)

@@ -8840,4 +8840,12 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_log_plus_cup">+ Cup</string>
     <string name="forge_log_plus_bottle">+ Bottle</string>
     <string name="forge_log_water_litres">%1$s L</string>
+    <!-- Fork: the Sleep head as on iOS -->
+    <string name="forge_sh_asleep_last_night">Asleep last night</string>
+    <string name="forge_sh_asleep_days">Asleep, %1$s</string>
+    <string name="forge_sh_on_need">Right on your need</string>
+    <string name="forge_sh_more">%1$s more than you need</string>
+    <string name="forge_sh_short">%1$s short of your need</string>
+    <string name="forge_sh_none">No sleep was measured for this night.</string>
+    <string name="forge_sh_not_scored">Not scored yet</string>
 </resources>
