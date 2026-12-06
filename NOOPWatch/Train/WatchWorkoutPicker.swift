@@ -47,22 +47,31 @@ struct WatchPickerPage<Leading: View>: View {
         if compact { row } else { page }
     }
 
+    /// The workout as a row while the list moves: the symbol in its disc, the name small below, both
+    /// centred. The row nearest the middle of the screen is drawn a little larger, the others shrink and
+    /// fade towards the edges, so the one that will open is always the biggest.
     private var row: some View {
-        HStack(spacing: 14) {
+        VStack(spacing: 2) {
             Image(systemName: item.symbol)
-                .font(.system(size: 30, weight: .semibold))
+                .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(item.color)
-                .frame(width: 60, height: 60)
+                .frame(width: 54, height: 54)
                 .background(item.color.opacity(0.2), in: Circle())
             Text(item.title)
-                .font(.system(.title3, design: .rounded, weight: .semibold))
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(ForgeWatchPalette.primaryText)
                 .lineLimit(1)
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 18)
-        .opacity(focused ? 1 : 0.6)
-        .scaleEffect(focused ? 1 : 0.92)
+        .frame(maxWidth: .infinity)
+        .visualEffect { content, proxy in
+            let frame = proxy.frame(in: .scrollView(axis: .vertical))
+            let height = proxy.bounds(of: .scrollView(axis: .vertical))?.height ?? frame.height * 3
+            // 0 in the middle of the screen, 1 a row and a half away.
+            let distance = min(1, abs(frame.midY - height / 2) / (frame.height * 1.5))
+            return content
+                .scaleEffect(1.12 - 0.3 * distance)
+                .opacity(1 - 0.5 * distance)
+        }
     }
 
     private var page: some View {
