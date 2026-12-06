@@ -70,6 +70,11 @@ struct ForgeDevicesSourcesView: View {
                     ForgeRowDivider()
                     link(.miBand, "figure.walk.motion", .blue, "Mi Band", String(localized: "Imported history"))
                 }
+                // NOOP on the Apple Watch: the one setting that decides what is copied to the wrist.
+                ForgeGroup {
+                    ForgeWatchMediaToggle()
+                        .padding(14)
+                }
                 ForgeGroup {
                     link(.fusedRecord, "square.stack.3d.up.fill", .purple, String(localized: "Values by source"),
                          String(localized: "Which device each of today's values comes from"))

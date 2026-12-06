@@ -320,6 +320,8 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         if let data = userInfo[WatchLinkKey.ack] as? Data { apply(ack: data) }
+        // A complication transfer carries the bundle too.
+        if userInfo[WatchLinkKey.bundle] != nil { apply(context: userInfo) }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
