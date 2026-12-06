@@ -21,6 +21,22 @@ final class DietBurnModelChangeTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(adopted.burnModelNoteKcal), 610 - 150, accuracy: 1e-9)
     }
 
+    /// "v9" sorts after "v10" as text; the versions are compared by number, so v4 to v9 plans gain the share.
+    func testAPlanFromVersionNineGainsTheEverydayShare() throws {
+        for old in ["whoop-bucket-v4", "whoop-bucket-v9"] {
+            var p = plan(adjustment: 150)
+            p.burnModelVersion = old
+            let adopted = try XCTUnwrap(DietBurnModelChange.adopt(
+                p, current: "whoop-bucket-v10", everydayMeanKcal: 610, today: "2026-11-28"))
+            XCTAssertEqual(try XCTUnwrap(adopted.burnModelNoteKcal), 610 - 150, accuracy: 1e-9, old)
+        }
+        var newer = plan(adjustment: 150)
+        newer.burnModelVersion = "whoop-bucket-v11"
+        let back = try XCTUnwrap(DietBurnModelChange.adopt(
+            newer, current: "whoop-bucket-v10", everydayMeanKcal: 610, today: "2026-11-28"))
+        XCTAssertEqual(try XCTUnwrap(back.burnModelNoteKcal), -150, accuracy: 1e-9, "a newer model already had it")
+    }
+
     func testAPlanAlreadyOnTheModelIsLeftAlone() {
         var current = plan(adjustment: 100)
         current.burnModelVersion = "whoop-bucket-v10"
