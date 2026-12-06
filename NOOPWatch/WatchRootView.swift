@@ -11,6 +11,7 @@ struct WatchRootView: View {
     enum Page: String, Hashable, CaseIterable { case today, log, training, breathe }
 
     @State private var page: Page
+    @State private var launcher = WatchTrainingLauncher.shared
 
     init(initialPage: Page = .today) {
         _page = State(initialValue: initialPage)
@@ -29,5 +30,12 @@ struct WatchRootView: View {
         }
         .tabViewStyle(.verticalPage)
         .containerBackground(ForgeWatchPalette.canvas, for: .tabView)
+        // The Action button, Siri or a crash recovery asked for a workout: show the Training page.
+        .onChange(of: launcher.wantsTrainingPage || launcher.hasSessionOnScreen) { _, wants in
+            if wants { page = .training }
+        }
+        .onAppear {
+            if launcher.wantsTrainingPage || launcher.hasSessionOnScreen { page = .training }
+        }
     }
 }

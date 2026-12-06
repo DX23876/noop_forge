@@ -43,7 +43,7 @@ enum StrengthDraftBuilder {
         var draft = NativeWorkoutEngine.draft(title: title, day: dayString(date), startTs: now,
                                               routines: prescribed, tracker: tracker,
                                               exerciseDefinitions: definitions)
-        normalizeUnilateralSets(in: &draft, definitions: definitions)
+        NativeWorkoutEngine.normalizeUnilateralSets(in: &draft, definitions: definitions)
         if let pastDurationS { draft.plannedEndTs = now + max(60, pastDurationS) }
         // Which work sets the plan left open, before the prefill fills them. A plan the builder or a
         // ready-made template wrote carries no weights at all, so the block's step and a lighter week
@@ -212,23 +212,6 @@ enum StrengthDraftBuilder {
                         reps: template.reps, leftReps: template.leftReps, rightReps: template.rightReps,
                         durationS: template.durationS, distanceM: template.distanceM))
                 }
-            }
-        }
-    }
-
-    private static func normalizeUnilateralSets(in draft: inout WorkoutDraft,
-                                                definitions: [String: TrainingExercise]) {
-        for exerciseIndex in draft.exercises.indices {
-            guard definitions[draft.exercises[exerciseIndex].exerciseId]?.isUnilateral == true else { continue }
-            for setIndex in draft.exercises[exerciseIndex].sets.indices {
-                let shared = draft.exercises[exerciseIndex].sets[setIndex].reps
-                if draft.exercises[exerciseIndex].sets[setIndex].leftReps == nil {
-                    draft.exercises[exerciseIndex].sets[setIndex].leftReps = shared
-                }
-                if draft.exercises[exerciseIndex].sets[setIndex].rightReps == nil {
-                    draft.exercises[exerciseIndex].sets[setIndex].rightReps = shared
-                }
-                draft.exercises[exerciseIndex].sets[setIndex].reps = nil
             }
         }
     }

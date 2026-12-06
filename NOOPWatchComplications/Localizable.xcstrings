@@ -2922,7 +2922,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP HRV"
+            "value": "HRV von NOOP"
           }
         },
         "es": {
@@ -2940,13 +2940,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP HRV"
+            "value": "HRV di NOOP"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP HRV"
+            "value": "HRV z NOOP"
           }
         },
         "pt-PT": {
@@ -2964,13 +2964,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP HRV"
+            "value": "NOOP 心率变异性"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP HRV"
+            "value": "NOOP 心率變異性"
           }
         }
       }
@@ -3096,7 +3096,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Stress"
+            "value": "Stresswert von NOOP"
           }
         },
         "es": {
@@ -3108,13 +3108,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Stress"
+            "value": "Niveau de stress NOOP"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Stress"
+            "value": "Livello di stress NOOP"
           }
         },
         "pl": {
@@ -3126,7 +3126,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "NOOP Stress"
+            "value": "Nível de stress NOOP"
           }
         },
         "ru": {
@@ -3444,7 +3444,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "HRV %@ ms"
+            "value": "HRV-Wert %@ ms"
           }
         },
         "es": {
@@ -3462,13 +3462,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "HRV %@ ms"
+            "value": "Valore HRV %@ ms"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "HRV %@ ms"
+            "value": "Wartość HRV %@ ms"
           }
         },
         "pt-PT": {

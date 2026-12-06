@@ -1,14 +1,401 @@
 import SwiftUI
 import StrandDesign
+import StrandTraining
+import StrandWatchLink
 
-/// Page 3: planned today, routines, cardio, free strength, and the phone's live session (companion mode).
+// MARK: - WatchTrainingView — page 3: training without the phone
+//
+// What is planned today, the wearer's routines (read only: they are edited on the phone), cardio sports
+// and a free strength session, all of which run on the watch alone and reach the phone afterwards. While
+// the phone runs its own strength logger, the page is that session's companion instead (heart rate from
+// the wrist, "set done" and pause sent to the phone).
+//
+// A running session and its summary sit in a full-screen cover above the list, so the crown and the
+// pages belong to the workout and the deck cannot be scrolled away by accident.
 struct WatchTrainingView: View {
-    var body: some View { WatchWorkoutView() }
+    @Environment(WatchLink.self) private var link
+    @Environment(WatchWorkoutSession.self) private var workout
+
+    private var strength: WatchStrengthSessionModel { .shared }
+    private var launcher: WatchTrainingLauncher { .shared }
+
+    var body: some View {
+        // Read here, inside body, so Observation re-renders the page when a session starts or ends.
+        let isLive = launcher.hasSessionOnScreen
+        Group {
+            if link.strengthWorkout != nil || workout.descriptor?.purpose == .companion {
+                WatchWorkoutView()
+            } else {
+                list
+            }
+        }
+        .navigationTitle(Text("Training"))
+        .fullScreenCover(isPresented: .constant(isLive)) {
+            WatchLiveSessionHost(strength: strength)
+        }
+        .onAppear { launcher.wantsTrainingPage = false }
+    }
+
+    private var list: some View {
+        List {
+            if link.trainingPack == nil {
+                Section {
+                    Label("Open NOOP on your iPhone once to bring your routines.", systemImage: "iphone")
+                        .font(ForgeWatchPalette.Font.caption)
+                        .foregroundStyle(ForgeWatchPalette.secondaryText)
+                }
+            }
+            let planned = WatchTrainingLauncher.planned(bundle: link.bundle, pack: link.trainingPack)
+            if !planned.isEmpty {
+                Section {
+                    ForEach(planned) { item in plannedRow(item) }
+                } header: {
+                    Text("Planned today")
+                }
+            }
+            if let routines = link.trainingPack?.routines, !routines.isEmpty {
+                Section {
+                    ForEach(routines) { routine in
+                        NavigationLink {
+                            WatchRoutineDetailView(routine: routine)
+                        } label: {
+                            row(title: routine.title, subtitle: exerciseCountText(routine), symbol: "dumbbell.fill")
+                        }
+                    }
+                } header: {
+                    Text("Routines")
+                }
+            }
+            Section {
+                ForEach(WatchCardioSport.available(pack: link.trainingPack)) { sport in cardioRow(sport) }
+            } header: {
+                Text("Cardio")
+            }
+            Section {
+                Button {
+                    launcher.startFree()
+                } label: {
+                    row(title: String(localized: "Free strength"),
+                        subtitle: String(localized: "Add exercises as you go"), symbol: "figure.strengthtraining.traditional")
+                }
+            } header: {
+                Text("Strength")
+            }
+        }
+        .watchCanvas()
+    }
+
+    @ViewBuilder
+    private func plannedRow(_ item: WatchPlannedItem) -> some View {
+        let time = item.at.map { $0.formatted(date: .omitted, time: .shortened) }
+        switch item.target {
+        case .routine(let routine):
+            Button {
+                launcher.startRoutines([routine])
+            } label: {
+                row(title: item.title, subtitle: time ?? exerciseCountText(routine), symbol: item.symbol,
+                    color: ForgeWatchPalette.training)
+            }
+        case .cardio(let sport):
+            cardioRow(sport, title: item.title, subtitle: time)
+        case .unavailable:
+            row(title: item.title, subtitle: time ?? String(localized: "Start it on your iPhone"), symbol: item.symbol,
+                color: ForgeWatchPalette.secondaryText)
+        }
+    }
+
+    @ViewBuilder
+    private func cardioRow(_ sport: WatchCardioSport, title: String? = nil, subtitle: String? = nil) -> some View {
+        let label = row(title: title ?? sport.name,
+                        subtitle: subtitle ?? (sport.isOutdoor ? String(localized: "Outdoor") : String(localized: "Indoor")),
+                        symbol: sport.symbol, color: ForgeWatchPalette.effort)
+        if sport.offersIndoorChoice {
+            NavigationLink { WatchCardioStartView(sport: sport) } label: { label }
+        } else {
+            Button { launcher.startCardio(sport, outdoor: sport.isOutdoor) } label: { label }
+        }
+    }
+
+    private func row(title: String, subtitle: String?, symbol: String,
+                     color: Color = ForgeWatchPalette.training) -> some View {
+        HStack(spacing: ForgeWatchPalette.Metrics.spacing) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(color)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(ForgeWatchPalette.Font.label)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
+                    .lineLimit(2)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(ForgeWatchPalette.Font.caption)
+                        .foregroundStyle(ForgeWatchPalette.secondaryText)
+                        .lineLimit(1)
+                }
+            }
+        }
+    }
+
+    private func exerciseCountText(_ routine: TrainingRoutine) -> String {
+        String(localized: "\(routine.exercises.count) exercises")
+    }
 }
 
+// MARK: - Routine detail (read only)
+
+struct WatchRoutineDetailView: View {
+    @Environment(WatchLink.self) private var link
+    let routine: TrainingRoutine
+
+    var body: some View {
+        List {
+            Button {
+                WatchTrainingLauncher.shared.startRoutines([routine])
+            } label: {
+                Label("Start", systemImage: "play.fill")
+                    .font(ForgeWatchPalette.Font.label)
+                    .frame(maxWidth: .infinity)
+            }
+            .listRowBackground(ForgeWatchPalette.training.opacity(0.25))
+            .foregroundStyle(ForgeWatchPalette.training)
+            ForEach(routine.exercises) { planned in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title(planned.exerciseId))
+                        .font(ForgeWatchPalette.Font.label)
+                        .foregroundStyle(ForgeWatchPalette.primaryText)
+                    Text(verbatim: prescription(planned))
+                        .font(ForgeWatchPalette.Font.caption)
+                        .foregroundStyle(ForgeWatchPalette.secondaryText)
+                    if planned.supersetId != nil {
+                        Text("Superset")
+                            .font(ForgeWatchPalette.Font.caption)
+                            .foregroundStyle(ForgeWatchPalette.effort)
+                    }
+                }
+            }
+            if let notes = routine.notes, !notes.isEmpty {
+                Text(notes)
+                    .font(ForgeWatchPalette.Font.caption)
+                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
+            }
+        }
+        .navigationTitle(routine.title)
+        .watchCanvas()
+    }
+
+    private func title(_ id: String) -> String {
+        link.trainingPack?.exercises.first { $0.id == id }?.title ?? id
+    }
+
+    /// "3 × 8–12 · 60 kg": working sets, the repetition range, the target load when the plan names one.
+    private func prescription(_ planned: RoutineExercise) -> String {
+        let work = planned.sets.filter { $0.phase == .work && $0.intensifier != .dropSet && $0.intensifier != .restPause }
+        var text = "\(work.count)"
+        if let low = work.compactMap(\.repsMin).min() {
+            let high = work.compactMap(\.repsMax).max() ?? low
+            text += high > low ? " × \(low)–\(high)" : " × \(low)"
+        } else if let seconds = work.compactMap(\.targetDurationS).max() {
+            text += " × \(WatchTrainFormat.clock(TimeInterval(seconds)))"
+        }
+        if let kg = work.compactMap(\.targetWeightKg).max() {
+            let pounds = TrainingWeightDisplay.isPounds(link.trainingPack?.settings.weightUnit ?? "kg")
+            text += " · \(WatchTrainFormat.weightValue(kg, pounds: pounds)) \(WatchTrainFormat.weightUnit(pounds: pounds))"
+        }
+        return text
+    }
+}
+
+// MARK: - The running session's cover
+
+struct WatchLiveSessionHost: View {
+    let strength: WatchStrengthSessionModel
+    @Environment(WatchWorkoutSession.self) private var workout
+
+    var body: some View {
+        // A new stack per state, so a page pushed during the session (End, Add exercise) is gone once
+        // the summary shows.
+        NavigationStack { content }
+            .id(stateKey)
+    }
+
+    @ViewBuilder private var content: some View {
+        if let finished = strength.finished {
+            WatchStrengthSummaryView(model: strength, workout: finished)
+        } else if strength.draft != nil {
+            WatchStrengthSessionView(model: strength)
+        } else if let result = workout.result, result.descriptor.purpose == .cardio {
+            WatchCardioSummaryView(result: result)
+        } else {
+            WatchCardioLiveView()
+        }
+    }
+
+    private var stateKey: String {
+        if strength.finished != nil { return "strength-summary" }
+        if strength.draft != nil { return "strength" }
+        if workout.result?.descriptor.purpose == .cardio { return "cardio-summary" }
+        return "cardio"
+    }
+}
+
+// MARK: - Demo
+
 #if DEBUG
+/// DEBUG-only: a believable training pack when none has synced, and the screenshot screens
+/// `training`, `cardio`, `strength`, `rest` and `summary`.
 enum WatchTrainingDemo {
-    static func seedIfNeeded() {}
-    static func view(for key: String) -> AnyView? { nil }
+    /// Where WatchLink reads the training pack from.
+    private static var packURL: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("training-pack.json")
+    }
+
+    static func seedIfNeeded() {
+        guard !FileManager.default.fileExists(atPath: packURL.path) else { return }
+        let content = Content.make()
+        guard let data = try? WatchLinkCoder.encode(WatchEnvelope(kind: WatchTrainingPack.kind,
+                                                                   payload: content.pack.stamped()))
+        else { return }
+        try? data.write(to: packURL, options: .atomic)
+    }
+
+    static func view(for key: String) -> AnyView? {
+        switch key {
+        case "training":
+            return AnyView(NavigationStack { WatchTrainingView() })
+        case "cardio":
+            return AnyView(WatchCardioMetricsPage().environment(WatchWorkoutSession.demo()))
+        case "strength":
+            let content = Content.make()
+            return AnyView(NavigationStack { WatchStrengthLoggerPage(model: content.strengthModel(resting: false)) }
+                .environment(WatchWorkoutSession.demo()))
+        case "rest":
+            let content = Content.make()
+            return AnyView(NavigationStack { WatchStrengthLoggerPage(model: content.strengthModel(resting: true)) }
+                .environment(WatchWorkoutSession.demo()))
+        case "summary":
+            let content = Content.make()
+            return AnyView(NavigationStack {
+                WatchStrengthSummaryView(model: content.finishedModel(), workout: content.history[0])
+            })
+        case "cardio-summary":
+            let session = WatchWorkoutSession.demo(result: true)
+            return session.result.map { result in
+                AnyView(NavigationStack { WatchCardioSummaryView(result: result) }.environment(session))
+            }
+        default:
+            return nil
+        }
+    }
+
+    /// The demo routines, exercises and history, built from the bundled catalogue's ids.
+    struct Content {
+        var pack: WatchTrainingPack
+        var exercises: [TrainingExercise]
+        var history: [NativeWorkout]
+        var push: TrainingRoutine
+
+        static func make() -> Content {
+            let wanted: [(String, String, TrainingMeasurementMode)] = [
+                ("exdb:0025", "Barbell Bench Press", .weightReps),
+                ("exdb:0314", "Dumbbell Incline Bench Press", .weightReps),
+                ("exdb:0334", "Dumbbell Lateral Raise", .weightReps),
+                ("exdb:0201", "Cable Pushdown", .weightReps),
+                ("exdb:0032", "Barbell Deadlift", .weightReps),
+                ("exdb:0027", "Barbell Bent Over Row", .weightReps),
+                ("exdb:0652", "Pull-Up", .bodyweightReps),
+                ("exdb:0043", "Barbell Full Squat", .weightReps),
+                ("exdb:0336", "Dumbbell Lunge", .weightReps),
+            ]
+            let catalog = Dictionary(BundledExerciseCatalog.exercises.map { ($0.id, $0) },
+                                     uniquingKeysWith: { first, _ in first })
+            let exercises = wanted.map { id, title, mode in catalog[id] ?? TrainingExercise(id: id, title: title, mode: mode) }
+
+            func work(_ count: Int, kg: Double?, reps: ClosedRange<Int>) -> [RoutineSetPlan] {
+                (0..<count).map { _ in RoutineSetPlan(targetWeightKg: kg, repsMin: reps.lowerBound, repsMax: reps.upperBound) }
+            }
+            let superset = UUID()
+            let push = TrainingRoutine(title: "Push A", exercises: [
+                RoutineExercise(exerciseId: "exdb:0025",
+                                sets: [RoutineSetPlan(phase: .warmup, targetWeightKg: 40, repsMin: 8, repsMax: 8)]
+                                    + work(3, kg: nil, reps: 6...8), restSeconds: 150, warmupRestSeconds: 60),
+                RoutineExercise(exerciseId: "exdb:0314", sets: work(3, kg: nil, reps: 8...10), restSeconds: 120),
+                RoutineExercise(exerciseId: "exdb:0334", sets: work(3, kg: 8, reps: 12...15), restSeconds: 60,
+                                supersetId: superset),
+                RoutineExercise(exerciseId: "exdb:0201", sets: work(3, kg: 25, reps: 10...12), restSeconds: 60,
+                                supersetId: superset),
+            ])
+            let pull = TrainingRoutine(title: "Pull A", exercises: [
+                RoutineExercise(exerciseId: "exdb:0032", sets: work(3, kg: 120, reps: 5...5), restSeconds: 180),
+                RoutineExercise(exerciseId: "exdb:0027", sets: work(3, kg: 70, reps: 8...10), restSeconds: 120),
+                RoutineExercise(exerciseId: "exdb:0652", sets: work(3, kg: nil, reps: 6...10), restSeconds: 120),
+            ])
+            let legs = TrainingRoutine(title: "Legs", exercises: [
+                RoutineExercise(exerciseId: "exdb:0043", sets: work(4, kg: 100, reps: 5...5), restSeconds: 180),
+                RoutineExercise(exerciseId: "exdb:0336", sets: work(3, kg: 16, reps: 10...12), restSeconds: 90),
+            ])
+
+            let start = Int(Date().addingTimeInterval(-6 * 86_400).timeIntervalSince1970)
+            func done(_ id: String, _ sets: [(Double?, Int)]) -> NativeWorkoutExercise {
+                NativeWorkoutExercise(exerciseId: id, sets: sets.enumerated().map { index, value in
+                    NativeWorkoutSet(index: index, weightKg: value.0, reps: value.1, isCompleted: true)
+                })
+            }
+            let lastPush = NativeWorkout(
+                id: UUID(), title: "Push A", startedAt: start, endedAt: start + 3_900,
+                plannedDay: WatchWrite.dayKey(for: Date(timeIntervalSince1970: TimeInterval(start))),
+                routineIds: [push.id], exercises: [
+                    done("exdb:0025", [(40, 8), (77.5, 8), (77.5, 7), (77.5, 6)]),
+                    done("exdb:0314", [(26, 10), (26, 9), (26, 8)]),
+                    done("exdb:0334", [(8, 15), (8, 14), (8, 12)]),
+                    done("exdb:0201", [(25, 12), (25, 11), (25, 10)]),
+                ], tracker: nil, sessionRPE: 8)
+            let lastPull = NativeWorkout(
+                id: UUID(), title: "Pull A", startedAt: start + 2 * 86_400, endedAt: start + 2 * 86_400 + 3_600,
+                plannedDay: WatchWrite.dayKey(for: Date(timeIntervalSince1970: TimeInterval(start + 2 * 86_400))),
+                routineIds: [pull.id], exercises: [
+                    done("exdb:0032", [(120, 5), (120, 5), (120, 5)]),
+                    done("exdb:0027", [(70, 10), (70, 9), (70, 8)]),
+                    done("exdb:0652", [(nil, 9), (nil, 8), (nil, 7)]),
+                ], tracker: nil)
+
+            let sports = WatchCardioSport.builtIn.map {
+                WatchTrainingPack.CardioSport(id: $0.id, name: $0.name, symbol: $0.symbol,
+                                              activityTypeRaw: $0.activityTypeRaw, isOutdoor: $0.isOutdoor,
+                                              tracksDistance: $0.tracksDistance)
+            }
+            let pack = WatchTrainingPack(
+                revision: "", routines: [push, pull, legs], exercises: exercises, history: [lastPush, lastPull],
+                plannedRoutineIds: [push.id],
+                settings: .init(weightUnit: "kg", defaultRestSeconds: 120, autoStartRest: true),
+                cardioSports: sports)
+            return Content(pack: pack, exercises: exercises, history: [lastPush, lastPull], push: push)
+        }
+
+        /// Push A under way: the warm-up and the first bench set done, optionally resting.
+        func strengthModel(resting: Bool) -> WatchStrengthSessionModel {
+            let defs = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let now = Int(Date().timeIntervalSince1970)
+            var draft = NativeWorkoutEngine.draft(title: push.title, day: WatchWrite.dayKey(for: Date()),
+                                                  startTs: now - 900, routines: [push], exerciseDefinitions: defs)
+            NativeWorkoutEngine.prefillLastPerformance(&draft, history: history)
+            draft.exercises[0].sets[0].isCompleted = true
+            draft.exercises[0].sets[1].isCompleted = true
+            draft.exercises[0].sets[1].weightKg = 80
+            draft.cursor = ActiveExerciseCursor(exerciseId: draft.exercises[0].id, setId: draft.exercises[0].sets[2].id)
+            if resting {
+                draft.timer = WorkoutTimerState(kind: .rest, exerciseId: draft.exercises[0].id,
+                                                setId: draft.exercises[0].sets[1].id,
+                                                startedAtTs: now - 55, endsAtTs: now + 95)
+            }
+            return WatchStrengthSessionModel.demo(draft: draft, definitions: exercises, history: history)
+        }
+
+        func finishedModel() -> WatchStrengthSessionModel {
+            WatchStrengthSessionModel.demoFinished(history[0], definitions: exercises)
+        }
+    }
 }
 #endif

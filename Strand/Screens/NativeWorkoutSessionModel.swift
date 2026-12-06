@@ -109,30 +109,12 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// Pauses or resumes only this session. It never touches another recording that happens to run.
     func toggleWorkoutPause(now: Int = Int(Date().timeIntervalSince1970)) {
         if draft.state == .active {
-            draft.state = .paused
-            draft.interruptionReason = .userPaused
-            if let timer = draft.timer, timer.pausedRemainingSeconds == nil {
-                draft.timer = WorkoutTimerCoordinator.pause(timer, now: now)
-                draft.timerPausedByWorkout = true
+            if NativeWorkoutEngine.pauseWorkout(&draft, now: now) {
                 TrainingRestNotification.cancel(for: draft.id)
-            } else {
-                draft.timerPausedByWorkout = false
             }
-            var intervals = draft.pauseIntervals ?? []
-            intervals.append(.init(startedAtTs: now))
-            draft.pauseIntervals = intervals
         } else if draft.state == .paused || draft.state == .interrupted {
-            draft.state = .active
-            draft.interruptionReason = nil
-            if draft.timerPausedByWorkout == true, let timer = draft.timer {
-                draft.timer = WorkoutTimerCoordinator.resume(timer, now: now)
+            if NativeWorkoutEngine.resumeWorkout(&draft, now: now) {
                 scheduleTimerNotification()
-            }
-            draft.timerPausedByWorkout = nil
-            if var intervals = draft.pauseIntervals, let last = intervals.indices.last,
-               intervals[last].endedAtTs == nil {
-                intervals[last].endedAtTs = now
-                draft.pauseIntervals = intervals
             }
         }
         touchAndPersist(immediate: true)
@@ -633,27 +615,13 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
 
     private func startRestAfterCompletedSet(exerciseIndex: Int, setIndex: Int) {
-        let exercise = draft.exercises[exerciseIndex]
-        let set = exercise.sets[setIndex]
-        guard shouldRest(after: set, exerciseIndex: exerciseIndex) else { return }
-        let seconds: Int
-        if set.intensifier == .restPause { seconds = TrainingPreferences.restPauseSeconds }
-        else { seconds = NativeWorkoutEngine.restSeconds(after: set, in: exercise) }
-        guard let timer = WorkoutTimerCoordinator.start(kind: set.intensifier == .restPause ? .restPause : .rest,
-                                                         seconds: seconds, exerciseId: exercise.id,
-                                                         setId: set.id, now: Int(Date().timeIntervalSince1970)) else { return }
+        guard let timer = NativeWorkoutEngine.restTimer(
+            afterSet: setIndex, ofExercise: exerciseIndex, in: draft,
+            restPauseSeconds: TrainingPreferences.restPauseSeconds,
+            now: Int(Date().timeIntervalSince1970)) else { return }
         draft.timer = timer
         draft.timerPausedByWorkout = nil
         scheduleTimerNotification()
-    }
-
-    private func shouldRest(after set: NativeWorkoutSet, exerciseIndex: Int) -> Bool {
-        guard let group = draft.exercises[exerciseIndex].supersetId else { return true }
-        let ordinal = draft.exercises[exerciseIndex].sets.filter { $0.phase == .work && $0.index <= set.index }.count
-        let groupExercises = draft.exercises.filter { $0.supersetId == group }
-        return groupExercises.allSatisfy { exercise in
-            exercise.sets.filter { $0.phase == .work }.prefix(ordinal).allSatisfy(\.isCompleted)
-        }
     }
 
     private func scheduleTimerNotification() {

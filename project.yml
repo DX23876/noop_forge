@@ -575,8 +575,13 @@ targets:
         # Built from the same $(BUNDLE_ID_PREFIX) rather than $(PRODUCT_BUNDLE_IDENTIFIER) because that
         # build setting would resolve to THIS target's own id, not NOOPiOS's.
         WKCompanionAppBundleIdentifier: $(BUNDLE_ID_PREFIX).noopai
-        NSHealthShareUsageDescription: "NOOP reads your heart rate from the Watch sensor to show a live readout on your wrist. It stays on your device."
-        NSHealthUpdateUsageDescription: "NOOP records a basic workout session on your Watch for a higher-fidelity heart rate. The session stays on your device."
+        NSHealthShareUsageDescription: "NOOP reads your heart rate, energy and distance from the Watch sensors to show them live on your wrist during a workout. They stay on your devices."
+        NSHealthUpdateUsageDescription: "NOOP saves the workouts you record on your Watch to Health, with heart rate, energy, distance and, outdoors, the route. They stay on your devices."
+        NSLocationWhenInUseUsageDescription: "NOOP records the route of an outdoor workout, saved with the workout in Health. It stays on your devices."
+        NSMotionUsageDescription: "NOOP measures the elevation you climb during an outdoor workout with the barometer. It stays on your devices."
+        # Keeps a running workout (and its sensors) alive with the wrist down.
+        WKBackgroundModes:
+          - workout-processing
     entitlements:
       path: NOOPWatch/NOOPWatch.entitlements
       properties:

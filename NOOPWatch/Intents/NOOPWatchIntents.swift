@@ -177,6 +177,10 @@ struct VoiceLogIntent: AppIntent {
 
 struct NOOPWatchShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: StartNOOPWorkoutIntent(),
+                    phrases: ["Start a workout in \(.applicationName)", "Start training in \(.applicationName)"],
+                    shortTitle: "Start Workout",
+                    systemImageName: "figure.strengthtraining.traditional")
         AppShortcut(intent: VoiceLogIntent(),
                     phrases: ["Log in \(.applicationName)", "Add an entry in \(.applicationName)"],
                     shortTitle: "Log by Voice",
