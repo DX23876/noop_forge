@@ -24,7 +24,7 @@ Last updated: 2026-12-06
 | 0 | Save unsaved work, free disk space | done 2026-12-06 |
 | R | Working rules, model choice, platform parity gate, autonomy table, this file | done 2026-12-06 |
 | 1 | Merge the open fixes (live heart-rate banner, Android 45 s re-ask, crash report and Health Connect brake, large heap, sibling-app backup import, Apple Health steps and disconnect, Imperial units check, whole-day heart card check) and review PR #92 | done 2026-12-06 (PR #92 merged with rome6's commit) |
-| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | done 2026-12-06: a, b and c merged (40 fixes, migration v98); #14 sleep window reclip held back for its Android twin |
+| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | done 2026-12-06: a, b and c merged (40 fixes, migration v98); #14 sleep window reclip landed later with its Kotlin twin and oracle, plus the 4.0 NaN gravity and the 2^53 bridge integers |
 | 3 | iOS redesign finish: Journal, You page strap runtime, heart duplicates, Apple Health page | done on iOS 2026-12-06 except the ten You page pictures (owner delivers); Trends, Goals, Today and Yesterday gaps are Android-side, see package 4 |
 | T | App copy since 13.0.0 plus `COPY_GUIDE.md` | done 2026-12-06: guide, plural gate green, copy fixes, journal strings in nine languages |
 | C1 | iOS simulator build on real data, photo round | done 2026-12-06 on the 11-28 store: You page tiles opened nothing, Trends lead line disagreed, Apple Health decimals and German zip wording, vitals headline hyphenation; all fixed (98482df5d), second look in C2 |
@@ -49,13 +49,12 @@ Last updated: 2026-12-06
   imported again; there is no repair.
 - A rep or rest range in a program sheet is stored as its lower bound; the upper bound or the middle is a
   one-line change.
-- The volume summary counts a per-implement dumbbell weight once.
+- The volume summary counts a per-implement dumbbell weight once. Kept: a set stores the weight per implement
+  but not how many implements were used, so doubling would be wrong for every one-arm movement.
 - Re-importing a lift program clears secondary muscles set by hand, as it already overwrites the primary.
 - After an Android restore every history ack is held until the app restarts, as on iOS.
-- Sleep window reclip (#14, an earlier bed time adds its time in bed as awake) is real but reverted: it changes
-  the committed Android parity oracle and the Kotlin twin `SleepWindowReclip.kt`. Landing it means regenerating
-  the oracle and porting the twin, or moving Android onto the core for it.
 - Diet plans already moved to the v10 energy model are not repaired by the burn model fix; a typed average heart
   rate that an earlier rescore overwrote is lost.
-- Not fixed, reported: the WHOOP 4.0 path still lets a NaN gravity value through; the week always starts on
-  Monday in strength load and muscle stimulus; integers from 2^53 through the Android SQL bridge.
+- The strength and cardio week summaries, muscle stimulus and the training history always start the week on
+  Monday, while the plan, the weekly tonnes and the activity grid follow the week-start setting. Following the
+  setting everywhere touches about fifteen places, the week navigation included.

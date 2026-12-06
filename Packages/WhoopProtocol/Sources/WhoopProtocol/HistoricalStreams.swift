@@ -406,10 +406,14 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
             // for this same second, riding the gravity row it belongs beside. It was decoded and dropped
             // here until now, so every second of it was lost once the offload was acked. nil for a WHOOP
             // 4.0 or a record whose f32 failed the decoder's [0, 8] g gate.
-            if let gx = p["gravity_x"]?.doubleValue {
-                out.gravity.append(GravitySample(ts: ts, x: gx,
-                    y: p["gravity_y"]?.doubleValue ?? 0, z: p["gravity_z"]?.doubleValue ?? 0,
-                    dynAccel: p["dynamic_acceleration"]?.doubleValue))
+            // All three axes or none: a 4.0 f32 triplet can decode as NaN or infinity, and a row holding one
+            // would reach every reader of the gravity stream (stager, motion gates, fingerprints).
+            if let gx = p["gravity_x"]?.doubleValue,
+               let sample = GravitySample.finite(ts: ts, x: gx,
+                                                 y: p["gravity_y"]?.doubleValue ?? 0,
+                                                 z: p["gravity_z"]?.doubleValue ?? 0,
+                                                 dynAccel: p["dynamic_acceleration"]?.doubleValue) {
+                out.gravity.append(sample)
             }
             // #520 diagnostic: fold `dynamic_acceleration@41` into a summary for the strap log. Kept
             // alongside the per-second column above, not replaced by it: this is a whole-session shape

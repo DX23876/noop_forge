@@ -131,6 +131,13 @@ enum CoreSql {
         case is NSNull: return .null
         case let b as Bool: return (b ? 1 : 0).databaseValue
         case let n as NSNumber:
+            // A number that arrived as an integer stays one at any size: through a Double an id or a nanosecond
+            // timestamp above 2^53 would lose its low digits.
+            let type = String(cString: n.objCType)
+            if "cCsSiIlLqQ".contains(type), type.count == 1 {
+                if type == "Q" || type == "L", n.uint64Value > UInt64(Int64.max) { return n.doubleValue.databaseValue }
+                return n.int64Value.databaseValue
+            }
             // A whole number crosses as an integer: a REAL column stores it as a real all the same (its affinity
             // converts), and an INTEGER column must not receive 3.0.
             let d = n.doubleValue

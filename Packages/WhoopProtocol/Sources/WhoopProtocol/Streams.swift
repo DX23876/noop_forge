@@ -335,6 +335,13 @@ public struct GravitySample: Equatable, Codable {
         self.ts = ts; self.x = x; self.y = y; self.z = z; self.unit = unit
         self.dynAccel = dynAccel
     }
+
+    /// A sample only when every axis is a finite number; nil otherwise. A NaN or infinite `dynAccel` is
+    /// dropped on its own, since that column is optional anyway.
+    public static func finite(ts: Int, x: Double, y: Double, z: Double, dynAccel: Double? = nil) -> GravitySample? {
+        guard x.isFinite, y.isFinite, z.isFinite else { return nil }
+        return GravitySample(ts: ts, x: x, y: y, z: z, dynAccel: dynAccel.flatMap { $0.isFinite ? $0 : nil })
+    }
 }
 
 /// WHOOP 5/MG cumulative u16 step / motion counter (step_motion_counter@57). APPROXIMATE — the @57

@@ -151,3 +151,18 @@ final class StreamsTests: XCTestCase {
         XCTAssertTrue(s.hr.isEmpty, "startup heart_rate = 0 must not produce an HR row")
     }
 }
+
+/// A gravity row carries three finite axes or is not written at all.
+final class GravitySampleFiniteTests: XCTestCase {
+    func testANonFiniteAxisDropsTheRow() {
+        XCTAssertNil(GravitySample.finite(ts: 1, x: .nan, y: 0, z: 1))
+        XCTAssertNil(GravitySample.finite(ts: 1, x: 0, y: .infinity, z: 1))
+        XCTAssertNil(GravitySample.finite(ts: 1, x: 0, y: 0, z: -.infinity))
+    }
+
+    func testAFiniteRowKeepsItsValuesAndLosesOnlyABadDynAccel() {
+        let row = GravitySample.finite(ts: 7, x: 0.1, y: -0.2, z: 0.97, dynAccel: .nan)
+        XCTAssertEqual(row, GravitySample(ts: 7, x: 0.1, y: -0.2, z: 0.97, dynAccel: nil))
+        XCTAssertEqual(GravitySample.finite(ts: 7, x: 0, y: 0, z: 1, dynAccel: 0.02)?.dynAccel, 0.02)
+    }
+}

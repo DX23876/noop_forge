@@ -1191,16 +1191,22 @@ fun extractHistoricalStreams(
                 // (`dynamic_acceleration@41`) for this same second, riding the gravity row it belongs
                 // beside. It was decoded and dropped here until now, so every second of it was lost once
                 // the offload was acked. null for a WHOOP 4.0 or a record whose f32 failed the [0, 8] g gate.
+                // All three axes or none: a 4.0 f32 triplet can decode as NaN or infinity (Swift
+                // `GravitySample.finite`).
                 p.doubleOrNull("gravity_x")?.let { gx ->
-                    gravity.add(
-                        GravityRow(
-                            ts,
-                            x = gx,
-                            y = p.doubleOrNull("gravity_y") ?: 0.0,
-                            z = p.doubleOrNull("gravity_z") ?: 0.0,
-                            dynAccel = p.doubleOrNull("dynamic_acceleration"),
-                        ),
-                    )
+                    val gy = p.doubleOrNull("gravity_y") ?: 0.0
+                    val gz = p.doubleOrNull("gravity_z") ?: 0.0
+                    if (gx.isFinite() && gy.isFinite() && gz.isFinite()) {
+                        gravity.add(
+                            GravityRow(
+                                ts,
+                                x = gx,
+                                y = gy,
+                                z = gz,
+                                dynAccel = p.doubleOrNull("dynamic_acceleration")?.takeIf { it.isFinite() },
+                            ),
+                        )
+                    }
                 }
                 // #520: fold the gravity-removed motion magnitude into the diagnostic summary. The
                 // threshold is the stager's own cut, borrowed as a reference point (the stager thresholds a
