@@ -47,16 +47,15 @@ struct WatchPickerPage<Leading: View>: View {
         if compact { row } else { page }
     }
 
-    /// The workout as a row while the list moves: the symbol in its disc, the name small below, both
+    /// The workout as a row while the list moves: the symbol on black, the name small below, both
     /// centred. The row nearest the middle of the screen is drawn a little larger, the others shrink and
     /// fade towards the edges, so the one that will open is always the biggest.
     private var row: some View {
         VStack(spacing: 2) {
             Image(systemName: item.symbol)
-                .font(.system(size: 26, weight: .semibold))
+                .font(.system(size: 40, weight: .semibold))
                 .foregroundStyle(item.color)
-                .frame(width: 54, height: 54)
-                .background(item.color.opacity(0.2), in: Circle())
+                .frame(height: 50)
             Text(item.title)
                 .font(.system(.footnote, design: .rounded, weight: .semibold))
                 .foregroundStyle(ForgeWatchPalette.primaryText)
@@ -70,7 +69,8 @@ struct WatchPickerPage<Leading: View>: View {
             let distance = min(1, abs(frame.midY - height / 2) / (frame.height * 1.5))
             return content
                 .scaleEffect(1.12 - 0.3 * distance)
-                .opacity(1 - 0.5 * distance)
+                .opacity(1 - 0.55 * distance)
+                .blur(radius: 0.8 * distance)
         }
     }
 
