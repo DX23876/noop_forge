@@ -1216,4 +1216,20 @@ final class SleepStageTotalsTests: XCTestCase {
         }
         return (start, end, hr, rr, grav)
     }
+
+    /// Imported stage minutes that no night can hold (1e300, negative) and a segment whose length overflows
+    /// are dropped, so the callers that turn minutes into whole seconds with `Int(_:)` cannot trap on them.
+    func testAbsurdImportedStageValuesAreDropped() throws {
+        let m = try XCTUnwrap(SleepStageTotals.minutes(fromStagesJSON: #"{"light":1e300,"deep":60,"rem":-5}"#))
+        XCTAssertEqual(m.deep, 60)
+        XCTAssertEqual(m.light, 0)
+        XCTAssertEqual(m.rem, 0)
+        let overflow = #"[{"start":-9223372036854775000,"end":9223372036854775000,"stage":"light"},"#
+            + #"{"start":0,"end":600,"stage":"deep"}]"#
+        let s = try XCTUnwrap(SleepStageTotals.minutes(fromStagesJSON: overflow))
+        XCTAssertEqual(s.light, 0)
+        XCTAssertEqual(s.deep, 10)
+        XCTAssertNotNil(SleepStageTotals.mainNightGroupIndicesByStages(
+            [(startTs: 0, stagesJSON: #"{"light":1e300,"deep":60}"#)], onsetByStart: [:], offsetSec: 0))
+    }
 }
