@@ -55,4 +55,12 @@ if printf '%s' "$BODY" | grep -qiE '(generated|created|written|authored)[[:space
   fail "found a tool watermark (e.g. 'Generated with Claude Code')."
 fi
 
+# 4. Platform parity: a commit that changes a mapped iOS screen brings its Android side along or says why
+#    not ('Android:' / 'Android-follow-up:'). Map and rules: docs/fork/android/screen-map.json and
+#    Tools/check_platform_parity.py; tools-python.yml runs the same check over every pushed commit.
+ROOT="$(git rev-parse --show-toplevel)"
+if [ -f "$ROOT/Tools/check_platform_parity.py" ]; then
+  python3 "$ROOT/Tools/check_platform_parity.py" --commit-msg "$MSG_FILE"
+fi
+
 exit 0
