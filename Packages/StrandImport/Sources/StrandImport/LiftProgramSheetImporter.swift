@@ -234,7 +234,7 @@ public enum LiftProgramSheetImporter {
                 targetReps: targetReps,
                 targetWeightKg: doubleValue(row, weightKeys),
                 targetMaxRpe: maxRpe,
-                restSec: intValue(row, restKeys),
+                restSec: value(row, restKeys).flatMap(restSeconds),
                 note: value(row, noteKeys)?.trimmed.nilIfEmpty
                     .map { String($0.prefix(WhoopStore.maxExerciseNoteLength)) })
 
@@ -324,6 +324,21 @@ public enum LiftProgramSheetImporter {
         guard cleaned.contains(where: { $0.isNumber }) else { return nil }
         // A run of hundreds of digits parses to infinity, which is not a target.
         return Double(cleaned).flatMap { $0.isFinite ? $0 : nil }
+    }
+
+    /// A rest cell in seconds. A bare number is seconds ("90", "90 s", "90 sec"); "2 min", "2m" and
+    /// "1,5 min" are minutes; "1:30" is minutes and seconds. A range keeps its lower bound.
+    static func restSeconds(_ raw: String) -> Int? {
+        let text = raw.trimmed.lowercased()
+        let clock = text.split(separator: ":", omittingEmptySubsequences: false)
+        if clock.count == 2, let minutes = Int(String(clock[0]).trimmed), let seconds = Int(String(clock[1]).trimmed),
+           minutes >= 0, minutes < 10_000, (0..<60).contains(seconds) {
+            return minutes * 60 + seconds
+        }
+        guard let number = doubleFrom(text) else { return nil }
+        let unit = text.filter(\.isLetter)
+        let inMinutes = unit.hasPrefix("m") && !unit.hasPrefix("ms")
+        return (inMinutes ? number * 60 : number).rounded().importInt
     }
 
     /// "3x8", "4 × 6-8", "3*10": sets by reps, in that order, as training plans write them. Nil for
