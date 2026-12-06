@@ -188,7 +188,12 @@ struct BackupSyncView: View {
     }
 
     private var autoStateLine: String {
-        if folderLabel == nil { return String(localized: "Automatic backups are off until you choose a folder.") }
+        // The switch below can be on before a folder exists; the line then says what it is waiting for,
+        // so the head and the switch never read as two different answers.
+        if folderLabel == nil {
+            return auto ? String(localized: "Daily backups start once you choose a folder.")
+                        : String(localized: "Automatic backups are off until you choose a folder.")
+        }
         return auto ? String(localized: "Automatic backups are on, about once a day.")
                     : String(localized: "Automatic backups are off.")
     }

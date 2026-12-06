@@ -5395,5 +5395,11 @@
   "Not worn": "Non indossato",
   "Worn and active": "Indossato e attivo",
   "From your heart rate": "Dalla tua frequenza cardiaca",
-  "Last %@ · %@": "Ultimo: %1$@ · %2$@"
+  "Last %@ · %@": "Ultimo: %1$@ · %2$@",
+  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP lo mostra, letto dal cinturino e calcolato su questo iPhone",
+  "Shown as an estimate, or behind an experimental switch": "Mostrato come stima o dietro un interruttore sperimentale",
+  "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "Non da questo cinturino. L’ossigeno nel sangue può arrivare anche da un’esportazione WHOOP o Salute.",
+  "On an MG, a reading you start yourself behind an experimental switch. It stays on this iPhone.": "Su un MG, una misurazione che avvii tu, dietro un interruttore sperimentale. Resta su questo iPhone.",
+  "Daily backups start once you choose a folder.": "I backup giornalieri partono appena scegli una cartella.",
+  "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "Misurato di notte da 5.0 e MG. Viene mostrato, mai usato in un punteggio. Su un 4.0 arriva solo da un’importazione che scegli tu."
 }

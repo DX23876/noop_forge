@@ -319,8 +319,9 @@ struct ForgeYouFeatureTile: View {
                 .font(.system(.caption, weight: .semibold))
                 .foregroundStyle(ForgeColor.text)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                // A one-word title shrinks rather than breaking mid-word ("Achieve-ments").
+                .lineLimit(item.title.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.7)
             // What is behind the tile, in a few grey words.
             Text(item.subtitle)
                 .font(.system(.caption2))

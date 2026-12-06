@@ -354,7 +354,7 @@ let vo2MaxAttributionPrefix = "vo2max-estimator:"
 /// #103/queue-11a follow-up: a display-source token for a `spo2` reading that came from the
 /// `spo2_candidate` fallback (WHOOP `spo2_candidate_82` or Oura ceiling@100 `0x6F`, device-conditional)
 /// rather than a calibrated `spo2Pct` import. Every OTHER surface that shows this fallback (Today's Key
-/// Metrics tile, `VitalSignsSummary`, `LiquidTodayView`) already labels it "strap estimate (unverified)"
+/// Metrics tile, `VitalSignsSummary`, `LiquidTodayView`) already labels it "from the strap"
 /// — this Explorer/"Your Cards" drill-down had no candidate fallback at all until now (found 2026-08-24:
 /// an Oura-only or WHOOP-4.0-only install with the toggle ON saw nothing here past the last calibrated
 /// import, even though the Key Metrics tile right next to it showed a real number). Same

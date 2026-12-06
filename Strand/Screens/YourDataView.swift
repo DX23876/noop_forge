@@ -42,7 +42,9 @@ struct YourDataView: View {
             fact("thermometer.medium", Text("Skin temperature"),
                  Text("For changes in your temperature at night. Read on 5.0 and MG, only partly on 4.0."))
             fact("drop.fill", Text("Blood oxygen"),
-                 Text("Not read from the strap. It comes in only from an import you choose."))
+                 Text("Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose."))
+            fact("waveform.path.ecg", Text("ECG"),
+                 Text("On an MG, a reading you start yourself behind an experimental switch. It stays on this iPhone."))
             fact("square.and.pencil", Text("What you log"),
                  Text("Journal, food, weight, workouts and health records, for your goals and what goes with your scores."))
         }

@@ -766357,440 +766357,116 @@
     },
     "14 nights" : {
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nights"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nights"
-                }
-              }
-            }
-          }
-        },
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 Nächte"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 Nächte"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 Nächte"
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 noches"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 noches"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 noches"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 noches"
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nuits"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nuits"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nuits"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 nuits"
           }
         },
         "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 notti"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 notti"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 notti"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 notti"
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nocy"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nocy"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nocy"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 nocy"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 nocy"
           }
         },
         "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 noites"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 noites"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 noites"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 noites"
           }
         },
         "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 ночей"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 ночей"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 ночей"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 ночей"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 ночей"
           }
         },
         "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 晚"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 晚"
           }
         },
         "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "14 晚"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 晚"
           }
         }
       }
     },
     "30 nights" : {
       "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nights"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nights"
-                }
-              }
-            }
-          }
-        },
         "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 Nächte"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 Nächte"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Nächte"
           }
         },
         "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 noches"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 noches"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 noches"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 noches"
           }
         },
         "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nuits"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nuits"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nuits"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 nuits"
           }
         },
         "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 notti"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 notti"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 notti"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 notti"
           }
         },
         "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nocy"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nocy"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nocy"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 nocy"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 nocy"
           }
         },
         "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 noites"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 noites"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 noites"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 noites"
           }
         },
         "ru" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 ночей"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 ночей"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 ночей"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 ночей"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 ночей"
           }
         },
         "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 晚"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 晚"
           }
         },
         "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "30 晚"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 晚"
           }
         }
       }
@@ -774585,6 +774261,586 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上次 %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "NOOP shows it, read from the strap and worked out on this iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP zeigt es, vom Strap gelesen und auf diesem iPhone berechnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lo muestra, leído de la correa y calculado en este iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP l’affiche, lu sur le bracelet et calculé sur cet iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP lo mostra, letto dal cinturino e calcolato su questo iPhone"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP to pokazuje, odczytane z opaski i obliczone na tym iPhonie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP mostra-o, lido da pulseira e calculado neste iPhone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP показывает это: данные с браслета, расчёт на этом iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 会显示：从手环读取，在此 iPhone 上计算"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 會顯示：從手環讀取，在此 iPhone 上計算"
+          }
+        }
+      }
+    },
+    "Shown as an estimate, or behind an experimental switch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Schätzung gezeigt oder hinter einem experimentellen Schalter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestra como estimación o tras un interruptor experimental"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiché comme estimation ou derrière un réglage expérimental"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrato come stima o dietro un interruttore sperimentale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazywane jako szacunek lub za przełącznikiem eksperymentalnym"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrado como estimativa ou atrás de um interruptor experimental"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывается как оценка или за экспериментальным переключателем"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以估计值显示，或需开启实验开关"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以估計值顯示，或需開啟實驗開關"
+          }
+        }
+      }
+    },
+    "Not from this strap. Blood oxygen can also come from a WHOOP or Health export." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht von diesem Strap. Blutsauerstoff kann auch aus einem WHOOP- oder Health-Export kommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No de esta correa. El oxígeno en sangre también puede venir de una exportación de WHOOP o Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas avec ce bracelet. L’oxygène sanguin peut aussi venir d’un export WHOOP ou Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non da questo cinturino. L’ossigeno nel sangue può arrivare anche da un’esportazione WHOOP o Salute."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie z tej opaski. Natlenienie krwi może też pochodzić z eksportu WHOOP lub Zdrowia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não desta pulseira. O oxigénio no sangue também pode vir de uma exportação WHOOP ou Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не с этого браслета. Кислород в крови можно получить и из экспорта WHOOP или «Здоровья»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手环不提供。血氧也可来自 WHOOP 或健康导出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手環不提供。血氧也可來自 WHOOP 或健康匯出。"
+          }
+        }
+      }
+    },
+    "On an MG, a reading you start yourself behind an experimental switch. It stays on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim MG eine Messung, die du selbst startest, hinter einem experimentellen Schalter. Sie bleibt auf diesem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un MG, una medición que inicias tú, tras un interruptor experimental. Se queda en este iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur un MG, une mesure que tu lances toi-même, derrière un réglage expérimental. Elle reste sur cet iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su un MG, una misurazione che avvii tu, dietro un interruttore sperimentale. Resta su questo iPhone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W MG pomiar, który uruchamiasz sam, za przełącznikiem eksperymentalnym. Zostaje na tym iPhonie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Num MG, uma medição que inicias tu, atrás de um interruptor experimental. Fica neste iPhone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На MG — измерение, которое вы запускаете сами, за экспериментальным переключателем. Остаётся на этом iPhone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG 上由你自行开始的测量，需开启实验开关。数据留在此 iPhone 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG 上由你自行開始的測量，需開啟實驗開關。資料留在此 iPhone 上。"
+          }
+        }
+      }
+    },
+    "Daily backups start once you choose a folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliche Backups starten, sobald du einen Ordner wählst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias diarias empiezan en cuanto elijas una carpeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes quotidiennes commencent dès que tu choisis un dossier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I backup giornalieri partono appena scegli una cartella."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codzienne kopie zaczną się, gdy wybierzesz folder."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As cópias diárias começam assim que escolheres uma pasta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневные копии начнутся, как только вы выберете папку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件夹后即开始每日备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇資料夾後即開始每日備份。"
+          }
+        }
+      }
+    },
+    "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachts von 5.0 und MG gemessen. Er wird gezeigt, aber nie in einem Wert verrechnet. Beim 4.0 kommt er nur aus einem Import, den du wählst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo miden el 5.0 y el MG por la noche. Se muestra, pero nunca se usa en una puntuación. En un 4.0 solo llega de una importación que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesuré la nuit par le 5.0 et le MG. Il est affiché, jamais utilisé dans un score. Sur un 4.0, il vient seulement d’un import que tu choisis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misurato di notte da 5.0 e MG. Viene mostrato, mai usato in un punteggio. Su un 4.0 arriva solo da un’importazione che scegli tu."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mierzone nocą przez 5.0 i MG. Jest pokazywane, nigdy nie wliczane do wyniku. W 4.0 pochodzi tylko z wybranego przez ciebie importu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido à noite pelo 5.0 e pelo MG. É mostrado, nunca usado numa pontuação. Num 4.0 vem só de uma importação que escolhes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измеряется ночью на 5.0 и MG. Показывается, но не входит в баллы. На 4.0 — только из выбранного вами импорта."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5.0 和 MG 在夜间测量。仅显示，绝不计入评分。4.0 只能来自你选择的导入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5.0 和 MG 在夜間測量。僅顯示，絕不計入評分。4.0 只能來自你選擇的匯入。"
+          }
+        }
+      }
+    },
+    "MG" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MG"
+          }
+        }
+      }
+    },
+    "Heart rate · HRV · Blood oxygen · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz · HRV · Blutsauerstoff · Hauttemp.* · Atemfrequenz* · Schritte* · Schlaf · Belastung · Akku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardíaca · VFC · Oxígeno en sangre · Temp. piel* · Frec. respiratoria* · Pasos* · Sueño · Esfuerzo · Batería"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque · VFC · Oxygène sanguin · Temp. cutanée* · Fréq. respiratoire* · Pas* · Sommeil · Effort · Batterie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca · HRV · Ossigeno nel sangue · Temp. cutanea* · Freq. respiratoria* · Passi* · Sonno · Sforzo · Batteria"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tętno · HRV · Natlenienie krwi · Temp. skóry* · Oddechy* · Kroki* · Sen · Wysiłek · Bateria"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca · VFC · Oxigénio no sangue · Temp. pele* · Freq. respiratória* · Passos* · Sono · Esforço · Bateria"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульс · ВСР · Кислород в крови · Темп. кожи* · Частота дыхания* · Шаги* · Сон · Нагрузка · Батарея"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率 · HRV · 血氧 · 皮肤温度* · 呼吸频率* · 步数* · 睡眠 · 负荷 · 电量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率 · HRV · 血氧 · 皮膚溫度* · 呼吸頻率* · 步數* · 睡眠 · 負荷 · 電量"
+          }
+        }
+      }
+    },
+    "* worked out on this iPhone: skin temp is a nightly ±°C deviation, steps are a raw motion count (#78). Blood oxygen is read at night and shown, never used in a score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* auf diesem iPhone berechnet: Hauttemperatur ist eine nächtliche Abweichung in ±°C, Schritte sind eine rohe Bewegungszählung (#78). Blutsauerstoff wird nachts gemessen und gezeigt, aber nie in einem Wert verrechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calculado en este iPhone: la temperatura de la piel es una desviación nocturna en ±°C, los pasos son un recuento bruto de movimiento (#78). El oxígeno en sangre se mide de noche y se muestra, nunca se usa en una puntuación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calculé sur cet iPhone : la température cutanée est un écart nocturne en ±°C, les pas sont un comptage brut de mouvement (#78). L’oxygène sanguin est mesuré la nuit et affiché, jamais utilisé dans un score."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calcolato su questo iPhone: la temperatura cutanea è uno scostamento notturno in ±°C, i passi sono un conteggio grezzo del movimento (#78). L’ossigeno nel sangue è misurato di notte e mostrato, mai usato in un punteggio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* obliczane na tym iPhonie: temperatura skóry to nocne odchylenie w ±°C, kroki to surowe zliczenie ruchu (#78). Natlenienie krwi jest mierzone nocą i pokazywane, nigdy nie wliczane do wyniku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* calculado neste iPhone: a temperatura da pele é um desvio noturno em ±°C, os passos são uma contagem bruta de movimento (#78). O oxigénio no sangue é medido à noite e mostrado, nunca usado numa pontuação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* рассчитано на этом iPhone: температура кожи — ночное отклонение в ±°C, шаги — сырой подсчёт движения (#78). Кислород в крови измеряется ночью и показывается, но не входит в баллы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 在此 iPhone 上计算：皮肤温度为夜间 ±°C 偏差，步数为原始运动计数 (#78)。血氧在夜间测量并显示，绝不计入评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 在此 iPhone 上計算：皮膚溫度為夜間 ±°C 偏差，步數為原始運動計數 (#78)。血氧在夜間測量並顯示，絕不計入評分。"
+          }
+        }
+      }
+    },
+    "from the strap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vom Strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de la correa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "du bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dal cinturino"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z opaski"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "da pulseira"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "с браслета"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自手环"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自手環"
           }
         }
       }

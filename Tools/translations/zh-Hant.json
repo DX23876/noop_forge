@@ -5456,5 +5456,11 @@
   "Not worn": "未佩戴",
   "Worn and active": "已佩戴且活躍",
   "From your heart rate": "根據心率",
-  "Last %@ · %@": "上次 %1$@ · %2$@"
+  "Last %@ · %@": "上次 %1$@ · %2$@",
+  "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP 會顯示：從手環讀取，在此 iPhone 上計算",
+  "Shown as an estimate, or behind an experimental switch": "以估計值顯示，或需開啟實驗開關",
+  "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "此手環不提供。血氧也可來自 WHOOP 或健康匯出。",
+  "On an MG, a reading you start yourself behind an experimental switch. It stays on this iPhone.": "MG 上由你自行開始的測量，需開啟實驗開關。資料留在此 iPhone 上。",
+  "Daily backups start once you choose a folder.": "選擇資料夾後即開始每日備份。",
+  "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "5.0 和 MG 在夜間測量。僅顯示，絕不計入評分。4.0 只能來自你選擇的匯入。"
 }

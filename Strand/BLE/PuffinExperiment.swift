@@ -68,7 +68,7 @@ enum PuffinExperiment {
     static var ecgRawDataEnabled: Bool { UserDefaults.standard.bool(forKey: ecgRawDataKey) }
 
     /// Opt-in "SpO₂ strap estimate" display (#103, extended to Oura by queue 11a): surfaces a nightly
-    /// candidate SpO₂ mean in the Blood Oxygen tile/card, labelled "strap estimate (unverified)". The
+    /// candidate SpO₂ mean in the Blood Oxygen tile/card, labelled "from the strap". The
     /// transform is device-conditional (`IntelligenceEngine`):
     ///  - **WHOOP 5/MG**: the `spo2_candidate_82` V18Aux byte (70–100 range). An 8-night independent
     ///    validation tracked it at corr +0.99 against the WHOOP app, but two nights on the original #103
