@@ -78,6 +78,21 @@ final class DietPlanTests: XCTestCase {
         XCTAssertTrue(r.notes.contains(.goalWeightRaised))
     }
 
+    /// A goal weight the plan does not use (holding, or one on the wrong side of the start) was not raised, so
+    /// the page must not say it was.
+    func testAnUnusedGoalWeightIsNotReportedAsRaised() {
+        let person = DietPerson(weightKg: 80, heightCm: 180, age: 30, male: true)
+        var holding = DietPlan(goal: .maintain, startDay: "2026-11-02", startWeightKg: 80)
+        holding.goalWeightKg = 75
+        XCTAssertFalse(DietTargets.resolve(holding, person: person, burnKcal: 2_600).notes.contains(.goalWeightRaised))
+        var wrongSide = DietPlan(goal: .lose, startDay: "2026-11-02", startWeightKg: 80)
+        wrongSide.goalWeightKg = 85
+        XCTAssertFalse(DietTargets.resolve(wrongSide, person: person, burnKcal: 2_600).notes.contains(.goalWeightRaised))
+        var kept = DietPlan(goal: .lose, startDay: "2026-11-02", startWeightKg: 80)
+        kept.goalWeightKg = 75
+        XCTAssertFalse(DietTargets.resolve(kept, person: person, burnKcal: 2_600).notes.contains(.goalWeightRaised))
+    }
+
     func testProteinUsesTheReferenceWeightAtAHighBMI() {
         let r = DietTargets.resolve(plan(), person: big, burnKcal: 4_200)
         XCTAssertEqual(r.proteinG, 25 * 1.95 * 1.95 * 1.6, accuracy: 0.5)       // not 200 kg × 1.6

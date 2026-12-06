@@ -41,6 +41,14 @@ final class WeightTrackerTests: XCTestCase {
         XCTAssertEqual(s.changes.map(\.days), [7, 30, nil], "no 90-day change from 60 days of history")
     }
 
+    func testTheFourteenDayWindowGivesARateAndAForecast() {
+        let s = snap(line(days: 60, start: 110, perDay: 0.1),
+                     goal: .init(baseline: 110, target: 100, createdAt: now.addingTimeInterval(-60 * 86_400)),
+                     settings: .init(rateWindowDays: 14))
+        XCTAssertEqual(try XCTUnwrap(s.rates.currentKgPerWeek), -0.7, accuracy: 0.15)
+        XCTAssertEqual(s.forecast.state, .arriving)
+    }
+
     func testNoDateWhenTheTrendMovesAwayOrTheHistoryIsShort() {
         let away = snap(line(days: 40, start: 100, perDay: -0.05),
                         goal: .init(baseline: 100, target: 95, createdAt: now.addingTimeInterval(-40 * 86_400)))

@@ -79,6 +79,22 @@ final class CyclePhaseEngineTests: XCTestCase {
         }
     }
 
+    /// Without a logged period the anchor is the temperature shift (luteal onset), not a period start:
+    /// the next period follows about one luteal phase later, not a whole cycle later.
+    func testTemperatureOnlyWindowFollowsTheLutealPhaseNotAWholeCycle() throws {
+        let nights = biphasic(cycles: 4)                 // onset on cycle index 16, next cycle starts 12 days later
+        let r = CyclePhaseEngine.classify(nights, baselineUsable: true)
+        let w = try XCTUnwrap(r.nextPeriodWindow)
+        let lastOnset = try XCTUnwrap(r.shiftMarkers.last).day
+        let trueNextStart = try XCTUnwrap(CyclePhaseEngine.shiftDay(nights.last!.day, by: 1))
+        XCTAssertEqual(CyclePhaseEngine.daysBetween(lastOnset, trueNextStart), 12)
+        let early = try XCTUnwrap(CyclePhaseEngine.daysBetween(trueNextStart, w.earliestDay))
+        let late = try XCTUnwrap(CyclePhaseEngine.daysBetween(trueNextStart, w.latestDay))
+        XCTAssertLessThanOrEqual(early, 3)
+        XCTAssertGreaterThanOrEqual(late, 0)
+        XCTAssertLessThanOrEqual(late, 7)
+    }
+
     // MARK: - Flat / irregular → "no clear pattern", never a fabricated phase
 
     func testFlatSeriesYieldsUnknownNotAPhase() {

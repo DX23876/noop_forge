@@ -25,7 +25,7 @@ public enum DietBurnModelChange {
         var next = plan
         next.burnModelVersion = current
         guard plan.burnSource != .scale else { return next }
-        let gainsEveryday = current == everydayModel && (plan.burnModelVersion.map { $0 < everydayModel } ?? true)
+        let gainsEveryday = current == everydayModel && (plan.burnModelVersion.map { isOlder($0, than: everydayModel) } ?? true)
         let gained = gainsEveryday ? max(0, everydayMeanKcal ?? 0) : 0
         let undone = plan.steering == .manual ? 0 : plan.adjustmentKcal
         next.adjustmentKcal = 0
@@ -33,6 +33,17 @@ public enum DietBurnModelChange {
         let note = gained - undone
         next.burnModelNoteKcal = abs(note) >= noteThresholdKcal && plan.steering != .manual ? note : nil
         return next
+    }
+
+    /// Whether model `version` predates `other`. "whoop-bucket-v9" sorts after "whoop-bucket-v10" as text, so
+    /// versions of one family compare by their number after the last "-v"; anything else falls back to text.
+    static func isOlder(_ version: String, than other: String) -> Bool {
+        func split(_ s: String) -> (family: Substring, number: Int)? {
+            guard let r = s.range(of: "-v", options: .backwards), let n = Int(s[r.upperBound...]) else { return nil }
+            return (s[..<r.lowerBound], n)
+        }
+        if let a = split(version), let b = split(other), a.family == b.family { return a.number < b.number }
+        return version < other
     }
 
     /// Whether `today` is still inside the hold after the plan's model change.

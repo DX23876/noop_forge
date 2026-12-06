@@ -40,7 +40,8 @@ public enum WorkoutHeartRateFill {
     /// Minutes of `[start, end]` a trace carries a reading for, and how many it could.
     public static func coverage(_ samples: [HRSample], start: Int, end: Int) -> (covered: Int, possible: Int) {
         let possible = max(1, Int(ceil(Double(end - start) / 60.0)))
-        let covered = Set(samples.filter { $0.ts >= start && $0.ts <= end }.map { ($0.ts - start) / 60 }).count
+        // A reading exactly at `end` falls in the last minute, not a minute past the window.
+        let covered = Set(samples.filter { $0.ts >= start && $0.ts <= end }.map { min(($0.ts - start) / 60, possible - 1) }).count
         return (covered, possible)
     }
 

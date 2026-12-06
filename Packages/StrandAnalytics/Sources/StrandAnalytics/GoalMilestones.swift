@@ -225,7 +225,10 @@ public enum GoalMilestones {
         guard window.count >= minimumPoints,
               let first = window.first, let last = window.last else { return nil }
         let spanDays = last.date.timeIntervalSince(first.date) / 86_400
-        guard spanDays >= Double(minimumRateDays) else { return nil }
+        // A window of N days holds readings on N days, which span N - 1 days. Demanding the full
+        // `minimumRateDays` from the 14-day window asked for more than it can hold, so it never fit.
+        let requiredSpanDays = min(Double(minimumRateDays), Double(windowDays - 1))
+        guard spanDays >= requiredSpanDays else { return nil }
 
         let xs = window.map { $0.date.timeIntervalSince(first.date) / 86_400 }
         let ys = window.map(\.value)

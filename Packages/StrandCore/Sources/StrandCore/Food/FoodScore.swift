@@ -188,9 +188,12 @@ public enum FoodScore {
         var wholeGrainG = 0.0, freeSugarG = 0.0
         var total = NutrientAmounts()
         var processedKcal = 0.0, novaKnownKcal = 0.0
+        var sodium = 0.0
         for entry in entries {
             let amounts = NutrientAmounts(stored: entry.totals)
             total = total + amounts
+            // Salt stands in per entry: summed first, one entry with sodium hid every other entry's salt.
+            sodium += amounts[.sodiumMg] ?? (amounts[.saltG].map { $0 * 400 } ?? 0)
             let kcal = amounts[.energyKcal] ?? 0
             let info = entry.foodId.flatMap { facts[$0] }
             if let nova = info?.nova {
@@ -204,7 +207,6 @@ public enum FoodScore {
             wholeGrainG += g * wholeGrainShare(entry, facts: info)
         }
         let kcal = max(1, total[.energyKcal] ?? 0)
-        let sodium = total[.sodiumMg] ?? (total[.saltG].map { $0 * 400 } ?? 0)
         let own = WeeklyFoods(meatProcessedG: grams[.processedMeat, default: 0], meatRedG: grams[.redMeat, default: 0],
                               nutsG: grams[.nuts, default: 0], legumesG: grams[.legumes, default: 0],
                               omega3Mg: ((total[.epaG] ?? 0) + (total[.dhaG] ?? 0)) * 1_000, days: days)

@@ -95,4 +95,12 @@ final class SleepTimingConsistencyTests: XCTestCase {
         XCTAssertNotEqual(atWake, atFirstFragment, accuracy: 1, "the scenario must tell the two anchors apart")
         XCTAssertEqual(scores["last"] ?? -1, atWake, accuracy: 1e-9)
     }
+
+    /// An imported sleep whose end lies before its start (a broken file) is not a sleep and must not crash
+    /// the score: the minute range ran backwards and trapped.
+    func testAnInvertedIntervalIsIgnored() {
+        let wake = 1_800_000_000
+        let broken = SleepTimingConsistency.Interval(start: wake - 10, end: wake - 86_400 + 10)
+        XCTAssertNil(SleepTimingConsistency.score(sleeps: [broken], wakeAt: wake))
+    }
 }
