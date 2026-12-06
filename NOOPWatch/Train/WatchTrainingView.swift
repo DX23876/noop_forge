@@ -30,10 +30,24 @@ struct WatchTrainingView: View {
             }
         }
         .navigationTitle(Text("Training"))
-        .fullScreenCover(isPresented: .constant(isLive)) {
+        .fullScreenCover(isPresented: liveCover(isLive)) {
             WatchLiveSessionHost(strength: strength)
         }
         .onAppear { launcher.wantsTrainingPage = false }
+    }
+
+    /// The session drives the cover. A running session cannot be swiped away; the system close button
+    /// on a summary does what its Done button does, so the cover and the session never disagree (a
+    /// `.constant` binding left the X doing nothing).
+    private func liveCover(_ isLive: Bool) -> Binding<Bool> {
+        Binding(get: { isLive }, set: { presented in
+            guard !presented else { return }
+            if strength.finished != nil {
+                strength.closeSummary()
+            } else if workout.result?.descriptor.purpose == .cardio {
+                workout.reset()
+            }
+        })
     }
 
     private var list: some View {

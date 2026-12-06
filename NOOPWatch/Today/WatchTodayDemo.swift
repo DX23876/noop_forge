@@ -29,6 +29,11 @@ enum WatchTodayDemo {
         let detail: TodayDetail
         switch key {
         case "today": return AnyView(wrap(WatchTodayView()))
+        // The stack as a ring tap leaves it: Today with Rest pushed through the path.
+        case "ringtap":
+            return AnyView(NavigationStack(path: .constant([TodayDetail.rest])) { WatchTodayView() }
+                .environment(WatchLink.shared)
+                .environment(WatchLiveHR()))
         case "charge": detail = .charge
         case "effort": detail = .effort
         case "sleep": detail = .rest

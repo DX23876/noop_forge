@@ -175,7 +175,7 @@ struct WatchHealthAccessView: View {
                     .multilineTextAlignment(.center)
                 if workout.phase != .unavailable {
                     Button("Allow access") { workout.requestAuthorization() }
-                        .tint(ForgeWatchPalette.training)
+                        .buttonStyle(.watchAction(ForgeWatchPalette.training))
                 }
                 Button("Close", role: .cancel) { workout.reset() }
             }
@@ -404,7 +404,7 @@ struct WatchCardioSummaryView: View {
                 } label: {
                     Text("Done").frame(maxWidth: .infinity)
                 }
-                .tint(ForgeWatchPalette.training)
+                .buttonStyle(.watchAction(ForgeWatchPalette.training))
                 .watchPrimaryHandGesture()
             }
         }

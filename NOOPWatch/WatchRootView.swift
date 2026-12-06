@@ -11,6 +11,8 @@ struct WatchRootView: View {
     enum Page: String, Hashable, CaseIterable { case today, log, training, breathe }
 
     @State private var page: Page
+    /// The Today page's stack, so a ring tap and a tile push the same way.
+    @State private var todayPath: [TodayDetail] = []
     @State private var launcher = WatchTrainingLauncher.shared
 
     init(initialPage: Page = .today) {
@@ -19,7 +21,7 @@ struct WatchRootView: View {
 
     var body: some View {
         TabView(selection: $page) {
-            NavigationStack { WatchTodayView() }
+            NavigationStack(path: $todayPath) { WatchTodayView(open: openToday) }
                 .tag(Page.today)
             NavigationStack { WatchLogView() }
                 .tag(Page.log)
@@ -31,11 +33,12 @@ struct WatchRootView: View {
         .tabViewStyle(.verticalPage)
         .containerBackground(ForgeWatchPalette.canvas, for: .tabView)
         // The Action button, Siri or a crash recovery asked for a workout: show the Training page.
-        .onChange(of: launcher.wantsTrainingPage || launcher.hasSessionOnScreen) { _, wants in
+        .onChange(of: launcher.wantsTrainingPage || launcher.hasSessionOnScreen, initial: true) { _, wants in
             if wants { page = .training }
         }
-        .onAppear {
-            if launcher.wantsTrainingPage || launcher.hasSessionOnScreen { page = .training }
-        }
+    }
+
+    private func openToday(_ detail: TodayDetail) {
+        todayPath.append(detail)
     }
 }

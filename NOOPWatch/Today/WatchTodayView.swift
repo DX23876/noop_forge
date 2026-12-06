@@ -15,7 +15,10 @@ import StrandWatchLink
 struct WatchTodayView: View {
     @Environment(WatchLink.self) private var link
     @Environment(WatchLiveHR.self) private var liveHR
-    @State private var ringDetail: TodayDetail?
+    /// Pushes a detail page onto the page's stack. A ring tap has no NavigationLink of its own (the
+    /// finger's distance from the centre picks the ring), so it goes through the stack's path, the same
+    /// one the tiles' value links push onto.
+    var open: (TodayDetail) -> Void = { _ in }
 
     var body: some View {
         let ctx = TodayContext(link: link)
@@ -25,7 +28,7 @@ struct WatchTodayView: View {
                 if ctx.hasNothing {
                     TodayEmptyState()
                 } else {
-                    TodayHero(ctx: ctx, liveHR: liveHR) { ringDetail = $0 }
+                    TodayHero(ctx: ctx, liveHR: liveHR, onSelect: open)
                     if link.isWaitingForPhone { TodayWaitingLine() }
                     TodayTiles(ctx: ctx)
                 }
@@ -35,11 +38,7 @@ struct WatchTodayView: View {
         .scrollBounceBehavior(.basedOnSize)
         .watchCanvas()
         .navigationTitle(Text("Today"))
-        .navigationDestination(for: TodayDetail.self) { TodayDetailView(detail: $0) }
-        .navigationDestination(isPresented: Binding(get: { ringDetail != nil },
-                                                    set: { if !$0 { ringDetail = nil } })) {
-            if let ringDetail { TodayDetailView(detail: ringDetail) }
-        }
+        .navigationDestination(for: TodayDetail.self, destination: TodayDetailView.init)
         .onAppear { liveHR.start() }
         .onDisappear { liveHR.stop() }
     }

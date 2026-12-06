@@ -180,7 +180,7 @@ struct WatchStrengthLoggerPage: View {
             } label: {
                 Label("Add exercise", systemImage: "plus").frame(maxWidth: .infinity)
             }
-            .tint(ForgeWatchPalette.training)
+            .buttonStyle(.watchAction(ForgeWatchPalette.training))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -198,7 +198,7 @@ struct WatchStrengthLoggerPage: View {
             } label: {
                 Text("Finish").frame(maxWidth: .infinity)
             }
-            .tint(ForgeWatchPalette.training)
+            .buttonStyle(.watchAction(ForgeWatchPalette.training))
             .watchPrimaryHandGesture()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -610,7 +610,7 @@ struct WatchStrengthSummaryView: View {
                 } label: {
                     Text("Done").frame(maxWidth: .infinity)
                 }
-                .tint(ForgeWatchPalette.training)
+                .buttonStyle(.watchAction(ForgeWatchPalette.training))
                 .watchPrimaryHandGesture()
             }
         }
