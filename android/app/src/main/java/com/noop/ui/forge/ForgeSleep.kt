@@ -897,7 +897,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         val key = wakeDay.toString()
         SleepNightCard(night, zone, days,
                        isOura = com.noop.data.DeviceBrandCatalog.isOura(viewModel.activeStrapId),
-                       onEdit = { editing = night }, showMakeUp = false)
+                       onEdit = { editing = night }, showMakeUp = false, showLanes = false)
         DayNaps(night, wakeDay, zone, onDelete = { nap ->
             // The nap's own row, as the core named it. Searching for it again by time window read one lane
             // only, so a nap NOOP had computed itself could not be deleted and said nothing.

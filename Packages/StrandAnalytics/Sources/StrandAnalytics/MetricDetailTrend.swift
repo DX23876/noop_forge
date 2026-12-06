@@ -15,6 +15,22 @@ public enum MetricDetailTrend {
     /// Which way the last `directionDays` went, half against half.
     public enum Direction: Equatable, Sendable { case rose, fell, steady }
 
+    /// Where the latest reading sits against the wearer's own spread over the shown window.
+    public enum RangeVerdict: Equatable, Sendable { case above, below, inRange }
+
+    /// Inside one standard deviation of the window's mean is "in your range". Needs a week of readings and some
+    /// spread; nil otherwise. The detail page's verdict word on both platforms reads this.
+    public static func rangeVerdict(latest: Double, window: [Double]) -> RangeVerdict? {
+        guard window.count >= 7 else { return nil }
+        let mean = window.reduce(0, +) / Double(window.count)
+        let variance = window.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(window.count - 1)
+        let sd = variance.squareRoot()
+        guard sd > 0 else { return nil }
+        if latest > mean + sd { return .above }
+        if latest < mean - sd { return .below }
+        return .inRange
+    }
+
     /// The wearer's normal range: the trusted personal baseline plus or minus `VitalBands.sigmaK` sigma,
     /// the same fold and the same width the vitals grid judges a reading in or out of range by. Nil until
     /// the baseline is trusted, because a range folded from a few nights would be a guess drawn as fact.

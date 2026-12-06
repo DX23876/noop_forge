@@ -1780,14 +1780,13 @@ struct MetricDetailView: View {
     /// Where the latest reading sits against the person's own spread over the shown window: inside one
     /// standard deviation of the mean is "in your range". Needs a week of readings and some spread.
     static func rangeVerdict(latest: Double, window: [Double]) -> (text: String, inRange: Bool)? {
-        guard window.count >= 7 else { return nil }
-        let mean = window.reduce(0, +) / Double(window.count)
-        let variance = window.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(window.count - 1)
-        let sd = variance.squareRoot()
-        guard sd > 0 else { return nil }
-        if latest > mean + sd { return (String(localized: "Above your range"), false) }
-        if latest < mean - sd { return (String(localized: "Below your range"), false) }
-        return (String(localized: "In your range"), true)
+        // The rule itself is the core's (`MetricDetailTrend.rangeVerdict`), shared with Android.
+        switch MetricDetailTrend.rangeVerdict(latest: latest, window: window) {
+        case .above: return (String(localized: "Above your range"), false)
+        case .below: return (String(localized: "Below your range"), false)
+        case .inRange: return (String(localized: "In your range"), true)
+        case nil: return nil
+        }
     }
 
     // MARK: Scenic hero

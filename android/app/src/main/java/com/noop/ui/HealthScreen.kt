@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import com.noop.ui.forge.resolve
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -2159,6 +2160,23 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 )
                 Text(uiString(if (isStepsDetail) R.string.steps_as_of else R.string.l10n_health_screen_as_of_latest_first_726f20bb, latestLabel),
                      style = com.noop.ui.forge.Forge.type.subhead, color = fc.textSecondary)
+                // The verdict in a word, as iOS's detail: the latest reading against the shown window's spread,
+                // judged in the core (`MetricDetailTrend.rangeVerdict`).
+                val verdict by produceState<String?>(null, latest.second, filteredPoints) {
+                    value = withContext(Dispatchers.IO) {
+                        com.noop.core.CoreForgeDisplay.rangeVerdict(latest.second, filteredPoints.map { it.second })
+                    }
+                }
+                verdict?.let { v ->
+                    val inRange = v == "in"
+                    Text(stringResource(when (v) { "above" -> R.string.forge_range_above; "below" -> R.string.forge_range_below
+                                                   else -> R.string.forge_h_badge_in_range }),
+                         style = com.noop.ui.forge.Forge.type.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                         color = fc.text,
+                         modifier = Modifier.padding(top = 8.dp)
+                             .background((if (inRange) com.noop.ui.forge.ForgeTokens.StrandPalette.statusPositive.resolve() else com.noop.ui.forge.ForgeTokens.StrandPalette.statusWarning.resolve()).copy(alpha = 0.28f), CircleShape)
+                             .padding(horizontal = 12.dp, vertical = 5.dp))
+                }
             }
             if (unlockedRanges.size < VitalDetailRange.entries.size) {
                 Text(uiString(if (isStepsDetail) R.string.steps_ranges_hint else R.string.l10n_health_screen_longer_ranges_unlock_as_more_history_d7da5fee),

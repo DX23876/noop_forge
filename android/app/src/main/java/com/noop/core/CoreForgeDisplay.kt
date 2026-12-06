@@ -82,4 +82,12 @@ object CoreForgeDisplay {
             }
         }.getOrNull()
     }
+
+    /** The detail page's verdict word (`MetricDetailTrend.rangeVerdict`): "above", "below", "in", or null. */
+    fun rangeVerdict(latest: Double, window: List<Double>): String? {
+        if (!SwiftCore.available) return null
+        val args = JSONObject().put("latest", latest).put("window", JSONArray(window))
+        val json = SwiftCore.call("forge.rangeVerdict", args.toString()) ?: return null
+        return runCatching { JSONObject(json).let { if (it.isNull("verdict")) null else it.getString("verdict") } }.getOrNull()
+    }
 }

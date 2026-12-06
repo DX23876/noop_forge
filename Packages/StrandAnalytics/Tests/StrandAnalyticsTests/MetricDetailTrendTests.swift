@@ -33,3 +33,17 @@ final class MetricDetailTrendTests: XCTestCase {
         if let r { XCTAssertTrue(r.contains(50)); XCTAssertLessThan(r.lowerBound, 48); XCTAssertGreaterThan(r.upperBound, 52) }
     }
 }
+
+final class MetricDetailRangeVerdictTests: XCTestCase {
+    func testVerdictAgainstTheWindowSpread() {
+        let window: [Double] = [40, 42, 44, 46, 48, 50, 52]   // mean 46, sd about 4.3
+        XCTAssertEqual(MetricDetailTrend.rangeVerdict(latest: 52, window: window), .above)
+        XCTAssertEqual(MetricDetailTrend.rangeVerdict(latest: 40, window: window), .below)
+        XCTAssertEqual(MetricDetailTrend.rangeVerdict(latest: 47, window: window), .inRange)
+    }
+
+    func testNeedsAWeekAndSomeSpread() {
+        XCTAssertNil(MetricDetailTrend.rangeVerdict(latest: 50, window: [40, 42, 44, 46, 48, 50]))
+        XCTAssertNil(MetricDetailTrend.rangeVerdict(latest: 50, window: Array(repeating: 45, count: 7)))
+    }
+}

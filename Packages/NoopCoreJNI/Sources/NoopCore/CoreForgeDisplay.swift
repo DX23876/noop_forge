@@ -72,4 +72,13 @@ public enum CoreForgeDisplay {
             [$0.stage, String($0.start), String($0.end)]
         })
     }
+
+    public struct Verdict: Encodable { public let verdict: String? }
+
+    /// The detail page's verdict word (`MetricDetailTrend.rangeVerdict`): "above", "below", "in" or nil.
+    public static func rangeVerdict(latest: Double, window: [Double]) -> Verdict {
+        Verdict(verdict: MetricDetailTrend.rangeVerdict(latest: latest, window: window).map {
+            switch $0 { case .above: "above"; case .below: "below"; case .inRange: "in" }
+        })
+    }
 }

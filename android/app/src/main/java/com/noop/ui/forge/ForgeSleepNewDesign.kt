@@ -166,7 +166,8 @@ private fun stageParts(night: CoreRead.Night): List<StagePart> {
 @Composable
 internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
                             days: List<DailyMetric> = emptyList(), isOura: Boolean = false,
-                            onEdit: (() -> Unit)? = null, showMakeUp: Boolean = true) {
+                            onEdit: (() -> Unit)? = null, showMakeUp: Boolean = true,
+                            showLanes: Boolean = true) {
     val colors = Forge.colors
     val clock = rememberClockFormatter()
     fun at(ts: Long) = Instant.ofEpochSecond(ts).atZone(zone).format(clock)
@@ -193,9 +194,10 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
         }
         // Without the make-up bar the card ends at the lanes, or at the figures, with no gap of its own (iOS ends at
         // its chart).
-        NightFigures(night, days, isOura, trailingGap = showMakeUp || night.stages.isNotEmpty())
+        NightFigures(night, days, isOura, trailingGap = showMakeUp || (showLanes && night.stages.isNotEmpty()))
         // The lanes need the stretches themselves; a night stored only as minutes per stage keeps the bar and totals.
-        if (night.stages.isNotEmpty()) {
+        // The new Sleep page draws the lanes in its own card above (iOS `nightCard` keeps the figures only).
+        if (showLanes && night.stages.isNotEmpty()) {
         StageLanes(night)
         Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
             Text(at(night.startTs), style = Forge.type.caption, color = colors.textTertiary)

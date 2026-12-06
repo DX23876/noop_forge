@@ -318,7 +318,9 @@ internal fun DetailTrendLayer(values: List<Double>, timestamps: List<Long>?, yDo
             }
             drawPath(path, meanColor, style = androidx.compose.ui.graphics.drawscope.Stroke(
                 width = 1.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                join = androidx.compose.ui.graphics.StrokeJoin.Round))
+                join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                // Dashed, as the iOS chart draws the 7-day mean.
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
         }
     }
 }

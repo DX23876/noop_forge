@@ -682,6 +682,11 @@ public enum CoreCall {
                 return StageRunSmoothing.Run(stage: stage, start: a, end: b)
             }
             return CoreRead.json(CoreForgeDisplay.smoothStages(runs, minDuration: (args["minDuration"] as? NSNumber)?.doubleValue ?? 90))
+        case "forge.rangeVerdict":
+            // The detail page's verdict word: the latest reading against the shown window's spread.
+            return CoreRead.json(CoreForgeDisplay.rangeVerdict(
+                latest: (args["latest"] as? NSNumber)?.doubleValue ?? 0,
+                window: ((args["window"] as? [NSNumber]) ?? []).map(\.doubleValue)))
         case "metric.detailInsights":
             // A measure's detail page (`MetricDetailInsights`): statistics, change and correlations over the window
             // the page shows. Series arrive as [[day, value], ...].
