@@ -70,9 +70,9 @@ struct TodayHero: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 TodayLiveHeartRate(liveHR: liveHR)
                 Spacer(minLength: 0)
-                if let snap = ctx.snapshot {
-                    Text(snap.isStale(now: ctx.now) ? String(localized: "stale · \(snap.freshnessText(now: ctx.now))")
-                                                     : String(localized: "as of \(snap.freshnessText(now: ctx.now))"))
+                // Fresh scores need no stamp; only an old bundle says how old it is.
+                if let snap = ctx.snapshot, snap.isStale(now: ctx.now) {
+                    Text(String(localized: "stale · \(snap.freshnessText(now: ctx.now))"))
                         .font(ForgeWatchPalette.Font.caption)
                         .foregroundStyle(ForgeWatchPalette.tertiaryText)
                         .lineLimit(1)

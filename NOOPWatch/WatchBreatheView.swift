@@ -97,25 +97,19 @@ struct WatchBreatheView: View {
         // The face holds only what a session needs: the breathing ring, one status line and Start/Stop.
         // The pattern and the length live in an Options sheet behind the toolbar button, so the ring gets
         // the screen instead of sharing it with two rows of pills.
-        // Start/Stop sits in the system bottom bar, so the ring keeps the height a full-width button
-        // would take. The bar floats over the bottom edge, so the ring stops short of it and the status
-        // line sits above the ring, under the title.
+        // The status line sits above the ring, under the title; Start/Stop is a full-width capsule below
+        // it. A bottom-bar button squeezed the icon into a sliver between two spacers.
         VStack(spacing: 4) {
             statusLine
             ring
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            control
         }
         .padding(.horizontal, 4)
-        .padding(.bottom, 16)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Options", systemImage: "slider.horizontal.3") { showingOptions = true }
                     .disabled(running)
-            }
-            ToolbarItemGroup(placement: .bottomBar) {
-                Spacer()
-                control
-                Spacer()
             }
         }
         .sheet(isPresented: $showingOptions) { optionsSheet }
@@ -203,13 +197,8 @@ struct WatchBreatheView: View {
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
-            } else {
-                // The pattern's name and length are on the status line below; the centre carries the pace.
-                Text(idleDetail)
-                    .font(ForgeWatchPalette.Font.label)
-                    .foregroundStyle(ForgeWatchPalette.primaryText)
-                    .multilineTextAlignment(.center)
             }
+            // Idle, the orb stays empty: the pattern, its pace and its length are on the status lines.
         }
         .lineLimit(2)
         .accessibilityElement(children: .combine)
@@ -250,12 +239,19 @@ struct WatchBreatheView: View {
 
     /// Idle: the chosen pattern and length. Running: breaths and time against the target.
     private var statusLine: some View {
-        Text(running ? sessionReadout : idlePaceLine)
-            .font(ForgeWatchPalette.Font.label)
-            .foregroundStyle(ForgeWatchPalette.secondaryText)
-            .monospacedDigit()
-            .lineLimit(1)
-            .frame(maxWidth: .infinity)
+        VStack(spacing: 0) {
+            Text(running ? sessionReadout : idlePaceLine)
+                .font(ForgeWatchPalette.Font.label)
+                .foregroundStyle(ForgeWatchPalette.secondaryText)
+            if !running {
+                Text(idleDetail)
+                    .font(ForgeWatchPalette.Font.caption)
+                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
+            }
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .frame(maxWidth: .infinity)
     }
 
     private var sessionReadout: String {
@@ -318,16 +314,16 @@ struct WatchBreatheView: View {
     // MARK: - Control
 
     private var control: some View {
-        // Icon-only in the bottom bar; the label still carries the word for VoiceOver.
+        // A full-width capsule under the ring, as on the Intervals page.
         Button {
             running ? stop() : start()
         } label: {
             Label(running ? String(localized: "Stop") : String(localized: "Start"),
                   systemImage: running ? "stop.fill" : "play.fill")
-                .labelStyle(.iconOnly)
+                .font(ForgeWatchPalette.Font.label)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(running ? ForgeWatchPalette.negative : ForgeWatchPalette.breathe)
+        .buttonStyle(.watchAction(running ? ForgeWatchPalette.negative : ForgeWatchPalette.breathe))
         .accessibilityLabel(running ? String(localized: "Stop session") : String(localized: "Start session"))
     }
 

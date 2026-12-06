@@ -44,7 +44,7 @@ struct WatchWaterLogPage: View {
                                 .font(ForgeWatchPalette.Font.value)
                                 .frame(maxWidth: .infinity)
                         }
-                        .tint(ForgeWatchPalette.hydration)
+                        .buttonStyle(.watchAction(ForgeWatchPalette.hydration))
                     }
                 }
                 WatchCrownStepper(value: $custom, range: 50...2000, step: 50, color: ForgeWatchPalette.hydration) {
@@ -56,7 +56,7 @@ struct WatchWaterLogPage: View {
                     Label("Add", systemImage: "plus")
                         .frame(maxWidth: .infinity)
                 }
-                .tint(ForgeWatchPalette.hydration)
+                .buttonStyle(.watchAction(ForgeWatchPalette.hydration))
                 WatchLinkStatusLine()
             }
         }
@@ -126,7 +126,7 @@ struct WatchCaffeineLogPage: View {
                 } label: {
                     Label("Add", systemImage: "plus").frame(maxWidth: .infinity)
                 }
-                .tint(ForgeWatchPalette.caffeine)
+                .buttonStyle(.watchAction(ForgeWatchPalette.caffeine))
             }
             WatchLinkStatusLine().listRowBackground(Color.clear)
         }
@@ -334,7 +334,7 @@ struct WatchJournalValuePage: View {
             } label: {
                 Label("Save", systemImage: "checkmark").frame(maxWidth: .infinity)
             }
-            .tint(ForgeWatchPalette.journal)
+            .buttonStyle(.watchAction(ForgeWatchPalette.journal))
         }
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
     }
@@ -371,7 +371,7 @@ struct WatchWeightLogPage: View {
             } label: {
                 Label("Save", systemImage: "checkmark").frame(maxWidth: .infinity)
             }
-            .tint(ForgeWatchPalette.weight)
+            .buttonStyle(.watchAction(ForgeWatchPalette.weight))
             WatchLinkStatusLine()
         }
         .navigationTitle("Weight")

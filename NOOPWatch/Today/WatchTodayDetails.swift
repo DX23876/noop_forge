@@ -120,7 +120,7 @@ struct TodayScoreHero: View {
         HStack(spacing: 10) {
             WatchRing(fraction: score.fraction, color: score.color)
                 .frame(width: 46, height: 46)
-            WatchMetricHero(label: score.label, value: score.numberText, unit: nil, color: score.color,
+            WatchMetricHero(label: nil, value: score.numberText, unit: nil, color: score.color,
                             placeholder: score.placeholder(snapshot: ctx.snapshot, now: ctx.now))
         }
     }
@@ -361,7 +361,7 @@ struct TodayWaterDetail: View {
                     Label(String(localized: "Add \(TodayFormat.whole(ml)) ml"), systemImage: "plus")
                         .frame(maxWidth: .infinity)
                 }
-                .tint(ForgeWatchPalette.hydration)
+                .buttonStyle(.watchAction(ForgeWatchPalette.hydration))
             }
             if link.isWaitingForPhone { TodayWaitingLine() }
         }

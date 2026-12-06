@@ -275,6 +275,32 @@ enum WatchTrainingDemo {
             let content = Content.make()
             return AnyView(NavigationStack { WatchStrengthLoggerPage(model: content.strengthModel(resting: true)) }
                 .environment(WatchWorkoutSession.demo()))
+        case "routine":
+            let content = Content.make()
+            return AnyView(NavigationStack { WatchRoutineDetailView(routine: content.push) }
+                .environment(WatchLink.shared))
+        case "cardio-start":
+            guard let sport = WatchCardioSport.builtIn.first else { return nil }
+            return AnyView(NavigationStack { WatchCardioStartView(sport: sport) }
+                .environment(WatchWorkoutSession.demo()))
+        case "exercises":
+            let content = Content.make()
+            return AnyView(NavigationStack {
+                WatchStrengthExerciseListPage(model: content.strengthModel(resting: false), onSelect: {})
+            }.environment(WatchLink.shared))
+        case "media":
+            let content = Content.make()
+            return AnyView(NavigationStack { WatchStrengthMediaPage(model: content.strengthModel(resting: false)) }
+                .environment(WatchLink.shared))
+        case "strength-controls":
+            let content = Content.make()
+            return AnyView(NavigationStack {
+                WatchStrengthControlsPage(model: content.strengthModel(resting: false), onAction: {})
+            }.environment(WatchWorkoutSession.demo()).environment(WatchLink.shared))
+        case "finish":
+            let content = Content.make()
+            return AnyView(NavigationStack { WatchStrengthFinishView(model: content.strengthModel(resting: false)) }
+                .environment(WatchWorkoutSession.demo()).environment(WatchLink.shared))
         case "summary":
             let content = Content.make()
             return AnyView(NavigationStack {

@@ -123,7 +123,7 @@ struct WatchCardioStartView: View {
                 .font(ForgeWatchPalette.Font.label)
                 .frame(maxWidth: .infinity)
         }
-        .tint(ForgeWatchPalette.training)
+        .buttonStyle(.watchAction(ForgeWatchPalette.training, filled: outdoor))
         .disabled(workout.isBusy && workout.phase != .saved)
     }
 }
@@ -221,6 +221,10 @@ struct WatchCardioMetricsPage: View {
                     Text(lapLine(lap))
                         .font(ForgeWatchPalette.Font.caption)
                         .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        // Clear of the lap button in the corner.
+                        .padding(.trailing, workout.descriptor?.tracksDistance == true ? 48 : 0)
                         .watchDimmable(hides: true)
                 }
             }

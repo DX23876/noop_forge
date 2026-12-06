@@ -75,6 +75,9 @@ public enum ForgeWatchPalette {
         public static let ringLineSmall: CGFloat = 4
         /// Dimmed (Always On) content opacity.
         public static let dimmedOpacity: Double = 0.55
+        /// The height of a watch action button. The system `.borderedProminent` runs past 50 pt on an
+        /// Ultra and leaves the number it acts on the smaller thing on screen.
+        public static let actionHeight: CGFloat = 38
     }
 
     // MARK: Type (SF Rounded, as Apple's fitness apps)
@@ -121,13 +124,15 @@ public struct WatchRing: View {
 
 /// The big number of a detail page: value, unit and a short label, or "needs more data" without a value.
 public struct WatchMetricHero: View {
-    public var label: String
+    /// What the number is ("now", "today"), drawn under it in the data colour; nil when the page title
+    /// already names it. Never above the number: the page title is the only heading.
+    public var label: String?
     public var value: String?
     public var unit: String?
     public var color: Color
     public var placeholder: String
 
-    public init(label: String, value: String?, unit: String? = nil, color: Color, placeholder: String) {
+    public init(label: String?, value: String?, unit: String? = nil, color: Color, placeholder: String) {
         self.label = label
         self.value = value
         self.unit = unit
@@ -136,10 +141,7 @@ public struct WatchMetricHero: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(ForgeWatchPalette.Font.label)
-                .foregroundStyle(color)
+        VStack(alignment: .leading, spacing: 0) {
             if let value {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(value)
@@ -157,6 +159,13 @@ public struct WatchMetricHero: View {
                 Text(placeholder)
                     .font(ForgeWatchPalette.Font.value)
                     .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let label {
+                Text(label)
+                    .font(ForgeWatchPalette.Font.label)
+                    .foregroundStyle(color)
+                    .lineLimit(1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -223,10 +232,17 @@ public struct WatchConfirmCard: View {
             Image(systemName: symbol)
                 .font(.title2)
                 .foregroundStyle(color)
-            Text(title)
-                .font(ForgeWatchPalette.Font.value)
-                .foregroundStyle(ForgeWatchPalette.primaryText)
-                .multilineTextAlignment(.center)
+            // One line per entry ("500 ml water", "Espresso, 63 mg caffeine"), so two entries never run
+            // together into one paragraph.
+            VStack(spacing: 2) {
+                ForEach(Array(title.split(separator: "\n").enumerated()), id: \.offset) { _, line in
+                    Text(String(line))
+                        .font(ForgeWatchPalette.Font.value)
+                        .foregroundStyle(ForgeWatchPalette.primaryText)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Text(detail)
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
@@ -234,10 +250,11 @@ public struct WatchConfirmCard: View {
             Button(action: onConfirm) {
                 Text(confirmTitle).frame(maxWidth: .infinity)
             }
-            .tint(color)
+            .buttonStyle(.watchAction(color))
             Button(role: .cancel, action: onCancel) {
                 Text(cancelTitle).frame(maxWidth: .infinity)
             }
+            .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
         }
     }
 }
@@ -250,31 +267,41 @@ public struct WatchCrownStepper: View {
     public var step: Double
     public var format: (Double) -> String
     public var color: Color
+    /// The unit after the number ("kg"), in the data colour; nil for none.
+    public var unit: String?
+    /// The hero size, for the one number a screen is about (the set being logged).
+    public var prominent: Bool
 
     public init(value: Binding<Double>, range: ClosedRange<Double>, step: Double, color: Color,
-                format: @escaping (Double) -> String) {
+                unit: String? = nil, prominent: Bool = false, format: @escaping (Double) -> String) {
         self._value = value
         self.range = range
         self.step = step
         self.color = color
+        self.unit = unit
+        self.prominent = prominent
         self.format = format
     }
 
     public var body: some View {
-        HStack {
-            Button { value = max(range.lowerBound, value - step) } label: { Image(systemName: "minus") }
-                .buttonStyle(.plain)
-                .foregroundStyle(color)
+        HStack(spacing: 4) {
+            stepButton("minus") { value = max(range.lowerBound, value - step) }
                 .accessibilityLabel(Text("-"))
-            Text(format(value))
-                .font(ForgeWatchPalette.Font.large)
-                .foregroundStyle(ForgeWatchPalette.primaryText)
-                .frame(maxWidth: .infinity)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-            Button { value = min(range.upperBound, value + step) } label: { Image(systemName: "plus") }
-                .buttonStyle(.plain)
-                .foregroundStyle(color)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(format(value))
+                    .font(prominent ? ForgeWatchPalette.Font.hero : ForgeWatchPalette.Font.large)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
+                    .contentTransition(.numericText())
+                if let unit {
+                    Text(unit)
+                        .font(ForgeWatchPalette.Font.unit)
+                        .foregroundStyle(color)
+                }
+            }
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity)
+            stepButton("plus") { value = min(range.upperBound, value + step) }
                 .accessibilityLabel(Text("+"))
         }
         #if os(watchOS)
@@ -291,6 +318,20 @@ public struct WatchCrownStepper: View {
             @unknown default: break
             }
         }
+    }
+}
+
+extension WatchCrownStepper {
+    /// A round minus or plus on the tile grey, a thumb-sized target that stays smaller than the number.
+    fileprivate func stepButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(ForgeWatchPalette.Font.label.weight(.bold))
+                .foregroundStyle(color)
+                .frame(width: 32, height: 32)
+                .background(ForgeWatchPalette.tile, in: Circle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -318,4 +359,39 @@ public extension View {
 
     /// The watch canvas: true black edge to edge.
     func watchCanvas() -> some View { background(ForgeWatchPalette.canvas.ignoresSafeArea()) }
+}
+
+/// The watch's action button: a compact capsule in the data colour, dark label on a bright fill. The
+/// action is clear without outweighing the value it acts on. `filled: false` is the quiet secondary one
+/// (reset, minus and plus beside a primary).
+public struct WatchActionButtonStyle: ButtonStyle {
+    public var color: Color
+    public var filled: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    public init(color: Color, filled: Bool = true) {
+        self.color = color
+        self.filled = filled
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ForgeWatchPalette.Font.label.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(filled ? Color.black : color)
+            .padding(.horizontal, 10)
+            .frame(minHeight: ForgeWatchPalette.Metrics.actionHeight)
+            .background(filled ? color : ForgeWatchPalette.tileRaised, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+public extension ButtonStyle where Self == WatchActionButtonStyle {
+    static func watchAction(_ color: Color, filled: Bool = true) -> WatchActionButtonStyle {
+        WatchActionButtonStyle(color: color, filled: filled)
+    }
 }

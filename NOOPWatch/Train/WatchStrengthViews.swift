@@ -55,7 +55,7 @@ struct WatchStrengthLoggerPage: View {
     private func card(_ focus: WatchStrengthSessionModel.Focus) -> some View {
         let fields = model.fields(forExercise: focus.exercise)
         let selected = fields.contains(field) ? field : (fields.first ?? .reps)
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(model.title(ofExercise: focus.exercise))
                     .font(ForgeWatchPalette.Font.label)
@@ -74,26 +74,28 @@ struct WatchStrengthLoggerPage: View {
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .lineLimit(1)
-            HStack(spacing: 4) {
-                ForEach(fields) { f in chip(f, focus: focus, selected: f == selected) }
-            }
+                .padding(.top, -4)
+            // The field being set is the screen's one big number; the Crown turns it.
             WatchCrownStepper(
                 value: Binding(get: { model.startValue(selected, at: focus) },
                                set: { model.setValue($0, for: selected, at: focus) }),
                 range: model.range(selected), step: model.step(selected), color: ForgeWatchPalette.training,
+                unit: Self.unit(selected, pounds: model.pounds), prominent: true,
                 format: { value in
                     model.value(selected, at: focus) == nil ? "–" : Self.text(selected, value)
                 })
                 .id("\(focus.exercise)-\(focus.set)-\(selected.rawValue)")
+            // The set's other fields: tap one to put it under the Crown.
+            HStack(spacing: 4) {
+                ForEach(fields) { f in chip(f, focus: focus, selected: f == selected) }
+            }
             Button {
                 model.completeCurrentSet()
             } label: {
                 Label("Set done", systemImage: "checkmark")
-                    .font(ForgeWatchPalette.Font.label)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(ForgeWatchPalette.training)
+            .buttonStyle(.watchAction(ForgeWatchPalette.training))
             .watchPrimaryHandGesture()
             .disabled(model.isPaused)
             if let last = model.lastTime(focus) {
@@ -123,21 +125,23 @@ struct WatchStrengthLoggerPage: View {
         Button {
             field = f
         } label: {
-            VStack(spacing: 0) {
+            // Value first and larger, unit after it on the same baseline: one line, so a tall card can
+            // never squeeze the number below its unit.
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(model.value(f, at: focus).map { Self.text(f, $0) } ?? "–")
                     .font(ForgeWatchPalette.Font.label)
                     .foregroundStyle(ForgeWatchPalette.primaryText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
                 Text(Self.unit(f, pounds: model.pounds))
                     .font(ForgeWatchPalette.Font.caption)
                     .foregroundStyle(selected ? ForgeWatchPalette.training : ForgeWatchPalette.secondaryText)
-                    .lineLimit(1)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 3)
-            .background(selected ? ForgeWatchPalette.tileRaised : ForgeWatchPalette.tile,
-                        in: RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner / 2, style: .continuous))
+            .padding(.vertical, 5)
+            .background(selected ? ForgeWatchPalette.tileRaised : ForgeWatchPalette.tile, in: Capsule())
+            .overlay(Capsule().strokeBorder(selected ? ForgeWatchPalette.training : .clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }
@@ -220,23 +224,26 @@ struct WatchRestView: View {
                             .font(ForgeWatchPalette.Font.label)
                             .foregroundStyle(ForgeWatchPalette.rest)
                         Text(WatchTrainFormat.clock(TimeInterval(remaining)))
-                            .font(ForgeWatchPalette.Font.large)
+                            .font(ForgeWatchPalette.Font.hero)
                             .foregroundStyle(ForgeWatchPalette.primaryText)
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.6)
+                            .contentTransition(.numericText(countsDown: true))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(4)
                 HStack(spacing: 4) {
-                    Button { model.adjustRest(by: -15) } label: { Text(verbatim: "−15") }
+                    Button { model.adjustRest(by: -15) } label: { Text(verbatim: "−15").frame(width: 34) }
+                        .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
                         .accessibilityLabel(Text("15 seconds less"))
-                    Button { model.skipRest() } label: { Text("Skip") }
-                        .tint(ForgeWatchPalette.rest)
-                        .buttonStyle(.borderedProminent)
+                    Button { model.skipRest() } label: { Text("Skip").frame(maxWidth: .infinity) }
+                        .buttonStyle(.watchAction(ForgeWatchPalette.rest))
                         .watchPrimaryHandGesture()
-                    Button { model.adjustRest(by: 15) } label: { Text(verbatim: "+15") }
+                    Button { model.adjustRest(by: 15) } label: { Text(verbatim: "+15").frame(width: 34) }
+                        .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
                         .accessibilityLabel(Text("15 seconds more"))
                 }
-                .font(ForgeWatchPalette.Font.label)
                 .watchDimmable(hides: true)
                 if let next = model.position {
                     Text("Up next: \(model.title(ofExercise: next.exercise)) · \(model.label(next))")
@@ -538,14 +545,14 @@ struct WatchStrengthFinishView: View {
                 } label: {
                     if model.isFinishing { ProgressView() } else { Text("Save workout").frame(maxWidth: .infinity) }
                 }
-                .tint(ForgeWatchPalette.training)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.watchAction(ForgeWatchPalette.training))
                 .disabled(model.isFinishing)
                 Button(role: .destructive) {
                     confirmingDiscard = true
                 } label: {
                     Text("Discard").frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.watchAction(ForgeWatchPalette.negative, filled: false))
                 .disabled(model.isFinishing)
             }
         }

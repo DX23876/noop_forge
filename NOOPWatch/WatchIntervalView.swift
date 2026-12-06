@@ -221,15 +221,14 @@ struct WatchIntervalView: View {
                       systemImage: running ? "pause.fill" : "play.fill")
                     .frame(maxWidth: .infinity)
             }
-            .tint(phaseColor)
+            .buttonStyle(.watchAction(phaseColor))
 
             Button("Reset", systemImage: "arrow.counterclockwise", action: stopAndReset)
                 .labelStyle(.iconOnly)
-                .frame(width: 48)
-                .tint(ForgeWatchPalette.tileRaised)
+                .frame(width: ForgeWatchPalette.Metrics.actionHeight)
+                .buttonStyle(.watchAction(ForgeWatchPalette.primaryText, filled: false))
                 .disabled(!started)
         }
-        .buttonStyle(.borderedProminent)
         .fixedSize(horizontal: false, vertical: true)
     }
 
