@@ -21,8 +21,10 @@ public enum WatchLinkKey {
     public static let requestLatest = "noop.requestLatest"
     /// `transferFile` metadata: which kind of file this is (`WatchFileKind`).
     public static let fileKind = "noop.fileKind"
-    /// `transferFile` metadata: the revision of the file being sent.
+    /// `transferFile` metadata: the revision of the file being sent (a completed workout: its id).
     public static let fileRevision = "noop.fileRevision"
+    /// `transferFile` metadata for a media item: the file name it is stored under on the watch.
+    public static let fileName = "noop.fileName"
 }
 
 /// What a transferred file holds.

@@ -64,17 +64,28 @@ final class EnvelopeTests: XCTestCase {
     }
 
     func testBudgetDropsTracesFirstKeepsHeadline() throws {
-        let big = Data(repeating: 0x41, count: 40_000)
+        let big = WatchStateBundle.Trace(start: Date(timeIntervalSince1970: 0), step: 60,
+                                         values: (0..<4000).map { Double($0) + 0.123456 })
         let bundle = WatchStateBundle(day: "2026-12-06", scoreSnapshot: Data("score".utf8), fitness: Data(count: 10),
-                                      stressDay: big, hrDay: big)
+                                      stressTrace: big, hrTrace: big)
         let data = try bundle.encodedWithinBudget()
         XCTAssertLessThanOrEqual(data.count, WatchStateBundle.contextBudgetBytes)
         let back = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data).payload
         // Dropping the heart-rate trace alone fits the budget; the stress trace stays.
-        XCTAssertNil(back.hrDay)
-        XCTAssertNotNil(back.stressDay)
+        XCTAssertNil(back.hrTrace)
+        XCTAssertNotNil(back.stressTrace)
         XCTAssertEqual(back.scoreSnapshot, Data("score".utf8))
         XCTAssertNotNil(back.fitness)
+    }
+
+    func testTraceThinning() {
+        let t = WatchStateBundle.Trace(start: Date(timeIntervalSince1970: 0), step: 60,
+                                       values: [1, 3, nil, nil, 5, nil])
+        let thin = t.thinned(to: 3)
+        XCTAssertEqual(thin.values, [2, nil, 5])
+        XCTAssertEqual(thin.step, 120)
+        XCTAssertEqual(thin.lastValue, 5)
+        XCTAssertEqual(t.thinned(to: 10), t)
     }
 
     func testZones() {

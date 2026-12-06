@@ -372,6 +372,8 @@ struct WatchWorkoutView: View {
 // is invented: a metric stays nil until its first real sample lands and the UI renders a dash for nil.
 @Observable
 final class WatchWorkoutSession: NSObject {
+    /// The one session, so the app delegate can hand it a recovered or phone-started workout.
+    static let shared = WatchWorkoutSession()
 
     /// Where we are in the lifecycle. The view switches its whole layout on this.
     enum Phase: Equatable {

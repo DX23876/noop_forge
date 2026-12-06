@@ -4,10 +4,41 @@ import Foundation
 /// The watch never computes a score; it draws these numbers (or "needs more data") and nothing else.
 ///
 /// The widget snapshots the phone already publishes for its own widgets travel as their encoded JSON
-/// (`scoreSnapshot`, `fitness`, `goals`, `stressDay`, `hrDay`), so the watch decodes the very same types
-/// and the same builder feeds both. Everything else is a small struct of its own.
+/// (`scoreSnapshot` = `WatchScoreSnapshot`, `fitness` = `FitnessWidgetSnapshot`, `goals` =
+/// `GoalWidgetSnapshot`), so the watch decodes the very same types and the same builder feeds both.
+/// Everything else is a small struct of its own.
 public struct WatchStateBundle: Codable, Equatable, Sendable {
     public static let kind = "bundle"
+
+    /// An evenly spaced series for a day chart (stress, heart rate): value i belongs to
+    /// `start + i * step`; nil is a gap. The phone thins it to at most `maxPoints` before sending.
+    public struct Trace: Codable, Equatable, Sendable {
+        public static let maxPoints = 96
+        public var start: Date
+        public var step: TimeInterval
+        public var values: [Double?]
+        public init(start: Date, step: TimeInterval, values: [Double?]) {
+            self.start = start
+            self.step = step
+            self.values = values
+        }
+
+        /// Averages neighbouring values so at most `limit` points remain; gaps stay gaps.
+        public func thinned(to limit: Int = Trace.maxPoints) -> Trace {
+            guard limit > 0, values.count > limit else { return self }
+            let factor = Int((Double(values.count) / Double(limit)).rounded(.up))
+            var out: [Double?] = []
+            var i = 0
+            while i < values.count {
+                let chunk = values[i..<min(i + factor, values.count)].compactMap { $0 }
+                out.append(chunk.isEmpty ? nil : chunk.reduce(0, +) / Double(chunk.count))
+                i += factor
+            }
+            return Trace(start: start, step: step * Double(factor), values: out)
+        }
+
+        public var lastValue: Double? { values.last(where: { $0 != nil }) ?? nil }
+    }
 
     /// One score day for the 7-day trend strip.
     public struct TrendDay: Codable, Equatable, Sendable {
@@ -234,8 +265,8 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
     public var scoreSnapshot: Data?
     public var fitness: Data?
     public var goals: Data?
-    public var stressDay: Data?
-    public var hrDay: Data?
+    public var stressTrace: Trace?
+    public var hrTrace: Trace?
 
     public var trend: [TrendDay]
     public var chargeDrivers: [ChargeDriver]
@@ -260,7 +291,7 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
     public var appliedWriteIds: [UUID]
 
     public init(day: String, generatedAt: Date = Date(), scoreSnapshot: Data? = nil, fitness: Data? = nil,
-                goals: Data? = nil, stressDay: Data? = nil, hrDay: Data? = nil, trend: [TrendDay] = [],
+                goals: Data? = nil, stressTrace: Trace? = nil, hrTrace: Trace? = nil, trend: [TrendDay] = [],
                 chargeDrivers: [ChargeDriver] = [], sleepNight: SleepNight? = nil, hydration: Hydration? = nil,
                 caffeine: Caffeine? = nil, mood: Int? = nil, activityStatusId: String? = nil,
                 momentum: Momentum? = nil, energy: Energy? = nil, nextSession: NextSession? = nil,
@@ -272,8 +303,8 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
         self.scoreSnapshot = scoreSnapshot
         self.fitness = fitness
         self.goals = goals
-        self.stressDay = stressDay
-        self.hrDay = hrDay
+        self.stressTrace = stressTrace
+        self.hrTrace = hrTrace
         self.trend = trend
         self.chargeDrivers = chargeDrivers
         self.sleepNight = sleepNight
@@ -302,8 +333,8 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
     public func encodedWithinBudget(_ budget: Int = WatchStateBundle.contextBudgetBytes) throws -> Data {
         var copy = self
         let reductions: [(inout WatchStateBundle) -> Void] = [
-            { $0.hrDay = nil },
-            { $0.stressDay = nil },
+            { $0.hrTrace = nil },
+            { $0.stressTrace = nil },
             { $0.sleepNight?.segments = [] },
             { $0.fitness = nil },
             { $0.appliedWriteIds = Array($0.appliedWriteIds.suffix(50)) },
