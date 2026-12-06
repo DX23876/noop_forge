@@ -283,8 +283,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 ForgeLogChoice.CoachWrite, ForgeLogChoice.CoachSpeak -> selectTab(ForgeTab.Coach)
                 ForgeLogChoice.CoachPhoto -> coachPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
                     androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
-                // Logging is for what already happened; a live session starts from the Training tab.
+                // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
                 ForgeLogChoice.Workout -> addingWorkout = true
+                ForgeLogChoice.StartWorkout -> if (viewModel.activeWorkout.value != null) liveWorkout = true else startWorkout = true
                 ForgeLogChoice.Weight -> more.push(MoreRoute.Dest(MoreDest.Weight))
                 ForgeLogChoice.Status -> settingStatus = true
                 ForgeLogChoice.Journal -> more.push(MoreRoute.Dest(MoreDest.Journal))
@@ -454,9 +455,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             // morning's suggestion, the widgets, then the day as a time rail. One Today, whatever the dashboard style.
             NewDesignHeader(shown, isToday = shown == today, backfilling = viewModel.live.collectAsState().value.backfilling,
                             onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }, onQuickActions = { logOpen = true },
-                            onWorkout = { if (viewModel.activeWorkout.value != null) liveWorkout = true else startWorkout = true },
-                            workoutRunning = viewModel.activeWorkout.collectAsState().value != null,
-                            onCustomize = { editingWidgets = true }, viewModel = viewModel,
+                            viewModel = viewModel,
                             onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
                             unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true },
                             onDate = if (shown == today) ({ timelineRequest += 1; scope.launch { timelineAnchor.bringIntoView() } }) else null)
@@ -655,7 +654,7 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
  */
 @Composable
 private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
-                            onQuickActions: () -> Unit, onWorkout: () -> Unit, workoutRunning: Boolean, onCustomize: () -> Unit,
+                            onQuickActions: () -> Unit,
                             viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
                             onUpdates: () -> Unit = {}, onDate: (() -> Unit)? = null) {
     val locale = Locale.getDefault()
@@ -669,17 +668,12 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
                      style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, shadow = sceneShadow), color = Forge.sceneInk.text,
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // As iOS's `addMenu`: start (or return to) a workout, add an entry, customise Today behind one plus. The
-            // coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
+            // As iOS's `addMenu`: the plus opens the Add entry sheet at once (owner 2026-12-06), whose first entry starts
+            // a workout. The coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
             TodayHeaderButtons(onProfile, onQuickActions, viewModel = viewModel, onBattery = onBattery,
                                coach = { ForgeHeaderCoachButton("today", date.toString()) },
-                               bell = { ForgeHeaderBellButton(unreadUpdates, onUpdates) }) { close ->
-                ForgeMenuItem(stringResource(if (workoutRunning) R.string.forge_log_back_to_workout else R.string.forge_qa_start_workout),
-                              Icons.AutoMirrored.Rounded.DirectionsRun) { close(); onWorkout() }
-                ForgeMenuItem(stringResource(R.string.forge_log_add_entry), Icons.Rounded.EditNote) { close(); onQuickActions() }
-                HorizontalDivider(color = Forge.colors.divider)
-                ForgeMenuItem(stringResource(R.string.forge_lay_customize_today), Icons.Rounded.GridView) { close(); onCustomize() }
-            }
+                               bell = { ForgeHeaderBellButton(unreadUpdates, onUpdates) },
+                               quickLabelRes = R.string.forge_log_add_entry)
         }
         // The date with the wearer's status on its own line under the title row: beside the header's buttons the
         // chip was cut to "Ak" on a phone (design review 2026-11-28).

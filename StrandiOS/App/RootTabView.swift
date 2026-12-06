@@ -1050,8 +1050,11 @@ struct RootTabView: View {
                 Task {
                     await coach.sendPhoto(png, question: String(localized: "Here is a photo I want to log, such as a meal or a workout screen. Say what you see and what I could log from it. Mark any estimate as an estimate and do not log anything yourself."))
                 }
-            // Logging is for what already happened; a live session starts from the Training tab.
+            // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
             case .workout: withAnimation(Self.sheetEase) { quickAction = .addWorkout }
+            case .startWorkout:
+                if model.activeWorkout != nil { session.present() }
+                else { withAnimation(Self.sheetEase) { quickAction = .workout } }
             case .status: withAnimation(Self.sheetEase) { quickAction = .activityStatus }
             case .journal: withAnimation(Self.sheetEase) { quickAction = .journal }
             case .breathe: withAnimation(Self.sheetEase) { quickAction = .breathe }

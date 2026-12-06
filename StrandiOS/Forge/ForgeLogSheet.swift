@@ -11,6 +11,8 @@ enum ForgeLogChoice: Hashable {
     /// A photo for the coach to read (PNG, base64), when the provider can read one.
     case coachPhoto(String)
     case workout, weight, journal, drink, energy, sleep, labMarkers, breathe, liveHeartRate
+    /// A live session now, or back to the one running; `workout` adds one that already happened.
+    case startWorkout
     /// The wearer's own day status: active, sick, injured or on a break.
     case status
 }
@@ -43,6 +45,7 @@ struct ForgeLogSheet: View {
     /// paired markers); mood and medication open the journal, where both are logged.
     private var direct: [Item] {
         [
+            Item(id: "startWorkout", choice: .startWorkout, title: String(localized: "Start workout"), systemImage: "figure.run", tint: ForgeColor.effort),
             Item(id: "workout", choice: .workout, title: String(localized: "Add workout"), systemImage: "figure.walk", tint: ForgeColor.effort),
             Item(id: "weight", choice: .weight, title: String(localized: "Weight"), systemImage: "figure.stand", tint: .pink),
             Item(id: "status", choice: .status, title: String(localized: "Status"), systemImage: "bolt.fill", tint: ForgeColor.charge),

@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Accessibility
@@ -63,7 +64,7 @@ import com.noop.R
  * already exists, so the sheet only gathers the entry points. The coach's Photo shows only while its provider reads
  * images, as on iOS.
  */
-enum class ForgeLogChoice { CoachWrite, CoachSpeak, CoachPhoto, Workout, Weight, Status, Journal, Drink, Food, Sleep, LabMarkers, Breathe, LiveHeartRate }
+enum class ForgeLogChoice { CoachWrite, CoachSpeak, CoachPhoto, StartWorkout, Workout, Weight, Status, Journal, Drink, Food, Sleep, LabMarkers, Breathe, LiveHeartRate }
 
 /** [id] is what the sheet remembers as the entry picked last (iOS `forge.logSheet.lastItem`); stable across languages. */
 private class LogItem(val id: String, val choice: ForgeLogChoice, val title: Int, val icon: ImageVector, val tint: Color)
@@ -96,6 +97,7 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
         if (waterOn && repo != null) waterMl = runCatching { com.noop.analytics.HydrationStore.total(repo) }.getOrNull()
     }
     val direct = listOf(
+        LogItem("startWorkout", ForgeLogChoice.StartWorkout, R.string.forge_qa_start_workout, Icons.AutoMirrored.Rounded.DirectionsRun, colors.effort),
         LogItem("workout", ForgeLogChoice.Workout, R.string.forge_log_add_workout, Icons.AutoMirrored.Rounded.DirectionsWalk, colors.effort),
         LogItem("weight", ForgeLogChoice.Weight, R.string.forge_log_weight, Icons.Rounded.Accessibility, ForgeTokens.Color.systemPink.resolve()),
         LogItem("status", ForgeLogChoice.Status, R.string.forge_log_status, Icons.Rounded.Bolt, colors.charge),

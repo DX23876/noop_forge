@@ -335,27 +335,13 @@ struct ForgeTodayView: View {
         backToTop += 1
     }
 
-    /// Start and Add entry behind one plus beside the battery, so the rings have the page to themselves.
-    /// Customize Today sits there too, for a page with no tile to hold.
+    /// The plus opens the Add entry sheet at once (owner 2026-12-06). Starting a workout is its first entry; Today's
+    /// tiles are changed by holding one, from the guide or from the tour.
     private var addMenu: some View {
-        Menu {
-            Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onWorkout() }) {
-                if model?.activeWorkout != nil {
-                    Label("Back to workout", systemImage: "figure.run")
-                } else {
-                    Label("Start workout", systemImage: "figure.run")
-                }
-            }
-            Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() }) {
-                Label("Add entry", systemImage: "square.and.pencil")
-            }
-            Divider()
-            Button { startEditingWidgets() } label: { Label("Customize Today", systemImage: "square.grid.2x2") }
-        } label: {
+        Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() }) {
             ForgeHeaderIcon(symbol: "plus", prominent: true)
         }
-        .menuOrder(.fixed)
-        .accessibilityLabel(Text("Add"))
+        .accessibilityLabel(Text("Add entry"))
     }
 
     // MARK: - Hero
