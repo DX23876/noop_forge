@@ -4419,7 +4419,7 @@
     <string name="forge_ecg_other">Другое измерение: %1$s</string>
     <string name="forge_ecg_first_short">Это</string>
     <string name="forge_ecg_second_short">Другое</string>
-    <string name="forge_ecg_compare_note">Оба удара показаны в одном масштабе. Пульс и RMSSD меняются каждую минуту. Остальные строки должны быть близки, если оба измерения хорошие.</string>
+    <string name="forge_ecg_compare_note">Оба удара показаны в одном масштабе. Пульс и разброс между ударами меняются от момента к моменту. Остальные строки должны быть близки, если оба измерения хорошие.</string>
     <string name="forge_ecg_delete_failed">Не удалось удалить измерение.</string>
     <string name="forge_ecg_report_note">NOOP не является медицинским изделием. Эти числа — оценки, а не диагноз.</string>
     <string name="forge_ecg_capture_title">Запись ЭКГ WHOOP MG (экспериментально)</string>
@@ -5803,7 +5803,6 @@
     <string name="forge_sl_shaped">Что повлияло на ночь</string>
     <string name="forge_sl_hours_need">Часы против потребности</string>
     <string name="forge_sl_efficiency">Эффективность</string>
-    <string name="forge_sl_restorative">Восстанавливающий</string>
     <string name="forge_sl_steadiness">Регулярность</string>
     <string name="forge_sl_restorative">Восстанавливающий сон</string>
     <string name="forge_sl_breathing">Частота дыхания</string>
@@ -8595,7 +8594,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_cy_context_irregular">Нерегулярный цикл</string>
     <string name="forge_cy_coach_consent">Сообщать коучу фазу цикла</string>
     <string name="forge_cy_coach_consent_detail">По умолчанию выключено. Фаза передаётся вместе с вопросом поставщику ИИ вашего коуча.</string>
-    <string name="illness_probably_cycle">Вероятно, это ваш цикл. Ваш собственный подъём во второй половине цикла объясняет часть этих сигналов.</string>
+    <string name="illness_probably_cycle">Вероятно, это ваш цикл. Ваш собственный подъём во второй половине цикла совпадает с частью этих сигналов.</string>
     <string name="forge_vo2_no_measurement">Пока нет измерения</string>
     <string name="forge_in_clear_pattern">Чёткая закономерность</string>
     <string name="forge_in_still_exploring">Пока неясно</string>

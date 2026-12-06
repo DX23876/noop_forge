@@ -4552,7 +4552,7 @@
     <string name="forge_ecg_other">Other reading: %1$s</string>
     <string name="forge_ecg_first_short">This</string>
     <string name="forge_ecg_second_short">Other</string>
-    <string name="forge_ecg_compare_note">Both beats are drawn on the same scale. Heart rate and RMSSD change from moment to moment. The other rows should be close when both readings are good.</string>
+    <string name="forge_ecg_compare_note">Both beats are drawn on the same scale. Heart rate and how much the beats vary change from moment to moment. The other rows should be close when both readings are good.</string>
     <string name="forge_ecg_delete_failed">The reading could not be deleted.</string>
     <string name="forge_ecg_report_note">NOOP is not a medical device. These numbers are estimates and no diagnosis.</string>
     <string name="forge_ecg_capture_title">WHOOP MG ECG capture (experimental)</string>
@@ -5887,7 +5887,6 @@
     <string name="forge_sl_shaped">What shaped the night</string>
     <string name="forge_sl_hours_need">Hours against need</string>
     <string name="forge_sl_efficiency">Efficiency</string>
-    <string name="forge_sl_restorative">Restorative</string>
     <string name="forge_sl_steadiness">Steadiness</string>
     <string name="forge_sl_restorative">Restorative sleep</string>
     <string name="forge_sl_breathing">Breathing rate</string>
@@ -8609,7 +8608,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_cy_context_irregular">Irregular cycle</string>
     <string name="forge_cy_coach_consent">Share my cycle phase with the coach</string>
     <string name="forge_cy_coach_consent_detail">Off by default. The phase goes to your coach\'s AI provider with your question.</string>
-    <string name="illness_probably_cycle">Probably your cycle. Your own rise in the second half of the cycle explains part of these signals.</string>
+    <string name="illness_probably_cycle">Probably your cycle. Your own rise in the second half of the cycle goes with part of these signals.</string>
     <string name="forge_vo2_no_measurement">No measurement yet</string>
     <string name="forge_in_clear_pattern">Clear pattern</string>
     <string name="forge_in_still_exploring">Still exploring</string>

@@ -4534,7 +4534,7 @@
     <string name="forge_ecg_other">Inny pomiar: %1$s</string>
     <string name="forge_ecg_first_short">Ten</string>
     <string name="forge_ecg_second_short">Inny</string>
-    <string name="forge_ecg_compare_note">Oba uderzenia są narysowane w tej samej skali. Tętno i RMSSD zmieniają się z chwili na chwilę. Pozostałe wiersze powinny być zbliżone, jeśli oba pomiary są dobre.</string>
+    <string name="forge_ecg_compare_note">Oba uderzenia są narysowane w tej samej skali. Tętno i zmienność między uderzeniami zmieniają się z chwili na chwilę. Pozostałe wiersze powinny być zbliżone, jeśli oba pomiary są dobre.</string>
     <string name="forge_ecg_delete_failed">Nie udało się usunąć pomiaru.</string>
     <string name="forge_ecg_report_note">NOOP nie jest wyrobem medycznym. Te liczby to szacunki, a nie diagnoza.</string>
     <string name="forge_ecg_capture_title">Przechwytywanie WHOOP MG ECG (eksperymentalne)</string>
@@ -5844,7 +5844,6 @@
     <string name="forge_sl_shaped">Co ukształtowało noc</string>
     <string name="forge_sl_hours_need">Godziny wobec potrzeby</string>
     <string name="forge_sl_efficiency">Efektywność</string>
-    <string name="forge_sl_restorative">Regenerujący</string>
     <string name="forge_sl_steadiness">Regularność</string>
     <string name="forge_sl_restorative">Sen regenerujący</string>
     <string name="forge_sl_breathing">Częstość oddechów</string>
@@ -8635,7 +8634,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_cy_context_irregular">Nieregularny cykl</string>
     <string name="forge_cy_coach_consent">Udostępniaj fazę cyklu coachowi</string>
     <string name="forge_cy_coach_consent_detail">Domyślnie wyłączone. Faza trafia razem z pytaniem do dostawcy AI twojego coacha.</string>
-    <string name="illness_probably_cycle">Prawdopodobnie twój cykl. Twój własny wzrost w drugiej połowie cyklu wyjaśnia część tych sygnałów.</string>
+    <string name="illness_probably_cycle">Prawdopodobnie twój cykl. Twój własny wzrost w drugiej połowie cyklu idzie w parze z częścią tych sygnałów.</string>
     <string name="forge_vo2_no_measurement">Brak pomiaru</string>
     <string name="forge_in_clear_pattern">Wyraźny wzorzec</string>
     <string name="forge_in_still_exploring">Jeszcze niepewne</string>

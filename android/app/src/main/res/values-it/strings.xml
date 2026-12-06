@@ -4483,7 +4483,7 @@
     <string name="forge_ecg_other">Altra misurazione: %1$s</string>
     <string name="forge_ecg_first_short">Questa</string>
     <string name="forge_ecg_second_short">Altro</string>
-    <string name="forge_ecg_compare_note">Entrambi i battiti sono disegnati sulla stessa scala. La frequenza cardiaca e l\'RMSSD cambiano da un momento all\'altro. Le altre righe dovrebbero essere vicine se entrambe le misurazioni sono buone.</string>
+    <string name="forge_ecg_compare_note">Entrambi i battiti sono disegnati sulla stessa scala. La frequenza cardiaca e quanto variano i battiti cambiano da un momento all\'altro. Le altre righe dovrebbero essere vicine se entrambe le misurazioni sono buone.</string>
     <string name="forge_ecg_delete_failed">Impossibile eliminare la misurazione.</string>
     <string name="forge_ecg_report_note">NOOP non è un dispositivo medico. Questi numeri sono stime e non una diagnosi.</string>
     <string name="forge_ecg_capture_title">Acquisizione ECG WHOOP MG (sperimentale)</string>
@@ -5785,7 +5785,6 @@
     <string name="forge_sl_shaped">Cosa ha segnato la notte</string>
     <string name="forge_sl_hours_need">Ore rispetto al fabbisogno</string>
     <string name="forge_sl_efficiency">Efficienza</string>
-    <string name="forge_sl_restorative">Rigenerante</string>
     <string name="forge_sl_steadiness">Regolarità</string>
     <string name="forge_sl_restorative">Sonno ristoratore</string>
     <string name="forge_sl_breathing">Frequenza respiratoria</string>
@@ -8535,7 +8534,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_cy_context_irregular">Ciclo irregolare</string>
     <string name="forge_cy_coach_consent">Condividi la fase del ciclo con il coach</string>
     <string name="forge_cy_coach_consent_detail">Disattivato di default. La fase viene inviata con la tua domanda al fornitore di IA del coach.</string>
-    <string name="illness_probably_cycle">Probabilmente il tuo ciclo. Il tuo aumento nella seconda metà del ciclo spiega parte di questi segnali.</string>
+    <string name="illness_probably_cycle">Probabilmente il tuo ciclo. Il tuo aumento nella seconda metà del ciclo si accompagna a parte di questi segnali.</string>
     <string name="forge_vo2_no_measurement">Ancora nessuna misurazione</string>
     <string name="forge_in_clear_pattern">Schema chiaro</string>
     <string name="forge_in_still_exploring">Ancora da capire</string>

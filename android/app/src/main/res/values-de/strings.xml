@@ -4527,7 +4527,7 @@
     <string name="forge_ecg_other">Andere Messung: %1$s</string>
     <string name="forge_ecg_first_short">Diese</string>
     <string name="forge_ecg_second_short">Sonstiges</string>
-    <string name="forge_ecg_compare_note">Beide Schläge sind im selben Maßstab gezeichnet. Puls und RMSSD ändern sich von Moment zu Moment. Die anderen Zeilen sollten nah beieinander liegen, wenn beide Messungen gut sind.</string>
+    <string name="forge_ecg_compare_note">Beide Schläge sind im selben Maßstab gezeichnet. Puls und die Schwankung zwischen den Schlägen ändern sich von Moment zu Moment. Die anderen Zeilen sollten nah beieinander liegen, wenn beide Messungen gut sind.</string>
     <string name="forge_ecg_delete_failed">Die Messung konnte nicht gelöscht werden.</string>
     <string name="forge_ecg_report_note">NOOP ist kein Medizinprodukt. Diese Zahlen sind Schätzungen und keine Diagnose.</string>
     <string name="forge_ecg_capture_title">WHOOP MG EKG-Aufzeichnung (experimentell)</string>
@@ -5832,7 +5832,6 @@
     <string name="forge_sl_shaped">Was die Nacht geprägt hat</string>
     <string name="forge_sl_hours_need">Stunden gegen Bedarf</string>
     <string name="forge_sl_efficiency">Effizienz</string>
-    <string name="forge_sl_restorative">Erholsam</string>
     <string name="forge_sl_steadiness">Regelmäßigkeit</string>
     <string name="forge_sl_restorative">Erholsamer Schlaf</string>
     <string name="forge_sl_breathing">Atemfrequenz</string>
@@ -8582,7 +8581,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_cy_context_irregular">Unregelmäßiger Zyklus</string>
     <string name="forge_cy_coach_consent">Zyklusphase mit dem Coach teilen</string>
     <string name="forge_cy_coach_consent_detail">Standardmäßig aus. Die Phase geht mit deiner Frage an den KI-Anbieter deines Coaches.</string>
-    <string name="illness_probably_cycle">Wahrscheinlich dein Zyklus. Dein eigener Anstieg in der zweiten Zyklushälfte erklärt einen Teil dieser Signale.</string>
+    <string name="illness_probably_cycle">Wahrscheinlich dein Zyklus. Dein eigener Anstieg in der zweiten Zyklushälfte passt zu einem Teil dieser Signale.</string>
     <string name="forge_vo2_no_measurement">Noch keine Messung</string>
     <string name="forge_in_clear_pattern">Klares Muster</string>
     <string name="forge_in_still_exploring">Noch unsicher</string>

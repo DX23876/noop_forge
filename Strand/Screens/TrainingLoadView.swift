@@ -604,7 +604,7 @@ struct TrainingLoadView: View {
                     Button { openSummary = .session } label: {
                         ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.forgeTrainingAccent,
                                      title: String(localized: "Session load"),
-                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from effort times minutes, last seven days"),
+                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from how hard and how long you trained, last seven days"),
                                      showsChevron: true) { EmptyView() }
                     }
                     .buttonStyle(LiquidPressStyle())

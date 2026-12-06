@@ -4473,7 +4473,7 @@
     <string name="forge_ecg_other">另一次测量：%1$s</string>
     <string name="forge_ecg_first_short">本次</string>
     <string name="forge_ecg_second_short">其他</string>
-    <string name="forge_ecg_compare_note">两次心跳按相同比例绘制。心率和 RMSSD 随时变化。如果两次测量都良好，其他各行应当接近。</string>
+    <string name="forge_ecg_compare_note">两次心跳按相同比例绘制。心率和心跳间的波动随时变化。如果两次测量都良好，其他各行应当接近。</string>
     <string name="forge_ecg_delete_failed">无法删除该测量。</string>
     <string name="forge_ecg_report_note">NOOP 不是医疗器械。这些数值是估算，并非诊断。</string>
     <string name="forge_ecg_capture_title">WHOOP MG 心电图采集（实验性）</string>
@@ -5772,7 +5772,6 @@
     <string name="forge_sl_shaped">影响这一夜的因素</string>
     <string name="forge_sl_hours_need">时长与需求对比</string>
     <string name="forge_sl_efficiency">效率</string>
-    <string name="forge_sl_restorative">修复性</string>
     <string name="forge_sl_steadiness">规律性</string>
     <string name="forge_sl_restorative">恢复性睡眠</string>
     <string name="forge_sl_breathing">呼吸频率</string>
@@ -8498,7 +8497,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_cy_context_irregular">周期不规律</string>
     <string name="forge_cy_coach_consent">与教练分享我的周期阶段</string>
     <string name="forge_cy_coach_consent_detail">默认关闭。周期阶段会随你的问题发送给教练的 AI 服务商。</string>
-    <string name="illness_probably_cycle">可能是你的周期。你在周期后半段自身的上升解释了这些信号的一部分。</string>
+    <string name="illness_probably_cycle">可能是你的周期。你在周期后半段自身的上升与这些信号的一部分相伴出现。</string>
     <string name="forge_vo2_no_measurement">尚无测量</string>
     <string name="forge_in_clear_pattern">规律明显</string>
     <string name="forge_in_still_exploring">仍在观察</string>

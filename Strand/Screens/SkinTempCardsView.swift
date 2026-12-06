@@ -868,7 +868,7 @@ struct HeadsUpCard: View {
 
     /// The note beside a reading the cycle explains, on the card and in the notification.
     static var probablyCycle: String {
-        String(localized: "Probably your cycle. Your own rise in the second half of the cycle explains part of these signals.")
+        String(localized: "Probably your cycle. Your own rise in the second half of the cycle goes with part of these signals.")
     }
 
     private func whyRow(label: LocalizedStringKey, values: [String], tint: Color) -> some View {

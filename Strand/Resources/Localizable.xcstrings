@@ -1985,66 +1985,66 @@
         }
       }
     },
-    "%lld points from effort times minutes, last seven days" : {
+    "%lld points from how hard and how long you trained, last seven days" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld points from effort times minutes, last seven days"
+            "value" : "%lld points from how hard and how long you trained, last seven days"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Punkte aus Anstrengung mal Minuten, letzte sieben Tage"
+            "value" : "%lld Punkte aus Härte und Dauer deines Trainings, letzte sieben Tage"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld puntos de esfuerzo por minutos, últimos siete días"
+            "value" : "%lld puntos según lo duro y lo largo que entrenaste, últimos siete días"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld points d'effort fois minutes, sept derniers jours"
+            "value" : "%lld points selon l'intensité et la durée de tes séances, sept derniers jours"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld punti da sforzo per minuti, ultimi sette giorni"
+            "value" : "%lld punti in base a quanto duro e quanto a lungo ti sei allenato, ultimi sette giorni"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pkt z wysiłku razy minuty, ostatnie siedem dni"
+            "value" : "%lld pkt z intensywności i długości treningów, ostatnie siedem dni"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pontos de esforço vezes minutos, últimos sete dias"
+            "value" : "%lld pontos pela intensidade e duração do treino, últimos sete dias"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld баллов: усилие на минуты, последние семь дней"
+            "value" : "%lld баллов по тяжести и длительности тренировок, последние семь дней"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 分（用力程度乘以分钟），最近七天"
+            "value" : "%lld 分（按训练强度和时长），最近七天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 分（用力程度乘以分鐘），最近七天"
+            "value" : "%lld 分（按訓練強度和時長），最近七天"
           }
         }
       }
@@ -4153,66 +4153,66 @@
         }
       }
     },
-    "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. After a week without a session you repeat the stage. After two weeks you go back two stages. Now and then a week is lighter so your body can catch up." : {
+    "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. A week without a session repeats the stage, two weeks go back two stages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. After a week without a session you repeat the stage. After two weeks you go back two stages. Now and then a week is lighter so your body can catch up."
+            "value" : "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. A week without a session repeats the stage, two weeks go back two stages."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach zwei Einheiten, die sich gut angefühlt haben, legt die nächste Stufe ein wenig drauf. Eine Einheit mit Schmerzen zählt nicht. Nach einer Woche ohne Einheit wiederholst du die Stufe. Nach zwei Wochen gehst du zwei Stufen zurück. Ab und zu ist eine Woche leichter, damit dein Körper nachkommt."
+            "value" : "Nach zwei Einheiten, die sich gut angefühlt haben, legt die nächste Stufe ein wenig drauf. Eine Einheit mit Schmerzen zählt nicht. Eine Woche ohne Einheit wiederholt die Stufe, zwei Wochen gehen zwei Stufen zurück."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tras dos sesiones que se sintieron bien, la siguiente etapa añade un poco más. Una sesión con dolor no cuenta. Tras una semana sin sesión repites la etapa. Tras dos semanas retrocedes dos etapas. De vez en cuando una semana es más ligera para que tu cuerpo se ponga al día."
+            "value" : "Tras dos sesiones que se sintieron bien, la siguiente etapa añade un poco más. Una sesión con dolor no cuenta. Una semana sin sesión repite la etapa; dos semanas retroceden dos etapas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après deux séances qui se sont bien passées, le palier suivant en ajoute un peu. Une séance douloureuse ne compte pas. Après une semaine sans séance, tu refais le palier. Après deux semaines, tu recules de deux paliers. De temps en temps, une semaine est plus légère pour que ton corps récupère."
+            "value" : "Après deux séances qui se sont bien passées, le palier suivant en ajoute un peu. Une séance douloureuse ne compte pas. Une semaine sans séance refait le palier, deux semaines reculent de deux paliers."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo due sedute andate bene, il livello successivo aggiunge un po'. Una seduta con dolore non conta. Dopo una settimana senza sedute ripeti il livello. Dopo due settimane torni indietro di due livelli. Ogni tanto una settimana è più leggera, così il corpo recupera."
+            "value" : "Dopo due sedute andate bene, il livello successivo aggiunge un po'. Una seduta con dolore non conta. Una settimana senza sedute ripete il livello, due settimane tornano indietro di due livelli."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po dwóch sesjach, które poszły dobrze, kolejny etap dodaje trochę więcej. Sesja, która bolała, się nie liczy. Po tygodniu bez sesji powtarzasz etap. Po dwóch tygodniach cofasz się o dwa etapy. Co jakiś czas tydzień jest lżejszy, żeby ciało nadążyło."
+            "value" : "Po dwóch sesjach, które poszły dobrze, kolejny etap dodaje trochę więcej. Sesja, która bolała, się nie liczy. Tydzień bez sesji powtarza etap, dwa tygodnie cofają o dwa etapy."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depois de duas sessões que correram bem, a etapa seguinte acrescenta um pouco mais. Uma sessão com dor não conta. Depois de uma semana sem sessão, repetes a etapa. Depois de duas semanas, recuas duas etapas. De vez em quando uma semana é mais leve para o corpo recuperar."
+            "value" : "Depois de duas sessões que correram bem, a etapa seguinte acrescenta um pouco mais. Uma sessão com dor não conta. Uma semana sem sessão repete a etapa; duas semanas recuam duas etapas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После двух занятий, которые прошли хорошо, следующая ступень добавляет немного больше. Занятие с болью не засчитывается. После недели без занятий ты повторяешь ступень. После двух недель возвращаешься на две ступени назад. Время от времени неделя легче, чтобы тело успевало восстановиться."
+            "value" : "После двух занятий, которые прошли хорошо, следующая ступень добавляет немного больше. Занятие с болью не засчитывается. Неделя без занятий повторяет ступень, две недели возвращают на две ступени назад."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "两次感觉良好的训练后，下一阶段会稍微增加一点。疼痛的训练不计入。一周没有训练就重复当前阶段。两周没有训练就退回两个阶段。偶尔会有较轻松的一周，让身体跟上。"
+            "value" : "两次感觉良好的训练后，下一阶段会稍微增加一点。疼痛的训练不计入。一周没有训练就重复当前阶段，两周则退回两个阶段。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "兩次感覺良好的訓練後，下一階段會稍微增加一點。疼痛的訓練不計入。一週沒有訓練就重複目前階段。兩週沒有訓練就退回兩個階段。偶爾會有較輕鬆的一週，讓身體跟上。"
+            "value" : "兩次感覺良好的訓練後，下一階段會稍微增加一點。疼痛的訓練不計入。一週沒有訓練就重複目前階段，兩週則退回兩個階段。"
           }
         }
       }
@@ -5619,60 +5619,60 @@
         }
       }
     },
-    "Both beats are drawn on the same scale. Heart rate and RMSSD change from moment to moment. The other rows should be close when both readings are good." : {
+    "Both beats are drawn on the same scale. Heart rate and how much the beats vary change from moment to moment. The other rows should be close when both readings are good." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beide Schläge sind im selben Maßstab gezeichnet. Puls und RMSSD ändern sich von Moment zu Moment. Die anderen Zeilen sollten nah beieinander liegen, wenn beide Messungen gut sind."
+            "value" : "Beide Schläge sind im selben Maßstab gezeichnet. Puls und die Schwankung zwischen den Schlägen ändern sich von Moment zu Moment. Die anderen Zeilen sollten nah beieinander liegen, wenn beide Messungen gut sind."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambos latidos están dibujados a la misma escala. La frecuencia cardíaca y el RMSSD cambian de un momento a otro. Las demás filas deberían parecerse si ambas lecturas son buenas."
+            "value" : "Ambos latidos están dibujados a la misma escala. La frecuencia cardíaca y cuánto varían los latidos cambian de un momento a otro. Las demás filas deberían parecerse si ambas lecturas son buenas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les deux battements sont tracés à la même échelle. La fréquence cardiaque et le RMSSD changent d'un instant à l'autre. Les autres lignes devraient être proches si les deux mesures sont bonnes."
+            "value" : "Les deux battements sont tracés à la même échelle. La fréquence cardiaque et la variation entre les battements changent d'un instant à l'autre. Les autres lignes devraient être proches si les deux mesures sont bonnes."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entrambi i battiti sono disegnati sulla stessa scala. La frequenza cardiaca e l'RMSSD cambiano da un momento all'altro. Le altre righe dovrebbero essere vicine se entrambe le misurazioni sono buone."
+            "value" : "Entrambi i battiti sono disegnati sulla stessa scala. La frequenza cardiaca e quanto variano i battiti cambiano da un momento all'altro. Le altre righe dovrebbero essere vicine se entrambe le misurazioni sono buone."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oba uderzenia są narysowane w tej samej skali. Tętno i RMSSD zmieniają się z chwili na chwilę. Pozostałe wiersze powinny być zbliżone, jeśli oba pomiary są dobre."
+            "value" : "Oba uderzenia są narysowane w tej samej skali. Tętno i zmienność między uderzeniami zmieniają się z chwili na chwilę. Pozostałe wiersze powinny być zbliżone, jeśli oba pomiary są dobre."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ambos os batimentos estão desenhados à mesma escala. A frequência cardíaca e o RMSSD mudam de momento para momento. As outras linhas devem ser próximas se ambas as leituras forem boas."
+            "value" : "Ambos os batimentos estão desenhados à mesma escala. A frequência cardíaca e quanto os batimentos variam mudam de momento para momento. As outras linhas devem ser próximas se ambas as leituras forem boas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оба удара показаны в одном масштабе. Пульс и RMSSD меняются каждую минуту. Остальные строки должны быть близки, если оба измерения хорошие."
+            "value" : "Оба удара показаны в одном масштабе. Пульс и разброс между ударами меняются от момента к моменту. Остальные строки должны быть близки, если оба измерения хорошие."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "两次心跳按相同比例绘制。心率和 RMSSD 随时变化。如果两次测量都良好，其他各行应当接近。"
+            "value" : "两次心跳按相同比例绘制。心率和心跳间的波动随时变化。如果两次测量都良好，其他各行应当接近。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "兩次心跳按相同比例繪製。心率和 RMSSD 隨時變化。如果兩次測量都良好，其他各行應當接近。"
+            "value" : "兩次心跳按相同比例繪製。心率和心跳間的波動隨時變化。如果兩次測量都良好，其他各行應當接近。"
           }
         }
       }
@@ -7573,66 +7573,66 @@
         }
       }
     },
-    "Each week grows by about a tenth and never by more than a fifth. Every fourth week is lighter. No run is more than a tenth longer than your longest of the last month. The last two weeks get shorter so you start fresh." : {
+    "Each week grows by about a tenth, never more than a fifth. Every fourth week is lighter, and the last two weeks get shorter so you start fresh." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each week grows by about a tenth and never by more than a fifth. Every fourth week is lighter. No run is more than a tenth longer than your longest of the last month. The last two weeks get shorter so you start fresh."
+            "value" : "Each week grows by about a tenth, never more than a fifth. Every fourth week is lighter, and the last two weeks get shorter so you start fresh."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Woche wächst um etwa ein Zehntel und nie um mehr als ein Fünftel. Jede vierte Woche ist leichter. Kein Lauf ist mehr als ein Zehntel länger als dein längster des letzten Monats. Die letzten zwei Wochen werden kürzer, damit du frisch startest."
+            "value" : "Jede Woche wächst um etwa ein Zehntel, nie um mehr als ein Fünftel. Jede vierte Woche ist leichter, und die letzten zwei Wochen werden kürzer, damit du frisch startest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada semana crece alrededor de una décima parte y nunca más de una quinta. Cada cuarta semana es más ligera. Ninguna carrera supera en más de una décima a la más larga del último mes. Las dos últimas semanas se acortan para que salgas fresco."
+            "value" : "Cada semana crece alrededor de una décima parte, nunca más de una quinta. Cada cuarta semana es más ligera, y las dos últimas se acortan para que salgas fresco."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque semaine augmente d'environ un dixième et jamais de plus d'un cinquième. Une semaine sur quatre est plus légère. Aucune sortie ne dépasse de plus d'un dixième ta plus longue du dernier mois. Les deux dernières semaines raccourcissent pour que tu partes frais."
+            "value" : "Chaque semaine augmente d'environ un dixième, jamais de plus d'un cinquième. Une semaine sur quatre est plus légère, et les deux dernières raccourcissent pour que tu partes frais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni settimana cresce di circa un decimo e mai più di un quinto. Ogni quarta settimana è più leggera. Nessuna corsa supera di più di un decimo la più lunga dell'ultimo mese. Le ultime due settimane si accorciano perché tu parta fresco."
+            "value" : "Ogni settimana cresce di circa un decimo, mai più di un quinto. Ogni quarta settimana è più leggera, e le ultime due si accorciano perché tu parta fresco."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy tydzień rośnie o około jedną dziesiątą i nigdy o więcej niż jedną piątą. Co czwarty tydzień jest lżejszy. Żaden bieg nie jest dłuższy o więcej niż jedną dziesiątą od najdłuższego z ostatniego miesiąca. Ostatnie dwa tygodnie są krótsze, żebyś wystartował wypoczęty."
+            "value" : "Każdy tydzień rośnie o około jedną dziesiątą, nigdy o więcej niż jedną piątą. Co czwarty tydzień jest lżejszy, a ostatnie dwa są krótsze, żebyś wystartował wypoczęty."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada semana cresce cerca de um décimo e nunca mais de um quinto. Uma em cada quatro semanas é mais leve. Nenhuma corrida é mais de um décimo mais longa do que a tua mais longa do último mês. As duas últimas semanas encurtam para começares fresco."
+            "value" : "Cada semana cresce cerca de um décimo, nunca mais de um quinto. Uma em cada quatro semanas é mais leve, e as duas últimas encurtam para começares fresco."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждая неделя растёт примерно на десятую часть и никогда больше чем на пятую. Каждая четвёртая неделя легче. Ни одна пробежка не длиннее твоей самой длинной за месяц больше чем на десятую часть. Последние две недели короче, чтобы ты стартовал свежим."
+            "value" : "Каждая неделя растёт примерно на десятую часть, но не больше чем на пятую. Каждая четвёртая неделя легче, а последние две короче, чтобы ты стартовал свежим."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每周增加约十分之一，最多不超过五分之一。每第四周较轻松。任何一次跑步都不会比你上个月最长的一次长出十分之一以上。最后两周缩短，让你精力充沛地出发。"
+            "value" : "每周增加约十分之一，最多不超过五分之一。每第四周较轻松，最后两周缩短，让你精力充沛地出发。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每週增加約十分之一，最多不超過五分之一。每第四週較輕鬆。任何一次跑步都不會比你上個月最長的一次長出十分之一以上。最後兩週縮短，讓你精力充沛地出發。"
+            "value" : "每週增加約十分之一，最多不超過五分之一。每第四週較輕鬆，最後兩週縮短，讓你精力充沛地出發。"
           }
         }
       }
@@ -11349,18 +11349,18 @@
         }
       }
     },
-    "If yes, effort is counted by how hard it feels and by your steps. No name is stored." : {
+    "If yes, Effort is counted by how hard it feels and by your steps. No name is stored." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If yes, effort is counted by how hard it feels and by your steps. No name is stored."
+            "value" : "If yes, Effort is counted by how hard it feels and by your steps. No name is stored."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn ja, zählt die Anstrengung nach dem Gefühl und deinen Schritten. Es wird kein Name gespeichert."
+            "value" : "Wenn ja, zählt Effort nach dem Gefühl und deinen Schritten. Es wird kein Name gespeichert."
           }
         },
         "es" : {
@@ -11372,7 +11372,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si oui, l’effort est compté selon ton ressenti et tes pas. Aucun nom n’est enregistré."
+            "value" : "Si oui, l’Effort est compté selon ton ressenti et tes pas. Aucun nom n’est enregistré."
           }
         },
         "it" : {
@@ -12000,7 +12000,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hält mit. Auffällig nur in %1$lld von %2$lld Nächten."
+            "value" : "Hält mit. Auffällig nur in %1$lld von %2$lld Nächten, zu wenig, um von Belastung zu sprechen."
           }
         },
         "es" : {
@@ -16718,7 +16718,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo der Phase"
+            "value" : "Tempoziel"
           }
         },
         "es" : {
@@ -18045,12 +18045,12 @@
         }
       }
     },
-    "Rest is the plan for today. The note below says what happens next." : {
+    "A rest day is planned for today. The note below says what happens next." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest is the plan for today. The note below says what happens next."
+            "value" : "A rest day is planned for today. The note below says what happens next."
           }
         },
         "de" : {
@@ -19237,60 +19237,60 @@
         }
       }
     },
-    "Probably your cycle. Your own rise in the second half of the cycle explains part of these signals." : {
+    "Probably your cycle. Your own rise in the second half of the cycle goes with part of these signals." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wahrscheinlich dein Zyklus. Dein eigener Anstieg in der zweiten Zyklushälfte erklärt einen Teil dieser Signale."
+            "value" : "Wahrscheinlich dein Zyklus. Dein eigener Anstieg in der zweiten Zyklushälfte passt zu einem Teil dieser Signale."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probablemente tu ciclo. Tu propia subida en la segunda mitad del ciclo explica parte de estas señales."
+            "value" : "Probablemente tu ciclo. Tu propia subida en la segunda mitad del ciclo coincide con parte de estas señales."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probablement ton cycle. Ta propre hausse dans la seconde moitié du cycle explique une partie de ces signaux."
+            "value" : "Probablement ton cycle. Ta propre hausse dans la seconde moitié du cycle va de pair avec une partie de ces signaux."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Probabilmente il tuo ciclo. Il tuo aumento nella seconda metà del ciclo spiega parte di questi segnali."
+            "value" : "Probabilmente il tuo ciclo. Il tuo aumento nella seconda metà del ciclo si accompagna a parte di questi segnali."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prawdopodobnie twój cykl. Twój własny wzrost w drugiej połowie cyklu wyjaśnia część tych sygnałów."
+            "value" : "Prawdopodobnie twój cykl. Twój własny wzrost w drugiej połowie cyklu idzie w parze z częścią tych sygnałów."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Provavelmente o teu ciclo. A tua própria subida na segunda metade do ciclo explica parte destes sinais."
+            "value" : "Provavelmente o teu ciclo. A tua própria subida na segunda metade do ciclo acompanha parte destes sinais."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вероятно, это ваш цикл. Ваш собственный подъём во второй половине цикла объясняет часть этих сигналов."
+            "value" : "Вероятно, это ваш цикл. Ваш собственный подъём во второй половине цикла совпадает с частью этих сигналов."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可能是你的周期。你在周期后半段自身的上升解释了这些信号的一部分。"
+            "value" : "可能是你的周期。你在周期后半段自身的上升与这些信号的一部分相伴出现。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可能是你的週期。你在週期後半段的自身上升解釋了部分訊號。"
+            "value" : "可能是你的週期。你在週期後半段的自身上升與部分訊號相伴出現。"
           }
         }
       }
@@ -32303,66 +32303,66 @@
         }
       }
     },
-    "Your pulse during the day is often much higher than at night. Some medicines raise or lower the pulse. If you take one, NOOP counts your effort by how hard it feels and by your steps instead. The answer stays on this phone." : {
+    "Your pulse during the day is often much higher than at night, and some medicines raise or lower it. If you take one, Effort is counted from how hard it feels and from your steps. The answer stays on this phone." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your pulse during the day is often much higher than at night. Some medicines raise or lower the pulse. If you take one, NOOP counts your effort by how hard it feels and by your steps instead. The answer stays on this phone."
+            "value" : "Your pulse during the day is often much higher than at night, and some medicines raise or lower it. If you take one, Effort is counted from how hard it feels and from your steps. The answer stays on this phone."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Puls am Tag liegt oft deutlich über dem in der Nacht. Manche Medikamente heben oder senken den Puls. Wenn du eines nimmst, zählt NOOP deine Anstrengung stattdessen nach dem Gefühl und deinen Schritten. Die Antwort bleibt auf diesem Telefon."
+            "value" : "Dein Puls am Tag liegt oft deutlich über dem in der Nacht, und manche Medikamente heben oder senken ihn. Wenn du eines nimmst, zählt Effort nach dem Gefühl und deinen Schritten. Die Antwort bleibt auf diesem Telefon."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu pulso durante el día suele ser mucho más alto que por la noche. Algunos medicamentos suben o bajan el pulso. Si tomas uno, NOOP medirá tu esfuerzo por cómo lo sientes y por tus pasos. La respuesta se queda en este teléfono."
+            "value" : "Tu pulso durante el día suele ser mucho más alto que por la noche, y algunos medicamentos lo suben o lo bajan. Si tomas uno, el esfuerzo se mide por cómo lo sientes y por tus pasos. La respuesta se queda en este teléfono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton pouls en journée est souvent bien plus élevé que la nuit. Certains médicaments augmentent ou baissent le pouls. Si tu en prends un, NOOP compte ton effort selon ton ressenti et tes pas. La réponse reste sur ce téléphone."
+            "value" : "Ton pouls en journée est souvent bien plus élevé que la nuit, et certains médicaments l'augmentent ou le baissent. Si tu en prends un, l'Effort est compté selon ton ressenti et tes pas. La réponse reste sur ce téléphone."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo battito di giorno è spesso molto più alto che di notte. Alcuni farmaci alzano o abbassano il battito. Se ne prendi uno, NOOP conta lo sforzo in base a come ti senti e ai passi. La risposta resta su questo telefono."
+            "value" : "Il tuo battito di giorno è spesso molto più alto che di notte, e alcuni farmaci lo alzano o lo abbassano. Se ne prendi uno, lo sforzo si conta in base a come ti senti e ai passi. La risposta resta su questo telefono."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje tętno w dzień jest często dużo wyższe niż w nocy. Niektóre leki podnoszą lub obniżają tętno. Jeśli bierzesz taki lek, NOOP liczy wysiłek według odczucia i kroków. Odpowiedź zostaje na tym telefonie."
+            "value" : "Twoje tętno w dzień jest często dużo wyższe niż w nocy, a niektóre leki je podnoszą lub obniżają. Jeśli bierzesz taki lek, wysiłek liczy się według odczucia i kroków. Odpowiedź zostaje na tym telefonie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O teu pulso durante o dia é muitas vezes bem mais alto do que à noite. Alguns medicamentos sobem ou descem o pulso. Se tomas um, o NOOP conta o teu esforço pela sensação e pelos passos. A resposta fica neste telefone."
+            "value" : "O teu pulso durante o dia é muitas vezes bem mais alto do que à noite, e alguns medicamentos sobem-no ou descem-no. Se tomas um, o esforço é contado pela sensação e pelos passos. A resposta fica neste telefone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Днём твой пульс часто заметно выше, чем ночью. Некоторые лекарства повышают или понижают пульс. Если ты принимаешь такое, NOOP оценивает нагрузку по ощущениям и шагам. Ответ остаётся на этом телефоне."
+            "value" : "Днём твой пульс часто заметно выше, чем ночью, а некоторые лекарства его повышают или понижают. Если ты принимаешь такое, нагрузка считается по ощущениям и шагам. Ответ остаётся на этом телефоне."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你白天的心率常常明显高于夜间。有些药物会升高或降低心率。如果你在服用，NOOP 会改为按你的主观感受和步数来计算运动强度。答案只保存在这部手机上。"
+            "value" : "你白天的心率常常明显高于夜间，有些药物还会使它升高或降低。如果你在服用，运动强度将按主观感受和步数计算。答案只保存在这部手机上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你白天的心率常常明顯高於夜間。有些藥物會升高或降低心率。如果你在服用，NOOP 會改為按你的主觀感受和步數來計算運動強度。答案只保存在這支手機上。"
+            "value" : "你白天的心率常常明顯高於夜間，有些藥物還會使它升高或降低。如果你在服用，運動強度將按主觀感受和步數計算。答案只保存在這支手機上。"
           }
         }
       }
@@ -749539,66 +749539,66 @@
         }
       }
     },
-    "Fixed sleep times lower your risk." : {
+    "Regular sleep times go with lower risk." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixed sleep times lower your risk."
+            "value" : "Regular sleep times go with lower risk."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feste Schlafzeiten senken dein Risiko."
+            "value" : "Feste Schlafzeiten gehen mit geringerem Risiko einher."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Horarios de sueño fijos reducen tu riesgo."
+            "value" : "Los horarios de sueño fijos van de la mano de un riesgo menor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Des horaires de sommeil réguliers réduisent ton risque."
+            "value" : "Des horaires de sommeil réguliers vont de pair avec un risque plus faible."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orari di sonno fissi riducono il tuo rischio."
+            "value" : "Orari di sonno fissi si accompagnano a un rischio minore."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stałe pory snu obniżają ryzyko."
+            "value" : "Stałe pory snu idą w parze z niższym ryzykiem."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Horários de sono fixos baixam o teu risco."
+            "value" : "Horários de sono fixos andam a par de um risco mais baixo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Постоянное время сна снижает риск."
+            "value" : "Постоянное время сна сопровождается меньшим риском."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "固定的作息时间能降低风险。"
+            "value" : "固定的作息时间与较低的风险相伴。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "固定的作息時間能降低風險。"
+            "value" : "固定的作息時間與較低的風險相伴。"
           }
         }
       }
@@ -751341,66 +751341,66 @@
         }
       }
     },
-    "Seven to nine hours protect you best." : {
+    "Seven to nine hours go with the lowest risk." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seven to nine hours protect you best."
+            "value" : "Seven to nine hours go with the lowest risk."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieben bis neun Stunden schützen dich am besten."
+            "value" : "Sieben bis neun Stunden gehen mit dem geringsten Risiko einher."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De siete a nueve horas te protegen mejor."
+            "value" : "De siete a nueve horas van de la mano del menor riesgo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sept à neuf heures te protègent le mieux."
+            "value" : "Sept à neuf heures vont de pair avec le risque le plus faible."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Da sette a nove ore ti proteggono meglio."
+            "value" : "Da sette a nove ore si accompagnano al rischio più basso."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siedem do dziewięciu godzin chroni najlepiej."
+            "value" : "Siedem do dziewięciu godzin idzie w parze z najniższym ryzykiem."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sete a nove horas protegem-te melhor."
+            "value" : "Sete a nove horas andam a par do risco mais baixo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Лучше всего защищают семь–девять часов."
+            "value" : "Семь–девять часов сна сопровождаются наименьшим риском."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "七到九小时最能保护你。"
+            "value" : "七到九小时与最低的风险相伴。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "七到九小時最能保護你。"
+            "value" : "七到九小時與最低的風險相伴。"
           }
         }
       }

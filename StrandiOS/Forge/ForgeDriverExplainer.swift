@@ -25,9 +25,9 @@ enum ForgeDriverExplainer {
     static func fact(_ c: HealthspanEngine.Component) -> String {
         switch c {
         case .sleepDuration:
-            return String(localized: "Seven to nine hours protect you best.")
+            return String(localized: "Seven to nine hours go with the lowest risk.")
         case .sleepConsistency:
-            return String(localized: "Fixed sleep times lower your risk.")
+            return String(localized: "Regular sleep times go with lower risk.")
         case .dailySteps:
             return String(localized: "Even 7,800 steps a day count.")
         case .zone13:

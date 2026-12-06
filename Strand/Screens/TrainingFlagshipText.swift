@@ -59,7 +59,7 @@ enum TrainingFlagshipText {
     }
     static var pulseQuestionTitle: String { String(localized: "Does a medication change your pulse?") }
     static var pulseQuestionBody: String {
-        String(localized: "Your pulse during the day is often much higher than at night. Some medicines raise or lower the pulse. If you take one, NOOP counts your effort by how hard it feels and by your steps instead. The answer stays on this phone.")
+        String(localized: "Your pulse during the day is often much higher than at night, and some medicines raise or lower it. If you take one, Effort is counted from how hard it feels and from your steps. The answer stays on this phone.")
     }
 
     // MARK: The way back (Q73)
@@ -248,7 +248,7 @@ enum TrainingFlagshipText {
         n == 0 ? String(localized: "Race week") : String(localized: "\(n) weeks to your race")
     }
     static var howItGrowsRace: String {
-        String(localized: "Each week grows by about a tenth and never by more than a fifth. Every fourth week is lighter. No run is more than a tenth longer than your longest of the last month. The last two weeks get shorter so you start fresh.")
+        String(localized: "Each week grows by about a tenth, never more than a fifth. Every fourth week is lighter, and the last two weeks get shorter so you start fresh.")
     }
 
     /// The plan's line under its name: the stage on a ladder, the weeks to the race on the race plan.
@@ -323,7 +323,7 @@ enum TrainingFlagshipText {
     static var comingDays: String { String(localized: "Coming days") }
     static var howItGrowsTitle: String { String(localized: "How the plan grows") }
     static var howItGrows: String {
-        String(localized: "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. After a week without a session you repeat the stage. After two weeks you go back two stages. Now and then a week is lighter so your body can catch up.")
+        String(localized: "After two sessions that felt fine, the next stage adds a little more. A session that hurt does not count. A week without a session repeats the stage, two weeks go back two stages.")
     }
     static var endPlanQuestion: String { String(localized: "End the plan?") }
     static var endPlanDetail: String {
@@ -395,7 +395,7 @@ enum TrainingFlagshipText {
         String(localized: "Then NOOP suggests asking your doctor before you start or step up.")
     }
     static var pulseCaption: String {
-        String(localized: "If yes, effort is counted by how hard it feels and by your steps. No name is stored.")
+        String(localized: "If yes, Effort is counted by how hard it feels and by your steps. No name is stored.")
     }
     static var notAnswered: String { String(localized: "Not answered") }
     static var yes: String { String(localized: "Yes") }
