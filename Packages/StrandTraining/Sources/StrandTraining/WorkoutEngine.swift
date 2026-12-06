@@ -235,9 +235,16 @@ public enum NativeWorkoutEngine {
             guard let previous = newest.lazy.compactMap({ workout in
                 workout.exercises.first { $0.exerciseId == exerciseId }
             }).first else { continue }
+            // Warm-ups pair with warm-ups and work sets with work sets, each in their order, so a
+            // session with a different number of warm-ups does not shift a warm-up weight onto work.
+            let priorByPhase = Dictionary(grouping: previous.sets, by: \.phase)
+            var seenByPhase: [TrainingSetPhase: Int] = [:]
             for setIndex in draft.exercises[exerciseIndex].sets.indices {
-                guard previous.sets.indices.contains(setIndex) else { continue }
-                let prior = previous.sets[setIndex]
+                let phase = draft.exercises[exerciseIndex].sets[setIndex].phase
+                let ordinal = seenByPhase[phase, default: 0]
+                seenByPhase[phase] = ordinal + 1
+                guard let candidates = priorByPhase[phase], candidates.indices.contains(ordinal) else { continue }
+                let prior = candidates[ordinal]
                 if draft.exercises[exerciseIndex].sets[setIndex].weightKg == nil {
                     draft.exercises[exerciseIndex].sets[setIndex].weightKg = prior.weightKg
                 }
@@ -396,7 +403,11 @@ public enum NativeWorkoutEngine {
         let sets = workout.exercises.flatMap(\.sets).filter(\.isCompleted)
         let work = sets.filter { $0.phase == .work }
         let warmup = sets.filter { $0.phase == .warmup }
-        let loadedVolume = work.reduce(0.0) { total, set in
+        // An assisted movement records the help it got, which is not load the wearer moved.
+        let loadedWork = workout.exercises
+            .filter { $0.equipmentSnapshot?.loadSemantics != .assistance }
+            .flatMap(\.sets).filter { $0.isCompleted && $0.phase == .work }
+        let loadedVolume = loadedWork.reduce(0.0) { total, set in
             guard let weight = set.weightKg, weight >= 0 else { return total }
             let reps = set.reps ?? ((set.leftReps ?? 0) + (set.rightReps ?? 0))
             return total + weight * Double(max(0, reps))

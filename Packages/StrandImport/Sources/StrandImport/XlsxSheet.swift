@@ -67,10 +67,27 @@ enum XlsxSheet {
         }
         let parts = worksheetPaths(archive)
         guard !parts.isEmpty else { throw LiftProgramSheetImporter.ImportError.unreadable }
-        return parts.compactMap { path in
-            (try? entryData(archive, path)).map { SheetParser.parse($0, shared: shared) }
+        var budget = maxCells
+        var grids: [[[String]]] = []
+        for path in parts {
+            guard let part = try? entryData(archive, path) else { continue }
+            guard let parsed = SheetParser.parse(part, shared: shared, cellBudget: budget) else {
+                throw LiftProgramSheetImporter.ImportError.tooLarge
+            }
+            budget -= parsed.cells
+            grids.append(parsed.grid)
         }
+        return grids
     }
+
+    /// Cells read from one workbook, the empty cells that keep a gap a gap included. A program sheet
+    /// is a few hundred. A hostile sheet can place one value thousands of columns out on row after
+    /// row, which expands a small file into billions of empty cells; past this the file is refused.
+    static let maxCells = 2_000_000
+
+    /// Excel's own last column (XFD). A cell reference beyond it is not a real cell and is dropped,
+    /// which also keeps the column arithmetic from overflowing on a very long label.
+    static let maxColumns = 16_384
 
     /// Worksheet part paths in TAB order, resolved through the workbook.
     ///
@@ -212,14 +229,19 @@ enum XlsxSheet {
         private var cellType = ""
         private var text: String?
         private var collecting = false
+        private var cellBudget = 0
+        private var cells = 0
+        private var exceeded = false
 
-        static func parse(_ data: Data, shared: [String]) -> [[String]] {
+        /// The grid and the cells it holds, or nil when it would hold more than `cellBudget`.
+        static func parse(_ data: Data, shared: [String], cellBudget: Int) -> (grid: [[String]], cells: Int)? {
             let d = SheetParser()
             d.shared = shared
+            d.cellBudget = cellBudget
             let p = XMLParser(data: data)
             p.delegate = d
             p.parse()
-            return d.grid
+            return d.exceeded ? nil : (d.grid, d.cells)
         }
 
         func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?,
@@ -256,10 +278,18 @@ enum XlsxSheet {
                     value = shared[i]
                 }
                 let column = SheetParser.columnIndex(cellRef)
-                if column >= 0 {
+                let added = column >= 0 ? max(0, column + 1 - row.count) : 1
+                if column >= XlsxSheet.maxColumns {
+                    // Beyond the last column a spreadsheet has: not a cell, dropped.
+                } else if cells + added > cellBudget {
+                    exceeded = true
+                    parser.abortParsing()
+                } else if column >= 0 {
+                    cells += added
                     while row.count <= column { row.append("") }
                     row[column] = value
                 } else {
+                    cells += added
                     row.append(value)
                 }
                 text = nil
@@ -281,6 +311,7 @@ enum XlsxSheet {
                 if ascii >= 65, ascii <= 90 {
                     n = n * 26 + Int(ascii - 64)
                     any = true
+                    if n > XlsxSheet.maxColumns { return XlsxSheet.maxColumns }
                 } else {
                     break
                 }

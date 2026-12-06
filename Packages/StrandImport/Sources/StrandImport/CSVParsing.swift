@@ -436,6 +436,14 @@ struct CSVTable {
 
 // MARK: - Cell accessors
 
+extension Double {
+    /// This number as an `Int`, or nil when it is not finite or beyond any count, score or offset an
+    /// import can mean. `Int(_:)` traps on such values, and an import must never crash on a file.
+    var importInt: Int? {
+        isFinite && Swift.abs(self) < 1e15 ? Int(self) : nil
+    }
+}
+
 extension Dictionary where Key == String, Value == String {
     /// First non-empty cell among the given normalized keys, trimmed; `nil` if
     /// absent or blank.
@@ -449,20 +457,36 @@ extension Dictionary where Key == String, Value == String {
         return nil
     }
 
-    /// Parse a cell as a `Double`, tolerating thousands separators and stray
-    /// units accidentally left in the cell.
+    /// Parse a cell as a `Double`, tolerating thousands separators, decimal commas and stray
+    /// units accidentally left in the cell. Only a finite number counts: "nan", "inf" and an
+    /// overflowing "1e999" are not readings.
     func double(_ keys: String...) -> Double? {
         for k in keys {
             if let v = self[k] {
                 let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
                 if t.isEmpty { continue }
-                if let d = Double(t) { return d }
-                // Tolerate values like "1,234" or "62 ms".
-                let cleaned = t
-                    .replacingOccurrences(of: ",", with: "")
-                    .components(separatedBy: CharacterSet(charactersIn: "0123456789.+-eE").inverted)
+                if let d = Double(t) {
+                    if d.isFinite { return d }
+                    continue
+                }
+                // Tolerate values like "1,234", "62,5 kg" or "62 ms".
+                let numeric = t
+                    .components(separatedBy: CharacterSet(charactersIn: "0123456789.,+-eE").inverted)
                     .joined()
-                if let d = Double(cleaned) { return d }
+                if numeric.contains(",") {
+                    // A comma is a decimal comma ("2,5", "0,500") unless it groups thousands
+                    // ("1,234", "1,980.0"), the same grammar the lab import reads by.
+                    if let d = LabMarkerCsvImport.numberToken(numeric) { return d }
+                    // "1.234,5": dots group thousands, the comma is the decimal.
+                    if let comma = numeric.lastIndex(of: ","),
+                       !numeric[comma...].contains("."), numeric[..<comma].contains(".") {
+                        let european = numeric.replacingOccurrences(of: ".", with: "")
+                            .replacingOccurrences(of: ",", with: ".")
+                        if let d = Double(european), d.isFinite { return d }
+                    }
+                }
+                let cleaned = numeric.replacingOccurrences(of: ",", with: "")
+                if let d = Double(cleaned), d.isFinite { return d }
             }
         }
         return nil
@@ -515,6 +539,9 @@ enum WhoopTime {
                 hours = Int(digits) ?? 0
             }
         }
+        // No zone is more than 18 hours from UTC; anything further is not an offset, so UTC. Checked
+        // before the arithmetic, which a long run of digits would otherwise overflow.
+        guard (0...18).contains(hours), (0...59).contains(minutes) else { return 0 }
         return sign * (hours * 60 + minutes)
     }
 
@@ -536,7 +563,8 @@ enum WhoopTime {
         // imports with tens of thousands of rows). Imports run on a single thread, so the shared
         // mutable formatter is safe; only timeZone/dateFormat are set per parse.
         let fmt = plainFormatter
-        fmt.timeZone = TimeZone(secondsFromGMT: offsetMinutes * 60) ?? TimeZone(identifier: "UTC")!
+        let (offsetSeconds, overflow) = offsetMinutes.multipliedReportingOverflow(by: 60)
+        fmt.timeZone = (overflow ? nil : TimeZone(secondsFromGMT: offsetSeconds)) ?? TimeZone(identifier: "UTC")!
         for pattern in ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd"] {
             fmt.dateFormat = pattern
             if let d = fmt.date(from: normalized) { return d }

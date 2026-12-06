@@ -93,9 +93,10 @@ public enum TrainingCSVImporter {
         let distanceColumn = table.column(named: ["distancem", "distance"])
         let notesColumn = table.column(named: ["notes", "note", "workoutnotes"])
 
-        var knownByName = Dictionary(uniqueKeysWithValues: existingExercises.map {
-            (normalizeName($0.title), $0)
-        })
+        // The library carries repeated titles (the bundled catalogue alone has several); the first
+        // one wins so the same file always maps to the same exercise.
+        var knownByName = Dictionary(existingExercises.map { (normalizeName($0.title), $0) },
+                                     uniquingKeysWith: { first, _ in first })
         var importedById: [String: TrainingExercise] = [:]
         var grouped: [SessionKey: SessionAccumulator] = [:]
         var skipped = 0
@@ -274,21 +275,29 @@ public enum TrainingCSVImporter {
         return Double(normalized).flatMap { $0.isFinite ? $0 : nil }
     }
 
+    /// Counts and seconds beyond this are not a real set; a broken file's absurd number is skipped
+    /// instead of trapping on the conversion or on the sums built from it.
+    private static let integerCeiling = 1_000_000_000.0
+
     private static func parseInteger(_ value: String) -> Int? {
-        parseNumber(value).map { Int($0.rounded()) }
+        parseNumber(value).flatMap { abs($0) < integerCeiling ? Int($0.rounded()) : nil }
     }
 
     private static func parseDuration(_ value: String) -> Int? {
         if let seconds = parseInteger(value) { return max(0, seconds) }
         let lower = value.lowercased()
-        let numbers = lower.split { !$0.isNumber }.compactMap { Int($0) }
+        let numbers = lower.split { !$0.isNumber }.compactMap { Double(String($0)) }
         guard !numbers.isEmpty else { return nil }
-        if lower.contains("h") { return numbers[0] * 3_600 + (numbers.count > 1 ? numbers[1] * 60 : 0) }
-        if lower.contains(":") {
-            return numbers.count >= 3 ? numbers[0] * 3_600 + numbers[1] * 60 + numbers[2]
+        let seconds: Double
+        if lower.contains("h") {
+            seconds = numbers[0] * 3_600 + (numbers.count > 1 ? numbers[1] * 60 : 0)
+        } else if lower.contains(":") {
+            seconds = numbers.count >= 3 ? numbers[0] * 3_600 + numbers[1] * 60 + numbers[2]
                 : numbers.count == 2 ? numbers[0] * 60 + numbers[1] : numbers[0]
+        } else {
+            seconds = numbers[0]
         }
-        return numbers[0]
+        return seconds < integerCeiling ? Int(seconds) : nil
     }
 
     static func normalizeName(_ value: String) -> String {

@@ -70,9 +70,18 @@ public struct BlockReport: Equatable, Sendable {
                 regions[TrainingBodyRegion.forMuscle(muscleId), default: 0] += credit
             }
             for exercise in workout.exercises {
+                // An assisted movement records the help it got, not load moved: it stays unpriced.
+                let semantics = exercise.equipmentSnapshot?.loadSemantics
+                    ?? exercises[exercise.exerciseId].map {
+                        ExerciseLoadSemantics.defaultValue(for: $0.mode, equipmentIds: $0.equipmentIds)
+                    }
                 for set in exercise.sets where set.phase == .work && set.isCompleted {
                     sets += 1
-                    if let weight = set.weightKg, let reps = set.reps, weight > 0 {
+                    // A one-sided set logs each side; both sides moved the load.
+                    let sides = set.leftReps == nil && set.rightReps == nil
+                        ? nil : (set.leftReps ?? 0) + (set.rightReps ?? 0)
+                    if semantics != .assistance, let weight = set.weightKg, let reps = set.reps ?? sides,
+                       weight > 0 {
                         load += weight * Double(reps)
                     } else {
                         unpriced += 1
