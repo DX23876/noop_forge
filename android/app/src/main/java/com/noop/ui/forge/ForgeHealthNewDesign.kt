@@ -2,6 +2,10 @@ package com.noop.ui.forge
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -306,7 +310,10 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
     }
 }
 
-/** The last seven days' Charge, Effort and Rest as small nested rings, as iOS's `weekInRings`. Opens Trends. */
+/**
+ * The last seven days' Charge, Effort and Rest as small nested rings under the name of the page they open, as iOS's
+ * `weekInRings`: the week is the near end of Trends, so the card is its door rather than a second list row.
+ */
 @Composable
 internal fun HealthWeekInRings(days: List<DailyMetric>, onOpen: () -> Unit) {
     val context = LocalContext.current
@@ -320,19 +327,107 @@ internal fun HealthWeekInRings(days: List<DailyMetric>, onOpen: () -> Unit) {
             CoreRead.series(CoreRead.Metric.Rest, from, week.last().day).associate { it.day to it.value }
         }
     }
-    if (week.isEmpty()) return
     val locale = Locale.getDefault()
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
-        Text(stringResource(R.string.food_span_week), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-             color = colors.textSecondary)
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            week.forEach { d ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    MiniRings(d.recovery, d.strain, rest[d.day])
-                    Spacer(Modifier.height(4.dp))
-                    Text(runCatching { LocalDate.parse(d.day).dayOfWeek.getDisplayName(TextStyle.NARROW, locale) }.getOrDefault(""),
-                         style = Forge.type.caption, color = colors.textSecondary, textAlign = TextAlign.Center)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Icon(Icons.Rounded.ShowChart, contentDescription = null, tint = colors.charge, modifier = Modifier.size(28.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.nav_trends), style = Forge.type.headline, color = colors.text)
+                Text(stringResource(R.string.forge_hh_trends_sub), style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
+        if (week.isNotEmpty()) {
+            Spacer(Modifier.height(14.dp))
+            Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(14.dp)).padding(12.dp)
+                       .clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.forge_hh_last7), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.textSecondary)
+                Row(Modifier.fillMaxWidth()) {
+                    week.forEach { d ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            MiniRings(d.recovery, d.strain, rest[d.day])
+                            Spacer(Modifier.height(4.dp))
+                            Text(runCatching { LocalDate.parse(d.day).dayOfWeek.getDisplayName(TextStyle.NARROW, locale) }.getOrDefault(""),
+                                 style = Forge.type.caption, color = colors.textSecondary, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The read-backs of the long view, as iOS's `longTermLinks`: the weekly report, and Daily rhythm while it is on. Two
+ * sit side by side; one alone takes the row as a wide card.
+ */
+@Composable
+internal fun HealthLongTermLinks(rhythm: Boolean, onWeekly: () -> Unit, onRhythm: () -> Unit) {
+    val colors = Forge.colors
+    if (rhythm) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            HealthLongTermTile(Icons.Rounded.CalendarMonth, colors.accent, R.string.forge_hv_weekly, R.string.forge_hv_weekly_sub,
+                               false, Modifier.weight(1f), onWeekly)
+            HealthLongTermTile(Icons.Rounded.WbTwilight, colors.food, R.string.forge_hh_daily_rhythm, R.string.forge_hh_rhythm_sub,
+                               false, Modifier.weight(1f), onRhythm)
+        }
+    } else {
+        HealthLongTermTile(Icons.Rounded.CalendarMonth, colors.accent, R.string.forge_hv_weekly, R.string.forge_hv_weekly_sub,
+                           true, Modifier.fillMaxWidth(), onWeekly)
+    }
+}
+
+/** A tile in the surface with a wash of its colour from the top, as iOS's `ForgeLongTermTile` and `ForgeAreaTile`. */
+@Composable
+private fun WashTile(tint: Color, radius: androidx.compose.ui.unit.Dp, modifier: Modifier, onClick: () -> Unit,
+                     content: @Composable () -> Unit) {
+    val colors = Forge.colors
+    val shape = RoundedCornerShape(radius)
+    Box(modifier.clip(shape).background(colors.surface.copy(alpha = 0.72f))
+            .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.16f), tint.copy(alpha = 0.02f))))
+            .clickable(role = Role.Button, onClick = onClick)) { content() }
+}
+
+@Composable
+private fun HealthLongTermTile(icon: ImageVector, tint: Color, titleRes: Int, subRes: Int, wide: Boolean, modifier: Modifier,
+                               onClick: () -> Unit) {
+    val colors = Forge.colors
+    WashTile(tint, 22.dp, modifier, onClick) {
+        if (wide) {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(titleRes), style = Forge.type.headline, color = colors.text)
+                    Text(stringResource(subRes), style = Forge.type.caption, color = colors.textSecondary, maxLines = 2)
+                }
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(titleRes), style = Forge.type.headline, color = colors.text)
+                    Text(stringResource(subRes), style = Forge.type.caption, color = colors.textSecondary, maxLines = 3)
+                }
+            }
+        }
+    }
+}
+
+/** The three areas without a tab of their own, as iOS's row of `ForgeAreaTile`: heart and vitals, body, mind. */
+@Composable
+internal fun HealthAreaTiles(onOpen: (FocusArea) -> Unit) {
+    val colors = Forge.colors
+    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        listOf(FocusArea.Vitals, FocusArea.Body, FocusArea.Mind).forEach { area ->
+            val tint = area.tint()
+            WashTile(tint, 22.dp, Modifier.weight(1f), { onOpen(area) }) {
+                Column(Modifier.fillMaxWidth().heightIn(min = 118.dp).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    Icon(area.icon, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+                    Text(stringResource(area.titleRes), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                         color = colors.text, maxLines = 2, minLines = 2)
                 }
             }
         }

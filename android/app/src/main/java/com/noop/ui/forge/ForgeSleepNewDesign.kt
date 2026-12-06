@@ -49,12 +49,17 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import com.noop.ui.TemperatureUnit
+import com.noop.ui.UnitFormatter
+import com.noop.ui.UnitPrefs
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -524,6 +529,9 @@ private data class Signal(val label: String, val value: String?, val unit: Strin
 internal fun SleepThisNight(days: List<DailyMetric>, wakeKey: String, hasStages: Boolean) {
     val recent = days.filter { it.day <= wakeKey }.takeLast(14)
     val row = recent.lastOrNull()?.takeIf { it.day == wakeKey }
+    // As iOS's `nightFacts`: the reader's temperature unit and the app language's decimals ("+0,1 °C"), where a
+    // bare "%+.1f" ignored a Fahrenheit choice.
+    val tempUnit = UnitPrefs.temperature(LocalContext.current)
     val signals = mutableListOf(
         Signal(stringResource(R.string.forge_sl_wakeups), row?.disturbances?.toString(), "", Icons.Rounded.Visibility,
                recent.map { it.disturbances?.toDouble() }),
@@ -531,7 +539,7 @@ internal fun SleepThisNight(days: List<DailyMetric>, wakeKey: String, hasStages:
                recent.map { it.restingHr?.toDouble() }),
         Signal(stringResource(R.string.forge_sl_hrv), row?.avgHrv?.roundToInt()?.toString(), "ms", Icons.Rounded.MonitorHeart,
                recent.map { it.avgHrv }),
-        Signal(stringResource(R.string.forge_sl_skin_temp), row?.skinTempDevC?.let { "%+.1f".format(Locale.getDefault(), it) }, "°C",
+        Signal(stringResource(R.string.forge_sl_skin_temp), row?.skinTempDevC?.let { com.noop.analytics.SkinTempDisplay.numberString(it, com.noop.analytics.SkinTempDisplay.Kind.DEVIATION, tempUnit == TemperatureUnit.FAHRENHEIT, decimals = 1) }, UnitFormatter.temperatureUnit(tempUnit),
                Icons.Rounded.Thermostat, recent.map { it.skinTempDevC }),
     )
     if (!hasStages) signals.add(3, Signal(stringResource(R.string.forge_sl_breaths),
@@ -615,6 +623,8 @@ internal fun SleepHistory(days: List<DailyMetric>, need: Double) {
         val description = stringResource(R.string.forge_sl_hours_night)
         ForgeCard(Modifier.fillMaxWidth()) {
             val top = (points.maxOf { it.second }.coerceAtLeast(need / 60) * 1.1).coerceAtLeast(1.0)
+            val measurer = rememberTextMeasurer()
+            val hourLocale = Locale.getDefault()
             Canvas(Modifier.fillMaxWidth().height(150.dp).semantics { contentDescription = description }) {
                 val n = points.size
                 val gap = if (range == 365) 0.5.dp.toPx() else 4.dp.toPx()
@@ -624,6 +634,17 @@ internal fun SleepHistory(days: List<DailyMetric>, need: Double) {
                     val bh = (h / top * size.height).toFloat()
                     drawRoundRect(colors.rest.copy(alpha = if (i == n - 1) 1f else 0.55f), Offset(i * (w + gap), size.height - bh),
                                   Size(w, bh), CornerRadius(r.coerceAtMost(w / 2), r.coerceAtMost(w / 2)))
+                    // As iOS: a week is seven bars, so each says its hours, inside the bar's top so the dotted need line
+                    // never crosses a figure; a month or a year is too dense to label.
+                    if (range == 7 && bh > 28.dp.toPx()) {
+                        val last = i == n - 1
+                        val label = measurer.measure(
+                            String.format(hourLocale, "%.1f", h),
+                            androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = if (last) FontWeight.Bold else FontWeight.SemiBold,
+                                                               color = if (last) Color.White else colors.text.copy(alpha = 0.85f)),
+                        )
+                        drawText(label, topLeft = Offset(i * (w + gap) + (w - label.size.width) / 2f, size.height - bh + 6.dp.toPx()))
+                    }
                 }
                 val y = (size.height - need / 60 / top * size.height).toFloat()
                 drawLine(colors.rest, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round,

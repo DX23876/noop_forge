@@ -1674,7 +1674,7 @@ private fun agelessGap(gap: Double): String {
 
 /** iOS's `ForgeAgeLessWideWidget`: the top of the AgeLess page on its age line, across the row. */
 @Composable
-private fun AgeLessWideCard(onOpen: () -> Unit) {
+internal fun AgeLessWideCard(onOpen: () -> Unit) {
     val context = LocalContext.current
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val week by produceState<com.noop.core.CoreAgeLess.Week?>(null, revision) {

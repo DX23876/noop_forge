@@ -147,11 +147,10 @@ fun ForgeRoot(viewModel: AppViewModel) {
             exit = androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut()) {
             ForgeMoreOverlay(viewModel, onDismiss = { moreOpen = false })
         }
-        // The profile photo's Settings; its search field opens the one search on the More page, as iOS's does.
+        // The profile photo opens the You page, as on iOS; Settings is its quiet row at the foot.
         if (settingsOpen && ForgeDesign.preview) {
             ForgeOverlayPage(onDismiss = { settingsOpen = false }) {
-                ForgeSettings(viewModel, onClose = { settingsOpen = false },
-                              onSearch = { settingsOpen = false; ForgeDesign.focusSearch = true; moreOpen = true })
+                ForgeYouPage(viewModel, onClose = { settingsOpen = false })
             }
         }
         // In the new design the coach sits in each main page's header and opens as a sheet, as on iOS; the floating

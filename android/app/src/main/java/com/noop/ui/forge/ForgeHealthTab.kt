@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -153,26 +154,26 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                   coach = CoachPage("health", LocalDate.now().toString()), viewModel = viewModel,
                   onSearch = rememberOpenSearch())
 
-        // The tab's answer: how many of last night's vitals sat in the wearer's own range, then each by name.
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Text(stringResource(R.string.forge_health_vitals_last_night), style = Forge.type.subhead,
-                 color = Forge.sceneInk.secondary)
-            Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
-                 else stringResource(R.string.forge_health_in_range, inRange, scored.size),
-                 style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                scored.forEach { v -> RangeChip(v) }
+        // One head for the vitals, as iOS's `vitalsHead`: how many sit in the wearer's own range, with Edit beside it, so
+        // the tiles under it need no title of their own (the chip list naming each vital a second time is gone).
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.forge_hh_your_vitals), style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
+                     color = Forge.sceneInk.secondary)
+                Text(if (scored.isEmpty()) stringResource(R.string.forge_health_no_readings)
+                     else stringResource(R.string.forge_health_in_range, inRange, scored.size),
+                     style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
             }
+            if (!editingTiles) Text(stringResource(R.string.forge_hv_edit),
+                                    style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                                    modifier = Modifier.heightIn(min = 34.dp)
+                                        .background(colors.surface.copy(alpha = 0.72f), CircleShape)
+                                        .clickable(role = Role.Button) { editingTiles = true }
+                                        .padding(horizontal = 14.dp).wrapContentHeight(Alignment.CenterVertically))
         }
-        // The first vital outside the range, told in a card of its own under the chips, as iOS's `offRangeCard`.
+        // The first vital outside the range, told in a card of its own, as iOS's `offRangeCard`.
         scored.firstOrNull { it.banding.band == VitalBands.Band.OUT_OF_RANGE }?.let { OffRangeCard(it) }
 
-        // Vitals with "Edit", as iOS: the tiles the wearer keeps, in their order, two or three to a row.
-        Row(verticalAlignment = Alignment.Bottom) {
-            Box(Modifier.weight(1f)) { Heading(stringResource(R.string.forge_health_vitals)) }
-            if (!editingTiles) Text(stringResource(R.string.forge_hv_edit), style = Forge.type.subhead, color = colors.accent,
-                                    modifier = Modifier.clickable(role = Role.Button) { editingTiles = true }.padding(4.dp))
-        }
         val columns = tileColumns.coerceIn(2, 3)
         if (editingTiles) VitalsEditHeader(columns, onColumns = { tileColumns = it; VitalTilePrefs.setColumns(context, it) },
                                            onDone = { editingTiles = false })
@@ -261,34 +262,18 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             else TodayCycleForge(viewModel)
         }
 
-        // The focus areas as six tiles, as iOS: each lists its pages; Sleep opens the Sleep tab.
-        Heading(stringResource(R.string.forge_hf_focus))
-        HealthFocusGrid { area -> focus = area }
-
+        // Where the body stands over months, as iOS: AgeLess when it is on, then the last week as rings (the way into
+        // Trends), then the read-backs.
         Heading(stringResource(R.string.forge_health_long_term))
-        val longTerm = listOf(MoreDest.AgeLess, MoreDest.RhythmAge).filter { it.shown(context) }
-        if (longTerm.isNotEmpty()) DestCard(longTerm) { open(it) }
+        if (MoreDest.AgeLess.shown(context)) AgeLessWideCard { open(MoreDest.AgeLess) }
         HealthWeekInRings(days) { trendsOpen = true }
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-            // The week read back, as iOS's first row of the group (`ForgeRoute.weeklyReport`).
-            HealthLinkRow(Icons.Rounded.CalendarMonth, colors.accent, stringResource(R.string.forge_hv_weekly),
-                          stringResource(R.string.forge_hv_weekly_sub)) { weeklyOpen = true }
-            HealthLinkDivider()
-            HealthLinkRow(Icons.Rounded.ShowChart, colors.charge, stringResource(R.string.nav_trends),
-                          stringResource(R.string.forge_health_trends_sub)) { trendsOpen = true }
-            HealthLinkDivider()
-            // What works sits between them, as iOS's Long term group lists it.
-            if (MoreDest.Insights.shown(context)) {
-                HealthLinkRow(Icons.Rounded.Lightbulb, ForgeTokens.Color.systemYellow.resolve(), stringResource(R.string.forge_health_what_works),
-                              stringResource(R.string.forge_health_what_works_sub)) { open(MoreDest.Insights) }
-                HealthLinkDivider()
-            }
-            // All metrics shares More's grid and its neutral colour, as on iOS.
-            HealthLinkRow(Icons.Rounded.GridView, colors.textSecondary, stringResource(R.string.forge_health_all_metrics),
-                          stringResource(R.string.forge_health_all_metrics_sub)) {
-                open(MoreDest.Explore)
-            }
-        }
+        HealthLongTermLinks(rhythm = MoreDest.RhythmAge.shown(context), onWeekly = { weeklyOpen = true },
+                            onRhythm = { open(MoreDest.RhythmAge) })
+
+        // The three areas that have no tab of their own, as iOS: Training and Sleep are tabs, Explore and Compare
+        // live on the profile page.
+        Heading(stringResource(R.string.forge_hh_areas))
+        HealthAreaTiles { area -> focus = area }
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 

@@ -5107,7 +5107,7 @@
     <string name="forge_health_vitals">生命体征</string>
     <string name="forge_health_heart_stress">心脏与压力</string>
     <string name="forge_health_body_energy">身体与能量</string>
-    <string name="forge_health_long_term">长期与规律</string>
+    <string name="forge_health_long_term">长期</string>
     <string name="forge_health_all_metrics">全部指标</string>
     <string name="forge_timeline_now">现在</string>
     <string name="forge_timeline_woke_up">起床</string>
@@ -5161,6 +5161,8 @@
     <string name="forge_health_trends_sub">数月的 Charge、Effort 和 Rest</string>
     <string name="forge_health_all_metrics_sub">每项指标，自由比较</string>
     <string name="forge_h_badge_in_range">在你的范围内</string>
+    <string name="forge_range_above">高于你的范围</string>
+    <string name="forge_range_below">低于你的范围</string>
     <string name="forge_h_badge_typical">典型范围</string>
     <string name="forge_h_badge_estimated">估计的</string>
     <string name="forge_sleep_nav">%1$s · %2$s 至 %3$s</string>
@@ -5838,6 +5840,18 @@
     <string name="forge_hv_remove">移除磁贴</string>
     <string name="forge_hv_weekly">周报</string>
     <string name="forge_hv_weekly_sub">回顾你的一周</string>
+    <string name="forge_hh_rhythm_sub">根据全天活动得出的节律年龄</string>
+    <string name="forge_hh_daily_rhythm">日常节律</string>
+    <string name="forge_hh_trends_sub">数月的 Charge、Effort 和 Rest</string>
+    <string name="forge_hh_last7">过去 7 天</string>
+    <string name="forge_hh_areas">领域</string>
+    <string name="forge_you_achievements">成就</string>
+    <string name="forge_you_journal_sub">习惯与实验</string>
+    <string name="forge_you_goals_sub">本周、本月和长期</string>
+    <string name="forge_you_my_goals">我的目标</string>
+    <string name="forge_you_profile">你的资料</string>
+    <string name="forge_you_title">你</string>
+    <string name="forge_hh_your_vitals">你的生命体征</string>
     <string name="forge_sp_today">今天</string>
     <string name="forge_sp_target">目标 %1$s 至 %2$s</string>
     <string name="forge_sp_below">Effort 为 %1$s，低于今天 %2$s 至 %3$s 的目标。</string>
@@ -6514,6 +6528,8 @@
     <string name="forge_md_one_day">1 天</string>
     <string name="forge_md_ask_coach_about">向教练询问%1$s</string>
     <string name="forge_sl_need_h">需要 %1$s 小时</string>
+    <string name="forge_sl_short_h">差 %1$s 小时</string>
+    <string name="forge_sl_need_met">需求已满足</string>
     <string name="forge_ex_what_this_means">这意味着什么</string>
     <string name="forge_ex_night_title">一夜如何度过</string>
     <string name="forge_ex_night_text">睡眠以约 90 分钟为一个周期。深睡多在前半夜,快速眼动多在清晨前,短暂醒来很正常。你的夜晚可能有所不同。</string>

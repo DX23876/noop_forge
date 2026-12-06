@@ -5059,7 +5059,7 @@
     <string name="forge_health_vitals">Жизненно важные органы</string>
     <string name="forge_health_heart_stress">Сердце и стресс</string>
     <string name="forge_health_body_energy">Тело и энергия</string>
-    <string name="forge_health_long_term">Долгий срок и закономерности</string>
+    <string name="forge_health_long_term">В долгосрочной перспективе</string>
     <string name="forge_health_all_metrics">Все показатели</string>
     <string name="forge_timeline_now">Сейчас</string>
     <string name="forge_timeline_woke_up">Проснулся</string>
@@ -5113,6 +5113,8 @@
     <string name="forge_health_trends_sub">Charge, Effort и Rest за месяцы</string>
     <string name="forge_health_all_metrics_sub">Каждый показатель, сравнивай свободно</string>
     <string name="forge_h_badge_in_range">В вашем диапазоне</string>
+    <string name="forge_range_above">Выше вашего диапазона</string>
+    <string name="forge_range_below">Ниже вашего диапазона</string>
     <string name="forge_h_badge_typical">Типичный диапазон</string>
     <string name="forge_h_badge_estimated">Оцененный</string>
     <string name="forge_sleep_nav">%1$s · %2$s–%3$s</string>
@@ -5863,6 +5865,18 @@
     <string name="forge_hv_remove">Убрать плитку</string>
     <string name="forge_hv_weekly">Недельный отчёт</string>
     <string name="forge_hv_weekly_sub">Ваша неделя в обзоре</string>
+    <string name="forge_hh_rhythm_sub">Твой ритмический возраст по движению за день</string>
+    <string name="forge_hh_daily_rhythm">Дневной ритм</string>
+    <string name="forge_hh_trends_sub">Charge, Effort и Rest за месяцы</string>
+    <string name="forge_hh_last7">Последние 7 дней</string>
+    <string name="forge_hh_areas">Разделы</string>
+    <string name="forge_you_achievements">Достижения</string>
+    <string name="forge_you_journal_sub">Привычки и эксперименты</string>
+    <string name="forge_you_goals_sub">Неделя, месяц и долгий срок</string>
+    <string name="forge_you_my_goals">Мои цели</string>
+    <string name="forge_you_profile">Твой профиль</string>
+    <string name="forge_you_title">Вы</string>
+    <string name="forge_hh_your_vitals">Ваши показатели</string>
     <string name="forge_sp_today">Сегодня</string>
     <string name="forge_sp_target">цель %1$s–%2$s</string>
     <string name="forge_sp_below">Effort %1$s, ниже сегодняшней цели %2$s–%3$s.</string>
@@ -6539,6 +6553,8 @@
     <string name="forge_md_one_day">1 день</string>
     <string name="forge_md_ask_coach_about">Спросить тренера о %1$s</string>
     <string name="forge_sl_need_h">Нужно %1$s ч</string>
+    <string name="forge_sl_short_h">не хватает %1$s ч</string>
+    <string name="forge_sl_need_met">Норма выполнена</string>
     <string name="forge_ex_what_this_means">Что это значит</string>
     <string name="forge_ex_night_title">Как проходит ночь</string>
     <string name="forge_ex_night_text">Сон идёт циклами примерно по 90 минут. Глубокий сон бывает в основном в начале ночи, REM ближе к утру, а короткие пробуждения нормальны. Ваша ночь может выглядеть иначе.</string>
@@ -8235,7 +8251,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_tg_offer_strength">%1$d тяжёлых подходов: %2$s</string>
     <string name="forge_tg_offer_easy">Спокойная прогулка или растяжка</string>
     <string name="forge_tg_offer_walk">%1$d мин быстрой ходьбы</string>
-    <string name="forge_tg_enough_title">Достаточно на этой неделе</string>
+    <string name="forge_tg_enough_title">Достаточно на этой неделе?</string>
     <string name="forge_tg_minutes">%1$d из %2$d активных минут</string>
     <string name="forge_tg_strength_days">%1$d из %2$d силовых дней</string>
     <string name="forge_tg_everyday">Из них %1$d от повседневного движения</string>

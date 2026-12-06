@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -613,6 +615,16 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
         WindowPicker(days) { days = it }
         val stats = TrendStats.of(points.orEmpty(), days, LocalDate.now())
         TrendCard(titleRes, unit, stats, days, tint, higherIsBetter, tall = true, hours = hours)
+        // The verdict in a word, as iOS's metric detail says it: where the latest value sits against the person's own
+        // spread over the shown window (needs a week of readings).
+        stats.current.lastOrNull()?.let { latest ->
+            rangeVerdict(latest.value, stats.current.map { it.value })?.let { (word, inRange) ->
+                val colors = Forge.colors
+                Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                     modifier = Modifier.background((if (inRange) colors.charge else colors.effort).copy(alpha = 0.28f), CircleShape)
+                         .padding(horizontal = 12.dp, vertical = 5.dp))
+            }
+        }
         // "Ask coach" (`TodayView`'s card context): what the page shows, as the line the coach reads.
         val title = stringResource(titleRes)
         val latest = stats.current.lastOrNull()
@@ -624,6 +636,23 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
                 Text(stringResource(R.string.forge_ask_coach), style = Forge.type.headline, color = tint)
             }
         }
+    }
+}
+
+/**
+ * Where the latest reading sits against the person's own spread over the shown window, as iOS's
+ * `MetricDetailView.rangeVerdict`: inside one standard deviation of the mean is "in your range". Needs a week of
+ * readings and some spread. Returns the word's string resource and whether it is inside.
+ */
+internal fun rangeVerdict(latest: Double, window: List<Double>): Pair<Int, Boolean>? {
+    if (window.size < 7) return null
+    val mean = window.average()
+    val sd = kotlin.math.sqrt(window.sumOf { (it - mean) * (it - mean) } / (window.size - 1))
+    if (sd <= 0.0) return null
+    return when {
+        latest > mean + sd -> R.string.forge_range_above to false
+        latest < mean - sd -> R.string.forge_range_below to false
+        else -> R.string.forge_h_badge_in_range to true
     }
 }
 

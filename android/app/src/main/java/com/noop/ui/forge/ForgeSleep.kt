@@ -441,7 +441,11 @@ private fun SleepSummaryTiles(night: CoreRead.Night, rest: Double?, model: Sleep
         ForgeTrendTile(stringResource(R.string.forge_sleep_duration_tile),
                        asleep.takeIf { it > 0 }?.let { TodayTimeline.hoursMinutes(it.toDouble()) }, stringResource(R.string.forge_goals_u_h), asleepWeek, colors.rest,
                        Modifier.weight(1f),
-                       badge = stringResource(R.string.forge_sl_need_h, TodayTimeline.hoursMinutes(need)) to ForgeBadgeTone.Attention,
+                       badge = (need - asleep).let { short ->
+                           // As iOS's `sleepNeedBadge`: how far the night is under the need, or that it is met.
+                           if (short >= 1) stringResource(R.string.forge_sl_short_h, TodayTimeline.hoursMinutes(short)) to ForgeBadgeTone.Attention
+                           else stringResource(R.string.forge_sl_need_met) to ForgeBadgeTone.Good
+                       },
                        axisLabels = weekdays, onClick = onDuration)
     }
 }

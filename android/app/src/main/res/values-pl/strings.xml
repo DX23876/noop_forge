@@ -5168,7 +5168,7 @@
     <string name="forge_health_vitals">Parametry życiowe</string>
     <string name="forge_health_heart_stress">Serce i stres</string>
     <string name="forge_health_body_energy">Ciało i energia</string>
-    <string name="forge_health_long_term">Długi okres i wzorce</string>
+    <string name="forge_health_long_term">Długoterminowo</string>
     <string name="forge_health_all_metrics">Wszystkie wskaźniki</string>
     <string name="forge_timeline_now">Teraz</string>
     <string name="forge_timeline_woke_up">Pobudka</string>
@@ -5222,6 +5222,8 @@
     <string name="forge_health_trends_sub">Charge, Effort i Rest na przestrzeni miesięcy</string>
     <string name="forge_health_all_metrics_sub">Każdy wskaźnik, porównuj dowolnie</string>
     <string name="forge_h_badge_in_range">W Twoim zasięgu</string>
+    <string name="forge_range_above">Powyżej twojego zakresu</string>
+    <string name="forge_range_below">Poniżej twojego zakresu</string>
     <string name="forge_h_badge_typical">Typowy zasięg</string>
     <string name="forge_h_badge_estimated">Szacowany</string>
     <string name="forge_sleep_nav">%1$s · %2$s–%3$s</string>
@@ -5904,6 +5906,18 @@
     <string name="forge_hv_remove">Usuń kafelek</string>
     <string name="forge_hv_weekly">Raport tygodniowy</string>
     <string name="forge_hv_weekly_sub">Twój tydzień w skrócie</string>
+    <string name="forge_hh_rhythm_sub">Twój wiek rytmu z ruchu w ciągu dnia</string>
+    <string name="forge_hh_daily_rhythm">Rytm dobowy</string>
+    <string name="forge_hh_trends_sub">Charge, Effort i Rest na przestrzeni miesięcy</string>
+    <string name="forge_hh_last7">Ostatnie 7 dni</string>
+    <string name="forge_hh_areas">Obszary</string>
+    <string name="forge_you_achievements">Osiągnięcia</string>
+    <string name="forge_you_journal_sub">Nawyki i eksperymenty</string>
+    <string name="forge_you_goals_sub">Tydzień, miesiąc i długi termin</string>
+    <string name="forge_you_my_goals">Moje cele</string>
+    <string name="forge_you_profile">Twój profil</string>
+    <string name="forge_you_title">Ty</string>
+    <string name="forge_hh_your_vitals">Twoje parametry życiowe</string>
     <string name="forge_sp_today">Dzisiaj</string>
     <string name="forge_sp_target">cel %1$s do %2$s</string>
     <string name="forge_sp_below">Effort wynosi %1$s, poniżej dzisiejszego celu %2$s–%3$s.</string>
@@ -6580,6 +6594,8 @@
     <string name="forge_md_one_day">1 dzień</string>
     <string name="forge_md_ask_coach_about">Zapytaj trenera o %1$s</string>
     <string name="forge_sl_need_h">Potrzeba %1$s h</string>
+    <string name="forge_sl_short_h">brak %1$s h</string>
+    <string name="forge_sl_need_met">Potrzeba zaspokojona</string>
     <string name="forge_ex_what_this_means">Co to oznacza</string>
     <string name="forge_ex_night_title">Jak przebiega noc</string>
     <string name="forge_ex_night_text">Sen przebiega w cyklach trwających około 90 minut. Sen głęboki pojawia się głównie na początku nocy, REM głównie nad ranem, a krótkie wybudzenia są normalne. Twoja noc może wyglądać inaczej.</string>
@@ -8275,7 +8291,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_tg_offer_strength">%1$d ciężkich serii: %2$s</string>
     <string name="forge_tg_offer_easy">Spokojny spacer lub rozciąganie</string>
     <string name="forge_tg_offer_walk">%1$d min szybkiego marszu</string>
-    <string name="forge_tg_enough_title">Wystarczająco w tym tygodniu</string>
+    <string name="forge_tg_enough_title">Wystarczająco w tym tygodniu?</string>
     <string name="forge_tg_minutes">%1$d z %2$d aktywnych minut</string>
     <string name="forge_tg_strength_days">%1$d z %2$d dni siłowych</string>
     <string name="forge_tg_everyday">W tym %1$d z codziennego ruchu</string>

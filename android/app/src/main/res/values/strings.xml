@@ -5208,7 +5208,7 @@
     <string name="forge_health_vitals">Vitals</string>
     <string name="forge_health_heart_stress">Heart and stress</string>
     <string name="forge_health_body_energy">Body and energy</string>
-    <string name="forge_health_long_term">Long term and patterns</string>
+    <string name="forge_health_long_term">Long term</string>
     <string name="forge_health_all_metrics">All metrics</string>
     <string name="forge_timeline_now">Now</string>
     <string name="forge_timeline_woke_up">Woke up</string>
@@ -5262,6 +5262,8 @@
     <string name="forge_health_trends_sub">Charge, Effort and Rest over months</string>
     <string name="forge_health_all_metrics_sub">Every metric, compare freely</string>
     <string name="forge_h_badge_in_range">In your range</string>
+    <string name="forge_range_above">Above your range</string>
+    <string name="forge_range_below">Below your range</string>
     <string name="forge_h_badge_typical">Typical range</string>
     <string name="forge_h_badge_estimated">Estimated</string>
     <string name="forge_sleep_nav">%1$s · %2$s to %3$s</string>
@@ -5951,6 +5953,18 @@
     <string name="forge_hv_remove">Remove tile</string>
     <string name="forge_hv_weekly">Weekly report</string>
     <string name="forge_hv_weekly_sub">Your week read back</string>
+    <string name="forge_hh_rhythm_sub">Your rhythm age from movement over the day</string>
+    <string name="forge_hh_daily_rhythm">Daily rhythm</string>
+    <string name="forge_hh_trends_sub">Charge, Effort and Rest over months</string>
+    <string name="forge_hh_last7">Last 7 days</string>
+    <string name="forge_hh_areas">Areas</string>
+    <string name="forge_you_achievements">Achievements</string>
+    <string name="forge_you_journal_sub">Habits and experiments</string>
+    <string name="forge_you_goals_sub">Week, month and long term</string>
+    <string name="forge_you_my_goals">My goals</string>
+    <string name="forge_you_profile">Your profile</string>
+    <string name="forge_you_title">You</string>
+    <string name="forge_hh_your_vitals">Your vitals</string>
     <string name="forge_sp_today">Today</string>
     <string name="forge_sp_target">target %1$s to %2$s</string>
     <string name="forge_sp_below">Effort is %1$s, below today\'s target of %2$s to %3$s.</string>
@@ -6628,6 +6642,8 @@
     <string name="forge_md_one_day">1 day</string>
     <string name="forge_md_ask_coach_about">Ask coach about %1$s</string>
     <string name="forge_sl_need_h">Need %1$s h</string>
+    <string name="forge_sl_short_h">%1$s h short</string>
+    <string name="forge_sl_need_met">Need met</string>
     <string name="forge_ex_what_this_means">What this means</string>
     <string name="forge_ex_night_title">How a night runs</string>
     <string name="forge_ex_night_text">Sleep moves through cycles of about 90 minutes. Deep sleep comes mostly early in the night, REM mostly towards morning, and short wakings are normal. Your own night can look different.</string>
@@ -8259,7 +8275,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_tg_offer_strength">%1$d hard sets %2$s</string>
     <string name="forge_tg_offer_easy">Easy walk or stretching</string>
     <string name="forge_tg_offer_walk">%1$d min brisk walk</string>
-    <string name="forge_tg_enough_title">Enough this week</string>
+    <string name="forge_tg_enough_title">Enough this week?</string>
     <string name="forge_tg_minutes">%1$d of %2$d active minutes</string>
     <string name="forge_tg_strength_days">%1$d of %2$d strength days</string>
     <string name="forge_tg_everyday">%1$d of them from everyday movement</string>
