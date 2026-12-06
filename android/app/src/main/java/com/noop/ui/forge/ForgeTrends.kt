@@ -158,6 +158,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         }
         WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
+        ChangeSummaryCard(all, range, today)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
         val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
@@ -739,6 +740,83 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
                 Brush.horizontalGradient(colors.recoveryStops.map { it.second }), RoundedCornerShape(percent = 50)))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_tr_peaked), style = Forge.type.footnote, color = colors.textTertiary)
+        }
+    }
+}
+
+/** One measure's move: the mean of the last [days] days against the [days] before (iOS `TrendsChangeSummary` rows). */
+private class ChangeRow(val titleRes: Int, val change: Double, val verdict: Int) // verdict: 1 better, -1 worse, 0 steady
+
+/**
+ * iOS `TrendsChangeSummary` headline card: every key daily measure against the span before it, a headline from the
+ * counts and the better, worse and steady tally. Moves under 2 percent read as steady (the iOS dead band).
+ */
+@Composable
+private fun ChangeSummaryCard(all: Map<CoreRead.Metric, List<CoreRead.Point>>, range: TrendRange, today: LocalDate) {
+    val days = (range.days ?: 90).coerceAtMost(365)
+    val colors = Forge.colors
+    val measures = listOf(
+        Triple(CoreRead.Metric.Charge, R.string.forge_charge, true as Boolean?),
+        Triple(CoreRead.Metric.Hrv, R.string.forge_tr_hrv, true),
+        Triple(CoreRead.Metric.RestingHr, R.string.forge_tr_rhr, false),
+        Triple(CoreRead.Metric.Rest, R.string.forge_rest, true),
+        Triple(CoreRead.Metric.Effort, R.string.forge_effort, null),
+    )
+    val rows = measures.mapNotNull { (m, title, higher) ->
+        val pts = all[m].orEmpty()
+        fun mean(from: Long, to: Long) = pts.filter {
+            val d = LocalDate.parse(it.day).toEpochDay()
+            d in (today.toEpochDay() - from)..(today.toEpochDay() - to)
+        }.map { it.value }.takeIf { it.isNotEmpty() }?.average()
+        val now = mean(days - 1L, 0L) ?: return@mapNotNull null
+        val before = mean(2L * days - 1, days.toLong()) ?: return@mapNotNull null
+        if (before == 0.0) return@mapNotNull null
+        val change = (now - before) / kotlin.math.abs(before)
+        val verdict = when {
+            kotlin.math.abs(change) < 0.02 || higher == null -> 0
+            (change > 0) == higher -> 1
+            else -> -1
+        }
+        ChangeRow(title, change, verdict)
+    }.sortedByDescending { kotlin.math.abs(it.change) }
+    if (rows.isEmpty()) return
+    val better = rows.filter { it.verdict > 0 }
+    val worse = rows.filter { it.verdict < 0 }
+    val steady = rows.size - better.size - worse.size
+    val (title, detail) = when {
+        better.size > worse.size -> stringResource(R.string.forge_tr_strong) to
+            stringResource(R.string.forge_tr_improved_most, stringResource(better.first().titleRes))
+        worse.size > better.size -> stringResource(R.string.forge_tr_tougher) to
+            stringResource(R.string.forge_tr_needs_attention, stringResource(worse.first().titleRes))
+        (better + worse).isNotEmpty() -> stringResource(R.string.forge_tr_mixed) to
+            stringResource(R.string.forge_tr_moved_most, stringResource((better + worse).maxBy { kotlin.math.abs(it.change) }.titleRes))
+        else -> stringResource(R.string.forge_tr_steady_title) to stringResource(R.string.forge_tr_no_change)
+    }
+    val good = colors.charge
+    val bad = colors.effort
+    val quiet = colors.textTertiary
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.forge_tr_changed).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+        Text(stringResource(R.string.forge_tr_compared, days), style = Forge.type.footnote, color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        Text(title, style = Forge.type.title2, color = colors.text)
+        Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            listOf(better.size to good, worse.size to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
+                Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(c, RoundedCornerShape(percent = 50)))
+            }
+        }
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            listOf(Triple(better.size, R.string.forge_tr_better, good), Triple(worse.size, R.string.forge_tr_worse, bad),
+                   Triple(steady, R.string.forge_tr_steady_word, quiet)).forEach { (n, word, c) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(c, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text("$n " + stringResource(word), style = Forge.type.footnote, color = colors.textSecondary)
+                }
+            }
         }
     }
 }
