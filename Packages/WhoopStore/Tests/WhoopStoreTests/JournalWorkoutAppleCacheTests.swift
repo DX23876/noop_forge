@@ -390,6 +390,33 @@ final class JournalWorkoutAppleCacheTests: XCTestCase {
         XCTAssertEqual(other.count, 1, "other device untouched")
     }
 
+    /// A deleted workout takes its filled heart rate and its energy source with it, so a later workout on the
+    /// same key does not inherit them.
+    func testDeleteWorkoutsTakesItsHeartRateFillAndEnergySource() async throws {
+        let store = try await WhoopStore.inMemory()
+        let row = WorkoutRow(startTs: 1_000, endTs: 1_600, sport: "run", source: "manual",
+                             durationS: 600, energyKcal: 50, avgHr: nil, maxHr: nil, strain: nil,
+                             distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        try await store.upsertWorkouts([row], deviceId: "devA")
+        try await store.registryWriter.write { db in
+            try db.execute(sql: """
+                INSERT INTO workoutHeartRateFill (deviceId, startTs, sport, avgHr, maxHr, strain, hrSource,
+                    restingHrUsed, coveredMinutes, possibleMinutes, updatedAtTs)
+                VALUES ('devA', 1000, 'run', 140, 170, 9.0, 'strap', 55, 10, 10, 1)
+                """)
+            try db.execute(sql: """
+                INSERT INTO workoutEnergySource (deviceId, startTs, sport, kind, updatedAtTs)
+                VALUES ('devA', 1000, 'run', 'computed', 1)
+                """)
+        }
+        try await store.deleteWorkouts(deviceId: "devA", sport: "run", from: 1_000, to: 1_000)
+        let left = try await store.registryWriter.read { db in
+            [try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM workoutHeartRateFill") ?? -1,
+             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM workoutEnergySource") ?? -1]
+        }
+        XCTAssertEqual(left, [0, 0])
+    }
+
     // MARK: - appleDaily
 
     func testAppleDailyUpsertReadAndIdempotency() async throws {
