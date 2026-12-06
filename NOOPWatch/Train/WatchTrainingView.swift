@@ -16,6 +16,9 @@ struct WatchTrainingView: View {
     @Environment(WatchLink.self) private var link
     @Environment(WatchWorkoutSession.self) private var workout
 
+    /// Demo screenshots only: the section the list opens scrolled to ("cardio" or "strength").
+    var demoAnchor: String? = nil
+
     private var strength: WatchStrengthSessionModel { .shared }
     private var launcher: WatchTrainingLauncher { .shared }
 
@@ -53,6 +56,7 @@ struct WatchTrainingView: View {
     /// The workout list, as Apple's Workout app opens: one large tile per thing to start, a tap starts
     /// it, "…" on a tile offers its choices (indoor or outdoor).
     private var list: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: ForgeWatchPalette.Metrics.spacing) {
                 if link.trainingPack == nil {
@@ -65,9 +69,9 @@ struct WatchTrainingView: View {
                     header("Planned today")
                     ForEach(planned) { item in plannedTile(item) }
                 }
-                header("Cardio")
-                ForEach(WatchCardioSport.available(pack: link.trainingPack)) { sport in cardioTile(sport) }
-                header("Strength")
+                header("Cardio").id("cardio")
+                ForEach(WatchCardioSport.available(pack: link.trainingPack)) { sport in cardioTile(sport).id(sport.id) }
+                header("Strength").id("strength")
                 Button {
                     launcher.startFree()
                 } label: {
@@ -89,6 +93,10 @@ struct WatchTrainingView: View {
                 }
             }
             .scenePadding(.horizontal)
+        }
+        .onAppear {
+            if let demoAnchor { proxy.scrollTo(demoAnchor, anchor: UnitPoint(x: 0.5, y: 0.3)) }
+        }
         }
         .watchCanvas()
     }
@@ -325,6 +333,12 @@ enum WatchTrainingDemo {
         switch key {
         case "training":
             return AnyView(NavigationStack { WatchTrainingView() })
+        case "picker-cardio":
+            return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "cardio") })
+        case let key where key.hasPrefix("picker-sport-"):
+            return AnyView(NavigationStack { WatchTrainingView(demoAnchor: String(key.dropFirst(13))) })
+        case "picker-strength":
+            return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "strength") })
         case "cardio":
             return AnyView(WatchCardioMetricsPage().environment(WatchWorkoutSession.demo()))
         case "zones":

@@ -13,7 +13,8 @@ enum WatchTodayDemo {
     static func seedIfNeeded() {
         #if targetEnvironment(simulator)
         guard let defaults = UserDefaults(suiteName: WatchScoreSnapshot.appGroupId),
-              defaults.data(forKey: WatchLink.bundleKey) == nil else { return }
+              defaults.data(forKey: WatchLink.bundleKey) == nil
+                || ProcessInfo.processInfo.environment["NOOP_DEMO_SCREEN"] != nil else { return }
         let bundle = demoBundle()
         guard let data = try? WatchLinkCoder.encode(WatchEnvelope(kind: WatchStateBundle.kind, payload: bundle))
         else { return }
@@ -132,7 +133,6 @@ enum WatchTodayDemo {
             return max(0, min(3, 0.9 + 0.7 * sin(Double(i) * 0.25) + (i % 7 == 0 ? 0.6 : 0)))
         }
         let hr: [Double?] = (0..<elapsedSlots).map { i -> Double? in
-            if (40..<44).contains(i) { return nil }
             if i < 26 { return 52 + 4 * sin(Double(i) * 0.5) }
             return 68 + 14 * sin(Double(i) * 0.3) + (i % 11 == 0 ? 30 : 0)
         }
