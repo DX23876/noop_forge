@@ -8519,6 +8519,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_ap_coloured_icons">Ícones coloridos</string>
     <string name="forge_ap_coloured_icons_note">Colore os ícones em Definições, Mais, Coach e Objetivos como no Apple Health. Gráficos e avisos mantêm as suas cores. Desligado mantém os controlos azuis.</string>
     <string name="forge_ch_blurb">O aspeto dos gráficos. Os dados mantêm-se.</string>
+    <string name="forge_ch_cards_title">Gráficos</string>
     <string name="forge_ch_colours">Cores do gráfico</string>
     <string name="forge_ch_trend">Gráficos de tendências</string>
     <string name="forge_ch_signature">Distintivo</string>

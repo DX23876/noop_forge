@@ -8494,6 +8494,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_ap_coloured_icons">Icone colorate</string>
     <string name="forge_ap_coloured_icons_note">Colora le icone di Impostazioni, Altro, Coach e Obiettivi come in Apple Health. Grafici e avvisi mantengono i loro colori. Disattivato, i controlli restano blu.</string>
     <string name="forge_ch_blurb">L\'aspetto dei grafici. I dati restano gli stessi.</string>
+    <string name="forge_ch_cards_title">Grafici</string>
     <string name="forge_ch_colours">Colori dei grafici</string>
     <string name="forge_ch_trend">Grafici degli andamenti</string>
     <string name="forge_ch_signature">Caratteristico</string>

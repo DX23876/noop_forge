@@ -8459,6 +8459,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_ap_coloured_icons">彩色图标</string>
     <string name="forge_ap_coloured_icons_note">像 Apple 健康一样为设置、更多、Coach 和目标中的图标上色。图表和警告保持原有颜色。关闭时控件保持蓝色。</string>
     <string name="forge_ch_blurb">图表的外观。数据保持不变。</string>
+    <string name="forge_ch_cards_title">图表</string>
     <string name="forge_ch_colours">图表颜色</string>
     <string name="forge_ch_trend">趋势图表</string>
     <string name="forge_ch_signature">标志性</string>

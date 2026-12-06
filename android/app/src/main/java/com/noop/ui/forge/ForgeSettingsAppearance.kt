@@ -391,7 +391,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
     }
     // iOS's `chartsCard`: the seven chart colour styles (generated from the Swift palette, `ChartStyleTable`) and the
     // trend chart style. Display only; the data stays the same.
-    SettingsCard(title = stringResource(R.string.forge_ch_title), blurb = stringResource(R.string.forge_ch_blurb)) {
+    SettingsCard(title = stringResource(R.string.forge_ch_cards_title), blurb = stringResource(R.string.forge_ch_blurb)) {
         val styleLabel: @Composable (ChartStyle) -> String = { stringResource(when (it) {
             ChartStyle.SIGNATURE -> R.string.forge_ch_signature
             ChartStyle.TITANIUM -> R.string.forge_ch_titanium

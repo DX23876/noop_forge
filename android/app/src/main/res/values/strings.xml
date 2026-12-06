@@ -8568,6 +8568,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_ap_coloured_icons">Coloured icons</string>
     <string name="forge_ap_coloured_icons_note">Colours the icons in Settings, More, Coach and Goals like Apple Health. Charts and warnings keep their colours. Off keeps blue controls.</string>
     <string name="forge_ch_blurb">How charts look. The data stays the same.</string>
+    <string name="forge_ch_cards_title">Charts</string>
     <string name="forge_ch_colours">Chart colours</string>
     <string name="forge_ch_trend">Trend charts</string>
     <string name="forge_ch_signature">Signature</string>

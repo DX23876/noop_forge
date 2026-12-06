@@ -8590,6 +8590,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_ap_coloured_icons">Kolorowe ikony</string>
     <string name="forge_ap_coloured_icons_note">Koloruje ikony w Ustawieniach, Więcej, Coachu i Celach jak w Apple Health. Wykresy i ostrzeżenia zachowują swoje kolory. Wyłączone pozostawia niebieskie elementy.</string>
     <string name="forge_ch_blurb">Wygląd wykresów. Dane pozostają te same.</string>
+    <string name="forge_ch_cards_title">Wykresy</string>
     <string name="forge_ch_colours">Kolory wykresu</string>
     <string name="forge_ch_trend">Wykresy trendów</string>
     <string name="forge_ch_signature">Firmowy</string>

@@ -8550,6 +8550,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_ap_coloured_icons">Цветные значки</string>
     <string name="forge_ap_coloured_icons_note">Окрашивает значки в Настройках, «Ещё», Coach и Целях как в Apple Здоровье. Графики и предупреждения сохраняют свои цвета. Выключено: элементы управления остаются синими.</string>
     <string name="forge_ch_blurb">Внешний вид графиков. Данные не меняются.</string>
+    <string name="forge_ch_cards_title">Графики</string>
     <string name="forge_ch_colours">Цвета графиков</string>
     <string name="forge_ch_trend">Графики тренда.</string>
     <string name="forge_ch_signature">Фирменный</string>

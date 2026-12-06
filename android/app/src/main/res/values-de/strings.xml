@@ -8541,6 +8541,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_ap_coloured_icons">Farbige Symbole</string>
     <string name="forge_ap_coloured_icons_note">Färbt die Symbole in Einstellungen, Mehr, Coach und Zielen wie in Apple Health. Diagramme und Warnungen behalten ihre Farben. Aus lässt die Bedienelemente blau.</string>
     <string name="forge_ch_blurb">Wie Diagramme aussehen. Die Daten bleiben gleich.</string>
+    <string name="forge_ch_cards_title">Diagramme</string>
     <string name="forge_ch_colours">Diagrammfarben</string>
     <string name="forge_ch_trend">Trenddiagramme</string>
     <string name="forge_ch_signature">Signature</string>

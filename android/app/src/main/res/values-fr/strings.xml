@@ -8524,6 +8524,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_ap_coloured_icons">Icônes en couleur</string>
     <string name="forge_ap_coloured_icons_note">Colore les icônes de Paramètres, Plus, Coach et Objectifs comme dans Apple Santé. Les graphiques et alertes gardent leurs couleurs. Désactivé, les commandes restent bleues.</string>
     <string name="forge_ch_blurb">L\'aspect des graphiques. Les données restent les mêmes.</string>
+    <string name="forge_ch_cards_title">Graphiques</string>
     <string name="forge_ch_colours">Couleurs des graphiques</string>
     <string name="forge_ch_trend">Tableaux de tendances</string>
     <string name="forge_ch_signature">Signature</string>
