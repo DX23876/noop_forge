@@ -408,7 +408,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
 /** Today's card swiped away for the day: the day and what the card said (iOS `TodayCardHidden.key`). */
 private const val TODAY_CARD_HIDDEN = "forge.today.cardHidden"
 
-/** The advice part of the Today card: symbol and sentence, why, and the week against the goal. */
+/** The advice part of the Today card: symbol and sentence, and why. */
 @Composable
 private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachWords: String?, onCoach: () -> Unit) {
     val colors = Forge.colors
@@ -437,29 +437,6 @@ private fun AdviceSection(g: com.noop.core.CoreTrainingGuidance.Snapshot, coachW
     }
     if (a.state == "done") Text(stringResource(R.string.forge_tg_done), style = Forge.type.caption, color = colors.textSecondary)
     if (a.ateTooLittle) Text(stringResource(R.string.forge_tg_ate_too_little), style = Forge.type.caption, color = colors.textSecondary)
-    g.thisWeek?.let { w ->
-        Column(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
-                   .border(0.5.dp, tint.copy(alpha = 0.18f), RoundedCornerShape(10.dp)).padding(12.dp),
-               verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(TRAINING_FOCUS_OPTIONS.firstOrNull { it.first == g.cardioFocus }?.second
-                                    ?: R.string.forge_tg_focus_health), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                WeekGauge(stringResource(R.string.forge_tg_minutes, w.minutes, w.targetLow),
-                          w.minutes.toFloat() / maxOf(1, w.targetLow), colors.effort, Modifier.weight(1f))
-                WeekGauge(stringResource(R.string.forge_tg_strength_days, w.strengthDays, w.strengthDaysLow),
-                          w.strengthDays.toFloat() / maxOf(1, w.strengthDaysLow), colors.accent, Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeekGauge(label: String, fraction: Float, tint: Color, modifier: Modifier) {
-    val colors = Forge.colors
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.fillMaxWidth().height(6.dp).background(colors.divider, RoundedCornerShape(3.dp))) {
-            Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(6.dp).background(tint, RoundedCornerShape(3.dp)))
-        }
-        Text(label, style = Forge.type.caption, color = colors.text)
-    }
+    // The running week against the goal lives on the Training tab, as on iOS (design round 2026-12-05); the card keeps
+    // the day's advice and its why.
 }
