@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.foundation.shape.CircleShape
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -286,10 +288,18 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     }
     val hints = TodayHints.candidates(loaded.first, loaded.second, stringResource(R.string.forge_hint_weigh_title),
                                       stringResource(R.string.forge_hint_weigh_detail), emptySet())
-    if (guidance == null && proposal == null && hints.isEmpty()) return
+    // The day's message from Momentum leads the card (iOS `momentumSection`); one ticked off today gives way to the next.
+    val feed = momentumFeed(0, live)
+    var doneRaw by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(MOMENTUM_DONE_TODAY, "") ?: "") }
+    val doneKinds = doneRaw.split("\n", limit = 2).let { if (it.size == 2 && it[0] == day) it[1].split(",") else emptyList() }
+    val pending = feed.messages.orEmpty().filter { it.kind !in doneKinds }
+    val top = pending.firstOrNull()
+    // The message above is not said again below it as a hint.
+    val shownHints = hints.filterNot { h -> (h.source as? TodayHints.Source.Notice)?.notice?.key == top?.kind }
+    if (guidance == null && proposal == null && shownHints.isEmpty() && top == null) return
     // Swiped away for today (owner 2026-11-28, iOS `TodayCardHidden`): away until the advice, the suggestion or a
     // hint is new. The Training tab keeps the advice in its own card.
-    val fingerprint = (listOf(guidance?.advice?.key ?: "-", proposal?.id ?: "-") + hints.map { it.id }).joinToString("|")
+    val fingerprint = (listOf(guidance?.advice?.key ?: "-", proposal?.id ?: "-") + shownHints.map { it.id } + listOfNotNull(top?.kind)).joinToString("|")
     var hiddenRaw by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(TODAY_CARD_HIDDEN, "") ?: "") }
     var justHidden by remember { mutableStateOf(false) }
     if (hiddenRaw == day + "\n" + fingerprint) {
@@ -356,7 +366,18 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                   },
               wash = tint) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            guidance?.let { g -> AdviceSection(g, words?.first, onCoach = onPlan) }
+            top?.let { m ->
+                MomentumSection(m, waiting = pending.size - 1, onDone = {
+                    val raw = day + "\n" + (doneKinds + m.kind).joinToString(",")
+                    com.noop.ui.NoopPrefs.of(context).edit().putString(MOMENTUM_DONE_TODAY, raw).apply()
+                    doneRaw = raw
+                })
+            }
+            // The advice speaks when it decides something; a plain "steady" day is already said by the message above.
+            guidance?.takeIf { top == null || it.advice.stance != "steady" }?.let { g ->
+                if (top != null) Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+                AdviceSection(g, words?.first, onCoach = onPlan)
+            }
             proposal?.let { p ->
                 Column(Modifier.fillMaxWidth().background(colors.inset, RoundedCornerShape(10.dp)).padding(12.dp),
                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -381,12 +402,12 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                     }
                 }
             }
-            if (hints.isNotEmpty()) {
+            if (shownHints.isNotEmpty()) {
                 if (guidance != null || proposal != null) {
                     Box(Modifier.fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    hints.forEach { h ->
+                    shownHints.forEach { h ->
                         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { act(h) }, verticalAlignment = Alignment.CenterVertically) {
                             val (icon, tint) = hintLook(h.source)
                             Box(Modifier.size(32.dp).background(tint, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
@@ -402,6 +423,64 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
             }
         }
     }
+    }
+}
+
+/** Momentum messages ticked off today, kept with the day (iOS `MomentumDoneToday.key`). */
+private const val MOMENTUM_DONE_TODAY = "forge.today.momentumDone"
+
+private fun topicRes(kind: String): Int = when (kind) {
+    "statusOverride" -> R.string.forge_mt_status
+    "calibrating" -> R.string.forge_mt_calibrating
+    "planDeviation" -> R.string.forge_mt_plan
+    "weeklyTrainingGoal" -> R.string.forge_mt_weekly_goal
+    "milestone" -> R.string.forge_mt_goal
+    "weightMilestone" -> R.string.forge_mt_weight
+    "restDayNeeded" -> R.string.forge_mt_rest_day
+    "recoveryRead" -> R.string.forge_mt_recovery
+    "trainingSuggestion", "trainingAdvice", "trainingNote" -> R.string.forge_mt_training
+    "stepGoal", "stepsBelowUsual" -> R.string.forge_mt_steps
+    "sleepCatchUp", "bedtimeTarget" -> R.string.forge_mt_sleep
+    "streak" -> R.string.forge_mt_streak
+    "hrvTrend" -> R.string.forge_mt_hrv
+    "healthAlert" -> R.string.forge_mt_alert
+    "strapBattery" -> R.string.forge_mt_battery
+    "cyclePhase" -> R.string.forge_mt_cycle
+    else -> R.string.forge_mt_goals
+}
+
+/**
+ * The day's message from Momentum, as iOS's `momentumSection`: its subject beside the symbol with a check mark that
+ * puts it away for today, then what to do in bold and the reasons as one paragraph.
+ */
+@Composable
+private fun MomentumSection(m: com.noop.core.CoreMomentum.Message, waiting: Int, onDone: () -> Unit) {
+    val colors = Forge.colors
+    val tint = when (m.tone) {
+        "positive" -> colors.charge
+        "caution" -> colors.effort
+        "critical" -> ForgeTokens.Color.systemRed.resolve()
+        else -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(momentumIcon(m.kind), contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+        }
+        Text(stringResource(topicRes(m.kind)), style = Forge.type.headline.copy(fontWeight = FontWeight.Medium), color = colors.text,
+             modifier = Modifier.weight(1f))
+        if (waiting > 0) Text("+$waiting", style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = tint,
+                              modifier = Modifier.background(tint.copy(alpha = 0.14f), CircleShape).padding(horizontal = 9.dp, vertical = 4.dp))
+        val done = stringResource(R.string.forge_mt_done)
+        Box(Modifier.size(44.dp).clickable(role = Role.Button, onClickLabel = done, onClick = onDone), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).border(1.5.dp, tint.copy(alpha = 0.55f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Check, contentDescription = done, tint = tint, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(m.headline, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+        val paragraph = listOfNotNull(m.detail, m.actionLine).filter { it.isNotEmpty() }.joinToString(" ")
+        if (paragraph.isNotEmpty()) Text(paragraph, style = Forge.type.subhead, color = colors.textSecondary)
     }
 }
 

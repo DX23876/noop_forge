@@ -79,11 +79,11 @@ internal fun rememberMomentumLive(viewModel: com.noop.ui.AppViewModel): CoreMome
                              cycleDayHigh = cycle?.resolvedCycleDay ?: cycle?.cycleDayHigh)
 }
 
-private data class MomentumFeedState(val loaded: Boolean = false, val messages: List<CoreMomentum.Message>? = null)
+internal data class MomentumFeedState(val loaded: Boolean = false, val messages: List<CoreMomentum.Message>? = null)
 
 /** Distinguishes an unresolved feed, a failed read and an honestly empty result. */
 @Composable
-private fun momentumFeed(retry: Int, live: CoreMomentum.Live = CoreMomentum.Live()): MomentumFeedState {
+internal fun momentumFeed(retry: Int, live: CoreMomentum.Live = CoreMomentum.Live()): MomentumFeedState {
     val context = LocalContext.current
     val revision by CoreShadow.dataRevision.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
