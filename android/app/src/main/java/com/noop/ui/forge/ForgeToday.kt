@@ -631,7 +631,7 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
     val names = listOf(R.string.trends_charge, R.string.trends_effort, R.string.trends_rest)
     val tints = listOf(colors.charge, colors.effort, colors.rest)
     Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp)
-            .background(colors.surface.copy(alpha = 0.92f), CircleShape)
+            .background(colors.surface.copy(alpha = 0.98f), CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
             .padding(horizontal = 18.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
