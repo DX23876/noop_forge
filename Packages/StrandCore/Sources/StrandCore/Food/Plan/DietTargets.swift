@@ -88,7 +88,9 @@ public enum DietTargets {
         if goal == .lose, pace > 1.0 { notes.append(.paceAboveRecommended) }
 
         let goalWeight = plannedGoalWeight(plan, person: person)
-        if goalWeight != plan.goalWeightKg { notes.append(.goalWeightRaised) }
+        // Only a goal weight lifted to the lowest healthy one was raised; one the plan does not use (holding, or on
+        // the wrong side of the start) also differs from the plan's, and was reported as raised.
+        if let planned = goalWeight, let set = plan.goalWeightKg, planned > set { notes.append(.goalWeightRaised) }
 
         let perKg = (kcalPerKg ?? defaultKcalPerKg).clamped(5_000, 9_500)
         let kgPerWeek = person.weightKg * pace / 100
