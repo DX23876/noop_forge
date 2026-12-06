@@ -23,12 +23,12 @@ Last updated: 2026-12-06
 |---|---|---|
 | 0 | Save unsaved work, free disk space | done 2026-12-06 |
 | R | Working rules, model choice, platform parity gate, autonomy table, this file | done 2026-12-06 |
-| 1 | Merge the open fixes (live heart-rate banner, Android 45 s re-ask, crash report and Health Connect brake, large heap, Aura import, Apple Health steps and disconnect, Imperial units check, whole-day heart card check) and review PR #92 | open |
-| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes, #84) | open |
-| 3 | iOS redesign finish: Trends, Journal, Today, Goals, You page strap runtime, heart duplicates, Yesterday sheet, Apple Health page | open |
-| T | App copy since 13.0.0 plus `COPY_GUIDE.md` | open |
+| 1 | Merge the open fixes (live heart-rate banner, Android 45 s re-ask, crash report and Health Connect brake, large heap, Aura import, Apple Health steps and disconnect, Imperial units check, whole-day heart card check) and review PR #92 | done 2026-12-06 (PR #92 merged with rome6's commit) |
+| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | in progress: three agents on branches `claude/core-fix-a`, `-b`, `-c` |
+| 3 | iOS redesign finish: Journal, You page strap runtime, heart duplicates, Apple Health page | done on iOS 2026-12-06 except the ten You page pictures (owner delivers); Trends, Goals, Today and Yesterday gaps are Android-side, see package 4 |
+| T | App copy since 13.0.0 plus `COPY_GUIDE.md` | guide written, plural gate green; review of the 672 new iOS lines running |
 | C1 | iOS simulator build on real data, photo round | open |
-| 4 | Android to the same state, route extra and `Tools/parity_shots.sh`, one comparison round | open |
+| 4 | Android to the same state: journal head, Health Connect disconnect, You page ring and runtime, Trends summary through the core (JNI), Goals series tiles, week columns and period detail, Yesterday sheet, Today caption and glass; route extra and `Tools/parity_shots.sh`, one comparison round | open |
 | C2 | Second photo round on both platforms | open |
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
 | D | Documentation layout | open |
@@ -38,6 +38,10 @@ Last updated: 2026-12-06
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android
   devices. The owner has no Android device; testers confirm.
-- Red on the working branch before Package T: `Tools/test_singular_blind_strings.py` (Android 39 of 37 allowed,
-  Apple 121 of 119: new strings put a count beside a plural noun with no singular). Fixed in Package T.
+- `Tools/test_singular_blind_strings.py` green again (bcc992067). `i18n_audit --ci` still lists the new journal
+  lines: their catalog keys come from the C1 build.
+- Parity debt (`check_platform_parity.py --debt --since origin/main`): Health Connect disconnect, You page ring
+  and runtime, journal head. Closed in package 4.
+- One unpushed commit message (acd691b54) names another app as the design source; rewording it needs a history
+  rewrite of the branch, the owner decides.
 - App-target Swift is compiled locally only (newer Xcode than the workflows pin), see `AGENT_RULES.md`.
