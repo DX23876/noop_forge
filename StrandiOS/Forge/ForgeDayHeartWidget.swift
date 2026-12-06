@@ -62,10 +62,9 @@ struct ForgeDayHeartWidget: View {
                     } else {
                         // Says when the curve comes, in one line under the title: an empty card that only said
                         // "nothing stored" held a whole slot and left the next step to guessing (critique 2026-11-28).
-                        Text("No heart rate from today yet. It appears once your strap syncs.")
-                            .font(ForgeFont.caption)
-                            .foregroundStyle(ForgeColor.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        ForgeTileEmpty(symbol: "waveform.path.ecg",
+                                       text: String(localized: "No heart rate from today yet. It appears once your strap syncs."),
+                                       tint: StrandPalette.metricRose)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

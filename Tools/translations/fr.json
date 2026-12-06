@@ -5341,5 +5341,9 @@
   "+ Cup": "+ Tasse",
   "+ Bottle": "+ Bouteille",
   "The line is what you need: %@": "La ligne indique ton besoin : %@",
-  "Today's message is in the card at the top.": "Le message du jour est dans la carte en haut."
+  "%lld open": "%lld à voir",
+  "Fold away": "Replier",
+  "No routine planned for the coming days.": "Aucune routine prévue pour les prochains jours.",
+  "Not enough days yet. After two weeks this shows what moved.": "Pas encore assez de jours. Après deux semaines, ce qui a bougé apparaît ici.",
+  "%lld of 7": "%lld sur 7"
 }

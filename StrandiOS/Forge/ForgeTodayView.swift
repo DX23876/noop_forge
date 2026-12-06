@@ -1224,7 +1224,9 @@ struct ForgeTodayView: View {
         // The suggestion has its own row and the coach speaks under the advice and in the timeline, so neither is
         // listed again among the hints.
         let feed = MomentumDoneToday.open(momentumStore.messages, raw: momentumDoneRaw, day: Repository.logicalDayKey(Date()))
-        let top = feed.first
+        // With the Momentum tile on the board, the tile is Momentum's one place and this card keeps to the advice and
+        // the hints (owner 2026-12-07); without it, the card carries the first message as before.
+        let top = widgetStore.widgets.contains { $0.kind == .momentum } ? nil : feed.first
         let hints = currentHints.filter { hint in
             switch hint.source {
             case .proposal, .coach: return false
@@ -1413,7 +1415,7 @@ struct ForgeTodayView: View {
     }
 
     /// The subject of a Momentum message in one word the app already uses elsewhere.
-    private static func momentumTopic(_ kind: MomentumKind) -> String {
+    static func momentumTopic(_ kind: MomentumKind) -> String {
         switch kind {
         case .statusOverride: return String(localized: "Status")
         case .calibrating: return String(localized: "Calibrating")
@@ -2508,8 +2510,8 @@ enum MomentumDoneToday {
 
     static func isDone(_ kind: MomentumKind, raw: String, day: String) -> Bool { kinds(raw, day: day).contains(kind.rawValue) }
 
-    /// The feed without what was ticked off today, in rank order. Its first message is the one Today's card shows; the
-    /// Momentum tile lists the rest, so both read this one list and never show a message twice.
+    /// The feed without what was ticked off today, in rank order. Today's card shows its first message when the
+    /// Momentum tile is not on the board; with the tile there, the tile holds them all. Both read this one list.
     static func open(_ messages: [MomentumMessage], raw: String, day: String) -> [MomentumMessage] {
         messages.filter { !isDone($0.kind, raw: raw, day: day) }
     }

@@ -7,11 +7,35 @@ import StrandAnalytics
 struct TodayDailyGoalsBlock: View {
     let occurrences: [GoalActionOccurrence]
     let onToggleManual: (GoalActionOccurrence) -> Void
+    /// The Forge look of the iOS Today board: the count as a glowing bar over the chips.
+    var forge: Bool = false
 
     var body: some View {
         let done = occurrences.filter(\.isCompleted).count
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             NavigationLink(value: TabRoute.goals) {
+                head(done: done)
+            }
+            .buttonStyle(.plain)
+            DailyGoalChips(occurrences: occurrences, onToggleManual: onToggleManual)
+        }
+    }
+
+    @ViewBuilder
+    private func head(done: Int) -> some View {
+        #if os(iOS)
+        if forge {
+            ForgeDailyGoalsHead(done: done, total: occurrences.count, tint: ForgeColor.accent)
+                .frame(minHeight: 44)
+        } else {
+            classicHead(done: done)
+        }
+        #else
+        classicHead(done: done)
+        #endif
+    }
+
+    private func classicHead(done: Int) -> some View {
                 HStack(spacing: NoopMetrics.space2) {
                     Text("Today").strandOverline()
                     Text(String(localized: "\(done) of \(occurrences.count) done"))
@@ -22,9 +46,5 @@ struct TodayDailyGoalsBlock: View {
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            DailyGoalChips(occurrences: occurrences, onToggleManual: onToggleManual)
-        }
     }
 }

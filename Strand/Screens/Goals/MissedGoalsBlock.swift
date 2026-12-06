@@ -10,6 +10,8 @@ struct MissedGoalsBlock: View {
     var limit: Int?
     /// Draws its own card (the goals page); inside Today's goals card it is a block of that card.
     var inCard = false
+    /// The Forge look of the iOS Today board: each question on one row with round Yes and No beside it.
+    var forge = false
 
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var tracking = GoalTrackingStore.shared
@@ -33,7 +35,11 @@ struct MissedGoalsBlock: View {
             let shown = limit.map { Array(items.prefix($0)) } ?? items
             let block = VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Still open from the last days").strandOverline()
+                    if forge {
+                        Text("Still open from the last days").font(.system(.subheadline, weight: .semibold))
+                    } else {
+                        Text("Still open from the last days").strandOverline()
+                    }
                     Spacer()
                     if let limit, items.count > limit {
                         NavigationLink(value: TabRoute.goals) {
@@ -42,7 +48,13 @@ struct MissedGoalsBlock: View {
                         .buttonStyle(.plain)
                     }
                 }
-                ForEach(shown) { occurrence in row(occurrence) }
+                ForEach(shown) { occurrence in
+                    #if os(iOS)
+                    if forge { forgeRow(occurrence) } else { row(occurrence) }
+                    #else
+                    row(occurrence)
+                    #endif
+                }
             }
             Group {
                 if inCard { NoopCard(padding: 14) { block } } else { block }
@@ -85,6 +97,52 @@ struct MissedGoalsBlock: View {
         }
         .padding(.vertical, 2)
     }
+
+    #if os(iOS)
+    /// One question as one row: the goal and the day on the left, a round check for Yes and a round cross for No on
+    /// the right, so three open days take three short rows instead of three button bars.
+    private func forgeRow(_ occurrence: GoalActionOccurrence) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(occurrence.action.title)
+                    .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                    .lineLimit(2)
+                Text(question(occurrence)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if let note = journalNote(occurrence) {
+                    Text(note).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if case .workout = occurrence.action.requirement {
+                    Button { addingWorkout = occurrence } label: {
+                        Label("Add the workout", systemImage: "plus").font(ForgeFont.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(ForgeColor.accent)
+                    .padding(.top, 2)
+                }
+            }
+            Spacer(minLength: 8)
+            Button { answer(occurrence, yes: false) } label: {
+                Image(systemName: "xmark").font(.system(.subheadline, weight: .bold))
+                    .foregroundStyle(ForgeColor.secondary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(ForgeColor.fill))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("No"))
+            Button { answer(occurrence, yes: true) } label: {
+                Image(systemName: "checkmark").font(.system(.subheadline, weight: .bold))
+                    .foregroundStyle(ForgeColor.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(ForgeColor.accent.opacity(ForgeOpacity.wash)))
+                    .overlay(Circle().strokeBorder(ForgeColor.accent.opacity(0.5), lineWidth: 1.5))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Yes"))
+        }
+        .padding(.vertical, 2)
+    }
+    #endif
 
     /// "Done yesterday?", or the weekday for a day further back.
     private func question(_ occurrence: GoalActionOccurrence) -> String {

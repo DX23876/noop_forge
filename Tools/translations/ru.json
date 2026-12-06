@@ -5317,5 +5317,9 @@
   "+ Cup": "+ Чашка",
   "+ Bottle": "+ Бутылка",
   "The line is what you need: %@": "Линия — твоя потребность: %@",
-  "Today's message is in the card at the top.": "Сообщение на сегодня в карточке вверху."
+  "%lld open": "%lld к просмотру",
+  "Fold away": "Свернуть",
+  "No routine planned for the coming days.": "На ближайшие дни тренировок не запланировано.",
+  "Not enough days yet. After two weeks this shows what moved.": "Пока мало дней. Через две недели здесь появится, что изменилось.",
+  "%lld of 7": "%lld из 7"
 }

@@ -5441,5 +5441,9 @@
   "+ Cup": "+ 一杯",
   "+ Bottle": "+ 一瓶",
   "The line is what you need: %@": "这条线是你的需求：%@",
-  "Today's message is in the card at the top.": "今天的消息在顶部的卡片里。"
+  "%lld open": "%lld 条待看",
+  "Fold away": "收起",
+  "No routine planned for the coming days.": "未来几天没有安排训练。",
+  "Not enough days yet. After two weeks this shows what moved.": "天数还不够。两周后这里会显示变化。",
+  "%lld of 7": "%lld/7"
 }

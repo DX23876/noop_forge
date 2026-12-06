@@ -25,10 +25,14 @@ struct ForgeCycleWidget: View {
     }
 }
 
-/// A wide widget's frame, as Energy and Training load draw it: the name and a chevron on top, the graphic
-/// and its figures under it, on a card. The whole card opens the page.
+/// A wide widget's frame, as Energy and Training load draw it: its symbol in its colour, the name and a chevron on
+/// top, the graphic and its figures under it, on a card. The whole card opens the page.
 struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
     let title: String
+    var symbol: String = "square.grid.2x2"
+    var tint: Color = ForgeColor.accent
+    /// A short figure at the right of the head ("3 of 4"), where the card has one worth reading first.
+    var trailing: String? = nil
     let route: Route
     /// False when the body holds its own taps (rows, a start button): then only the header opens the page.
     var bodyOpens = true
@@ -51,12 +55,7 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
     }
 
     private var header: some View {
-        HStack {
-            Text(verbatim: title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-            Spacer()
-            Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(ForgeColor.tertiary)
-        }
+        ForgeTileHeader(symbol: symbol, title: title, tint: tint, trailing: trailing)
     }
 }
 
@@ -64,6 +63,7 @@ struct ForgeWidgetCard<Route: Hashable, Content: View>: View {
 struct ForgeTonightWidget: View {
     /// Small: the bedtime. Over two columns: the alarm beside it.
     var compact: TileSize? = nil
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let bed = ForgeToday.plannedBedtime(now: Date())
@@ -81,7 +81,8 @@ struct ForgeTonightWidget: View {
     }
 
     @ViewBuilder private func fullBody(bed: Date?, wake: Date, wakeText: String) -> some View {
-        ForgeWidgetCard(title: String(localized: "Tonight"), route: MoreDestination.alarms) {
+        ForgeWidgetCard(title: String(localized: "Tonight"), symbol: "moon.stars.fill", tint: ForgeColor.rest,
+                        route: MoreDestination.alarms) {
             if let bed {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(bed, format: .dateTime.hour().minute().locale(AppLanguage.activeLocale))
@@ -100,6 +101,7 @@ struct ForgeTonightWidget: View {
                     Capsule().fill(LinearGradient(colors: [ForgeColor.rest, ForgeColor.rest.opacity(0.45), ForgeColor.effort.opacity(0.7)],
                                                   startPoint: .leading, endPoint: .trailing))
                         .frame(height: 8)
+                        .shadow(color: ForgeColor.rest.opacity(ForgeGlow.opacity(scheme)), radius: ForgeGlow.radius - 1)
                     Image(systemName: "sun.max.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(ForgeColor.effort)
                 }
                 .accessibilityHidden(true)
@@ -111,7 +113,7 @@ struct ForgeTonightWidget: View {
                         .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
             } else {
-                Text("Set a wake time to plan the night.").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                ForgeTileEmpty(symbol: "alarm", text: String(localized: "Set a wake time to plan the night."), tint: ForgeColor.rest)
             }
         }
     }
@@ -163,7 +165,8 @@ struct ForgeNextSessionWidget: View {
 
     var body: some View {
         let title = next.map { String(localized: "Next up · \(Self.dayText($0.day))") } ?? String(localized: "Next session")
-        ForgeWidgetCard(title: title, route: ForgeRoute.strength, bodyOpens: false) {
+        ForgeWidgetCard(title: title, symbol: "dumbbell.fill", tint: ForgeColor.trainingAccent,
+                        route: ForgeRoute.strength, bodyOpens: false) {
             if let next {
                 HStack(spacing: 12) {
                     TrendsChangeSummary.categoryMark("dumbbell.fill", tint: ForgeColor.trainingData, size: 40)
@@ -201,27 +204,26 @@ struct ForgeNextSessionWidget: View {
                     }
                 }
             } else if loaded {
+                ForgeTileEmpty(symbol: "calendar.badge.plus", text: String(localized: "No routine planned for the coming days."),
+                               tint: ForgeColor.trainingAccent)
                 NavigationLink(value: ForgeRoute.weekPlan) {
-                    Label("Plan this week", systemImage: "calendar.badge.plus")
-                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.trainingAccent)
+                    Label("Plan this week", systemImage: "plus")
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(ForgeColor.onTrainingAccent)
+                        .padding(.horizontal, 16).frame(minHeight: 40)
+                        .background(Capsule().fill(ForgeColor.trainingAccent))
                 }
                 .buttonStyle(.plain)
             }
-            // The coming seven days: a filled dot where a routine is planned.
-            if !week.isEmpty {
-                HStack(spacing: 0) {
-                    ForEach(Array(week.enumerated()), id: \.offset) { _, entry in
-                        VStack(spacing: 4) {
-                            Circle().fill(entry.routine == nil ? ForgeColor.fill : ForgeColor.trainingData)
-                                .frame(width: 10, height: 10)
-                            Text(entry.day, format: .dateTime.weekday(.narrow).locale(AppLanguage.activeLocale))
-                                .font(.system(.caption2, weight: Calendar.current.isDateInToday(entry.day) ? .bold : .regular))
-                                .foregroundStyle(ForgeColor.secondary)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-                .accessibilityHidden(true)
+            // The coming seven days: a column per day, ringed where a routine is planned. Without any planned day
+            // seven empty columns say nothing the line above does not.
+            if week.contains(where: { $0.routine != nil }) {
+                ForgeWeekStrip(days: week.map { entry in
+                    ForgeWeekDay(id: entry.day.ISO8601Format(),
+                                 letter: entry.day.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)),
+                                 state: entry.routine == nil ? .open : .planned,
+                                 isToday: Calendar.current.isDateInToday(entry.day))
+                }, tint: ForgeColor.trainingData)
             }
         }
         .task(id: repo.refreshSeq) {
@@ -247,6 +249,7 @@ struct ForgeNextSessionWidget: View {
 /// The last seven days against the seven before: the word, the tally bar and its counts, as Trends opens.
 struct ForgeChangesWidget: View {
     @EnvironmentObject private var repo: Repository
+    @Environment(\.colorScheme) private var scheme
     @State private var rows: [TrendsChangeSummary.Row] = []
     @State private var loaded = false
 
@@ -254,9 +257,15 @@ struct ForgeChangesWidget: View {
         let better = rows.filter { $0.verdict == .better }.count
         let worse = rows.filter { $0.verdict == .worse }.count
         let steady = rows.count - better - worse
-        ForgeWidgetCard(title: String(localized: "What changed"), route: TabRoute.trends, bodyOpens: false) {
+        ForgeWidgetCard(title: String(localized: "What changed"), symbol: "arrow.left.arrow.right", tint: ForgeColor.charge,
+                        route: TabRoute.trends, bodyOpens: false) {
             if rows.isEmpty {
-                Text(loaded ? "Not enough days yet" : " ").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if loaded {
+                    ForgeTileEmpty(symbol: "calendar", text: String(localized: "Not enough days yet. After two weeks this shows what moved."),
+                                   tint: ForgeColor.charge)
+                } else {
+                    Color.clear.frame(height: 36)
+                }
             } else {
                 let head = TrendsChangeSummary.headline(rows)
                 VStack(alignment: .leading, spacing: 2) {
@@ -267,8 +276,14 @@ struct ForgeChangesWidget: View {
                     let total = CGFloat(max(1, rows.count))
                     let usable = geo.size.width - 4
                     HStack(spacing: 2) {
-                        if better > 0 { Capsule().fill(StrandPalette.chargeColor).frame(width: usable * CGFloat(better) / total) }
-                        if worse > 0 { Capsule().fill(StrandPalette.effortColor).frame(width: usable * CGFloat(worse) / total) }
+                        if better > 0 {
+                            Capsule().fill(StrandPalette.chargeColor).frame(width: usable * CGFloat(better) / total)
+                                .shadow(color: StrandPalette.chargeColor.opacity(ForgeGlow.opacity(scheme)), radius: 4)
+                        }
+                        if worse > 0 {
+                            Capsule().fill(StrandPalette.effortColor).frame(width: usable * CGFloat(worse) / total)
+                                .shadow(color: StrandPalette.effortColor.opacity(ForgeGlow.opacity(scheme)), radius: 4)
+                        }
                         if steady > 0 { Capsule().fill(ForgeColor.fill) }
                     }
                 }
@@ -329,14 +344,21 @@ struct ForgeChangesWidget: View {
 /// lowered it, in the colours of better and worse. Opens What works.
 struct ForgeWhatWorksWidget: View {
     @EnvironmentObject private var repo: Repository
+    @Environment(\.colorScheme) private var scheme
     @StateObject private var model = InsightsHubViewModel()
 
     var body: some View {
-        ForgeWidgetCard(title: String(localized: "What works for your Charge"), route: MoreDestination.insightsHub) {
+        ForgeWidgetCard(title: String(localized: "What works for your Charge"), symbol: "sparkle.magnifyingglass",
+                        tint: ForgeColor.charge, route: MoreDestination.insightsHub) {
             let top = Array(model.ranked.prefix(3))
             if top.isEmpty {
-                Text(model.loaded ? "Answer the journal for a few weeks to see what moves your Charge." : " ")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                if model.loaded {
+                    ForgeTileEmpty(symbol: "book.closed.fill",
+                                   text: String(localized: "Answer the journal for a few weeks to see what moves your Charge."),
+                                   tint: ForgeColor.charge)
+                } else {
+                    Color.clear.frame(height: 36)
+                }
             } else {
                 let widest = max(1, top.map { abs($0.effect.pctChange ?? 0) }.max() ?? 1)
                 VStack(spacing: 12) {
@@ -368,6 +390,7 @@ struct ForgeWhatWorksWidget: View {
                     Capsule().fill(ForgeColor.fill)
                     Rectangle().fill(ForgeColor.separator).frame(width: 1).offset(x: half)
                     Capsule().fill(tint).frame(width: width).offset(x: pct >= 0 ? half : half - width)
+                        .shadow(color: tint.opacity(ForgeGlow.opacity(scheme)), radius: 4)
                 }
             }
             .frame(height: 6)
