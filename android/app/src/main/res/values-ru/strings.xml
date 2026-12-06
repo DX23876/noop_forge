@@ -3716,6 +3716,9 @@
     <string name="forge_goals_monthly">Ежемесячно</string>
     <string name="forge_goals_ends_today">заканчивается сегодня</string>
     <string name="forge_goals_days_left">осталось %1$d дн.</string>
+    <string name="forge_goals_hero_reached">Достигнуто %1$d из %2$d</string>
+    <string name="forge_goals_hero_title">Достигнутые недельные цели</string>
+    <string name="forge_goals_hero_of">из %1$d</string>
     <string name="forge_goals_add_weekly">Добавить цель на неделю</string>
     <string name="forge_goals_add_monthly">Добавить цель на месяц</string>
     <string name="forge_goals_paused">На паузе</string>

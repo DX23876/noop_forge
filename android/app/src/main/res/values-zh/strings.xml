@@ -3788,6 +3788,9 @@
     <string name="forge_goals_monthly">每月</string>
     <string name="forge_goals_ends_today">今天结束</string>
     <string name="forge_goals_days_left">剩 %1$d 天</string>
+    <string name="forge_goals_hero_reached">已达成 %1$d / %2$d</string>
+    <string name="forge_goals_hero_title">已达成的每周目标</string>
+    <string name="forge_goals_hero_of">共 %1$d</string>
     <string name="forge_goals_add_weekly">添加每周目标</string>
     <string name="forge_goals_add_monthly">添加每月目标</string>
     <string name="forge_goals_paused">已暂停</string>

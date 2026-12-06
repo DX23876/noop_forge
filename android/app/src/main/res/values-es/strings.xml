@@ -3821,6 +3821,9 @@
     <string name="forge_goals_monthly">Mensual</string>
     <string name="forge_goals_ends_today">termina hoy</string>
     <string name="forge_goals_days_left">quedan %1$d días</string>
+    <string name="forge_goals_hero_reached">%1$d de %2$d logrados</string>
+    <string name="forge_goals_hero_title">Objetivos semanales logrados</string>
+    <string name="forge_goals_hero_of">de %1$d</string>
     <string name="forge_goals_add_weekly">Añadir un objetivo semanal</string>
     <string name="forge_goals_add_monthly">Añadir un objetivo mensual</string>
     <string name="forge_goals_paused">En pausa</string>
