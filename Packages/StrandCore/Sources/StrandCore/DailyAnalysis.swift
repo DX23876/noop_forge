@@ -2830,7 +2830,10 @@ public final class DailyAnalysis {
                 if stepsTraceActive && !daySteps.isEmpty {
                     stepsTrace = StepsEstimateEngine.rawCounterTrace(
                         daySteps: daySteps, dayKey: day, tzOffsetSeconds: dayTzOffset,
-                        ticksPerStep: up.stepTicksPerStep)
+                        ticksPerStep: up.stepTicksPerStep,
+                        excluding: stepExclusionSpans.filter {
+                            $0.lowerBound < dayStart + 2 * 86_400 && dayStart - 86_400 < $0.upperBound
+                        })
                 }
                 // ── RHR floor-vs-mean diagnostic (#691) ────────────────────────────────────────────────
                 // Make the recurring "NOOP's resting HR reads LOWER than my sleeping-HR app" reports
