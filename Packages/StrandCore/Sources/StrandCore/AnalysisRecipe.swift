@@ -330,6 +330,22 @@ public enum AnalysisRecipe {
     // AI-40 also carries (2026-12-03, fork): the day before a day derived again lost its detected workouts from its
     // exercise count and Effort, because a kept day brings no detected bouts to the cycle that is counted again.
     // Such a day is now derived again with it. The full rebuild scores every affected day again.
+    // AI-40 also carries (2026-12-03, contributed): a WHOOP 4.0 skin temperature is the decidegree register at
+    // v24 @76 (°C = raw/10), not @72 through a per-device anchor (`skinTempCelsius`, `Whoop4SkinTemp`). Samples
+    // banked from @72 before the change lie above the new plausible band (200–450) and drop out of every nightly
+    // mean; nights offloaded afterwards carry @76. The full rebuild scores every night's skin temperature and
+    // its deviation again from the stored samples; no stored input is rewritten, so a night that has only @72
+    // samples shows no skin temperature instead of an anchored estimate.
+    // AI-40 also carries (2026-12-05, DX23876/noop#90): AgeLess banks zone minutes from Health Connect workouts too,
+    // and a workout slice the strap's trace does not cover takes the minute heart rate Apple Health or Health Connect
+    // keeps with the session, chosen by the rule a workout's Effort uses (`WorkoutHeartRateFill.chosenTrace`).
+    // AI-40 rides along because 13.1 has not been released; only testing builds carry it. The rebuild's
+    // `.healthspanReset` step clears the AgeLess weeks and the daily pass banks every day with raw strap heart rate
+    // again. A testing build that already ran AI-40 rebanks only the days its daily pass covers.
+    // AI-40 also carries (2026-12-05, contributed): the phone's daily steps that calibrate the strap's step count, and
+    // the measured VO₂max AgeLess reads, come from both phone namespaces (`PhoneHealthReads`), so an Android wearer's
+    // Health Connect values count as an iPhone wearer's Apple Health values do. The full rebuild's daily pass reads
+    // them; a Health Connect VO₂max reaches the `vo2max` series with the next Health Connect import.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

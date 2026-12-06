@@ -1082,6 +1082,10 @@ object HealthConnectImporter {
                     )
                 )
                 a.weightKg?.let { metricSeriesRows += MetricSeriesRow(HC_DEVICE, day, "weight", round2(it)) }
+                // VO2max as a series too, as the iPhone's Apple Health import files it: every core reader of a
+                // measured VO2max (AgeLess, Training Load, goals, training history) reads the `vo2max` series, so
+                // a value kept only in the daily row above reached none of them.
+                a.vo2max?.let { metricSeriesRows += MetricSeriesRow(HC_DEVICE, day, "vo2max", round1(it)) }
                 // Health Connect has NO BMI record (Apple Health carries one, which iOS imports directly),
                 // so DERIVE it from the day's weight + the user's PROFILE height — the same height NOOP
                 // already uses for its calorie / fitness-age estimates (it defaults to 178 cm until the user

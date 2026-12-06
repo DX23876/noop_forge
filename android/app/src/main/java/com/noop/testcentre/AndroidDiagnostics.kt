@@ -57,6 +57,46 @@ object AndroidDiagnostics {
         add("OEM background kill: ${oemKillHeuristic(Build.MANUFACTURER)}")
         add("Charging: ${chargingText(context)}")
         add("Permissions: ${permissionsText(context)}")
+        add("Storage: ${runCatching { storageText(context) }.getOrDefault("unreadable")}")
+    }
+
+    /**
+     * Where the app's storage sits, with the largest folders in its cache. Android's Storage page shows one
+     * cache figure and no path, so a tester whose cache reached 46.6 GB after a few refreshes (DX23876/noop#91)
+     * could not say what filled it, and neither could their log. Counts at most [STORAGE_WALK_LIMIT] files per
+     * folder, marking a figure that stopped there with "≥".
+     */
+    private fun storageText(context: Context): String {
+        val app = context.applicationContext
+        val dirs = listOfNotNull(
+            "cache" to app.cacheDir, "code cache" to app.codeCacheDir, "external cache" to app.externalCacheDir,
+            "files" to app.filesDir, "databases" to app.getDatabasePath("x").parentFile,
+        ).filter { it.second?.exists() == true }
+        val sizes = dirs.map { (name, dir) -> name to folderSize(dir!!) }
+        val cacheChildren = app.cacheDir.listFiles().orEmpty().map { it.name to folderSize(it) }
+        return storageLine(sizes, cacheChildren)
+    }
+
+    private const val STORAGE_WALK_LIMIT = 50_000
+
+    /** Bytes under [root] and whether the walk stopped at [STORAGE_WALK_LIMIT] files. */
+    private fun folderSize(root: java.io.File): Pair<Long, Boolean> {
+        var bytes = 0L
+        var files = 0
+        for (f in root.walkTopDown()) {
+            if (f.isFile) { bytes += f.length(); if (++files >= STORAGE_WALK_LIMIT) return bytes to true }
+        }
+        return bytes to false
+    }
+
+    /** The storage line: each folder's size, then the three largest entries of the cache. Pure for the test. */
+    internal fun storageLine(folders: List<Pair<String, Pair<Long, Boolean>>>,
+                             cacheChildren: List<Pair<String, Pair<Long, Boolean>>>): String {
+        fun size(v: Pair<Long, Boolean>) = (if (v.second) "≥" else "") + "${v.first / (1024 * 1024)} MB"
+        val head = folders.joinToString(", ") { "${it.first} ${size(it.second)}" }
+        val top = cacheChildren.sortedByDescending { it.second.first }.take(3).filter { it.second.first > 0 }
+        return if (top.isEmpty()) head
+        else head + "; largest in cache: " + top.joinToString(", ") { "${it.first} ${size(it.second)}" }
     }
 
     /**

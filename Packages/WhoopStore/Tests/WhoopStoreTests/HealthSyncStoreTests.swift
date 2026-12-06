@@ -3,6 +3,32 @@ import GRDB
 @testable import WhoopStore
 
 final class HealthSyncStoreTests: XCTestCase {
+    /// #88: the Apple Health write retries a kind once when SQLite reports the database busy or locked,
+    /// and only then.
+    func testBusyAndLockedAreRecognisedAndNothingElse() {
+        XCTAssertTrue(WhoopStore.isBusy(DatabaseError(resultCode: .SQLITE_BUSY)))
+        XCTAssertTrue(WhoopStore.isBusy(DatabaseError(resultCode: .SQLITE_LOCKED)))
+        XCTAssertFalse(WhoopStore.isBusy(DatabaseError(resultCode: .SQLITE_CONSTRAINT)))
+        XCTAssertFalse(WhoopStore.isBusy(CocoaError(.fileReadUnknown)))
+    }
+
+    func testAWriterHoldingTheLockMakesAnotherConnectionBusy() throws {
+        let path = NSTemporaryDirectory() + "busy-\(UUID().uuidString).sqlite"
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let holder = try DatabaseQueue(path: path)
+        try holder.write { try $0.execute(sql: "CREATE TABLE t(x)") }
+        var config = Configuration()
+        config.busyMode = .immediateError
+        let other = try DatabaseQueue(path: path, configuration: config)
+        try holder.inDatabase { db in
+            try db.execute(sql: "BEGIN IMMEDIATE")
+            defer { try? db.execute(sql: "ROLLBACK") }
+            XCTAssertThrowsError(try other.write { try $0.execute(sql: "INSERT INTO t VALUES (1)") }) {
+                XCTAssertTrue(WhoopStore.isBusy($0))
+            }
+        }
+    }
+
     func testHistoricalBodySnapshotPreservesUnqueriedActivityAndVitals() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.registryWriter.write { db in

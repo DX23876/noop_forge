@@ -117,7 +117,7 @@ public enum AnalyticsEngine {
         /// (0 wake/1 still/2 asleep/3 up) gridded per session, for the caller to persist via
         /// `WhoopStore.persistSessionSleepState`. A session with no band-state samples is OMITTED (no key),
         /// so the caller persists NULL there rather than a fabricated array. Feeds the H7 re-onset CONFIRM
-        /// guard on the NEXT pass; never overrides the derived hypnogram. Empty on a WHOOP 4.0. (#175)
+        /// guard on the NEXT pass; never overrides the derived hypnogram. Empty for an unbanded window (a WHOOP 4.0 other than v24). (#175)
         public let sessionSleepStateByStart: [Int: [Int]]
         /// The bounds of the day's MAIN-night group, the SAME `mainGroup` the sleep aggregates and the
         /// refused-main-night HRV rule use; empty when the day has no main night. Exposed so the `hrv diag`
@@ -1174,7 +1174,7 @@ public enum AnalyticsEngine {
         // onto each matched session's 30 s epochs, for the caller to persist beside `stagesJSON`. This is
         // the source the band-state chain lacked (persist → next pass's H7 re-onset CONFIRM). A session
         // whose window carries no band samples is omitted (no key) → the caller persists NULL, an absent
-        // signal stays absent. Empty on a WHOOP 4.0 (no band_sleep_state stream). The band code is carried
+        // signal stays absent. Empty for an unbanded window (a WHOOP 4.0 other than v24). The band code is carried
         // verbatim; it NEVER overrides the derived hypnogram, only confirms a borderline morning re-onset.
         var sessionSleepStateByStart: [Int: [Int]] = [:]
         if !bandSleepState.isEmpty {

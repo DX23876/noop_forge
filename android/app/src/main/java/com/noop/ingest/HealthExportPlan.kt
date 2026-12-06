@@ -92,6 +92,11 @@ object HealthExportPlan {
          *  previously exported as two records would orphan the second when it becomes one — the
          *  writer deletes these explicitly. Empty for a single-fragment night. (#364) */
         val absorbedClientIds: List<String> = emptyList(),
+        /** Whether any fragment carried stage timing. A night where none did (a WHOOP export's nights keep
+         *  stage minutes, not times) is not written: Health Connect reads a session without stages as asleep
+         *  from end to end, so 5h41 asleep in 8h28 in bed became 8h28 (DX23876/noop#88). Its span still
+         *  stamps the vitals. Mirrors Swift `HealthWriteback.MergedSleepEntry.timed`. */
+        val timed: Boolean = true,
     )
 
     /**
@@ -129,12 +134,15 @@ object HealthExportPlan {
             val frags = group.indices.map { finalized[it] }.sortedBy { it.startTs }
             val stages = ArrayList<StagePlan>()
             var prevEnd: Long? = null
+            var timed = false
             for (f in frags) {
                 val p = prevEnd
                 // The inter-fragment seam is time the user was demonstrably awake — export it as an
                 // explicit AWAKE stage so the merged night carries the wake instead of a silent hole.
                 if (p != null && f.startTs > p) stages.add(StagePlan(p, f.startTs, StageKind.AWAKE))
-                stages.addAll(parseStages(f.stagesJSON))
+                val own = parseStages(f.stagesJSON)
+                if (own.isNotEmpty()) timed = true
+                stages.addAll(own)
                 prevEnd = maxOf(prevEnd ?: f.endTs, f.endTs)
             }
             val rep = frags.minOf { it.keyStartTs }
@@ -145,6 +153,7 @@ object HealthExportPlan {
                 stages = stages,
                 absorbedClientIds = frags.map { it.keyStartTs }.filter { it != rep }
                     .sorted().map { "noop-sleep-$it" },
+                timed = timed,
             ))
         }
         return out

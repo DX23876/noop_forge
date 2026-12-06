@@ -86,9 +86,16 @@ public actor HevySyncEngine {
         // the Strength screen would show a session it cannot attribute. Refreshed only when stale — new
         // exercises appear when Hevy ships them or the user creates one, neither of which is hourly.
         if (try await store.cursor("hevy:catalogueSyncedAt") ?? 0) < now - 7 * 86_400 {
-            summary.templates = try await syncCatalogue(onProgress: onProgress)
+            let catalogue = try await syncCatalogue(onProgress: onProgress)
+            summary.templates = catalogue.written
+            summary.skipped += catalogue.skipped
             try await store.setCursor("hevy:catalogueSyncedAt", now)
         }
+        // Only what the workout feed dropped holds the frontier back: a workout skipped today must be fetched
+        // again. A catalogue entry or a routine that could not be read is reported in the summary, but holding
+        // the workout frontier for it would pull every workout again on every run for something that is not a
+        // workout (DX23876/noop#89).
+        var workoutSkips = 0
 
         let completed = try await store.cursor("hevy:backfillComplete") == 1
         let cursor = completed ? try await store.cursor("hevy:syncFrontier") : nil
@@ -99,6 +106,7 @@ public actor HevySyncEngine {
             summary.fetchedWorkouts = counts.updated
             summary.deletedWorkouts = counts.deleted
             summary.skipped += counts.skipped
+            workoutSkips += counts.skipped
         } else {
             summary.wasBackfill = true
             let counts = try await syncBackfill(onProgress: onProgress)
@@ -108,6 +116,7 @@ public actor HevySyncEngine {
             let replayStart = min(prior ?? counts.frontier, counts.frontier)
             let recovery = try await syncIncremental(since: replayStart, onProgress: onProgress)
             summary.deletedWorkouts += recovery.deleted; summary.skipped += recovery.skipped
+            workoutSkips += counts.skipped + recovery.skipped
         }
 
         // Routines are the coach's raw material for "adjust my push day". Pulled on a backfill and
@@ -127,11 +136,13 @@ public actor HevySyncEngine {
         let unknownWorkouts = summary.fetchedWorkouts > 0 ? try await hasUnknownTemplates() : false
         let unknownRoutines = summary.routines > 0 ? try await hasUnknownRoutineTemplates() : false
         if unknownWorkouts || unknownRoutines {
-            summary.templates += try await syncCatalogue(onProgress: onProgress)
+            let catalogue = try await syncCatalogue(onProgress: onProgress)
+            summary.templates += catalogue.written
+            summary.skipped += catalogue.skipped
             try await store.setCursor("hevy:catalogueSyncedAt", now)
         }
 
-        if summary.skipped == 0 {
+        if workoutSkips == 0 {
             try Task.checkCancellation()
             let previous = try await store.cursor("hevy:syncFrontier") ?? 1
             try await store.setCursor("hevy:syncFrontier", max(previous, backfillFrontier))
@@ -212,9 +223,12 @@ public actor HevySyncEngine {
         return (updates.count, removed, skipped)
     }
 
-    /// The exercise catalogue, in full. 100 per page, so a few requests for the whole thing.
-    private func syncCatalogue(onProgress: @Sendable (HevyImportProgress) -> Void) async throws -> Int {
-        var written = 0
+    /// The exercise catalogue, in full. 100 per page, so a few requests for the whole thing. An entry without an
+    /// id or a title cannot be referenced by any workout, so it is counted and left out rather than failing the
+    /// whole sync (DX23876/noop#89).
+    private func syncCatalogue(onProgress: @Sendable (HevyImportProgress) -> Void) async throws
+        -> (written: Int, skipped: Int) {
+        var written = 0, skipped = 0
         var page = 1
         var total = 1
         repeat {
@@ -225,14 +239,14 @@ public actor HevySyncEngine {
             total = max(total, HevyApiParser.pageCount(body))
             let parsed = HevyApiParser.parseExerciseTemplates(
                 HevyApiParser.objects(body, key: "exercise_templates"))
-            guard parsed.skipped == 0 else { throw HevyImportError.decode }
+            skipped += parsed.skipped
             if !parsed.items.isEmpty {
                 try await store.upsertHevyExerciseTemplates(parsed.items)
                 written += parsed.items.count
             }
             page += 1
         } while page <= total
-        return written
+        return (written, skipped)
     }
 
     /// Pulls the routines alone, for a routine import the wearer asked for: the regular run fetches them
@@ -272,7 +286,8 @@ public actor HevySyncEngine {
             routines += parsed.items; skipped += parsed.skipped
             page += 1
         } while page <= total
-        guard skipped == 0 else { throw HevyImportError.decode }
+        // A routine without an id is the only skip left here (a set with no target is a plan, not a fault:
+        // `HevyApiParser.parseRoutines`); it cannot be stored or imported, so it is counted, not fatal (#89).
         try Task.checkCancellation()
         try await store.replaceHevyRoutines(routines, syncedAt: Int(Date().timeIntervalSince1970))
         return (routines.count, skipped, Set(routines.map(\.id)))

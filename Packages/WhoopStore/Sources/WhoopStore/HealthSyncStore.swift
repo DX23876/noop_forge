@@ -87,6 +87,13 @@ extension WhoopStore {
         }
     }
 
+    /// Whether `error` is SQLite reporting the database busy or locked: another connection held the write
+    /// lock past the busy timeout. The same work a moment later normally goes through (#88).
+    public static func isBusy(_ error: Error) -> Bool {
+        guard let error = error as? DatabaseError else { return false }
+        return error.resultCode == .SQLITE_BUSY || error.resultCode == .SQLITE_LOCKED
+    }
+
     /// Reserve versions before external writes. A retry of the same interrupted save uses the same
     /// version; a changed payload gets a higher one. Committed identical payloads need no new Health UUID.
     public func planHealthExports(_ values: [(id: String, fingerprint: String)], versionFloor: Int = Int(Date().timeIntervalSince1970 * 1_000)) async throws -> [HealthSyncState.ExportVersion] {

@@ -68,18 +68,27 @@ public enum WorkoutHeartRateFill {
     /// day's resting rate; without one it stays nil rather than being scored against a default.
     public static func resolve(band: [HRSample], watchMinutes: [(start: Int, bpm: Double)],
                                start: Int, end: Int, maxHR: Double, restingHR: Double?) -> Result? {
+        guard let chosen = chosenTrace(band: band, watchMinutes: watchMinutes, start: start, end: end)
+        else { return nil }
+        return make(values: chosen.values, trace: chosen.trace, source: chosen.source, start: start, end: end,
+                    maxHR: maxHR, restingHR: restingHR)
+    }
+
+    /// Which trace stands as the heart rate of `[start, end]`: the band's samples when they cover the window,
+    /// else the watch's minutes when those do, else none. `values` are the readings as recorded (the band's
+    /// samples, or one value per watch minute), `trace` the samples Effort and time-in-zone are computed from.
+    /// The one place that choice is made, so a workout's Effort and the AgeLess zone minutes read the same trace.
+    public static func chosenTrace(band: [HRSample], watchMinutes: [(start: Int, bpm: Double)],
+                                   start: Int, end: Int) -> (trace: [HRSample], values: [Double], source: Source)? {
         guard end > start else { return nil }
         let window = band.filter { $0.ts >= start && $0.ts <= end && $0.bpm > 0 }
         if hasUsableCoverage(window, start: start, end: end) {
-            let values = window.map { Double($0.bpm) }
-            return make(values: values, trace: window, source: .band, start: start, end: end,
-                        maxHR: maxHR, restingHR: restingHR)
+            return (window, window.map { Double($0.bpm) }, .band)
         }
         let minutes = watchMinutes.filter { $0.start >= start && $0.start <= end && $0.bpm.isFinite && $0.bpm > 0 }
         let trace = minuteTrace(minutes)
         guard hasUsableCoverage(trace, start: start, end: end) else { return nil }
-        return make(values: minutes.map(\.bpm), trace: trace, source: .watch, start: start, end: end,
-                    maxHR: maxHR, restingHR: restingHR)
+        return (trace, minutes.map(\.bpm), .watch)
     }
 
     private static func make(values: [Double], trace: [HRSample], source: Source, start: Int, end: Int,

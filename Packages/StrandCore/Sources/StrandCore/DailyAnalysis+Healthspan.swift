@@ -121,6 +121,7 @@ extension DailyAnalysis {
         // worn day whose raw HR is already gone keeps the value banked while it still existed.
         let recentWorkouts = try await healthspanWorkouts(store: store, strapId: strapId, computedId: computedId,
                                                           from: windowStart - 86_400, to: windowEnd)
+        let watchMinutes = try await healthspanWatchMinutes(store: store, from: windowStart - 86_400, to: windowEnd)
         let worn = Set(try await store.dailyMetrics(deviceId: computedId, from: bankFrom, to: newestDay).map(\.day))
         let sleepHR = Dictionary(try await store.metricSeries(deviceId: computedId, key: "rhr_primary_session",
                                                               from: bankFrom, to: newestDay)
@@ -137,8 +138,9 @@ extension DailyAnalysis {
             var zone13 = 0.0, zone45 = 0.0
             for w in recentWorkouts where w.end > dayStart && w.start < dayStart + 86_400 {
                 let s = max(w.start, dayStart), e = min(w.end, dayStart + 86_400)
-                let hr = try await store.hrSamples(deviceId: strapId, from: s, to: e - 1, limit: Int.max)
-                guard let m = HealthspanEngine.zoneMinutes(hr: hr, restingHR: restingHR, maxHR: maxHR) else { continue }
+                guard let m = try await healthspanWorkoutZoneMinutes(store: store, strapId: strapId, start: s, end: e,
+                                                                     watchMinutes: watchMinutes,
+                                                                     restingHR: restingHR, maxHR: maxHR) else { continue }
                 zone13 += m.zone13; zone45 += m.zone45
             }
             banked += [MetricPoint(day: day, key: healthspanZone13Key, value: zone13),
@@ -159,8 +161,9 @@ extension DailyAnalysis {
         if !banked.isEmpty { _ = try await store.upsertMetricSeries(banked, deviceId: computedId) }
         let days = try await healthspanDays(store: store, strapId: strapId, computedId: computedId,
                                             from: readFrom, to: newestDay, tzOffset: tzOffset, steps: steps)
-        let appleVO2 = try await store.metricSeries(deviceId: MetricResolver.appleHealthSource, key: "vo2max",
-                                                    from: readFrom, to: newestDay).map { (day: $0.day, value: $0.value) }
+        // The phone's measured VO₂max from either namespace: Apple Health on iOS, Health Connect on Android.
+        let appleVO2 = try await PhoneHealthReads.vo2max(store: store, from: readFrom, to: newestDay)
+            .map { (day: $0.day, value: $0.value) }
         var weekly: [MetricPoint] = []
         var saturday = firstSaturday
         while saturday <= currentSaturday {
@@ -321,13 +324,48 @@ extension DailyAnalysis {
         return out
     }
 
+    /// Zone minutes of one workout slice `[start, end)`. The trace is the one a workout's Effort is computed from
+    /// (`WorkoutHeartRateFill.chosenTrace`): the strap's raw heart rate when it covers the slice, else the minute
+    /// heart rate Apple Health or Health Connect keeps with an imported session (`watchMinutes`). When neither
+    /// covers it, whatever strap samples the slice has count, as they did before the fallback; a slice with no
+    /// heart rate at all yields nil and contributes nothing.
+    nonisolated static func healthspanWorkoutZoneMinutes(store: WhoopStore, strapId: String, start: Int, end: Int,
+                                                         watchMinutes: [(start: Int, bpm: Double)] = [],
+                                                         restingHR: Double, maxHR: Double) async throws
+        -> (zone13: Double, zone45: Double)? {
+        let hr = try await store.hrSamples(deviceId: strapId, from: start, to: end - 1, limit: Int.max)
+        let chosen = WorkoutHeartRateFill.chosenTrace(band: hr, watchMinutes: watchMinutes, start: start, end: end - 1)
+        let trace = chosen?.source == .watch ? chosen?.trace ?? [] : hr
+        guard !trace.isEmpty else { return nil }
+        return HealthspanEngine.zoneMinutes(hr: trace, restingHR: restingHR, maxHR: maxHR)
+    }
+
+    /// The minute heart rate Apple Health and Health Connect keep with their sessions starting in `[from, to]`,
+    /// as one list for the zone-minute fallback, one value per minute (two sessions carrying the same minute are
+    /// averaged). Workouts the WHOOP app copied into Apple Health are left out, as the workout fill leaves them
+    /// (`WorkoutHeartRateFills.isWhoopAuthored`).
+    nonisolated static func healthspanWatchMinutes(store: WhoopStore, from: Int, to: Int) async throws
+        -> [(start: Int, bpm: Double)] {
+        var byMinute: [Int: (sum: Double, n: Double)] = [:]
+        for meta in try await store.workoutSourceMetadata(from: from, to: to)
+        where (WorkoutSource.isAppleHealth(meta.source) || meta.source == WorkoutSource.healthConnectSource)
+            && !WorkoutHeartRateFills.isWhoopAuthored(bundleId: meta.sourceBundleId) {
+            for bucket in try await store.workoutHeartRateBuckets(componentKey: meta.componentKey)
+            where bucket.bpm.isFinite && bucket.bpm > 0 {
+                byMinute[bucket.bucketStart, default: (0, 0)].sum += bucket.bpm
+                byMinute[bucket.bucketStart, default: (0, 0)].n += 1
+            }
+        }
+        return byMinute.keys.sorted().map { (start: $0, bpm: byMinute[$0]!.sum / byMinute[$0]!.n) }
+    }
+
     /// Workouts from every source the analysis reads (strap imports and manual rows, detected bouts, Apple
-    /// Health, Hevy), merged into non-overlapping intervals so a session logged twice counts once.
+    /// Health, Hevy, Health Connect), merged into non-overlapping intervals so a session logged twice counts once.
     public nonisolated static func healthspanWorkouts(store: WhoopStore, strapId: String, computedId: String,
                                                from: Int, to: Int,
                                                strengthOnly: Bool = false) async throws -> [(start: Int, end: Int)] {
         var rows: [WorkoutRow] = []
-        for source in Set([strapId, computedId, "apple-health", "hevy"]) {
+        for source in Set([strapId, computedId, "apple-health", "hevy", WorkoutSource.healthConnectSource]) {
             rows += try await store.workouts(deviceId: source, from: from, to: to, limit: 100_000)
         }
         let intervals = rows

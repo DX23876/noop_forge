@@ -304,17 +304,22 @@ record's **version is the `seq` byte** (`frame[5]`); the schema resolves it via 
 | Offset | Field | Sensor / meaning |
 |---|---|---|
 | 11 | `unix` (u32) | Real unix seconds — no clock offset needed. |
+| 19 | `coarse_temp` (u16) | Whole °C ×10 (200–490); tracks skin temperature (r 0.98) on a WHOOP 4.0. |
 | 21 | `heart_rate` (u8) | bpm. |
 | 22 | `rr_count` (u8) | Number of R-R intervals that follow. |
-| 33 / 35 | `ppg_green` / `ppg_red_ir` (u16) | Optical LED ADCs. |
+| 33 | `unknown_33` (u16; was `ppg_green`) | No optical information on a WHOOP 4.0 (|ρ| ≤ 0.018 vs 1,000 raw PPG positions per second). |
+| 35 | `beat_confidence` (u8; was the low byte of `ppg_red_ir`) | Per-record beat confidence 0–255 (255 = best); strap R-R > 100 ms off waveform beats: 2.8 % at 255, ~50 % below 150. |
+| 36 | `motion_intensity` (f32) | Per-second motion intensity; the strap's sleep detector counts records with this > 0.03. |
 | 40/44/48 | `gravity_x/y/z` (f32) | Accel-derived gravity vector (g). |
-| 55 | `skin_contact` (u8) | 0 = off-wrist (capacitive). |
-| 56/60/64 | `gravity2_x/y/z` (f32) | Second accel/gravity triplet. |
+| 55 | `skin_contact` (u8) | **Not** a contact flag on a WHOOP 4.0: the top byte of the f32 at 52. Name kept for `ReTools`. |
+| 56/60/64 | `gravity2_x/y/z` (f32) | Byte-identical copy of 40/44/48 (120,145 / 120,145 WHOOP 4.0 records). |
 | 68 / 70 | `spo2_red` / `spo2_ir` (u16) | Raw ADC; no calibrated SpO₂ % is established by these fields. |
-| 72 | `skin_temp_raw` (u16) | Raw ADC; physical calibration is separate. |
-| 74 / 76 / 78 | `ambient`, `led_drive_1/2` (u16) | Optical config. |
+| 72 | `unknown_72` (u16) | Unidentified; not a temperature (read as skin temp before). |
+| 74 | `unknown_74` (u16; was `ambient`) | Not ambient light on a WHOOP 4.0. |
+| 76 | `skin_temp_raw` (u16) | Skin temperature in decidegrees (°C = raw/10); was labelled `led_drive_1`. Absolute accuracy unchecked. |
+| 78 | `unknown_78` (u16; was `led_drive_2`) | Optical slot-control word 1 of 3 (78/80/82). |
 | 80 | `resp_rate_raw` (u16) | Legacy raw respiration-related field; not independently a rate in breaths/min. |
-| 82 | `signal_quality` (u16) | DSP quality. |
+| 82 | `unknown_82` (u16; was `signal_quality`) | Optical slot-control word 3 of 3. |
 
 Versions 5/7/9 are generic HR/R-R-only records with no DSP sensor block; version 12 shares the v24
 layout; **version 25** is a different WHOOP 4.0 firmware layout (84-byte, timestamp + gravity/motion,

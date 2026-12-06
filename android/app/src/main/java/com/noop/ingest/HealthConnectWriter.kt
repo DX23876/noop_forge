@@ -382,9 +382,12 @@ object HealthConnectWriter {
         // sleep": a read that came back empty for any reason would, with retraction enabled, delete every
         // night this window covers. Saying nothing is the recoverable failure; deleting is not.
         if (plans.isEmpty()) return 0
+        // A night with no timed stage is not written (#88); leaving it out of `currentIds` below retracts a
+        // copy an earlier version wrote.
+        val timedPlans = plans.filter { it.timed }
 
         val zone = ZoneId.systemDefault()
-        val entries = plans.mapNotNull { p -> HealthExportLedger.entry { version ->
+        val entries = timedPlans.mapNotNull { p -> HealthExportLedger.entry { version ->
             val start = Instant.ofEpochSecond(p.startSec)
             val end = Instant.ofEpochSecond(p.endSec)
             SleepSessionRecord(
@@ -417,7 +420,7 @@ object HealthConnectWriter {
         // later export could correct or remove it — the permanent wrong duration #1677 describes.
         // Scoped to this export's own window by `staleClientIds`, so a night that merely aged out is
         // never retracted.
-        val currentIds = plans.map { it.clientId }.toSet()
+        val currentIds = timedPlans.map { it.clientId }.toSet()
         val stale = HealthConnectLedger.staleClientIds(
             previous = HealthConnectLedger.previouslyWritten(
                 context, deviceId, HealthConnectLedger.SLEEP_PREFIX),

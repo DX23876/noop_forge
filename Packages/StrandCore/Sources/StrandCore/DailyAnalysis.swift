@@ -2446,7 +2446,7 @@ public final class DailyAnalysis {
                 // #175 wired the RAW `sleepStateSample` stream end to end: read it directly from `owner` (the
                 // strap that owns this night) so it is available THIS pass, not one pass behind, and it comes
                 // from the real offload rather than a read-its-own-write of the per-session JSON. Empty on a
-                // WHOOP 4.0 (no band_sleep_state stream) or an unbanded window → the guard falls back to the HR
+                // WHOOP 4.0 other than v24, or an unbanded window → the guard falls back to the HR
                 // bar and no per-session state is persisted. Honest: only real banded epochs are ever surfaced.
                 // Fall back to the prior pass's persisted per-session state when the raw stream is absent (an
                 // older DB banded before the v21 stream landed), so a legacy install keeps the H7 confirm.
@@ -3245,14 +3245,16 @@ public final class DailyAnalysis {
         // user who BOTH has real sessions AND wears the strap doesn't see the same session twice (the
         // per-day merge precedence does not cover the workout table). This covers BOTH directions of
         // the cross-source duplicate (#107): the strap source carries imported WHOOP rows AND manual /
-        // re-labelled rows (both written under `deviceId`), and apple-health carries Health imports ,
-        // a detected bout overlapping ANY of them is skipped below. Port of the Android dedup block.
+        // re-labelled rows (both written under `deviceId`), and the phone namespaces carry Health imports
+        // (apple-health on iOS, health-connect on Android, which the Kotlin dedup block this ports read too),
+        // a detected bout overlapping ANY of them is skipped below.
         // (`computedId` is bound once above, before the off-actor scan loop.)
         let windowStart = now - maxDays * 86_400 - StreamReadCap.lookbackSeconds
-        var realWorkouts = (try? await store.workouts(deviceId: deviceId, from: windowStart,
+        var realWorkouts: [WorkoutRow] = []
+        for namespace in Self.detectorRealWorkoutNamespaces(deviceId: deviceId) {
+            realWorkouts += (try? await store.workouts(deviceId: namespace, from: windowStart,
                                                        to: now, limit: 100_000)) ?? []
-        realWorkouts += (try? await store.workouts(deviceId: "apple-health", from: windowStart,
-                                                    to: now, limit: 100_000)) ?? []
+        }
 
         markPostLoopPhase("baselines")
         // ── Pass 2: re-score ONLY recovery against the now-seeded baseline (cheap, baseline-dependent);
@@ -3634,16 +3636,14 @@ public final class DailyAnalysis {
                     let backfilled = WorkoutDetector.backfillWorkout(
                         hit, avgBpm: avgBpm, peakHR: s.peakHR, caloriesKcal: s.caloriesKcal, strain: s.strain)
                     let didBackfill = backfilled != hit
+                    // realWorkouts merges the strap's own `deviceId` with the phone namespaces (see above); the
+                    // Swift WorkoutRow carries no deviceId of its own, so route by its source.
+                    let hitDeviceId = Self.detectorRealWorkoutOwner(source: hit.source, deviceId: deviceId)
                     if didBackfill, hit.energyKcal == nil, backfilled.energyKcal != nil {
-                        let owner = hit.source == "apple-health" ? "apple-health" : deviceId
-                        backfilledEnergyKeys.insert(WorkoutKey(deviceId: owner, startTs: hit.startTs,
+                        backfilledEnergyKeys.insert(WorkoutKey(deviceId: hitDeviceId, startTs: hit.startTs,
                                                                sport: hit.sport))
                     }
                     if didBackfill {
-                        // realWorkouts merges TWO device groups (see above): the strap's own `deviceId`
-                        // (imported WHOOP rows AND manual/re-labelled ones) and "apple-health" — the
-                        // Swift WorkoutRow carries no deviceId of its own, so route by that same split.
-                        let hitDeviceId = hit.source == "apple-health" ? "apple-health" : deviceId
                         backfilledByDevice[hitDeviceId, default: []].append(backfilled)
                     }
                     if workoutsTraceActive {
@@ -3991,9 +3991,9 @@ public final class DailyAnalysis {
             // #693: read `appleDaily`, NOT `dailyMetrics`. Apple-Health import writes the phone step count into
             // `appleDaily.steps` (Int?), never into a dailyMetric `steps` row , so the old `dailyMetrics` read
             // was always empty and the calibration never advanced past "Need 3 more days" (Android already reads
-            // appleDaily here, DailyAnalysis.kt:676). `store.appleDaily(deviceId:from:to:)` already exists.
-            let appleRows = (try? await store.appleDaily(deviceId: MetricResolver.appleHealthSource,
-                                                         from: calOldest, to: newestDay)) ?? []
+            // appleDaily here, DailyAnalysis.kt:676). Both phone namespaces: Android files its steps under
+            // `health-connect`, and an Apple-only read left its calibration waiting for days that never came.
+            let appleRows = (try? await PhoneHealthReads.daily(store: store, from: calOldest, to: newestDay)) ?? []
             var refSteps: [String: Double] = [:]
             for r in appleRows { if let s = r.steps, s > 0 { refSteps[r.day] = Double(s) } }
             // Per-day motion volume over the calibration window, read from the owner-resolved strap streams.

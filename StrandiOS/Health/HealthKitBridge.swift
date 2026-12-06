@@ -1504,7 +1504,14 @@ final class HealthKitBridge: ObservableObject {
             let nothing = onlyWhatChanged && authorized > 0
                 ? String(localized: "Nothing new") : String(localized: "No data")
             do {
-                let count = try await op()
+                let count: Int
+                do { count = try await op() } catch where WhoopStore.isBusy(error) {
+                    // Another writer held the database past its busy timeout, as an import or the first
+                    // analysis after Apple Health was switched on can (#88). Every writer here is
+                    // idempotent, so the same kind once more after a pause is safe.
+                    try await Task.sleep(nanoseconds: 3_000_000_000)
+                    count = try await op()
+                }
                 reportEntries.append(.init(id: id, count: count,
                                            authorizedTypes: authorized, totalTypes: types.count,
                                            detail: count == 0 ? nothing : String(localized: "Saved")))
@@ -1570,7 +1577,7 @@ final class HealthKitBridge: ObservableObject {
             }
             if store.authorizationStatus(for: HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!) == .sharingAuthorized,
                openStarts.allSatisfy({ $0 < lo || $0 > hi }) { try await whoopStore.acknowledgeHealthExport(change) }
-            return count + historical
+            return count + historical + (try await retireUntimedSleepOnce(whoopStore: whoopStore, before: sleepFrom, openStarts: openStarts))
         }
         await attempt("Beat-to-beat", .vitals, types: [HKSeriesType.heartbeat()], onlyWhatChanged: true) {
             try await writeHeartbeats(whoopStore: whoopStore, sessions: sessions, fromTs: sleepFrom, toTs: nowTs)
@@ -1901,8 +1908,9 @@ final class HealthKitBridge: ObservableObject {
     /// detector split on a brief mid-night wake exports as ONE entry whose gap is an explicit
     /// `.awake` segment (grouped by `SleepStageTotals.bridgedNightGroups`, the SAME bridge the daily
     /// totals score with, #561); naps never bridge and stay their own entries. Fragments whose
-    /// `stagesJSON` carries no timing (the legacy aggregate-minutes shapes) get one honest
-    /// `.asleepUnspecified` block instead of fabricated stage placement.
+    /// `stagesJSON` carries no timing (the legacy aggregate-minutes shapes, a WHOOP export's nights)
+    /// write no stage, and a night with no timed fragment is not written at all (#88): one asleep block
+    /// over its window counted every minute in bed as sleep.
     ///
     /// Each night has a stable detected-onset key; its in-bed span and stages have distinct sync ids.
     /// Saved replacements precede removal of observed obsolete segments and merged-night fragments.
@@ -1912,11 +1920,14 @@ final class HealthKitBridge: ObservableObject {
         // Only the nights this window OWNS are written (#54); every night's keys are claimed either way,
         // so the sweep below cannot orphan a legacy per-fragment sample. The sessions were read a day
         // wider (`sleepReadLeadSeconds`) so a bridged night is never planned from half of itself.
-        let owned = HealthWriteback.sleepEntriesOwned(Self.sleepPlan(sessions: sessions),
-                                                      fromTs: fromTs, toTs: toTs)
-        let keys = owned.claimedKeys
+        let plan = Self.sleepPlan(sessions: sessions)
+        let owned = HealthWriteback.sleepEntriesOwned(plan, fromTs: fromTs, toTs: toTs)
+        // A night with no timed stage is written as nothing (#88), so it claims no key either: its old
+        // samples, flattened into one asleep block, are swept below like any other night that left.
+        let untimedKeys = Set(plan.filter { !$0.timed }.flatMap { $0.allKeyStartTs.map { HealthWriteback.appleHealthSleepKey(startTs: $0) } })
+        let keys = owned.claimedKeys.filter { !untimedKeys.contains($0) }
         var samples: [HKCategorySample] = []
-        for entry in owned.write {
+        for entry in owned.write where entry.timed {
             samples.append(contentsOf: Self.sleepSamples(for: entry))
         }
         let count = try await HealthSampleWriter.save(samples, store: store, db: whoopStore)
@@ -1936,6 +1947,27 @@ final class HealthKitBridge: ObservableObject {
             try await whoopStore.invalidateHealthExports(ids: stale.compactMap { $0.metadata?[HKMetadataKeySyncIdentifier] as? String })
         }
         return count
+    }
+
+    /// Set once the nights written before #88 as one asleep block have been looked for over the whole history.
+    private static let untimedSleepRetiredKey = "hkSleepUntimedRetired.v1"
+
+    /// Once per install: plans every night before this pass's window again, so the sweep in `writeSleep`
+    /// removes the nights an earlier version wrote as one asleep block over their whole time in bed
+    /// (#88, WHOOP-export nights carry stage minutes but no times). An unchanged night is not saved
+    /// again (`HealthSampleWriter` skips a committed identical payload). Marked done only after it ran
+    /// with sleep sharing allowed, so a pass that could not write retries next time.
+    private func retireUntimedSleepOnce(whoopStore: WhoopStore, before sleepFrom: Int, openStarts: Set<Int>) async throws -> Int {
+        guard !UserDefaults.standard.bool(forKey: Self.untimedSleepRetiredKey),
+              let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis),
+              store.authorizationStatus(for: type) == .sharingAuthorized,
+              sleepFrom > 0 else { return 0 }
+        let history = try await repo.healthExportSleeps(from: 0, to: sleepFrom + HealthWriteback.sleepReadLeadSeconds)
+        let written = try await writeSleep(sessions: history.filter { !openStarts.contains($0.startTs) },
+                                           whoopStore: whoopStore, fromTs: 0, toTs: sleepFrom - 1,
+                                           holdingStarts: openStarts)
+        UserDefaults.standard.set(true, forKey: Self.untimedSleepRetiredKey)
+        return written
     }
 
     /// UserDefaults key for the fingerprint of each night's heartbeat series as last written, keyed by
