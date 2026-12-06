@@ -9,7 +9,7 @@ import StrandWatchLink
 /// Builds the training pack the watch runs a strength session from, out of what the phone's own Training
 /// tab reads: the followed plan's routines, the exercises they and the recent workouts use, the newest
 /// finished workout per exercise (the "last time" prefill), what is still open today (`PlannedToday`,
-/// the same rule the Training tab applies), the logger's settings, and the cardio sports the watch offers
+/// the same rule the Training tab applies), the logger's settings, and every sport the watch can record
 /// with the HealthKit activity type the phone's Health export writes for each.
 @MainActor
 enum WatchTrainingPackBuilder {
@@ -28,13 +28,28 @@ enum WatchTrainingPackBuilder {
     /// A cap on the history the pack carries; one workout usually covers several exercises.
     static let maxHistory = 60
 
-    /// The cardio sports the watch offers, by NOOP's sport label (`KnownWorkoutType`), each with whether it
-    /// is done outside and whether the watch measures its distance.
-    static let cardio: [(type: KnownWorkoutType, outdoor: Bool, distance: Bool)] = [
-        (.running, true, true), (.walking, true, true), (.hiking, true, true), (.cycling, true, true),
-        (.treadmillRun, false, false), (.indoorCycle, false, false), (.rowMachine, false, false),
-        (.elliptical, false, false), (.hiit, false, false), (.yoga, false, false),
+    /// The sports the watch's picker lists until the wearer changes the list, by NOOP's sport label
+    /// (`KnownWorkoutType`).
+    static let defaultSports: [KnownWorkoutType] = [
+        .running, .walking, .hiking, .cycling, .treadmillRun, .indoorCycle, .rowMachine, .elliptical, .hiit, .yoga,
     ]
+    static var defaultSportIds: [String] { defaultSports.map(\.rawValue) }
+
+    /// Every sport the watch can record and the wearer can add to its list: all named sports except the
+    /// strength ones, which run in the strength logger with sets and reps.
+    static var catalogue: [KnownWorkoutType] {
+        let strength: Set<KnownWorkoutType> = [.strength, .bodybuilding, .weightlifting]
+        return KnownWorkoutType.allCases.filter { !strength.contains($0) }
+    }
+
+    /// Done outside: the watch records the route and the altimeter.
+    static let outdoorSports: Set<KnownWorkoutType> = [
+        .running, .walking, .nordicWalking, .hiking, .cycling, .openWaterSwim, .rowing, .golf, .discGolf, .skiing,
+        .snowboarding, .snowshoeing, .surfing, .kayaking, .sailing, .kiteboarding, .motocross, .inlineSkating,
+        .skydiving,
+    ]
+    /// The sports whose distance the watch measures (walking, running and cycling distance).
+    static let distanceSports: Set<KnownWorkoutType> = [.running, .walking, .nordicWalking, .hiking, .cycling]
 
     static func build(repo: Repository, now: Date = Date()) async -> Output {
         let plan = await repo.nativeTrainingPlan(weekStartsOn: TrainingPreferences.weekStart)
@@ -90,12 +105,12 @@ enum WatchTrainingPackBuilder {
     /// The cardio sports with the activity type `HealthKitBridge` maps each label to, so a session the
     /// watch saves lands in Health as the same kind of workout the phone would have written.
     static func cardioSports() -> [WatchTrainingPack.CardioSport] {
-        cardio.map { entry in
-            let label = entry.type.rawValue
+        catalogue.map { type in
+            let label = type.rawValue
             return WatchTrainingPack.CardioSport(
                 id: label, name: WorkoutSource.displaySport(label), symbol: sportSymbol(label),
                 activityTypeRaw: HealthKitBridge.activityType(forSport: label).rawValue,
-                isOutdoor: entry.outdoor, tracksDistance: entry.distance)
+                isOutdoor: outdoorSports.contains(type), tracksDistance: distanceSports.contains(type))
         }
     }
 }

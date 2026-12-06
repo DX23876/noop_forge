@@ -87,7 +87,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
     private override init() {
         outbox = WatchOutbox(storage: FileOutboxStorage(url: Self.documents.appendingPathComponent("outbox.json")))
         super.init()
-        for w in outbox.pending { ledger.add(w) }
+        for w in outbox.pending where w.countsAsEntry { ledger.add(w) }
         loadPersisted()
         activate()
         flushTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.flush() }
@@ -118,7 +118,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
     func log(_ kind: WatchWrite.Kind, source: String = "tap", id: UUID = UUID()) -> WatchWrite? {
         let write = WatchWrite(id: id, day: today, loggedAt: Date(), kind: kind, source: source)
         guard write.isPlausible else { return nil }
-        if case .rawUtterance = kind {} else { ledger.add(write) }
+        if write.countsAsEntry { ledger.add(write) }
         outbox.enqueue(write)
         flush()
         return write
@@ -371,6 +371,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
             DispatchQueue.main.async { self.flush() }
         } else {
             requestedLatestForCurrentReachability = false
+        }
+    }
+}
+
+extension WatchWrite {
+    /// An entry the Log page counts and lists. A spoken sentence waits for its reading, and a changed
+    /// workout list is a setting, not an entry.
+    var countsAsEntry: Bool {
+        switch kind {
+        case .rawUtterance, .sportList: return false
+        default: return true
         }
     }
 }

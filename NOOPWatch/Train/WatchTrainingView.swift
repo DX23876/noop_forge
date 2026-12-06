@@ -16,8 +16,9 @@ struct WatchTrainingView: View {
     @Environment(WatchLink.self) private var link
     @Environment(WatchWorkoutSession.self) private var workout
 
-    /// Demo screenshots only: the section the list opens scrolled to ("cardio" or "strength").
+    /// Demo screenshots only: the page the list opens on ("cardio", "strength" or a sport id).
     var demoAnchor: String? = nil
+    @State private var selection: String?
 
     private var strength: WatchStrengthSessionModel { .shared }
     private var launcher: WatchTrainingLauncher { .shared }
@@ -26,18 +27,20 @@ struct WatchTrainingView: View {
         // Read here, inside body, so Observation re-renders the page when a session starts or ends.
         let isLive = launcher.hasSessionOnScreen
         Group {
-            if link.strengthWorkout != nil || workout.descriptor?.purpose == .companion {
+            if isCompanion {
                 WatchWorkoutView()
             } else {
                 list
             }
         }
-        .navigationTitle(Text("Training"))
+        .navigationTitle(isCompanion ? Text("Training") : Text(verbatim: ""))
         .fullScreenCover(isPresented: liveCover(isLive)) {
             WatchLiveSessionHost(strength: strength)
         }
         .onAppear { launcher.wantsTrainingPage = false }
     }
+
+    private var isCompanion: Bool { link.strengthWorkout != nil || workout.descriptor?.purpose == .companion }
 
     /// The session drives the cover. A running session cannot be swiped away; the system close button
     /// on a summary does what its Done button does, so the cover and the session never disagree (a
@@ -53,109 +56,123 @@ struct WatchTrainingView: View {
         })
     }
 
-    /// The workout list, as Apple's Workout app opens: one large tile per thing to start, a tap starts
-    /// it, "…" on a tile offers its choices (indoor or outdoor).
+    /// The workout list as Apple's Workout app shows it on watchOS 26: one workout per screen, its symbol
+    /// large over a glow in its colour, Start at the bottom. The crown turns from one to the next; past
+    /// the last it goes on to the app's other pages. Planned today comes first, then the wearer's sports
+    /// (used last first), then strength.
     private var list: some View {
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: ForgeWatchPalette.Metrics.spacing) {
-                if link.trainingPack == nil {
-                    Label("Open NOOP on your iPhone once to bring your routines.", systemImage: "iphone")
-                        .font(ForgeWatchPalette.Font.caption)
-                        .foregroundStyle(ForgeWatchPalette.secondaryText)
-                }
-                let planned = WatchTrainingLauncher.planned(bundle: link.bundle, pack: link.trainingPack)
-                if !planned.isEmpty {
-                    header("Planned today")
-                    ForEach(planned) { item in plannedTile(item) }
-                }
-                header("Cardio").id("cardio")
-                ForEach(WatchCardioSport.available(pack: link.trainingPack)) { sport in cardioTile(sport).id(sport.id) }
-                header("Strength").id("strength")
-                Button {
-                    launcher.startFree()
-                } label: {
-                    WatchWorkoutTile(title: String(localized: "Free strength"),
-                                     subtitle: String(localized: "Add exercises as you go"),
-                                     symbol: "figure.strengthtraining.traditional", color: ForgeWatchPalette.training)
-                }
-                .buttonStyle(.watchPress)
-                if let routines = link.trainingPack?.routines, !routines.isEmpty {
-                    ForEach(routines) { routine in
-                        NavigationLink {
-                            WatchRoutineDetailView(routine: routine)
-                        } label: {
-                            WatchWorkoutTile(title: routine.title, subtitle: exerciseCountText(routine),
-                                             symbol: "dumbbell.fill", color: ForgeWatchPalette.training)
+        let items = pickerItems
+        // Each page is the whole screen, under the time and the buttons too, so the crown turns exactly
+        // one workout and the glow reaches the bottom edge.
+        return GeometryReader { proxy in
+            let insets = proxy.safeAreaInsets
+            let full = CGSize(width: proxy.size.width + insets.leading + insets.trailing,
+                              height: proxy.size.height + insets.top + insets.bottom)
+            ScrollView(.vertical) {
+                LazyVStack(spacing: 0) {
+                    ForEach(items) { item in
+                        WatchPickerPage(item: item, topInset: insets.top, start: { start(item) }) {
+                            leadingButton(item)
                         }
-                        .buttonStyle(.watchPress)
+                        .frame(width: full.width, height: full.height)
+                        .id(item.id)
                     }
                 }
+                .scrollTargetLayout()
             }
-            .scenePadding(.horizontal)
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $selection)
+            .scrollIndicators(.hidden)
+            .ignoresSafeArea()
         }
         .onAppear {
-            if let demoAnchor { proxy.scrollTo(demoAnchor, anchor: UnitPoint(x: 0.5, y: 0.3)) }
+            if selection == nil, let demoAnchor { selection = anchorId(demoAnchor, in: items) }
         }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink { WatchEditWorkoutsView() } label: { Image(systemName: "list.bullet") }
+                    .accessibilityLabel(Text("Edit workouts"))
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { WatchAddWorkoutView() } label: { Image(systemName: "plus") }
+                    .accessibilityLabel(Text("Add workout"))
+            }
         }
-        .watchCanvas()
     }
 
-    private func header(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .font(ForgeWatchPalette.Font.label)
-            .foregroundStyle(ForgeWatchPalette.secondaryText)
-            .padding(.leading, 4)
-            .padding(.top, 6)
-            .accessibilityAddTraits(.isHeader)
+    private var pickerItems: [WatchPickerItem] {
+        var items: [WatchPickerItem] = []
+        for planned in WatchTrainingLauncher.planned(bundle: link.bundle, pack: link.trainingPack) {
+            let time = planned.at.map { $0.formatted(date: .omitted, time: .shortened) }
+            let subtitle = time.map { String(localized: "Planned · \($0)") } ?? String(localized: "Planned today")
+            switch planned.target {
+            case .routine(let routine):
+                items.append(.init(id: "planned-" + planned.id, title: planned.title, subtitle: subtitle,
+                                   symbol: planned.symbol, color: ForgeWatchPalette.training, kind: .routine(routine)))
+            case .cardio(let sport):
+                items.append(.init(id: "planned-" + planned.id, title: planned.title, subtitle: subtitle,
+                                   symbol: sport.symbol, color: ForgeWatchPalette.effort, kind: .cardio(sport)))
+            case .unavailable:
+                items.append(.init(id: "planned-" + planned.id, title: planned.title,
+                                   subtitle: String(localized: "Start it on your iPhone"), symbol: planned.symbol,
+                                   color: ForgeWatchPalette.secondaryText, kind: .unavailable))
+            }
+        }
+        for sport in WatchSportListStore.shared.sports(link) {
+            items.append(.init(id: sport.id, title: sport.name,
+                               subtitle: sport.isOutdoor ? String(localized: "Outdoor") : String(localized: "Indoor"),
+                               symbol: sport.symbol, color: ForgeWatchPalette.effort, kind: .cardio(sport)))
+        }
+        items.append(.init(id: "free", title: String(localized: "Free strength"),
+                           subtitle: link.trainingPack == nil
+                               ? String(localized: "Open NOOP on your iPhone once to bring your routines.")
+                               : String(localized: "Add exercises as you go"),
+                           symbol: "figure.strengthtraining.traditional", color: ForgeWatchPalette.training,
+                           kind: .free))
+        for routine in link.trainingPack?.routines ?? [] {
+            items.append(.init(id: "routine-" + routine.id.uuidString, title: routine.title,
+                               subtitle: exerciseCountText(routine), symbol: "dumbbell.fill",
+                               color: ForgeWatchPalette.training, kind: .routine(routine)))
+        }
+        return items
     }
 
+    private func start(_ item: WatchPickerItem) {
+        switch item.kind {
+        case .cardio(let sport): launcher.startCardio(sport, outdoor: sport.isOutdoor)
+        case .routine(let routine): launcher.startRoutines([routine])
+        case .free: launcher.startFree()
+        case .unavailable: break
+        }
+    }
+
+    /// Bottom left: the indoor or outdoor choice for a sport done both ways, a routine's exercises.
     @ViewBuilder
-    private func plannedTile(_ item: WatchPlannedItem) -> some View {
-        let time = item.at.map { $0.formatted(date: .omitted, time: .shortened) }
-        switch item.target {
-        case .routine(let routine):
-            Button {
-                launcher.startRoutines([routine])
-            } label: {
-                WatchWorkoutTile(title: item.title, subtitle: time ?? exerciseCountText(routine),
-                                 symbol: item.symbol, color: ForgeWatchPalette.training, highlighted: true)
+    private func leadingButton(_ item: WatchPickerItem) -> some View {
+        switch item.kind {
+        case .cardio(let sport) where sport.offersIndoorChoice:
+            NavigationLink { WatchCardioStartView(sport: sport) } label: {
+                WatchPickerSideButton(symbol: "ellipsis")
             }
-            .buttonStyle(.watchPress)
-        case .cardio(let sport):
-            cardioTile(sport, title: item.title, subtitle: time, highlighted: true)
-        case .unavailable:
-            WatchWorkoutTile(title: item.title, subtitle: time ?? String(localized: "Start it on your iPhone"),
-                             symbol: item.symbol, color: ForgeWatchPalette.secondaryText)
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Options"))
+        case .routine(let routine):
+            NavigationLink { WatchRoutineDetailView(routine: routine) } label: {
+                WatchPickerSideButton(symbol: "list.bullet")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Exercises"))
+        default:
+            Color.clear.frame(width: WatchPickerSideButton.size, height: WatchPickerSideButton.size)
         }
     }
 
-    /// A tap starts the sport where it is usually done; "…" opens the indoor or outdoor choice.
-    private func cardioTile(_ sport: WatchCardioSport, title: String? = nil, subtitle: String? = nil,
-                            highlighted: Bool = false) -> some View {
-        ZStack(alignment: .topTrailing) {
-            Button {
-                launcher.startCardio(sport, outdoor: sport.isOutdoor)
-            } label: {
-                WatchWorkoutTile(title: title ?? sport.name,
-                                 subtitle: subtitle ?? (sport.isOutdoor ? String(localized: "Outdoor") : String(localized: "Indoor")),
-                                 symbol: sport.symbol, color: ForgeWatchPalette.effort, highlighted: highlighted)
-            }
-            .buttonStyle(.watchPress)
-            if sport.offersIndoorChoice {
-                NavigationLink {
-                    WatchCardioStartView(sport: sport)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(ForgeWatchPalette.Font.label.weight(.bold))
-                        .foregroundStyle(ForgeWatchPalette.primaryText)
-                        .frame(width: 30, height: 30)
-                        .background(ForgeWatchPalette.tileRaised, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .padding(8)
-                .accessibilityLabel(Text("Options"))
-            }
+    /// The page a demo screenshot opens on.
+    private func anchorId(_ anchor: String, in items: [WatchPickerItem]) -> String? {
+        switch anchor {
+        case "cardio": return items.first { if case .cardio = $0.kind { return !$0.id.hasPrefix("planned-") } else { return false } }?.id
+        case "strength": return "free"
+        default: return items.first { $0.id == anchor }?.id
         }
     }
 
@@ -163,55 +180,6 @@ struct WatchTrainingView: View {
         String(localized: "\(routine.exercises.count) exercises")
     }
 }
-
-// MARK: - Workout tile
-
-/// One workout to start, as a tile in Apple's Workout app: the symbol in a lit disc, the name large
-/// below it. A planned one carries a ring in its colour.
-struct WatchWorkoutTile: View {
-    let title: String
-    let subtitle: String?
-    let symbol: String
-    let color: Color
-    var highlighted = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(color)
-                .frame(width: 38, height: 38)
-                .background(color.opacity(0.2), in: Circle())
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .font(ForgeWatchPalette.Font.title)
-                    .foregroundStyle(ForgeWatchPalette.primaryText)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(ForgeWatchPalette.Font.caption)
-                        .foregroundStyle(ForgeWatchPalette.secondaryText)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(ForgeWatchPalette.Metrics.tilePadding)
-        .background(ForgeWatchPalette.tile,
-                    in: RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner, style: .continuous))
-        .overlay {
-            if highlighted {
-                RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner, style: .continuous)
-                    .strokeBorder(color, lineWidth: 1.5)
-            }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: ForgeWatchPalette.Metrics.tileCorner, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Routine detail (read only)
 
 struct WatchRoutineDetailView: View {
     @Environment(WatchLink.self) private var link
@@ -321,7 +289,8 @@ enum WatchTrainingDemo {
     }
 
     static func seedIfNeeded() {
-        guard !FileManager.default.fileExists(atPath: packURL.path) else { return }
+        guard !FileManager.default.fileExists(atPath: packURL.path)
+            || ProcessInfo.processInfo.environment["NOOP_DEMO_SCREEN"] != nil else { return }
         let content = Content.make()
         guard let data = try? WatchLinkCoder.encode(WatchEnvelope(kind: WatchTrainingPack.kind,
                                                                    payload: content.pack.stamped()))
@@ -335,6 +304,10 @@ enum WatchTrainingDemo {
             return AnyView(NavigationStack { WatchTrainingView() })
         case "picker-cardio":
             return AnyView(NavigationStack { WatchTrainingView(demoAnchor: "cardio") })
+        case "add-workout":
+            return AnyView(NavigationStack { WatchAddWorkoutView() })
+        case "edit-workouts":
+            return AnyView(NavigationStack { WatchEditWorkoutsView() })
         case let key where key.hasPrefix("picker-sport-"):
             return AnyView(NavigationStack { WatchTrainingView(demoAnchor: String(key.dropFirst(13))) })
         case "picker-strength":
@@ -471,7 +444,18 @@ enum WatchTrainingDemo {
                     done("exdb:0652", [(nil, 9), (nil, 8), (nil, 7)]),
                 ], tracker: nil)
 
-            let sports = WatchCardioSport.builtIn.map {
+            // The phone sends every sport it knows; a few beyond the built-in list stand in for that here.
+            let extra: [(String, String, String, UInt)] = [
+                ("swim", "Pool swim", "figure.pool.swim", 46), ("yoga", "Yoga", "figure.yoga", 57),
+                ("pilates", "Pilates", "figure.pilates", 66), ("dance", "Dancing", "figure.dance", 77),
+                ("climb", "Climbing", "figure.climbing", 9), ("tennis", "Tennis", "figure.tennis", 48),
+                ("soccer", "Soccer", "figure.indoor.soccer", 41), ("ski", "Skiing", "figure.skiing.downhill", 61),
+                ("stairs", "Stair climber", "figure.stair.stepper", 44), ("box", "Boxing", "figure.boxing", 8),
+            ]
+            let sports = (WatchCardioSport.builtIn + extra.map {
+                WatchCardioSport(id: $0.0, name: $0.1, symbol: $0.2, activityTypeRaw: $0.3, isOutdoor: false,
+                                 tracksDistance: false)
+            }).map {
                 WatchTrainingPack.CardioSport(id: $0.id, name: $0.name, symbol: $0.symbol,
                                               activityTypeRaw: $0.activityTypeRaw, isOutdoor: $0.isOutdoor,
                                               tracksDistance: $0.tracksDistance)

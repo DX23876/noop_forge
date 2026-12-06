@@ -299,3 +299,52 @@ final class PendingLinkTests: XCTestCase {
         XCTAssertNil(d.string(forKey: WatchDeepLink.pendingKey))
     }
 }
+
+final class SportListTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_000)
+    private let t1 = Date(timeIntervalSince1970: 2_000)
+
+    func testNewerEditWins() {
+        let watch = WatchSportList.Version(ids: ["a"], changedAt: t1)
+        let phone = WatchSportList.Version(ids: ["b"], changedAt: t0)
+        XCTAssertEqual(WatchSportList.resolve(watch: watch, phone: phone), watch)
+        XCTAssertEqual(WatchSportList.resolve(watch: phone, phone: watch), watch)
+    }
+
+    func testChosenListBeatsDefaultAndTieGoesToPhone() {
+        let chosen = WatchSportList.Version(ids: ["a"], changedAt: t0)
+        let standard = WatchSportList.Version(ids: ["b"], changedAt: nil)
+        XCTAssertEqual(WatchSportList.resolve(watch: chosen, phone: standard), chosen)
+        let same = WatchSportList.Version(ids: ["c"], changedAt: t0)
+        XCTAssertEqual(WatchSportList.resolve(watch: chosen, phone: same), same)
+        XCTAssertNil(WatchSportList.resolve(watch: nil, phone: nil))
+    }
+
+    func testRecentlyUsedFirstThenListOrder() {
+        let order = WatchSportList.ordered(["run", "walk", "ride", "yoga", "ghost", "walk"],
+                                           lastUsed: ["ride": t0, "yoga": t1],
+                                           known: ["run", "walk", "ride", "yoga"])
+        XCTAssertEqual(order, ["yoga", "ride", "run", "walk"])
+    }
+
+    func testAddAndRemove() {
+        XCTAssertEqual(WatchSportList.adding("swim", to: ["run"]), ["swim", "run"])
+        XCTAssertEqual(WatchSportList.adding("run", to: ["walk", "run"]), ["walk", "run"])
+        XCTAssertEqual(WatchSportList.removing("run", from: ["walk", "run"]), ["walk"])
+    }
+
+    func testSettingsCarryTheListAndOldBundlesStillDecode() throws {
+        let settings = WatchWorkoutSettings(sportIds: ["Running"], sportListChangedAt: t1)
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertEqual(try JSONDecoder().decode(WatchWorkoutSettings.self, from: data), settings)
+        let old = try JSONDecoder().decode(WatchWorkoutSettings.self, from: Data(#"{"startPage":"today"}"#.utf8))
+        XCTAssertNil(old.sportIds)
+        XCTAssertEqual(old.startPage, .today)
+    }
+
+    func testSportListWriteIsPlausible() {
+        XCTAssertTrue(WatchWrite(day: "2026-12-06", loggedAt: t0, kind: .sportList(ids: ["Running"])).isPlausible)
+        XCTAssertTrue(WatchWrite(day: "2026-12-06", loggedAt: t0, kind: .sportList(ids: [])).isPlausible)
+        XCTAssertFalse(WatchWrite(day: "2026-12-06", loggedAt: t0, kind: .sportList(ids: [""])).isPlausible)
+    }
+}

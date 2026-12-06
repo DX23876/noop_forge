@@ -78,6 +78,10 @@ final class WatchWriteApplier {
             }
         case .weight(let kg):
             _ = await repo.logWeight(kg: kg, at: write.loggedAt, note: nil, source: .manual)
+        case .sportList(let ids):
+            // The newer edit wins; a stale one is still acknowledged, so the watch stops resending it,
+            // and the next bundle carries the list that won.
+            WatchWorkoutPrefs.setSportIds(ids, at: write.loggedAt)
         case .breath, .rawUtterance:
             break
         }

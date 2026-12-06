@@ -16,6 +16,8 @@ public struct WatchWrite: Codable, Equatable, Sendable, Identifiable {
         /// A spoken sentence the watch could not read with confidence; the phone parses it (with the
         /// coach when the wearer allows) and answers with a proposal in the ack, never by saving it.
         case rawUtterance(text: String, locale: String)
+        /// The wearer added or removed a sport in the watch's workout picker: the whole list, by sport id.
+        case sportList(ids: [String])
     }
 
     public var id: UUID
@@ -51,6 +53,7 @@ public struct WatchWrite: Codable, Equatable, Sendable, Identifiable {
         case .weight(let kg): return kg >= 20 && kg <= 400
         case .breath(let p, let s, _): return !p.isEmpty && s > 0 && s <= 4 * 3600
         case .rawUtterance(let text, _): return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .sportList(let ids): return ids.count <= 200 && !ids.contains(where: \.isEmpty)
         }
     }
 }

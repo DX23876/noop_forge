@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandDesign
 import StrandWatchLink
 
 /// Settings › Apple Watch: how the watch app opens and how a workout behaves on the wrist. Listed only
@@ -9,6 +10,8 @@ struct ForgeWatchSettingsView: View {
     @AppStorage(WatchWorkoutPrefs.zoneAlertsKey) private var zoneAlerts = WatchWorkoutSettings.standard.zoneAlerts
     @AppStorage(WatchWorkoutPrefs.splitAlertsKey) private var splitAlerts = WatchWorkoutSettings.standard.splitAlerts
     @AppStorage(WatchWorkoutPrefs.showsZonesKey) private var showsZones = WatchWorkoutSettings.standard.showsZones
+    @State private var sportIds = WatchWorkoutPrefs.sportIds()
+    @State private var addingSport = false
 
     var body: some View {
         ScrollView {
@@ -22,6 +25,26 @@ struct ForgeWatchSettingsView: View {
                     }
                     .tint(ForgeColor.accent)
                     .padding(.horizontal, 16).padding(.vertical, 8)
+                }
+                section("Workouts on the watch",
+                        footer: "The ones you used last come first on the watch. Add or remove sports here or on the watch.") {
+                    ForEach(Array(sportIds.enumerated()), id: \.element) { index, id in
+                        if index > 0 { ForgeRowDivider() }
+                        sportRow(id)
+                    }
+                    if !sportIds.isEmpty { ForgeRowDivider() }
+                    Button {
+                        addingSport = true
+                    } label: {
+                        Label { Text("Add workout").foregroundStyle(ForgeColor.accent) } icon: {
+                            Image(systemName: "plus.circle.fill").foregroundStyle(ForgeColor.accent)
+                        }
+                        .font(.system(.callout, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 section("During a workout",
                         footer: "Zones come from your heart rate settings in your profile. Splits follow your distance unit.") {
@@ -50,6 +73,41 @@ struct ForgeWatchSettingsView: View {
         .onChange(of: zoneAlerts) { changed() }
         .onChange(of: splitAlerts) { changed() }
         .onChange(of: showsZones) { changed() }
+        .onReceive(NotificationCenter.default.publisher(for: WatchWorkoutPrefs.changedNotification)) { _ in
+            // An edit made on the watch lands here too.
+            let stored = WatchWorkoutPrefs.sportIds()
+            if stored != sportIds { sportIds = stored }
+        }
+        .sheet(isPresented: $addingSport) {
+            ForgeWatchAddSportSheet(listed: Set(sportIds)) { id in
+                setSports(WatchSportList.adding(id, to: sportIds))
+            }
+        }
+    }
+
+    private func sportRow(_ id: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: sportSymbol(id))
+                .font(.system(.body, weight: .semibold))
+                .foregroundStyle(ForgeColor.accent)
+                .frame(width: 28)
+            Text(WorkoutSource.displaySport(id)).font(.system(.callout)).foregroundStyle(ForgeColor.text)
+            Spacer()
+            Button {
+                setSports(WatchSportList.removing(id, from: sportIds))
+            } label: {
+                Image(systemName: "minus.circle.fill").font(.title3).foregroundStyle(.red)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Remove \(WorkoutSource.displaySport(id))"))
+        }
+        .padding(.horizontal, 16)
+        .frame(minHeight: 44)
+    }
+
+    private func setSports(_ ids: [String]) {
+        sportIds = ids
+        WatchWorkoutPrefs.setSportIds(ids, at: Date())
     }
 
     private func changed() {
@@ -87,6 +145,43 @@ struct ForgeWatchSettingsView: View {
             Text(footer)
                 .settingsCaption()
                 .padding(.horizontal, 16)
+        }
+    }
+}
+/// Every sport the watch can record that is not listed yet, searchable, as Apple's "Add Workout".
+private struct ForgeWatchAddSportSheet: View {
+    let listed: Set<String>
+    let onAdd: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var sports: [(id: String, name: String)] {
+        WatchTrainingPackBuilder.catalogue
+            .map { (id: $0.rawValue, name: WorkoutSource.displaySport($0.rawValue)) }
+            .filter { !listed.contains($0.id) }
+            .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(sports, id: \.id) { sport in
+                Button {
+                    onAdd(sport.id)
+                    dismiss()
+                } label: {
+                    Label { Text(sport.name).foregroundStyle(ForgeColor.text) } icon: {
+                        Image(systemName: sportSymbol(sport.id)).foregroundStyle(ForgeColor.accent)
+                    }
+                }
+            }
+            .searchable(text: $query)
+            .navigationTitle(Text("Add workout"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
         }
     }
 }

@@ -54,6 +54,8 @@ enum WatchLogText {
             return String(localized: "Breathing, \(Int((seconds / 60).rounded())) min")
         case .rawUtterance(let text, _):
             return text
+        case .sportList(let ids):
+            return String(localized: "Workout list, \(ids.count) sports")
         }
     }
 
@@ -67,6 +69,7 @@ enum WatchLogText {
         case .weight: return "scalemass.fill"
         case .breath: return "wind"
         case .rawUtterance: return "waveform"
+        case .sportList: return "list.bullet"
         }
     }
 
@@ -79,7 +82,7 @@ enum WatchLogText {
         case .activityStatus: return ForgeWatchPalette.training
         case .weight: return ForgeWatchPalette.weight
         case .breath: return ForgeWatchPalette.breathe
-        case .rawUtterance: return ForgeWatchPalette.secondaryText
+        case .rawUtterance, .sportList: return ForgeWatchPalette.secondaryText
         }
     }
 }

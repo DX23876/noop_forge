@@ -80,6 +80,7 @@ final class WatchTrainingLauncher {
         let workout = WatchWorkoutSession.shared
         guard !workout.isBusy || workout.phase == .saved else { return }
         workout.start(sport.descriptor(outdoor: outdoor))
+        WatchSportListStore.shared.markUsed(sport.id)
         remember(WatchLastWorkout(kind: .cardio, routineIds: [], sportId: sport.id, outdoor: outdoor))
     }
 

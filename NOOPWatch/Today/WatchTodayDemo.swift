@@ -153,7 +153,7 @@ enum WatchTodayDemo {
         }
 
         let encoder = JSONEncoder()
-        return WatchStateBundle(
+        var bundle = WatchStateBundle(
             day: today,
             generatedAt: now.addingTimeInterval(-20 * 60),
             scoreSnapshot: try? encoder.encode(snapshot),
@@ -207,6 +207,8 @@ enum WatchTodayDemo {
                 B.Zone(index: 5, lowerBpm: 169, upperBpm: 188),
             ], weightUnit: "kg", latestWeightKg: 78.4),
             appliedWriteIds: [])
+        bundle.workoutSettings = WatchWorkoutSettings(sportIds: WatchCardioSport.builtIn.map(\.id))
+        return bundle
     }
 }
 #endif
