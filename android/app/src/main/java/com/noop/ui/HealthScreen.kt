@@ -2321,6 +2321,14 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                     showsPoints = true,
                 )
                 }
+                // The window's first and last day under the chart, as iOS's date axis names its ends.
+                if (forgeDesign && dayLabels.size > 1 && (barValues == null || barLabels == null)) {
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(dayLabels.first(), style = com.noop.ui.forge.Forge.type.footnote, color = Palette.textSecondary)
+                        Spacer(Modifier.weight(1f))
+                        Text(dayLabels.last(), style = com.noop.ui.forge.Forge.type.footnote, color = Palette.textSecondary)
+                    }
+                }
                 // #1662: the VO2max line is SPLIT on purpose wherever the estimator changes, so two
                 // non-adjacent Nes runs are never joined across an incompatible Uth stretch. Nothing said
                 // so, and a silent gap in a trend is indistinguishable from a rendering fault - it was

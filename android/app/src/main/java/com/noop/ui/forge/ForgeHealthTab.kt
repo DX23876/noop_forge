@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -199,12 +201,12 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             save(list)
         }
         placed.chunked(columns).forEachIndexed { rowIndex, row ->
-            Row(Modifier.fillMaxWidth().zIndex(if (carried in row) 1f else 0f), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max).zIndex(if (carried in row) 1f else 0f), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 row.forEachIndexed { col, key ->
                     val index = rowIndex * columns + col
                     androidx.compose.runtime.key(key) {
                     val lifted = carried == key
-                    Box(Modifier.weight(1f)
+                    Box(Modifier.weight(1f).then(Modifier.fillMaxHeight())
                             .onGloballyPositioned { tileBounds[key] = androidx.compose.ui.geometry.Rect(it.positionInWindow(), it.size.toSize()) }
                             .zIndex(if (lifted) 1f else 0f)
                             .graphicsLayer { if (lifted) { translationX = carryOffset.x; translationY = carryOffset.y; scaleX = 1.04f; scaleY = 1.04f } }
@@ -217,8 +219,8 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                             })) {
                         val vital = vitals.firstOrNull { it.key == key }
                         val tap = { if (editingTiles) tilePick = key else openMeasure(key) }
-                        if (vital != null) VitalTile(vital, Modifier.fillMaxWidth()) { tap() }
-                        else MeasureTile(viewModel, key, Modifier.fillMaxWidth()) { tap() }
+                        if (vital != null) VitalTile(vital, Modifier.fillMaxSize()) { tap() }
+                        else MeasureTile(viewModel, key, Modifier.fillMaxSize()) { tap() }
                         if (editingTiles) {
                             RemoveBadge(Modifier.align(Alignment.TopEnd)) { save(placed - key) }
                             Row(Modifier.align(Alignment.BottomEnd).padding(4.dp)) {
