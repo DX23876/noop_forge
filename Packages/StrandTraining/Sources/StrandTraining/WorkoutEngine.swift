@@ -235,9 +235,16 @@ public enum NativeWorkoutEngine {
             guard let previous = newest.lazy.compactMap({ workout in
                 workout.exercises.first { $0.exerciseId == exerciseId }
             }).first else { continue }
+            // Warm-ups pair with warm-ups and work sets with work sets, each in their order, so a
+            // session with a different number of warm-ups does not shift a warm-up weight onto work.
+            let priorByPhase = Dictionary(grouping: previous.sets, by: \.phase)
+            var seenByPhase: [TrainingSetPhase: Int] = [:]
             for setIndex in draft.exercises[exerciseIndex].sets.indices {
-                guard previous.sets.indices.contains(setIndex) else { continue }
-                let prior = previous.sets[setIndex]
+                let phase = draft.exercises[exerciseIndex].sets[setIndex].phase
+                let ordinal = seenByPhase[phase, default: 0]
+                seenByPhase[phase] = ordinal + 1
+                guard let candidates = priorByPhase[phase], candidates.indices.contains(ordinal) else { continue }
+                let prior = candidates[ordinal]
                 if draft.exercises[exerciseIndex].sets[setIndex].weightKg == nil {
                     draft.exercises[exerciseIndex].sets[setIndex].weightKg = prior.weightKg
                 }

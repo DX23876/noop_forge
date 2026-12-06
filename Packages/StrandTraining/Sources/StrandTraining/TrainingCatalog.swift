@@ -135,7 +135,6 @@ public enum TrainingStarterCatalog {
             let duration = id == "plank"
             return RoutineExercise(exerciseId: "noop:\(id)", sets: (0..<3).map { index in
                 RoutineSetPlan(phase: index == 0 && !duration ? .warmup : .work,
-                               targetWeightKg: duration ? nil : 0,
                                repsMin: duration ? nil : 8, repsMax: duration ? nil : 12,
                                targetDurationS: duration ? 45 : nil)
             }, restSeconds: duration ? 60 : 120)
