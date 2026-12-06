@@ -2278,6 +2278,32 @@ extension WhoopStore {
                 BEGIN SELECT RAISE(IGNORE); END
                 """)
         }
+        // A recorded workout's evidence follows its workout when the workout's key changes. v75 gave the foreign
+        // key ON DELETE CASCADE but no ON UPDATE action, so moving a recorded workout onto another strap id (the
+        // registry merge, the serial adoption, the one-WHOOP fold) failed the foreign-key check, which
+        // `UPDATE OR IGNORE` does not catch, and every later attempt threw again. The fold moves one table per
+        // transaction, so only a cascade on the key itself can keep parent and child together everywhere.
+        // `workoutRecording` is a leaf table (nothing references it), so it is rebuilt and copied as v90 did with
+        // `trainingSchedule`. Every row survives. Analysis migration required: no.
+        migrator.registerMigration("v98-workout-recording-follows-key") { db in
+            try db.execute(sql: """
+                CREATE TABLE workoutRecording_new (
+                    deviceId TEXT NOT NULL,
+                    startTs INTEGER NOT NULL,
+                    sport TEXT NOT NULL,
+                    payloadJSON TEXT NOT NULL,
+                    PRIMARY KEY (deviceId, startTs, sport),
+                    FOREIGN KEY (deviceId, startTs, sport)
+                        REFERENCES workout(deviceId, startTs, sport) ON DELETE CASCADE ON UPDATE CASCADE
+                )
+                """)
+            try db.execute(sql: """
+                INSERT INTO workoutRecording_new (deviceId, startTs, sport, payloadJSON)
+                SELECT deviceId, startTs, sport, payloadJSON FROM workoutRecording
+                """)
+            try db.execute(sql: "DROP TABLE workoutRecording")
+            try db.execute(sql: "ALTER TABLE workoutRecording_new RENAME TO workoutRecording")
+        }
         return migrator
     }
 }

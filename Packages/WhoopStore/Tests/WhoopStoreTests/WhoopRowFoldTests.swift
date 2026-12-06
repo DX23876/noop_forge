@@ -65,6 +65,26 @@ final class WhoopRowFoldTests: XCTestCase {
         }
     }
 
+    /// The fold moves one table at a time in separate transactions, so a recorded workout's evidence
+    /// cannot wait for its own table's turn: it has to follow the workout row the moment that row moves.
+    func testFoldMovesARecordedWorkoutWithItsRecording() throws {
+        let dbq = try makeDB()
+        try dbq.write { db in
+            try db.execute(sql: """
+                INSERT INTO workout (deviceId, startTs, endTs, sport, source) VALUES (?, 100, 700, 'Running', 'manual')
+                """, arguments: [oldStrap])
+            try db.execute(sql: """
+                INSERT INTO workoutRecording (deviceId, startTs, sport, payloadJSON) VALUES (?, 100, 'Running', 'route')
+                """, arguments: [oldStrap])
+        }
+        try WhoopRowFold.fold(writer: dbq, identityFrom: newStrap, chunkSize: 2)
+        try dbq.read { db in
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT deviceId || ':' || payloadJSON FROM workoutRecording"),
+                           ["my-whoop:route"])
+            XCTAssertEqual(try Row.fetchAll(db, sql: "PRAGMA foreign_key_check").count, 0)
+        }
+    }
+
     func testFoldLeavesOneActiveWhoopBoundToTheReplacingStrap() throws {
         let dbq = try makeDB()
         try WhoopRowFold.fold(writer: dbq, identityFrom: newStrap)

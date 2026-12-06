@@ -397,6 +397,67 @@ final class DeviceRegistryStoreTests: XCTestCase {
         XCTAssertEqual(Set(try store.all().map(\.id)), ["my-whoop", other, serial])
     }
 
+    /// A recorded workout's evidence is a child of the workout row, keyed by the same (deviceId, startTs,
+    /// sport). Before v98 the foreign key had no ON UPDATE action, so moving the workout onto another id
+    /// failed the foreign-key check (`UPDATE OR IGNORE` does not catch it) and every merge threw for good.
+    private func insertRecordedWorkout(_ dbq: DatabaseQueue, deviceId: String, startTs: Int = 100) throws {
+        try dbq.write { db in
+            try db.execute(sql: """
+                INSERT INTO workout (deviceId, startTs, endTs, sport, source) VALUES (?, ?, ?, 'Running', 'manual')
+                """, arguments: [deviceId, startTs, startTs + 600])
+            try db.execute(sql: """
+                INSERT INTO workoutRecording (deviceId, startTs, sport, payloadJSON) VALUES (?, ?, 'Running', 'route')
+                """, arguments: [deviceId, startTs])
+        }
+    }
+    private func recordingOwners(_ dbq: DatabaseQueue) throws -> [String] {
+        try dbq.read { try String.fetchAll($0, sql: "SELECT deviceId FROM workoutRecording ORDER BY deviceId") }
+    }
+
+    func testReKeyMovesARecordedWorkoutWithItsRecording() throws {
+        let dbq = try makeDB(); let store = DeviceRegistryStore(dbQueue: dbq)
+        try insertRecordedWorkout(dbq, deviceId: "whoop-A")
+        try insertRecordedWorkout(dbq, deviceId: "whoop-A-noop", startTs: 200)
+
+        try store.reKeyDeviceData(from: "whoop-A", to: "whoop-B")
+
+        XCTAssertEqual(try recordingOwners(dbq), ["whoop-B", "whoop-B-noop"])
+        try dbq.read { db in
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT deviceId FROM workout ORDER BY deviceId"),
+                           ["whoop-B", "whoop-B-noop"])
+            XCTAssertEqual(try Row.fetchAll(db, sql: "PRAGMA foreign_key_check").count, 0)
+        }
+    }
+
+    func testAdoptSerialMovesARecordedWorkoutWithItsRecording() throws {
+        let dbq = try makeDB(); let store = DeviceRegistryStore(dbQueue: dbq)
+        let cbuuid = "whoop-4DD70E24", serial = "whoop-MGB1234567"
+        try addOura(store, cbuuid, peripheralId: "4DD70E24", status: .paired, addedAt: 100)
+        try store.setActive(cbuuid)
+        try insertRecordedWorkout(dbq, deviceId: cbuuid)
+
+        XCTAssertTrue(try store.adoptSerialIdentity(from: cbuuid, to: serial))
+
+        XCTAssertEqual(try recordingOwners(dbq), [serial])
+    }
+
+    /// On a clash the canonical workout wins, as for every other table; the losing workout and its
+    /// recording go together, and the canonical recording stays.
+    func testReKeyClashKeepsTheCanonicalWorkoutAndItsRecording() throws {
+        let dbq = try makeDB(); let store = DeviceRegistryStore(dbQueue: dbq)
+        try insertRecordedWorkout(dbq, deviceId: "whoop-A")
+        try insertRecordedWorkout(dbq, deviceId: "whoop-B")
+        try dbq.write { try $0.execute(sql: "UPDATE workoutRecording SET payloadJSON = 'canonical' WHERE deviceId = 'whoop-B'") }
+
+        try store.reKeyDeviceData(from: "whoop-A", to: "whoop-B")
+
+        try dbq.read { db in
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT deviceId || ':' || payloadJSON FROM workoutRecording"),
+                           ["whoop-B:canonical"])
+            XCTAssertEqual(try String.fetchAll(db, sql: "SELECT deviceId FROM workout"), ["whoop-B"])
+        }
+    }
+
     func testAdoptSerialNoOpWhenSameOrAbsent() throws {
         let store = DeviceRegistryStore(dbQueue: try makeDB())
         XCTAssertFalse(try store.adoptSerialIdentity(from: "oura-X", to: "oura-X"))       // same id
