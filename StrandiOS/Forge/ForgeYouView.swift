@@ -82,8 +82,27 @@ struct ForgeYouView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            ForgeYouStrapRuntime()
             DashboardBatteryButton(size: 52, plainGround: true, showsPercent: false, percentInside: true)
                 .forgeGlassCapsule()
+        }
+    }
+}
+
+/// The strap's runtime left beside its ring ("~9 days left"), from the same estimate Today's battery row uses
+/// (`StrapBatteryCopy.runtimeBadge`). Its own view, so the live state's once-a-second updates redraw this line and
+/// not the whole page; empty while charging or before an estimate can be trusted (#713).
+private struct ForgeYouStrapRuntime: View {
+    @EnvironmentObject private var live: LiveState
+
+    var body: some View {
+        if let text = StrapBatteryCopy.runtimeBadge(hoursRemaining: live.batteryEstimate?.hoursRemaining,
+                                                    charging: live.charging == true) {
+            Text(text)
+                .font(.system(.footnote, weight: .medium)).monospacedDigit()
+                .foregroundStyle(ForgeColor.secondary)
+                .lineLimit(1)
+                .fixedSize()
         }
     }
 }
