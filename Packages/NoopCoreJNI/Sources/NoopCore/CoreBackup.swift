@@ -64,9 +64,10 @@ public enum CoreBackup {
 
     /// Restores `source` over the store at `dbPath` (`BackupArchive.restore`: archive and SQLite checks, the
     /// previous store kept beside it, rollback on failure). The caller restarts the app afterwards, since the open
-    /// store still reads the file it had before.
+    /// store still reads the file it had before. `willReplaceDatabase` runs immediately before the store file moves
+    /// (`BackupArchive.restore`); the bridge latches `ShadowSession.storeReplaced` there so no offload ack follows.
     public static func restore(from source: String, toDatabaseAt dbPath: String, scratch: String,
-                               allowOversize: Bool = false) -> Result {
+                               allowOversize: Bool = false, willReplaceDatabase: (() -> Void)? = nil) -> Result {
         // An Android Room backup (ryanbr's app, or Forge before the core owned the store) is converted into a
         // core store first (`RoomStoreAdoption`); its two tombstone tables become the shared defaults lists.
         var adopted: RoomStoreAdoption.Report?
@@ -90,6 +91,7 @@ public enum CoreBackup {
                 }
                 try WhoopStore.keepFollowedStrap(followedStrap, inRestoredStoreAt: database.path)
             },
+            willReplaceDatabase: willReplaceDatabase,
             applySettings: { settings in
                 // The host's own settings go back to the Android app, which applies them after the restart
                 // prompt (`CoreBackup.kt`); the goal bundle was already applied to the staged store.

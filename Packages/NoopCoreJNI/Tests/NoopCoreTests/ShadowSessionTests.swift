@@ -72,6 +72,65 @@ final class ShadowSessionTests: XCTestCase {
         XCTAssertEqual(completion.3.hr, 0)
     }
 
+    /// A restore swaps the store file under the running session; its pools keep writing into the removed file.
+    /// A history chunk offloaded after that must never count as banked, or the Kotlin client acks it and the strap
+    /// trims history that only reached the removed file (the Apple `LiveStoreReplacement` guard, on Android).
+    func testAChunkOffloadedAfterARestoreIsNeverBanked() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("shadow-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer {
+            ShadowSession.stop()
+            ShadowSession.clearStoreReplacedForTesting()
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let path = dir.appendingPathComponent("core.sqlite").path
+        XCTAssertEqual(ShadowSession.start(path: path, deviceId: "my-whoop"), 0)
+        // A chunk banked into the store before the restore, whose ack the Kotlin client has not sent yet.
+        ShadowSession.send(.family(whoop5: false))
+        ShadowSession.send(.offloadBegin(continuedAfterRows: false))
+        for record in v25Records { ShadowSession.send(.offload(record)) }
+        let earlierFrame = historyEnd(trim: 80_000)
+        ShadowSession.send(.offload(earlierFrame))
+        let earlierData = await MainActor.run { Backfiller.endData(from: earlierFrame, family: .whoop4) }
+        let earlier = try XCTUnwrap(earlierData)
+        let bankedBefore: Bool = await withCheckedContinuation { continuation in
+            DispatchQueue.global().async { continuation.resume(returning: ShadowSession.awaitBanked(endData: earlier, timeout: 10)) }
+        }
+        XCTAssertTrue(bankedBefore)
+
+        let backup = dir.appendingPathComponent("noop.noopbak").path
+        let scratch = dir.appendingPathComponent("scratch").path
+        try FileManager.default.createDirectory(atPath: scratch, withIntermediateDirectories: true)
+        let (exported, imported): (String, String) = await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                let exported = Bridge.exportBackup(to: backup, scratch: scratch, appVersion: "13.1", appBuild: "1")
+                let imported = Bridge.importBackup(from: backup, scratch: scratch, allowOversize: false)
+                continuation.resume(returning: (exported, imported))
+            }
+        }
+        XCTAssertEqual(exported, "done")
+        XCTAssertEqual(imported, "imported")
+        XCTAssertTrue(ShadowSession.storeReplaced)
+        XCTAssertFalse(ShadowSession.awaitBanked(endData: earlier, timeout: 0.05),
+                       "its rows went into the removed file, so its ack must not be sent now")
+
+        ShadowSession.send(.resetTally)
+        ShadowSession.send(.offloadBegin(continuedAfterRows: false))
+        for record in v25Records { ShadowSession.send(.offload(record)) }
+        let endFrame = historyEnd(trim: 90_000)
+        ShadowSession.send(.offload(endFrame))
+        let endData = await MainActor.run { Backfiller.endData(from: endFrame, family: .whoop4) }
+        let end = try XCTUnwrap(endData)
+        let banked: Bool = await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                _ = ShadowSession.awaitQueuedEvents()
+                continuation.resume(returning: ShadowSession.awaitBanked(endData: end, timeout: 0.2))
+            }
+        }
+        XCTAssertFalse(banked, "no ack may follow a replaced store")
+        XCTAssertEqual(ShadowSession.tally, ShadowSession.Tally(), "nothing is written into the removed file")
+    }
+
     /// A retired strap's nights stay in the screens' reads, and an in-process strap switch re-points the reader
     /// and the writers: the Room fallback reads every registered WHOOP, so the core must too.
     func testRegisteredStrapsStayInTheReadsAndASwitchFollowsTheActiveStrap() async throws {

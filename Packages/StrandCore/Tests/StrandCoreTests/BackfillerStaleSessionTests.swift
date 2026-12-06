@@ -127,4 +127,17 @@ final class BackfillerStaleSessionTests: XCTestCase {
         XCTAssertTrue(store.cursors.isEmpty)
         XCTAssertEqual(lines.filter { $0.contains("replaced by a restore") }.count, 1, "said once per session")
     }
+
+    /// A restore that swaps the file while an END is still writing: the rows went into the removed file, so the
+    /// ack must still be held although the check on entry passed.
+    func testAStoreReplacedWhileAnEndWritesHoldsItsAck() async {
+        let r = rig()
+        var replaced = false
+        r.backfiller.storeReplaced = { replaced }
+        await endAcross(r) { replaced = true }
+        XCTAssertTrue(r.acked().isEmpty, r.lines().joined(separator: "\n"))
+        await r.backfiller.ingest(historyEnd(trim: 43))
+        XCTAssertTrue(r.acked().isEmpty, "a later END of the same session is held too")
+        XCTAssertEqual(r.lines().filter { $0.contains("replaced by a restore") }.count, 1, "said once per session")
+    }
 }

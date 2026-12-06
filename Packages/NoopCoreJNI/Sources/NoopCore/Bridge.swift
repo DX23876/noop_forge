@@ -105,7 +105,9 @@ public enum Bridge {
             await CoreHevy.shared.cancelAndWait()
             await CoreHevyRoutines.shared.invalidate()
             await CoreExerciseProvider.shared.invalidate()
-            box.value = CoreBackup.restore(from: source, toDatabaseAt: path, scratch: scratch, allowOversize: allowOversize)
+            // The session's pools keep the removed file open: from the swap on, the offload holds every ack.
+            box.value = CoreBackup.restore(from: source, toDatabaseAt: path, scratch: scratch, allowOversize: allowOversize,
+                                           willReplaceDatabase: { ShadowSession.markStoreReplaced() })
             done.signal()
         }
         done.wait()
