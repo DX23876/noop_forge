@@ -116,11 +116,12 @@ internal fun JournalGroupIcon(group: JournalGroup, lit: Boolean = true, size: Dp
 /** One segment of [JournalDayRing]. */
 internal class JournalRingSegment(val tint: Color, val answered: Boolean)
 
-/** One ring around the day: a segment per shown question, lit in its group's colour once answered, grey for
- *  "no" (the caller passes the grey), faint while open. */
 /** Up to this many questions each gets its own ring segment. */
 private const val JOURNAL_RING_SEGMENT_LIMIT = 24
 
+/** One ring around the day: a segment per shown question, lit in its group's colour once answered, grey for
+ *  "no" (the caller passes the grey), faint while open. Past [JOURNAL_RING_SEGMENT_LIMIT] questions it is one
+ *  continuous arc instead. */
 @Composable
 internal fun JournalDayRing(segments: List<JournalRingSegment>, size: Dp = 76.dp) {
     val open = Forge.colors.divider
