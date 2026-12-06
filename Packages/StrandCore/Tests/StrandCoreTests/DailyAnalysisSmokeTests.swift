@@ -513,6 +513,29 @@ final class DailyAnalysisSmokeTests: XCTestCase {
                    notes: nil, steps: nil)
     }
 
+    /// A manual workout's heart rate the wearer typed stays as typed when the strap's own trace later fills its
+    /// Effort: the rescore took the typed average for its own (AGENT_RULES: never replace a supplied value).
+    func testATypedAverageHeartRateSurvivesTheRescore() async throws {
+        let store = try await WhoopStore.inMemory()
+        let (start, _) = try await seedYesterday(store, walk: false, lowHour: false)
+        let from = start + 15 * 3_600, to = from + 30 * 60
+        try await store.insert(Streams(hr: (from ... to).map { HRSample(ts: $0, bpm: 120) }), deviceId: "my-whoop")
+        let typed = WorkoutRow(startTs: from, endTs: to, sport: "Running", source: "manual", durationS: 1_800,
+                               energyKcal: nil, avgHr: 150, maxHr: nil, strain: nil, distanceM: nil,
+                               zonesJSON: nil, notes: nil, steps: nil)
+        _ = try await store.upsertWorkouts([typed], deviceId: "my-whoop")
+        let services = StoreServices(reader: StoreReader(store: store, activeDeviceId: "my-whoop",
+                                                         registeredWhoopIds: []))
+        let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: Host(),
+                                   messages: { "\($0)" })
+        await engine.analyzeRecent(maxDays: 2, force: true, allowDayReuse: false)
+
+        let rows = try await store.workouts(deviceId: "my-whoop", from: from - 1, to: to + 1, limit: 10)
+        let row = try XCTUnwrap(rows.first { $0.startTs == from })
+        XCTAssertNotNil(row.strain, "the strap's trace still fills the Effort")
+        XCTAssertEqual(row.avgHr, 150, "the typed average stays")
+    }
+
     /// The stored day and `LiveEffort` read one resolver, the union the Workouts list shows: an activity file,
     /// a lifting session and a retained strap's recording count, a dismissed detected row does not.
     func testEffortWorkoutTimeIsTheUnionTheWorkoutsListShows() async throws {

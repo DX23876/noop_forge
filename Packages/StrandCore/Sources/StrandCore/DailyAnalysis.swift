@@ -4627,9 +4627,12 @@ public final class DailyAnalysis {
                 rescoredEnergyKeys.append(WorkoutKey(deviceId: deviceId, startTs: row.startTs,
                                                      sport: row.sport))
             }
+            // An average with no peak and no Effort was typed by the wearer (`WorkoutSource.buildManualRow`; a
+            // recording stores the three together) and stays as typed; the trace still fills the rest.
+            let typedAvgHr = row.maxHr == nil && row.strain == nil ? row.avgHr : nil
             updated.append(WorkoutRow(
                 startTs: row.startTs, endTs: row.endTs, sport: row.sport, source: row.source,
-                durationS: row.durationS, energyKcal: energyKcal, avgHr: s.avgHr, maxHr: s.maxHr,
+                durationS: row.durationS, energyKcal: energyKcal, avgHr: typedAvgHr ?? s.avgHr, maxHr: s.maxHr,
                 strain: s.strain, distanceM: row.distanceM, zonesJSON: row.zonesJSON, notes: row.notes,
                 steps: row.steps))
         }
