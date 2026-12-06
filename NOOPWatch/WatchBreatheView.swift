@@ -178,10 +178,11 @@ struct WatchBreatheView: View {
                     .frame(width: guideDiameter, height: guideDiameter)
                     .animation(ringAnimation, value: ringProgress)
 
-                // The page width, not the ring's: a long localized pace unit may graze the hairline track
-                // rather than truncate.
+                // Inside the ring: a long localized pace unit wraps to a second line instead of running
+                // across the hairline track.
                 centerLabel
-                    .frame(maxWidth: geo.size.width)
+                    .frame(maxWidth: maxDiameter * 0.86)
+                    .minimumScaleFactor(0.7)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
@@ -326,7 +327,9 @@ struct WatchBreatheView: View {
                   systemImage: running ? "stop.fill" : "play.fill")
                 .labelStyle(.iconOnly)
         }
+        // A round button: in the bottom bar a capsule is squeezed into a thin vertical bar.
         .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.circle)
         .tint(running ? ForgeWatchPalette.negative : ForgeWatchPalette.breathe)
         .accessibilityLabel(running ? String(localized: "Stop session") : String(localized: "Start session"))
     }

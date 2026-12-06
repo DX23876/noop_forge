@@ -199,7 +199,7 @@ struct WatchVoiceConfirmView: View {
         ScrollView {
             WatchConfirmCard(
                 title: reading.kinds.map { WatchLogText.describe($0, bundle: link.bundle) }.joined(separator: "\n"),
-                detail: String(localized: "“\(reading.text)” Save?"),
+                detail: String(localized: "You said “\(reading.text)”"),
                 symbol: reading.kinds.first.map(WatchLogText.symbol) ?? "waveform",
                 color: reading.kinds.first.map(WatchLogText.color) ?? ForgeWatchPalette.secondaryText,
                 confirmTitle: String(localized: "Save"),

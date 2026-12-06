@@ -2,8 +2,8 @@ name: Watch screenshots
 
 # Dispatch-only visual check of the Apple Watch app. Builds the NOOPWatch scheme for the watch simulator,
 # launches it once per DEBUG demo screen (NOOP_DEMO_SCREEN, see NOOPWatch/WatchDemo.swift: the demo
-# bundle and training pack are seeded on the simulator only), takes a screenshot of each in English and
-# German, and uploads them as one artifact. It proves nothing about compiling for a device or about
+# bundle and training pack are seeded on the simulator only), takes a screenshot of each in English (other
+# languages on request), and uploads them as one artifact. It proves nothing about compiling for a device or about
 # behaviour on a real watch; it exists so the design can be reviewed without a Mac at hand (run 2).
 on:
   # A dispatch needs the workflow on the default branch; until it is there, a push that changes this
@@ -20,7 +20,7 @@ on:
       languages:
         description: "Space-separated app languages"
         required: false
-        default: "en de"
+        default: "en"
 
 permissions:
   contents: read
@@ -81,7 +81,7 @@ jobs:
         env:
           UDID: ${{ steps.sim.outputs.udid }}
           SCREENS: ${{ inputs.screens || '' }}
-          LANGS: ${{ inputs.languages || 'en de' }}
+          LANGS: ${{ inputs.languages || 'en' }}
         run: |
           set -uo pipefail
           app=$(find build/Build/Products -name 'NOOPWatch.app' -type d | head -1)
@@ -96,7 +96,7 @@ jobs:
           mkdir -p shots
           screens="${SCREENS:-$ALL_SCREENS}"
           failed=0
-          for lang in ${LANGS:-en de}; do
+          for lang in ${LANGS:-en}; do
             for key in $screens; do
               xcrun simctl terminate "$UDID" "$bundle" >/dev/null 2>&1 || true
               if ! SIMCTL_CHILD_NOOP_DEMO_SCREEN="$key" xcrun simctl launch "$UDID" "$bundle" \

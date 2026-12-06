@@ -67,9 +67,10 @@ struct TodayHero: View {
                 }
                 .fixedSize()
             }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // Heart rate and the scores' age on two lines: side by side, a long localized heart-rate
+            // state ("HF nicht verfügbar") cut the age off.
+            VStack(alignment: .leading, spacing: 2) {
                 TodayLiveHeartRate(liveHR: liveHR)
-                Spacer(minLength: 0)
                 if let snap = ctx.snapshot {
                     Text(snap.isStale(now: ctx.now) ? String(localized: "stale · \(snap.freshnessText(now: ctx.now))")
                                                      : String(localized: "as of \(snap.freshnessText(now: ctx.now))"))
