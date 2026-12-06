@@ -6470,6 +6470,15 @@
     <string name="forge_set_strap_devices">Strap und Geräte</string>
     <string name="forge_set_devices_sources">Geräte und Datenquellen</string>
     <string name="forge_set_alerts">Hinweise</string>
+    <string name="forge_hub_alerts_reminders">Hinweise und Erinnerungen</string>
+    <string name="forge_hub_off">Aus</string>
+    <string name="forge_hub_on">Ein</string>
+    <string name="forge_hub_search">Suchen</string>
+    <string name="forge_hub_help_more">Hilfe und mehr</string>
+    <string name="forge_hub_data_calc">Daten und Berechnung</string>
+    <string name="forge_hub_reminders">Erinnerungen und Kurzbefehle</string>
+    <string name="forge_hub_look_language">Aussehen und Sprache</string>
+    <string name="forge_hub_plan_coach">Plan und Coach</string>
     <string name="forge_set_app">App</string>
     <string name="forge_set_data_help">Daten und Hilfe</string>
     <string name="forge_set_how_scores">So rechnet NOOP</string>

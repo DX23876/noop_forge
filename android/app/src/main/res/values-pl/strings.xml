@@ -6477,6 +6477,15 @@
     <string name="forge_set_strap_devices">Opaska i urządzenia</string>
     <string name="forge_set_devices_sources">Urządzenia i źródła danych</string>
     <string name="forge_set_alerts">Alerty</string>
+    <string name="forge_hub_alerts_reminders">Alerty i przypomnienia</string>
+    <string name="forge_hub_off">Wyłączony</string>
+    <string name="forge_hub_on">Włączone</string>
+    <string name="forge_hub_search">Szukaj</string>
+    <string name="forge_hub_help_more">Pomoc i więcej</string>
+    <string name="forge_hub_data_calc">Dane i obliczenia</string>
+    <string name="forge_hub_reminders">Przypomnienia i skróty</string>
+    <string name="forge_hub_look_language">Wygląd i język</string>
+    <string name="forge_hub_plan_coach">Plan i coach</string>
     <string name="forge_set_app">Aplikacja</string>
     <string name="forge_set_data_help">Dane i pomoc</string>
     <string name="forge_set_how_scores">Jak liczy NOOP</string>

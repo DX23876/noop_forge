@@ -6423,6 +6423,15 @@
     <string name="forge_set_strap_devices">Fascia e dispositivi</string>
     <string name="forge_set_devices_sources">Dispositivi e fonti di dati</string>
     <string name="forge_set_alerts">Avvisi</string>
+    <string name="forge_hub_alerts_reminders">Avvisi e promemoria</string>
+    <string name="forge_hub_off">Off</string>
+    <string name="forge_hub_on">Attivo</string>
+    <string name="forge_hub_search">Cerca</string>
+    <string name="forge_hub_help_more">Aiuto e altro</string>
+    <string name="forge_hub_data_calc">Dati e calcolo</string>
+    <string name="forge_hub_reminders">Promemoria e comandi rapidi</string>
+    <string name="forge_hub_look_language">Aspetto e lingua</string>
+    <string name="forge_hub_plan_coach">Piano e coach</string>
     <string name="forge_set_app">App</string>
     <string name="forge_set_data_help">Dati e aiuto</string>
     <string name="forge_set_how_scores">Come calcola NOOP</string>

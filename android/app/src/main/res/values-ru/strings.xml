@@ -6436,6 +6436,15 @@
     <string name="forge_set_strap_devices">Браслет и устройства</string>
     <string name="forge_set_devices_sources">Устройства и источники данных</string>
     <string name="forge_set_alerts">Оповещения</string>
+    <string name="forge_hub_alerts_reminders">Уведомления и напоминания</string>
+    <string name="forge_hub_off">Выкл.</string>
+    <string name="forge_hub_on">Вкл.</string>
+    <string name="forge_hub_search">Поиск</string>
+    <string name="forge_hub_help_more">Помощь и другое</string>
+    <string name="forge_hub_data_calc">Данные и расчёт</string>
+    <string name="forge_hub_reminders">Напоминания и быстрые команды</string>
+    <string name="forge_hub_look_language">Вид и язык</string>
+    <string name="forge_hub_plan_coach">План и коуч</string>
     <string name="forge_set_app">Приложение</string>
     <string name="forge_set_data_help">Данные и помощь</string>
     <string name="forge_set_how_scores">Как считает NOOP</string>

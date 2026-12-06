@@ -6411,6 +6411,15 @@
     <string name="forge_set_strap_devices">手环与设备</string>
     <string name="forge_set_devices_sources">设备与数据来源</string>
     <string name="forge_set_alerts">提醒</string>
+    <string name="forge_hub_alerts_reminders">提醒与通知</string>
+    <string name="forge_hub_off">关闭</string>
+    <string name="forge_hub_on">开</string>
+    <string name="forge_hub_search">搜索</string>
+    <string name="forge_hub_help_more">帮助和更多</string>
+    <string name="forge_hub_data_calc">数据和计算</string>
+    <string name="forge_hub_reminders">提醒和快捷指令</string>
+    <string name="forge_hub_look_language">外观和语言</string>
+    <string name="forge_hub_plan_coach">计划和教练</string>
     <string name="forge_set_app">App</string>
     <string name="forge_set_data_help">数据与帮助</string>
     <string name="forge_set_how_scores">NOOP 如何计算</string>

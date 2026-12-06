@@ -6456,6 +6456,15 @@
     <string name="forge_set_strap_devices">Banda y dispositivos</string>
     <string name="forge_set_devices_sources">Dispositivos y fuentes de datos</string>
     <string name="forge_set_alerts">Alertas</string>
+    <string name="forge_hub_alerts_reminders">Avisos y recordatorios</string>
+    <string name="forge_hub_off">Desactivado</string>
+    <string name="forge_hub_on">Activado</string>
+    <string name="forge_hub_search">Buscar</string>
+    <string name="forge_hub_help_more">Ayuda y más</string>
+    <string name="forge_hub_data_calc">Datos y cálculo</string>
+    <string name="forge_hub_reminders">Recordatorios y atajos</string>
+    <string name="forge_hub_look_language">Aspecto e idioma</string>
+    <string name="forge_hub_plan_coach">Plan y coach</string>
     <string name="forge_set_app">App</string>
     <string name="forge_set_data_help">Datos y ayuda</string>
     <string name="forge_set_how_scores">Cómo calcula NOOP</string>
