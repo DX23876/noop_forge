@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 /// Native journal logging, yes/no chips and numeric fields for the merged behaviour catalog plus a
 /// custom-question field, hosted at the top of Insights. Answers write under
@@ -60,6 +61,24 @@ struct JournalLogCard: View {
     /// else, and the card no longer waits for the host's full history load to render at all.
     @State private var answers: [String: Bool] = [:]
     @State private var numericAnswers: [String: Double] = [:]
+    /// The day before the shown one, for "same as the day before".
+    @State private var previousAnswers: [String: Bool] = [:]
+    @State private var previousNumbers: [String: Double] = [:]
+    /// Questions answered per day across the week strip, and every day with an answer for the run of days.
+    @State private var weekAnswered: [String: Set<String>] = [:]
+    @State private var answeredDays: Set<String> = []
+    /// Finished groups the wearer opened again; a finished group otherwise folds to one line.
+    @State private var unfolded: Set<JournalGroup> = []
+    /// The last "same as the day before", for its undo notice.
+    @State private var lastFill: FillUndo?
+
+    private struct FillUndo: Equatable {
+        let id = UUID()
+        let day: String
+        let questions: [String]
+    }
+
+    private var forge: Bool { NoopVisualStyle.skin == .forge }
 
     /// The resolved catalog, bucketed by group — memoized.
     ///
@@ -112,9 +131,12 @@ struct JournalLogCard: View {
     @State private var renaming: JournalCatalogItem?
     @State private var renameDraft = ""
 
-    private var dayKey: String {
+    private var dayKey: String { Self.dayKey(offset: dayOffset) }
+
+    /// The day an offset names (-1 tomorrow, 0 today, 1 yesterday), the one formula the pills use.
+    private static func dayKey(offset: Int) -> String {
         Repository.localDayKey(
-            Calendar.current.date(byAdding: .day, value: -dayOffset, to: Date()) ?? Date())
+            Calendar.current.date(byAdding: .day, value: -offset, to: Date()) ?? Date())
     }
 
     /// The resolved catalog bucketed by group, each group ordered by sortIndex then display.
@@ -140,6 +162,38 @@ struct JournalLogCard: View {
     var body: some View {
         let collapsed = collapsedGroups
         return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            if forge && !editing {
+                forgeHead
+            } else {
+                classicHead
+            }
+            journalBody(collapsed: collapsed)
+        }
+        .overlay(alignment: .bottom) {
+            if let lastFill {
+                JournalUndoToast(label: String(localized: "Filled \(lastFill.questions.count) from the day before")) {
+                    Task { await undoFill(lastFill) }
+                }
+                .padding(.bottom, NoopMetrics.gap)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .sheet(item: $renaming) { item in renameSheet(item) }
+        .sheet(isPresented: $showingDuplicates) { duplicatesSheet }
+        // The selected day's answers, re-read on arrival, on a pill switch, and on a calendar-day
+        // rollover. Two single-day queries — nothing here depends on the host's history load.
+        .task(id: JournalDayKey(offset: dayOffset, anchor: dayAnchor)) { await loadDay() }
+        // The catalog memo's inputs, and only those: the host's imported questions (they arrive after
+        // its history read), edit mode (it reveals hidden items), and the catalog's own contents
+        // (rename / regroup / retype / add / remove / restore all write `items`).
+        .onAppear { refreshGrouped() }
+        .onChangeCompat(of: importedQuestions) { _ in refreshGrouped() }
+        .onChangeCompat(of: editing) { _ in refreshGrouped() }
+        .onChangeCompat(of: catalog.items) { _ in refreshGrouped() }
+    }
+
+    /// The original head: section title, edit switch and the day pills.
+    @ViewBuilder private var classicHead: some View {
             HStack(alignment: .center) {
                 SectionHeader("Journal", overline: "Log")
                 Spacer()
@@ -183,8 +237,12 @@ struct JournalLogCard: View {
                     }
                 }
             }
+    }
+
+    @ViewBuilder private func journalBody(collapsed: Set<String>) -> some View {
             NoopCard(cornerRadius: NoopMetrics.groupedRadius) {
                 VStack(alignment: .leading, spacing: 10) {
+                    if !forge || editing || dayOffset == -1 {
                     Text(editing
                          ? "Rename, regroup, or remove an item to tidy your list. Renaming keeps the original question behind the scenes, so a WHOOP import still lines up. Custom items are deleted; built-in ones are hidden and can be restored below."
                          : dayOffset == -1
@@ -193,38 +251,249 @@ struct JournalLogCard: View {
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    }
 
                     if editing, duplicateReviewAvailable {
                         duplicatesRow
                     }
 
                     ForEach(JournalGroup.displayOrder, id: \.self) { group in
-                        groupBlock(group, items: grouped[group] ?? [],
-                                   collapsed: collapsed.contains(group.rawValue))
+                        if forge && !editing {
+                            forgeGroupBlock(group, items: grouped[group] ?? [])
+                        } else {
+                            groupBlock(group, items: grouped[group] ?? [],
+                                       collapsed: collapsed.contains(group.rawValue))
+                        }
                     }
 
                     Divider().overlay(StrandPalette.hairline)
                     addRow
+                    if forge && !editing && dayOffset != -1 {
+                        Text("Answers are about the night and day leading into this morning, the same attribution a WHOOP export uses, so logged and imported days line up.")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-        }
-        .sheet(item: $renaming) { item in renameSheet(item) }
-        .sheet(isPresented: $showingDuplicates) { duplicatesSheet }
-        // The selected day's answers, re-read on arrival, on a pill switch, and on a calendar-day
-        // rollover. Two single-day queries — nothing here depends on the host's history load.
-        .task(id: JournalDayKey(offset: dayOffset, anchor: dayAnchor)) { await loadDay() }
-        // The catalog memo's inputs, and only those: the host's imported questions (they arrive after
-        // its history read), edit mode (it reveals hidden items), and the catalog's own contents
-        // (rename / regroup / retype / add / remove / restore all write `items`).
-        .onAppear { refreshGrouped() }
-        .onChangeCompat(of: importedQuestions) { _ in refreshGrouped() }
-        .onChangeCompat(of: editing) { _ in refreshGrouped() }
-        .onChangeCompat(of: catalog.items) { _ in refreshGrouped() }
     }
 
     private func refreshGrouped() {
         grouped = Self.itemsByGroup(catalog.resolvedItems(imported: importedQuestions,
                                                           includeHidden: editing))
+    }
+
+    // MARK: - Forge head
+
+    /// The questions the page asks, in display order: every shown item of every group.
+    private var shownItems: [JournalCatalogItem] {
+        JournalGroup.displayOrder.flatMap { (grouped[$0] ?? []).filter { !$0.hidden } }
+    }
+
+    private func isAnswered(_ item: JournalCatalogItem) -> Bool {
+        answers[item.canonical] != nil || numericAnswers[item.canonical] != nil
+    }
+
+    private var forgeHead: some View {
+        let items = shownItems
+        let left = items.filter { !isAnswered($0) }.count
+        let run = JournalDayProgress.streak(answeredDays: answeredDays, today: Self.dayKey(offset: 0))
+        let fill = JournalDayProgress.fillFromDayBefore(
+            tracked: items.map(\.canonical), dayAnswers: answers, dayNumbers: numericAnswers,
+            previousAnswers: previousAnswers, previousNumbers: previousNumbers)
+        return VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            HStack(alignment: .center, spacing: NoopMetrics.gap) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: dayLine)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                    Group {
+                        if items.isEmpty { Text("Nothing tracked") }
+                        else if left == 0 { Text("All done") }
+                        else { Text("\(left) left") }
+                    }
+                    .font(StrandFont.heroNumber)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    if run >= 2 {
+                        Label { Text("\(run) in a row") } icon: { Image(systemName: "flame.fill") }
+                            .font(StrandFont.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(StrandPalette.effortColor)
+                            .padding(.horizontal, 10)
+                            .frame(height: 26)
+                            .background(StrandPalette.effortColor.opacity(0.14), in: Capsule())
+                    }
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 8) {
+                    Button("Edit") { editing = true }
+                        .font(StrandFont.footnote.weight(.semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .buttonStyle(.plain)
+                    if !items.isEmpty {
+                        JournalDayRing(segments: items.map { item in
+                            JournalDayRing.Segment(id: item.canonical,
+                                                   tint: answers[item.canonical] == false ? StrandPalette.textTertiary : item.group.tint,
+                                                   answered: isAnswered(item))
+                        })
+                    }
+                }
+            }
+            JournalWeekStrip(days: weekDays(tracked: items.map(\.canonical)), selected: dayOffset) { pick in
+                withAnimation(.easeOut(duration: 0.2)) { dayOffset = pick }
+            }
+            if fill.count > 0 {
+                Button { Task { await applyFill(fill) } } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "doc.on.doc")
+                        Text("Same as the day before")
+                        Text(verbatim: "\(fill.count)")
+                            .monospacedDigit()
+                            .foregroundStyle(StrandPalette.textSecondary)
+                    }
+                    .font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+                    .background(StrandPalette.surfaceInset, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .onChangeCompat(of: answers) { _ in noteShownDay() }
+        .onChangeCompat(of: numericAnswers) { _ in noteShownDay() }
+    }
+
+    /// "Today, 6 December", "Yesterday, …", "Tomorrow, …" or the weekday for older days.
+    private var dayLine: String {
+        let date = Calendar.current.date(byAdding: .day, value: -dayOffset, to: Date()) ?? Date()
+        let day = date.formatted(.dateTime.month(.wide).day())
+        switch dayOffset {
+        case -1: return String(localized: "Tomorrow, \(day)")
+        case 0: return String(localized: "Today, \(day)")
+        case 1: return String(localized: "Yesterday, \(day)")
+        default: return "\(date.formatted(.dateTime.weekday(.wide))), \(day)"
+        }
+    }
+
+    private func weekDays(tracked: [String]) -> [JournalWeekStrip.Day] {
+        Self.journalDayOffsets.map { offset in
+            let key = Self.dayKey(offset: offset)
+            let date = Calendar.current.date(byAdding: .day, value: -offset, to: Date()) ?? Date()
+            return JournalWeekStrip.Day(offset: offset, key: key, date: date,
+                                        fraction: JournalDayProgress.fraction(answered: weekAnswered[key] ?? [],
+                                                                              tracked: tracked))
+        }
+    }
+
+    /// Keeps the strip and the run of days in step with a tap, without another read.
+    private func noteShownDay() {
+        let key = dayKey
+        let done = Set(answers.keys).union(numericAnswers.keys)
+        weekAnswered[key] = done
+        if done.isEmpty { answeredDays.remove(key) } else { answeredDays.insert(key) }
+    }
+
+    /// Writes the day before's answers into every open question, then offers the way back.
+    private func applyFill(_ fill: JournalDayProgress.Fill) async {
+        let day = dayKey
+        for (q, value) in fill.answers { answers[q] = value }
+        for (q, value) in fill.numbers { numericAnswers[q] = value; answers[q] = true }
+        for (q, value) in fill.answers { await repo.saveJournalAnswer(day: day, question: q, answeredYes: value) }
+        for (q, value) in fill.numbers { await repo.saveJournalNumeric(day: day, question: q, value: value) }
+        onChanged()
+        let undo = FillUndo(day: day, questions: Array(fill.answers.keys) + Array(fill.numbers.keys))
+        withAnimation(.easeOut(duration: 0.25)) { lastFill = undo }
+        try? await Task.sleep(nanoseconds: 8_000_000_000)
+        if lastFill == undo { withAnimation(.easeIn(duration: 0.2)) { lastFill = nil } }
+    }
+
+    private func undoFill(_ undo: FillUndo) async {
+        withAnimation(.easeIn(duration: 0.2)) { lastFill = nil }
+        if undo.day == dayKey {
+            for q in undo.questions { answers[q] = nil; numericAnswers[q] = nil }
+        }
+        for q in undo.questions { await repo.clearJournalAnswer(day: undo.day, question: q) }
+        onChanged()
+    }
+
+    // MARK: - Forge groups
+
+    /// A group under its coloured symbol. Once every question in it is answered it folds to one line
+    /// with the answers as icons, until it is opened again.
+    @ViewBuilder private func forgeGroupBlock(_ group: JournalGroup, items all: [JournalCatalogItem]) -> some View {
+        let items = all.filter { !$0.hidden }
+        if !items.isEmpty {
+            let finished = items.allSatisfy(isAnswered)
+            if finished && !unfolded.contains(group) {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { _ = unfolded.insert(group) }
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(group.title)
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Spacer(minLength: 0)
+                        ForEach(items.prefix(5)) { item in
+                            JournalGroupIcon(group: group, lit: answers[item.canonical] != false, size: 22)
+                        }
+                        if items.count > 5 {
+                            Text(verbatim: "+\(items.count - 5)")
+                                .font(StrandFont.caption)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .heavy))
+                            .foregroundStyle(StrandPalette.surfaceBase)
+                            .frame(width: 20, height: 20)
+                            .background(StrandPalette.statusPositive, in: Circle())
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("\(group.title), all \(items.count) answered. Open."))
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Text(group.title)
+                            .font(StrandFont.subhead.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                        Spacer(minLength: 0)
+                        if finished {
+                            Button {
+                                withAnimation(.easeOut(duration: 0.2)) { _ = unfolded.remove(group) }
+                            } label: {
+                                Image(systemName: "chevron.up")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(StrandPalette.textTertiary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("Fold \(group.title)"))
+                        }
+                    }
+                    ForEach(items) { item in forgeItemRow(item) }
+                }
+            }
+        }
+    }
+
+    private func forgeItemRow(_ item: JournalCatalogItem) -> some View {
+        HStack(spacing: 12) {
+            JournalGroupIcon(group: item.group, lit: answers[item.canonical] != false)
+            Text(verbatim: item.display)
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if item.kind.isNumeric {
+                numericField(item)
+            } else {
+                JournalAnswerButtons(answer: answers[item.canonical], tint: item.group.tint) { value in
+                    setAnswer(item.canonical, to: value)
+                }
+            }
+        }
+        .frame(minHeight: 48)
     }
 
     // MARK: - Duplicate questions (WHOOP re-wordings)
@@ -495,6 +764,21 @@ struct JournalLogCard: View {
         guard key == dayKey else { return }
         answers = a
         numericAnswers = n
+        guard forge else { return }
+        // The Forge head's extra reads: the day before (for the copy), the strip's week and the run of
+        // days. All native-only and index-backed; none waits on the host's history.
+        let before = JournalDayProgress.shift(key, by: -1) ?? key
+        let pa = await repo.nativeJournalAnswers(day: before)
+        let pn = await repo.nativeJournalNumeric(day: before)
+        let today = Self.dayKey(offset: 0)
+        let week = await repo.nativeJournalAnsweredByDay(from: Self.dayKey(offset: 6), to: Self.dayKey(offset: -1))
+        let runFrom = JournalDayProgress.shift(today, by: -400) ?? today
+        let days = await repo.nativeJournalDays(from: runFrom, to: today)
+        guard key == dayKey else { return }
+        previousAnswers = pa
+        previousNumbers = pn
+        weekAnswered = week
+        answeredDays = days
     }
 
     // MARK: - Group block
@@ -759,7 +1043,12 @@ struct JournalLogCard: View {
 
     private func answerPill(_ label: LocalizedStringKey, q: String, value: Bool) -> some View {
         let selected = answers[q] == value
-        return pillButton(label, selected: selected) {
+        return pillButton(label, selected: selected) { setAnswer(q, to: value) }
+    }
+
+    /// One yes or no. Tapping the answer already given clears it.
+    private func setAnswer(_ q: String, to value: Bool) {
+            let selected = answers[q] == value
             // Paint first, write second: the state this chip draws from is right here, so the tap can
             // never look ignored while the write is in flight.
             let day = dayKey
@@ -774,7 +1063,6 @@ struct JournalLogCard: View {
                 }
                 onChanged()
             }
-        }
     }
 
     private func pillButton(_ label: LocalizedStringKey, selected: Bool,

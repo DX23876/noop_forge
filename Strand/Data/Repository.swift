@@ -3165,6 +3165,20 @@ final class Repository: ObservableObject {
         return Set(rows.map { $0.day })
     }
 
+    /// The questions answered natively on each day of [from, to], merged wordings folded the same way
+    /// the logging card folds one day. Backs the journal's week strip. Read-only.
+    func nativeJournalAnsweredByDay(from: String, to: String) async -> [String: Set<String>] {
+        guard let store = await ensureStore() else { return [:] }
+        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
+                                                    from: from, to: to)) ?? []
+        let aliases = journalAliases()
+        var byDay: [String: [String: Bool]] = [:]
+        for r in rows { byDay[r.day, default: [:]][r.question] = r.answeredYes }
+        return byDay.mapValues {
+            Set(JournalMerge.foldDay($0, aliases: aliases.map, aliasOrder: aliases.order).keys)
+        }
+    }
+
     /// Union; the NATIVE row wins per (day, question) , the in-app answer is the user's most recent
     /// explicit action and stays editable, unlike the immutable imported history.
     nonisolated static func mergeJournal(imported: [JournalEntry], native: [JournalEntry]) -> [JournalEntry] {
