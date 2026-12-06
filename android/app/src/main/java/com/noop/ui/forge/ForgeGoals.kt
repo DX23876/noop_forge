@@ -1540,8 +1540,7 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
                             Box(Modifier.size(7.dp).background(metricColor(g.metric), CircleShape))
                             Spacer(Modifier.width(ForgeMetrics.space2))
                             Text(shortName(g), style = Forge.type.caption, color = colors.textSecondary, maxLines = 1,
-                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                            Spacer(Modifier.weight(1f))
+                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Text(progressText(g), style = Forge.type.caption, color = colors.text, maxLines = 1)
                         }
                     }
