@@ -232,7 +232,7 @@ struct EcgReadingSheet: View {
                 .animation(.default, value: controller.phase)
             }
             .background(StrandPalette.surfaceBase)
-            .navigationTitle("ECG reading")
+            .navigationTitle("ECG reading (Beta)")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -500,7 +500,7 @@ struct EcgResultHeader: View {
 /// is offered only with the opt-in on; the capture sheet itself says when the strap cannot start one.
 struct EcgReadingsScreen: View {
     @EnvironmentObject var model: AppModel
-    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = false
+    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = true
     @State private var readingPresented = false
 
     var body: some View {
@@ -586,7 +586,7 @@ struct EcgReadingListView: View {
             refreshToken &+= 1
         }
         .alert("The reading could not be deleted.", isPresented: $deleteFailed) { Button("OK", role: .cancel) {} }
-        .navigationTitle("Saved ECGs")
+        .navigationTitle("Saved ECGs (Beta)")
         #if os(iOS)
         .navigationBarTitleDisplayMode(NoopVisualStyle.skin == .forge ? .inline : .automatic)
         #endif
@@ -697,7 +697,7 @@ struct EcgReadingDetailView: View {
             .padding(16)
         }
         .background(StrandPalette.surfaceBase)
-        .navigationTitle("ECG reading")
+        .navigationTitle("ECG reading (Beta)")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {

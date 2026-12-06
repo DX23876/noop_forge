@@ -5404,9 +5404,12 @@
   "From your heart rate": "根据心率",
   "Last %@ · %@": "上次 %1$@ · %2$@",
   "NOOP shows it, read from the strap and worked out on this iPhone": "NOOP 会显示：从手环读取，在此 iPhone 上计算",
-  "Shown as an estimate, or behind an experimental switch": "以估计值显示，或需开启实验开关",
   "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.": "此手环不提供。血氧也可来自 WHOOP 或健康导出。",
-  "On an MG, a reading you start yourself behind an experimental switch. It stays on this iPhone.": "MG 上由你自行开始的测量，需开启实验开关。数据留在此 iPhone 上。",
   "Daily backups start once you choose a folder.": "选择文件夹后即开始每日备份。",
-  "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "5.0 和 MG 在夜间测量。仅显示，绝不计入评分。4.0 只能来自你选择的导入。"
+  "Read by the 5.0 and MG at night. It is shown, never used in a score. On a 4.0 it comes only from an import you choose.": "5.0 和 MG 在夜间测量。仅显示，绝不计入评分。4.0 只能来自你选择的导入。",
+  "ECG on a WHOOP MG": "WHOOP MG 心电图",
+  "ECG reading (Beta)": "心电图测量（Beta）",
+  "Saved ECGs (Beta)": "已保存的心电图（Beta）",
+  "Shown as an estimate on this strap": "此手环上显示为估算值",
+  "On an MG, a reading you start yourself. It stays on this iPhone.": "在 MG 上由你自己开始测量。数据留在此 iPhone 上。"
 }

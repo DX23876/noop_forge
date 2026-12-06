@@ -295,10 +295,11 @@ enum PuffinExperiment {
 
     static var motionAwareWakeEnabled: Bool { UserDefaults.standard.bool(forKey: motionAwareWakeKey) }
 
-    /// Opt-in "WHOOP MG ECG (experimental)": unlock the gated, user-initiated ECG ("Labrador") probe that
-    /// asks an MG strap to start its ECG subsystem. Default OFF, and OFF is not merely the default — with
-    /// this key false the four ECG opcodes are dropped by the BLEManager allowlist, so no ECG byte can
-    /// reach a strap on a normal install. Additionally gated on a POSITIVELY identified MG
+    /// "WHOOP MG ECG": allow the user-initiated ECG ("Labrador") reading that asks an MG strap to start its
+    /// ECG subsystem. ON by default since 2026-12-06 (owner decision): a reading still needs the wearer to
+    /// confirm the intended-use notice once and to start every reading themself, and the page is titled
+    /// Beta. With the switch off the four ECG opcodes are dropped by the BLEManager allowlist, so no ECG
+    /// byte can reach a strap. Always additionally gated on a POSITIVELY identified MG
     /// (`Whoop5Variant.mg`): a plain 5.0 has no electrodes and a 4.0 has neither the hardware nor the
     /// transport. Every send is still user-initiated and confirmation-gated at the call site.
     ///
@@ -306,7 +307,7 @@ enum PuffinExperiment {
     /// diagnosis — see the probe's report text and DISCLAIMER.md.
     static let ecgKey = "noopWhoop5Ecg"
 
-    static var ecgEnabled: Bool { UserDefaults.standard.bool(forKey: ecgKey) }
+    static var ecgEnabled: Bool { UserDefaults.standard.object(forKey: ecgKey) as? Bool ?? true }
 
     /// Every 5/MG-only probe key, in ONE place — the twin of Kotlin's `FIVE_MG_GATED_KEYS`.
     ///
@@ -332,7 +333,10 @@ enum PuffinExperiment {
     /// The line is "does it SEND something to the strap" — model-agnostic analysis toggles (continuous
     /// HRV, experimental sleep V2, auto-detect workouts) are deliberately left alone. Mirrors the
     /// Android `PuffinExperiment.resetFiveMGGatedProbes`.
+    /// The ECG switch goes back to its default (on) instead of off: it sends nothing unless the strap is a
+    /// positively identified MG, so a family switch cannot make it reach the wrong hardware.
     static func resetFiveMGGatedProbes() {
-        for key in fiveMGGatedKeys { UserDefaults.standard.set(false, forKey: key) }
+        for key in fiveMGGatedKeys where key != ecgKey { UserDefaults.standard.set(false, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: ecgKey)
     }
 }

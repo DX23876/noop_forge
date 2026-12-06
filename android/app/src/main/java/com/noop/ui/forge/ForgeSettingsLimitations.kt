@@ -28,28 +28,29 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 
 // Settings subpages, wave 2: NOOP limitations (iOS `NoopLimitationsView`, Forge body) in the Forge look: what NOOP reads
-// off a WHOOP 4.0 against a 5.0/MG. The marks are the classic screen's and mirror the decoders and analytics (full = read
-// live, partial = an on-device estimate or an experimental or firmware-gated read, none = not from the strap); nothing is
-// computed here.
+// off a WHOOP 4.0, 5.0 and MG. The marks mirror iOS and the decoders and analytics (full = read and shown, partial = an
+// on-device estimate, none = not from that strap); nothing is computed here. The MG has its own column because ECG needs
+// the electrodes in its clasp, which a plain 5.0 does not have.
 
 private enum class Support { FULL, PARTIAL, NONE }
 
-private data class Row(val feature: Int, val whoop4: Support, val whoop5: Support)
+private data class Row(val feature: Int, val whoop4: Support, val whoop5: Support, val mg: Support = whoop5)
 
 private val ROWS = listOf(
     Row(R.string.forge_w_live_heart, Support.FULL, Support.FULL),
     Row(R.string.fsw2_lim_hrv, Support.FULL, Support.FULL),
     Row(R.string.fsw2_lim_sleep, Support.FULL, Support.FULL),
     Row(R.string.fsw2_lim_recovery, Support.FULL, Support.FULL),
-    // Partial on both generations: the shown respiratory rate is an on-device estimate off the R-R stream, with no
-    // family branch (#1331 blanks it on an over-counted R-R night).
-    Row(R.string.today_driver_respiratory, Support.PARTIAL, Support.PARTIAL),
+    // Worked out on the phone from the beat-to-beat stream on every model and shown as a normal vital, so a plain yes
+    // (#1331 blanks it on an over-counted R-R night, as it blanks HRV).
+    Row(R.string.today_driver_respiratory, Support.FULL, Support.FULL),
     Row(R.string.fsw2_lim_stress, Support.FULL, Support.FULL),
     Row(R.string.fsw2_lim_workouts, Support.FULL, Support.FULL),
     Row(R.string.l10n_settings_screen_skin_temperature_fc103030, Support.PARTIAL, Support.FULL),
     Row(R.string.l10n_today_screen_steps_cdde4f20, Support.PARTIAL, Support.FULL),
-    Row(R.string.fsw2_lim_spo2, Support.NONE, Support.NONE),
-    Row(R.string.forge_tl_ecg, Support.NONE, Support.PARTIAL),
+    // The 5.0 and MG measure blood oxygen at night themselves; it is shown, never used in a score. A 4.0 only from an import.
+    Row(R.string.fsw2_lim_spo2, Support.NONE, Support.FULL),
+    Row(R.string.forge_tl_ecg, Support.NONE, Support.NONE, mg = Support.FULL),
     Row(R.string.forge_log_blood_pressure, Support.NONE, Support.NONE),
 )
 
@@ -66,17 +67,19 @@ internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
                     Text(stringResource(R.string.l10n_whoop_model_comparison_screen_feature_ad565d9d), style = Forge.type.caption,
                          color = colors.textTertiary, modifier = Modifier.weight(1f))
                     Text("4.0", style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
+                    Text("5.0", style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
                     Text(stringResource(R.string.fsw2_lim_col_mg), style = Forge.type.caption, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.width(52.dp))
                 }
                 ROWS.forEachIndexed { index, row ->
                     if (index > 0) RowDivider()
                     val feature = stringResource(row.feature)
-                    val said = stringResource(R.string.fsw2_lim_a11y, feature, row.whoop4.spoken(), row.whoop5.spoken())
+                    val said = stringResource(R.string.fsw2_lim_a11y_mg, feature, row.whoop4.spoken(), row.whoop5.spoken(), row.mg.spoken())
                     Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said },
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(feature, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
                         Cell(row.whoop4)
                         Cell(row.whoop5)
+                        Cell(row.mg)
                     }
                 }
             }

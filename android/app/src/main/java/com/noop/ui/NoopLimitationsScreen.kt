@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 // A More-tab page (Data group): the plain tri-state capability grid of what NOOP reads live off a WHOOP
 // 4.0 vs a 5.0/MG, note-free, with a legend in place of per-row prose. Marks mirror the decoder/analytics
 // truth (Interpreter / AnalyticsEngine / HistoricalStreams): full = read live; partial = an on-device
-// estimate or an experimental / firmware-gated read; none = not off the strap (SpO₂ % is import-only on
-// both; blood pressure has no path). iOS twin: NoopLimitationsView. Rendered through the shared
+// estimate or the MG-only ECG (a plain 5.0 has no electrodes); none = not off the strap (SpO₂ % comes
+// from an import on a 4.0; blood pressure has no path). iOS twin: NoopLimitationsView. Rendered through the shared
 // ScreenScaffold like every other More destination — the bottom bar carries navigation (no close button).
 
 /** Tri-state support for a metric on a given strap — honest, never overstated. */
@@ -47,19 +47,13 @@ private val LIMIT_ROWS: List<LimitRow> = listOf(
     LimitRow("HRV (rMSSD)", LimitState.FULL, LimitState.FULL),
     LimitRow("Sleep staging", LimitState.FULL, LimitState.FULL),
     LimitRow("Recovery & strain", LimitState.FULL, LimitState.FULL),
-    // PARTIAL on BOTH generations: the displayed respiratory rate is always SleepStager.respRateFromRR
-    // — an on-device RSA estimate off the R-R stream, which is what PARTIAL means — computed with NO
-    // family branch (AnalyticsEngine respRateDaily). The 5.0/MG v18 wire carries no respiratory channel
-    // (Whoop5HistoricalDecodeTest pins resp_rate_raw null); the 4.0 v24 layout DOES carry resp_rate_raw,
-    // but it is a raw ADC stored unconverted (schema: "resp rate computed server-side") and never shown.
-    // Neither is "read live off the strap" (FULL) — also why an over-counted-R-R 4.0 night (#1331) blanks
-    // it. Twin of the Swift NoopLimitationsView row.
-    LimitRow("Respiratory rate", LimitState.PARTIAL, LimitState.PARTIAL),
+    // Worked out on the phone from the R-R stream on every model and shown as a normal vital (#1331 blanks it).
+    LimitRow("Respiratory rate", LimitState.FULL, LimitState.FULL),
     LimitRow("Stress (on-device)", LimitState.FULL, LimitState.FULL),
     LimitRow("Workout detection", LimitState.FULL, LimitState.FULL),
     LimitRow("Skin temperature", LimitState.PARTIAL, LimitState.FULL),
     LimitRow("Steps", LimitState.PARTIAL, LimitState.FULL),
-    LimitRow("Blood oxygen (SpO₂ %)", LimitState.NONE, LimitState.NONE),
+    LimitRow("Blood oxygen (SpO₂ %)", LimitState.NONE, LimitState.FULL),
     LimitRow("ECG", LimitState.NONE, LimitState.PARTIAL),
     LimitRow("Blood pressure", LimitState.NONE, LimitState.NONE),
 )

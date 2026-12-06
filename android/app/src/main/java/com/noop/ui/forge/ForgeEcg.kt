@@ -96,7 +96,7 @@ internal fun ForgeEcgPage(viewModel: AppViewModel, onBack: () -> Unit) {
         EcgDetail(current, readings.orEmpty(), onBack = { open = null }, infoButton)
     } else {
         SettingsColumn {
-            PageTitle(stringResource(R.string.forge_ecg_title), onBack, infoButton)
+            PageTitle(stringResource(R.string.forge_ecg_page_title), onBack, infoButton)
             if (enabled) {
                 ForgeCard(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).clickable { capture = true },
                           radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {

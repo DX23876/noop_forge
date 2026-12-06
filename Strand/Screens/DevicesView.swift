@@ -78,7 +78,7 @@ private struct DevicesContent: View {
     /// The full MG ECG reading sheet (OpenStrap port).
     @State private var ecgReadingPresented = false
     /// The Experimental ECG opt-in. Read here so the menu entry appears only once the user has opted in.
-    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = false
+    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = true
     /// #103 device-config READ probe (Test Centre → Connection) — the device whose dialog is open.
     @State private var deviceConfigProbeTarget: PairedDevice?
     /// After removing the ACTIVE device with other devices still paired, prompt to pick a new active one.

@@ -6,7 +6,7 @@ import StrandDesign
 // The iOS/macOS twin of Android's NoopLimitationsScreen: a plain tri-state capability grid listing every
 // metric NOOP surfaces and whether it comes off a WHOOP 4.0, 5.0 or MG. Marks mirror the
 // decoder/analytics truth (Interpreter / AnalyticsEngine / HistoricalStreams): full = read and shown;
-// partial = an on-device estimate or an experimental / firmware-gated read; none = not off that strap
+// partial = an on-device estimate; none = not off that strap
 // (SpO₂ % on a 4.0 comes only from an import; blood pressure has no path). A legend carries the meaning
 // in place of per-row prose.
 // Rendered through the shared ScreenScaffold like every other destination — reached from the iOS More tab
@@ -84,8 +84,9 @@ struct NoopLimitationsView: View {
         // a score (`PuffinExperiment.spo2CandidateDisplayEnabled`, always on here). The 4.0 sends raw light
         // readings only, kept as an instrument, never as a percentage.
         LimitRow(feature: "Blood oxygen (SpO₂ %)", spokenFeature: "Blood oxygen", whoop4: .none, whoop5: .full),
-        // MG only, behind the experimental ECG switch.
-        LimitRow(feature: "ECG", spokenFeature: "ECG", whoop4: .none, whoop5: .none, mg: .partial),
+        // MG only: the electrodes sit in the MG's clasp, a plain 5.0 has none. The reading is on by default
+        // (`PuffinExperiment.ecgEnabled`) and started by the wearer.
+        LimitRow(feature: "ECG", spokenFeature: "ECG", whoop4: .none, whoop5: .none, mg: .full),
         LimitRow(feature: "Blood pressure", spokenFeature: "Blood pressure", whoop4: .none, whoop5: .none),
     ]
 
@@ -171,7 +172,7 @@ struct NoopLimitationsView: View {
 
     @ViewBuilder private var legendRows: some View {
         legendRow(.full, "NOOP shows it, read from the strap and worked out on this iPhone")
-        legendRow(.partial, "Shown as an estimate, or behind an experimental switch")
+        legendRow(.partial, "Shown as an estimate on this strap")
         legendRow(.none, "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.")
     }
 

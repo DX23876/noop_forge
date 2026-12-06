@@ -220,7 +220,7 @@ private struct SettingsPageContent: View, Equatable {
     /// WHOOP MG ECG ("Labrador") experiment. Unlocks the gated, user-initiated ECG probe on the Devices
     /// card. Default off; with it off the four ECG opcodes are dropped by the command allowlist, so no
     /// ECG byte can reach a strap. See [PuffinExperiment.ecgKey].
-    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = false
+    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = true
 
     /// #646/#651: the "Export raw + log" button's zip build now runs off the main actor, so a second tap
     /// mid-export would fire a second `exportPair` — two staged zips, two save panels / stacked share
@@ -3113,7 +3113,7 @@ private struct SettingsPageContent: View, Equatable {
 
                 // MARK: WHOOP MG ECG (Labrador) — MG-only, writes ECG control commands. NOT medical.
                 Toggle(isOn: $ecgEnabled) {
-                    Text("WHOOP MG ECG capture (experimental)")
+                    Text("ECG on a WHOOP MG")
                         .font(SettingsRowFont.value)
                         .foregroundStyle(StrandPalette.textPrimary)
                 }
