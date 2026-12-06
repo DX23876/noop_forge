@@ -1229,7 +1229,7 @@ struct ForgeTodayView: View {
         let hints = currentHints.filter { hint in
             switch hint.source {
             case .proposal, .coach: return false
-            case .notice(let notice): return notice.key != top?.kind.rawValue
+            case .notice(let notice): return notice.key != top?.kind.rawValue && hint.title != top?.headline
             case .weighIn: return true
             }
         }

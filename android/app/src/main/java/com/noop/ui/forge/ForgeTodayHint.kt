@@ -295,7 +295,10 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     val pending = feed.messages.orEmpty().filter { it.kind !in doneKinds }
     val top = pending.firstOrNull()
     // The message above is not said again below it as a hint.
-    val shownHints = hints.filterNot { h -> (h.source as? TodayHints.Source.Notice)?.notice?.key == top?.kind }
+    // Nor under another key: a notice that says what the message says (the week's missing sessions) is the same fact twice.
+    val shownHints = hints.filterNot { h ->
+        (h.source as? TodayHints.Source.Notice)?.notice?.key == top?.kind || (top != null && h.title == top.headline)
+    }
     if (guidance == null && proposal == null && shownHints.isEmpty() && top == null) return
     // Swiped away for today (owner 2026-11-28, iOS `TodayCardHidden`): away until the advice, the suggestion or a
     // hint is new. The Training tab keeps the advice in its own card.
