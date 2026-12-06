@@ -110,6 +110,7 @@ struct WatchCardioStartView: View {
                 startButton(title: String(localized: "Outdoor"), symbol: "sun.max.fill", outdoor: true)
                 startButton(title: String(localized: "Indoor"), symbol: "house.fill", outdoor: false)
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle(sport.name)
         .watchCanvas()
@@ -179,6 +180,7 @@ struct WatchHealthAccessView: View {
                 }
                 Button("Close", role: .cancel) { workout.reset() }
             }
+            .scenePadding(.horizontal)
         }
         .watchCanvas()
     }
@@ -230,7 +232,7 @@ struct WatchCardioMetricsPage: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .padding(.horizontal, 4)
+        .scenePadding(.horizontal)
         .overlay(alignment: .bottomTrailing) {
             if workout.descriptor?.tracksDistance == true {
                 Button {
@@ -327,7 +329,7 @@ struct WatchCardioControlsPage: View {
                     onAction()
                 }
             }
-            .padding(.horizontal, 2)
+            .scenePadding(.horizontal)
         }
         .watchCanvas()
         .confirmationDialog("End workout?", isPresented: $confirmingEnd, titleVisibility: .visible) {
@@ -369,60 +371,42 @@ struct WatchCardioSummaryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: ForgeWatchPalette.Metrics.spacing) {
-                Label(result.descriptor.title, systemImage: result.descriptor.symbol)
-                    .font(ForgeWatchPalette.Font.label)
-                    .foregroundStyle(ForgeWatchPalette.training)
-                WatchMetricHero(label: String(localized: "Total time"),
-                                value: WatchTrainFormat.clock(result.duration), color: ForgeWatchPalette.effort,
-                                placeholder: "–")
-                if result.descriptor.tracksDistance {
-                    row(String(localized: "Distance"),
-                        result.distanceMeters.map { "\(WatchTrainFormat.distanceValue($0)) \(WatchTrainFormat.distanceUnit)" })
-                    row(String(localized: "Avg pace"),
-                        WatchTrainFormat.pace(elapsed: result.duration, meters: result.distanceMeters)
-                            .map { "\($0) \(WatchTrainFormat.paceUnit)" })
-                }
-                row(String(localized: "Active energy"), result.activeKcal.map { "\(Int($0)) \(String(localized: "kcal"))" })
-                row(String(localized: "Avg heart rate"), result.avgBpm.map { "\(Int($0)) \(String(localized: "bpm"))" })
-                row(String(localized: "Max heart rate"), result.maxBpm.map { "\(Int($0)) \(String(localized: "bpm"))" })
-                if let gain = result.elevationGainMeters {
-                    row(String(localized: "Elevation gain"),
-                        "\(WatchTrainFormat.elevationValue(gain)) \(WatchTrainFormat.elevationUnit)")
-                }
-                ForEach(result.laps) { lap in
-                    row(String(localized: "Lap \(lap.index)"),
-                        [lap.distanceMeters.map { "\(WatchTrainFormat.distanceValue($0)) \(WatchTrainFormat.distanceUnit)" },
-                         WatchTrainFormat.clock(lap.duration)].compactMap { $0 }.joined(separator: " · "))
-                }
-                (result.healthKitWorkoutId == nil ? Text("Not saved to Health")
-                    : Text("Saved to Health and sent to your iPhone"))
-                    .font(ForgeWatchPalette.Font.caption)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
-                Button {
-                    workout.reset()
-                } label: {
-                    Text("Done").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.watchAction(ForgeWatchPalette.training))
-                .watchPrimaryHandGesture()
+            VStack(spacing: ForgeWatchPalette.Metrics.spacing + 2) {
+                WatchSummaryHero(title: result.descriptor.title, symbol: result.descriptor.symbol,
+                                 time: WatchTrainFormat.clock(result.duration),
+                                 caption: String(localized: "Total time"))
+                WatchSummaryRows(rows: rows)
+                WatchSummaryFooter(note: result.healthKitWorkoutId == nil ? Text("Not saved to Health")
+                                       : Text("Saved to Health and sent to your iPhone"),
+                                   onDone: workout.reset)
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle(Text("Summary"))
         .watchCanvas()
     }
 
-    private func row(_ title: String, _ value: String?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(ForgeWatchPalette.Font.caption)
-                .foregroundStyle(ForgeWatchPalette.secondaryText)
-            Text(value ?? "–")
-                .font(ForgeWatchPalette.Font.value)
-                .foregroundStyle(ForgeWatchPalette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+    private var rows: [WatchSummaryRow] {
+        var rows: [WatchSummaryRow] = []
+        if result.descriptor.tracksDistance {
+            rows.append(WatchSummaryRow(String(localized: "Distance"),
+                result.distanceMeters.map { "\(WatchTrainFormat.distanceValue($0)) \(WatchTrainFormat.distanceUnit)" }))
+            rows.append(WatchSummaryRow(String(localized: "Avg pace"),
+                WatchTrainFormat.pace(elapsed: result.duration, meters: result.distanceMeters)
+                    .map { "\($0) \(WatchTrainFormat.paceUnit)" }))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        rows.append(WatchSummaryRow(String(localized: "Active energy"), result.activeKcal.map { "\(Int($0)) \(String(localized: "kcal"))" }))
+        rows.append(WatchSummaryRow(String(localized: "Avg heart rate"), result.avgBpm.map { "\(Int($0)) \(String(localized: "bpm"))" }))
+        rows.append(WatchSummaryRow(String(localized: "Max heart rate"), result.maxBpm.map { "\(Int($0)) \(String(localized: "bpm"))" }))
+        if let gain = result.elevationGainMeters {
+            rows.append(WatchSummaryRow(String(localized: "Elevation gain"),
+                "\(WatchTrainFormat.elevationValue(gain)) \(WatchTrainFormat.elevationUnit)"))
+        }
+        for lap in result.laps {
+            rows.append(WatchSummaryRow(String(localized: "Lap \(lap.index)"),
+                [lap.distanceMeters.map { "\(WatchTrainFormat.distanceValue($0)) \(WatchTrainFormat.distanceUnit)" },
+                 WatchTrainFormat.clock(lap.duration)].compactMap { $0 }.joined(separator: " · ")))
+        }
+        return rows
     }
 }

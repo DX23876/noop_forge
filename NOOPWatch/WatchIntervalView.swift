@@ -93,7 +93,7 @@ struct WatchIntervalView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             controls
         }
-        .padding(.horizontal, 4)
+        .scenePadding(.horizontal)
         .navigationTitle("Intervals")
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
         .toolbar {

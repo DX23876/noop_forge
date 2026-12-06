@@ -82,6 +82,7 @@ struct WatchLogView: View {
                 }
                 WatchLinkStatusLine()
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle("Log")
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
@@ -210,6 +211,7 @@ struct WatchVoiceConfirmView: View {
                     onDone(true)
                 },
                 onCancel: { onDone(false) })
+                .scenePadding(.horizontal)
         }
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
     }

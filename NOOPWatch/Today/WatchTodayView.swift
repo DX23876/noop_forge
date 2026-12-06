@@ -33,7 +33,7 @@ struct WatchTodayView: View {
                     TodayTiles(ctx: ctx)
                 }
             }
-            .padding(.horizontal, 2)
+            .scenePadding(.horizontal)
         }
         .scrollBounceBehavior(.basedOnSize)
         .watchCanvas()

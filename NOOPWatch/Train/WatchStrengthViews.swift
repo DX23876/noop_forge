@@ -48,7 +48,7 @@ struct WatchStrengthLoggerPage: View {
                 allDone
             }
         }
-        .padding(.horizontal, 2)
+        .scenePadding(.horizontal)
         .watchCanvas()
     }
 
@@ -311,7 +311,7 @@ struct WatchStrengthControlsPage: View {
                     WKInterfaceDevice.current().enableWaterLock()
                 }
             }
-            .padding(.horizontal, 2)
+            .scenePadding(.horizontal)
         }
         .watchCanvas()
     }
@@ -555,6 +555,7 @@ struct WatchStrengthFinishView: View {
                 .buttonStyle(.watchAction(ForgeWatchPalette.negative, filled: false))
                 .disabled(model.isFinishing)
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle(Text("End workout"))
         .watchCanvas()
@@ -579,56 +580,36 @@ struct WatchStrengthSummaryView: View {
     var body: some View {
         let summary = NativeWorkoutEngine.summary(for: workout)
         ScrollView {
-            VStack(alignment: .leading, spacing: ForgeWatchPalette.Metrics.spacing) {
-                Label(workout.title, systemImage: "dumbbell.fill")
-                    .font(ForgeWatchPalette.Font.label)
-                    .foregroundStyle(ForgeWatchPalette.training)
-                    .lineLimit(2)
-                WatchMetricHero(label: String(localized: "Active time"),
-                                value: WatchTrainFormat.clock(TimeInterval(summary.activeDurationS)),
-                                color: ForgeWatchPalette.effort, placeholder: "–")
-                row(String(localized: "Exercises"), "\(summary.exerciseCount)")
-                row(String(localized: "Working sets"), "\(summary.workingSetCount)")
-                if summary.loadedVolumeKg > 0 {
-                    row(String(localized: "Volume"),
-                        "\(WatchTrainFormat.weightValue(summary.loadedVolumeKg, pounds: model.pounds)) \(WatchTrainFormat.weightUnit(pounds: model.pounds))")
-                }
-                if let avg = model.finishedResult?.avgBpm {
-                    row(String(localized: "Avg heart rate"), "\(Int(avg)) \(String(localized: "bpm"))")
-                }
-                if let kcal = model.finishedResult?.activeKcal {
-                    row(String(localized: "Active energy"), "\(Int(kcal)) \(String(localized: "kcal"))")
-                }
-                if let rpe = workout.sessionRPE {
-                    row(String(localized: "Effort"), String(localized: "RPE \(TrainingWeightDisplay.trim(rpe))"))
-                }
-                Text("Saved. Your iPhone receives it when it is in reach.")
-                    .font(ForgeWatchPalette.Font.caption)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
-                Button {
-                    model.closeSummary()
-                } label: {
-                    Text("Done").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.watchAction(ForgeWatchPalette.training))
-                .watchPrimaryHandGesture()
+            VStack(spacing: ForgeWatchPalette.Metrics.spacing + 2) {
+                WatchSummaryHero(title: workout.title, symbol: "dumbbell.fill",
+                                 time: WatchTrainFormat.clock(TimeInterval(summary.activeDurationS)),
+                                 caption: String(localized: "Active time"))
+                WatchSummaryRows(rows: rows(summary))
+                WatchSummaryFooter(note: Text("Saved. Your iPhone receives it when it is in reach."),
+                                   onDone: model.closeSummary)
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle(Text("Summary"))
         .watchCanvas()
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(ForgeWatchPalette.Font.caption)
-                .foregroundStyle(ForgeWatchPalette.secondaryText)
-            Text(value)
-                .font(ForgeWatchPalette.Font.value)
-                .foregroundStyle(ForgeWatchPalette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+    private func rows(_ summary: NativeWorkoutSummary) -> [WatchSummaryRow] {
+        var rows = [WatchSummaryRow(String(localized: "Exercises"), "\(summary.exerciseCount)"),
+                    WatchSummaryRow(String(localized: "Working sets"), "\(summary.workingSetCount)")]
+        if summary.loadedVolumeKg > 0 {
+            rows.append(WatchSummaryRow(String(localized: "Volume"),
+                "\(WatchTrainFormat.weightValue(summary.loadedVolumeKg, pounds: model.pounds)) \(WatchTrainFormat.weightUnit(pounds: model.pounds))"))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        if let avg = model.finishedResult?.avgBpm {
+            rows.append(WatchSummaryRow(String(localized: "Avg heart rate"), "\(Int(avg)) \(String(localized: "bpm"))"))
+        }
+        if let kcal = model.finishedResult?.activeKcal {
+            rows.append(WatchSummaryRow(String(localized: "Active energy"), "\(Int(kcal)) \(String(localized: "kcal"))"))
+        }
+        if let rpe = workout.sessionRPE {
+            rows.append(WatchSummaryRow(String(localized: "Effort"), String(localized: "RPE \(TrainingWeightDisplay.trim(rpe))")))
+        }
+        return rows
     }
 }

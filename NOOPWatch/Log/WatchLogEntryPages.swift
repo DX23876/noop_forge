@@ -59,6 +59,7 @@ struct WatchWaterLogPage: View {
                 .buttonStyle(.watchAction(ForgeWatchPalette.hydration))
                 WatchLinkStatusLine()
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle("Water")
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
@@ -181,6 +182,7 @@ struct WatchMoodLogPage: View {
                 }
                 WatchLinkStatusLine()
             }
+            .scenePadding(.horizontal)
         }
         .navigationTitle("Mood")
         .containerBackground(ForgeWatchPalette.canvas, for: .navigation)

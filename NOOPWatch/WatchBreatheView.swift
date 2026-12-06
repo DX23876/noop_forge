@@ -105,7 +105,7 @@ struct WatchBreatheView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             control
         }
-        .padding(.horizontal, 4)
+        .scenePadding(.horizontal)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Options", systemImage: "slider.horizontal.3") { showingOptions = true }

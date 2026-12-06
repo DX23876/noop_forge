@@ -54,7 +54,7 @@ struct TodayPage<Content: View>: View {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 2)
+            .scenePadding(.horizontal)
         }
         .scrollBounceBehavior(.basedOnSize)
         .watchCanvas()
