@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandWatchLink
 
 // MARK: - WatchRootView — the vertical page deck
 //
@@ -14,6 +15,7 @@ struct WatchRootView: View {
     /// The Today page's stack, so a ring tap and a tile push the same way.
     @State private var todayPath: [TodayDetail] = []
     @State private var launcher = WatchTrainingLauncher.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Opens on `initialPage`, or without one on the page chosen on the phone (Settings › Apple Watch):
     /// the workout list unless the wearer picked Today.
@@ -38,6 +40,35 @@ struct WatchRootView: View {
         // The Action button, Siri or a crash recovery asked for a workout: show the Training page.
         .onChange(of: launcher.wantsTrainingPage || launcher.hasSessionOnScreen, initial: true) { _, wants in
             if wants { page = .training }
+        }
+        // A tap on a complication, a Smart Stack card or a control.
+        .onOpenURL { url in
+            guard let link = WatchDeepLink(url: url) else { return }
+            open(link)
+        }
+        // A Control Center control left its page in the app group before bringing the app forward.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active,
+                  let link = WatchDeepLink.takePending(from: UserDefaults(suiteName: WatchScoreSnapshot.appGroupId))
+            else { return }
+            open(link)
+        }
+    }
+
+    private func open(_ link: WatchDeepLink) {
+        // A running workout keeps the screen: the link waits behind it.
+        guard !launcher.hasSessionOnScreen else { page = .training; return }
+        switch link {
+        case .today(let detail):
+            page = .today
+            todayPath = detail.flatMap(TodayDetail.init(rawValue:)).map { [$0] } ?? []
+        case .log:
+            page = .log
+        case .workouts:
+            page = .training
+        case .breathe(let start):
+            page = .breathe
+            if start { WatchBreatheRequest.shared.requestStart() }
         }
     }
 

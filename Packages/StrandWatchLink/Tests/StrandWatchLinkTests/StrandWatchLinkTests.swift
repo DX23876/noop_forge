@@ -261,3 +261,41 @@ final class WorkoutSettingsTests: XCTestCase {
         XCTAssertTrue(settings.showsZones)
     }
 }
+
+final class DeepLinkTests: XCTestCase {
+    func testEveryLinkRoundTrips() {
+        let links: [WatchDeepLink] = [.today(detail: nil), .today(detail: "charge"), .today(detail: "heartRate"),
+                                      .log, .workouts, .breathe(start: false), .breathe(start: true)]
+        for link in links {
+            XCTAssertEqual(WatchDeepLink(url: link.url), link, link.url.absoluteString)
+        }
+    }
+
+    func testForeignLinksAreRefused() {
+        XCTAssertNil(WatchDeepLink(url: URL(string: "https://example.com/today")!))
+        XCTAssertNil(WatchDeepLink(url: URL(string: "noopwatch://somewhere")!))
+    }
+}
+
+final class PendingLinkTests: XCTestCase {
+    private func defaults() -> UserDefaults {
+        let name = "pending-link-tests-\(UUID().uuidString)"
+        return UserDefaults(suiteName: name)!
+    }
+
+    func testPendingLinkIsReadOnce() {
+        let d = defaults()
+        let now = Date(timeIntervalSince1970: 10_000)
+        WatchDeepLink.breathe(start: true).storePending(in: d, now: now)
+        XCTAssertEqual(WatchDeepLink.takePending(from: d, now: now.addingTimeInterval(5)), .breathe(start: true))
+        XCTAssertNil(WatchDeepLink.takePending(from: d, now: now.addingTimeInterval(6)))
+    }
+
+    func testStalePendingLinkIsDropped() {
+        let d = defaults()
+        let now = Date(timeIntervalSince1970: 10_000)
+        WatchDeepLink.workouts.storePending(in: d, now: now)
+        XCTAssertNil(WatchDeepLink.takePending(from: d, now: now.addingTimeInterval(120)))
+        XCTAssertNil(d.string(forKey: WatchDeepLink.pendingKey))
+    }
+}

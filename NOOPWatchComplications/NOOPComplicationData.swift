@@ -110,6 +110,21 @@ struct ComplicationData {
 
     func stressNow(at date: Date) -> Double? { stressTrace(at: date)?.lastValue }
 
+    // MARK: Heart rate
+
+    /// The strap's latest heart rate the phone sent today, with its time and the day's trace; the
+    /// snapshot's figure when there is no trace. nil when nothing is from today.
+    func heartRate(at date: Date) -> (bpm: Double, at: Date, trace: WatchStateBundle.Trace?)? {
+        if let b = bundle, b.day == Self.dayKey(date), let t = b.hrTrace,
+           let i = t.values.lastIndex(where: { $0 != nil }), let bpm = t.values[i] {
+            return (bpm, t.start.addingTimeInterval(Double(i) * t.step), t)
+        }
+        if let snap = snapshot, let hr = snap.hr, Self.dayKey(snap.asOf) == Self.dayKey(date) {
+            return (Double(hr), snap.asOf, nil)
+        }
+        return nil
+    }
+
     // MARK: Goal
 
     /// The most important goal: the phone's goal list when the bundle carries it, else the snapshot's.
@@ -153,9 +168,11 @@ struct ComplicationData {
                                           scoreDay: day, goals: [goal])
         let start = Calendar.current.startOfDay(for: now)
         let stress: [Double?] = (0..<40).map { i -> Double? in 1.1 + 0.6 * sin(Double(i) * 0.3) }
+        let heart: [Double?] = (0..<48).map { i -> Double? in 64 + 18 * sin(Double(i) * 0.25) + Double(i % 5) }
         let bundle = WatchStateBundle(
             day: day, generatedAt: now,
             stressTrace: WatchStateBundle.Trace(start: start, step: 900, values: stress),
+            hrTrace: WatchStateBundle.Trace(start: now.addingTimeInterval(-47 * 600), step: 600, values: heart),
             hydration: WatchStateBundle.Hydration(day: day, totalMl: 1_250, goalMl: 2_500, presetsMl: [250]),
             nextSession: WatchStateBundle.NextSession(title: "Upper body", symbol: "dumbbell.fill",
                                                       at: now.addingTimeInterval(5_400), routineId: nil,

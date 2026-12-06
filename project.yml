@@ -582,6 +582,12 @@ targets:
         # Keeps a running workout (and its sensors) alive with the wrist down.
         WKBackgroundModes:
           - workout-processing
+        # A tap on a complication, a Smart Stack card or a control opens the matching page
+        # (WatchDeepLink in StrandWatchLink).
+        CFBundleURLTypes:
+          - CFBundleURLName: noopwatch
+            CFBundleURLSchemes:
+              - noopwatch
     entitlements:
       path: NOOPWatch/NOOPWatch.entitlements
       properties:
@@ -630,6 +636,8 @@ targets:
         excludes:
           - "Info.plist"
           - "NOOPWatchComplications.entitlements"
+      # The open-page intents the Control Center controls run, shared with the watch app.
+      - NOOPWatch/Intents/NOOPOpenPageIntents.swift
       # Same snapshot types as the watch app, for the detail complications and the Smart Stack.
       - StrandiOSShared/WidgetSnapshot.swift
       - StrandiOSShared/FitnessWidgetSnapshot.swift

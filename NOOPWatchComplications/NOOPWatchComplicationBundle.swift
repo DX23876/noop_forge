@@ -14,7 +14,16 @@ struct NOOPWatchComplicationBundle: WidgetBundle {
         NOOPWaterComplication()
         NOOPNextSessionComplication()
         NOOPStressComplication()
+        NOOPHeartRateComplication()
         NOOPMetricComplication()
+        NOOPLauncherComplication()
         NOOPSmartStackWidget()
+        #if os(watchOS)
+        if #available(watchOS 26.0, *) {
+            NOOPWorkoutControl()
+            NOOPBreatheControl()
+            NOOPLogControl()
+        }
+        #endif
     }
 }

@@ -12,11 +12,11 @@ import StrandWatchLink
 
 /// What a complication can show; the configurable complication lets the wearer pick one.
 enum ComplicationMetric: String, AppEnum, CaseIterable {
-    case charge, effort, rest, hrv, water, nextSession, stress, goal
+    case charge, effort, rest, hrv, heartRate, water, nextSession, stress, goal
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Metric"
     static let caseDisplayRepresentations: [ComplicationMetric: DisplayRepresentation] = [
-        .charge: "Charge", .effort: "Effort", .rest: "Rest", .hrv: "HRV", .water: "Water",
+        .charge: "Charge", .effort: "Effort", .rest: "Rest", .hrv: "HRV", .heartRate: "Heart rate", .water: "Water",
         .nextSession: "Next session", .stress: "Stress", .goal: "Goal",
     ]
 
@@ -27,6 +27,7 @@ enum ComplicationMetric: String, AppEnum, CaseIterable {
         case .effort: return "Effort"
         case .rest: return "Rest"
         case .hrv: return "HRV"
+        case .heartRate: return "Heart rate"
         case .water: return "Water"
         case .nextSession: return "Next session"
         case .stress: return "Stress"
@@ -42,6 +43,7 @@ enum ComplicationMetric: String, AppEnum, CaseIterable {
         case .effort: return "flame.fill"
         case .rest: return "bed.double.fill"
         case .hrv: return "waveform.path.ecg"
+        case .heartRate: return "heart.fill"
         case .water: return "drop.fill"
         case .nextSession: return "figure.strengthtraining.traditional"
         case .stress: return "waveform.path"
@@ -55,10 +57,25 @@ enum ComplicationMetric: String, AppEnum, CaseIterable {
         case .effort: return ForgeWatchPalette.effort
         case .rest: return ForgeWatchPalette.rest
         case .hrv: return ForgeWatchPalette.charge
+        case .heartRate: return ForgeWatchPalette.heart
         case .water: return ForgeWatchPalette.hydration
         case .nextSession: return ForgeWatchPalette.training
         case .stress: return ForgeWatchPalette.stress
         case .goal: return ForgeWatchPalette.positive
+        }
+    }
+
+    /// The page a tap on this metric opens in the watch app.
+    var link: WatchDeepLink {
+        switch self {
+        case .charge, .hrv: return .today(detail: "charge")
+        case .effort: return .today(detail: "effort")
+        case .rest: return .today(detail: "rest")
+        case .heartRate: return .today(detail: "heartRate")
+        case .water: return .today(detail: "water")
+        case .stress: return .today(detail: "stress")
+        case .goal: return .today(detail: "goals")
+        case .nextSession: return .workouts
         }
     }
 }
@@ -74,11 +91,14 @@ struct NOOPMetricView: View {
     private var date: Date { entry.date }
 
     var body: some View {
-        switch metric {
-        case .charge: NOOPChargeView(entry: entry)
-        case .goal: NOOPGoalComplicationView(entry: entry)
-        default: metricBody
+        Group {
+            switch metric {
+            case .charge: NOOPChargeView(entry: entry)
+            case .goal: NOOPGoalComplicationView(entry: entry)
+            default: metricBody
+            }
         }
+        .widgetURL(metric.link.url)
     }
 
     @ViewBuilder private var metricBody: some View {
@@ -102,6 +122,7 @@ struct NOOPMetricView: View {
         case .hrv: return data.hrv(at: date).value.map { ComplicationFormat.whole($0) } ?? "–"
         case .water: return ComplicationFormat.litres(data.waterMl(at: date))
         case .stress: return data.stressNow(at: date).map { ComplicationFormat.stress($0) } ?? "–"
+        case .heartRate: return data.heartRate(at: date).map { ComplicationFormat.whole($0.bpm) } ?? "–"
         case .nextSession: return data.nextSession(at: date)?.at.map { ComplicationFormat.time($0) } ?? "–"
         case .charge, .goal: return "–"
         }
@@ -214,6 +235,9 @@ struct NOOPMetricView: View {
             return String(localized: "Water \(ComplicationFormat.whole(data.waterMl(at: date))) ml")
         case .hrv:
             return String(localized: "HRV \(valueText) ms")
+        case .heartRate:
+            guard let hr = data.heartRate(at: date) else { return String(localized: "Heart rate –") }
+            return String(localized: "\(ComplicationFormat.whole(hr.bpm)) bpm at \(ComplicationFormat.time(hr.at))")
         case .nextSession:
             guard let s = data.nextSession(at: date) else { return String(localized: "Nothing planned") }
             if let at = s.at { return "\(s.title) · \(ComplicationFormat.time(at))" }
@@ -238,6 +262,7 @@ struct NOOPMetricView: View {
             case .stress: stressCard
             case .water: waterCard
             case .hrv: hrvCard
+            case .heartRate: heartCard
             default: scoreCard
             }
         }
@@ -287,6 +312,37 @@ struct NOOPMetricView: View {
                     .font(ForgeWatchPalette.Font.caption)
                     .foregroundStyle(ForgeWatchPalette.tertiaryText)
             }
+        }
+    }
+
+    @ViewBuilder private var heartCard: some View {
+        if let hr = data.heartRate(at: date) {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(ComplicationFormat.whole(hr.bpm))
+                            .font(ForgeWatchPalette.Font.large)
+                            .foregroundStyle(ForgeWatchPalette.primaryText)
+                        Text("bpm")
+                            .font(ForgeWatchPalette.Font.unit)
+                            .foregroundStyle(ForgeWatchPalette.secondaryText)
+                    }
+                    Text(ComplicationFormat.time(hr.at))
+                        .font(ForgeWatchPalette.Font.caption)
+                        .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                }
+                .fixedSize()
+                if let trace = hr.trace {
+                    ComplicationSparkline(values: trace.values, upper: max(120, (trace.values.compactMap { $0 }.max() ?? 0) + 10))
+                        .stroke(ForgeWatchPalette.heart, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        .widgetAccentable()
+                        .frame(height: 24)
+                }
+            }
+        } else {
+            Text("No heart rate from your strap today")
+                .font(ForgeWatchPalette.Font.caption)
+                .foregroundStyle(ForgeWatchPalette.tertiaryText)
         }
     }
 
@@ -422,6 +478,14 @@ struct NOOPNextSessionComplication: Widget {
     var body: some WidgetConfiguration {
         NOOPMetricConfiguration.make(kind: "NOOPNextSessionComplication", metric: .nextSession,
                                      name: "NOOP Next session", description: "Your next planned session.")
+    }
+}
+
+struct NOOPHeartRateComplication: Widget {
+    var body: some WidgetConfiguration {
+        NOOPMetricConfiguration.make(kind: "NOOPHeartRateComplication", metric: .heartRate,
+                                     name: "NOOP Heart rate",
+                                     description: "Your strap's last heart rate and today's curve. A tap shows it live.")
     }
 }
 

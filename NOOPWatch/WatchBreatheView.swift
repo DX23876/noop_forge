@@ -137,6 +137,10 @@ struct WatchBreatheView: View {
             }
         }
         .onDisappear { stop() }
+        // A complication or a control asked for a session: begin it once the page shows.
+        .onChange(of: WatchBreatheRequest.shared.pendingStart, initial: true) { _, pending in
+            if pending, WatchBreatheRequest.shared.consume(), !running { start() }
+        }
         .watchCanvas()
     }
 
@@ -427,5 +431,24 @@ struct WatchBreatheView: View {
 
     private func timeString(_ total: Int) -> String {
         String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+// MARK: - Start request
+
+/// A request from outside the Breathe page (a complication or a control) to begin a session as soon as
+/// the page shows. Read once, then cleared.
+@Observable
+final class WatchBreatheRequest {
+    static let shared = WatchBreatheRequest()
+    private(set) var pendingStart = false
+
+    func requestStart() { pendingStart = true }
+
+    /// True once per request.
+    func consume() -> Bool {
+        guard pendingStart else { return false }
+        pendingStart = false
+        return true
     }
 }

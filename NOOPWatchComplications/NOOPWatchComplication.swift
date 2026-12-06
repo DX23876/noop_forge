@@ -336,6 +336,7 @@ struct NOOPChargeComplication: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             NOOPChargeView(entry: entry)
                 .containerBackground(ForgeWatchPalette.canvas, for: .widget)
+                .widgetURL(ComplicationMetric.charge.link.url)
         }
         .configurationDisplayName("NOOP Charge")
         .description("Your Charge (recovery) on the watch face, with Effort and Rest in the rectangular card.")
@@ -401,6 +402,7 @@ struct NOOPGoalComplication: Widget {
         StaticConfiguration(kind: kind, provider: NOOPProvider()) { entry in
             NOOPGoalComplicationView(entry: entry)
                 .containerBackground(ForgeWatchPalette.canvas, for: .widget)
+                .widgetURL(ComplicationMetric.goal.link.url)
         }
         .configurationDisplayName("NOOP Goal")
         .description("Your most important weekly goal on the watch face.")
