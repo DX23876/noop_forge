@@ -107,7 +107,7 @@ public final class WatchOutbox {
 /// What the watch shows for its own unconfirmed writes on top of the phone's last bundle, so an entry
 /// counts at once and is never counted twice: a write drops out of the overlay the moment the bundle
 /// lists it as applied (the bundle's own total then already contains it) or an ack settles it.
-public struct WatchOptimisticLedger: Equatable, Sendable {
+public struct WatchOptimisticLedger: Codable, Equatable, Sendable {
     public private(set) var writes: [WatchWrite]
 
     public init(writes: [WatchWrite] = []) { self.writes = writes }

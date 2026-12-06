@@ -174,6 +174,21 @@ public struct WatchMediaManifest: Codable, Equatable, Sendable {
     }
 }
 
+/// The file format of one exercise animation on the watch: a binary property list holding the frames as
+/// JPEG data, in order. The manifest item carries the frame count and the time per frame. The watch shows
+/// it by cycling the frames; no GIF decoding on the wrist.
+public enum WatchMediaFrames {
+    public static func encode(_ frames: [Data]) throws -> Data {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        return try encoder.encode(frames)
+    }
+
+    public static func decode(_ data: Data) throws -> [Data] {
+        try PropertyListDecoder().decode([Data].self, from: data)
+    }
+}
+
 public enum WatchLinkHash {
     public static func fnv1a64(_ data: Data) -> UInt64 {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325

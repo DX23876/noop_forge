@@ -212,6 +212,11 @@ final class PackTests: XCTestCase {
         XCTAssertEqual(WatchLinkHash.fnv1a64(Data("a".utf8)), 0xaf63_dc4c_8601_ec8c)
     }
 
+    func testMediaFramesRoundTrip() throws {
+        let frames = [Data([1, 2, 3]), Data([4])]
+        XCTAssertEqual(try WatchMediaFrames.decode(WatchMediaFrames.encode(frames)), frames)
+    }
+
     func testMediaBudgetSelection() {
         let items = (0..<5).map {
             WatchMediaManifest.Item(exerciseId: "e\($0)", fileName: "e\($0).heic", bytes: 10, frameCount: 8,

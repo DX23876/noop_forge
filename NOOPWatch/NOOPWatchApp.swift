@@ -15,14 +15,16 @@ import StrandDesign
 @main
 struct NOOPWatchApp: App {
     @WKApplicationDelegateAdaptor(WatchAppDelegate.self) private var appDelegate
-    @State private var link = WatchLink()
+    @State private var link: WatchLink
     @State private var liveHR = WatchLiveHR()
     @State private var workout = WatchWorkoutSession.shared
 
     init() {
+        // Demo data first, so the link loads it as if the phone had sent it.
         #if DEBUG
         WatchDemo.seedIfNeeded()
         #endif
+        _link = State(initialValue: WatchLink.shared)
     }
 
     var body: some Scene {

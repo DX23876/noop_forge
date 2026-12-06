@@ -21,6 +21,9 @@ typealias WatchScoreStore = WatchLink
 
 @Observable
 final class WatchLink: NSObject, WCSessionDelegate {
+    /// The one link. App Intents (Siri, Shortcuts, the Action button) run in the app process and log
+    /// through it too.
+    static let shared = WatchLink()
 
     // MARK: State the views read
 
@@ -33,8 +36,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
     /// The wearer's routines, exercises and "last time" values, for a session without the phone.
     private(set) var trainingPack: WatchTrainingPack?
     private(set) var mediaManifest: WatchMediaManifest?
-    /// Entries made here and not yet in the phone's bundle.
-    private(set) var ledger = WatchOptimisticLedger()
+    /// Entries made here and not yet in the phone's bundle. Mirrored into the App Group so the
+    /// complications count them too.
+    private(set) var ledger = WatchOptimisticLedger() {
+        didSet {
+            guard ledger != oldValue else { return }
+            if let data = try? WatchLinkCoder.encoder().encode(ledger) {
+                UserDefaults(suiteName: Self.suiteName)?.set(data, forKey: Self.ledgerKey)
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
     /// Readings of spoken sentences the phone sent back, waiting for the wearer to confirm.
     private(set) var utteranceProposals: [WatchAck.UtteranceProposal] = []
     /// The phone refused an entry (for a short notice).
@@ -55,6 +67,8 @@ final class WatchLink: NSObject, WCSessionDelegate {
     static let suiteName: String = WatchScoreSnapshot.appGroupId
     /// The bundle as received, in the App Group, for the complications.
     static let bundleKey = "noop.watch.bundle"
+    /// The optimistic ledger (JSON of `WatchOptimisticLedger`), for the complications.
+    static let ledgerKey = "noop.watch.ledger"
 
     @ObservationIgnored private let outbox: WatchOutbox
     @ObservationIgnored private var requestedLatestForCurrentReachability = false
@@ -70,7 +84,7 @@ final class WatchLink: NSObject, WCSessionDelegate {
         documents.appendingPathComponent("PendingWorkouts", isDirectory: true)
     }
 
-    override init() {
+    private override init() {
         outbox = WatchOutbox(storage: FileOutboxStorage(url: Self.documents.appendingPathComponent("outbox.json")))
         super.init()
         for w in outbox.pending { ledger.add(w) }
