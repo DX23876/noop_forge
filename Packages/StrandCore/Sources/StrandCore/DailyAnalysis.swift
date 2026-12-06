@@ -1517,11 +1517,14 @@ public final class DailyAnalysis {
                                    strengthLoad: strengthLoad)
     }
 
-    /// The strength load per local day of each session's start, leaving out days without one.
-    nonisolated static func strengthLoadByDay(_ sessions: [StrengthEffort.Session], tzOffset: Int) -> [String: Double] {
+    /// The strength load per local day of each session's start, leaving out days without one. Each start is
+    /// read with the offset in force at it, as the pass keys its days (`localDay`): the pass's own offset put a
+    /// late-evening session across a clock change on the next day.
+    nonisolated static func strengthLoadByDay(_ sessions: [StrengthEffort.Session],
+                                              offsetAt: (Int) -> Int = DailyAnalysis.deviceOffset(at:)) -> [String: Double] {
         var out: [String: Double] = [:]
         for session in sessions where session.load > 0 {
-            out[AnalyticsEngine.dayString(session.startTs, offsetSec: tzOffset), default: 0] += session.load
+            out[AnalyticsEngine.dayString(session.startTs, offsetSec: offsetAt(session.startTs)), default: 0] += session.load
         }
         return out
     }
@@ -2069,7 +2072,7 @@ public final class DailyAnalysis {
                                         from: nowLocalMidnight - (maxDays + 2) * 86_400,
                                         to: nowLocalMidnight + 2 * 86_400)
             : []
-        let strengthLoadByDay = Self.strengthLoadByDay(strengthSessions, tzOffset: tzOffset)
+        let strengthLoadByDay = Self.strengthLoadByDay(strengthSessions)
         // `weight` and `hrmax` are deliberately NOT in these two lists — both are per DAY, spliced in by
         // `semanticSignature(forDay:)` below. Everything that remains is genuinely pass-global: it holds
         // for every day in the window or for none, which is what makes a single miss on one of these
