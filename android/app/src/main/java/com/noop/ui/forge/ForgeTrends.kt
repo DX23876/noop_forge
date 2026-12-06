@@ -156,7 +156,6 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
-        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
         ChangeSummaryCard(all, range, today)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
@@ -190,6 +189,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                   window(CoreRead.Metric.Hrv), range, today, colors.accent, higherIsBetter = true, tall = tall)
         RangeCard(stringResource(R.string.forge_tr_rhr), subtitle, stringResource(R.string.forge_unit_bpm),
                   window(CoreRead.Metric.RestingHr), range, today, colors.heart, higherIsBetter = false, tall = tall)
+        // iOS `weekSection`: the week in review sits below the range charts.
+        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         LargeRow(Icons.Rounded.BarChart, ForgeTokens.Color.systemOrange.resolve(),
                  stringResource(R.string.forge_tr_training_history), stringResource(R.string.forge_tr_training_history_sub)) {
             history = true
