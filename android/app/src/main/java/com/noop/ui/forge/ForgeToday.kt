@@ -537,7 +537,10 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             scores?.chargeCarriedDay?.let { day ->
                 val stamp = runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(
                     DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())) }.getOrDefault(day)
-                Text(stringResource(R.string.trends_charge) + " · " + stringResource(R.string.forge_last_night) + " · " + stamp,
+                // A night older than the freshness cap reads "Latest sleep", never "Last night" (the shared carry rule).
+                val words = if (com.noop.ui.isCarryStale(day)) stringResource(R.string.score_state_title_latest_sleep, stamp)
+                            else stringResource(R.string.forge_last_night) + " · " + stamp
+                Text(stringResource(R.string.trends_charge) + " · " + words,
                      style = Forge.type.caption, color = Forge.sceneInk.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                      modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
             }

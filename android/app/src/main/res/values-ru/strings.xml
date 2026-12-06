@@ -8753,4 +8753,46 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="many">Перенесено %1$d ответов с предыдущего дня</item>
         <item quantity="other">Перенесено %1$d ответа с предыдущего дня</item>
     </plurals>
+
+    <!-- Goals: series tiles, week columns and the plan card (parity 2026-12-06) -->
+    <string name="forge_goals_this_week">На этой неделе</string>
+    <string name="forge_goals_this_month">Этот месяц</string>
+    <string name="forge_goals_series_info">Как считается серия</string>
+    <string name="forge_goals_series_rule" formatted="false">Период с 80 % и выше сохраняет серию как «Почти». Периоды на паузе её не прерывают.</string>
+    <plurals name="forge_goals_tally_weeks">
+        <item quantity="one">Достигнуто в %1$d из %2$d нед.</item>
+        <item quantity="few">Достигнуто в %1$d из %2$d нед.</item>
+        <item quantity="many">Достигнуто в %1$d из %2$d нед.</item>
+        <item quantity="other">Достигнуто в %1$d из %2$d нед.</item>
+    </plurals>
+    <plurals name="forge_goals_tally_months">
+        <item quantity="one">Достигнуто в %1$d из %2$d мес.</item>
+        <item quantity="few">Достигнуто в %1$d из %2$d мес.</item>
+        <item quantity="many">Достигнуто в %1$d из %2$d мес.</item>
+        <item quantity="other">Достигнуто в %1$d из %2$d мес.</item>
+    </plurals>
+    <string name="forge_goals_t_target_by_today">План на сегодня</string>
+    <string name="forge_goals_t_needed">Нужно</string>
+    <plurals name="forge_goals_best_of_weeks">
+        <item quantity="one">Лучшее за %1$d неделю</item>
+        <item quantity="few">Лучшее за %1$d недели</item>
+        <item quantity="many">Лучшее за %1$d недель</item>
+        <item quantity="other">Лучшее за %1$d недели</item>
+    </plurals>
+    <plurals name="forge_goals_best_of_months">
+        <item quantity="one">Лучшее за %1$d месяц</item>
+        <item quantity="few">Лучшее за %1$d месяца</item>
+        <item quantity="many">Лучшее за %1$d месяцев</item>
+        <item quantity="other">Лучшее за %1$d месяца</item>
+    </plurals>
+    <string name="forge_goals_last_weeks">Последние недели</string>
+    <string name="forge_goals_last_months">Последние месяцы</string>
+    <string name="forge_goals_sel_detail">%1$s: %2$s из %3$s · %4$s</string>
+    <string name="forge_goals_plan_title">План до конца периода (%1$s)</string>
+    <string name="forge_goals_word_week">неделя</string>
+    <string name="forge_goals_word_month">месяц</string>
+    <string name="forge_goals_plan_suggested">Предлагается: %1$s</string>
+    <string name="forge_goals_plan_every_day">Важен каждый оставшийся день: %1$s</string>
+    <string name="forge_goals_plan_rest">Дни отдыха: %1$s</string>
+    <string name="forge_goals_plan_per_day">Это %1$s на запланированный день.</string>
 </resources>

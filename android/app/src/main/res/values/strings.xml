@@ -8763,4 +8763,38 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="one">Filled %1$d from the day before</item>
         <item quantity="other">Filled %1$d from the day before</item>
     </plurals>
+
+    <!-- Goals: series tiles, week columns and the plan card (parity 2026-12-06) -->
+    <string name="forge_goals_this_week">This week</string>
+    <string name="forge_goals_this_month">This month</string>
+    <string name="forge_goals_series_info">How the series counts</string>
+    <string name="forge_goals_series_rule" formatted="false">A period at 80 % or more keeps the series as “Almost”. Paused periods don\'t break it.</string>
+    <plurals name="forge_goals_tally_weeks">
+        <item quantity="one">Reached in %1$d of %2$d weeks</item>
+        <item quantity="other">Reached in %1$d of %2$d weeks</item>
+    </plurals>
+    <plurals name="forge_goals_tally_months">
+        <item quantity="one">Reached in %1$d of %2$d months</item>
+        <item quantity="other">Reached in %1$d of %2$d months</item>
+    </plurals>
+    <string name="forge_goals_t_target_by_today">Target by today</string>
+    <string name="forge_goals_t_needed">Needed</string>
+    <plurals name="forge_goals_best_of_weeks">
+        <item quantity="one">Best of %1$d week</item>
+        <item quantity="other">Best of %1$d weeks</item>
+    </plurals>
+    <plurals name="forge_goals_best_of_months">
+        <item quantity="one">Best of %1$d month</item>
+        <item quantity="other">Best of %1$d months</item>
+    </plurals>
+    <string name="forge_goals_last_weeks">Last weeks</string>
+    <string name="forge_goals_last_months">Last months</string>
+    <string name="forge_goals_sel_detail">%1$s: %2$s of %3$s · %4$s</string>
+    <string name="forge_goals_plan_title">Plan to the end of the %1$s</string>
+    <string name="forge_goals_word_week">week</string>
+    <string name="forge_goals_word_month">month</string>
+    <string name="forge_goals_plan_suggested">Suggested: %1$s</string>
+    <string name="forge_goals_plan_every_day">Every day left counts: %1$s</string>
+    <string name="forge_goals_plan_rest">Rest days: %1$s</string>
+    <string name="forge_goals_plan_per_day">That is %1$s per planned day.</string>
 </resources>

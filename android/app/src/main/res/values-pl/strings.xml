@@ -8793,4 +8793,46 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="many">Przeniesiono %1$d odpowiedzi z poprzedniego dnia</item>
         <item quantity="other">Przeniesiono %1$d odpowiedzi z poprzedniego dnia</item>
     </plurals>
+
+    <!-- Goals: series tiles, week columns and the plan card (parity 2026-12-06) -->
+    <string name="forge_goals_this_week">W tym tygodniu</string>
+    <string name="forge_goals_this_month">Ten miesiąc</string>
+    <string name="forge_goals_series_info">Jak liczy się seria</string>
+    <string name="forge_goals_series_rule" formatted="false">Okres z wynikiem 80 % lub więcej utrzymuje serię jako „Prawie”. Wstrzymane okresy jej nie przerywają.</string>
+    <plurals name="forge_goals_tally_weeks">
+        <item quantity="one">Osiągnięto w %1$d z %2$d tyg.</item>
+        <item quantity="few">Osiągnięto w %1$d z %2$d tyg.</item>
+        <item quantity="many">Osiągnięto w %1$d z %2$d tyg.</item>
+        <item quantity="other">Osiągnięto w %1$d z %2$d tyg.</item>
+    </plurals>
+    <plurals name="forge_goals_tally_months">
+        <item quantity="one">Osiągnięto w %1$d z %2$d mies.</item>
+        <item quantity="few">Osiągnięto w %1$d z %2$d mies.</item>
+        <item quantity="many">Osiągnięto w %1$d z %2$d mies.</item>
+        <item quantity="other">Osiągnięto w %1$d z %2$d mies.</item>
+    </plurals>
+    <string name="forge_goals_t_target_by_today">Plan na dziś</string>
+    <string name="forge_goals_t_needed">Potrzeba</string>
+    <plurals name="forge_goals_best_of_weeks">
+        <item quantity="one">Najlepszy z %1$d tygodnia</item>
+        <item quantity="few">Najlepszy z %1$d tygodni</item>
+        <item quantity="many">Najlepszy z %1$d tygodni</item>
+        <item quantity="other">Najlepszy z %1$d tygodnia</item>
+    </plurals>
+    <plurals name="forge_goals_best_of_months">
+        <item quantity="one">Najlepszy z %1$d miesiąca</item>
+        <item quantity="few">Najlepszy z %1$d miesięcy</item>
+        <item quantity="many">Najlepszy z %1$d miesięcy</item>
+        <item quantity="other">Najlepszy z %1$d miesiąca</item>
+    </plurals>
+    <string name="forge_goals_last_weeks">Ostatnie tygodnie</string>
+    <string name="forge_goals_last_months">Ostatnie miesiące</string>
+    <string name="forge_goals_sel_detail">%1$s: %2$s z %3$s · %4$s</string>
+    <string name="forge_goals_plan_title">Plan do końca okresu (%1$s)</string>
+    <string name="forge_goals_word_week">tydzień</string>
+    <string name="forge_goals_word_month">miesiąc</string>
+    <string name="forge_goals_plan_suggested">Propozycja: %1$s</string>
+    <string name="forge_goals_plan_every_day">Liczy się każdy pozostały dzień: %1$s</string>
+    <string name="forge_goals_plan_rest">Dni odpoczynku: %1$s</string>
+    <string name="forge_goals_plan_per_day">To %1$s na zaplanowany dzień.</string>
 </resources>

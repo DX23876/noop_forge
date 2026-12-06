@@ -8650,4 +8650,34 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <plurals name="journal_head_filled">
         <item quantity="other">已沿用前一天的 %1$d 项</item>
     </plurals>
+
+    <!-- Goals: series tiles, week columns and the plan card (parity 2026-12-06) -->
+    <string name="forge_goals_this_week">本周</string>
+    <string name="forge_goals_this_month">本月</string>
+    <string name="forge_goals_series_info">连续记录如何计算</string>
+    <string name="forge_goals_series_rule" formatted="false">达到 80% 或以上的周期以“接近”保留连续记录。暂停的周期不会中断它。</string>
+    <plurals name="forge_goals_tally_weeks">
+        <item quantity="other">%2$d 周中达成 %1$d 周</item>
+    </plurals>
+    <plurals name="forge_goals_tally_months">
+        <item quantity="other">%2$d 个月中达成 %1$d 个月</item>
+    </plurals>
+    <string name="forge_goals_t_target_by_today">截至今天应达</string>
+    <string name="forge_goals_t_needed">所需</string>
+    <plurals name="forge_goals_best_of_weeks">
+        <item quantity="other">%1$d 周内最佳</item>
+    </plurals>
+    <plurals name="forge_goals_best_of_months">
+        <item quantity="other">%1$d 个月内最佳</item>
+    </plurals>
+    <string name="forge_goals_last_weeks">最近几周</string>
+    <string name="forge_goals_last_months">最近几个月</string>
+    <string name="forge_goals_sel_detail">%1$s：%2$s / %3$s · %4$s</string>
+    <string name="forge_goals_plan_title">到%1$s结束的计划</string>
+    <string name="forge_goals_word_week">周</string>
+    <string name="forge_goals_word_month">月</string>
+    <string name="forge_goals_plan_suggested">建议：%1$s</string>
+    <string name="forge_goals_plan_every_day">剩下的每一天都算数：%1$s</string>
+    <string name="forge_goals_plan_rest">休息日：%1$s</string>
+    <string name="forge_goals_plan_per_day">即每个计划日 %1$s。</string>
 </resources>

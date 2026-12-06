@@ -159,5 +159,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
         // button is for the shipped tabs.
         if (coachOpen && openCoach != null) ForgeCoachSheet(viewModel, onDismiss = { coachOpen = false })
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
+        // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
+        ForgeYesterdayCheckHost()
     }
 }

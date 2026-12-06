@@ -8723,4 +8723,38 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="many">%1$d réponses reprises de la veille</item>
         <item quantity="other">%1$d réponses reprises de la veille</item>
     </plurals>
+
+    <!-- Goals: series tiles, week columns and the plan card (parity 2026-12-06) -->
+    <string name="forge_goals_this_week">Cette semaine</string>
+    <string name="forge_goals_this_month">Ce mois-ci</string>
+    <string name="forge_goals_series_info">Comment la série compte</string>
+    <string name="forge_goals_series_rule" formatted="false">Une période à 80 % ou plus garde la série comme « Presque ». Les périodes en pause ne la cassent pas.</string>
+    <plurals name="forge_goals_tally_weeks">
+        <item quantity="one">Atteint %1$d semaines sur %2$d</item>
+        <item quantity="other">Atteint %1$d semaines sur %2$d</item>
+    </plurals>
+    <plurals name="forge_goals_tally_months">
+        <item quantity="one">Atteint %1$d mois sur %2$d</item>
+        <item quantity="other">Atteint %1$d mois sur %2$d</item>
+    </plurals>
+    <string name="forge_goals_t_target_by_today">Prévu à ce jour</string>
+    <string name="forge_goals_t_needed">Nécessaire</string>
+    <plurals name="forge_goals_best_of_weeks">
+        <item quantity="one">Meilleur sur %1$d semaine</item>
+        <item quantity="other">Meilleur sur %1$d semaines</item>
+    </plurals>
+    <plurals name="forge_goals_best_of_months">
+        <item quantity="one">Meilleur sur %1$d mois</item>
+        <item quantity="other">Meilleur sur %1$d mois</item>
+    </plurals>
+    <string name="forge_goals_last_weeks">Dernières semaines</string>
+    <string name="forge_goals_last_months">Derniers mois</string>
+    <string name="forge_goals_sel_detail">%1$s : %2$s sur %3$s · %4$s</string>
+    <string name="forge_goals_plan_title">Plan jusqu’à la fin du %1$s</string>
+    <string name="forge_goals_word_week">semaine</string>
+    <string name="forge_goals_word_month">mois</string>
+    <string name="forge_goals_plan_suggested">Suggéré : %1$s</string>
+    <string name="forge_goals_plan_every_day">Chaque jour restant compte : %1$s</string>
+    <string name="forge_goals_plan_rest">Jours de repos : %1$s</string>
+    <string name="forge_goals_plan_per_day">Soit %1$s par jour prévu.</string>
 </resources>
