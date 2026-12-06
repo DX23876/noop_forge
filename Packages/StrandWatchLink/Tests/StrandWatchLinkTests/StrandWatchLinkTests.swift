@@ -102,7 +102,9 @@ final class EnvelopeTests: XCTestCase {
 
 final class OutboxTests: XCTestCase {
     func write(_ ml: Double = 250, day: String = "2026-12-06") -> WatchWrite {
-        WatchWrite(day: day, loggedAt: Date(), kind: .hydration(ml: ml))
+        // A whole-second time: JSON keeps seconds as a Double, so a sub-second Date() can come back one
+        // ulp off and break a value comparison (the code itself compares ids, never dates).
+        WatchWrite(day: day, loggedAt: Date(timeIntervalSince1970: 1_796_515_200), kind: .hydration(ml: ml))
     }
 
     func testEnqueueIsIdempotentAndPersists() {
