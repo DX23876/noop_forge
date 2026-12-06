@@ -5339,5 +5339,6 @@
   "Water today": "Agua hoy",
   "+ Cup": "+ Taza",
   "+ Bottle": "+ Botella",
-  "The line is what you need: %@": "La línea es lo que necesitas: %@"
+  "The line is what you need: %@": "La línea es lo que necesitas: %@",
+  "Today's message is in the card at the top.": "El mensaje de hoy está en la tarjeta de arriba."
 }

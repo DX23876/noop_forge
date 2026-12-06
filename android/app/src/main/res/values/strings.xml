@@ -5317,6 +5317,7 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Nothing stands out today.</string>
     <string name="forge_mw_all_seen">All seen for today. The Momentum page keeps them.</string>
+    <string name="forge_mw_on_card">Today\'s message is in the card at the top.</string>
     <string name="forge_momentum_more">%1$d more</string>
     <string name="forge_health_what_works">What works</string>
     <string name="forge_health_what_works_sub">What helps you, what hurts you</string>

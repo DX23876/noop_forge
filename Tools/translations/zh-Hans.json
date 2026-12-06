@@ -5440,5 +5440,6 @@
   "Water today": "今日饮水",
   "+ Cup": "+ 一杯",
   "+ Bottle": "+ 一瓶",
-  "The line is what you need: %@": "这条线是你的需求：%@"
+  "The line is what you need: %@": "这条线是你的需求：%@",
+  "Today's message is in the card at the top.": "今天的消息在顶部的卡片里。"
 }

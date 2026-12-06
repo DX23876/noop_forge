@@ -184,6 +184,41 @@ public struct MomentumMessage: Equatable, Sendable {
     }
 }
 
+extension MomentumMessage {
+    /// The figure a one-line row shows beside the headline: `deltaText`, unless the headline already states the same
+    /// number ("HRV 27% above your baseline" beside "HRV +27%"), so a row never says one figure twice. Numbers are
+    /// compared as written, with a decimal comma read as a point.
+    public var compactDelta: String? {
+        guard let deltaText else { return nil }
+        let figures = Self.figures(in: deltaText)
+        guard !figures.isEmpty else { return deltaText }
+        return figures.isSubset(of: Self.figures(in: headline)) ? nil : deltaText
+    }
+
+    private static func figures(in text: String) -> Set<String> {
+        var out: Set<String> = []
+        var current = ""
+        var pendingSeparator = false
+        func flush() {
+            if !current.isEmpty { out.insert(current) }
+            current = ""
+            pendingSeparator = false
+        }
+        for ch in text {
+            if ch.isASCII, ch.isNumber {
+                if pendingSeparator { current.append("."); pendingSeparator = false }
+                current.append(ch)
+            } else if (ch == "." || ch == ","), !current.isEmpty, !pendingSeparator {
+                pendingSeparator = true
+            } else {
+                flush()
+            }
+        }
+        flush()
+        return out
+    }
+}
+
 /// What the card showed last, and when. Passed IN rather than read from storage so `rank` stays pure;
 /// the app holds it in `@AppStorage` so it survives a relaunch.
 public struct MomentumLastShown: Equatable, Sendable {

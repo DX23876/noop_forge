@@ -5251,6 +5251,7 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Hoje nada se destaca.</string>
     <string name="forge_mw_all_seen">Tudo visto por hoje. A página Momentum guarda-os.</string>
+    <string name="forge_mw_on_card">A mensagem de hoje está no cartão no topo.</string>
     <string name="forge_momentum_more">Mais %1$d</string>
     <string name="forge_health_what_works">O que resulta</string>
     <string name="forge_health_what_works_sub">O que te ajuda e o que te prejudica</string>

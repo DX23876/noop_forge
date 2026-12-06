@@ -1223,7 +1223,7 @@ struct ForgeTodayView: View {
         let guidance = repo.trainingGuidance
         // The suggestion has its own row and the coach speaks under the advice and in the timeline, so neither is
         // listed again among the hints.
-        let feed = momentumStore.messages.filter { !MomentumDoneToday.isDone($0.kind, raw: momentumDoneRaw, day: Repository.logicalDayKey(Date())) }
+        let feed = MomentumDoneToday.open(momentumStore.messages, raw: momentumDoneRaw, day: Repository.logicalDayKey(Date()))
         let top = feed.first
         let hints = currentHints.filter { hint in
             switch hint.source {
@@ -2507,6 +2507,12 @@ enum MomentumDoneToday {
     }
 
     static func isDone(_ kind: MomentumKind, raw: String, day: String) -> Bool { kinds(raw, day: day).contains(kind.rawValue) }
+
+    /// The feed without what was ticked off today, in rank order. Its first message is the one Today's card shows; the
+    /// Momentum tile lists the rest, so both read this one list and never show a message twice.
+    static func open(_ messages: [MomentumMessage], raw: String, day: String) -> [MomentumMessage] {
+        messages.filter { !isDone($0.kind, raw: raw, day: day) }
+    }
 
     static func raw(adding kind: MomentumKind, to raw: String, day: String) -> String {
         day + "\n" + (kinds(raw, day: day) + [kind.rawValue]).joined(separator: ",")

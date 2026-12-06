@@ -1053,20 +1053,28 @@ struct ForgeCoachNoteWidget: View {
     }
 }
 
-/// What matters right now, from the Momentum feed: every current row, each with its own symbol and its headline, so the
-/// tile says at a glance what there is (owner 2026-11-28; until then it showed the first row and "N more"). A row
-/// swiped to the left leaves the tile for today; the Momentum page, which the tile opens, keeps every row in full.
+/// What else Momentum holds today, under the card at the top of Today. The card shows the feed's first open message
+/// with its check mark; the tile lists every other one, each with its own symbol and its headline in full (owner
+/// 2026-11-28: every row, not "N more"; 2026-12-06: not the card's message again). A row swiped to the left leaves the
+/// tile for today; the Momentum page, which the tile opens, keeps every row in full.
 struct ForgeMomentumWidget: View {
     @ObservedObject private var store = MomentumStore.shared
     @AppStorage(MomentumResolver.tileHiddenKey) private var tileHiddenRaw = ""
+    @AppStorage(MomentumDoneToday.key) private var doneRaw = ""
 
     var body: some View {
+        let open = MomentumDoneToday.open(store.messages, raw: doneRaw, day: Repository.logicalDayKey(Date()))
         let hidden = MomentumResolver.snoozedKinds(tileHiddenRaw)
-        let rows = store.messages.filter { !hidden.contains($0.kind.rawValue) }
+        let rest = Array(open.dropFirst())
+        let rows = rest.filter { !hidden.contains($0.kind.rawValue) }
         ForgeWidgetCard(title: String(localized: "Momentum"), route: MoreDestination.momentum) {
             if !rows.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(rows, id: \.kind) { m in
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(rows.enumerated()), id: \.element.kind) { index, m in
+                        if index > 0 {
+                            // Hairlines rather than gaps: the rows read as one list, the marks stay in one column.
+                            Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 44)
+                        }
                         MomentumSwipeToHide(onHide: {
                             withAnimation(.snappy) {
                                 tileHiddenRaw = MomentumResolver.snoozing(m.kind, into: tileHiddenRaw)
@@ -1075,38 +1083,48 @@ struct ForgeMomentumWidget: View {
                             row(m)
                         }
                     }
-                    MomentumSwipeHint()
+                    MomentumSwipeHint().padding(.top, 8)
                 }
-            } else if !store.messages.isEmpty {
-                // Every row put away from the tile today: they are still on the page.
-                Text("All seen for today. The Momentum page keeps them.")
-                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             } else {
-                // "Nothing stands out" is a finding; it is only said once the feed was read with days behind it.
-                // Before that, or with no days at all, the card says which it is (owner, 2026-11-25).
-                Text(store.updatedAt == nil ? "Checking…" : store.recentDays.isEmpty ? "No data yet" : "Nothing stands out today.")
+                Text(emptyLine(open: open, rest: rest))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    /// One row: the kind's symbol on its tone (`MomentumSymbol`, the page's own), the headline, the figure beside it.
+    /// Which quiet it is: everything put away, the one message already on the card, or nothing to say yet.
+    private func emptyLine(open: [MomentumMessage], rest: [MomentumMessage]) -> String {
+        if !rest.isEmpty { return String(localized: "All seen for today. The Momentum page keeps them.") }
+        if !open.isEmpty { return String(localized: "Today's message is in the card at the top.") }
+        if !store.messages.isEmpty { return String(localized: "All seen for today. The Momentum page keeps them.") }
+        // "Nothing stands out" is a finding; it is only said once the feed was read with days behind it.
+        // Before that, or with no days at all, the card says which it is (owner, 2026-11-25).
+        return store.updatedAt == nil ? String(localized: "Checking…")
+            : store.recentDays.isEmpty ? String(localized: "No data yet") : String(localized: "Nothing stands out today.")
+    }
+
+    /// One row: the kind's symbol on its tone (`MomentumSymbol`, the page's own), the headline in full, and its figure
+    /// only where the headline does not already say it (`compactDelta`).
     private func row(_ m: MomentumMessage) -> some View {
         // Momentum's own colour for a row without a verdict; a neutral grey made the symbol look switched off.
         let tint = m.tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: m.tone)
         return HStack(alignment: .center, spacing: 12) {
             TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 32)
+            // The whole width for the headline: with a spacer beside it a long sentence wrapped short of the edge.
             Text(m.headline)
                 .font(.system(.subheadline, weight: .medium))
                 .foregroundStyle(ForgeColor.text)
-                .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if let delta = m.deltaText {
-                Text(delta).font(ForgeFont.caption.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let delta = m.compactDelta {
+                Text(delta)
+                    .font(.system(.footnote, design: .rounded, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(tint)
             }
         }
+        .padding(.vertical, 10)
         .contentShape(Rectangle())
     }
 }

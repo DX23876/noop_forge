@@ -290,9 +290,8 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
                                       stringResource(R.string.forge_hint_weigh_detail), emptySet())
     // The day's message from Momentum leads the card (iOS `momentumSection`); one ticked off today gives way to the next.
     val feed = momentumFeed(0, live)
-    var doneRaw by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(MOMENTUM_DONE_TODAY, "") ?: "") }
-    val doneKinds = doneRaw.split("\n", limit = 2).let { if (it.size == 2 && it[0] == day) it[1].split(",") else emptyList() }
-    val pending = feed.messages.orEmpty().filter { it.kind !in doneKinds }
+    val doneRaw by MomentumDoneToday.state(context)
+    val pending = MomentumDoneToday.open(feed.messages.orEmpty(), doneRaw, day)
     val top = pending.firstOrNull()
     // The message above is not said again below it as a hint.
     // Nor under another key: a notice that says what the message says (the week's missing sessions) is the same fact twice.
@@ -373,11 +372,7 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
         // The size animation lives inside the card: on the card itself it clipped the shadow to a rectangle.
         Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             top?.let { m ->
-                MomentumSection(m, waiting = pending.size - 1, onDone = {
-                    val raw = day + "\n" + (doneKinds + m.kind).joinToString(",")
-                    com.noop.ui.NoopPrefs.of(context).edit().putString(MOMENTUM_DONE_TODAY, raw).apply()
-                    doneRaw = raw
-                })
+                MomentumSection(m, waiting = pending.size - 1, onDone = { MomentumDoneToday.add(context, m.kind, day) })
             }
             // The advice speaks when it decides something; a plain "steady" day is already said by the message above.
             guidance?.takeIf { top == null || it.advice.stance != "steady" }?.let { g ->
@@ -433,8 +428,33 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     }
 }
 
-/** Momentum messages ticked off today, kept with the day (iOS `MomentumDoneToday.key`). */
-private const val MOMENTUM_DONE_TODAY = "forge.today.momentumDone"
+/**
+ * Momentum messages ticked off today with the card's check mark, kept with the day (iOS `MomentumDoneToday`). One state
+ * for the process, so a tick on the card also moves the Momentum tile: the card shows the first open message, the tile
+ * the rest, both from [open].
+ */
+internal object MomentumDoneToday {
+    private const val KEY = "forge.today.momentumDone"
+    private var raw: androidx.compose.runtime.MutableState<String>? = null
+
+    fun state(context: android.content.Context): androidx.compose.runtime.MutableState<String> =
+        raw ?: mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(KEY, "") ?: "").also { raw = it }
+
+    private fun kinds(raw: String, day: String): List<String> =
+        raw.split("\n", limit = 2).let { if (it.size == 2 && it[0] == day) it[1].split(",") else emptyList() }
+
+    fun open(messages: List<com.noop.core.CoreMomentum.Message>, raw: String, day: String): List<com.noop.core.CoreMomentum.Message> {
+        val done = kinds(raw, day)
+        return messages.filter { it.kind !in done }
+    }
+
+    fun add(context: android.content.Context, kind: String, day: String) {
+        val s = state(context)
+        val next = day + "\n" + (kinds(s.value, day) + kind).joinToString(",")
+        s.value = next
+        com.noop.ui.NoopPrefs.of(context).edit().putString(KEY, next).apply()
+    }
+}
 
 private fun topicRes(kind: String): Int = when (kind) {
     "statusOverride" -> R.string.forge_mt_status
