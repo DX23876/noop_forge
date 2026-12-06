@@ -70,7 +70,6 @@ struct WatchPickerPage<Leading: View>: View {
             return content
                 .scaleEffect(1.12 - 0.3 * distance)
                 .opacity(1 - 0.55 * distance)
-                .blur(radius: 0.8 * distance)
         }
     }
 
