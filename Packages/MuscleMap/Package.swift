@@ -16,7 +16,8 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
-        .macOS(.v13)
+        .macOS(.v13),
+        .watchOS(.v10)
     ],
     products: [
         .library(

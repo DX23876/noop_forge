@@ -86,7 +86,7 @@ struct WatchZonesPage: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .scenePadding(.horizontal)
-        .watchCanvas()
+        .watchZoneBackdrop(workout.zone)
         .accessibilityElement(children: .combine)
     }
 }
@@ -156,7 +156,7 @@ struct WatchPacePage: View {
                 .scenePadding(.horizontal)
             }
         }
-        .watchCanvas()
+        .watchZoneBackdrop(workout.zone)
     }
 }
 

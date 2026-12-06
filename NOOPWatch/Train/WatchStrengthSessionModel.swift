@@ -83,6 +83,8 @@ final class WatchStrengthSessionModel {
 
     @ObservationIgnored private let persists: Bool
     @ObservationIgnored private var restAlert: DispatchWorkItem?
+    /// The taps in the last seconds of a rest.
+    @ObservationIgnored private var restCountdown: [DispatchWorkItem] = []
     @ObservationIgnored private var persistItem: DispatchWorkItem?
 
     private static var storeURL: URL {
@@ -175,7 +177,7 @@ final class WatchStrengthSessionModel {
         return definitions[draft.exercises[index].exerciseId]
     }
 
-    /// The fields the card offers for this exercise, the phone's columns plus the set's effort.
+    /// The fields the card offers for this exercise: the phone's columns.
     func fields(forExercise index: Int) -> [Field] {
         guard let draft, draft.exercises.indices.contains(index) else { return [] }
         let exercise = draft.exercises[index]
@@ -184,7 +186,8 @@ final class WatchStrengthSessionModel {
             mode: definition?.mode ?? .weightReps,
             semantics: definition?.loadSemantics ?? exercise.equipmentSnapshot?.loadSemantics,
             unilateral: definition?.isUnilateral ?? false)
-        return inputs.map { Field($0) } + [.rpe]
+        // The set's rating is asked after "Set done", not dialled on the card.
+        return inputs.map { Field($0) }
     }
 
     /// "Set 2", "Warm-up", "Drop set", "Rest-pause": the numbering the phone uses.
@@ -206,6 +209,100 @@ final class WatchStrengthSessionModel {
     func completedCount(ofExercise index: Int) -> Int {
         guard let draft, draft.exercises.indices.contains(index) else { return 0 }
         return draft.exercises[index].sets.filter(\.isCompleted).count
+    }
+
+    /// One set's dot in the logger: its short label and whether it is done.
+    struct SetMark: Equatable {
+        var label: String
+        var done: Bool
+    }
+
+    func setMarks(ofExercise index: Int) -> [SetMark] {
+        guard let draft, draft.exercises.indices.contains(index) else { return [] }
+        let sets = draft.exercises[index].sets
+        return sets.indices.map { i in
+            let label: String
+            switch WorkoutSetLabel.of(i, in: sets) {
+            case .warmup: label = String(localized: "W", comment: "Short mark for a warm-up set")
+            case .dropSet: label = String(localized: "D", comment: "Short mark for a drop set")
+            case .restPause: label = String(localized: "R", comment: "Short mark for a rest-pause set")
+            case .working(let n): label = String(n)
+            }
+            return SetMark(label: label, done: sets[i].isCompleted)
+        }
+    }
+
+    /// The set just marked done, while the watch asks how hard it was. Nil when nothing is asked.
+    private(set) var pendingEffort: Focus?
+
+    /// The rating the phone uses for a set: RPE, RIR, or none at all.
+    var effortScale: TrainingEffortScale? {
+        switch WatchLink.shared.trainingPack?.settings.effortScale ?? "rpe" {
+        case "off": return nil
+        case "rir": return .rir
+        default: return .rpe
+        }
+    }
+
+    func effortRange(_ scale: TrainingEffortScale) -> ClosedRange<Double> { scale == .rpe ? 1...10 : 0...10 }
+    func effortStep(_ scale: TrainingEffortScale) -> Double { scale == .rpe ? 0.5 : 1 }
+    /// Where the rating starts: last time's rating of that set on this scale, else a hard but not maximal set.
+    func effortStart(_ scale: TrainingEffortScale, at focus: Focus) -> Double {
+        if let value = lastTime(focus)?.effort?.converted(to: scale)?.value { return value }
+        return scale == .rpe ? 8 : 2
+    }
+
+    /// Stores the rating of the set the watch asked about and closes the question.
+    func rateEffort(_ value: Double) {
+        guard var d = draft, let focus = pendingEffort, let scale = effortScale,
+              d.exercises.indices.contains(focus.exercise),
+              d.exercises[focus.exercise].sets.indices.contains(focus.set) else { pendingEffort = nil; return }
+        d.exercises[focus.exercise].sets[focus.set].effort = TrainingEffortRating(scale: scale, value: value)
+        touch(&d)
+        draft = d
+        pendingEffort = nil
+        persistNow()
+    }
+
+    func skipEffort() { pendingEffort = nil }
+
+    #if DEBUG
+    /// Demo screenshots: the question after a set.
+    func demoAskEffort(_ focus: Focus) { pendingEffort = focus }
+    #endif
+
+    /// What a rest leads into, so it offers the matching button.
+    enum RestExit: Equatable { case nextSet, nextExercise, startSuperset, endWorkout }
+
+    /// The exercise of the set just marked done (the cursor stays on it through the rest).
+    private var restedExercise: Int? {
+        guard let draft, let id = draft.cursor?.exerciseId else { return nil }
+        return draft.exercises.firstIndex { $0.id == id }
+    }
+
+    var restExit: RestExit {
+        guard let draft, let next = position else { return .endWorkout }
+        let last = restedExercise
+        if last == next.exercise { return .nextSet }
+        if let group = draft.exercises[next.exercise].supersetId,
+           draft.exercises.firstIndex(where: { $0.supersetId == group }) == next.exercise,
+           last.map({ draft.exercises[$0].supersetId != group }) ?? true {
+            return .startSuperset
+        }
+        return .nextExercise
+    }
+
+    /// The next set's numbers, when they are worth a look during the rest: another exercise, or another
+    /// weight or rep count than the set just done. Nil when the next set holds no numbers yet.
+    var nextSetPreview: NativeWorkoutSet? {
+        guard let next = position, let upcoming = set(next),
+              upcoming.weightKg != nil || upcoming.reps != nil || upcoming.durationS != nil else { return nil }
+        guard restExit == .nextSet, let index = restedExercise,
+              let done = draft?.exercises[index].sets.last(where: \.isCompleted) else { return upcoming }
+        let same = done.weightKg == upcoming.weightKg && done.reps == upcoming.reps
+            && done.durationS == upcoming.durationS && done.leftReps == upcoming.leftReps
+            && done.rightReps == upcoming.rightReps
+        return same ? nil : upcoming
     }
 
     var completedSetCount: Int { draft?.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count } ?? 0 }
@@ -338,6 +435,7 @@ final class WatchStrengthSessionModel {
         draft = d
         self.focus = nil
         notice = nil
+        pendingEffort = effortScale == nil ? nil : focus
         WKInterfaceDevice.current().play(.success)
         persistNow()
         scheduleRestAlert()
@@ -519,19 +617,43 @@ final class WatchStrengthSessionModel {
     // MARK: Rest alert
 
     /// A haptic when the rest is over, and the card returns to the next set.
+    /// The rest's end: a strong tap and, with headphones, the next set spoken. Before it, a light tap at
+    /// three, two and one seconds left, so the end is felt coming.
     private func scheduleRestAlert() {
         restAlert?.cancel()
+        restCountdown.forEach { $0.cancel() }
+        restCountdown = []
         guard let timer = activeRest, timer.pausedRemainingSeconds == nil, draft?.state == .active else { return }
         let delay = max(0, timer.endsAtTs - Self.nowTs)
+        for left in 1...3 where delay > left {
+            let tick = DispatchWorkItem { [weak self] in
+                guard let self, self.draft?.timer == timer else { return }
+                WKInterfaceDevice.current().play(.click)
+            }
+            restCountdown.append(tick)
+            DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(delay - left), execute: tick)
+        }
         let item = DispatchWorkItem { [weak self] in
             guard let self, var d = self.draft, d.timer == timer else { return }
             WKInterfaceDevice.current().play(.notification)
             d.timer = nil
             self.draft = d
             self.persistNow()
+            self.speakNextSet()
         }
         restAlert = item
         DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(delay), execute: item)
+    }
+
+    private func speakNextSet() {
+        guard let next = position else {
+            WatchVoiceCoach.shared.say(WatchVoiceCoach.restOver(next: nil, set: nil, pounds: pounds))
+            return
+        }
+        let weight = value(.weight, at: next) ?? (lastTime(next)?.weightKg).map { pounds ? $0 * 2.204_622_6 : $0 }
+        let reps = set(next)?.reps ?? lastTime(next)?.reps
+        WatchVoiceCoach.shared.say(WatchVoiceCoach.restOver(next: title(ofExercise: next.exercise),
+                                                            set: (weight, reps), pounds: pounds))
     }
 
     // MARK: Persistence

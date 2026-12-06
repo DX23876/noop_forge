@@ -267,7 +267,7 @@ struct WatchCardioMetricsPage: View {
                 .disabled(workout.phase != .active)
             }
         }
-        .watchCanvas()
+        .watchZoneBackdrop(workout.zone)
     }
 
     private var heartLine: some View {

@@ -22,6 +22,10 @@ struct ZoomableBodyContainer<Content: View>: View {
     @GestureState private var dragOffset: CGSize = .zero
 
     var body: some View {
+        #if os(watchOS)
+        // No pinch on the watch: the figure is shown whole.
+        content(1, .zero)
+        #else
         let effectiveScale = clampedScale(currentScale * pinchScale)
         let effectiveOffset = CGSize(
             width: currentOffset.width + dragOffset.width,
@@ -66,6 +70,7 @@ struct ZoomableBodyContainer<Content: View>: View {
                     }
                 }
             }
+        #endif
     }
 
     private func clampedScale(_ scale: CGFloat) -> CGFloat {

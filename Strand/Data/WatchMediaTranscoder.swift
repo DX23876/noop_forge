@@ -52,7 +52,8 @@ enum WatchMediaTranscoder {
     static func fileName(for source: Source) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
         let safe = String(source.exerciseId.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })
-        let hash = WatchLinkHash.fnv1a64(Data(source.url.path.utf8))
+        // The suffix names the backdrop rule, so frames cut before it are transcoded and sent again.
+        let hash = WatchLinkHash.fnv1a64(Data((source.url.path + "|backdrop-black-2").utf8))
         return "\(safe.prefix(60))-\(String(format: "%08llx", hash & 0xffff_ffff)).frames"
     }
 
@@ -104,7 +105,7 @@ enum WatchMediaTranscoder {
             let index = Int(Double(j) * Double(count) / Double(picked))
             guard let image = CGImageSourceCreateThumbnailAtIndex(source, min(index, count - 1),
                                                                   thumbnailOptions as CFDictionary),
-                  let jpeg = jpegData(image) else { continue }
+                  let jpeg = jpegData(WatchMediaBackdrop.blackened(image) ?? image) else { continue }
             frames.append(jpeg)
         }
         guard !frames.isEmpty else { return nil }

@@ -12,6 +12,6 @@ let package = Package(
     dependencies: [.package(path: "../StrandTraining")],
     targets: [
         .target(name: "StrandWatchLink", dependencies: ["StrandTraining"]),
-        .testTarget(name: "StrandWatchLinkTests", dependencies: ["StrandWatchLink"]),
+        .testTarget(name: "StrandWatchLinkTests", dependencies: ["StrandWatchLink", "StrandTraining"]),
     ]
 )

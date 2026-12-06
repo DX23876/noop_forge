@@ -74,6 +74,7 @@ struct WatchSportGoalSheet: View {
 /// Taps on the wrist during the session.
 struct WatchSportAlertsSheet: View {
     let sport: WatchCardioSport
+    @State private var voiceOn = WatchVoiceCoach.shared.isEnabled
     private var store: WatchSportOptionsStore { .shared }
 
     var body: some View {
@@ -86,6 +87,8 @@ struct WatchSportAlertsSheet: View {
                 Toggle("Splits", isOn: Binding(get: { options.splitAlerts },
                                                set: { v in store.update(sport.id) { $0.splitAlerts = v } }))
             }
+            Toggle("Voice with headphones", isOn: $voiceOn)
+                .onChange(of: voiceOn) { _, on in WatchVoiceCoach.shared.isEnabled = on }
             Text("A tap when the heart rate moves into another zone, and the time at every kilometre or mile.")
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)

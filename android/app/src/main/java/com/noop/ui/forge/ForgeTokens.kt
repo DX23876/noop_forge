@@ -46,6 +46,8 @@ object ForgeTokens {
         val track = ForgeColor(light = 0x26FFFFFF, dark = 0x26FFFFFF)
         val training = ForgeColor(light = 0xFFA3E635, dark = 0xFFA3E635)
         val weight = ForgeColor(light = 0xFF64D2FF, dark = 0xFF64D2FF)
+        const val actionGap: Float = 12f
+        const val actionHeight: Float = 38f
         const val ringLine: Float = 7f
         const val ringLineSmall: Float = 4f
         const val spacing: Float = 8f

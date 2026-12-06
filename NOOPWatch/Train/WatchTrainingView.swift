@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandAnalytics
 import StrandDesign
 import StrandTraining
 import StrandWatchLink
@@ -212,6 +213,12 @@ struct WatchTrainingView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Exercises"))
+        case .free:
+            NavigationLink { WatchStrengthProgressView() } label: {
+                WatchPickerSideButton(symbol: "chart.line.uptrend.xyaxis")
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Progress"))
         default:
             Color.clear.frame(width: WatchPickerSideButton.size, height: WatchPickerSideButton.size)
         }
@@ -394,6 +401,40 @@ enum WatchTrainingDemo {
             let content = Content.make()
             return AnyView(NavigationStack { WatchStrengthLoggerPage(model: content.strengthModel(resting: true)) }
                 .environment(WatchWorkoutSession.demo()))
+        case "rest-over":
+            let content = Content.make()
+            return AnyView(NavigationStack {
+                WatchStrengthLoggerPage(model: content.strengthModel(resting: true, exerciseDone: true))
+            }.environment(WatchWorkoutSession.demo()))
+        case "set-effort":
+            let content = Content.make()
+            let model = content.strengthModel(resting: true)
+            model.demoAskEffort(.init(exercise: 0, set: 1))
+            return AnyView(NavigationStack { WatchStrengthLoggerPage(model: model) }
+                .environment(WatchWorkoutSession.demo()))
+        case "keypad":
+            return AnyView(NavigationStack {
+                WatchNumberPad(title: "kg", initial: 77.5, allowsDecimal: true, onDone: { _ in })
+            })
+        case "progress":
+            return AnyView(NavigationStack { WatchStrengthProgressView() }.environment(WatchLink.shared))
+        case "exercise-progress":
+            return AnyView(NavigationStack { WatchExerciseProgressView(exerciseId: "exdb:0025") }
+                .environment(WatchLink.shared))
+        case "strength-many":
+            let content = Content.make()
+            return AnyView(NavigationStack {
+                WatchStrengthLoggerPage(model: content.strengthModel(resting: false, many: true))
+            }.environment(WatchWorkoutSession.demo()))
+        case "strength-heavy":
+            let content = Content.make()
+            return AnyView(NavigationStack {
+                WatchStrengthLoggerPage(model: content.strengthModel(resting: false, heavy: true))
+            }.environment(WatchWorkoutSession.demo()))
+        case "instructions":
+            let content = Content.make()
+            guard let definition = content.exercises.first(where: { !$0.instructions.isEmpty }) else { return nil }
+            return AnyView(NavigationStack { WatchExerciseInstructionsView(definition: definition) })
         case "routine":
             let content = Content.make()
             return AnyView(NavigationStack { WatchRoutineDetailView(routine: content.push) }
@@ -523,16 +564,37 @@ enum WatchTrainingDemo {
                                               activityTypeRaw: $0.activityTypeRaw, isOutdoor: $0.isOutdoor,
                                               tracksDistance: $0.tracksDistance)
             }
+            // Eight earlier weeks of push and pull, slowly heavier, so records and progress have a line.
+            let earlier: [NativeWorkout] = (1...8).map { week in
+                let ts = start - week * 7 * 86_400
+                let step = Double(8 - week)
+                return NativeWorkout(
+                    id: UUID(), title: "Push A", startedAt: ts, endedAt: ts + 3_600,
+                    plannedDay: WatchWrite.dayKey(for: Date(timeIntervalSince1970: TimeInterval(ts))),
+                    routineIds: [push.id], exercises: [
+                        done("exdb:0025", [(40, 8), (65 + step * 1.5, 8), (65 + step * 1.5, 7)]),
+                        done("exdb:0314", [(20 + step, 10), (20 + step, 9)]),
+                        done("exdb:0032", [(100 + step * 2.5, 5), (100 + step * 2.5, 5)]),
+                    ], tracker: nil)
+            }
+            let progress = WatchStrengthProgress.build(
+                workouts: [lastPush, lastPull] + earlier, definitions: exercises,
+                exerciseIds: Set(exercises.map(\.id)), now: Date(timeIntervalSince1970: TimeInterval(start + 3 * 86_400)),
+                oneRepMax: LiftMetrics.estimatedOneRepMaxKg)
             let pack = WatchTrainingPack(
                 revision: "", routines: [push, pull, legs], exercises: exercises, history: [lastPush, lastPull],
                 plannedRoutineIds: [push.id],
                 settings: .init(weightUnit: "kg", defaultRestSeconds: 120, autoStartRest: true),
-                cardioSports: sports)
+                cardioSports: sports, progress: progress)
             return Content(pack: pack, exercises: exercises, history: [lastPush, lastPull], push: push)
         }
 
         /// Push A under way: the warm-up and the first bench set done, optionally resting.
-        func strengthModel(resting: Bool) -> WatchStrengthSessionModel {
+        /// With `exerciseDone`, every bench set is done and the rest has just run out, so the next exercise
+        /// is up.
+        /// `heavy` puts 102.5 kg × 12 on the open set, the widest numbers the card has to fit.
+        func strengthModel(resting: Bool, exerciseDone: Bool = false, heavy: Bool = false,
+                           many: Bool = false) -> WatchStrengthSessionModel {
             let defs = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             let now = Int(Date().timeIntervalSince1970)
             var draft = NativeWorkoutEngine.draft(title: push.title, day: WatchWrite.dayKey(for: Date()),
@@ -542,10 +604,24 @@ enum WatchTrainingDemo {
             draft.exercises[0].sets[1].isCompleted = true
             draft.exercises[0].sets[1].weightKg = 80
             draft.cursor = ActiveExerciseCursor(exerciseId: draft.exercises[0].id, setId: draft.exercises[0].sets[2].id)
+            if many {
+                // Nine sets, six done: the dot row has to slide.
+                for _ in 0..<5 { try? NativeWorkoutEngine.appendSet(to: draft.exercises[0].id, in: &draft) }
+                for i in 0..<6 { draft.exercises[0].sets[i].isCompleted = true }
+                draft.cursor = ActiveExerciseCursor(exerciseId: draft.exercises[0].id, setId: draft.exercises[0].sets[6].id)
+            }
+            if heavy {
+                draft.exercises[0].sets[2].weightKg = 102.5
+                draft.exercises[0].sets[2].reps = 12
+            }
+            if exerciseDone {
+                for i in draft.exercises[0].sets.indices { draft.exercises[0].sets[i].isCompleted = true }
+            }
             if resting {
                 draft.timer = WorkoutTimerState(kind: .rest, exerciseId: draft.exercises[0].id,
                                                 setId: draft.exercises[0].sets[1].id,
-                                                startedAtTs: now - 55, endsAtTs: now + 95)
+                                                startedAtTs: exerciseDone ? now - 120 : now - 55,
+                                                endsAtTs: exerciseDone ? now - 1 : now + 95)
             }
             return WatchStrengthSessionModel.demo(draft: draft, definitions: exercises, history: history)
         }

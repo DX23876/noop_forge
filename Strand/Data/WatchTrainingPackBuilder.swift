@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import HealthKit
+import StrandAnalytics
 import StrandCore
 import StrandDesign
 import StrandTraining
@@ -94,11 +95,17 @@ enum WatchTrainingPackBuilder {
             defaultRestSeconds: UserDefaults.standard.object(forKey: TrainingPreferences.defaultRestKey) as? Int
                 ?? TrainingPreferences.defaultRestSeconds,
             // The phone's logger starts the rest timer when a set is completed; the watch follows it.
-            autoStartRest: true)
+            autoStartRest: true,
+            // The watch asks for the same rating after each set as the phone's logger shows.
+            effortScale: TrainingPreferences.effort.rawValue)
 
         let pack = WatchTrainingPack(revision: "", generatedAt: now, routines: routines, exercises: exercises,
                                      history: history, plannedRoutineIds: openIds, settings: settings,
-                                     cardioSports: cardioSports()).stamped()
+                                     cardioSports: cardioSports(),
+                                     // Records and progress over the whole year, by the phone's own estimate.
+                                     progress: WatchStrengthProgress.build(
+                                        workouts: workouts, definitions: catalog, exerciseIds: used, now: now,
+                                        oneRepMax: LiftMetrics.estimatedOneRepMaxKg)).stamped()
         return Output(pack: pack, openToday: openToday, mediaOrder: mediaOrder)
     }
 

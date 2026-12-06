@@ -12,10 +12,13 @@ public struct WatchTrainingPack: Codable, Equatable, Sendable {
         public var weightUnit: String
         public var defaultRestSeconds: Int
         public var autoStartRest: Bool
-        public init(weightUnit: String, defaultRestSeconds: Int, autoStartRest: Bool) {
+        /// How the wearer rates a set on the phone: "rpe", "rir" or "off". Nil from an older phone (RPE).
+        public var effortScale: String?
+        public init(weightUnit: String, defaultRestSeconds: Int, autoStartRest: Bool, effortScale: String? = nil) {
             self.weightUnit = weightUnit
             self.defaultRestSeconds = defaultRestSeconds
             self.autoStartRest = autoStartRest
+            self.effortScale = effortScale
         }
     }
 
@@ -46,10 +49,12 @@ public struct WatchTrainingPack: Codable, Equatable, Sendable {
     public var plannedRoutineIds: [UUID]
     public var settings: Settings
     public var cardioSports: [CardioSport]
+    /// Records, progress and the week's muscles. Nil from a phone that predates them.
+    public var progress: WatchStrengthProgress?
 
     public init(revision: String, generatedAt: Date = Date(), routines: [TrainingRoutine],
                 exercises: [TrainingExercise], history: [NativeWorkout], plannedRoutineIds: [UUID],
-                settings: Settings, cardioSports: [CardioSport]) {
+                settings: Settings, cardioSports: [CardioSport], progress: WatchStrengthProgress? = nil) {
         self.revision = revision
         self.generatedAt = generatedAt
         self.routines = routines
@@ -58,6 +63,7 @@ public struct WatchTrainingPack: Codable, Equatable, Sendable {
         self.plannedRoutineIds = plannedRoutineIds
         self.settings = settings
         self.cardioSports = cardioSports
+        self.progress = progress
     }
 
     /// A content revision: FNV-1a 64 over the encoded pack with revision and time blanked, so the same

@@ -559,6 +559,8 @@ targets:
       - StrandiOSShared/GoalWidgetGlyph.swift
       - StrandiOSShared/HrTrace.swift
       - StrandiOSShared/StressTrace.swift
+      # The catalogue-to-figure muscle mapping, so the watch's muscle map lights what the phone's does.
+      - Strand/Screens/TrainingMuscleMapIds.swift
     info:
       path: NOOPWatch/Info.plist
       properties:
@@ -618,6 +620,7 @@ targets:
       - package: StrandWatchLink
       - package: StrandTraining
       - package: StrandUtterance
+      - package: MuscleMap
       # The complication WidgetKit extension is embedded inside the watch app.
       - target: NOOPWatchComplications
 

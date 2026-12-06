@@ -1,4 +1,5 @@
 import XCTest
+import StrandTraining
 @testable import StrandWatchLink
 
 final class EnvelopeTests: XCTestCase {
@@ -346,5 +347,98 @@ final class SportListTests: XCTestCase {
         XCTAssertTrue(WatchWrite(day: "2026-12-06", loggedAt: t0, kind: .sportList(ids: ["Running"])).isPlausible)
         XCTAssertTrue(WatchWrite(day: "2026-12-06", loggedAt: t0, kind: .sportList(ids: [])).isPlausible)
         XCTAssertFalse(WatchWrite(day: "2026-12-06", loggedAt: t0, kind: .sportList(ids: [""])).isPlausible)
+    }
+}
+
+final class MediaBackdropTests: XCTestCase {
+    /// A 7×7 white image with a red ring (3×3 at the centre) holding one white pixel.
+    private func image() -> [UInt8] {
+        var px = [UInt8](repeating: 255, count: 7 * 7 * 4)
+        for y in 2...4 {
+            for x in 2...4 where !(x == 3 && y == 3) {
+                let i = (y * 7 + x) * 4
+                px[i] = 200; px[i + 1] = 20; px[i + 2] = 20
+            }
+        }
+        return px
+    }
+
+    private func pixel(_ px: [UInt8], _ x: Int, _ y: Int) -> [UInt8] { Array(px[(y * 7 + x) * 4..<(y * 7 + x) * 4 + 3]) }
+
+    func testSurroundingWhiteTurnsBlackAndFigureStays() {
+        var px = image()
+        WatchMediaBackdrop.blackenBackground(rgba: &px, width: 7, height: 7)
+        XCTAssertEqual(pixel(px, 0, 0), [0, 0, 0])
+        XCTAssertEqual(pixel(px, 6, 3), [0, 0, 0])
+        XCTAssertEqual(pixel(px, 1, 1), [0, 0, 0])
+        XCTAssertEqual(pixel(px, 2, 2), [200, 20, 20])
+        // A one-pixel speck inside the figure is too small to be paper: it stays.
+        XCTAssertEqual(pixel(px, 3, 3), [255, 255, 255])
+    }
+
+    func testEnclosedPaperPocketTurnsBlackAndShadedWhiteStays() {
+        // 20×20 white, a red frame from 2 to 17 enclosing white; inside, a 4×4 shaded (235) patch walled
+        // off by red from the paper pocket.
+        let n = 20
+        var px = [UInt8](repeating: 255, count: n * n * 4)
+        func paint(_ x: Int, _ y: Int, _ c: [UInt8]) { let i = (y * n + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2] }
+        for i in 2...17 { for c in [(i, 2), (i, 17), (2, i), (17, i)] { paint(c.0, c.1, [200, 20, 20]) } }
+        for i in 4...9 { for c in [(i, 4), (i, 9), (4, i), (9, i)] { paint(c.0, c.1, [200, 20, 20]) } }
+        for y in 5...8 { for x in 5...8 { paint(x, y, [235, 235, 235]) } }
+        WatchMediaBackdrop.blackenBackground(rgba: &px, width: n, height: n)
+        func at(_ x: Int, _ y: Int) -> [UInt8] { Array(px[(y * n + x) * 4..<(y * n + x) * 4 + 3]) }
+        XCTAssertEqual(at(0, 0), [0, 0, 0])
+        XCTAssertEqual(at(13, 13), [0, 0, 0])
+        XCTAssertEqual(at(6, 6), [235, 235, 235])
+    }
+
+    func testLightFringeIsDarkened() {
+        var px = [UInt8](repeating: 255, count: 3 * 1 * 4)
+        // A light grey pixel between white and a dark one: fringe.
+        px[4] = 200; px[5] = 200; px[6] = 200
+        px[8] = 10; px[9] = 10; px[10] = 10
+        WatchMediaBackdrop.blackenBackground(rgba: &px, width: 3, height: 1)
+        XCTAssertEqual(Array(px[0..<3]), [0, 0, 0])
+        XCTAssertLessThan(px[4], 200)
+        XCTAssertEqual(Array(px[8..<11]), [10, 10, 10])
+    }
+
+    func testImageWithoutWhiteBorderIsUntouched() {
+        var px = [UInt8](repeating: 40, count: 4 * 4 * 4)
+        let before = px
+        WatchMediaBackdrop.blackenBackground(rgba: &px, width: 4, height: 4)
+        XCTAssertEqual(px, before)
+    }
+}
+
+final class StrengthProgressTests: XCTestCase {
+    private func workout(_ day: Int, _ sets: [(Double, Int)], done: Bool = true) -> NativeWorkout {
+        let ts = 1_760_000_000 + day * 86_400
+        return NativeWorkout(
+            id: UUID(), title: "Push", startedAt: ts, endedAt: ts + 3_600, plannedDay: "", routineIds: [],
+            exercises: [NativeWorkoutExercise(exerciseId: "bench", sets: sets.enumerated().map { i, s in
+                NativeWorkoutSet(index: i, weightKg: s.0, reps: s.1, isCompleted: done)
+            })], tracker: nil)
+    }
+
+    func testRecordsAndPointsFollowTheWorkouts() {
+        let epley: (Double?, Int?) -> Double? = { w, r in
+            guard let w, let r, r > 0 else { return nil }
+            return r == 1 ? w : w * (1 + Double(r) / 30)
+        }
+        let p = WatchStrengthProgress.build(
+            workouts: [workout(7, [(80, 5), (80, 5)]), workout(0, [(70, 10)]), workout(14, [(60, 1)], done: false)],
+            definitions: [], exerciseIds: ["bench"], now: Date(timeIntervalSince1970: 1_760_000_000 + 30 * 86_400),
+            oneRepMax: epley)
+        let bench = try! XCTUnwrap(p.exercise("bench"))
+        // The unfinished workout counts for nothing; points are oldest first.
+        XCTAssertEqual(bench.sessions, 2)
+        XCTAssertEqual(bench.points.map(\.topWeightKg), [70, 80])
+        XCTAssertEqual(bench.heaviest?.value, 80)
+        XCTAssertEqual(bench.heaviest?.reps, 5)
+        XCTAssertEqual(bench.mostReps?.value, 10)
+        XCTAssertEqual(bench.mostVolume?.value, 800)
+        XCTAssertEqual(bench.bestE1RM?.value ?? 0, 93.333, accuracy: 0.01)
+        XCTAssertNil(p.exercise("squat"))
     }
 }

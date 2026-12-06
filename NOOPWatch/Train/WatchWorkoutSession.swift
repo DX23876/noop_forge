@@ -677,6 +677,7 @@ final class WatchWorkoutSession: NSObject {
         if let newZone, let zone, newZone != zone, descriptor?.purpose == .cardio,
            options.showsZones, options.zoneAlerts {
             WKInterfaceDevice.current().play(newZone > zone ? .directionUp : .directionDown)
+            WatchVoiceCoach.shared.say(WatchVoiceCoach.zone(newZone))
         }
         zone = newZone
     }
@@ -716,6 +717,8 @@ final class WatchWorkoutSession: NSObject {
         if options.splitAlerts, let last = splits.last {
             announcedSplit = last
             WKInterfaceDevice.current().play(.notification)
+            WatchVoiceCoach.shared.say(WatchVoiceCoach.split(index: last.index, duration: last.duration,
+                                                             miles: WatchTrainFormat.usesMiles))
         }
     }
 }
