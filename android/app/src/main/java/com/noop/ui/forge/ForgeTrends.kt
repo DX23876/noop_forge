@@ -164,15 +164,32 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
             ?: stringResource(R.string.forge_tr_all_history)
         val tall = width != ForgeWidth.Compact
-        RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
-                  colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+        // iOS `scoreCard`: one chart with Charge, Effort and Rest as tabs.
+        var scoreName by rememberSaveable { mutableStateOf("Charge") }
+        Row(Modifier.fillMaxWidth().background(colors.heroFill, RoundedCornerShape(percent = 50)).padding(3.dp)) {
+            listOf("Charge" to R.string.forge_charge, "Effort" to R.string.forge_effort, "Rest" to R.string.forge_rest).forEach { (n, res) ->
+                val sel = n == scoreName
+                Box(Modifier.weight(1f).height(36.dp)
+                        .background(if (sel) colors.surfaceTop else Color.Transparent, RoundedCornerShape(percent = 50))
+                        .clickable(role = Role.Tab) { scoreName = n },
+                    contentAlignment = Alignment.Center) {
+                    Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
+                }
+            }
+        }
+        when (scoreName) {
+            "Effort" -> RangeCard(stringResource(R.string.forge_effort), subtitle, "", window(CoreRead.Metric.Effort), range, today,
+                                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat)
+            "Rest" -> RangeCard(stringResource(R.string.forge_rest), subtitle, "", window(CoreRead.Metric.Rest), range, today,
+                                colors.rest, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+            else -> RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
+                              colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+        }
         SectionHeader(stringResource(R.string.forge_tr_daily_signals))
         RangeCard(stringResource(R.string.forge_tr_hrv), subtitle, stringResource(R.string.forge_unit_ms),
                   window(CoreRead.Metric.Hrv), range, today, colors.accent, higherIsBetter = true, tall = tall)
         RangeCard(stringResource(R.string.forge_tr_rhr), subtitle, stringResource(R.string.forge_unit_bpm),
                   window(CoreRead.Metric.RestingHr), range, today, colors.heart, higherIsBetter = false, tall = tall)
-        RangeCard(stringResource(R.string.forge_effort), subtitle, "", window(CoreRead.Metric.Effort), range, today,
-                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat)
         LargeRow(Icons.Rounded.BarChart, ForgeTokens.Color.systemOrange.resolve(),
                  stringResource(R.string.forge_tr_training_history), stringResource(R.string.forge_tr_training_history_sub)) {
             history = true
