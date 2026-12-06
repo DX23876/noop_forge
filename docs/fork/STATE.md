@@ -27,7 +27,7 @@ Last updated: 2026-12-06
 | 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | done 2026-12-06: a, b and c merged (40 fixes, migration v98); #14 sleep window reclip held back for its Android twin |
 | 3 | iOS redesign finish: Journal, You page strap runtime, heart duplicates, Apple Health page | done on iOS 2026-12-06 except the ten You page pictures (owner delivers); Trends, Goals, Today and Yesterday gaps are Android-side, see package 4 |
 | T | App copy since 13.0.0 plus `COPY_GUIDE.md` | done 2026-12-06: guide, plural gate green, copy fixes, journal strings in nine languages |
-| C1 | iOS simulator build on real data, photo round | done 2026-12-06 on the 11-28 store: You page tiles opened nothing, Trends lead line disagreed, Apple Health decimals and German zip wording, vitals headline hyphenation; all fixed (26752f7f2), second look in C2 |
+| C1 | iOS simulator build on real data, photo round | done 2026-12-06 on the 11-28 store: You page tiles opened nothing, Trends lead line disagreed, Apple Health decimals and German zip wording, vitals headline hyphenation; all fixed (98482df5d), second look in C2 |
 | 4 | Android to the same state: journal head, Health Connect disconnect, You page ring and runtime, Trends summary through the core (JNI), Goals series tiles, week columns and period detail, Yesterday sheet, Today caption and glass; route extra and `Tools/parity_shots.sh`, one comparison round | open |
 | C2 | Second photo round on both platforms | open |
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
@@ -38,11 +38,9 @@ Last updated: 2026-12-06
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android
   devices. The owner has no Android device; testers confirm.
-- `Tools/test_singular_blind_strings.py` and `i18n_audit --ci origin/main` green (4db266c9f).
+- `Tools/test_singular_blind_strings.py` and `i18n_audit --ci origin/main` green (2ead81d36).
 - Parity debt (`check_platform_parity.py --debt --since origin/main`): Health Connect disconnect, You page ring
   and runtime, journal head. Closed in package 4.
-- One unpushed commit message (acd691b54) names another app as the design source; rewording it needs a history
-  rewrite of the branch, the owner decides.
 - App-target Swift is compiled locally only (newer Xcode than the workflows pin), see `AGENT_RULES.md`.
 
 ## Open decisions for the owner
