@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SettingsInputAntenna
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -223,6 +224,7 @@ fun DataSourcesScreen(vm: AppViewModel) {
     var hcNote by remember { mutableStateOf<String?>(null) }
     // ah-delete (#616): drives the "Remove Apple Health imported data" confirm dialog.
     var confirmDeleteApple by remember { mutableStateOf(false) }
+    var confirmDisconnectHc by remember { mutableStateOf(false) }
 
     /**
      * Run an importer off the main thread, refresh the counts, then toast the result.
@@ -892,6 +894,15 @@ fun DataSourcesScreen(vm: AppViewModel) {
                         )
                     }
                 }
+                // Disconnecting on its own, as iOS's Apple Health page: reading and writing stop at once and the
+                // permissions go back; what is stored stays. A confirm dialog gates it.
+                BackupButton(
+                    label = stringResource(R.string.forge_hc_disconnect),
+                    icon = Icons.Filled.LinkOff,
+                    enabled = !busy,
+                    destructive = true,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { confirmDisconnectHc = true }
             } else {
                 RoadmapNote("Health Connect isn't set up on this device. Install it from Google Play, then return here to import.")
             }
@@ -1151,6 +1162,31 @@ fun DataSourcesScreen(vm: AppViewModel) {
     // ah-delete (#616): strongly-worded confirm before purging the "apple-health" source. On confirm,
     // deletes every Apple-Health-sourced row (deviceId-keyed tables) in one transaction via the registry,
     // re-counts so the card flips back to "Nothing imported", and toasts the result.
+    if (confirmDisconnectHc) {
+        AlertDialog(
+            onDismissRequest = { confirmDisconnectHc = false },
+            containerColor = Palette.surfaceOverlay,
+            title = { Text(stringResource(R.string.forge_hc_disconnect_title), style = NoopType.title2, color = Palette.textPrimary) },
+            text = { Text(stringResource(R.string.forge_hc_disconnect_body), style = NoopType.subhead, color = Palette.textSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDisconnectHc = false
+                    scope.launch {
+                        val revoked = vm.disconnectHealthConnect()
+                        Toast.makeText(context, context.getString(
+                            if (revoked) R.string.forge_hc_disconnected else R.string.forge_hc_disconnect_partial),
+                            Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(uiString(R.string.l10n_coach_screen_disconnect_ed28e068), color = Palette.statusCritical) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDisconnectHc = false }) {
+                    Text(uiString(R.string.l10n_data_sources_screen_cancel_77dfd213), color = Palette.textSecondary)
+                }
+            },
+        )
+    }
+
     if (confirmDeleteApple) {
         AlertDialog(
             onDismissRequest = { confirmDeleteApple = false },

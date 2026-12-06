@@ -3193,6 +3193,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         NoopPrefs.setHcSyncHours(appContext, hours)
     }
 
+    /** Disconnect Health Connect on its own, as iOS's "Disconnect Apple Health": stop reading and writing at once and
+     *  give the permissions back, so nothing resumes at the next launch. Nothing stored is deleted, in NOOP or in Health
+     *  Connect; connecting again asks for the permissions anew. Returns false when Android refused the revoke. */
+    suspend fun disconnectHealthConnect(): Boolean {
+        setHcAutoSync(false)
+        setHcWriteback(false)
+        return withContext(Dispatchers.IO) {
+            runCatching { HealthConnectClient.getOrCreate(appContext).permissionController.revokeAllPermissions() }.isSuccess
+        }
+    }
+
     /** Flip Health Connect writeback (computed metrics → HC). Persists; the UI requests the write
      *  permissions and kicks the first write via [writebackHealthConnectNow]. While on, every 15-min
      *  recompute re-writes (idempotent — clientRecordId upserts). Default OFF. */
