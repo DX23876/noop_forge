@@ -449,20 +449,36 @@ extension Dictionary where Key == String, Value == String {
         return nil
     }
 
-    /// Parse a cell as a `Double`, tolerating thousands separators and stray
-    /// units accidentally left in the cell.
+    /// Parse a cell as a `Double`, tolerating thousands separators, decimal commas and stray
+    /// units accidentally left in the cell. Only a finite number counts: "nan", "inf" and an
+    /// overflowing "1e999" are not readings.
     func double(_ keys: String...) -> Double? {
         for k in keys {
             if let v = self[k] {
                 let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
                 if t.isEmpty { continue }
-                if let d = Double(t) { return d }
-                // Tolerate values like "1,234" or "62 ms".
-                let cleaned = t
-                    .replacingOccurrences(of: ",", with: "")
-                    .components(separatedBy: CharacterSet(charactersIn: "0123456789.+-eE").inverted)
+                if let d = Double(t) {
+                    if d.isFinite { return d }
+                    continue
+                }
+                // Tolerate values like "1,234", "62,5 kg" or "62 ms".
+                let numeric = t
+                    .components(separatedBy: CharacterSet(charactersIn: "0123456789.,+-eE").inverted)
                     .joined()
-                if let d = Double(cleaned) { return d }
+                if numeric.contains(",") {
+                    // A comma is a decimal comma ("2,5", "0,500") unless it groups thousands
+                    // ("1,234", "1,980.0"), the same grammar the lab import reads by.
+                    if let d = LabMarkerCsvImport.numberToken(numeric) { return d }
+                    // "1.234,5": dots group thousands, the comma is the decimal.
+                    if let comma = numeric.lastIndex(of: ","),
+                       !numeric[comma...].contains("."), numeric[..<comma].contains(".") {
+                        let european = numeric.replacingOccurrences(of: ".", with: "")
+                            .replacingOccurrences(of: ",", with: ".")
+                        if let d = Double(european), d.isFinite { return d }
+                    }
+                }
+                let cleaned = numeric.replacingOccurrences(of: ",", with: "")
+                if let d = Double(cleaned), d.isFinite { return d }
             }
         }
         return nil
