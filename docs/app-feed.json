@@ -1,43 +1,43 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 12,
+    "reported": 3,
     "working": 0
   },
   "decided": [],
   "fixed": [
     {
-      "closed": "2026-11-26",
-      "n": 49,
+      "closed": "2026-12-06",
+      "n": 71,
       "status": "fixed",
-      "title": "Nap algorithm"
+      "title": "German translation of the recovery baseline reset says \"Charge\" instead of \"Recovery\""
     },
     {
-      "closed": "2026-11-21",
-      "n": 42,
+      "closed": "2026-12-06",
+      "n": 68,
       "status": "fixed",
-      "title": "Sync, sleep and visual issue"
+      "title": "Test Centre screens show untranslated and inconsistent text in non-English locales"
     },
     {
-      "closed": "2026-11-20",
-      "n": 53,
+      "closed": "2026-12-06",
+      "n": 67,
       "status": "fixed",
-      "title": "Android: endless history-sync loop, stale active id after a WHOOP merge, OOM in the strap-log export"
+      "title": "Sleep duration editing does not \"stick\" / recalculate"
     },
     {
-      "closed": "2026-11-20",
-      "n": 52,
+      "closed": "2026-12-06",
+      "n": 66,
       "status": "fixed",
-      "title": "Muscle analytics: Strength tab colours no muscle although the list shows clear trends"
+      "title": "German workout start sheet: untranslated section headings and malformed sport labels"
     },
     {
-      "closed": "2026-11-20",
-      "n": 51,
+      "closed": "2026-12-06",
+      "n": 65,
       "status": "fixed",
-      "title": "Native training sessions show no HR / Effort in workout lists (grey on Today)"
+      "title": "Android 13.0.0: German localization lost in merge — 2x2 widget shows RUHE / GEBÜHR / ANSTRENGUNG"
     }
   ],
-  "generated": "2026-12-05T14:39:09Z",
+  "generated": "2026-12-06T20:34:44Z",
   "issues": [
     {
       "n": 91,
@@ -56,60 +56,6 @@
       "opened": "2026-12-04",
       "status": "reported",
       "title": "App crashes when it boots"
-    },
-    {
-      "n": 71,
-      "opened": "2026-12-01",
-      "status": "reported",
-      "title": "German translation of the recovery baseline reset says \"Charge\" instead of \"Recovery\""
-    },
-    {
-      "n": 68,
-      "opened": "2026-11-30",
-      "status": "reported",
-      "title": "Test Centre screens show untranslated and inconsistent text in non-English locales"
-    },
-    {
-      "n": 67,
-      "opened": "2026-11-30",
-      "status": "reported",
-      "title": "Sleep duration editing does not \"stick\" / recalculate"
-    },
-    {
-      "n": 66,
-      "opened": "2026-11-29",
-      "status": "reported",
-      "title": "German workout start sheet: untranslated section headings and malformed sport labels"
-    },
-    {
-      "n": 65,
-      "opened": "2026-11-29",
-      "status": "reported",
-      "title": "Android 13.0.0: German localization lost in merge — 2x2 widget shows RUHE / GEBÜHR / ANSTRENGUNG"
-    },
-    {
-      "n": 63,
-      "opened": "2026-11-29",
-      "status": "reported",
-      "title": "Android: Steps tile shows yesterday's count before the first Health Connect sync of a new day"
-    },
-    {
-      "n": 62,
-      "opened": "2026-11-29",
-      "status": "reported",
-      "title": "Android: Last-workout tile shows raw sport key instead of localized name"
-    },
-    {
-      "n": 61,
-      "opened": "2026-11-27",
-      "status": "reported",
-      "title": "Today Steps tile shows 0 with \"Health Connect\" selected while the steps detail shows the phone's count"
-    },
-    {
-      "n": 60,
-      "opened": "2026-11-27",
-      "status": "reported",
-      "title": "Automatic sleep detection records evening couch sitting as a nap after 20:00"
     }
   ],
   "schema": 1,
