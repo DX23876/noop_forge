@@ -24,10 +24,10 @@ Last updated: 2026-12-06
 | 0 | Save unsaved work, free disk space | done 2026-12-06 |
 | R | Working rules, model choice, platform parity gate, autonomy table, this file | done 2026-12-06 |
 | 1 | Merge the open fixes (live heart-rate banner, Android 45 s re-ask, crash report and Health Connect brake, large heap, Aura import, Apple Health steps and disconnect, Imperial units check, whole-day heart card check) and review PR #92 | done 2026-12-06 (PR #92 merged with rome6's commit) |
-| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | a and b merged 2026-12-06 (20 fixes, migration v98); c done, merged after the C1 build |
+| 2 | Core findings from the 2026-11-30 search (confirmed, plausible with real effect, all import crashes); #84 answered as a proposal instead | done 2026-12-06: a, b and c merged (40 fixes, migration v98); #14 sleep window reclip held back for its Android twin |
 | 3 | iOS redesign finish: Journal, You page strap runtime, heart duplicates, Apple Health page | done on iOS 2026-12-06 except the ten You page pictures (owner delivers); Trends, Goals, Today and Yesterday gaps are Android-side, see package 4 |
-| T | App copy since 13.0.0 plus `COPY_GUIDE.md` | guide written, plural gate green; review of the 672 new iOS lines running |
-| C1 | iOS simulator build on real data, photo round | open |
+| T | App copy since 13.0.0 plus `COPY_GUIDE.md` | done 2026-12-06: guide, plural gate green, copy fixes, journal strings in nine languages |
+| C1 | iOS simulator build on real data, photo round | done 2026-12-06 on the 11-28 store: You page tiles opened nothing, Trends lead line disagreed, Apple Health decimals and German zip wording, vitals headline hyphenation; all fixed (26752f7f2), second look in C2 |
 | 4 | Android to the same state: journal head, Health Connect disconnect, You page ring and runtime, Trends summary through the core (JNI), Goals series tiles, week columns and period detail, Yesterday sheet, Today caption and glass; route extra and `Tools/parity_shots.sh`, one comparison round | open |
 | C2 | Second photo round on both platforms | open |
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
@@ -38,8 +38,7 @@ Last updated: 2026-12-06
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android
   devices. The owner has no Android device; testers confirm.
-- `Tools/test_singular_blind_strings.py` green again (bcc992067). `i18n_audit --ci` still lists the new journal
-  lines: their catalog keys come from the C1 build.
+- `Tools/test_singular_blind_strings.py` and `i18n_audit --ci origin/main` green (4db266c9f).
 - Parity debt (`check_platform_parity.py --debt --since origin/main`): Health Connect disconnect, You page ring
   and runtime, journal head. Closed in package 4.
 - One unpushed commit message (acd691b54) names another app as the design source; rewording it needs a history
