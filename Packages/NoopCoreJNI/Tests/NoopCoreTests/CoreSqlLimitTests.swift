@@ -1,5 +1,6 @@
 import GRDB
 import XCTest
+import WhoopStore
 @testable import NoopCore
 
 /// The ceiling on one `sql.query` answer (`CoreSql.maxRows`, `CoreSql.maxValueBytes`).
@@ -34,5 +35,21 @@ final class CoreSqlLimitTests: XCTestCase {
         XCTAssertLessThan(dayOfSeconds * bytesPerRow, CoreSql.maxValueBytes)
         // And the host's own largest limit still fits, so the ceiling only catches what no screen asks for.
         XCTAssertLessThan(200_000 * bytesPerRow, CoreSql.maxValueBytes)
+    }
+
+    /// Room answers an insert with the new row's id; an UPDATE or DELETE inserts no row, so its answer must not
+    /// repeat the id of the last row some earlier statement inserted.
+    func testOnlyAnInsertAnswersWithARowid() async throws {
+        let store = try await WhoopStore.inMemory()
+        let answer = await CoreSql.exec(["statements": [
+            ["sql": "INSERT INTO hrSample (deviceId, ts, bpm) VALUES (?, ?, ?)", "args": ["d", 1, 60]],
+            ["sql": "UPDATE hrSample SET bpm = ? WHERE ts = ?", "args": [61, 1]],
+            ["sql": "DELETE FROM hrSample WHERE ts = ?", "args": [1]],
+        ]], in: store.registryWriter)
+        let object = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any], answer)
+        XCTAssertEqual(object["changes"] as? [Int], [1, 1, 1])
+        let rowids = try XCTUnwrap(object["rowids"] as? [Int64], answer)
+        XCTAssertGreaterThan(rowids[0], 0)
+        XCTAssertEqual(Array(rowids.dropFirst()), [-1, -1])
     }
 }
