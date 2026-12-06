@@ -149,9 +149,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
         }
         // The profile photo opens the You page, as on iOS; Settings is its quiet row at the foot.
         if (settingsOpen && ForgeDesign.preview) {
-            ForgeOverlayPage(onDismiss = { settingsOpen = false }) {
-                ForgeYouPage(viewModel, onClose = { settingsOpen = false })
-            }
+            ForgeYouPage(viewModel, onClose = { settingsOpen = false },
+                         onSearch = { settingsOpen = false; ForgeDesign.focusSearch = true; moreOpen = true })
         }
         // In the new design the coach sits in each main page's header and opens as a sheet, as on iOS; the floating
         // button is for the shipped tabs.

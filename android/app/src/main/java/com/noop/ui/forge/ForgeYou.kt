@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -60,9 +62,10 @@ import com.noop.ui.ProfileStore
  * not repeated here, so no screen has two homes. Every tile opens a page Android already has.
  */
 @Composable
-internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit) {
+internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit, onSearch: (() -> Unit)? = null) {
     val context = LocalContext.current
-    val colors = Forge.colors
+    // The pages this one opens are siblings of its own overlay, not children of it: the overlay host draws only the
+    // top page, so a page opened from inside this one would take this one out of the composition and close itself.
     val more = rememberMoreNavigator()
     var settings by rememberSaveable { mutableStateOf(false) }
     var profile by rememberSaveable { mutableStateOf(false) }
@@ -70,22 +73,42 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit) {
     // Read again whenever a page closes, so a photo or name changed in Settings shows at once.
     remember(settings, profile) { ProfileStore.from(context).name }
 
+    ForgeOverlayPage(onDismiss = onClose) {
+        YouContent(onClose, onProfile = { profile = true }, onSettings = { settings = true },
+                   onBadges = { badges = true }, onOpen = { more.push(MoreRoute.Dest(it)) })
+    }
+    MoreOverlay(more, viewModel, onOpenSettings = { settings = true })
+    if (settings) ForgeOverlayPage(onDismiss = { settings = false }) {
+        ForgeSettings(viewModel, onClose = { settings = false },
+                      onSearch = onSearch?.let { search -> { settings = false; search() } })
+    }
+    if (profile) ForgeOverlayPage(onDismiss = { profile = false }) {
+        ForgeSettings(viewModel, onClose = { profile = false }, initialPage = ForgeSettingsPage.Profile)
+    }
+    if (badges) ForgeOverlayPage(onDismiss = { badges = false }) {
+        ForgeSceneBackdrop(ForgeBackdrop.Canvas) { ForgeGoalsPage(onBack = { badges = false }, initialPage = "badges") }
+    }
+}
+
+@Composable
+private fun YouContent(onClose: () -> Unit, onProfile: () -> Unit, onSettings: () -> Unit, onBadges: () -> Unit,
+                       onOpen: (MoreDest) -> Unit) {
+    val colors = Forge.colors
     ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
-        androidx.activity.compose.BackHandler(enabled = more.stack.isEmpty() && !settings && !profile && !badges) { onClose() }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
                    .padding(horizontal = ForgeMetrics.screenPadding, vertical = ForgeMetrics.space2),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
             YouTitleRow(onClose)
             // The photo large, so the page reads as the person's own; a tap opens the profile.
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { profile = true },
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onProfile),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
                 ProfileAvatar(64.dp)
                 Text(stringResource(R.string.forge_you_profile), style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
                      color = colors.text, modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                YouTile(YouItem.Journal, tall = true, Modifier.weight(1f)) { more.push(MoreRoute.Dest(MoreDest.Journal)) }
-                YouTile(YouItem.Goals, tall = true, Modifier.weight(1f)) { more.push(MoreRoute.Dest(MoreDest.Goals)) }
+                YouTile(YouItem.Journal, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Journal) }
+                YouTile(YouItem.Goals, tall = true, Modifier.weight(1f)) { onOpen(MoreDest.Goals) }
             }
             // Everything else in one quiet grid, so the whole page fits one screen: progress first, then the records,
             // then the tools.
@@ -93,13 +116,13 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     rowItems.forEach { item ->
                         YouTile(item, tall = false, Modifier.weight(1f)) {
-                            if (item == YouItem.Badges) badges = true else more.push(MoreRoute.Dest(item.dest!!))
+                            if (item == YouItem.Badges) onBadges() else onOpen(item.dest!!)
                         }
                     }
                 }
             }
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(colors.surface.copy(alpha = 0.72f))
-                    .clickable(role = Role.Button) { settings = true }.padding(horizontal = ForgeMetrics.space4, vertical = 14.dp),
+                    .clickable(role = Role.Button, onClick = onSettings).padding(horizontal = ForgeMetrics.space4, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Icon(Icons.Rounded.Settings, null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.nav_settings), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
@@ -107,16 +130,6 @@ internal fun ForgeYouPage(viewModel: AppViewModel, onClose: () -> Unit) {
             }
             Spacer(Modifier.size(ForgeMetrics.space4))
         }
-    }
-    MoreOverlay(more, viewModel, onOpenSettings = { settings = true })
-    if (settings) ForgeOverlayPage(onDismiss = { settings = false }) {
-        ForgeSettings(viewModel, onClose = { settings = false })
-    }
-    if (profile) ForgeOverlayPage(onDismiss = { profile = false }) {
-        ForgeSettings(viewModel, onClose = { profile = false }, initialPage = ForgeSettingsPage.Profile)
-    }
-    if (badges) ForgeOverlayPage(onDismiss = { badges = false }) {
-        ForgeSceneBackdrop(ForgeBackdrop.Canvas) { ForgeGoalsPage(onBack = { badges = false }, initialPage = "badges") }
     }
 }
 
@@ -190,10 +203,10 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
                 }
             }
         } else {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = ForgeMetrics.space4),
+            Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = ForgeMetrics.space4),
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(item.icon, null, tint = tint, modifier = Modifier.size(36.dp))
-                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
+                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
                      color = colors.text, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
             }
         }
