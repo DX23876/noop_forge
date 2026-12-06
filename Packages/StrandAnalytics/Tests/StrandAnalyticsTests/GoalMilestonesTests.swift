@@ -132,6 +132,20 @@ final class GoalMilestonesTests: XCTestCase {
         XCTAssertEqual(c.verdict, .onCourse)
     }
 
+    /// A 14-day window holds at most 14 days of readings, so its fit must not demand more than that:
+    /// one weigh-in a day across exactly the last 14 days yields a rate.
+    func testAFourteenDayWindowYieldsARateFromFourteenDailyReadings() {
+        let now = date(60)
+        let s = series(from: 95.0, perDay: -0.2, days: 14, endingAt: now)
+        let rate = GoalMilestones.observedRatePerDay(series: s, now: now, windowDays: 14)
+        XCTAssertEqual(try XCTUnwrap(rate), -0.2, accuracy: 0.001)
+        // Thirteen days of readings are still too few.
+        let short = series(from: 95.0, perDay: -0.2, days: 13, endingAt: now)
+        XCTAssertNil(GoalMilestones.observedRatePerDay(series: short, now: now, windowDays: 14))
+        // The longer windows keep the full two weeks of history as their floor.
+        XCTAssertNil(GoalMilestones.observedRatePerDay(series: s, now: now, windowDays: 28))
+    }
+
     func testRateFitRecoversAKnownSlope() {
         let now = date(60)
         let s = series(from: 95.0, perDay: -0.2, days: 30, endingAt: now)
