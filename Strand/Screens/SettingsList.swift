@@ -3,7 +3,6 @@ import StrandDesign
 
 /// The building blocks of the new design's Settings: large round cards whose rows are a dark symbol tile, a
 /// name with its info symbol directly behind it and the control at the end. No explanation sits on the page.
-/// The look follows the Settings of the Aura fork (gdorgian/aura); the code is NOOP Forge's own.
 enum SettingsListMetrics {
     static let tile: CGFloat = 30
     static let gap: CGFloat = 13

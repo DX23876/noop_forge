@@ -49,7 +49,7 @@ public enum StrandFont {
 
     /// The one figure a detail screen exists for. A step above `title1` and monospaced, for the
     /// single number a screen is opened to read — not for headings, which `title1` still owns.
-    /// The new design sets it light, as Aura's figures are: the one large number on the page, large rather than heavy.
+    /// The new design sets it light: the one large number on the page, large rather than heavy.
     public static var heroNumber: Font { NoopVisualStyle.skin == .forge ? Font.system(.largeTitle, design: .rounded).weight(.light).monospacedDigit() : Font.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit() }
 
     /// Native rounded secondary title. The new design sets section headings one step down, as Apple's

@@ -146,7 +146,7 @@ struct PeriodGoalDetailView: View {
 
     // MARK: - Header and hero
 
-    /// The new design's head (design round 2026-12-05, "as modern as Aura"): one large thin number inside an
+    /// The new design's head (design round 2026-12-05): one large thin number inside an
     /// open arc, the verdict under it, the days as dots, three quiet figures. Sentences moved out or behind a tap.
     private func forgeStage(_ s: PeriodGoalSnapshot) -> some View {
         let r = s.result
@@ -214,7 +214,7 @@ struct PeriodGoalDetailView: View {
         }
     }
 
-    /// The figures as small tiles, two to a row (Aura's pattern): a light number with its unit beside it,
+    /// The figures as small tiles, two to a row: a light number with its unit beside it,
     /// one short line under it. No sentence carries a figure the tiles already show.
     private func stageTiles(_ s: PeriodGoalSnapshot) -> some View {
         // One card, the figures side by side: separate cards repeated one shape three times.

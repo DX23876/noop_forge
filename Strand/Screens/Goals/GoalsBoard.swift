@@ -5,7 +5,7 @@ import StrandAnalytics
 // The Forge "All" board of My Goals (design round 2026-12-05). Restraint is the point: one lit centrepiece
 // (the week's rings on an ember glow), small spaced section heads, quiet neutral tiles where colour is only
 // the goal's mark and its progress, and the long-term goals as photographs. The first pass had a card per
-// block, bold titles, coloured washes and an add row under every section; side by side with Aura it read as
+// block, bold titles, coloured washes and an add row under every section; it read as
 // busy and cheap, so everything that was not a number or a picture was taken down a step.
 
 /// A section head: small, spaced capitals, the detail quiet beside it and "All" as a plain chevron.
