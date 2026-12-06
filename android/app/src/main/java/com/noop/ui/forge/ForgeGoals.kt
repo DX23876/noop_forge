@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -244,11 +245,9 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
         }
 
         GoalSectionHeader(stringResource(R.string.forge_goals_long_term))
+        // iOS `GoalPhotoCard`: each long-term goal as its photograph with the state and a hairline of progress.
+        longTerm.forEach { goal -> LongTermPhotoCard(goal) { onLongTerm(goal.id) } }
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            longTerm.forEachIndexed { i, goal ->
-                Box(Modifier.clickable(role = Role.Button) { onLongTerm(goal.id) }) { LongTermRow(goal) }
-                RowDivider()
-            }
             AddRow(stringResource(R.string.forge_lt_add), onAddLongTerm)
         }
         guided["entry"]?.let { entry ->
@@ -1547,6 +1546,50 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
                         }
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** The fixed photograph behind a long-term goal, by its kind (iOS `GoalPhoto.name(for:)`, the sport-less part). */
+private fun goalPhotoRes(kind: String): Int = when (kind) {
+    "run", "endurance" -> R.drawable.goal_photo_run
+    "consistency", "strength", "hardSets" -> R.drawable.goal_photo_strength
+    "sleep", "recovery", "stress" -> R.drawable.goal_photo_sleep
+    "weight", "body" -> R.drawable.goal_photo_body
+    "fitness" -> R.drawable.goal_photo_fitness
+    "activity" -> R.drawable.goal_photo_daily
+    "habit" -> R.drawable.goal_photo_habits
+    else -> R.drawable.goal_photo_other
+}
+
+/** A long-term goal as its photograph: darkened toward the bottom, the state, the name and a hairline of progress in white. */
+@Composable
+private fun LongTermPhotoCard(goal: CoreGoals.LongTerm, onClick: () -> Unit) {
+    val state = goal.statusText ?: healthWord(goal.health)
+    val tint = if (goal.statusText != null) toneColor(goal.statusTone) else healthColor(goal.health)
+    Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Button, onClick = onClick)) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(goalPhotoRes(goal.kind)), contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+            listOf(Color.Transparent, Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.72f)))))
+        Column(Modifier.align(Alignment.BottomStart).padding(ForgeMetrics.space5), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).background(tint, CircleShape))
+                Spacer(Modifier.width(ForgeMetrics.space2))
+                Text(state.uppercase(), style = Forge.type.caption, color = Color.White.copy(alpha = 0.85f))
+            }
+            Text(goal.title, style = Forge.type.headline, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            goal.targetDate?.let { day ->
+                Text(stringResource(R.string.forge_goals_by_date, longDate(day)), style = Forge.type.caption,
+                     color = Color.White.copy(alpha = 0.75f))
+            }
+            goal.progress?.let { p ->
+                Box(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2).height(3.dp)
+                        .background(Color.White.copy(alpha = 0.22f), RoundedCornerShape(percent = 50))) {
+                    Box(Modifier.fillMaxWidth(p.coerceIn(0.015, 1.0).toFloat()).fillMaxHeight()
+                            .background(Color.White, RoundedCornerShape(percent = 50)))
                 }
             }
         }
