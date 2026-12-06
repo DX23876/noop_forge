@@ -419,7 +419,6 @@ object RestWord {
     }
 }
 
-/** Rest with its word and the night's sleep, each over its last seven days, side by side. */
 /** Which night, and when it ran, between the arrows that page the nights. */
 @Composable
 private fun NightNavigator(night: CoreRead.Night?, zone: ZoneId, canBack: Boolean, canForward: Boolean,

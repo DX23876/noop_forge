@@ -13,7 +13,9 @@ import WhoopStore
 /// or when the wearer turned it off (`enabledKey`, Settings › Journal).
 enum ForgeMorningSheet {
     static let enabledKey = "forge.morningSheet.enabled"
-    static let lastShownKey = "forge.morningSheet.lastNightEnd"
+    /// The local day of the last night the sheet opened for. Keyed on the day rather than the wake second: a later
+    /// pass can move a night's end by minutes, and the sheet must not come back for the same morning.
+    static let lastShownKey = "forge.morningSheet.lastNightDay"
     static let questionsKey = "forge.morningSheet.questions"
     /// The journal question the sleep rating is stored under.
     static let ratingQuestion = "How did you sleep?"
@@ -28,13 +30,15 @@ enum ForgeMorningSheet {
         let end: Date
         let asleepMinutes: Double
         var id: Int { Int(end.timeIntervalSince1970) }
+        /// The local day the night ended on, which the once-per-night mark keys on.
+        var day: String { Repository.localDayKey(end) }
     }
 
     /// The night to ask about now, or nil. Pure over its inputs so the gate can be tested.
-    static func due(latest: Night?, now: Date, lastShownEnd: Int, enabled: Bool) -> Night? {
+    static func due(latest: Night?, now: Date, lastShownDay: String, enabled: Bool) -> Night? {
         guard enabled, let night = latest, night.asleepMinutes > 0 else { return nil }
         let age = now.timeIntervalSince(night.end)
-        guard age >= 0, age <= freshHours * 3_600, night.id != lastShownEnd else { return nil }
+        guard age >= 0, age <= freshHours * 3_600, night.day != lastShownDay else { return nil }
         guard Calendar.current.isDate(night.end, inSameDayAs: now) else { return nil }
         return night
     }
@@ -50,7 +54,7 @@ struct ForgeMorningSheetHost: ViewModifier {
     @EnvironmentObject private var repo: Repository
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(ForgeMorningSheet.enabledKey) private var enabled = true
-    @AppStorage(ForgeMorningSheet.lastShownKey) private var lastShownEnd = 0
+    @AppStorage(ForgeMorningSheet.lastShownKey) private var lastShownDay = ""
     @State private var presented: ForgeMorningSheet.Night?
 
     func body(content: Content) -> some View {
@@ -80,10 +84,10 @@ struct ForgeMorningSheetHost: ViewModifier {
             return
         }
         #endif
-        guard let due = ForgeMorningSheet.due(latest: night, now: Date(), lastShownEnd: lastShownEnd,
+        guard let due = ForgeMorningSheet.due(latest: night, now: Date(), lastShownDay: lastShownDay,
                                               enabled: enabled) else { return }
         // Marked as shown when it opens: skipping counts as an answer, so it never comes back for that night.
-        lastShownEnd = due.id
+        lastShownDay = due.day
         presented = due
     }
 }

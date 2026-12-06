@@ -356,6 +356,9 @@ public enum AnalysisRecipe {
     // is an optical slot-control word, not a breathing waveform, so stored WHOOP `respSample` rows no longer steer
     // sleep staging (`OuraRespScale.forScoring`). The rebuild restages every 4.0 night without them; 5/MG nights
     // never had such rows and stay identical.
+    // AI-40 also carries (2026-12-06, fork): the day scan counts a day as unmoved only when every reuse miss it
+    // recorded says it was derived just to bring its workouts (`DailyAnalysis.unmovedDays`), so a day that moved no
+    // longer hands the day before it a stale cycle. The full rebuild derives every day again regardless.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

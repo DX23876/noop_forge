@@ -1,27 +1,31 @@
 import Foundation
 import GRDB
 
-/// Fork (DX23876): opens a store written by Aura (gdorgian/aura) with the data only Aura keeps.
+/// Fork (DX23876): opens a store written by a sibling app that grew out of upstream NOOP, with the data
+/// only that app keeps.
 ///
-/// Aura grew out of upstream NOOP, so its `.noopbak` is a GRDB store this fork already opens: the
-/// shared tables (strap history, sleep, workouts, journal, strength log, metric series) are read as they
-/// are, and `UpstreamMigrationBridge` maps the upstream steps Aura carries. What the bridge cannot reach
-/// is the data Aura stores in tables of its own (its v50–v55). Opened plain, those tables stay inert and
-/// the wearer's food log, weigh-ins, day log and workout efforts disappear from view. This step copies
-/// them once into this store's own tables:
+/// Such an app's `.noopbak` is a GRDB store this fork already opens: the shared tables (strap history,
+/// sleep, workouts, journal, strength log, metric series) are read as they are, and
+/// `UpstreamMigrationBridge` maps the upstream steps it carries. What the bridge cannot reach is the data
+/// it stores in tables of its own (its v50–v55). Opened plain, those tables stay inert and the wearer's
+/// food log, weigh-ins, day log and workout efforts disappear from view. This step copies them once into
+/// this store's own tables:
 ///
 /// - `foodLog` (joined to its `logEntry` for the day and time) → `foodLogEntry`, totals banked per day;
 ///   `foodItem` with a known serving weight → `foodCustom`, its favourites → `foodFavourite`.
 /// - `bodyMeasurement` weights, and `logEntry` weights on days without one → `bodyWeightEntry`.
-/// - `logEntry` rows the wearer logged in Aura → `journal` under the native journal source. Rows Aura
+/// - `logEntry` rows the wearer logged there → `journal` under the native journal source. Rows the app
 ///   itself derived from the journal (`source` journal or migration) are already in `journal` and are
 ///   skipped, as are the water and coffee mirrors of stores kept elsewhere.
-/// - `workoutFeel` (Aura's 1–10 effort after a workout) → `trainingSessionRating`.
+/// - `workoutFeel` (a 1–10 effort after a workout) → `trainingSessionRating`.
 ///
 /// Body fat, circumferences, progress photos, recipe ingredients and coach messages have no table here;
-/// they stay in Aura's tables, untouched. Nothing is ever deleted, an existing row always wins, and the
+/// they stay in the app's tables, untouched. Nothing is ever deleted, an existing row always wins, and the
 /// analysis recipe starts over so every derived value is scored again under this fork's rules.
-public enum AuraStoreAdoption {
+///
+/// Every column is read as optional: the copy runs while the store opens, so a row of an unexpected shape
+/// must be skipped, never trap.
+public enum SiblingStoreAdoption {
     /// What one adoption copied, by destination.
     public struct Report: Sendable, Equatable {
         public var foodEntries = 0
@@ -33,39 +37,42 @@ public enum AuraStoreAdoption {
         public init() {}
     }
 
-    /// Migration identifiers only Aura records. Upstream and this fork use other names for every one.
-    static let auraMigrations = ["v50-body-log", "v51-workout-feel", "v52-log-entry", "v53-food"]
+    /// Migration identifiers only the sibling app records. Upstream and this fork use other names for every one.
+    static let siblingMigrations = ["v50-body-log", "v51-workout-feel", "v52-log-entry", "v53-food"]
 
     /// Set once the copy finished, so a later open never runs it again.
-    static let doneCursor = "noopai:auraAdoption"
+    static let doneCursor = "noopai:siblingStoreAdoption"
+
+    /// The id prefix of every copied row, so a second run (after one that failed half way) meets its own rows.
+    static let idPrefix = "sibling-"
 
     /// The journal source the fork's own logging card writes under.
     static let journalDeviceId = "noop-journal"
 
-    /// Aura log items that mirror a store Aura keeps elsewhere (hydration totals already travel in
+    /// Log items that mirror a store the app keeps elsewhere (hydration totals already travel in
     /// `metricSeries`; caffeine lives in app settings), or that this step maps itself.
     static let skippedItems: Set<String> = ["water", "coffee", "weight", "food"]
 
-    /// Aura log sources whose rows were derived from the journal table that came along unchanged.
+    /// Log sources whose rows were derived from the journal table that came along unchanged.
     static let derivedSources: Set<String> = ["journal", "migration"]
 
-    /// Whether the store at hand was written by Aura.
-    static func isAura(_ db: Database) throws -> Bool {
+    /// Whether the store at hand was written by the sibling app.
+    static func isSiblingStore(_ db: Database) throws -> Bool {
         guard try db.tableExists("grdb_migrations") else { return false }
-        let marks = databaseQuestionMarks(count: auraMigrations.count)
+        let marks = databaseQuestionMarks(count: siblingMigrations.count)
         return try Bool.fetchOne(db, sql: """
             SELECT EXISTS(SELECT 1 FROM grdb_migrations WHERE identifier IN (\(marks)))
-            """, arguments: StatementArguments(auraMigrations)) ?? false
+            """, arguments: StatementArguments(siblingMigrations)) ?? false
     }
 
-    /// The journal question an Aura log item answers: the WHOOP journal wording where Aura borrowed one,
+    /// The journal question a log item answers: the WHOOP journal wording where the app borrowed one,
     /// its own name otherwise. A wearer's own item (`q:<question>`) keeps its question.
     static func journalQuestion(forItem item: String) -> String {
         if item.hasPrefix("q:") { return String(item.dropFirst(2)) }
         return itemQuestions[item] ?? item
     }
 
-    /// Aura nutrient name → this fork's key. Both use kcal, g, mg and µg; Aura's water ml is taken as g.
+    /// The app's nutrient name → this fork's key. Both use kcal, g, mg and µg; water ml is taken as g.
     /// Nutrients this fork does not track (added and trans sugars, chloride, selenium, chromium,
     /// molybdenum, caffeine) are left out.
     static let nutrientKeys: [String: String] = [
@@ -81,8 +88,8 @@ public enum AuraStoreAdoption {
         "vitaminB12": "vitamin_b12_ug", "alcohol": "alcohol_g", "water": "water_g",
     ]
 
-    /// Aura's nutrient JSON (`{"energy": 120, …}`) as this fork's values. Nil when it does not parse.
-    static func nutrients(fromAuraJSON json: String?) -> FoodNutrientValues? {
+    /// The app's nutrient JSON (`{"energy": 120, …}`) as this fork's values. Nil when it does not parse.
+    static func nutrients(fromJSON json: String?) -> FoodNutrientValues? {
         guard let data = json?.data(using: .utf8),
               let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         var out: FoodNutrientValues = [:]
@@ -100,7 +107,32 @@ public enum AuraStoreAdoption {
         return values.mapValues { $0 * 100 / grams }
     }
 
-    /// How an Aura food source reads as this fork's logging origin.
+    /// How many times an entry's stored nutrients count. A food entry keeps a `servings` count beside its
+    /// nutrients, and the day-log row that dates it states the energy the wearer logged. Where that energy is
+    /// the stored energy times the servings (and not the stored energy itself), the nutrients are one
+    /// serving's and are multiplied; otherwise they are already the entry's totals. Without both figures the
+    /// nutrients are taken as they stand.
+    static func servingsFactor(storedKcal: Double?, servings: Double?, loggedKcal: Double?) -> Double {
+        guard let servings, servings.isFinite, servings > 0, servings != 1,
+              let storedKcal, storedKcal > 0, let loggedKcal, loggedKcal.isFinite, loggedKcal > 0 else { return 1 }
+        let tolerance = max(1, loggedKcal * 0.02)
+        let matchesTotal = abs(loggedKcal - storedKcal) <= tolerance
+        let matchesServings = abs(loggedKcal - storedKcal * servings) <= tolerance
+        return matchesServings && !matchesTotal ? servings : 1
+    }
+
+    /// A day-log weight in kilograms. The row carries its unit: kilograms (or no unit) pass through, pounds are
+    /// converted; any other unit is not a body weight this step can read and gives nil.
+    static func weightKg(amount: Double?, unit: String?) -> Double? {
+        guard let amount, amount.isFinite, amount > 0 else { return nil }
+        switch unit?.trimmingCharacters(in: .whitespaces).lowercased() ?? "" {
+        case "", "kg", "kgs", "kilogram", "kilograms": return amount
+        case "lb", "lbs", "pound", "pounds": return amount * 0.453_592_37
+        default: return nil
+        }
+    }
+
+    /// How a food source reads as this fork's logging origin.
     static func entryOrigin(_ source: String, hasGrams: Bool) -> FoodLogEntry.Origin {
         switch source {
         case "barcode": return .barcode
@@ -121,7 +153,7 @@ public enum AuraStoreAdoption {
         }
     }
 
-    /// Noon of a `yyyy-MM-dd` day in the current time zone, for a log row Aura kept without a time.
+    /// Noon of a `yyyy-MM-dd` day in the current time zone, for a log row kept without a time.
     static func noon(of day: String) -> Int? {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
@@ -139,49 +171,69 @@ public enum AuraStoreAdoption {
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(ts)))
     }
+
+    /// A row's text id as this store keys the copy, or nil when the id is missing. An integer id reads as its digits.
+    static func copiedId(_ row: Row) -> String? {
+        guard let value: DatabaseValue = row.soft("id") else { return nil }
+        switch value.storage {
+        case .string(let s) where !s.isEmpty: return idPrefix + s
+        case .int64(let n): return idPrefix + String(n)
+        default: return nil
+        }
+    }
 }
 
 extension WhoopStore {
-    /// Copies Aura's own data into this store's tables, once. A no-op for every store Aura did not
-    /// write and for an Aura store already adopted. Returns what was copied, or nil when nothing ran.
+    /// Copies the sibling app's own data into this store's tables, once. A no-op for every store that app did
+    /// not write and for one already adopted. Returns what was copied, or nil when nothing ran.
     @discardableResult
-    public func adoptAuraDataIfNeeded() async throws -> AuraStoreAdoption.Report? {
+    public func adoptSiblingStoreDataIfNeeded() async throws -> SiblingStoreAdoption.Report? {
         let pending = try syncRead { db -> Bool in
-            guard try AuraStoreAdoption.isAura(db) else { return false }
+            guard try SiblingStoreAdoption.isSiblingStore(db) else { return false }
             let done = try Int.fetchOne(db, sql: "SELECT value FROM cursors WHERE name = ?",
-                                        arguments: [AuraStoreAdoption.doneCursor])
+                                        arguments: [SiblingStoreAdoption.doneCursor])
             return done == nil
         }
         guard pending else { return nil }
 
-        var report = AuraStoreAdoption.Report()
+        var report = SiblingStoreAdoption.Report()
         let now = Int(Date().timeIntervalSince1970)
         let tables = try syncRead { db in
             Set(try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table'"))
         }
 
-        // Food: an Aura entry is a foodLog row plus the logEntry row of the same id that dates it.
+        // Food: an entry is a foodLog row plus the logEntry row of the same id that dates it.
         if tables.contains("foodLog"), tables.contains("logEntry") {
             let rows = try syncRead { db in
                 try Row.fetchAll(db, sql: """
-                    SELECT f.*, e.day AS entryDay, e.start AS entryStart, e.note AS entryNote
+                    SELECT f.*, e.day AS entryDay, e.start AS entryStart, e.amount AS entryAmount,
+                           e.unit AS entryUnit
                     FROM foodLog f JOIN logEntry e ON e.id = f.id
                     """)
             }
             var entries: [FoodLogEntry] = []
             for row in rows {
-                guard let totals = AuraStoreAdoption.nutrients(fromAuraJSON: row["nutrients"]),
-                      let day: String = row["entryDay"] else { continue }
-                let start: Int? = row["entryStart"]
-                guard let loggedAt = start ?? AuraStoreAdoption.noon(of: day) else { continue }
-                let grams: Double? = row["grams"]
-                let source: String = row["source"] ?? ""
-                let createdAt: Int = row["createdAt"] ?? now
+                guard let stored = SiblingStoreAdoption.nutrients(fromJSON: row.soft("nutrients")),
+                      let id = SiblingStoreAdoption.copiedId(row),
+                      let name: String = row.soft("name"), !name.isEmpty,
+                      let day: String = row.soft("entryDay") else { continue }
+                let start: Int? = row.soft("entryStart")
+                guard let loggedAt = start ?? SiblingStoreAdoption.noon(of: day) else { continue }
+                let unit: String? = row.soft("entryUnit")
+                let loggedKcal: Double? = unit?.lowercased() == "kcal" ? row.soft("entryAmount") : nil
+                let factor = SiblingStoreAdoption.servingsFactor(storedKcal: stored["energy_kcal"],
+                                                                 servings: row.soft("servings"), loggedKcal: loggedKcal)
+                // Scaled from one serving: the serving weight scales with it, so per 100 g reads the same food.
+                let storedGrams: Double? = row.soft("grams")
+                let grams = storedGrams.map { $0 * factor }
+                let totals = stored.mapValues { $0 * factor }
+                let source: String = row.soft("source") ?? ""
+                let createdAt: Int = row.soft("createdAt") ?? now
                 let entry = FoodLogEntry(
-                    id: "aura-\(row["id"] as String)", loggedAt: loggedAt, day: day, foodId: nil,
-                    name: row["name"], brand: row["brand"], grams: grams, portionLabel: row["serving"],
-                    per100g: AuraStoreAdoption.per100g(totals, grams: grams), totals: totals,
-                    origin: AuraStoreAdoption.entryOrigin(source, hasGrams: grams != nil),
+                    id: id, loggedAt: loggedAt, day: day, foodId: nil,
+                    name: name, brand: row.soft("brand"), grams: grams, portionLabel: row.soft("serving"),
+                    per100g: SiblingStoreAdoption.per100g(totals, grams: grams), totals: totals,
+                    origin: SiblingStoreAdoption.entryOrigin(source, hasGrams: grams != nil),
                     createdAt: createdAt, updatedAt: createdAt)
                 if Self.isValid(entry) { entries.append(entry) }
             }
@@ -191,20 +243,21 @@ extension WhoopStore {
         if tables.contains("foodItem") {
             let rows = try syncRead { try Row.fetchAll($0, sql: "SELECT * FROM foodItem") }
             for row in rows {
-                guard let values = AuraStoreAdoption.nutrients(fromAuraJSON: row["nutrients"]) else { continue }
-                let serving = Self.firstAuraServing(row["servings"])
+                guard let values = SiblingStoreAdoption.nutrients(fromJSON: row.soft("nutrients")),
+                      let id = SiblingStoreAdoption.copiedId(row),
+                      let name: String = row.soft("name"), !name.isEmpty else { continue }
+                let serving = Self.firstSiblingServing(row.soft("servings"))
                 // A food is stored per 100 g here; without a serving weight there is nothing to scale by.
-                guard let per100g = AuraStoreAdoption.per100g(values, grams: serving?.grams) else { continue }
-                let id = "aura-\(row["id"] as String)"
-                let createdAt: Int = row["createdAt"] ?? now
+                guard let per100g = SiblingStoreAdoption.per100g(values, grams: serving?.grams) else { continue }
+                let createdAt: Int = row.soft("createdAt") ?? now
                 let food = CustomFood(
-                    id: id, name: row["name"], brand: row["brand"], barcode: row["barcode"],
+                    id: id, name: name, brand: row.soft("brand"), barcode: row.soft("barcode"),
                     servingG: serving?.grams, servingLabel: serving?.label, per100g: per100g,
-                    origin: AuraStoreAdoption.customOrigin(row["source"] ?? ""),
+                    origin: SiblingStoreAdoption.customOrigin(row.soft("source") ?? ""),
                     createdAt: createdAt, updatedAt: createdAt)
                 guard try await saveCustomFood(food) else { continue }
                 report.customFoods += 1
-                if (row["favorite"] as Int?) == 1 {
+                if (row.soft("favorite") as Int?) == 1 {
                     try await setFoodFavourite(FoodFavourite(foodId: id, name: food.name, addedAt: createdAt), on: true)
                     report.favourites += 1
                 }
@@ -219,13 +272,13 @@ extension WhoopStore {
                 try Row.fetchAll(db, sql: "SELECT * FROM bodyMeasurement WHERE kind = 'weight' ORDER BY ts")
             }
             for row in rows {
-                let ts: Int = row["ts"], kg: Double = row["value"]
-                guard kg.isFinite, kg > 0 else { continue }
-                let day = AuraStoreAdoption.localDay(ts)
+                guard let id = SiblingStoreAdoption.copiedId(row), let ts: Int = row.soft("ts"),
+                      let kg: Double = row.soft("value"), kg.isFinite, kg > 0 else { continue }
+                let day = SiblingStoreAdoption.localDay(ts)
                 weighedDays.insert(day)
-                weights.append(BodyWeightRow(id: "aura-\(row["id"] as String)", deviceId: Self.noopWeightSourceId,
+                weights.append(BodyWeightRow(id: id, deviceId: Self.noopWeightSourceId,
                                              day: day, takenAt: ts, weightKg: kg,
-                                             source: BodyWeightRow.Source.imported.rawValue, note: row["note"]))
+                                             source: BodyWeightRow.Source.imported.rawValue, note: row.soft("note")))
             }
         }
         if tables.contains("logEntry") {
@@ -233,13 +286,14 @@ extension WhoopStore {
                 try Row.fetchAll(db, sql: "SELECT * FROM logEntry WHERE item = 'weight' AND amount > 0 ORDER BY day")
             }
             for row in rows {
-                let day: String = row["day"], kg: Double = row["amount"]
-                guard !weighedDays.contains(day), kg.isFinite,
-                      let takenAt = (row["start"] as Int?) ?? AuraStoreAdoption.noon(of: day) else { continue }
+                guard let id = SiblingStoreAdoption.copiedId(row), let day: String = row.soft("day"),
+                      !weighedDays.contains(day),
+                      let kg = SiblingStoreAdoption.weightKg(amount: row.soft("amount"), unit: row.soft("unit")),
+                      let takenAt = (row.soft("start") as Int?) ?? SiblingStoreAdoption.noon(of: day) else { continue }
                 weighedDays.insert(day)
-                weights.append(BodyWeightRow(id: "aura-\(row["id"] as String)", deviceId: Self.noopWeightSourceId,
+                weights.append(BodyWeightRow(id: id, deviceId: Self.noopWeightSourceId,
                                              day: day, takenAt: takenAt, weightKg: kg,
-                                             source: BodyWeightRow.Source.imported.rawValue, note: row["note"]))
+                                             source: BodyWeightRow.Source.imported.rawValue, note: row.soft("note")))
             }
         }
         if !weights.isEmpty { report.weighIns = try await upsertBodyWeights(weights) }
@@ -251,17 +305,18 @@ extension WhoopStore {
             var answers: [Key: (yes: Bool, amount: Double?, notes: [String])] = [:]
             var order: [Key] = []
             for row in rows {
-                let item: String = row["item"], source: String = row["source"] ?? ""
-                guard !AuraStoreAdoption.skippedItems.contains(item),
-                      !AuraStoreAdoption.derivedSources.contains(source) else { continue }
-                let key = Key(day: row["day"], question: AuraStoreAdoption.journalQuestion(forItem: item))
-                let answer: Int? = row["answer"]
-                let amount: Double? = row["amount"]
+                guard let item: String = row.soft("item"), let day: String = row.soft("day") else { continue }
+                let source: String = row.soft("source") ?? ""
+                guard !SiblingStoreAdoption.skippedItems.contains(item),
+                      !SiblingStoreAdoption.derivedSources.contains(source) else { continue }
+                let key = Key(day: day, question: SiblingStoreAdoption.journalQuestion(forItem: item))
+                let answer: Int? = row.soft("answer")
+                let amount: Double? = row.soft("amount")
                 var current = answers[key] ?? (yes: false, amount: nil, notes: [])
                 if answers[key] == nil { order.append(key) }
                 current.yes = current.yes || answer.map { $0 != 0 } ?? true
                 if let amount, amount.isFinite { current.amount = (current.amount ?? 0) + amount }
-                if let note: String = row["note"], !note.isEmpty { current.notes.append(note) }
+                if let note: String = row.soft("note"), !note.isEmpty { current.notes.append(note) }
                 answers[key] = current
             }
             if !order.isEmpty {
@@ -272,7 +327,7 @@ extension WhoopStore {
                         try db.execute(sql: """
                             INSERT OR IGNORE INTO journal (deviceId, day, question, answeredYes, notes, numericValue)
                             VALUES (?, ?, ?, ?, ?, ?)
-                            """, arguments: [AuraStoreAdoption.journalDeviceId, key.day, key.question,
+                            """, arguments: [SiblingStoreAdoption.journalDeviceId, key.day, key.question,
                                              answer.yes ? 1 : 0,
                                              answer.notes.isEmpty ? nil : answer.notes.joined(separator: "\n"),
                                              answer.amount])
@@ -286,21 +341,22 @@ extension WhoopStore {
         if tables.contains("workoutFeel") {
             let rows = try syncRead { try Row.fetchAll($0, sql: "SELECT * FROM workoutFeel ORDER BY startTs") }
             for row in rows {
-                let startTs: Int = row["startTs"], rating: Double = row["rating"]
-                guard rating.isFinite, (1...10).contains(rating) else { continue }
+                guard let startTs: Int = row.soft("startTs"), let rating: Double = row.soft("rating"),
+                      rating.isFinite, (1...10).contains(rating) else { continue }
                 let exists = try syncRead { db in
                     try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM trainingSessionRating WHERE workoutStartTs = ?)",
                                       arguments: [startTs]) ?? false
                 }
                 guard !exists else { continue }
                 try await upsertTrainingSessionRating(TrainingSessionRating(
-                    id: "session-rpe-\(startTs)", sessionId: nil, workoutStartTs: startTs, ratedAtTs: row["ts"],
+                    id: "session-rpe-\(startTs)", sessionId: nil, workoutStartTs: startTs,
+                    ratedAtTs: (row.soft("ts") as Int?) ?? startTs,
                     rpe: rating, sport: nil, source: TrainingSessionRating.manualSource))
                 report.effortRatings += 1
             }
         }
 
-        // Aura scored its derived rows under its own rules: the recipe starts over, as for a Room store.
+        // The app scored its derived rows under its own rules: the recipe starts over, as for a Room store.
         try syncWrite { db in
             try db.execute(sql: """
                 INSERT INTO cursors (name, value) VALUES ('noopai:analysisRecipeVersion', 0)
@@ -310,13 +366,13 @@ extension WhoopStore {
             try db.execute(sql: """
                 INSERT INTO cursors (name, value) VALUES (?, ?)
                 ON CONFLICT(name) DO UPDATE SET value = excluded.value
-                """, arguments: [AuraStoreAdoption.doneCursor, now])
+                """, arguments: [SiblingStoreAdoption.doneCursor, now])
         }
         return report
     }
 
-    /// The first serving of an Aura food item (`[{"label": "1 cup", "grams": 240}]`).
-    static func firstAuraServing(_ json: String?) -> (label: String, grams: Double?)? {
+    /// The first serving of a saved food (`[{"label": "1 cup", "grams": 240}]`).
+    static func firstSiblingServing(_ json: String?) -> (label: String, grams: Double?)? {
         guard let data = json?.data(using: .utf8),
               let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]],
               let first = list.first, let label = first["label"] as? String else { return nil }
@@ -324,8 +380,18 @@ extension WhoopStore {
     }
 }
 
-extension AuraStoreAdoption {
-    /// Aura's day-log catalogue (12.2), item id → the question its journal answer is filed under.
+extension Row {
+    /// A column as `T`, or nil when it is missing, NULL or of another type. GRDB's own subscripts trap on a value
+    /// they cannot convert, and the adoption runs while the store opens.
+    fileprivate func soft<T: DatabaseValueConvertible>(_ column: String) -> T? {
+        guard let value = self[column] as DatabaseValue? else { return nil }
+        return T.fromDatabaseValue(value)
+    }
+}
+
+
+extension SiblingStoreAdoption {
+    /// The sibling app's day-log catalogue (its 12.2), item id → the question its journal answer is filed under.
     static let itemQuestions: [String: String] = [
         "lateCaffeine": "Did you have caffeine late in the day?", "tea": "Tea", "energyDrink": "Energy drink",
         "alcohol": "Alcohol", "electrolytes": "Electrolytes", "addedSugar": "Added sugar", "dairy": "Dairy",

@@ -91,7 +91,9 @@ import kotlinx.coroutines.withContext
 object ForgeMorningSheet {
     /** Same keys and meaning as iOS (`forge.morningSheet.*`), in the shared preferences file. */
     const val ENABLED_KEY = "forge.morningSheet.enabled"
-    const val LAST_SHOWN_KEY = "forge.morningSheet.lastNightEnd"
+    /** The local day of the last night the sheet opened for. Keyed on the day rather than the wake second: a later
+     *  pass can move a night's end by minutes, and the sheet must not come back for the same morning. */
+    const val LAST_SHOWN_KEY = "forge.morningSheet.lastNightDay"
     const val QUESTIONS_KEY = "forge.morningSheet.questions"
     /** The journal question the sleep rating is stored under. */
     const val RATING_QUESTION = "How did you sleep?"
@@ -110,14 +112,18 @@ object ForgeMorningSheet {
     fun setEnabled(context: Context, on: Boolean) { NoopPrefs.of(context).edit().putBoolean(ENABLED_KEY, on).apply() }
 
     /** The night to ask about now, or null. Pure over its inputs so the gate can be tested. */
-    fun due(latest: Night?, now: Long, lastShownEnd: Long, enabled: Boolean, zone: ZoneId = ZoneId.systemDefault()): Night? {
+    fun due(latest: Night?, now: Long, lastShownDay: String?, enabled: Boolean, zone: ZoneId = ZoneId.systemDefault()): Night? {
         if (!enabled || latest == null || latest.asleepMinutes <= 0) return null
         val age = now - latest.end
-        if (age < 0 || age > FRESH_HOURS * 3_600 || latest.id == lastShownEnd) return null
+        if (age < 0 || age > FRESH_HOURS * 3_600 || dayOf(latest, zone) == lastShownDay) return null
         val endDay = Instant.ofEpochSecond(latest.end).atZone(zone).toLocalDate()
         if (endDay != Instant.ofEpochSecond(now).atZone(zone).toLocalDate()) return null
         return latest
     }
+
+    /** The local day a night ended on (`yyyy-MM-dd`), which the once-per-night mark keys on. */
+    fun dayOf(night: Night, zone: ZoneId = ZoneId.systemDefault()): String =
+        Instant.ofEpochSecond(night.end).atZone(zone).toLocalDate().toString()
 
     fun chosenQuestions(raw: String): List<String> {
         val list = raw.split("\n").filter { it.isNotEmpty() }
@@ -161,8 +167,8 @@ fun ForgeMorningSheetHost(viewModel: AppViewModel) {
         val latest = withContext(Dispatchers.IO) {
             runCatching { CoreRead.open(context); ForgeMorningSheet.latestNight(now) }.getOrNull()
         }
-        val due = ForgeMorningSheet.due(latest, now, prefs.getLong(ForgeMorningSheet.LAST_SHOWN_KEY, 0L), true) ?: return@LaunchedEffect
-        prefs.edit().putLong(ForgeMorningSheet.LAST_SHOWN_KEY, due.id).apply()
+        val due = ForgeMorningSheet.due(latest, now, prefs.getString(ForgeMorningSheet.LAST_SHOWN_KEY, null), true) ?: return@LaunchedEffect
+        prefs.edit().putString(ForgeMorningSheet.LAST_SHOWN_KEY, ForgeMorningSheet.dayOf(due)).apply()
         presented = due
     }
     val night = presented ?: return

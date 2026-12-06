@@ -2245,6 +2245,11 @@ public final class DailyAnalysis {
                 // cannot intersect that span. A missing persisted row still falls through and scans.
                 let bringsWorkouts = newerDayMoved && (persistedRowsByDay[day]?.exerciseCount ?? 0) > 0
                 newerDayMoved = false
+                // One reuse-miss entry per day: the reuse check below may name real misses for this day, and a
+                // second `newerDayMoved` entry would make a day that moved read as one that did not.
+                let missEntriesBefore = reuseMissesByDay.count
+                var keptOnlyForWorkouts = false
+                var insideAffected = false
                 if let affectedUTCInterval,
                    (to < affectedUTCInterval.lowerBound || from >= affectedUTCInterval.upperBound),
                    persistedRowsByDay[day] != nil {
@@ -2252,9 +2257,9 @@ public final class DailyAnalysis {
                         reusedDays.append(day)
                         continue
                     }
-                    reuseMissesByDay.append((day: day, misses: [Self.newerDayMovedMiss]))
+                    keptOnlyForWorkouts = true
                 } else if affectedUTCInterval != nil {
-                    newerDayMoved = true
+                    insideAffected = true
                 }
 
                 // I2: pick the single device that owns this day, and read ITS streams below. With one device
@@ -2321,6 +2326,12 @@ public final class DailyAnalysis {
                         newerDayMoved = true
                         reuseMissesByDay.append((day: day, misses: [why]))
                     }
+                } else if insideAffected {
+                    // A forced pass derives every day; one inside the changed span moved.
+                    newerDayMoved = true
+                }
+                if keptOnlyForWorkouts, reuseMissesByDay.count == missEntriesBefore {
+                    reuseMissesByDay.append((day: day, misses: [Self.newerDayMovedMiss]))
                 }
 
                 let hrRead = try? await store.hrSamples(deviceId: owner, from: from, to: to, limit: Int.max)
@@ -3066,7 +3077,7 @@ public final class DailyAnalysis {
         let scannedDays = Set(scanned.map { $0.result.daily.day })
         let reusedDaySet = Set(reusedDays)
         // A day derived again only to bring its detected workouts did not move, so the day before it keeps its cycle.
-        let unmovedDays = reusedDaySet.union(reuseMissesByDay.filter { $0.misses == [Self.newerDayMovedMiss] }.map(\.day))
+        let unmovedDays = Self.unmovedDays(reused: reusedDaySet, reuseMisses: reuseMissesByDay)
         host.diagnostic("re-score: scanned \(scannedDays.count) day(s), reused \(reusedDays.count) "
             + "unchanged day(s) from their stored scores", domain: nil)
         // The energy model prices buckets by this pass's sleep sessions and workouts, which are written to
@@ -5009,6 +5020,18 @@ public final class DailyAnalysis {
 
     /// Why an unmoved day is derived again (see `newerDayMoved` in the scan).
     nonisolated static let newerDayMovedMiss = "newerDayMoved"
+
+    /// The days whose inputs did not move: every reused day, and a day derived again only to bring its detected
+    /// workouts, which is one whose every reuse-miss entry is `newerDayMovedMiss`. A day with any other miss moved,
+    /// whatever else was recorded for it.
+    nonisolated static func unmovedDays(reused: Set<String>,
+                                        reuseMisses: [(day: String, misses: [String])]) -> Set<String> {
+        var onlyForWorkouts: [String: Bool] = [:]
+        for entry in reuseMisses {
+            onlyForWorkouts[entry.day] = (onlyForWorkouts[entry.day] ?? true) && entry.misses == [newerDayMovedMiss]
+        }
+        return reused.union(onlyForWorkouts.filter(\.value).keys)
+    }
 
     /// The OLDEST day key a `maxDays` scan window covers, as the store's `yyyy-MM-dd` text key. The scan
     /// walks `offset in 0..<maxDays` back from `nowLocalMidnight`, so the oldest day is `maxDays - 1` days

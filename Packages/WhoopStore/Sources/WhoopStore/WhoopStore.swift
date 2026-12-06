@@ -135,9 +135,10 @@ public actor WhoopStore {
         config.maximumReaderCount = 2
         let pool = try await StoreOpenGate.shared.openAndMigrate(path: path, configuration: config)
         self.init(preMigrated: pool)
-        // A store Aura wrote keeps part of the wearer's data in tables of its own; copy it once. A failure
-        // leaves those tables as they are and the next open tries again, so it never keeps the store shut.
-        _ = try? await adoptAuraDataIfNeeded()
+        // A store written by a sibling app of NOOP keeps part of the wearer's data in tables of its own; copy it
+        // once. A failure leaves those tables as they are and the next open tries again, so it never keeps the
+        // store shut.
+        _ = try? await adoptSiblingStoreDataIfNeeded()
     }
 
     /// Move aside a database file that has our data tables but no GRDB migration bookkeeping — the
