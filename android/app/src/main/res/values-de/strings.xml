@@ -8822,4 +8822,18 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_sh_short">%1$s weniger als du brauchst</string>
     <string name="forge_sh_none">Für diese Nacht wurde kein Schlaf gemessen.</string>
     <string name="forge_sh_not_scored">Noch nicht bewertet</string>
+    <string name="forge_vb_title">Im Vergleich zu deinem Üblichen</string>
+    <string name="forge_vb_normal">Normal</string>
+    <string name="forge_vb_higher">Höher</string>
+    <string name="forge_vb_lower">Niedriger</string>
+    <string name="forge_vb_right_at">Genau bei deinem Üblichen</string>
+    <string name="forge_vb_vs_usual">%1$s zum Üblichen</string>
+    <string name="forge_vb_typical">Üblicher Bereich %1$s</string>
+    <string name="forge_vb_span">%1$s bis %2$s</string>
+    <string name="forge_vb_missing">Keine aktuelle Messung: %1$s</string>
+    <string name="forge_vb_no_usual">Noch nicht genug Nächte, um deinen üblichen Bereich zu kennen</string>
+    <string name="forge_vb_counted">%1$d von %2$d in deinem üblichen Bereich</string>
+    <string name="forge_vb_foot_typical">Ein Punkt im schattierten Band heißt: nichts Ungewöhnliches. Bis genug Nächte da sind, zeigt das Band den typischen Bereich Erwachsener.</string>
+    <string name="forge_vb_foot_personal">Ein Punkt im schattierten Band heißt: nichts Ungewöhnliches. Das Band ist der Bereich, in dem deine eigenen Nächte meist liegen.</string>
+    <string name="forge_vb_from">von %1$s</string>
 </resources>

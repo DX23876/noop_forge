@@ -86,6 +86,40 @@ final class VitalReadoutTests: XCTestCase {
         XCTAssertEqual(band.low, 95)
     }
 
+    /// The keyed table is the explicit calls the iPhone made before it moved into the core, one per vital.
+    func testKeyedBandMatchesEachVitalsOwnRangeAndConfig() {
+        let h = trustedHistory(55, jitter: 4)
+        XCTAssertEqual(VitalReadout.usualBand(key: "hrv", value: 52, history: h),
+                       VitalReadout.usualBand(value: 52, history: h, populationRange: 40...120, cfg: Baselines.hrvCfg))
+        XCTAssertEqual(VitalReadout.usualBand(key: "rhr", value: 58, history: h),
+                       VitalReadout.usualBand(value: 58, history: h, populationRange: 40...60, cfg: Baselines.restingHRCfg))
+        let resp = trustedHistory(15, jitter: 0.6)
+        XCTAssertEqual(VitalReadout.usualBand(key: "resp", value: 15.4, history: resp),
+                       VitalReadout.usualBand(value: 15.4, history: resp, populationRange: 12...20, cfg: Baselines.respCfg))
+        // Blood oxygen is judged on the typical range only, whatever history comes with it.
+        XCTAssertEqual(VitalReadout.usualBand(key: "spo2", value: 97, history: h),
+                       VitalReadout.usualBand(value: 97, history: [], populationRange: 95...100, cfg: nil))
+        XCTAssertNil(VitalReadout.usualBand(key: "steps", value: 9000, history: h))
+    }
+
+    func testKeyedSkinBandTellsAbsoluteFromDeviation() {
+        let absolute = VitalReadout.usualBand(key: "skin", value: 34.6, history: [])
+        XCTAssertEqual(absolute?.low, 33)
+        XCTAssertEqual(absolute?.high, 36)
+        let deviation = VitalReadout.usualBand(key: "skin", value: 0.2, history: [])
+        XCTAssertEqual(deviation?.low, -0.6)
+        XCTAssertEqual(deviation?.high, 0.6)
+    }
+
+    func testUsualPositionIsLinearInsideThePlacedBand() {
+        let band = VitalReadout.UsualBand(result: .init(band: .inRange, basis: .personal, nights: 20),
+                                          low: 40, high: 60, usual: 45)
+        XCTAssertEqual(band.usualPosition(onTrack: 20...80)!, 35, accuracy: 1e-9)
+        let typical = VitalReadout.UsualBand(result: .init(band: .inRange, basis: .population, nights: 0),
+                                             low: 40, high: 60, usual: nil)
+        XCTAssertNil(typical.usualPosition(onTrack: 20...80))
+    }
+
     func testBandStaysInsidePhysiologicalBounds() {
         // A wide personal spread near the lower bound must not draw a band below what any body can reach.
         let history: [Double?] = (0..<30).map { i in i.isMultiple(of: 2) ? 8.0 : 30.0 }

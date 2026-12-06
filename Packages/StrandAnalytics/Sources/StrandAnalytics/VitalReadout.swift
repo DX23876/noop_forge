@@ -69,6 +69,34 @@ public enum VitalReadout {
 
         /// The value's distance from the wearer's usual, nil on the typical-range basis (there is no usual yet).
         public func offset(of value: Double) -> Double? { usual.map { value - $0 } }
+
+        /// Where the usual sits on a track that places this band at `placed` (0 to 100): linear inside the band.
+        /// Nil while there is no usual yet.
+        public func usualPosition(onTrack placed: ClosedRange<Double>) -> Double? {
+            guard let usual else { return nil }
+            guard high > low else { return (placed.lowerBound + placed.upperBound) / 2 }
+            return placed.lowerBound + (usual - low) / (high - low) * (placed.upperBound - placed.lowerBound)
+        }
+    }
+
+    /// The usual band of one nightly vital by its reading key ("hrv", "rhr", "resp", "spo2", "skin"), with the
+    /// typical range and config each one is judged by. `history` is the vital's own calendar series before the
+    /// shown night (`VitalBands.calendarSeries`); for skin temperature it is the series the shown value comes
+    /// from, absolute or deviation, and the kind is told from the value itself. Nil for a key without a band.
+    /// One table for both platforms, so a vital is never placed on one band on the iPhone and another on Android.
+    public static func usualBand(key: String, value: Double, history: [Double?]) -> UsualBand? {
+        switch key {
+        case "hrv": return usualBand(value: value, history: history, populationRange: 40...120, cfg: Baselines.hrvCfg)
+        case "rhr": return usualBand(value: value, history: history, populationRange: 40...60, cfg: Baselines.restingHRCfg)
+        case "resp": return usualBand(value: value, history: history, populationRange: 12...20, cfg: Baselines.respCfg)
+        case "spo2": return usualBand(value: value, history: [], populationRange: 95...100, cfg: nil)
+        case "skin":
+            let absolute = VitalBands.isAbsoluteSkinTemp(value)
+            guard let cfg = absolute ? Baselines.metricCfg["skin_temp"] : VitalBands.skinTempDeviationCfg else { return nil }
+            return usualBand(value: value, history: VitalBands.skinTempHistory(matching: value, in: history),
+                             populationRange: absolute ? 33...36 : (-0.6)...0.6, cfg: cfg)
+        default: return nil
+        }
     }
 
     /// The usual band for `value`, from the same history, typical range and config `VitalBands.band` takes.

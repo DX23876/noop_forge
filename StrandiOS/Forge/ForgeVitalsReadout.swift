@@ -147,33 +147,21 @@ final class ForgeVitalsReadout: ObservableObject {
     /// question, so a vital whose history cannot be rebuilt exactly shows its value without a band.
     private static func usualBand(_ r: BodyVitalReading, rows: [SourcedDailyMetric]) -> VitalReadout.UsualBand? {
         guard let value = r.value, let day = r.day else { return nil }
-        let band: VitalReadout.UsualBand
+        let series: [(day: String, value: Double)]
         switch r.key {
-        case "hrv":
-            band = VitalReadout.usualBand(value: value, history: history(before: day, points(rows) { $0.avgHrv }),
-                                          populationRange: 40...120, cfg: Baselines.hrvCfg)
-        case "rhr":
-            band = VitalReadout.usualBand(value: value,
-                                          history: history(before: day, points(rows) { $0.restingHr.map(Double.init) }),
-                                          populationRange: 40...60, cfg: Baselines.restingHRCfg)
-        case "resp":
-            band = VitalReadout.usualBand(value: value, history: history(before: day, points(rows) { $0.respRateBpm }),
-                                          populationRange: 12...20, cfg: Baselines.respCfg)
-        case "spo2":
-            band = VitalReadout.usualBand(value: value, history: [], populationRange: 95...100, cfg: nil)
+        case "hrv": series = points(rows) { $0.avgHrv }
+        case "rhr": series = points(rows) { $0.restingHr.map(Double.init) }
+        case "resp": series = points(rows) { $0.respRateBpm }
+        case "spo2": series = []
         case "skin":
-            let absolute = VitalBands.isAbsoluteSkinTemp(value)
             let absPoints = points(rows, skin: true) { $0.skinTempC }
             // The series the tile is showing: the absolute column when that night's absolute is the figure.
             let fromAbsolute = absPoints.last(where: { $0.day == day })?.value == value
-            let series = fromAbsolute ? absPoints : points(rows, skin: true) { $0.skinTempDevC }
-            guard let cfg = absolute ? Baselines.metricCfg["skin_temp"] : VitalBands.skinTempDeviationCfg else { return nil }
-            band = VitalReadout.usualBand(value: value,
-                                          history: VitalBands.skinTempHistory(matching: value, in: history(before: day, series)),
-                                          populationRange: absolute ? 33...36 : (-0.6)...0.6, cfg: cfg)
+            series = fromAbsolute ? absPoints : points(rows, skin: true) { $0.skinTempDevC }
         default:
             return nil
         }
+        guard let band = VitalReadout.usualBand(key: r.key, value: value, history: history(before: day, series)) else { return nil }
         return band.result == r.banding ? band : nil
     }
 

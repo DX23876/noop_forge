@@ -88,4 +88,29 @@ public enum CoreForgeDisplay {
     public static func needGap(asleepMin: Double, needMin: Double) -> NeedGap {
         NeedGap(signedMinutes: SleepNeedGap.resolve(asleepMin: asleepMin, needMin: needMin)?.signedMinutes)
     }
+
+    public struct UsualBand: Encodable {
+        public let band: String
+        public let basis: String
+        public let nights: Int
+        public let low: Double
+        public let high: Double
+        public let usual: Double?
+        /// The value, the band and the usual on one 0 to 100 track (`DriverUsualRange.place`, as iOS draws it).
+        public let position: Double
+        public let bandLow: Double
+        public let bandHigh: Double
+        public let usualPosition: Double?
+    }
+
+    /// A nightly vital on the wearer's usual band (`VitalReadout.usualBand(key:)`), placed on the heart page's
+    /// track. Nil for a key without a band. `history` is the vital's calendar series before the shown night.
+    public static func usualBand(key: String, value: Double, history: [Double?]) -> UsualBand? {
+        guard let band = VitalReadout.usualBand(key: key, value: value, history: history) else { return nil }
+        let placed = DriverUsualRange.place(value, low: band.low, high: band.high)
+        return UsualBand(band: band.result.band.rawValue, basis: band.result.basis.rawValue, nights: band.result.nights,
+                         low: band.low, high: band.high, usual: band.usual,
+                         position: placed.position, bandLow: placed.band.lowerBound, bandHigh: placed.band.upperBound,
+                         usualPosition: band.usualPosition(onTrack: placed.band))
+    }
 }

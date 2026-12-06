@@ -91,6 +91,26 @@ object CoreForgeDisplay {
         return runCatching { JSONObject(json).let { if (it.isNull("verdict")) null else it.getString("verdict") } }.getOrNull()
     }
 
+    /** A nightly vital on the wearer's usual band and the heart page's track (`VitalReadout.usualBand(key:)`). */
+    data class UsualBand(val inside: Boolean, val personal: Boolean, val low: Double, val high: Double, val usual: Double?,
+                         val position: Double, val bandLow: Double, val bandHigh: Double, val usualPosition: Double?)
+
+    /** The usual band for [value] of the vital [key] ("hrv", "rhr", "resp", "spo2", "skin"), from its calendar
+     *  [history] before the shown night (null = a missing night). Null for a key without a band. */
+    fun usualBand(key: String, value: Double, history: List<Double?>): UsualBand? {
+        if (!SwiftCore.available) return null
+        val args = JSONObject().put("key", key).put("value", value)
+            .put("history", JSONArray(history.map { it ?: JSONObject.NULL }))
+        val json = SwiftCore.call("forge.usualBand", args.toString()) ?: return null
+        return runCatching {
+            val o = JSONObject(json)
+            fun opt(k: String) = if (o.isNull(k)) null else o.getDouble(k)
+            UsualBand(o.getString("band") == "inRange", o.getString("basis") == "personal", o.getDouble("low"),
+                      o.getDouble("high"), opt("usual"), o.getDouble("position"), o.getDouble("bandLow"),
+                      o.getDouble("bandHigh"), opt("usualPosition"))
+        }.getOrNull()
+    }
+
     /** The night against its need (`SleepNeedGap`): signed minutes (0 on the need), or null when there is no gap to say. */
     fun needGap(asleepMin: Double, needMin: Double): Int? {
         if (!SwiftCore.available) return null

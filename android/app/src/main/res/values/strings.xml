@@ -8849,4 +8849,18 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_sh_short">%1$s short of your need</string>
     <string name="forge_sh_none">No sleep was measured for this night.</string>
     <string name="forge_sh_not_scored">Not scored yet</string>
+    <string name="forge_vb_title">Against your usual</string>
+    <string name="forge_vb_normal">Normal</string>
+    <string name="forge_vb_higher">Higher</string>
+    <string name="forge_vb_lower">Lower</string>
+    <string name="forge_vb_right_at">Right at your usual</string>
+    <string name="forge_vb_vs_usual">%1$s vs usual</string>
+    <string name="forge_vb_typical">Typical range %1$s</string>
+    <string name="forge_vb_span">%1$s to %2$s</string>
+    <string name="forge_vb_missing">No recent reading: %1$s</string>
+    <string name="forge_vb_no_usual">Not enough nights yet to know your usual range</string>
+    <string name="forge_vb_counted">%1$d of %2$d in your usual range</string>
+    <string name="forge_vb_foot_typical">A dot inside the shaded band means nothing unusual. Until there are enough nights, a band shows the typical adult range.</string>
+    <string name="forge_vb_foot_personal">A dot inside the shaded band means nothing unusual. The band is where your own nights usually fall.</string>
+    <string name="forge_vb_from">from %1$s</string>
 </resources>

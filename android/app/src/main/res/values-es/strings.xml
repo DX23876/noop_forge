@@ -8810,4 +8810,18 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_sh_short">%1$s menos de lo que necesitas</string>
     <string name="forge_sh_none">No se midió sueño en esta noche.</string>
     <string name="forge_sh_not_scored">Aún sin puntuar</string>
+    <string name="forge_vb_title">Frente a lo habitual en ti</string>
+    <string name="forge_vb_normal">Normal</string>
+    <string name="forge_vb_higher">Más alto</string>
+    <string name="forge_vb_lower">Más bajo</string>
+    <string name="forge_vb_right_at">Justo en lo habitual</string>
+    <string name="forge_vb_vs_usual">%1$s frente a lo habitual</string>
+    <string name="forge_vb_typical">Rango habitual %1$s</string>
+    <string name="forge_vb_span">del %1$s al %2$s</string>
+    <string name="forge_vb_missing">Sin lectura reciente: %1$s</string>
+    <string name="forge_vb_no_usual">Aún no hay suficientes noches para conocer tu rango habitual</string>
+    <string name="forge_vb_counted">%1$d de %2$d dentro de tu rango habitual</string>
+    <string name="forge_vb_foot_typical">Un punto dentro de la banda sombreada significa que no hay nada fuera de lo normal. Hasta que haya suficientes noches, la banda muestra el rango típico de un adulto.</string>
+    <string name="forge_vb_foot_personal">Un punto dentro de la banda sombreada significa que no hay nada fuera de lo normal. La banda es donde suelen caer tus propias noches.</string>
+    <string name="forge_vb_from">desde %1$s</string>
 </resources>

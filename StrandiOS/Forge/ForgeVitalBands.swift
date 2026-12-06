@@ -119,7 +119,7 @@ struct ForgeVitalBandRow: View {
             if let band, let value {
                 let placed = ForgeToday.place(value, low: band.low, high: band.high)
                 ForgeUsualBandTrack(position: placed.position, band: placed.band,
-                                    usual: band.usual.map { Self.position(of: $0, band: band, placed: placed.band) },
+                                    usual: band.usualPosition(onTrack: placed.band),
                                     inside: band.isInside)
             }
         }
@@ -135,12 +135,6 @@ struct ForgeVitalBandRow: View {
         if band.isInside { return ("Normal", true) }
         let above = value > (band.usual ?? (band.low + band.high) / 2)
         return (above ? "Higher" : "Lower", false)
-    }
-
-    /// Where the usual sits on the track: linear inside the band the track places around the value.
-    private static func position(of usual: Double, band: VitalReadout.UsualBand, placed: ClosedRange<Double>) -> Double {
-        guard band.high > band.low else { return (placed.lowerBound + placed.upperBound) / 2 }
-        return placed.lowerBound + (usual - band.low) / (band.high - band.low) * (placed.upperBound - placed.lowerBound)
     }
 
     /// "+4 bpm vs usual", "Right at your usual", or the typical range while there is no usual yet.

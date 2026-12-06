@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -263,6 +265,19 @@ internal fun FocusAreaPage(area: FocusArea, viewModel: com.noop.ui.AppViewModel,
     }
     SettingsColumn {
         PageTitle(stringResource(area.titleRes), onBack)
+        if (area == FocusArea.Vitals) {
+            // Each vital on its own band against the wearer's usual, as iOS's `ForgeFocusView`: the same vitals the
+            // Health tab reads (`latestVitals`), so the bands and the tiles cannot disagree.
+            val days by viewModel.recentDays.collectAsStateWithLifecycle()
+            val spo2CandidateByDay by viewModel.spo2CandidateByDay.collectAsStateWithLifecycle()
+            val hrvOverCountByDay by viewModel.hrvOverCountByDay.collectAsStateWithLifecycle()
+            val vitals = remember(days, spo2CandidateByDay, hrvOverCountByDay) {
+                com.noop.ui.latestVitals(days, com.noop.ui.UnitPrefs.temperature(context), spo2CandidateByDay,
+                                         com.noop.ui.NoopPrefs.spo2CandidateDisplay(context), hrvOverCountByDay = hrvOverCountByDay)
+            }
+            ForgeVitalBandsSection(vitals)
+            Spacer(Modifier.height(6.dp))
+        }
         data class FocusTile(val key: String?, val label: String, val value: String, val unit: String, val values: List<Double>)
         val units = com.noop.ui.UnitPrefs.system(context)
         // On the heart page a vital the Health tab already shows as a tile is not shown twice (owner, 2026-12-06,

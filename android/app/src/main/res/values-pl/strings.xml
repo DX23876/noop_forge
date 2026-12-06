@@ -8887,4 +8887,18 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_sh_short">%1$s mniej, niż potrzebujesz</string>
     <string name="forge_sh_none">Dla tej nocy nie zmierzono snu.</string>
     <string name="forge_sh_not_scored">Jeszcze nie oceniono</string>
+    <string name="forge_vb_title">W porównaniu z Twoją normą</string>
+    <string name="forge_vb_normal">Normalnie</string>
+    <string name="forge_vb_higher">Wyżej</string>
+    <string name="forge_vb_lower">Niżej</string>
+    <string name="forge_vb_right_at">Dokładnie w Twojej normie</string>
+    <string name="forge_vb_vs_usual">%1$s wobec normy</string>
+    <string name="forge_vb_typical">Typowy zakres %1$s</string>
+    <string name="forge_vb_span">%1$s do %2$s</string>
+    <string name="forge_vb_missing">Brak świeżego odczytu: %1$s</string>
+    <string name="forge_vb_no_usual">Za mało nocy, by poznać Twój zwykły zakres</string>
+    <string name="forge_vb_counted">%1$d z %2$d w Twoim zwykłym zakresie</string>
+    <string name="forge_vb_foot_typical">Punkt w zacieniowanym pasmie oznacza, że nie ma nic niezwykłego. Dopóki nie ma dość nocy, pasmo pokazuje typowy zakres dorosłych.</string>
+    <string name="forge_vb_foot_personal">Punkt w zacieniowanym pasmie oznacza, że nie ma nic niezwykłego. Pasmo to zakres, w którym zwykle mieszczą się Twoje noce.</string>
+    <string name="forge_vb_from">z %1$s</string>
 </resources>

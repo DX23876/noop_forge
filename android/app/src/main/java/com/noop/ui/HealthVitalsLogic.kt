@@ -41,6 +41,10 @@ internal data class Vital(
      *  Kotlin twin of `BodyVitalReading.caveat` (VitalSignsSummary.swift). Defaulted so other vitals are
      *  unaffected. */
     val caveat: String? = null,
+    /** The vital's own calendar series before the shown night, as [banding] read it: the core places the value on
+     *  its usual band from this (`CoreForgeDisplay.usualBand`, the heart page's "Against your usual" rows).
+     *  For skin temperature the series of the kind shown, absolute or deviation. */
+    val bandHistory: List<Double?> = emptyList(),
     /** #1636: a second reading shown with the caption, under the headline value.
      *
      *  Distinct from [caveat], which says the value is unreliable; this says what it MEANS. Skin
@@ -357,6 +361,7 @@ internal fun vitalsFor(
             asOfLabel = asOfLabel(todayKey),
             rangeCaption = respRangeCaption,
             banding = VitalBands.band(d?.respRateBpm, series { it.respRateBpm }, 12.0..20.0, Baselines.respCfg),
+            bandHistory = series { it.respRateBpm },
             metricColor = Palette.metricCyan,
             sparkline = trail(d?.respRateBpm) { it.respRateBpm },
         ),
@@ -420,6 +425,7 @@ internal fun vitalsFor(
                 d?.restingHr?.toDouble(), series { it.restingHr?.toDouble() }, 40.0..60.0,
                 Baselines.restingHRCfg,
             ),
+            bandHistory = series { it.restingHr?.toDouble() },
             metricColor = Palette.metricRose,
             sparkline = trail(d?.restingHr?.toDouble()) { it.restingHr?.toDouble() },
         ),
@@ -437,6 +443,7 @@ internal fun vitalsFor(
             asOfLabel = asOfLabel(todayKey),
             rangeCaption = hrvRangeCaption,
             banding = VitalBands.band(d?.avgHrv, series { it.avgHrv }, 40.0..120.0, Baselines.hrvCfg),
+            bandHistory = series { it.avgHrv },
             metricColor = Palette.metricPurple,
             sparkline = trail(d?.avgHrv) { it.avgHrv },
             // #1118: mark HRV "unverified" on an over-counted night — the WHOOP 4.0 two-optical-channel
@@ -460,7 +467,7 @@ internal fun vitalsFor(
             } else {
                 skinRangeCaption
             },
-            banding = skinResult, metricColor = Palette.metricAmber,
+            banding = skinResult, bandHistory = series(skinSelector), metricColor = Palette.metricAmber,
             // Keep the trail on the displayed value's kind — absolute °C and ±deviation must not mix.
             sparkline = trail(skin) { row ->
                 skinSelector(row)?.takeIf { VitalBands.isAbsoluteSkinTemp(it) == skinIsAbsolute }

@@ -8802,4 +8802,18 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_sh_short">%1$s a menos do que precisas</string>
     <string name="forge_sh_none">Não foi medido sono nesta noite.</string>
     <string name="forge_sh_not_scored">Ainda sem pontuação</string>
+    <string name="forge_vb_title">Em relação ao teu habitual</string>
+    <string name="forge_vb_normal">Normais</string>
+    <string name="forge_vb_higher">Mais alto</string>
+    <string name="forge_vb_lower">Mais baixo</string>
+    <string name="forge_vb_right_at">Mesmo no teu habitual</string>
+    <string name="forge_vb_vs_usual">%1$s face ao habitual</string>
+    <string name="forge_vb_typical">Intervalo habitual %1$s</string>
+    <string name="forge_vb_span">de %1$s a %2$s</string>
+    <string name="forge_vb_missing">Sem leitura recente: %1$s</string>
+    <string name="forge_vb_no_usual">Ainda não há noites suficientes para conhecer o teu intervalo habitual</string>
+    <string name="forge_vb_counted">%1$d de %2$d dentro do teu intervalo habitual</string>
+    <string name="forge_vb_foot_typical">Um ponto dentro da faixa sombreada significa que nada é invulgar. Até haver noites suficientes, a faixa mostra o intervalo típico de um adulto.</string>
+    <string name="forge_vb_foot_personal">Um ponto dentro da faixa sombreada significa que nada é invulgar. A faixa é onde as tuas noites costumam ficar.</string>
+    <string name="forge_vb_from">de %1$s</string>
 </resources>

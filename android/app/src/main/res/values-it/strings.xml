@@ -8777,4 +8777,18 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_sh_short">%1$s in meno del necessario</string>
     <string name="forge_sh_none">Nessun sonno è stato misurato in questa notte.</string>
     <string name="forge_sh_not_scored">Non ancora valutato</string>
+    <string name="forge_vb_title">Rispetto al tuo solito</string>
+    <string name="forge_vb_normal">Normale</string>
+    <string name="forge_vb_higher">Più alto</string>
+    <string name="forge_vb_lower">Più basso</string>
+    <string name="forge_vb_right_at">Esattamente nel tuo solito</string>
+    <string name="forge_vb_vs_usual">%1$s rispetto al solito</string>
+    <string name="forge_vb_typical">Intervallo tipico %1$s</string>
+    <string name="forge_vb_span">dal %1$s al %2$s</string>
+    <string name="forge_vb_missing">Nessuna lettura recente: %1$s</string>
+    <string name="forge_vb_no_usual">Ancora poche notti per conoscere il tuo intervallo abituale</string>
+    <string name="forge_vb_counted">%1$d su %2$d nel tuo intervallo abituale</string>
+    <string name="forge_vb_foot_typical">Un punto dentro la fascia ombreggiata significa che non c\'è nulla di insolito. Finché non ci sono abbastanza notti, la fascia mostra l\'intervallo tipico di un adulto.</string>
+    <string name="forge_vb_foot_personal">Un punto dentro la fascia ombreggiata significa che non c\'è nulla di insolito. La fascia è dove di solito cadono le tue notti.</string>
+    <string name="forge_vb_from">da %1$s</string>
 </resources>

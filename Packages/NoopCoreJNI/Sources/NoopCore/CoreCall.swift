@@ -691,6 +691,14 @@ public enum CoreCall {
             // The Sleep head's verdict against the need (`SleepNeedGap`).
             return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,
                                                           needMin: (args["needMin"] as? NSNumber)?.doubleValue ?? 0))
+        case "forge.usualBand":
+            // A nightly vital on its usual band, for the heart page's "Against your usual" rows. A missing night in
+            // the history arrives as null.
+            guard let value = (args["value"] as? NSNumber)?.doubleValue,
+                  let band = CoreForgeDisplay.usualBand(key: string("key"), value: value,
+                      history: ((args["history"] as? [Any]) ?? []).map { ($0 as? NSNumber)?.doubleValue })
+            else { return "null" }
+            return CoreRead.json(band)
         case "metric.detailInsights":
             // A measure's detail page (`MetricDetailInsights`): statistics, change and correlations over the window
             // the page shows. Series arrive as [[day, value], ...].

@@ -8732,4 +8732,18 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_sh_short">比你的需求少 %1$s</string>
     <string name="forge_sh_none">这一晚没有测到睡眠。</string>
     <string name="forge_sh_not_scored">尚未评分</string>
+    <string name="forge_vb_title">与你的常态对比</string>
+    <string name="forge_vb_normal">正常</string>
+    <string name="forge_vb_higher">偏高</string>
+    <string name="forge_vb_lower">更低</string>
+    <string name="forge_vb_right_at">正好处于你的常态</string>
+    <string name="forge_vb_vs_usual">较平常 %1$s</string>
+    <string name="forge_vb_typical">典型范围 %1$s</string>
+    <string name="forge_vb_span">%1$s 至 %2$s</string>
+    <string name="forge_vb_missing">没有近期读数：%1$s</string>
+    <string name="forge_vb_no_usual">夜晚记录还不够，无法得知你的平常范围</string>
+    <string name="forge_vb_counted">%1$d/%2$d 在你的平常范围内</string>
+    <string name="forge_vb_foot_typical">点落在阴影带内表示没有异常。夜晚记录不足时，阴影带显示成年人的典型范围。</string>
+    <string name="forge_vb_foot_personal">点落在阴影带内表示没有异常。阴影带是你自己的夜晚通常所处的范围。</string>
+    <string name="forge_vb_from">来自 %1$s</string>
 </resources>

@@ -8809,4 +8809,18 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_sh_short">%1$s de moins que ton besoin</string>
     <string name="forge_sh_none">Aucun sommeil n\'a été mesuré cette nuit-là.</string>
     <string name="forge_sh_not_scored">Pas encore noté</string>
+    <string name="forge_vb_title">Par rapport à ton habitude</string>
+    <string name="forge_vb_normal">Normal</string>
+    <string name="forge_vb_higher">Plus haut</string>
+    <string name="forge_vb_lower">Plus bas</string>
+    <string name="forge_vb_right_at">Pile dans ton habitude</string>
+    <string name="forge_vb_vs_usual">%1$s par rapport à l\'habitude</string>
+    <string name="forge_vb_typical">Plage habituelle %1$s</string>
+    <string name="forge_vb_span">du %1$s au %2$s</string>
+    <string name="forge_vb_missing">Aucune mesure récente : %1$s</string>
+    <string name="forge_vb_no_usual">Pas encore assez de nuits pour connaître ta plage habituelle</string>
+    <string name="forge_vb_counted">%1$d sur %2$d dans ta plage habituelle</string>
+    <string name="forge_vb_foot_typical">Un point dans la bande ombrée veut dire que rien n\'est inhabituel. Tant qu\'il n\'y a pas assez de nuits, la bande montre la plage typique d\'un adulte.</string>
+    <string name="forge_vb_foot_personal">Un point dans la bande ombrée veut dire que rien n\'est inhabituel. La bande est l\'endroit où tes propres nuits se situent d\'habitude.</string>
+    <string name="forge_vb_from">de %1$s</string>
 </resources>

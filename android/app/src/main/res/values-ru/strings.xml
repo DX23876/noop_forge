@@ -8847,4 +8847,18 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_sh_short">На %1$s меньше, чем нужно</string>
     <string name="forge_sh_none">За эту ночь сон не измерен.</string>
     <string name="forge_sh_not_scored">Пока без оценки</string>
+    <string name="forge_vb_title">По сравнению с вашей нормой</string>
+    <string name="forge_vb_normal">Нормальный</string>
+    <string name="forge_vb_higher">Выше</string>
+    <string name="forge_vb_lower">Ниже</string>
+    <string name="forge_vb_right_at">Точно на вашем обычном уровне</string>
+    <string name="forge_vb_vs_usual">%1$s к обычному</string>
+    <string name="forge_vb_typical">Обычный диапазон %1$s</string>
+    <string name="forge_vb_span">с %1$s по %2$s</string>
+    <string name="forge_vb_missing">Нет свежего измерения: %1$s</string>
+    <string name="forge_vb_no_usual">Пока слишком мало ночей, чтобы узнать ваш обычный диапазон</string>
+    <string name="forge_vb_counted">%1$d из %2$d в вашем обычном диапазоне</string>
+    <string name="forge_vb_foot_typical">Точка внутри затенённой полосы означает, что ничего необычного нет. Пока ночей недостаточно, полоса показывает типичный диапазон взрослого.</string>
+    <string name="forge_vb_foot_personal">Точка внутри затенённой полосы означает, что ничего необычного нет. Полоса показывает, где обычно лежат ваши ночи.</string>
+    <string name="forge_vb_from">от %1$s</string>
 </resources>
