@@ -5014,5 +5014,14 @@
   "Reach a value: %@, target %@": "Достичь значения: %@, цель %@",
   "Protein per lb": "Белок на фунт",
   "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number.": "%@: %@ превышают ваш предполагаемый максимум одной реполя — %@ для этого движения. Оценка — это прогноз, а не совершенная работа — но проверьте цифру.",
-  "e.g. Get to 170 lb": "напр., достичь 170 фунтов"
+  "e.g. Get to 170 lb": "напр., достичь 170 фунтов",
+  "All done": "Всё готово",
+  "Nothing tracked": "Нет активных вопросов",
+  "Same as the day before": "Как накануне",
+  "Tomorrow, %@": "Завтра, %@",
+  "Yesterday, %@": "Вчера, %@",
+  "%@, all %lld answered. Open.": "%1$@, все %2$lld с ответом. Открыть.",
+  "Fold %@": "Свернуть %@",
+  "%lld of %lld answered": "Отвечено %1$lld из %2$lld",
+  "%lld percent answered": "Отвечено: %lld%%"
 }

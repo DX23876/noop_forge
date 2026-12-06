@@ -5192,5 +5192,14 @@
   "Reach a value: %@, target %@": "達到數值：%@，目標 %@",
   "Protein per lb": "每磅蛋白質",
   "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number.": "%@數字 :%@高於您估計的最多一分之一%@用於此運動。 估計是投影,而不是你搭的電梯——但請檢查數字。",
-  "e.g. Get to 170 lb": "例如:達到170磅"
+  "e.g. Get to 170 lb": "例如:達到170磅",
+  "All done": "全部完成",
+  "Nothing tracked": "沒有啟用的問題",
+  "Same as the day before": "同前一天",
+  "Tomorrow, %@": "明天 %@",
+  "Yesterday, %@": "昨天 %@",
+  "%@, all %lld answered. Open.": "%1$@，%2$lld 項均已回答。打開。",
+  "Fold %@": "收起%@",
+  "%lld of %lld answered": "已回答 %1$lld/%2$lld",
+  "%lld percent answered": "已回答 %lld%%"
 }

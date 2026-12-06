@@ -5131,5 +5131,14 @@
   "Reach a value: %@, target %@": "Raggiungere un valore: %@, obiettivo %@",
   "Protein per lb": "Proteine per lb",
   "%@: %@ is above your estimated one-rep max of %@ for this movement. The estimate is a projection, not a lift you made — but check the number.": "%@: %@ è sopra la tua stima di massimo di un ripetimento di %@ per questo movimento. La stima è una proiezione, non un sollevamento effettivamente eseguito — ma controlla il valore.",
-  "e.g. Get to 170 lb": "es. Raggiungere 170 lb"
+  "e.g. Get to 170 lb": "es. Raggiungere 170 lb",
+  "All done": "Tutto fatto",
+  "Nothing tracked": "Nessuna domanda attiva",
+  "Same as the day before": "Come il giorno prima",
+  "Tomorrow, %@": "Domani, %@",
+  "Yesterday, %@": "Ieri, %@",
+  "%@, all %lld answered. Open.": "%1$@, tutte le %2$lld con risposta. Apri.",
+  "Fold %@": "Comprimi %@",
+  "%lld of %lld answered": "%1$lld di %2$lld con risposta",
+  "%lld percent answered": "%lld per cento con risposta"
 }

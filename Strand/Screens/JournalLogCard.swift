@@ -437,7 +437,7 @@ struct JournalLogCard: View {
                             JournalGroupIcon(group: group, lit: answers[item.canonical] != false, size: 22)
                         }
                         if items.count > 5 {
-                            Text(verbatim: "+\(items.count - 5)")
+                            Text(verbatim: "+" + String(items.count - 5))
                                 .font(StrandFont.caption)
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
