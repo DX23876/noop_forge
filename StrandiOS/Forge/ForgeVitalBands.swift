@@ -96,6 +96,14 @@ struct ForgeVitalBandRow: View {
                 if let recencyLine {
                     Text(recencyLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).lineLimit(1)
                 }
+                if let verdict {
+                    Text(verdict.word)
+                        .font(.system(.caption, weight: .semibold))
+                        .foregroundStyle(verdict.inside ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill((verdict.inside ? ForgeColor.chargeInk : ForgeColor.effortInk).opacity(0.14)))
+                        .lineLimit(1)
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: value.map(reading.format) ?? "–")
@@ -118,6 +126,15 @@ struct ForgeVitalBandRow: View {
         .padding(.vertical, 14)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: accessibilityText))
+    }
+
+    /// One word on the card, read before the number: inside the band is normal, outside it says which side.
+    /// The same `isInside` the dot's colour reads, so the word and the dot cannot disagree.
+    private var verdict: (word: LocalizedStringKey, inside: Bool)? {
+        guard let band, let value else { return nil }
+        if band.isInside { return ("Normal", true) }
+        let above = value > (band.usual ?? (band.low + band.high) / 2)
+        return (above ? "Higher" : "Lower", false)
     }
 
     /// Where the usual sits on the track: linear inside the band the track places around the value.

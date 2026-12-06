@@ -25,6 +25,7 @@ extension WorkoutSource {
         case "walking":                     return String(localized: "Walking")
         case "hiking":                      return String(localized: "Hiking")
         case "cycling":                     return String(localized: "Cycling")
+        case "swimming":                    return String(localized: "Swimming")
         case "open-water swim":             return String(localized: "Open-water swim")
         case "rowing":                      return String(localized: "Rowing")
         case "treadmill run":               return String(localized: "Treadmill run")

@@ -122,10 +122,13 @@ struct ForgeSleepHead: View {
                     Text("h").font(.system(.title3, weight: .medium)).foregroundStyle(ForgeColor.secondary)
                 }
                 if let gap {
+                    // A chip under the duration: the night's verdict against its need, read before anything else.
                     Text(ForgeNightNeed.sentence(gap))
                         .font(.system(.subheadline, weight: .semibold))
                         .foregroundStyle(ForgeColor.restInk)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Capsule().fill(ForgeColor.restInk.opacity(0.14)))
                 }
                 if let typicalAsleepMin {
                     Text("usually \(ForgeSleepView.durationText(typicalAsleepMin))")
@@ -183,57 +186,6 @@ struct ForgeHeadRestRing: View {
             if reduceMotion { drawn = true; return }
             withAnimation(.spring(response: 0.9, dampingFraction: 0.9)) { drawn = true }
         }
-    }
-}
-
-/// The night's stages as one slim bar of proportions, with a quiet key under it. The whole hypnogram opens
-/// from the night card on a tap; the minutes per stage stay in the Stages card below.
-struct ForgeNightStageBar: View {
-    let stages: Stages
-
-    private struct Part: Identifiable {
-        let name: String
-        let minutes: Double
-        let color: Color
-        var id: String { name }
-    }
-
-    /// Tones of Rest, deepest darkest, as `ForgeStageStrip` draws a night elsewhere in Forge; awake is a quiet
-    /// neutral. The order is the Stages card's.
-    private var parts: [Part] {
-        [Part(name: String(localized: "Deep"), minutes: stages.deep, color: ForgeColor.rest),
-         Part(name: String(localized: "REM"), minutes: stages.rem, color: ForgeColor.rest.opacity(0.65)),
-         Part(name: String(localized: "Light"), minutes: stages.light, color: ForgeColor.rest.opacity(0.35)),
-         Part(name: String(localized: "Awake"), minutes: stages.awake, color: ForgeColor.tertiary)]
-    }
-
-    var body: some View {
-        let shown = parts.filter { $0.minutes > 0 }
-        let total = max(shown.map(\.minutes).reduce(0, +), 1)
-        VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geo in
-                let gaps = CGFloat(max(shown.count - 1, 0)) * 2
-                HStack(spacing: 2) {
-                    ForEach(shown) { part in
-                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(part.color)
-                            .frame(width: max(3, (geo.size.width - gaps) * part.minutes / total))
-                    }
-                }
-            }
-            .frame(height: 10)
-            HStack(spacing: 14) {
-                ForEach(shown) { part in
-                    HStack(spacing: 5) {
-                        Circle().fill(part.color).frame(width: 7, height: 7)
-                        Text(part.name).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Stages of the night"))
-        .accessibilityValue(Text(verbatim: shown.map { "\($0.name) \(ForgeSleepView.durationText($0.minutes))" }
-            .joined(separator: ", ")))
     }
 }
 #endif

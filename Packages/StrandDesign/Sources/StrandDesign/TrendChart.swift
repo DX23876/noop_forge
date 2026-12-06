@@ -151,6 +151,9 @@ public struct TrendChart: View {
     /// (the default) draws nothing, and the rule rides the chart's own y domain, so a value outside the
     /// plotted range simply falls off it rather than being clamped to an edge it does not sit on.
     public var baselineValue: Double?
+    /// The wearer's normal range, drawn as a soft area across the plot. When set it replaces the dashed
+    /// baseline rule: the range already says where normal is, and a line through its middle adds nothing.
+    public var normalBand: ClosedRange<Double>?
     public var height: CGFloat
     /// Whether hovering reveals a crosshair + tooltip for the nearest point.
     public var showsHover: Bool
@@ -216,6 +219,7 @@ public struct TrendChart: View {
         showsArea: Bool = true,
         showsBars: Bool = false,
         baselineValue: Double? = nil,
+        normalBand: ClosedRange<Double>? = nil,
         height: CGFloat = 220,
         showsHover: Bool = true,
         valueFormat: @escaping (Double) -> String = { String(Int($0.rounded())) },
@@ -243,6 +247,7 @@ public struct TrendChart: View {
         self.showsArea = showsArea
         self.showsBars = showsBars
         self.baselineValue = baselineValue
+        self.normalBand = normalBand
         self.height = height
         self.showsHover = showsHover
         self.valueFormat = valueFormat
@@ -389,7 +394,11 @@ public struct TrendChart: View {
             .foregroundStyle(StrandPalette.textPrimary)
         }
         Chart {
-            if let baselineValue {
+            if let normalBand {
+                RectangleMark(yStart: .value("Normal low", normalBand.lowerBound),
+                              yEnd: .value("Normal high", normalBand.upperBound))
+                    .foregroundStyle(StrandPalette.statusPositive.opacity(0.12))
+            } else if let baselineValue {
                 RuleMark(y: .value("Baseline", baselineValue))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .foregroundStyle(.secondary.opacity(0.45))

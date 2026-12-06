@@ -567,6 +567,39 @@ public enum StrandPalette {
     /// HR zones indexed 1...5; index 0 mirrors zone1 for convenience.
     public static var hrZones: [Color] { [zone1, zone1, zone2, zone3, zone4, zone5] }
 
+    // MARK: Pulse curve scale — one cool-to-warm scale for every heart-rate curve, fixed across chart styles
+    // so a pulse reads the same everywhere: blue at the resting pulse, then teal, green, yellow, orange and red
+    // at the lower edge of zones 1 to 5. The bpm of each step comes from `HeartRateColorScale` (StrandAnalytics).
+
+    /// The six steps, index = level 0 (rest) ... 5 (zone 5).
+    public static var pulseLevels: [Color] {
+        [Color(light: "#3F74D8", dark: "#6E9BF5"),
+         Color(light: "#2A9DAA", dark: "#4CC9D6"),
+         Color(light: "#3A9F60", dark: "#5CD48A"),
+         Color(light: "#C99A1E", dark: "#F2C94C"),
+         Color(light: "#D9702A", dark: "#FF9A4D"),
+         Color(light: "#CF3434", dark: "#FF5A5A")]
+    }
+
+    /// The colour at a fractional level (0...5) on the pulse scale.
+    public static func pulseColor(level: Double) -> Color {
+        let steps = pulseLevels
+        let top = Double(steps.count - 1)
+        let stops = steps.enumerated().map { Gradient.Stop(color: $0.element, location: Double($0.offset) / top) }
+        return sample(stops: stops, at: min(max(level, 0), top) / top)
+    }
+
+    /// A bottom-to-top gradient for a curve spanning `lo...hi` bpm, coloured by `level(bpm)` (0...5).
+    /// Sampled in even bpm steps so the colour changes where the wearer's zones change, not at fixed tenths.
+    public static func pulseGradient(lo: Double, hi: Double, level: (Double) -> Double) -> Gradient {
+        guard hi > lo else { return Gradient(colors: [pulseColor(level: level(lo))]) }
+        let n = 16
+        return Gradient(stops: (0...n).map { i in
+            let t = Double(i) / Double(n)
+            return Gradient.Stop(color: pulseColor(level: level(lo + t * (hi - lo))), location: t)
+        })
+    }
+
     // MARK: Status — Titanium gold/amber/orange, Classic green/amber/red, or Apple Health's own
     // systemGreen/systemYellow/systemRed.
     public static var statusPositive: Color {

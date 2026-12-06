@@ -1368,6 +1368,43 @@ struct MetricDetailView: View {
         return state.trusted ? state.baseline : nil
     }
 
+    /// The wearer's normal range for the area behind the line: the same metrics, fold and trust gate as
+    /// `personalBaseline`, widened to the band the vitals grid judges against (`MetricDetailTrend`).
+    private var normalBand: ClosedRange<Double>? {
+        let cfg: MetricCfg?
+        switch metric.key {
+        case "hrv": cfg = Baselines.hrvCfg
+        case "rhr": cfg = Baselines.restingHRCfg
+        default: cfg = nil
+        }
+        guard let cfg else { return nil }
+        return MetricDetailTrend.normalRange(history: series.map { $0.value }, cfg: cfg)
+    }
+
+    /// The full history as dates, for the mean line and the direction sentence.
+    private var datedSeries: [(date: Date, value: Double)] {
+        series.compactMap { row in parseDay(row.day).map { (date: $0, value: row.value) } }
+    }
+
+    /// The 7-day mean as a second line, folded over the whole history and then cut to the plotted window,
+    /// so its first point already has a week behind it. None for steps, whose bars are already totals.
+    private func meanOverlay(_ windowed: [(day: String, value: Double)]) -> [TrendPoint] {
+        guard !isStepsDetail, let first = windowed.first.flatMap({ parseDay($0.day) }) else { return [] }
+        return MetricDetailTrend.rollingMean(datedSeries)
+            .filter { $0.date >= first }
+            .map { TrendPoint(date: $0.date, value: $0.value, segment: "mean") }
+    }
+
+    /// One sentence on which way the last 30 days went. Describes readings that exist; never a forecast.
+    private var directionSentence: String? {
+        switch MetricDetailTrend.direction(datedSeries, now: Date()) {
+        case .rose?: return String(localized: "\(metric.title) went up over the last 30 days.")
+        case .fell?: return String(localized: "\(metric.title) went down over the last 30 days.")
+        case .steady?: return String(localized: "\(metric.title) held steady over the last 30 days.")
+        case nil: return nil
+        }
+    }
+
     /// Padded value range so the line never sits flush against an axis.
     private func valueRange(_ windowValues: [Double]) -> ClosedRange<Double> {
         let v = windowValues
@@ -2034,7 +2071,8 @@ struct MetricDetailView: View {
         // hours says nothing. Only when the WHOLE plotted range is past the hour, because a tick below it
         // would read "0h 45m" and an axis that mixes the two spellings is worse than one that keeps to
         // minutes. Same rule as the rest of the screen, so no third spelling can appear.
-        let plotted = valueRange(windowed.map(\.value))
+        let band = normalBand
+        let plotted = valueRange(windowed.map(\.value) + (band.map { [$0.lowerBound, $0.upperBound] } ?? []))
         let axisInHours = metric.unit == "min" && plotted.lowerBound >= 60
         return ChartCard(
             // The new design already states the title and the latest value once, above the chart.
@@ -2056,6 +2094,7 @@ struct MetricDetailView: View {
                 showsBars: MetricDetailSteps.showsBars(metricKey: metric.key,
                                                        preferredStyleRaw: trendChartStyleRaw),
                 baselineValue: personalBaseline,
+                normalBand: band,
                 height: NoopMetrics.chartHeight,
                 valueFormat: { value in
                     isStepsDetail
@@ -2072,6 +2111,7 @@ struct MetricDetailView: View {
                 // announces itself as the generic "Trend", which on a screen that is ENTIRELY about one
                 // metric is the one word that carries no information.
                 accessibilityLabel: stepsAccessibility ?? String(localized: "\(metric.title) trend"),
+                overlayPoints: meanOverlay(windowed),
                 yAxisLabel: axisInHours ? { vitalReadingDurationText($0) } : nil,
                 yAxisStep: isStepsDetail ? 5000 : nil,
                 showsBarValues: isStepsDetail && (effectiveRange == .week || effectiveRange == .twoWeeks),
@@ -2090,6 +2130,15 @@ struct MetricDetailView: View {
             // the chart. Android places it directly under the plot because its card has no such frame -
             // feature parity, not pixel parity.
             VStack(alignment: .leading, spacing: 8) {
+                if let directionSentence {
+                    Text(directionSentence)
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if band != nil || !isStepsDetail {
+                    MetricDetailLegend(showsBand: band != nil, showsMean: !isStepsDetail)
+                }
                 if metric.key == "vo2max_est",
                    vo2MaxTrendHasBreak(days: windowed.map(\.day), sourceByDay: sourceByDay) {
                     Text("The line breaks where the estimation method changed or was not recorded.")
@@ -2633,4 +2682,32 @@ private let exploreIndexInCategory: [String: Int] = {
 private extension Character {
     /// The break between the origin line and the data-basis line of a measure's subtitle.
     static let lineFeed = Character(Unicode.Scalar(10))
+}
+
+/// The key under the detail chart: what the area and the dashed line are, in words.
+private struct MetricDetailLegend: View {
+    let showsBand: Bool
+    let showsMean: Bool
+
+    var body: some View {
+        HStack(spacing: 16) {
+            if showsBand {
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 3).fill(StrandPalette.statusPositive.opacity(0.25))
+                        .frame(width: 16, height: 10)
+                    Text("Your normal range")
+                }
+            }
+            if showsMean {
+                HStack(spacing: 6) {
+                    Rectangle().fill(StrandPalette.textSecondary).frame(width: 16, height: 1.5)
+                    Text("7-day average")
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .font(StrandFont.footnote)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .accessibilityElement(children: .combine)
+    }
 }

@@ -163,7 +163,10 @@ enum ForgeFont {
     static let cardTitle = Font.system(.headline)
     /// A value in a card: SF Rounded at medium weight, so the figure is large without shouting; its unit
     /// sits beside it in footnote grey.
-    static func figure(_ size: CGFloat) -> Font { rounded(size, size >= 24 ? .regular : .medium).monospacedDigit() }
+    /// The large head figures (40 pt and up) are light: a big thin number reads calmer than a heavy one.
+    static func figure(_ size: CGFloat) -> Font {
+        rounded(size, size >= 40 ? .light : size >= 24 ? .regular : .medium).monospacedDigit()
+    }
     static let body = Font.system(.subheadline)
     static let caption = Font.system(.footnote)
     static let overDate = Font.system(.footnote, weight: .semibold)

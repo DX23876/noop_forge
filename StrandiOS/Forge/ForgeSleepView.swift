@@ -21,7 +21,6 @@ struct ForgeSleepView: View {
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
-    @AppStorage(SleepChartStyle.storageKey) private var chartStyleRaw = SleepChartStyle.classic.rawValue
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
     @State private var presentation: SleepPresentation?
@@ -33,10 +32,8 @@ struct ForgeSleepView: View {
     @State private var pendingEdit: Int?
     @State private var shownNight: Night?
     @State private var restByDay: [String: Double] = [:]
-    @State private var historyRange: HistoryRange = .week
+    @State private var historyRange: HistoryRange = .month
     @State private var loaded = false
-    /// Whether the night card shows the full hypnogram under its stage bar. Kept while browsing nights.
-    @State private var showsWholeNight = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum HistoryRange: String, CaseIterable, Identifiable {
@@ -76,6 +73,11 @@ struct ForgeSleepView: View {
                                            rest: restValue(model), gap: ForgeNightNeed.gap(night, repo: repo),
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
                                            latestWakeTs: model.night.session.endTs, showsStatus: loaded)
+                            // The week right under the night, then the night itself in lanes with its pulse.
+                            if let wakeKey {
+                                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: need)
+                            }
+                            if night.stages.total > 0 { ForgeStageLanes(night: night) }
                         } else if loaded {
                             // Held until the page has read its nights, so it never flashes.
                             SleepFreshnessNote(latestWakeTs: model?.night.session.endTs) { words in
@@ -277,11 +279,6 @@ struct ForgeSleepView: View {
     // MARK: Night
 
     private func nightCard(_ night: Night) -> some View {
-        // The prototype draws the stages as lanes; "Classic" (per-stage rows) maps to that here, any other
-        // style the person chose keeps its own look.
-        let chosen = SleepChartStyle.resolve(chartStyleRaw)
-        let filled = chosen == .classic ? false : chosen.isFilled
-        let palette = chosen == .classic ? SleepStagePalette.noop : chosen.stagePalette
         let edited = night.editGroup.contains(where: \.userEdited)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
@@ -305,35 +302,9 @@ struct ForgeSleepView: View {
                 .accessibilityLabel(Text("Edit sleep times"))
             }
             if night.stages.total > 0 {
-                // The night leads with its proportions as one slim bar; the full hypnogram, coloured stage by
-                // stage, opens on a tap rather than filling the card at once. The breakdown below reads the
-                // night in full, so the chart opens nothing else.
-                VStack(alignment: .leading, spacing: 12) {
-                    nightFigures(night)
-                    ForgeNightStageBar(stages: night.stages)
-                    Button {
-                        withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { showsWholeNight.toggle() }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(showsWholeNight ? "Hide the whole night" : "Show the whole night")
-                                .font(.system(.subheadline, weight: .medium))
-                            Image(systemName: "chevron.down").font(.system(.caption, weight: .semibold))
-                                .rotationEffect(.degrees(showsWholeNight ? 180 : 0))
-                                .accessibilityHidden(true)
-                        }
-                        .foregroundStyle(ForgeColor.restInk)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    if showsWholeNight {
-                        Hypnogram(intervals: night.intervals, height: 170, showsStageAxis: true, showsHover: false,
-                                  nightStart: night.onsetDate, showsTimeAxis: true, filled: filled, stagePalette: palette)
-                            .padding(10)
-                            .background(ForgeCardSurface(radius: ForgeRadius.inner))
-                            .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
-                }
+                // The stages themselves are drawn once, in the lanes above (`ForgeStageLanes`); this card keeps the
+                // night's figures.
+                nightFigures(night)
             } else {
                 Text("No sleep stages for this night.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)

@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// The words of Training Load phase 2 (docs/fork/TRAINING_LOAD_PLAN.md §8), one place for Today, the Training tab,
 /// Training Load and the morning notification, so the same advice always reads the same (Q5). Plain everyday
@@ -98,8 +99,9 @@ enum TrainingGuidanceText {
         switch offer {
         case .planned(let title): return title
         case .cardio(let sport, let minutes):
-            // The sport arrives as its stored English name; the catalogue holds its translation as a key.
-            let name = String(localized: String.LocalizationValue(sport))
+            // The sport arrives as its stored name; the one sport-name resolver translates it (a bare
+            // "Running" key is the state word "Läuft", so a direct catalogue lookup read wrong).
+            let name = WorkoutSource.localizedDisplaySport(sport)
             return String(localized: "\(minutes) min \(name)")
         case .strength(let group, let sets): return String(localized: "Strength for \(muscleGroup(group)): \(sets) hard sets")
         case .easyMovement: return String(localized: "Easy walk or stretching")

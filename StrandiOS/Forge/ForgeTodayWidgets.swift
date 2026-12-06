@@ -237,6 +237,7 @@ final class ForgeTodayWidgetStore: ObservableObject {
     func seedDemoIfRequested() {
         guard CommandLine.arguments.contains("--demo-widgets") else { return }
         widgets = [
+            .init(kind: .dayHeart),
             .init(kind: .tonight),
             .init(kind: .nextSession),
             .init(kind: .changes),
