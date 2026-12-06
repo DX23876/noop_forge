@@ -115,6 +115,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 coachOpen = false
                 if (tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
             }
+            ForgeDemoStart.SelectTab()
             when (tab) {
                 // The new design has one Today whatever the dashboard style, as iOS; the classic page jumps to tabs
                 // the new design does not have.
@@ -142,6 +143,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
             }
         }
         }
+        // Debug builds only: the start route a screenshot comparison asks for (`ForgeDemoStart`).
+        ForgeDemoStart.Host(viewModel, onOpenSettings = { settingsOpen = true })
         androidx.compose.animation.AnimatedVisibility(moreOpen && ForgeDesign.preview,
             enter = androidx.compose.animation.slideInHorizontally { it } + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut()) {

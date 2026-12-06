@@ -1,0 +1,196 @@
+package com.noop.ui.forge
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.util.Log
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.noop.BuildConfig
+import com.noop.ui.AppViewModel
+
+/**
+ * Debug-only start route, the counterpart of the iOS launch arguments `--demo-tab` and `--demo-route`, so a screenshot
+ * of one page on each platform can be taken from a cold start. The Intent string extras `demo_tab` and `demo_route`
+ * carry the same names iOS uses (`RootTabView`); a name this app has no page for is ignored and logged once.
+ * Release builds never read the extras.
+ *
+ * Analysis migration required: no. Navigation only, no stored or derived value changes.
+ */
+object ForgeDemoStart {
+    const val EXTRA_TAB = "demo_tab"
+    const val EXTRA_ROUTE = "demo_route"
+    private const val TAG = "ForgeDemoStart"
+
+    /** Where a route lands once resolved. */
+    internal sealed interface Target {
+        data class More(val dest: MoreDest) : Target
+        data class Settings(val page: ForgeSettingsPage?, val sub: ForgeSettingsSub?) : Target
+        object Trends : Target
+        object Cycle : Target
+        object WeeklyReport : Target
+        object WeekPlan : Target
+    }
+
+    /** Tab names as iOS's `--demo-tab` spells them. */
+    internal fun resolveTab(name: String): ForgeTab? = when (name.lowercase()) {
+        "today" -> ForgeTab.Today
+        "trends" -> ForgeTab.Trends
+        "health" -> ForgeTab.Health
+        "training" -> ForgeTab.Training
+        "sleep" -> ForgeTab.Sleep
+        "nutrition" -> ForgeTab.Nutrition
+        "more" -> ForgeTab.More
+        "coach" -> ForgeTab.Coach
+        else -> null
+    }
+
+    private val moreRoutes: Map<String, MoreDest> = mapOf(
+        "momentum" to MoreDest.Momentum, "insights" to MoreDest.Insights, "insightshub" to MoreDest.Insights,
+        "goals" to MoreDest.Goals, "goaljourney" to MoreDest.Goals, "journey" to MoreDest.Goals,
+        "explore" to MoreDest.Explore, "compare" to MoreDest.Compare,
+        "fused" to MoreDest.Fused, "fusedrecord" to MoreDest.Fused,
+        "training" to MoreDest.Training, "plan" to MoreDest.Training,
+        "workouts" to MoreDest.Workouts, "forgeworkouts" to MoreDest.Workouts,
+        "strength" to MoreDest.Strength, "forgestrength" to MoreDest.Strength,
+        "cardio" to MoreDest.Cardio, "trainingload" to MoreDest.TrainingLoad,
+        "weight" to MoreDest.Weight, "body" to MoreDest.Body,
+        "food" to MoreDest.Food, "forgefood" to MoreDest.Food,
+        "energy" to MoreDest.Energy, "energyplan" to MoreDest.Energy,
+        "health" to MoreDest.Health,
+        "ageless" to MoreDest.AgeLess, "forgeageless" to MoreDest.AgeLess,
+        "rhythmage" to MoreDest.RhythmAge, "rhythm" to MoreDest.BeatRhythm,
+        "labbook" to MoreDest.Biomarkers, "stress" to MoreDest.Stress, "ecg" to MoreDest.Ecg,
+        "live" to MoreDest.Live, "breathe" to MoreDest.Breathe, "intervals" to MoreDest.Intervals,
+        "hydration" to MoreDest.Hydration, "alarms" to MoreDest.Alarms,
+        "intelligence" to MoreDest.Scoring,
+    )
+
+    private val settingsSubs: Map<String, ForgeSettingsSub> = mapOf(
+        "settings-devices" to ForgeSettingsSub.DevicesSources, "settings-scores" to ForgeSettingsSub.ScoringGuide,
+        "applehealth" to ForgeSettingsSub.AppleHealth, "sub-applehealth" to ForgeSettingsSub.AppleHealth,
+        "datasources" to ForgeSettingsSub.DataSources, "sub-datasources" to ForgeSettingsSub.DataSources,
+        "backup" to ForgeSettingsSub.BackupSync, "backupsync" to ForgeSettingsSub.BackupSync,
+        "sub-backupsync" to ForgeSettingsSub.BackupSync, "sub-storage" to ForgeSettingsSub.Storage,
+        "testcentre" to ForgeSettingsSub.TestCentre, "sub-testcentre" to ForgeSettingsSub.TestCentre,
+        "limits" to ForgeSettingsSub.Limitations, "nooplimitations" to ForgeSettingsSub.Limitations,
+        "sub-limitations" to ForgeSettingsSub.Limitations,
+        "sub-heartratesharing" to ForgeSettingsSub.HeartRateSharing, "devices" to ForgeSettingsSub.Devices,
+    )
+
+    /** Route names as iOS's `--demo-route` spells them; null when this app has no page for the name. */
+    internal fun resolveRoute(name: String): Target? {
+        val key = name.lowercase()
+        return when {
+            key == "settings" -> Target.Settings(null, null)
+            key == "settings-strap" -> Target.Settings(ForgeSettingsPage.Strap, null)
+            key.startsWith("page-") ->
+                ForgeSettingsPage.entries.firstOrNull { "page-" + it.name.lowercase() == key }
+                    ?.let { Target.Settings(it, null) }
+            key in settingsSubs -> Target.Settings(null, settingsSubs.getValue(key))
+            key == "trends" -> Target.Trends
+            key == "forgecycle" -> Target.Cycle
+            key == "weekly" -> Target.WeeklyReport
+            key == "weekplan" -> Target.WeekPlan
+            else -> moreRoutes[key]?.let { Target.More(it) }
+        }
+    }
+
+    /** Every route name this build can open, for the screenshot tool's self-check. */
+    internal fun knownRoutes(): Set<String> =
+        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-strap", "trends", "forgecycle", "weekly", "weekplan")
+
+    private class Parsed(val tab: ForgeTab?, val target: Target?)
+
+    private var parsed: Parsed? = null
+    private var tabTaken = false
+    private var targetTaken = false
+    private val warned = HashSet<String>()
+
+    private fun warnOnce(what: String, name: String) {
+        if (warned.add("$what:$name")) Log.w(TAG, "no $what for '$name' in this build; ignored")
+    }
+
+    private fun parse(context: Context): Parsed {
+        parsed?.let { return it }
+        var c: Context? = context
+        while (c is ContextWrapper && c !is Activity) c = c.baseContext
+        val intent = (c as? Activity)?.intent
+        val tabName = intent?.getStringExtra(EXTRA_TAB)
+        val routeName = intent?.getStringExtra(EXTRA_ROUTE)
+        val tab = tabName?.let { n -> resolveTab(n).also { if (it == null) warnOnce("tab", n) } }
+        val target = routeName?.let { n -> resolveRoute(n).also { if (it == null) warnOnce("route", n) } }
+        return Parsed(tab, target).also { parsed = it }
+    }
+
+    private fun takeTab(context: Context): ForgeTab? {
+        if (!BuildConfig.DEBUG || tabTaken) return null
+        tabTaken = true
+        return parse(context).tab
+    }
+
+    private fun takeTarget(context: Context): Target? {
+        if (!BuildConfig.DEBUG || targetTaken) return null
+        targetTaken = true
+        return parse(context).target
+    }
+
+    /** Selects the requested tab once. Placed inside the shell, where the tab selection is provided. */
+    @Composable
+    internal fun SelectTab() {
+        if (!BuildConfig.DEBUG) return
+        val context = LocalContext.current
+        val select = LocalForgeTabSelect.current
+        LaunchedEffect(Unit) {
+            val tab = takeTab(context) ?: return@LaunchedEffect
+            // The new design has no Trends tab; iOS maps both names to its second tab, Health.
+            select(if (tab == ForgeTab.Trends && ForgeDesign.preview) ForgeTab.Health else tab)
+        }
+    }
+
+    /** Opens the requested page once, over the tabs. Placed inside the overlay host. */
+    @Composable
+    internal fun Host(viewModel: AppViewModel, onOpenSettings: () -> Unit) {
+        if (!BuildConfig.DEBUG) return
+        val context = LocalContext.current
+        val nav = rememberMoreNavigator()
+        var open by remember { mutableStateOf<Target?>(null) }
+        LaunchedEffect(Unit) {
+            when (val t = takeTarget(context)) {
+                is Target.More -> nav.push(MoreRoute.Dest(t.dest))
+                null -> Unit
+                else -> open = t
+            }
+        }
+        MoreOverlay(nav, viewModel, onOpenSettings = onOpenSettings)
+        val close = { open = null }
+        when (val t = open) {
+            is Target.Settings -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSettings(viewModel, onClose = close, initialPage = t.page, initialSub = t.sub)
+            }
+            Target.Trends -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) {
+                    ForgeTrendsScreen(WindowInsets.systemBars.asPaddingValues(), ForgeWidth.Compact, viewModel, onBack = close)
+                }
+            }
+            Target.Cycle -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeCyclePage(viewModel, onBack = close) }
+            }
+            Target.WeeklyReport -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeeklyReportPage(viewModel, onBack = close, onAsk = null) }
+            }
+            Target.WeekPlan -> ForgeOverlayPage(onDismiss = close) {
+                ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeWeekPlanPage(viewModel, onBack = close, onSchedule = {}, onAsk = null) }
+            }
+            else -> Unit
+        }
+    }
+}
