@@ -59,7 +59,7 @@ object ForgeUi {
 fun ForgeRoot(viewModel: AppViewModel) {
     val context = LocalContext.current
     remember { ForgeBackground.load(context) }
-    remember { ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
+    // ForgeDesign.load runs in MainActivity before the theme, so the theme's first colours are the stored profile's.
     // A dashboard style this build dropped hands its arrangement to the style it resolves to, once.
     remember { DashboardStylePrefs.migrateRetiredStyle(context) }
     // The workout list Today's timeline, its latest-workout card, the dashboards and Training's count read: the view

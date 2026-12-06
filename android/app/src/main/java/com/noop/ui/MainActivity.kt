@@ -1854,6 +1854,11 @@ fun NoopRoot() {
     // Existing, onboarded user: render the app, and if they've updated since last launch
     // (stored version behind current), show "What's New" once over the top.
     if (com.noop.ui.forge.ForgeUi.enabled(context, null)) {
+        // The look is read BEFORE the theme computes its colours: ForgeRoot used to load it from inside the theme, after
+        // the theme had already drawn with the default profile, and a state write behind a read in the same pass did
+        // not repaint, so the tabs stayed Colorful (white, blue) until something else recomposed the theme while
+        // pages opened later came up in the stored profile (Ember).
+        remember { com.noop.ui.forge.ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
         com.noop.ui.forge.ForgeTheme { com.noop.ui.forge.ForgeRoot(appViewModel) }
     } else {
         AppRoot(viewModel = appViewModel)
