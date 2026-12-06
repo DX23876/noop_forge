@@ -2026,7 +2026,7 @@
     <string name="settings_chart_classic">Klasyczny</string>
     <string name="settings_trend_line">Linia</string>
     <string name="settings_trend_bars">Bary</string>
-    <string name="spo2_strap_estimate_caption">oszacowanie paska (niezweryfikowane)</string>
+    <string name="spo2_strap_estimate_caption">z opaski</string>
     <string name="spo2_toggle_on_no_data">włącz ON · brak danych @82</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Zapomnij o urządzeniu…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Zapomnij o urządzeniu</string>
@@ -8836,4 +8836,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="forge_goals_plan_every_day">Liczy się każdy pozostały dzień: %1$s</string>
     <string name="forge_goals_plan_rest">Dni odpoczynku: %1$s</string>
     <string name="forge_goals_plan_per_day">To %1$s na zaplanowany dzień.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">niepotwierdzone</string>
+    <string name="forge_lab_whoop4_spo2">Tlen we krwi na WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Pokazuje wartość tlenu we krwi, którą 4.0 może mierzyć podczas snu, oznaczoną jako niepotwierdzona. Do tej pory sprawdzono ją tylko na kilku pomiarach. Nigdy nie wlicza się do wyniku i nigdy nie jest zapisywana w Health Connect.</string>
 </resources>

@@ -35,7 +35,8 @@ final class AppAnalysisHost: AnalysisHost {
             traces: Set(TestDomain.allCases.filter { TestCentre.active($0) }),
             effortStrengthBonus: PuffinExperiment.effortStrengthBonusEnabled,
             sleepStagerMethod: PuffinExperiment.sleepStagerMethod(in: defaults),
-            sleepStagingRecipe: PuffinExperiment.sleepStagingRecipe(in: defaults))
+            sleepStagingRecipe: PuffinExperiment.sleepStagingRecipe(in: defaults),
+            whoop4Spo2Candidate: defaults.bool(forKey: PuffinExperiment.whoop4Spo2CandidateKey))
     }
 
     func diagnostic(_ line: String, domain: TestDomain?) {

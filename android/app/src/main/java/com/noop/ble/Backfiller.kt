@@ -356,6 +356,9 @@ class Backfiller(
      * `Backfiller.sessionDynAccel`.
      */
     var sessionDynAccel = DynAccelDiag()
+
+    /** #2945: the WHOOP 4.0 tail candidates over the session, logged once at its end. Twin of Swift. */
+    var sessionWhoop4Tail = com.noop.protocol.Whoop4TailProbe()
         private set
 
     /**
@@ -399,6 +402,7 @@ class Backfiller(
         sessionDroppedImplausible = 0
         sessionUnhandledPacketTypes.clear()   // #891: a second offload must re-log its first sighting
         sessionDynAccel = DynAccelDiag()
+        sessionWhoop4Tail = com.noop.protocol.Whoop4TailProbe()
         // #547: the range markers belong to a connection's GET_DATA_RANGE, which the client re-sets per
         // connect; clear them so a fresh session never reuses a previous strap's window (the client
         // re-publishes them as soon as the range reply arrives).
@@ -610,6 +614,7 @@ class Backfiller(
             // #520: accumulate the motion-magnitude diagnostic across the session; logged once at the
             // session boundary, never per batch.
             sessionDynAccel.merge(decoded.dynAccel)
+            sessionWhoop4Tail.merge(decoded.whoop4Tail)
             // #547: the strap is emitting records with implausible timestamps (a bad clock/flash —
             // far-past, a year-2027 spike, or future-dated `unix`). The ingest gate dropped them so they
             // can't pollute the day-windowed analytics; surface it ONCE per session so a bad-clock strap

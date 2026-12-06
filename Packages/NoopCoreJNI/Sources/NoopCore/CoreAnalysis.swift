@@ -74,6 +74,8 @@ public enum CoreAnalysis {
         public var hrvBaselineEpoch: Double = 0, recoveryBaselineEpoch: Double = 0
         /// Lab: the strap's SpO₂ estimate is kept for the Blood Oxygen tile (Apple `noopSpo2CandidateDisplay`).
         public var spo2CandidateDisplay = false
+        /// Lab: a WHOOP 4.0's unconfirmed SpO2 candidate reaches the tile; the extras key `whoop4Spo2Candidate`.
+        public var whoop4Spo2Candidate = false
         /// Lab: rated strength sessions add to Effort (`StrengthEffort`); the extras key `effortStrengthBonus`.
         public var effortStrengthBonus = false
         /// One pass over every day with raw heart rate, unchanged days reused, as Apple runs when the strength
@@ -117,7 +119,8 @@ public enum CoreAnalysis {
                              rhythmAge: rhythmAge, healthspan: healthspan,
                              hrvBaselineEpoch: hrvBaselineEpoch, recoveryBaselineEpoch: recoveryBaselineEpoch,
                              traces: [], effortStrengthBonus: effortStrengthBonus,
-                             sleepStagerMethod: sleepStagerMethod, sleepStagingRecipe: sleepStagingRecipe)
+                             sleepStagerMethod: sleepStagerMethod, sleepStagingRecipe: sleepStagingRecipe,
+                             whoop4Spo2Candidate: whoop4Spo2Candidate)
         }
     }
 
@@ -151,6 +154,7 @@ public enum CoreAnalysis {
         if let v = double("hrvBaselineEpoch") { settings.hrvBaselineEpoch = v }
         if let v = double("recoveryBaselineEpoch") { settings.recoveryBaselineEpoch = v }
         if let v = bool("spo2CandidateDisplay") { settings.spo2CandidateDisplay = v }
+        if let v = bool("whoop4Spo2Candidate") { settings.whoop4Spo2Candidate = v }
         if let v = bool("effortStrengthBonus") { settings.effortStrengthBonus = v }
         if let v = bool("historyRescore") { settings.historyRescore = v }
         if let v = bool("afterOffload") { settings.afterOffload = v }

@@ -2023,7 +2023,7 @@
     <string name="settings_chart_classic">Классические</string>
     <string name="settings_trend_line">Линия</string>
     <string name="settings_trend_bars">Столбцы</string>
-    <string name="spo2_strap_estimate_caption">оценка браслета (не проверена)</string>
+    <string name="spo2_strap_estimate_caption">с браслета</string>
     <string name="spo2_toggle_on_no_data">переключатель ВКЛ · оценки пока нет</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Забыть устройство…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Забыть устройство</string>
@@ -8796,4 +8796,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="forge_goals_plan_every_day">Важен каждый оставшийся день: %1$s</string>
     <string name="forge_goals_plan_rest">Дни отдыха: %1$s</string>
     <string name="forge_goals_plan_per_day">Это %1$s на запланированный день.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">не подтверждено</string>
+    <string name="forge_lab_whoop4_spo2">Кислород в крови на WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Показывает значение кислорода в крови, которое 4.0 может измерять во сне, с пометкой «не подтверждено». Пока оно проверено лишь на нескольких измерениях. Оно никогда не входит в оценку и никогда не записывается в Health Connect.</string>
 </resources>

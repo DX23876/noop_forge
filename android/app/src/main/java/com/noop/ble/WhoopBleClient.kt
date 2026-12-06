@@ -12518,6 +12518,7 @@ class WhoopBleClient(
         // above (a caught-up session banks no rows but can still have decoded records), and silent when
         // nothing carried the field — a WHOOP 4.0 never does. Twin of the macOS exitBackfilling hook.
         backfiller.sessionDynAccel.logLine(DYN_ACCEL_STILL_THRESHOLD_G)?.let { log(it) }
+        backfiller.sessionWhoop4Tail.logLine()?.let { log(it) }
 
         // Connection test mode: the offload OUTCOME the readout's lastOffloadResult id binds. Gated
         // zero-cost (the CONNECTION bool is read before any string is built). Diagnostic only - it reads

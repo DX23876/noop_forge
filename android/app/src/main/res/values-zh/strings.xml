@@ -1954,7 +1954,7 @@
     <string name="settings_chart_classic">经典</string>
     <string name="settings_trend_line">折线</string>
     <string name="settings_trend_bars">柱形</string>
-    <string name="spo2_strap_estimate_caption">腕带估算（未验证）</string>
+    <string name="spo2_strap_estimate_caption">来自手环</string>
     <string name="spo2_toggle_on_no_data">已开启 · 无 @82 数据</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">忘记设备…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">忘记设备</string>
@@ -8681,4 +8681,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_goals_plan_every_day">剩下的每一天都算数：%1$s</string>
     <string name="forge_goals_plan_rest">休息日：%1$s</string>
     <string name="forge_goals_plan_per_day">即每个计划日 %1$s。</string>
+    <string name="spo2_whoop4_unconfirmed_caption">未确认</string>
+    <string name="forge_lab_whoop4_spo2">WHOOP 4.0 的血氧</string>
+    <string name="forge_lab_whoop4_spo2_detail">显示 4.0 可能在睡眠中测得的血氧值，并标为未确认。目前只用少量测量核对过。它从不计入任何分数，也从不写入Health Connect。</string>
 </resources>

@@ -352,6 +352,10 @@ public enum AnalysisRecipe {
     // never exceeds the window (`WorkoutHeartRateFill.coverage`); a strength session's load goes to its local day
     // with the offset in force at its start (`DailyAnalysis.strengthLoadByDay`). The full rebuild scores every day
     // again with them.
+    // AI-40 also carries (2026-12-06, DX23876/noop community report on ryanbr/noop#2945): the WHOOP 4.0 v24 @80
+    // is an optical slot-control word, not a breathing waveform, so stored WHOOP `respSample` rows no longer steer
+    // sleep staging (`OuraRespScale.forScoring`). The rebuild restages every 4.0 night without them; 5/MG nights
+    // never had such rows and stay identical.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy

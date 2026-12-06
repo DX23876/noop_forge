@@ -93,6 +93,22 @@ enum PuffinExperiment {
     /// stored a choice are simply overruled, not migrated.
     static var spo2CandidateDisplayEnabled: Bool { true }
 
+    /// Lab "Blood oxygen on a WHOOP 4.0 (unconfirmed)": lets the 4.0's `spo2_candidate_86` (#2945) reach the
+    /// Blood Oxygen tile. Default OFF: the byte is read from one community decode with three Apple Watch
+    /// comparisons. Its windows are logged on every offload either way; it is never written to Apple Health
+    /// or Health Connect and never feeds a score. Mirrors the Android `PuffinExperiment.KEY_WHOOP4_SPO2`.
+    static let whoop4Spo2CandidateKey = "noopWhoop4Spo2Candidate"
+
+    static var whoop4Spo2CandidateEnabled: Bool { UserDefaults.standard.bool(forKey: whoop4Spo2CandidateKey) }
+
+    /// The caption beside a shown SpO2 candidate, from ONE place: the 5.0 and MG measure it themselves, a
+    /// 4.0's value is unconfirmed. Every candidate caption reads this.
+    static var spo2CandidateCaption: String {
+        WhoopModel.persisted.deviceFamily == .whoop4
+            ? String(localized: "unconfirmed")
+            : String(localized: "from the strap")
+    }
+
     /// Opt-in "Personal daytime-stress baseline" (#463): score TODAY's intraday stress timeline against a
     /// PERSONAL cross-day rolling baseline (Oura-style `.baselineRelative`) instead of the day's own calm
     /// hours (`.dayRelative`, the default). Default OFF — the validated r≈0.6 HR-only margin is so far

@@ -201,6 +201,8 @@ public final class Backfiller {
     /// the session boundary. Session-scoped rather than per-chunk because a chunk is an arbitrary slice of
     /// an offload — a still-fraction only means something over a whole night's worth of records.
     public private(set) var sessionDynAccel = Streams.DynAccelDiag()
+    /// #2945: the WHOOP 4.0 record-tail probe for this session, logged once at the session boundary.
+    public private(set) var sessionWhoop4Tail = Whoop4TailProbe()
 
     /// The trim cursor of the LAST chunk this Backfiller acked (durably persisted + confirmed to the
     /// strap). Survives across sessions on the same connection so the auto-continue gate (#364) can ask
@@ -372,6 +374,7 @@ public final class Backfiller {
         sessionDroppedImplausible = 0
         sessionUnhandledPacketTypes = [:]   // #891: a second offload must re-log its first sighting
         sessionDynAccel = Streams.DynAccelDiag()
+        sessionWhoop4Tail = Whoop4TailProbe()
         loggedLayoutVersions.removeAll(keepingCapacity: true)
         spo2Dumped = 0
         spo2DumpedByVersion = [:]
@@ -794,6 +797,7 @@ public final class Backfiller {
             // session boundary by BLEManager, never per chunk. Merge logic lives in WhoopProtocol so it is
             // covered by swift-packages CI — this app-target file is not.
             sessionDynAccel.merge(decoded.dynAccel)
+            sessionWhoop4Tail.merge(decoded.whoop4Tail)
             // #547: surface a bad-clock strap. extractHistoricalStreams DROPPED any record whose own unix
             // timestamp was implausible (far-past / bogus-2027 / future-dated) before it could pollute the
             // DB. Log it (once it's accrued at least one this session, on the first chunk that sees it) so

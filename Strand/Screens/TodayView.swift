@@ -993,7 +993,7 @@ struct TodayView: View {
         // other candidate-fallback surface uses — never a device name, which would misrepresent an
         // unvalidated estimate as a calibrated reading in this table's Source column.
         if rawSource == spo2CandidateAttributionSource {
-            return String(localized: "from the strap")
+            return PuffinExperiment.spo2CandidateCaption
         }
         if rawSource.hasSuffix("-noop") { return String(localized: "On-device") }
         if rawSource == deviceId || rawSource == Repository.whoopSource { return Self.whoopBrandName }
@@ -4218,7 +4218,7 @@ struct TodayView: View {
                 ? String(format: "%.0f%%", locale: AppLanguage.activeLocale, candidateTail!)
                 : spo2.value
             let spo2Caption: String = showCandidate
-                ? String(localized: "from the strap")
+                ? PuffinExperiment.spo2CandidateCaption
                 : (spo2.value == "—" && spo2CandidateOn
                    ? String(localized: "toggle ON · no estimate yet")
                    : (spo2.caption ?? ""))

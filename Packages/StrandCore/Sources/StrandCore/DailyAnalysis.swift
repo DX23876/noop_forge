@@ -2095,6 +2095,7 @@ public final class DailyAnalysis {
             "motionAwareWake=\(settings.motionAwareWake ? 1 : 0)",
             "deepHrv=\(deepHrvWindow ? 1 : 0)",
             "spo2Candidate=\(spo2CandidateDisplayOn ? 1 : 0)",
+            "spo2CandidateW4=\(settings.whoop4Spo2Candidate ? 1 : 0)",
             // One Effort curve since #2438 step 1 (AI-32); the word stays so a future curve can change it.
             "effortMethod=curve2438",
             "hrvEpoch=\(settings.hrvBaselineEpoch)",
@@ -2895,7 +2896,9 @@ public final class DailyAnalysis {
                         if let cand = AnalyticsEngine.nightlySpo2CeilingMean(res.sleepSessions, spo2: spo2) {
                             spo2CandidateMean = cand.mean
                         }
-                    } else {
+                    } else if skinFamily != .whoop4 || settings.whoop4Spo2Candidate {
+                        // #2945: a WHOOP 4.0 banks its unconfirmed `spo2_candidate_86` in the same slot; it
+                        // reaches the tile only behind its own Lab switch.
                         let auxSamples = (try? await store.v18AuxSamples(
                             deviceId: owner, from: from, to: to, limit: Int.max)) ?? []
                         if !auxSamples.isEmpty {

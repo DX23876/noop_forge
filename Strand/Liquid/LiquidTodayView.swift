@@ -1780,7 +1780,7 @@ struct LiquidTodayView: View {
             // is the DEFAULT Today screen on iOS 26. The subtitle is the slot this card has.
             cardLink(.metric("spo2"), icon: card.icon,
                      title: card.title,
-                     sub: spo2Candidate != nil ? String(localized: "from the strap") : card.subtitle,
+                     sub: spo2Candidate != nil ? PuffinExperiment.spo2CandidateCaption : card.subtitle,
                      // Em dash, not the en dash the stub used: the classic Blood Oxygen card and
                      // skinTempCardValue both return "—", so the stub's "–" would have left the two
                      // adjacent cards printing different glyphs for the same "no reading" state.
@@ -2570,7 +2570,7 @@ struct LiquidTodayView: View {
                   StrandPalette.metricCyan, nil,
                   key: candidate == nil ? "spo2" : "spo2_candidate",
                   // No "vs. your usual": nightly SpO₂ moves so little that the note read "±0" nearly always.
-                  caption: candidate == nil ? nil : String(localized: "from the strap"))
+                  caption: candidate == nil ? nil : PuffinExperiment.spo2CandidateCaption)
         case .respiratory:
             let resp = displayDay?.respRateBpm ?? vitalsDay?.respRateBpm ?? respDay?.respRateBpm
             ktile(String(localized: "Respiratory"), icon: metric.customizationIcon,

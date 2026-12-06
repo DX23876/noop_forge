@@ -3002,6 +3002,9 @@ public final class BLEManager: NSObject, ObservableObject {
             // #1008/#1118: the pre-storage R-R census for this offload. Emitted next to the persisted
             // tally so one line pair says what the decoder OFFERED and what the store KEPT.
             if let rrLine = bf.sessionRrEmissionLine() { log(rrLine) }
+            // #2945: always-on WHOOP 4.0 tail probe (beat confidence, SpO2 candidate windows, step counter),
+            // silent for every other strap. Twin of the Android exit-backfill hook.
+            if let tail = bf.sessionWhoop4Tail.logLine { log(tail) }
             // #67: WHERE the rows landed + WHY (the clock ref that decoded them). A reset-RTC strap banks
             // last night into the past; this line makes the misdating self-evident in the strap log instead
             // of leaving "persisted N rows across 1 night(s)" looking like a clean sync.

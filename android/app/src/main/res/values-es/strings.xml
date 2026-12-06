@@ -2033,7 +2033,7 @@
     <string name="settings_chart_classic">Clásico</string>
     <string name="settings_trend_line">Línea</string>
     <string name="settings_trend_bars">Barras</string>
-    <string name="spo2_strap_estimate_caption">estimación de la correa (sin verificar)</string>
+    <string name="spo2_strap_estimate_caption">de la correa</string>
     <string name="spo2_toggle_on_no_data">activado · aún sin estimación</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Olvidar dispositivo…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Olvidar dispositivo</string>
@@ -8759,4 +8759,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="forge_goals_plan_every_day">Cada día que queda cuenta: %1$s</string>
     <string name="forge_goals_plan_rest">Días de descanso: %1$s</string>
     <string name="forge_goals_plan_per_day">Eso es %1$s por día planificado.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">sin confirmar</string>
+    <string name="forge_lab_whoop4_spo2">Oxígeno en sangre en un WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Muestra un valor de oxígeno en sangre que el 4.0 puede medir durante el sueño, marcado como sin confirmar. Hasta ahora solo se ha comprobado con pocas mediciones. Nunca cuenta en una puntuación y nunca se escribe en Health Connect.</string>
 </resources>

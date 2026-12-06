@@ -2065,7 +2065,7 @@
     <string name="settings_chart_classic">Klassisch</string>
     <string name="settings_trend_line">Linie</string>
     <string name="settings_trend_bars">Balken</string>
-    <string name="spo2_strap_estimate_caption">Strap-Schätzung (unbestätigt)</string>
+    <string name="spo2_strap_estimate_caption">vom Strap</string>
     <string name="spo2_toggle_on_no_data">Schalter EIN · noch keine Schätzung</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Gerät vergessen…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Gerät vergessen</string>
@@ -8771,4 +8771,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="forge_goals_plan_every_day">Jeder übrige Tag zählt: %1$s</string>
     <string name="forge_goals_plan_rest">Ruhetage: %1$s</string>
     <string name="forge_goals_plan_per_day">Das sind %1$s pro geplantem Tag.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">unbestätigt</string>
+    <string name="forge_lab_whoop4_spo2">Blutsauerstoff beim WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Zeigt einen Blutsauerstoffwert, den das 4.0 im Schlaf messen könnte, als unbestätigt markiert. Er ist bisher nur an wenigen Messungen geprüft. Er zählt nie in einem Wert und wird nie an Health Connect geschrieben.</string>
 </resources>

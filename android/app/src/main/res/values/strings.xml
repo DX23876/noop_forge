@@ -2173,7 +2173,7 @@
     <string name="settings_trend_line">Line</string>
     <string name="settings_trend_bars">Bars</string>
     <!-- #103/queue-11a: Blood Oxygen tile captions for the experimental strap estimate (WHOOP @82 or Oura ceiling@100). -->
-    <string name="spo2_strap_estimate_caption">strap estimate (unverified)</string>
+    <string name="spo2_strap_estimate_caption">from the strap</string>
     <string name="spo2_toggle_on_no_data">toggle ON · no estimate yet</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Forget device…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Forget device</string>
@@ -8798,4 +8798,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="forge_goals_plan_every_day">Every day left counts: %1$s</string>
     <string name="forge_goals_plan_rest">Rest days: %1$s</string>
     <string name="forge_goals_plan_per_day">That is %1$s per planned day.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">unconfirmed</string>
+    <string name="forge_lab_whoop4_spo2">Blood oxygen on a WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Health Connect.</string>
 </resources>

@@ -1073,6 +1073,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // existing WHOOP flow below runs unchanged; it only acts when a non-WHOOP strap is the active
         // device. The Devices screen (next task) calls onActiveDeviceChanged after a setActive.
         noopApp.sourceCoordinator.start()
+        // The SpO2 candidate's caption depends on the strap: verified on a 5.0/MG, unconfirmed on a 4.0.
+        viewModelScope.launch {
+            activeStrapIdFlow.collect { id ->
+                val row = runCatching { pairedDevices() }.getOrDefault(emptyList()).firstOrNull { it.id == id }
+                Spo2CandidateCaption.activeIsWhoop4 =
+                    com.noop.protocol.DeviceFamily.forRegistryDevice(row?.model, row?.brand) ==
+                        com.noop.protocol.DeviceFamily.WHOOP4
+            }
+        }
         // #1410: on the first launch after an update, append an APP_VERSION_CHANGED event so a single
         // export can answer "what ran when". Idempotent — the stored last-seen version only advances
         // once the transition is recorded, so a background-only launch is caught on the next UI open.
@@ -3736,6 +3745,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun setEffortStrengthBonus(enabled: Boolean) {
         com.noop.core.CoreFeatures.setEffortStrengthBonus(appContext, enabled)
+        rescoreHistoryReusingUnchangedDays()
+    }
+
+    /** Lab "Blood oxygen on a WHOOP 4.0" (#2945): the 4.0's unconfirmed candidate reaches the tile, as on iOS. The
+     *  flip rescores the history with unchanged days reused; the value is never written to Health Connect. */
+    fun setWhoop4Spo2Candidate(enabled: Boolean) {
+        NoopPrefs.setWhoop4Spo2Candidate(appContext, enabled)
+        rescoreHistoryReusingUnchangedDays()
+    }
+
+    /** One core pass over the whole history, reusing the days whose inputs did not move (a Lab switch flip). */
+    private fun rescoreHistoryReusingUnchangedDays() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 com.noop.core.CoreShadow.ensureStarted(appContext, deviceId)

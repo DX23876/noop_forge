@@ -5310,5 +5310,8 @@
   "ECG reading (Beta)": "Lectura de ECG (Beta)",
   "Saved ECGs (Beta)": "ECG guardados (Beta)",
   "Shown as an estimate on this strap": "Se muestra como estimación con esta correa",
-  "On an MG, a reading you start yourself. It stays on this iPhone.": "En un MG, una lectura que inicias tú. Se queda en este iPhone."
+  "On an MG, a reading you start yourself. It stays on this iPhone.": "En un MG, una lectura que inicias tú. Se queda en este iPhone.",
+  "unconfirmed": "sin confirmar",
+  "Blood oxygen on a WHOOP 4.0": "Oxígeno en sangre en un WHOOP 4.0",
+  "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.": "Muestra un valor de oxígeno en sangre que el 4.0 puede medir durante el sueño, marcado como sin confirmar. Hasta ahora solo se ha comprobado con pocas mediciones. Nunca cuenta en una puntuación y nunca se escribe en Apple Health."
 }

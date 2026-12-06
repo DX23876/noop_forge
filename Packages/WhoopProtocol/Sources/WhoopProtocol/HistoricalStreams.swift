@@ -386,8 +386,21 @@ public func extractHistoricalStreams(_ parsed: [ParsedFrame],
                 out.sleepState.append(SleepStateSample(ts: ts, state: st,
                                                        rawByte: p["sleep_state_byte"]?.intValue))
             }
+            // The 4.0 v24 `@80` keeps its old key and is still banked raw, but it is an optical slot-control
+            // word, not breathing (#2945): `OuraRespScale.forScoring` keeps every WHOOP row out of staging.
             if let raw = p["resp_rate_raw"]?.intValue {
                 out.resp.append(RespSample(ts: ts, raw: raw))
+            }
+            // #2945: the WHOOP 4.0 v24 record tail. The SpO2 candidate byte rides the same `v18AuxSample`
+            // slot as the 5/MG candidate (`auxByte82`), so the nightly mean, its Lab gate and the tile need no
+            // second path; only a nonzero byte is banked (0 outside the strap's measurement windows). All
+            // three tail candidates also feed the per-offload log probe.
+            if p["hist_version"]?.intValue == 24 {
+                let cand = p["spo2_candidate_86"]?.intValue
+                if let c = cand, c != 0 { out.v18Aux.append(V18AuxSample(ts: ts, auxByte82: c)) }
+                out.whoop4Tail.add(ts: ts, confidence: p["beat_confidence"]?.intValue,
+                                   rr: p["rr_intervals"]?.intArrayValue ?? [],
+                                   spo2Candidate: cand, counter: p["step_counter_92"]?.intValue)
             }
             // `dynAccel` is the strap's OWN gravity-removed motion magnitude (`dynamic_acceleration@41`)
             // for this same second, riding the gravity row it belongs beside. It was decoded and dropped

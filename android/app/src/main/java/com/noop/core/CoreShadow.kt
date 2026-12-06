@@ -256,6 +256,7 @@ object CoreShadow {
             put("sleepStagerMethod", com.noop.ble.PuffinExperiment.from(context).sleepStagerMethod)
             put("sleepStagingRecipe", com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe)
             put("spo2CandidateDisplay", spo2CandidateDisplay)
+            put("whoop4Spo2Candidate", NoopPrefs.whoop4Spo2Candidate(context))
             put("effortStrengthBonus", CoreFeatures.effortStrengthBonus(context))
             put("historyRescore", historyRescore)
             put("afterOffload", afterOffload)

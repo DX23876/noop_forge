@@ -2120,7 +2120,7 @@
     <string name="settings_chart_classic">Classico</string>
     <string name="settings_trend_line">Linea</string>
     <string name="settings_trend_bars">Barre</string>
-    <string name="spo2_strap_estimate_caption">stima della fascia (non verificata)</string>
+    <string name="spo2_strap_estimate_caption">dal cinturino</string>
     <string name="spo2_toggle_on_no_data">interruttore attivo · nessuna stima</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Dimentica dispositivo…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Dimentica dispositivo</string>
@@ -8726,4 +8726,7 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="forge_goals_plan_every_day">Ogni giorno rimasto conta: %1$s</string>
     <string name="forge_goals_plan_rest">Giorni di riposo: %1$s</string>
     <string name="forge_goals_plan_per_day">Cioè %1$s per giorno pianificato.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">non confermato</string>
+    <string name="forge_lab_whoop4_spo2">Ossigeno nel sangue su un WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Mostra un valore di ossigeno nel sangue che il 4.0 potrebbe misurare durante il sonno, segnato come non confermato. Finora è stato verificato solo su poche misurazioni. Non conta mai in un punteggio e non viene mai scritto in Health Connect.</string>
 </resources>

@@ -5465,5 +5465,8 @@
   "ECG reading (Beta)": "心電圖測量（Beta）",
   "Saved ECGs (Beta)": "已儲存的心電圖（Beta）",
   "Shown as an estimate on this strap": "此手環上顯示為估算值",
-  "On an MG, a reading you start yourself. It stays on this iPhone.": "在 MG 上由你自己開始測量。資料留在此 iPhone 上。"
+  "On an MG, a reading you start yourself. It stays on this iPhone.": "在 MG 上由你自己開始測量。資料留在此 iPhone 上。",
+  "unconfirmed": "未確認",
+  "Blood oxygen on a WHOOP 4.0": "WHOOP 4.0 的血氧",
+  "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.": "顯示 4.0 可能在睡眠中測得的血氧值，並標為未確認。目前只用少量測量核對過。它從不計入任何分數，也從不寫入Apple 健康。"
 }

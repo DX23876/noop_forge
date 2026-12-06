@@ -349,7 +349,7 @@ enum BodyVitalSigns {
                 // where Android resolves the selected day — so the ROW differs across platforms by design
                 // and the parity contract is the relationship between the two tiles, not the row.
                 missingCaption: spo2IsCandidate
-                    ? String(localized: "from the strap")
+                    ? PuffinExperiment.spo2CandidateCaption
                     : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
                        ? String(localized: "toggle ON · no estimate yet")
                        : (spo2rawRow != nil

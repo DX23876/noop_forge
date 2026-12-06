@@ -5287,5 +5287,8 @@
   "ECG reading (Beta)": "Измерение ЭКГ (бета)",
   "Saved ECGs (Beta)": "Сохранённые ЭКГ (бета)",
   "Shown as an estimate on this strap": "Для этого браслета показывается как оценка",
-  "On an MG, a reading you start yourself. It stays on this iPhone.": "На MG — измерение, которое вы запускаете сами. Оно остаётся на этом iPhone."
+  "On an MG, a reading you start yourself. It stays on this iPhone.": "На MG — измерение, которое вы запускаете сами. Оно остаётся на этом iPhone.",
+  "unconfirmed": "не подтверждено",
+  "Blood oxygen on a WHOOP 4.0": "Кислород в крови на WHOOP 4.0",
+  "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.": "Показывает значение кислорода в крови, которое 4.0 может измерять во сне, с пометкой «не подтверждено». Пока оно проверено лишь на нескольких измерениях. Оно никогда не входит в оценку и никогда не записывается в Apple Health."
 }

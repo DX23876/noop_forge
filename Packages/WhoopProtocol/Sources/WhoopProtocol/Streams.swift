@@ -721,6 +721,10 @@ public struct Streams: Equatable, Codable {
     /// arrived so the strap log can answer that from real nights before anyone pays for a migration.
     /// Transient like the counters above — not in `CodingKeys`, defaults keep golden fixtures identical.
     public var dynAccel = DynAccelDiag()
+    /// #2945 diagnostic: the WHOOP 4.0 v24 record-tail candidates of this chunk (`beat_confidence@35`,
+    /// `spo2_candidate_86`, `step_counter_92`), summarised for the strap log. Transient like `dynAccel`:
+    /// not in `CodingKeys`, empty for every other layout, so golden fixtures stay identical.
+    public var whoop4Tail = Whoop4TailProbe()
 
     /// #520 diagnostic: distribution of `dynamic_acceleration` over one decoded chunk. Deliberately a
     /// summary, not a stream — at 1 Hz a night is ~30k values and the open question needs a shape, not

@@ -153,6 +153,9 @@ private struct SettingsPageContent: View, Equatable {
     @AppStorage(PuffinExperiment.exerciseVO2maxKey) private var exerciseVO2maxEnabled = false
     /// [PuffinExperiment.effortStrengthBonusKey].
     @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var effortStrengthBonusEnabled = false
+    /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
+    /// [PuffinExperiment.whoop4Spo2CandidateKey].
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     /// Opt-in WHOOP 5/MG protocol experiments (off by default). See [PuffinExperiment].
@@ -4813,6 +4816,14 @@ private struct SettingsPageContent: View, Equatable {
                     .onChangeCompat(of: rhythmAgeEnabled) { on in
                         // Score today right away instead of at the next analysis pass, so the card fills on the flip.
                         if on { Task { await model.intelligence.rescoreRhythmAgeNow(); await model.repo.refresh() } }
+                    }
+                labToggle("drop.fill", "Blood oxygen on a WHOOP 4.0", isOn: $whoop4Spo2CandidateEnabled,
+                          blurb: "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.")
+                    .onChangeCompat(of: whoop4Spo2CandidateEnabled) { _ in
+                        Task {
+                            await model.intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "whoop4-spo2")
+                            await model.repo.refresh()
+                        }
                     }
             }
             SettingsListGroup(title: "Sleep stages (test)",

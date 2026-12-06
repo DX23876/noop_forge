@@ -2051,7 +2051,7 @@
     <string name="settings_chart_classic">Classique</string>
     <string name="settings_trend_line">Courbe</string>
     <string name="settings_trend_bars">Barres</string>
-    <string name="spo2_strap_estimate_caption">estimation du bracelet (non vérifiée)</string>
+    <string name="spo2_strap_estimate_caption">du bracelet</string>
     <string name="spo2_toggle_on_no_data">activé · pas encore d\'estimation</string>
     <string name="l10n_devices_screen_forget_device_d6eb6209">Oublier l\'appareil…</string>
     <string name="l10n_devices_screen_forget_device_926e503d">Oublier l\'appareil</string>
@@ -8758,4 +8758,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="forge_goals_plan_every_day">Chaque jour restant compte : %1$s</string>
     <string name="forge_goals_plan_rest">Jours de repos : %1$s</string>
     <string name="forge_goals_plan_per_day">Soit %1$s par jour prévu.</string>
+    <string name="spo2_whoop4_unconfirmed_caption">non confirmé</string>
+    <string name="forge_lab_whoop4_spo2">Oxygène sanguin sur un WHOOP 4.0</string>
+    <string name="forge_lab_whoop4_spo2_detail">Affiche une valeur d’oxygène sanguin que le 4.0 pourrait mesurer pendant le sommeil, marquée comme non confirmée. Elle n’a été vérifiée que sur quelques mesures. Elle ne compte jamais dans un score et n’est jamais écrite dans Health Connect.</string>
 </resources>
