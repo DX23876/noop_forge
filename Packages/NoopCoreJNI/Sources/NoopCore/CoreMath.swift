@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import WhoopProtocol
 import WhoopStore
 
@@ -30,6 +31,22 @@ enum CoreMath {
                 hrmax: (args["hrmax"] as? NSNumber)?.doubleValue,
                 restingHR: (args["restingHR"] as? NSNumber)?.doubleValue)
             return CoreRead.json(["active": active, "total": total])
+        case "math.journalProgress":
+            // The journal head: the run of answered days and the "same as the day before" fill, as on iOS.
+            let tracked = args["tracked"] as? [String] ?? []
+            func bools(_ key: String) -> [String: Bool] {
+                ((args[key] as? [String: Any]) ?? [:]).compactMapValues { ($0 as? NSNumber)?.boolValue }
+            }
+            func numbers(_ key: String) -> [String: Double] {
+                ((args[key] as? [String: Any]) ?? [:]).compactMapValues { ($0 as? NSNumber)?.doubleValue }
+            }
+            let fill = JournalDayProgress.fillFromDayBefore(
+                tracked: tracked, dayAnswers: bools("dayAnswers"), dayNumbers: numbers("dayNumbers"),
+                previousAnswers: bools("previousAnswers"), previousNumbers: numbers("previousNumbers"))
+            let streak = JournalDayProgress.streak(answeredDays: Set(args["answeredDays"] as? [String] ?? []),
+                                                   today: args["today"] as? String ?? "")
+            struct Wire: Encodable { let streak: Int; let fillAnswers: [String: Bool]; let fillNumbers: [String: Double] }
+            return CoreRead.json(Wire(streak: streak, fillAnswers: fill.answers, fillNumbers: fill.numbers))
         case "math.readiness":
             let r = ReadinessEngine.evaluate(days: decode([DailyMetric].self, args["days"]) ?? [],
                                              today: args["today"] as? String)

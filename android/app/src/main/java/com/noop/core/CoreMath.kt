@@ -151,4 +151,23 @@ object CoreMath {
             .put("method", method).put("motionAwareWake", motionAwareWake).put("recipe", recipe)) ?: return null
         return Answer(if (a.isNull("stages")) null else a.optString("stages").ifEmpty { null })
     }
+
+    /** The journal head's numbers from the core (`JournalDayProgress`): the run of answered days up to [today]
+     *  and the answers "same as the day before" would copy into the open questions of the shown day. */
+    class JournalProgress(val streak: Int, val fillAnswers: Map<String, Boolean>, val fillNumbers: Map<String, Double>)
+
+    fun journalProgress(
+        tracked: List<String>, today: String, answeredDays: Collection<String>,
+        dayAnswers: Map<String, Boolean>, dayNumbers: Map<String, Double>,
+        previousAnswers: Map<String, Boolean>, previousNumbers: Map<String, Double>,
+    ): JournalProgress? {
+        val args = JSONObject().put("tracked", JSONArray(tracked)).put("today", today)
+            .put("answeredDays", JSONArray(answeredDays.toList()))
+            .put("dayAnswers", JSONObject(dayAnswers)).put("dayNumbers", JSONObject(dayNumbers))
+            .put("previousAnswers", JSONObject(previousAnswers)).put("previousNumbers", JSONObject(previousNumbers))
+        val a = call("math.journalProgress", args) ?: return null
+        val answers = a.optJSONObject("fillAnswers")?.let { o -> o.keys().asSequence().associateWith { o.optBoolean(it) } }.orEmpty()
+        val numbers = a.optJSONObject("fillNumbers")?.let { o -> o.keys().asSequence().associateWith { o.optDouble(it) } }.orEmpty()
+        return JournalProgress(a.optInt("streak"), answers, numbers)
+    }
 }
