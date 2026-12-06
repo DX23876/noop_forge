@@ -2,6 +2,7 @@ import SwiftUI
 import Foundation
 import StrandDesign
 import StrandAnalytics
+import StrandWatchLink
 
 // MARK: - WatchBreatheView — wrist-native catalog-driven breathing
 //
@@ -9,6 +10,10 @@ import StrandAnalytics
 // stage-accurate inhale/hold/exhale pacing, session length Open/5/10/15 with auto-stop, and Taptic cues
 // (one tap inhale, double exhale; holds silent). Pattern and length are chosen in an Options sheet so the
 // page itself stays a ring and a button. Zero-arg init; the page deck wires it by name.
+//
+// Forge on the wrist: true black canvas and the Breathe colour from ForgeWatchPalette. A session of at
+// least `minimumLoggedSeconds` is handed to the phone as a breathing entry when it ends (Stop, the
+// length running out, or leaving the page); under Always On the ring holds still.
 
 struct WatchBreatheView: View {
 
@@ -44,7 +49,14 @@ struct WatchBreatheView: View {
 
     private enum Phase { case inhale, hold, exhale, textOnly }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+    /// No breathing animation with Reduce Motion, nor while the wrist is down (Always On).
+    private var reduceMotion: Bool { accessibilityReduceMotion || isLuminanceReduced }
+
+    /// Shorter sessions are a tap by mistake, not practice worth storing.
+    private static let minimumLoggedSeconds = 30
 
     @State private var protocolId: String = "coherence_5_5"
     @State private var sessionLength: SessionLength = .ten
@@ -131,6 +143,7 @@ struct WatchBreatheView: View {
             }
         }
         .onDisappear { stop() }
+        .watchCanvas()
     }
 
     // MARK: - Ring
@@ -143,15 +156,15 @@ struct WatchBreatheView: View {
 
             ZStack {
                 Circle()
-                    .strokeBorder(StrandPalette.restColor.opacity(0.26), lineWidth: 1)
+                    .strokeBorder(ForgeWatchPalette.breathe.opacity(0.26), lineWidth: 1)
                     .frame(width: maxDiameter, height: maxDiameter)
 
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [StrandPalette.restBright.opacity(0.85),
-                                     StrandPalette.restColor.opacity(0.55),
-                                     StrandPalette.restDeep.opacity(0.80)],
+                            colors: [ForgeWatchPalette.breathe.opacity(0.85),
+                                     ForgeWatchPalette.breathe.opacity(0.55),
+                                     ForgeWatchPalette.rest.opacity(0.80)],
                             center: .init(x: 0.4, y: 0.35),
                             startRadius: 1,
                             endRadius: guideDiameter * 0.62
@@ -161,7 +174,7 @@ struct WatchBreatheView: View {
                     .animation(ringAnimation, value: ringProgress)
 
                 Circle()
-                    .strokeBorder(StrandPalette.restBright.opacity(running ? 0.70 : 0.40), lineWidth: 2)
+                    .strokeBorder(ForgeWatchPalette.breathe.opacity(running ? 0.70 : 0.40), lineWidth: 2)
                     .frame(width: guideDiameter, height: guideDiameter)
                     .animation(ringAnimation, value: ringProgress)
 
@@ -179,22 +192,22 @@ struct WatchBreatheView: View {
         VStack(spacing: 2) {
             if running {
                 Text(phaseWord)
-                    .font(StrandFont.rounded(15, weight: .semibold))
-                    .foregroundStyle(StrandPalette.textPrimary)
+                    .font(ForgeWatchPalette.Font.value)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
                     .multilineTextAlignment(.center)
                     .animation(.easeInOut(duration: 0.2), value: phase)
                 if !isGuided {
                     Text("\(max(phaseRemaining, 0))")
-                        .font(StrandFont.number(28))
-                        .foregroundStyle(StrandPalette.textPrimary)
+                        .font(ForgeWatchPalette.Font.large)
+                        .foregroundStyle(ForgeWatchPalette.primaryText)
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
             } else {
                 // The pattern's name and length are on the status line below; the centre carries the pace.
                 Text(idleDetail)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textPrimary)
+                    .font(ForgeWatchPalette.Font.label)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
                     .multilineTextAlignment(.center)
             }
         }
@@ -238,8 +251,8 @@ struct WatchBreatheView: View {
     /// Idle: the chosen pattern and length. Running: breaths and time against the target.
     private var statusLine: some View {
         Text(running ? sessionReadout : idlePaceLine)
-            .font(StrandFont.footnote)
-            .foregroundStyle(StrandPalette.textSecondary)
+            .font(ForgeWatchPalette.Font.label)
+            .foregroundStyle(ForgeWatchPalette.secondaryText)
             .monospacedDigit()
             .lineLimit(1)
             .frame(maxWidth: .infinity)
@@ -314,7 +327,7 @@ struct WatchBreatheView: View {
                 .labelStyle(.iconOnly)
         }
         .buttonStyle(.borderedProminent)
-        .tint(running ? StrandPalette.statusCritical : StrandPalette.restColor)
+        .tint(running ? ForgeWatchPalette.negative : ForgeWatchPalette.breathe)
         .accessibilityLabel(running ? String(localized: "Stop session") : String(localized: "Start session"))
     }
 
@@ -346,6 +359,11 @@ struct WatchBreatheView: View {
     private func stop() {
         guard running else { return }
         running = false
+        let elapsed = Date().timeIntervalSince(sessionStart)
+        if Int(elapsed) >= Self.minimumLoggedSeconds {
+            WatchLink.shared.log(.breath(protocolId: protocolId, seconds: elapsed, start: sessionStart),
+                                 source: "tap")
+        }
         phaseDeadline = .distantFuture
         phaseLabel = nil
         StrandHaptic.commit.play()

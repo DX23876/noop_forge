@@ -12,18 +12,24 @@ import StrandDesign
 //
 // Defaults match the phone: 30s work / 15s rest / 8 rounds. Scaled for the watch: one big countdown ring
 // is the whole screen (flat track + solid phase-tinted arc) with the WORK/REST word, the SF-Rounded
-// seconds and the round x/N inside it, and compact Start/Pause + Reset below. No config steppers up here
-// on the small face — the wrist is for running the session, the phone owns setup.
+// seconds and the round x/N inside it, and compact Start/Pause + Reset below. Work, rest and rounds are
+// set behind the toolbar button, each on its own page with the Digital Crown, so the face stays a ring.
 struct WatchIntervalView: View {
 
     // Cross-lane contract: a no-arg init, fully self-contained.
     init() {}
 
-    // MARK: Config (the phone's defaults — fixed on the watch, run-only surface)
+    // MARK: Config (the phone's defaults; changed in Setup while nothing runs)
 
-    private let workSeconds = 30
-    private let restSeconds = 15
-    private let rounds = 8
+    /// Doubles because the crown stepper binds a Double; read through the Int accessors below.
+    @State private var workSetting: Double = 30
+    @State private var restSetting: Double = 15
+    @State private var roundsSetting: Double = 8
+    @State private var showingSetup = false
+
+    private var workSeconds: Int { Int(workSetting) }
+    private var restSeconds: Int { Int(restSetting) }
+    private var rounds: Int { Int(roundsSetting) }
 
     // MARK: Run state
 
@@ -68,9 +74,9 @@ struct WatchIntervalView: View {
     /// positive green. Tints the flat ring arc, the phase word and the primary button (no glow).
     private var phaseColor: Color {
         switch phase {
-        case .work: return StrandPalette.effortColor
-        case .rest: return StrandPalette.restColor
-        case .done: return StrandPalette.statusPositive
+        case .work: return ForgeWatchPalette.effort
+        case .rest: return ForgeWatchPalette.rest
+        case .done: return ForgeWatchPalette.positive
         }
     }
 
@@ -88,6 +94,19 @@ struct WatchIntervalView: View {
             controls
         }
         .padding(.horizontal, 4)
+        .navigationTitle("Intervals")
+        .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Setup", systemImage: "slider.horizontal.3") { showingSetup = true }
+                    .disabled(started)
+            }
+        }
+        .sheet(isPresented: $showingSetup) { setupSheet }
+        // A new setting starts the next session from its first round with the new lengths.
+        .onChange(of: workSetting) { if !started { resetToStart() } }
+        .onChange(of: restSetting) { if !started { resetToStart() } }
+        .onChange(of: roundsSetting) { if !started { resetToStart() } }
         .task(id: running) {
             guard running else { return }
             while running, !Task.isCancelled {
@@ -117,12 +136,12 @@ struct WatchIntervalView: View {
                     .animation(.snappy, value: fraction)
                 VStack(spacing: 0) {
                     Text(phase.label)
-                        .font(StrandFont.overline)
-                        .tracking(StrandFont.overlineTracking)
+                        .font(ForgeWatchPalette.Font.label)
                         .foregroundStyle(phaseColor)
                     Text(isFinished ? "✓" : "\(remaining)")
-                        .font(GlowRing.centerFont(diameter: diameter))
-                        .foregroundStyle(StrandPalette.textPrimary)
+                        .font(ForgeWatchPalette.Font.hero)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(ForgeWatchPalette.primaryText)
                         .monospacedDigit()
                         .contentTransition(.numericText(countsDown: true))
                     roundLabel
@@ -143,11 +162,50 @@ struct WatchIntervalView: View {
     private var roundLabel: some View {
         HStack(spacing: 2) {
             Text("\(min(currentRound, rounds))")
-                .foregroundStyle(StrandPalette.textPrimary)
+                .foregroundStyle(ForgeWatchPalette.primaryText)
             Text("/ \(rounds)")
-                .foregroundStyle(StrandPalette.textTertiary)
+                .foregroundStyle(ForgeWatchPalette.tertiaryText)
         }
-        .font(StrandFont.captionNumber)
+        .font(ForgeWatchPalette.Font.caption)
+    }
+
+    // MARK: Setup — work, rest and rounds, each on a crown page
+
+    private var setupSheet: some View {
+        NavigationStack {
+            List {
+                setupRow(title: String(localized: "Work"), value: $workSetting, range: 5...600, step: 5,
+                         color: ForgeWatchPalette.effort) { String(localized: "\(Int($0)) s") }
+                setupRow(title: String(localized: "Rest"), value: $restSetting, range: 5...600, step: 5,
+                         color: ForgeWatchPalette.rest) { String(localized: "\(Int($0)) s") }
+                setupRow(title: String(localized: "Rounds"), value: $roundsSetting, range: 1...50, step: 1,
+                         color: ForgeWatchPalette.primaryText) { "\(Int($0))" }
+            }
+            .navigationTitle("Setup")
+        }
+    }
+
+    private func setupRow(title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double,
+                          color: Color, format: @escaping (Double) -> String) -> some View {
+        NavigationLink {
+            VStack(spacing: 8) {
+                Text(title)
+                    .font(ForgeWatchPalette.Font.label)
+                    .foregroundStyle(color)
+                WatchCrownStepper(value: value, range: range, step: step, color: color, format: format)
+            }
+            .containerBackground(ForgeWatchPalette.canvas, for: .navigation)
+        } label: {
+            HStack {
+                Text(title)
+                    .font(ForgeWatchPalette.Font.label)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
+                Spacer()
+                Text(format(value.wrappedValue))
+                    .font(ForgeWatchPalette.Font.value)
+                    .foregroundStyle(color)
+            }
+        }
     }
 
     // MARK: Controls — Start/Pause + Reset
@@ -168,7 +226,7 @@ struct WatchIntervalView: View {
             Button("Reset", systemImage: "arrow.counterclockwise", action: stopAndReset)
                 .labelStyle(.iconOnly)
                 .frame(width: 48)
-                .tint(StrandPalette.surfaceRaised)
+                .tint(ForgeWatchPalette.tileRaised)
                 .disabled(!started)
         }
         .buttonStyle(.borderedProminent)
@@ -257,6 +315,6 @@ struct WatchIntervalView: View {
 
 #if DEBUG
 #Preview("Watch Interval") {
-    WatchIntervalView()
+    NavigationStack { WatchIntervalView() }
 }
 #endif
