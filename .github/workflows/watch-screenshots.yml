@@ -4,7 +4,7 @@ name: Watch screenshots
 # launches it once per DEBUG demo screen (NOOP_DEMO_SCREEN, see NOOPWatch/WatchDemo.swift: the demo
 # bundle and training pack are seeded on the simulator only), takes a screenshot of each in English and
 # German, and uploads them as one artifact. It proves nothing about compiling for a device or about
-# behaviour on a real watch; it exists so the design can be reviewed without a Mac at hand.
+# behaviour on a real watch; it exists so the design can be reviewed without a Mac at hand (run 2).
 on:
   # A dispatch needs the workflow on the default branch; until it is there, a push that changes this
   # file on a working branch runs it once. Nothing else triggers it.
