@@ -510,7 +510,7 @@ private struct ForgeHeaderGlass: ViewModifier {
 }
 
 /// A tab's header in one row: the title with the date beside it, the strap's ring, optional extra buttons and
-/// the profile. One row leaves the height to the page. The date gives way first when space runs out.
+/// the gear that opens the You page. One row leaves the height to the page. The date gives way first when space runs out.
 struct ForgeLargeHeader<Trailing: View>: View {
     let title: LocalizedStringKey
     var subtitle: String? = nil
@@ -521,7 +521,6 @@ struct ForgeLargeHeader<Trailing: View>: View {
     var onDate: (() -> Void)? = nil
     let onProfile: () -> Void
     @ViewBuilder var trailing: () -> Trailing
-    @EnvironmentObject private var profile: ProfileStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -551,9 +550,10 @@ struct ForgeLargeHeader<Trailing: View>: View {
             // night. The level inside the ring, the size of the other controls.
             ForgeHeaderBattery()
             trailing()
+            // A gear rather than the wearer's picture (owner 2026-12-06): the page it opens holds the settings, and
+            // a gear is where people look for them.
             Button(action: onProfile) {
-                ProfileAvatarView(imageData: profile.avatarImageData, size: 32, fallbackTint: ForgeColor.accent)
-                    .frame(width: 44, height: 44)
+                ForgeHeaderIcon(symbol: "gearshape")
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Profile and settings"))

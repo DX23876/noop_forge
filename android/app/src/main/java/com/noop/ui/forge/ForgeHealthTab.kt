@@ -75,7 +75,6 @@ import com.noop.R
 import com.noop.analytics.VitalBands
 import com.noop.ui.AppViewModel
 import com.noop.ui.NoopPrefs
-import com.noop.ui.ProfileAvatar
 import com.noop.ui.Sparkline
 import com.noop.ui.UnitPrefs
 import com.noop.ui.Vital
@@ -390,8 +389,7 @@ internal fun TabHeader(title: String, onProfile: () -> Unit, onSearch: (() -> Un
             }
             Spacer(Modifier.size(ForgeMetrics.space1))
         }
-        ProfileAvatar(size = 36.dp, contentDescription = stringResource(R.string.forge_qa_profile_settings),
-                      modifier = Modifier.clickable(role = Role.Button, onClick = onProfile))
+        HeaderGearButton(stringResource(R.string.forge_qa_profile_settings), onProfile)
     }
 }
 

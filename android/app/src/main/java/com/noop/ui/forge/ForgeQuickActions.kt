@@ -62,10 +62,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.platform.LocalContext
 import com.noop.R
 import com.noop.ui.AppViewModel
-import com.noop.ui.ProfileAvatar
 import com.noop.ui.batteryTone
 import kotlin.math.roundToInt
 
@@ -109,8 +109,21 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
             }
         }
         coach?.invoke()
-        ProfileAvatar(size = HEADER_BUTTON, contentDescription = profileLabel,
-                      modifier = Modifier.clickable(role = Role.Button, onClick = onProfile))
+        // A gear rather than the wearer's picture (owner 2026-12-06), as iOS's header: the page it opens holds the
+        // settings, and a gear is where people look for them.
+        HeaderGearButton(profileLabel, onProfile)
+    }
+}
+
+/** The header's door to the You page and its settings: a gear in the glass circle every header control uses. */
+@Composable
+internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
+    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center) {
+        HeaderCircle {
+            Icon(Icons.Rounded.Settings, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
