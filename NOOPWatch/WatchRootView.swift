@@ -15,8 +15,11 @@ struct WatchRootView: View {
     @State private var todayPath: [TodayDetail] = []
     @State private var launcher = WatchTrainingLauncher.shared
 
-    init(initialPage: Page = .today) {
-        _page = State(initialValue: initialPage)
+    /// Opens on `initialPage`, or without one on the page chosen on the phone (Settings › Apple Watch):
+    /// the workout list unless the wearer picked Today.
+    init(initialPage: Page? = nil) {
+        let chosen = WatchLink.shared.workoutSettings.startPage == .today ? Page.today : Page.training
+        _page = State(initialValue: initialPage ?? chosen)
     }
 
     var body: some View {

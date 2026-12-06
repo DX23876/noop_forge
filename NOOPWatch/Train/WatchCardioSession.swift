@@ -147,12 +147,26 @@ struct WatchCardioLiveView: View {
         default:
             TabView(selection: $page) {
                 WatchCardioControlsPage(onAction: { page = 1 }).tag(0)
-                WatchCardioMetricsPage().tag(1)
+                WatchCardioViewsPage().tag(1)
                 WatchNowPlayingPage().tag(2)
             }
             .tabViewStyle(.page)
             .toolbar(.hidden, for: .navigationBar)
             .watchCanvas()
+            // A finished kilometre (or mile) shows its time for a few seconds over any page.
+            .overlay {
+                if let split = workout.announcedSplit {
+                    WatchSplitCard(split: split)
+                        .transition(.opacity)
+                        .onTapGesture { workout.announcedSplit = nil }
+                }
+            }
+            .animation(.easeInOut(duration: 0.25), value: workout.announcedSplit)
+            .task(id: workout.announcedSplit?.index) {
+                guard workout.announcedSplit != nil else { return }
+                try? await Task.sleep(for: .seconds(4))
+                workout.announcedSplit = nil
+            }
         }
     }
 }
@@ -367,6 +381,7 @@ struct WatchNowPlayingPage: View {
 
 struct WatchCardioSummaryView: View {
     @Environment(WatchWorkoutSession.self) private var workout
+    @Environment(WatchLink.self) private var link
     let result: WatchSessionResult
 
     var body: some View {
@@ -376,6 +391,18 @@ struct WatchCardioSummaryView: View {
                                  time: WatchTrainFormat.clock(result.duration),
                                  caption: String(localized: "Total time"))
                 WatchSummaryRows(rows: rows)
+                if !result.zoneSeconds.isEmpty, !link.heartRateZones.isEmpty {
+                    WatchZoneSummary(zones: link.heartRateZones, seconds: result.zoneSeconds)
+                }
+                if !result.splits.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("Splits", systemImage: "flag.checkered")
+                            .font(ForgeWatchPalette.Font.label)
+                            .foregroundStyle(ForgeWatchPalette.effort)
+                            .padding(.leading, 4)
+                        WatchSplitRows(splits: result.splits)
+                    }
+                }
                 WatchSummaryFooter(note: result.healthKitWorkoutId == nil ? Text("Not saved to Health")
                                        : Text("Saved to Health and sent to your iPhone"),
                                    onDone: workout.reset)

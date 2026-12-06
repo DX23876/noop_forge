@@ -283,6 +283,8 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
     public var journal: [JournalQuestion]
     public var statusOptions: [StatusOption]
     public var profile: Profile?
+    /// How workouts run on the watch; nil from a phone that predates the setting.
+    public var workoutSettings: WatchWorkoutSettings?
 
     /// Revisions of the files the phone has sent, so the watch can ask for a missing one.
     public var trainingPackRevision: String?
@@ -296,7 +298,8 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
                 caffeine: Caffeine? = nil, mood: Int? = nil, activityStatusId: String? = nil,
                 momentum: Momentum? = nil, energy: Energy? = nil, nextSession: NextSession? = nil,
                 cycle: Cycle? = nil, strap: Strap? = nil, journal: [JournalQuestion] = [],
-                statusOptions: [StatusOption] = [], profile: Profile? = nil, trainingPackRevision: String? = nil,
+                statusOptions: [StatusOption] = [], profile: Profile? = nil,
+                workoutSettings: WatchWorkoutSettings? = nil, trainingPackRevision: String? = nil,
                 mediaRevision: String? = nil, appliedWriteIds: [UUID] = []) {
         self.day = day
         self.generatedAt = generatedAt
@@ -320,6 +323,7 @@ public struct WatchStateBundle: Codable, Equatable, Sendable {
         self.journal = journal
         self.statusOptions = statusOptions
         self.profile = profile
+        self.workoutSettings = workoutSettings
         self.trainingPackRevision = trainingPackRevision
         self.mediaRevision = mediaRevision
         self.appliedWriteIds = appliedWriteIds

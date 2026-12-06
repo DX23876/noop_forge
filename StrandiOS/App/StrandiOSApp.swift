@@ -326,6 +326,7 @@ struct StrandiOSApp: App {
                 .dashboardPresentationScope(model: model)
                 .environmentObject(model.profile)
                 .environmentObject(model.behavior)
+                .environmentObject(watch)
                 .environmentObject(model.intelligence)
                 .environmentObject(model.coach)
                 .environmentObject(health)

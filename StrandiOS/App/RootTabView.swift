@@ -441,6 +441,8 @@ struct RootTabView: View {
                             ForgeStrapSettingsView { MoreDeviceRow(model: model) }
                         case .devicesSources:
                             ForgeDevicesSourcesView()
+                        case .appleWatch:
+                            ForgeWatchSettingsView()
                         }
                     }
                     // The Settings search and its results open the redesign's pages and the shared screens.

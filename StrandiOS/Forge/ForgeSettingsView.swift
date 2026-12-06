@@ -12,6 +12,8 @@ enum ForgeSettingsRoute: Hashable {
     /// The grouped Strap page and the Devices and data sources page.
     case strap
     case devicesSources
+    /// How the watch app opens and how workouts run on it; listed only with a paired watch.
+    case appleWatch
 }
 
 /// The redesign's Settings (opened from the profile photo): profile and strap first, then the existing
@@ -21,6 +23,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     @ViewBuilder var deviceRow: () -> DeviceRow
 
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var watch: WatchSessionBridge
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -85,6 +88,13 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
                         ForgeRow(systemImage: "arrow.triangle.branch", tint: .indigo, title: String(localized: "Devices and data sources"),
                                  subtitle: String(localized: "Apple Health, imports, other devices"), compact: true)
+                    }
+                    if watch.hasPairedWatch {
+                        ForgeRowDivider()
+                        NavigationLink(value: ForgeSettingsRoute.appleWatch) {
+                            ForgeRow(systemImage: "applewatch", tint: .orange, title: "Apple Watch",
+                                     subtitle: String(localized: "Start page, zones, splits, animations"), compact: true)
+                        }
                     }
                 }
                 section("Alerts") {

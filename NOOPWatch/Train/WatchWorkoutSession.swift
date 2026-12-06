@@ -58,6 +58,13 @@ struct WatchLap: Codable, Equatable, Identifiable {
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
 
+/// One automatic split: a whole kilometre (or mile) and the time it took, pauses left out.
+struct WatchSplit: Equatable, Identifiable {
+    var index: Int
+    var duration: TimeInterval
+    var id: Int { index }
+}
+
 /// What a finished recording holds, for the summary and for the phone.
 struct WatchSessionResult: Equatable {
     var descriptor: WatchSessionDescriptor
@@ -71,6 +78,9 @@ struct WatchSessionResult: Equatable {
     var maxBpm: Double?
     var elevationGainMeters: Double?
     var laps: [WatchLap]
+    /// Seconds spent in each heart-rate zone (index 1...5), pauses left out; empty without zones.
+    var zoneSeconds: [Int: TimeInterval] = [:]
+    var splits: [WatchSplit] = []
 }
 
 @Observable
@@ -111,6 +121,15 @@ final class WatchWorkoutSession: NSObject {
     private(set) var elapsed: TimeInterval = 0
     private(set) var sampleCount = 0
     private(set) var laps: [WatchLap] = []
+    /// Seconds in each heart-rate zone so far (index 1...5), counted on the workout's own clock.
+    private(set) var zoneSeconds: [Int: TimeInterval] = [:]
+    /// Whole kilometres (or miles) done so far.
+    private(set) var splits: [WatchSplit] = []
+    /// The split just completed, shown for a few seconds as a card; nil otherwise.
+    var announcedSplit: WatchSplit?
+    /// Pace over the last stretch (seconds per km or mile), nil until enough distance is covered or
+    /// while standing still.
+    private(set) var currentPace: TimeInterval?
     /// The finished recording, until `reset()`.
     private(set) var result: WatchSessionResult?
     /// Non-nil only while recording beside the phone's strength logger (companion mode). A separately
@@ -120,6 +139,11 @@ final class WatchWorkoutSession: NSObject {
     @ObservationIgnored private var companionSessionId: UUID?
     @ObservationIgnored private var lapStart: Date?
     @ObservationIgnored private var lapStartDistance: Double = 0
+    /// Workout-clock time of the last heart-rate sample, so zone time grows by the stretch it covered.
+    @ObservationIgnored private var lastZoneElapsed: TimeInterval?
+    @ObservationIgnored private var lastSplitElapsed: TimeInterval = 0
+    /// (workout-clock time, distance) pairs of the last minute, for the current pace.
+    @ObservationIgnored private var paceWindow: [(elapsed: TimeInterval, meters: Double)] = []
     @ObservationIgnored private var pendingEnd: ((WatchSessionResult) -> Void)?
 
     private static var descriptorURL: URL {
@@ -411,6 +435,13 @@ final class WatchWorkoutSession: NSObject {
         elapsed = 0
         sampleCount = 0
         laps = []
+        zoneSeconds = [:]
+        splits = []
+        announcedSplit = nil
+        currentPace = nil
+        lastZoneElapsed = nil
+        lastSplitElapsed = 0
+        paceWindow = []
         lapStart = nil
         lapStartDistance = 0
         result = nil
@@ -427,7 +458,7 @@ final class WatchWorkoutSession: NSObject {
         WatchSessionResult(descriptor: descriptor, start: descriptor.startedAt, end: Date(),
                            duration: Date().timeIntervalSince(descriptor.startedAt), healthKitWorkoutId: nil,
                            distanceMeters: nil, activeKcal: nil, avgBpm: nil, maxBpm: nil,
-                           elevationGainMeters: nil, laps: [])
+                           elevationGainMeters: nil, laps: [], zoneSeconds: zoneSeconds, splits: splits)
     }
 
     #if canImport(HealthKit)
@@ -439,7 +470,8 @@ final class WatchWorkoutSession: NSObject {
             descriptor: descriptor, start: start, end: workout?.endDate ?? end, duration: elapsed,
             healthKitWorkoutId: workout?.uuid, distanceMeters: distanceMeters,
             activeKcal: activeKcal.map(Double.init), avgBpm: avgBpm.map(Double.init),
-            maxBpm: maxBpm.map(Double.init), elevationGainMeters: elevationGainMeters, laps: laps)
+            maxBpm: maxBpm.map(Double.init), elevationGainMeters: elevationGainMeters, laps: laps,
+            zoneSeconds: zoneSeconds, splits: splits)
         self.result = result
         session = nil
         builder = nil
@@ -605,6 +637,13 @@ final class WatchWorkoutSession: NSObject {
         s.elevationGainMeters = 38
         s.zone = 3
         s.elapsed = 1_712
+        s.zoneSeconds = [1: 140, 2: 420, 3: 760, 4: 330, 5: 62]
+        // Splits and pace that agree with 5.24 km in 28:32, in the demo locale's unit.
+        let perUnit = 1_712 / (5_240 / WatchTrainFormat.metersPerUnit)
+        s.splits = (0..<Int(5_240 / WatchTrainFormat.metersPerUnit)).map {
+            WatchSplit(index: $0 + 1, duration: perUnit + [9, -4, 6, -7, 2][$0 % 5])
+        }
+        s.currentPace = perUnit - 6
         s.laps = (1...5).map { i in
             WatchLap(index: i, start: now.addingTimeInterval(Double(i - 6) * 330),
                      end: now.addingTimeInterval(Double(i - 5) * 330), distanceMeters: 1_000)
@@ -613,19 +652,52 @@ final class WatchWorkoutSession: NSObject {
             s.result = WatchSessionResult(descriptor: descriptor, start: now.addingTimeInterval(-1_712), end: now,
                                           duration: 1_712, healthKitWorkoutId: UUID(), distanceMeters: 5_240,
                                           activeKcal: 318, avgBpm: 147, maxBpm: 171, elevationGainMeters: 38,
-                                          laps: s.laps)
+                                          laps: s.laps, zoneSeconds: s.zoneSeconds, splits: s.splits)
         }
         return s
     }
     #endif
 
-    /// Main queue. The zone the phone's profile puts this heart rate in; a haptic marks a change.
-    private func updateZone(for bpm: Int) {
+    /// Main queue. The zone the phone's profile puts this heart rate in, and the time the last stretch
+    /// spent in the zone it was in. A tap marks a change only when the wearer asked for zone alerts.
+    private func updateZone(for bpm: Int, elapsed now: TimeInterval) {
+        if let zone, let last = lastZoneElapsed, now > last, phase == .active {
+            // A gap longer than a minute (no samples) is not credited to a zone.
+            zoneSeconds[zone, default: 0] += min(now - last, 60)
+        }
+        lastZoneElapsed = now
         let newZone = WatchLink.shared.bundle?.profile?.zone(forBpm: bpm)
-        if let newZone, let zone, newZone != zone, descriptor?.purpose == .cardio {
+        let settings = WatchLink.shared.workoutSettings
+        if let newZone, let zone, newZone != zone, descriptor?.purpose == .cardio,
+           settings.showsZones, settings.zoneAlerts {
             WKInterfaceDevice.current().play(newZone > zone ? .directionUp : .directionDown)
         }
         zone = newZone
+    }
+
+    /// Main queue. Distance moved: the current pace over the last 20 to 60 seconds, and a split at each
+    /// whole kilometre or mile.
+    private func updateDistance(_ meters: Double, elapsed now: TimeInterval) {
+        distanceMeters = meters
+        paceWindow.append((now, meters))
+        paceWindow.removeAll { now - $0.elapsed > 60 }
+        if let first = paceWindow.first, now - first.elapsed >= 20, meters - first.meters >= 20 {
+            let perUnit = (now - first.elapsed) / ((meters - first.meters) / WatchTrainFormat.metersPerUnit)
+            currentPace = perUnit < 60 * 60 ? perUnit : nil
+        } else if let first = paceWindow.first, now - first.elapsed >= 20 {
+            currentPace = nil   // standing still
+        }
+        let done = Int(meters / WatchTrainFormat.metersPerUnit)
+        guard done > splits.count, phase == .active else { return }
+        // Several units at once (a late first sample) share the time evenly.
+        let count = done - splits.count
+        let each = max(0, now - lastSplitElapsed) / Double(count)
+        for _ in 0..<count { splits.append(WatchSplit(index: splits.count + 1, duration: each)) }
+        lastSplitElapsed = now
+        if WatchLink.shared.workoutSettings.splitAlerts, let last = splits.last {
+            announcedSplit = last
+            WKInterfaceDevice.current().play(.notification)
+        }
     }
 }
 
@@ -701,12 +773,12 @@ extension WatchWorkoutSession: HKLiveWorkoutBuilderDelegate {
             if let newBpm {
                 self.bpm = newBpm
                 self.sampleCount += 1
-                self.updateZone(for: newBpm)
+                self.updateZone(for: newBpm, elapsed: elapsedNow)
             }
             if let newAvg { self.avgBpm = newAvg }
             if let newMax { self.maxBpm = newMax }
             if let newKcal { self.activeKcal = newKcal }
-            if let newDistance { self.distanceMeters = newDistance }
+            if let newDistance { self.updateDistance(newDistance, elapsed: elapsedNow) }
             self.elapsed = elapsedNow
         }
     }

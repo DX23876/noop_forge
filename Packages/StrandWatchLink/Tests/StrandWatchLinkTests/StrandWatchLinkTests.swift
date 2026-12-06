@@ -232,3 +232,32 @@ final class PackTests: XCTestCase {
                        ["e0.heic"])
     }
 }
+
+final class WorkoutSettingsTests: XCTestCase {
+    func testSettingsRideInTheBundle() throws {
+        var bundle = WatchStateBundle(day: "2026-12-06", generatedAt: Date(timeIntervalSince1970: 1_000))
+        bundle.workoutSettings = WatchWorkoutSettings(startPage: .today, zoneAlerts: true, splitAlerts: false,
+                                                      showsZones: false)
+        let data = try WatchLinkCoder.encode(WatchEnvelope(kind: WatchStateBundle.kind, payload: bundle))
+        let back = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data)
+        XCTAssertEqual(back.payload.workoutSettings, bundle.workoutSettings)
+    }
+
+    /// A bundle from a phone without the setting still decodes, with no settings.
+    func testOlderBundleHasNoSettings() throws {
+        let bundle = WatchStateBundle(day: "2026-12-06", generatedAt: Date(timeIntervalSince1970: 1_000))
+        let data = try WatchLinkCoder.encode(WatchEnvelope(kind: WatchStateBundle.kind, payload: bundle))
+        let back = try WatchLinkCoder.decode(WatchStateBundle.self, kind: WatchStateBundle.kind, from: data)
+        XCTAssertNil(back.payload.workoutSettings)
+    }
+
+    /// Missing and unknown values fall back to the defaults: zone taps stay off.
+    func testPartialAndUnknownValuesFallBack() throws {
+        let json = #"{"startPage":"somewhere","splitAlerts":false}"#.data(using: .utf8)!
+        let settings = try JSONDecoder().decode(WatchWorkoutSettings.self, from: json)
+        XCTAssertEqual(settings.startPage, .workouts)
+        XCTAssertFalse(settings.zoneAlerts)
+        XCTAssertFalse(settings.splitAlerts)
+        XCTAssertTrue(settings.showsZones)
+    }
+}

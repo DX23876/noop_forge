@@ -36,6 +36,9 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     /// Whether a paired watch with the NOOP app is reachable right now. Application context still queues
     /// for delivery when the watch is briefly away, so this is informational, not a gate on sending.
     @Published private(set) var isWatchReachable = false
+    /// Whether an Apple Watch is paired with this iPhone, so Settings shows the Apple Watch page only
+    /// to someone who has one.
+    @Published private(set) var hasPairedWatch = false
 
     /// An unchanged bundle is sent again at most this often (so the watch's "as of" age stays honest);
     /// a bundle whose content changed goes at once. Application context is not budgeted like complication
@@ -106,6 +109,13 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             .sink { [weak self, weak model] _ in
                 guard let self, let model else { return }
                 Task { @MainActor in await self.pushLatest(from: model) }
+            }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: WatchWorkoutPrefs.changedNotification)
+            .debounce(for: .seconds(1), scheduler: RunLoop.main)
+            .sink { [weak self, weak model] _ in
+                guard let self, let model else { return }
+                Task { @MainActor in await self.pushLatest(from: model, force: true) }
             }
             .store(in: &cancellables)
         NotificationCenter.default.publisher(for: WatchMediaPrefs.changedNotification)
@@ -422,6 +432,7 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                              connected: model.live.connected, nextAlarm: nil)
         bundle.journal = await journalQuestions(repo: repo, today: today)
         bundle.profile = Self.profile(model: model, anchor: scores.anchor)
+        bundle.workoutSettings = WatchWorkoutPrefs.current()
         bundle.trainingPackRevision = UserDefaults.standard.string(forKey: Self.sentPackRevisionKey)
         let mediaRevision = UserDefaults.standard.string(forKey: Self.sentMediaRevisionKey)
         bundle.mediaRevision = mediaRevision == Self.mediaDisabledRevision ? nil : mediaRevision
@@ -822,8 +833,10 @@ extension WatchSessionBridge: WCSessionDelegate {
                              activationDidCompleteWith activationState: WCSessionActivationState,
                              error: Error?) {
         let installed = session.isWatchAppInstalled
+        let paired = session.isPaired
         Task { @MainActor in
             self.isWatchReachable = session.isReachable
+            self.hasPairedWatch = paired
             if !installed { self.forgetSentFiles() }
             self.observeIfNeeded()
             if let model = AppModel.shared { await self.pushLatest(from: model, force: true) }
@@ -839,7 +852,9 @@ extension WatchSessionBridge: WCSessionDelegate {
 
     nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
         let installed = session.isWatchAppInstalled
+        let paired = session.isPaired
         Task { @MainActor in
+            self.hasPairedWatch = paired
             if !installed {
                 self.forgetSentFiles()
             } else if let model = AppModel.shared {

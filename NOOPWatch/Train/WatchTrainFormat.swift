@@ -39,6 +39,16 @@ enum WatchTrainFormat {
         return String(format: "%d'%02d\"", total / 60, total % 60)
     }
 
+    /// Metres in the wearer's distance unit: a kilometre, or a mile.
+    static var metersPerUnit: Double { usesMiles ? metersPerMile : 1000 }
+
+    /// A pace in seconds per unit as 5'12".
+    static func pace(secondsPerUnit: TimeInterval?) -> String? {
+        guard let secondsPerUnit, secondsPerUnit.isFinite, secondsPerUnit > 0, secondsPerUnit < 60 * 60 else { return nil }
+        let total = Int(secondsPerUnit.rounded())
+        return String(format: "%d'%02d\"", total / 60, total % 60)
+    }
+
     static var paceUnit: String { usesMiles ? String(localized: "/mi") : String(localized: "/km") }
 
     static func elevationValue(_ meters: Double) -> String {
