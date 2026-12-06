@@ -745607,6 +745607,180 @@
           }
         }
       }
+    },
+    "Exercise animations on Apple Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übungsanimationen auf der Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animaciones de ejercicios en el Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animations des exercices sur l’Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animazioni degli esercizi su Apple Watch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animacje ćwiczeń na Apple Watch"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animações dos exercícios no Apple Watch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анимации упражнений на Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的动作动画"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch 上的動作動畫"
+          }
+        }
+      }
+    },
+    "Copies small animations of the exercises in your routines to your watch, up to 40 MB. They go from your iPhone to your watch only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert kleine Animationen der Übungen aus deinen Routinen auf deine Watch, bis zu 40 MB. Sie gehen nur von deinem iPhone auf deine Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia animaciones pequeñas de los ejercicios de tus rutinas a tu reloj, hasta 40 MB. Solo pasan de tu iPhone a tu reloj."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie de petites animations des exercices de tes routines sur ta montre, jusqu’à 40 Mo. Elles passent uniquement de ton iPhone à ta montre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia piccole animazioni degli esercizi delle tue routine sull’orologio, fino a 40 MB. Passano solo dal tuo iPhone al tuo orologio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuje małe animacje ćwiczeń z Twoich rutyn na zegarek, do 40 MB. Trafiają tylko z Twojego iPhone’a na Twój zegarek."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia pequenas animações dos exercícios das tuas rotinas para o teu relógio, até 40 MB. Só passam do teu iPhone para o teu relógio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копирует небольшие анимации упражнений из ваших программ на часы, до 40 МБ. Они передаются только с вашего iPhone на ваши часы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将你训练计划中动作的小动画复制到手表，最多 40 MB。它们只会从你的 iPhone 传到你的手表。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將你訓練計畫中動作的小動畫複製到手錶，最多 40 MB。它們只會從你的 iPhone 傳到你的手錶。"
+          }
+        }
+      }
+    },
+    "Download the exercise media on the Exercise media page first. Your watch gets the animations after that." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade zuerst die Übungsmedien auf der Seite „Übungsmedien“ herunter. Danach bekommt deine Watch die Animationen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero descarga el contenido en la página «Contenido multimedia del ejercicio». Después tu reloj recibirá las animaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharge d’abord les médias sur la page « Médias de l'exercice ». Ta montre reçoit ensuite les animations."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarica prima i contenuti nella pagina «Contenuti multimediali dell'esercizio». Poi l’orologio riceverà le animazioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw pobierz materiały na stronie „Materiały ćwiczenia”. Potem zegarek otrzyma animacje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarrega primeiro os conteúdos na página «Multimédia do exercício». Depois o teu relógio recebe as animações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала загрузите файлы на странице «Медиа упражнения». После этого часы получат анимации."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先在“动作媒体”页面下载动作媒体。之后你的手表会收到动画。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先在「動作媒體」頁面下載動作媒體。之後你的手錶會收到動畫。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
