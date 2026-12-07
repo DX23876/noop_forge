@@ -402,6 +402,8 @@ public enum CoreCall {
             // The whole demo account, written once and only into a store that has no days of its own, so it
             // can never overwrite a real one. The caller gates it to a debug build.
             let wrote = (try? await DemoDataset.seedIfEmpty(store: store)) ?? false
+            // The journal after the mornings it leans on; a journal that already holds answers is left alone.
+            await JournalDemoSeed.seedIfEmpty(store: store)
             return CoreRead.json(["seeded": wrote])
         }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }

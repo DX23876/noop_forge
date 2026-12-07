@@ -943,6 +943,8 @@ final class Repository: ObservableObject {
             // A week of meals too, exactly as the core's `seedDemo` writes them for Android. Without it the
             // demo account ate nothing on this phone and the Nutrition tile was offered on one phone only.
             _ = await FoodDemoSeed.seedIfEmpty(store: opened)
+            // And the same four months of journal answers, leaning on the mornings just written.
+            _ = await JournalDemoSeed.seedIfEmpty(store: opened)
         }
         #endif
         return opened
