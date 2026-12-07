@@ -228,7 +228,6 @@ enum WatchUtteranceReader {
         return out
     }
 }
-#endif
 
 extension WatchWriteApplier {
     /// A journal answer from the watch. Its id is the behaviour id the bundle listed (`JournalBook.dayPage`), written
@@ -249,3 +248,4 @@ extension WatchWriteApplier {
         }
     }
 }
+#endif
