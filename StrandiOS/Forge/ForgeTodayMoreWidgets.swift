@@ -338,7 +338,7 @@ struct ForgeWhatWorksWidget: View {
                 Text(model.loaded ? "Answer the journal for a few weeks to see what moves your Charge." : " ")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             } else {
-                let widest = max(1, top.map { abs($0.effect.pctChange ?? 0) }.max() ?? 1)
+                let widest = max(1, top.map { abs($0.delta) }.max() ?? 1)
                 VStack(spacing: 12) {
                     ForEach(Array(top.enumerated()), id: \.offset) { _, r in row(r, widest: widest) }
                 }
@@ -347,18 +347,19 @@ struct ForgeWhatWorksWidget: View {
         .task(id: repo.refreshSeq) { await model.load(repo: repo) }
     }
 
-    private func row(_ r: RankedEffect, widest: Double) -> some View {
-        let look = BehaviourLook.of(r.behavior)
-        let pct = r.effect.pctChange ?? 0
+    private func row(_ r: InsightsHubViewModel.Mover, widest: Double) -> some View {
+        let look = r.look
+        // The stored difference in Charge points, adjusted for the day's strain, sleep and weekend.
+        let pct = r.delta
         // Charge: higher is better, so a raise is the good side.
         let tint = pct >= 0 ? StrandPalette.chargeColor : StrandPalette.effortColor
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 TrendsChangeSummary.categoryMark(look.symbol, tint: look.tint, size: 24)
-                Text(verbatim: r.behavior).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.text)
+                Text(verbatim: r.name).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.text)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(verbatim: (pct >= 0 ? "+" : "−") + "\(Int(abs(pct).rounded())) %")
+                Text(verbatim: (pct >= 0 ? "+" : "−") + UnitFormatter.localizedMark(String(format: "%.0f", abs(pct))))
                     .font(.system(.footnote, weight: .semibold).monospacedDigit()).foregroundStyle(ForgeColor.text)
             }
             GeometryReader { geo in
