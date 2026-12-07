@@ -16,6 +16,8 @@ enum CoreJournal {
     struct AdoptWire: Decodable { var catalog: [LegacyItemWire]; var caffeine: [LegacyCaffeineWire] }
     struct StackWire: Decodable { var stack: JournalStack }
     struct OwnWire: Decodable { var own: JournalBook.OwnEntry }
+    struct OwnFromWire: Decodable { var own: JournalBook.OwnEntry; var wordings: [String] }
+    struct SuggestionWire: Decodable { var suggestion: JournalSuggestions.Suggestion }
     struct HealthWire: Decodable { var samples: [JournalSources.HealthSample]? }
     struct CleanupWire: Decodable { var suggestions: [JournalCleanup.Suggestion] }
     struct AssistantWire: Encodable { var own: JournalBook.OwnEntry?; var catalogue: String? }
@@ -165,6 +167,72 @@ enum CoreJournal {
                 try await JournalBook.decide(store: store, wording: wording, behaviourId: string("behaviourId"),
                                              qualifier: string("qualifier"))
             }
+        case "journal.decideMany":
+            // The tidy-up's batch: several wordings left out (no behaviourId) or put under one entry.
+            guard let wordings = args["wordings"] as? [String], !wordings.isEmpty else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.decide(store: store, wordings: wordings, behaviourId: string("behaviourId"),
+                                             qualifier: string("qualifier"))
+            }
+        case "journal.createFrom":
+            guard let wire = try? JSONDecoder().decode(OwnFromWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
+            guard let id = try? await JournalBook.create(store: store, own: wire.own, fromWordings: wire.wordings,
+                                                          languageTag: lang) else { return #"{"error":"write"}"# }
+            return CoreRead.json(["id": id])
+        case "journal.release":
+            guard let wording = string("wording") else { return #"{"error":"args"}"# }
+            return await done { try await JournalBook.release(store: store, wording: wording) }
+        case "journal.askedAs":
+            // One entry's wordings; without an id, every entry's, for the overall list in "Ask about".
+            let observations = await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)
+            let all = JournalBook.askedAs(observations, resolver: JournalWordingResolver.latest)
+            if let id = string("id") { return CoreRead.json(all[id] ?? []) }
+            return CoreRead.json(all)
+        case "journal.merge":
+            guard let id = string("id"), let into = string("into") else { return #"{"error":"args"}"# }
+            return await done { try await JournalBook.merge(store: store, id, into: into) }
+        case "journal.split":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done { try await JournalBook.split(store: store, id) }
+        case "journal.catalogueSeen":
+            return await done { try await JournalBook.catalogueSeen(store: store) }
+        case "journal.leastDifference":
+            return CoreRead.json(await JournalBook.leastDifferenceFirst(reader: reader, page: await page()))
+        case "journal.suggestDue":
+            return CoreRead.json(["due": JournalSuggestions.due(lastTs: await JournalSuggestions.lastSetTs(store: store),
+                                                                now: Date())])
+        case "journal.suggestComputed":
+            // Without the coach: the computed set, at most weekly (the caller marks it shown).
+            let context = await JournalSuggestions.context(reader: reader, today: today, languageTag: lang)
+            return CoreRead.json(JournalSuggestions.computed(candidates: context.candidates,
+                                                             unexplained: context.unexplained.count,
+                                                             dailyQuestionCount: context.dailyQuestionCount,
+                                                             leastDifference: context.leastDifference))
+        case "journal.suggestPrompt":
+            // The cheap model's message, the same words the iPhone sends. `messages` are the wearer's own chat lines,
+            // used only to find which sensitive entries they named.
+            let mentioned = JournalSuggestions.mentioned(in: args["messages"] as? [String] ?? [])
+            let context = await JournalSuggestions.context(reader: reader, today: today, languageTag: lang, mentioned: mentioned)
+            return CoreRead.json(["system": JournalSuggestions.system,
+                                  "user": JournalSuggestions.prompt(
+                                    context: context, goals: args["goals"] as? [String] ?? [],
+                                    chatMentions: (args["messages"] as? [String] ?? []).isEmpty ? []
+                                        : mentioned.sorted().compactMap { JournalBehaviourNames.name($0, languageTag: "en") },
+                                    foodLog: args["foodLog"] as? [String] ?? [], workouts: args["workouts"] as? [String] ?? [],
+                                    languageTag: lang)])
+        case "journal.suggestParse":
+            guard let reply = string("reply") else { return #"{"error":"args"}"# }
+            let mentioned = JournalSuggestions.mentioned(in: args["messages"] as? [String] ?? [])
+            let context = await JournalSuggestions.context(reader: reader, today: today, languageTag: lang, mentioned: mentioned)
+            return CoreRead.json(JournalSuggestions.parse(reply, context: context))
+        case "journal.suggestMarkSet":
+            return await done { try await JournalSuggestions.markSet(store: store) }
+        case "journal.suggestAccept":
+            guard let wire = try? JSONDecoder().decode(SuggestionWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
+            return await done { try await JournalSuggestions.accept(store: store, wire.suggestion) }
+        case "journal.suggestDecline":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done { try await JournalSuggestions.decline(store: store, behaviourId: id) }
         case "journal.answers":
             return CoreRead.json(await JournalAnswers.read(reader: reader, from: string("from") ?? day, to: string("to") ?? day))
         case "journal.effects":
@@ -245,6 +313,8 @@ enum CoreJournal {
         case .unchangedSeveral(let n): return HintWire(kind: "unchangedSeveral", count: n)
         case .manyQuestions(let n): return HintWire(kind: "manyQuestions", count: n)
         case .welcomeBack: return HintWire(kind: "welcomeBack")
+        case .unsorted(let n): return HintWire(kind: "unsorted", count: n)
+        case .newInCatalogue(let n): return HintWire(kind: "newInCatalogue", count: n)
         }
     }
 }
