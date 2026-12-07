@@ -1,312 +1,173 @@
 import SwiftUI
 import StrandDesign
 import StrandTraining
+import StrandCore
 
-/// Builds a whole plan from a few answers, shows what came out, and saves it only when the wearer
-/// says so.
+/// "Build a plan": a few cards, then the plan as a board that every answer rebuilds live (strength planner,
+/// 2026-12-07). The cards ask only what the app cannot answer from what it already knows; from the point
+/// `PlanIntake` names the plan grows beside them. Every question the old form asked is a lever on the board.
 ///
-/// The work is `PlanBuilder` in the core, so this screen asks questions and shows a result and
-/// decides nothing. Android asks the same questions and gets the same plan.
+/// The work is `PlanBuilder` in the core, so this screen asks questions and shows a result and decides nothing.
+/// Android asks the same questions and gets the same plan.
 struct TrainingPlanBuilderView: View {
     @ObservedObject var model: TrainingHubModel
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Called with the plan that was saved, so the caller can open it.
     var onSaved: (TrainingProgram) -> Void = { _ in }
 
-    @State private var daysPerWeek = 3
-    @State private var experience = TrainingExperience.beginner
-    @State private var emphasis = TrainingEmphasis.balanced
-    @State private var minutes = 60
-    @State private var onlyMyEquipment = true
-    @State private var hasBlock = false
-    @State private var blockWeeks = 8
-    @State private var built: Built?
+    @StateObject private var state = PlanBuilderState()
+    /// The card on screen; past the last card the board shows.
+    @State private var step = 0
     @State private var saving = false
-    // The goal, its urgency and the if-then plan (Q46, Q61), kept with the plan.
-    @State private var goal = PlanIntent.Goal.stronger
-    @State private var hasDate = false
-    @State private var dueDate = Calendar.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
-    @State private var important = false
-    @State private var cue: PlanIntent.Cue?
-    @State private var place: PlanIntent.Place?
-    /// The experience the log suggests (Q16), preset once and shown with its reason.
-    @State private var experienceHint: ExperienceCheck.Suggestion?
 
-    private var intent: PlanIntent {
-        PlanIntent(goal: goal, dueDay: hasDate ? Repository.localDayKey(dueDate) : nil, important: important,
-                   cue: cue, place: place)
-    }
-
-    /// What came out of the builder, kept so the preview and the save use the same plan rather than
-    /// building twice and showing one while saving the other.
-    private struct Built {
-        let program: TrainingProgram
-        let routines: [TrainingRoutine]
-    }
+    private var cards: [PlanIntake.Card] { state.path.cards }
+    private var onBoard: Bool { step >= cards.count }
 
     var body: some View {
-        Form {
-            if let built {
-                preview(built)
-            } else {
-                questions
+        ScrollView {
+            VStack(alignment: .leading, spacing: NoopMetrics.space6) {
+                if onBoard {
+                    board
+                } else {
+                    progress
+                    PlanIntakeCard(card: cards[step], state: state)
+                        .padding(.horizontal, NoopMetrics.space5)
+                        .id(cards[step])
+                        .transition(reduceMotion ? .opacity : .asymmetric(
+                            insertion: .move(edge: .trailing).combined(with: .opacity),
+                            removal: .move(edge: .leading).combined(with: .opacity)))
+                }
             }
+            .padding(.vertical, NoopMetrics.space4)
         }
-        .forgeListBackground()
-        .navigationTitle(Text("Build a plan"))
+        .forgeScreenBackground()
+        .safeAreaInset(edge: .bottom) { if !onBoard { footer } }
+        .navigationTitle(onBoard ? Text(PlanBoardText.boardTitle) : Text("Build a plan"))
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) {
-                if built == nil {
-                    Button("Build") { build() }
-                } else {
-                    Button("Save") { save(follow: false) }.disabled(saving)
+            if onBoard {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save(follow: false) }.disabled(saving || state.draft?.routines.isEmpty != false)
                 }
             }
-        }
-    }
-
-    // MARK: Questions
-
-    /// The week the current answers would run, from the builder's own resolver.
-    private var shape: [PlanBuilder.PlannedDay] {
-        PlanBuilder.weekShape(daysPerWeek: daysPerWeek, emphasis: emphasis)
-    }
-
-    @ViewBuilder private var questions: some View {
-        Section {
-            Picker(PlanIntentText.goalTitle, selection: $goal) {
-                ForEach(PlanIntent.Goal.allCases, id: \.self) { Text(PlanIntentText.goal($0)).tag($0) }
-            }
-            Toggle("By a date", isOn: $hasDate.animation())
-            if hasDate {
-                DatePicker("Date", selection: $dueDate, in: Date()..., displayedComponents: .date)
-                Toggle("The date matters to me", isOn: $important)
-            }
-        } header: {
-            Text(PlanIntentText.goalTitle)
-        } footer: {
-            Text("A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.")
-        }
-        .onChangeCompat(of: goal) { _ in emphasis = PlanIntent.emphasis(for: goal) }
-        Section {
-            // The answers as a picture: a plan is a shape in a week before it is a list of exercises,
-            // and these questions used to produce nothing to look at until the whole plan appeared.
-            HStack(alignment: .center, spacing: NoopMetrics.space4) {
-                CoachPicture(main: "figure.strengthtraining.traditional", accentA: "calendar",
-                             accentB: "sparkle", tint: TrainingMuscleMapAppearance.accent)
-                    .frame(width: CoachPictureSize.small, height: CoachPictureSize.small)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Your week").font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text("\(daysPerWeek) sessions, about \(minutes) minutes each")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .listRowSeparator(.hidden)
-            TrainingWeekStrip(days: Set(shape.map(\.weekday)), titles: shape.map(\.title))
-                .padding(.vertical, 2)
-        }
-        Section {
-            Stepper("\(daysPerWeek) days a week", value: $daysPerWeek, in: 2...6)
-            Stepper("About \(minutes) minutes a session", value: $minutes, in: 20...150, step: 10)
-        } footer: {
-            Text("The sessions are spread through the week, with rest days between them where the number allows.")
-        }
-
-        Section {
-            Picker("Experience", selection: $experience) {
-                Text("New to this").tag(TrainingExperience.beginner)
-                Text("A while").tag(TrainingExperience.intermediate)
-                Text("Years").tag(TrainingExperience.advanced)
-            }
-            .pickerStyle(.segmented)
-        } header: {
-            Text("How long you have been training")
-        } footer: {
-            if let hint = experienceHint { Text(ExperienceCheckText.line(hint)) }
         }
         .task {
-            guard experienceHint == nil else { return }
             // Native and imported sessions alike, the same days the Android core reads.
-            if let hint = ExperienceCheck.suggest(sessionDays: model.resolvedHistory.sessionDays,
-                                                  today: Repository.localDayKey(Date())) {
-                experienceHint = hint
-                experience = hint.experience
-            }
-        }
-
-        Section {
-            Picker("Lean towards", selection: $emphasis) {
-                Text("Balanced").tag(TrainingEmphasis.balanced)
-                Text("Strength").tag(TrainingEmphasis.strength)
-                Text("Size").tag(TrainingEmphasis.hypertrophy)
-                Text("Upper body").tag(TrainingEmphasis.upperBody)
-                Text("Lower body").tag(TrainingEmphasis.lowerBody)
-            }
-        } footer: {
-            Text("A lean adds to the plan rather than taking anything out.")
-        }
-
-        Section {
-            Toggle("Only the equipment I have", isOn: $onlyMyEquipment)
-        } header: {
-            Text("Equipment")
-        } footer: {
-            Text(equipmentFooter)
-        }
-
-        Section {
-            Picker("When", selection: $cue) {
-                Text("Not yet").tag(PlanIntent.Cue?.none)
-                ForEach(PlanIntent.Cue.allCases, id: \.self) { Text(PlanIntentText.cue($0)).tag(PlanIntent.Cue?.some($0)) }
-            }
-            Picker("Where", selection: $place) {
-                Text("Not yet").tag(PlanIntent.Place?.none)
-                ForEach(PlanIntent.Place.allCases, id: \.self) { Text(PlanIntentText.place($0)).tag(PlanIntent.Place?.some($0)) }
-            }
-            if let sentence = PlanIntentText.ifThen(intent) {
-                Label(sentence, systemImage: "calendar.badge.clock")
-                    .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-            }
-        } header: {
-            Text(PlanIntentText.whenTitle)
-        } footer: {
-            Text(PlanIntentText.ifThenNote)
-        }
-
-        Section {
-            Toggle("Run for a set number of weeks", isOn: $hasBlock)
-            if hasBlock {
-                Stepper("\(blockWeeks) weeks, the last one lighter", value: $blockWeeks, in: 4...16)
-            }
-        } header: {
-            Text("Block")
+            state.start(exercises: model.exercises, sessionDays: model.resolvedHistory.sessionDays)
         }
     }
 
-    private var equipmentFooter: String {
-        let available = TrainingPreferences.availableEquipment
-        if !onlyMyEquipment { return String(localized: "Every exercise in the library can be used.") }
-        return available.isEmpty
-            ? String(localized: "You have not said what equipment you have, under Settings, Training, so everything is used.")
-            : String(localized: "\(available.count) kinds of equipment from Settings, Training.")
+    // MARK: The way
+
+    /// A short bar per card, so the way is visibly short.
+    private var progress: some View {
+        HStack(spacing: NoopMetrics.space1) {
+            ForEach(cards.indices, id: \.self) { i in
+                Capsule()
+                    .fill(i <= step ? TrainingMuscleMapAppearance.accent : StrandPalette.surfaceRaised)
+                    .frame(height: 4)
+            }
+        }
+        .padding(.horizontal, NoopMetrics.space5)
+        .accessibilityElement()
+        .accessibilityLabel(Text("\(step + 1) / \(cards.count)"))
     }
 
-    // MARK: Preview
-
-    @ViewBuilder private func preview(_ built: Built) -> some View {
-        Section {
-            Text(built.program.title).font(StrandFont.headline)
-            Text("\(built.routines.count) sessions a week")
-                .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-            if let i = built.program.targets.intent {
-                Label(PlanIntentText.goalLine(i), systemImage: "target")
-                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                if let sentence = PlanIntentText.ifThen(i) {
-                    Label(sentence, systemImage: "calendar.badge.clock")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+    private var footer: some View {
+        VStack(spacing: NoopMetrics.space3) {
+            // The plan grows beside the cards once there is enough to build it from.
+            if step >= state.path.planVisibleAfter, let draft = state.draft, !draft.routines.isEmpty {
+                HStack(spacing: NoopMetrics.space3) {
+                    TrainingWeekStrip(days: Set(draft.program.schedule.keys), height: TrainingWeekStrip.compact)
+                        .frame(maxWidth: 160)
+                    Text(PlanBoardText.planSoFar(days: draft.routines.count, exercises: state.exerciseCount))
+                        .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                        .contentTransition(.numericText())
+                    Spacer(minLength: 0)
                 }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            HStack(spacing: NoopMetrics.space3) {
+                if step > 0 {
+                    Button(PlanBoardText.backButton) { go(step - 1) }
+                        .buttonStyle(.bordered).controlSize(.large)
+                }
+                Button(step == cards.count - 1 ? PlanBoardText.showPlan : PlanBoardText.next) { go(step + 1) }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+                    .tint(TrainingMuscleMapAppearance.accent)
+                    .frame(maxWidth: .infinity)
             }
         }
-        ForEach(built.routines) { routine in
-            Section {
-                ForEach(routine.exercises) { entry in
-                    HStack(spacing: NoopMetrics.space4) {
-                        if let exercise = model.exerciseById[entry.exerciseId] {
-                            TrainingExercisePicture(exercise: exercise)
-                        }
-                        Text(model.exerciseById[entry.exerciseId]?.title ?? entry.exerciseId)
-                            .font(StrandFont.subhead.weight(.medium))
-                        Spacer(minLength: 8)
-                        // The prescription is what the row is for; it carries the weight of the line.
-                        Text(setSummary(entry))
-                            .font(StrandFont.subhead.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    .padding(.vertical, 4)
+        .padding(.horizontal, NoopMetrics.space5)
+        .padding(.vertical, NoopMetrics.space3)
+        .background(.bar)
+    }
+
+    private func go(_ next: Int) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.88)) {
+            step = min(max(0, next), cards.count)
+        }
+    }
+
+    // MARK: The board
+
+    @ViewBuilder private var board: some View {
+        PlanBoardView(state: state, model: model)
+        if let draft = state.draft, !draft.routines.isEmpty {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                PlanReviewCard(review: model.review(of: draft.program, routines: draft.routines,
+                                                    askedMinutesPerSession: state.minutes),
+                               routineTitles: Dictionary(draft.routines.map { ($0.id, $0.title) },
+                                                         uniquingKeysWith: { first, _ in first }),
+                               experience: state.experience)
+                Button { save(follow: true) } label: {
+                    Text(PlanBoardText.saveAndStart).frame(maxWidth: .infinity)
                 }
-            } header: {
-                HStack(alignment: .center, spacing: NoopMetrics.space3) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(routine.title)
-                            .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                        Text("\(SessionEstimate.minutes(routine)) min")
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                    }
-                    Spacer(minLength: 8)
-                    // The session's own muscles: what it looks like before it has been done.
-                    TrainingMusclePicture(
-                        values: TrainingMuscleProjection.routine(routine, exercises: model.exerciseById),
-                        showsBack: true, height: CoachPictureSize.medium)
+                .buttonStyle(.borderedProminent).controlSize(.large)
+                .tint(TrainingMuscleMapAppearance.accent).disabled(saving)
+                Button { save(follow: false) } label: {
+                    Text(PlanBoardText.saveOnly).frame(maxWidth: .infinity)
                 }
-                .textCase(nil)
-                .padding(.top, NoopMetrics.space3)
-                .padding(.bottom, NoopMetrics.space1)
+                .buttonStyle(.bordered).controlSize(.large).disabled(saving)
+                Text(PlanBoardText.saveNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
-        }
-        Section {
-            PlanReviewCard(review: model.review(of: built.program, routines: built.routines,
-                                                askedMinutesPerSession: minutes),
-                           routineTitles: Dictionary(built.routines.map { ($0.id, $0.title) },
-                                                     uniquingKeysWith: { first, _ in first }),
-                           experience: experience)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-        }
-        Section {
-            Button("Save and follow this plan") { save(follow: true) }.disabled(saving)
-            Button("Start over") { self.built = nil }
-        } footer: {
-            Text("Saved on its own, a plan rests until you take it up. Everything in it can be edited afterwards.")
+            .padding(.horizontal, NoopMetrics.space4)
         }
     }
 
-    private func setSummary(_ entry: RoutineExercise) -> String {
-        let work = entry.sets.filter { $0.phase == .work }
-        guard let first = work.first else { return "" }
-        if let low = first.repsMin {
-            let reps = first.repsMax.map { $0 == low ? "\(low)" : "\(low)–\($0)" } ?? "\(low)+"
-            return String(localized: "\(work.count) × \(reps)")
-        }
-        if let seconds = first.targetDurationS {
-            return String(localized: "\(work.count) × \(seconds) s")
-        }
-        return String(localized: "\(work.count) sets")
-    }
-
-    // MARK: Actions
-
-    private func build() {
-        var request = PlanRequest(
-            daysPerWeek: daysPerWeek,
-            equipment: onlyMyEquipment ? TrainingPreferences.availableEquipment : [],
-            experience: experience, emphasis: emphasis, minutesPerSession: minutes,
-            weightStepKg: TrainingPreferences.weightStep(for: ["barbell"]))
-        if hasBlock { request.block = TrainingProgramBlock(weeks: blockWeeks) }
-        request.intent = intent
-        let result = PlanBuilder.build(request, exercises: model.exercises,
-                                       now: Int(Date().timeIntervalSince1970))
-        guard !result.routines.isEmpty else {
-            model.errorMessage = String(localized: "No plan could be built from the equipment you have. Add more under Settings, Training.")
-            return
-        }
-        built = Built(program: result.program, routines: result.routines)
-    }
+    // MARK: Saving
 
     private func save(follow: Bool) {
-        guard let built, !saving else { return }
+        guard let draft = state.draft, !draft.routines.isEmpty, !saving else { return }
         saving = true
         Task {
-            let saved = await model.saveBuiltPlan(built.program, routines: built.routines,
+            let saved = await model.saveBuiltPlan(draft.program, routines: draft.routines,
                                                   activate: follow, repo: repo)
+            guard saved else { saving = false; return }
+            // The health answers go to the safety record, the eating goal to the eating plan: both only now, so
+            // leaving the builder without saving changes nothing.
+            if state.knownCondition != nil || state.pulseMedication != nil {
+                TrainingSafetyPrefs.change(repo: repo) { s in
+                    if let v = state.knownCondition { s.knownCondition = v }
+                    if let v = state.pulseMedication { s.pulseMedication = v }
+                }
+            }
+            if let eating = state.eating, cards.contains(.nutrition) {
+                let existing = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey))
+                if let plan = PlanEatingGoal.apply(eating, to: existing, today: Repository.localDayKey(Date()),
+                                                   weightKg: await repo.latestWeightKg(),
+                                                   now: Int(Date().timeIntervalSince1970)),
+                   let raw = plan.encoded() {
+                    UserDefaults.standard.set(raw, forKey: DietPlan.storageKey)
+                }
+            }
             saving = false
-            // Only a plan that was written is opened. Reporting it regardless put an empty page over
-            // the message saying it could not be saved.
-            guard saved else { return }
-            onSaved(built.program)
+            onSaved(draft.program)
             dismiss()
         }
     }

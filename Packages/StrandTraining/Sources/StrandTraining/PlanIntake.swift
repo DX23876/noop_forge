@@ -85,6 +85,24 @@ public enum PlanIntake {
         return min(6, max(2, counts[counts.count / 2]))
     }
 
+    /// The equipment a place stands for when the wearer has saved none for it: a gym has everything (no filter), home
+    /// is body weight, dumbbells and bands, outside is body weight and a bar. A saved selection for that place
+    /// (`EquipmentProfiles`) always wins.
+    public static func equipment(for place: PlanIntent.Place, profiles: EquipmentProfiles) -> Set<String> {
+        let saved: Set<String>?
+        switch place {
+        case .gym: saved = profiles.equipment(.gym)
+        case .home: saved = profiles.equipment(.home)
+        case .outside: saved = profiles.equipment(.away)
+        }
+        if let saved, !saved.isEmpty { return saved }
+        switch place {
+        case .gym: return []
+        case .home: return ["bodyweight", "dumbbell", "band"]
+        case .outside: return ["bodyweight", "pull-up-bar"]
+        }
+    }
+
     /// The eating goal the last card offers, or none.
     public enum EatingGoal: String, Codable, CaseIterable, Sendable {
         case lose, maintain, gain, recomp

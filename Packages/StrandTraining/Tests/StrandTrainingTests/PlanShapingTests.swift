@@ -167,4 +167,12 @@ final class PlanShapingTests: XCTestCase {
         }
         XCTAssertLessThan(PlanIntake.levers(detailed: false).count, detailed.count)
     }
+
+    func testAPlaceUsesItsSavedEquipmentFirst() {
+        XCTAssertEqual(PlanIntake.equipment(for: .gym, profiles: EquipmentProfiles()), [])
+        XCTAssertTrue(PlanIntake.equipment(for: .home, profiles: EquipmentProfiles()).contains("dumbbell"))
+        var saved = EquipmentProfiles()
+        saved.saved["home"] = ["kettlebell"]
+        XCTAssertEqual(PlanIntake.equipment(for: .home, profiles: saved), ["kettlebell"])
+    }
 }
