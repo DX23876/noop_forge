@@ -49,6 +49,18 @@ final class JournalSourcesTests: XCTestCase {
         XCTAssertEqual(w.first { $0.behaviourId == "sauna" }?.amount, 20)
         XCTAssertEqual(w.first { $0.behaviourId == "stretching" }?.amount, 30)
 
+        func row(_ sport: String, _ from: Double, _ to: Double) -> WorkoutRow {
+            WorkoutRow(startTs: ts(d, from), endTs: ts(d, to), sport: sport, source: "whoop", durationS: nil, energyKcal: nil,
+                       avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        }
+        let onsets = [d: ts(d, 23)]
+        let evening = JournalSources.workoutEvents([row("Traditional Strength Training", 21.5, 22.5), row("Sauna", 22, 22.5),
+                                                    row("Breathwork", 22.6, 22.7), row("Running", 18, 19)],
+                                                   onsets: onsets, now: 1)
+        XCTAssertEqual(evening.map(\.behaviourId).sorted(), ["breathing", "late_workout", "sauna", "strength_training"],
+                       "only the strength session ends within an hour of sleep and loads the body")
+        XCTAssertEqual(evening.first { $0.behaviourId == "late_workout" }?.day, d)
+
         let night = CachedSleepSession(startTs: ts("2026-12-04", 23), endTs: ts(d, 7), efficiency: nil, restingHr: nil,
                                        avgHrv: nil, stagesJSON: nil)
         let nap = CachedSleepSession(startTs: ts(d, 14), endTs: ts(d, 14.5), efficiency: nil, restingHr: nil,
@@ -58,6 +70,14 @@ final class JournalSourcesTests: XCTestCase {
         let naps = JournalSources.napEvents([night, nap, blip], onsets: [:], now: 1)
         XCTAssertEqual(naps.map(\.behaviourId), ["nap"])
         XCTAssertEqual(naps.first?.amount, 30)
+    }
+
+    func testMenstrualFlowMarksAPeriodDay() {
+        let d = "2026-12-05"
+        let events = JournalSources.healthEvents([.init(kind: "menstrual", id: "m1", start: ts(d, 8))],
+                                                 source: JournalEvent.Source.appleHealth, onsets: [:], wakeByDay: [:], now: 1)
+        XCTAssertEqual(events.map(\.behaviourId), ["period"])
+        XCTAssertEqual(events.first?.day, d)
     }
 
     func testHealthSamplesIncludingMorningLight() {

@@ -86,7 +86,7 @@ public enum JournalEffectsPass {
 
         var feelings: [String: [String: Double]] = [:]
         for o in observations {
-            if JournalBehaviourCatalog.dayCheck.contains(o.behaviourId), let scale = o.scale {
+            if JournalBehaviourCatalog.outcomeScales.contains(o.behaviourId), let scale = o.scale {
                 feelings[o.behaviourId, default: [:]][o.day] = Double(scale)
             }
             if o.prefillOrigin == .yesterday {
@@ -107,22 +107,26 @@ public enum JournalEffectsPass {
             }
         }
         for key in input.answers.keys {
-            if let dot = key.lastIndex(of: "."), JournalBehaviourCatalog.dayCheck.contains(String(key[..<dot])) {
+            if let dot = key.lastIndex(of: "."), JournalBehaviourCatalog.outcomeScales.contains(String(key[..<dot])) {
                 input.feelingKeys.insert(key)
             }
             // Timing for what has its own times; the derived late variants are timing already.
-            if input.hoursBeforeSleep[key] != nil, key != "caffeine_late", key != "late_meal" {
-                input.lateHours[key] = key == "caffeine"
-                    ? JournalBehaviourCatalog.lateCaffeineHoursBeforeSleep : JournalBehaviourCatalog.lateMealHoursBeforeSleep
+            if input.hoursBeforeSleep[key] != nil, JournalBehaviourCatalog.behaviour(key)?.kind != .derived {
+                switch key {
+                case "caffeine": input.lateHours[key] = JournalBehaviourCatalog.lateCaffeineHoursBeforeSleep
+                case "alcohol", "nicotine": input.lateHours[key] = JournalBehaviourCatalog.lateAlcoholHoursBeforeSleep
+                default: input.lateHours[key] = JournalBehaviourCatalog.lateMealHoursBeforeSleep
+                }
             }
         }
 
-        // Sick and travel days, and the day after a sick day, leave every other comparison.
-        input.exclusionKeys = ["sick", "travel"]
+        // Sick, travel, jet lag and vaccination days, and the day after a sick day or a vaccination (resting heart
+        // rate stays up for days after one, Quer et al. 2022), leave every other comparison.
+        input.exclusionKeys = ["sick", "travel", "jet_lag", "vaccination"]
         for key in input.exclusionKeys {
             for (day, yes) in input.answers[key] ?? [:] where yes {
                 input.excludedDays.insert(day)
-                if key == "sick" { input.excludedDays.insert(WeeklyDigestEngine.addDays(day, 1)) }
+                if key == "sick" || key == "vaccination" { input.excludedDays.insert(WeeklyDigestEngine.addDays(day, 1)) }
             }
         }
 

@@ -33,7 +33,9 @@ public enum JournalEffectEngine {
     public static let bodyOutcomes = ["recovery", "hrv", "rhr", "sleep_performance", "deep_share"]
     public static let sleepOutcomes: Set<String> = ["sleep_performance", "deep_share"]
     /// The wearer's own feelings as outcomes.
-    public static let feelingOutcomes = ["mood", "energy", "tension"]
+    /// The day check's scales, then the felt scales the wearer may add (felt sleep quality, muscle soreness,
+    /// tiredness): read as outcomes, never as a cause of another feeling.
+    public static let feelingOutcomes = ["mood", "energy", "tension", "sleep_quality_felt", "muscle_soreness", "tiredness"]
 
     public static func lags(for outcome: String) -> [Int] { feelingOutcomes.contains(outcome) ? [0, 1] : [1, 2] }
 

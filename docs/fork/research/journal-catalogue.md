@@ -118,14 +118,14 @@ Coach-private by default (owner decision).
 |---|---|---|---|---|
 | zone2, stretching, sauna, cold_exposure, hyperbaric | kept | logged min | – | stretching now also covers yoga |
 | strength_training | **new** | logged min (workouts) | R: Kovacevic et al. 2018, *Sleep Med Rev* 39:52–68 | Regular strength training improves sleep, sleep quality most |
-| late_hard_workout | **new** | derived from workouts | R: Stutz et al. 2019, *Sports Med* 49(2); I: SHI | Evening exercise is fine, except vigorous exercise ending within an hour of bed |
+| late_workout | **new** | derived from workouts | I: SHI (exercise within an hour of bed); R: Stutz et al. 2019, *Sports Med* 49(2) | Evening exercise is fine, except vigorous exercise ending within an hour of bed. The strap's workouts carry no common intensity scale, so any workout ending that close counts and the effects show whether it matters |
 | massage | **new** | logged min | R: Davis et al. 2020, *BMJ Open Sport Exerc Med* 6:e000614 ([PMC7228568](https://pmc.ncbi.nlm.nih.gov/articles/PMC7228568)) | Small reduction of muscle soreness, small gain in flexibility, no performance gain; covers foam rolling |
 | meditation | kept | logged min (mindfulness) | – | |
 | breathing | kept | logged min (NOOP breathing) | Hypothesis paper: Lehrer and Gevirtz 2014, *Front Psychol* 5:756 ([PMC4104929](https://pmc.ncbi.nlm.nih.gov/articles/PMC4104929)) | Slow breathing near six breaths a minute gives the largest heart rate swings |
 | outdoors | kept | logged min (daylight) | O: Burns et al. 2021, *J Affect Disord* (UK Biobank, > 400 000) ([PMC8892387](https://pmc.ncbi.nlm.nih.gov/articles/PMC8892387)) | Each hour outdoors: less low mood, easier getting up, less tiredness, fewer insomnia symptoms |
 | morning_light | kept | asked (daylight) | O: Burns 2021 | |
 | nap | kept | logged min, time (strap) | I: CSD, SHI | |
-| nap_long_or_late | **new** | derived from nap | I: SHI (naps of two hours or more) | A long nap is a sleep hygiene item; lateness to be set with the effects data |
+| nap_long | **new** | derived from nap | I: SHI (naps of two hours or more) | A long nap is a sleep hygiene item; the nap's lateness is read by the effects' timing comparison |
 
 ## Body and health
 
@@ -221,8 +221,11 @@ Existing wearers keep their set; new entries start off and the "New in the catal
 - `JournalBehaviourCatalog.feltScales` beside `dayCheck`; the effects pass treats both as outcomes, and the
   day check stays at three.
 - New derivations: `lateAlcohol` (last drink within four hours of sleep onset, the SHI window),
-  `lateHardWorkout` (a hard workout ending within an hour of sleep onset), `longOrLateNap` (two hours or more).
+  `lateWorkout` (a workout ending within an hour of sleep onset), `longNap` (two hours or more).
 - New auto source: menstrual flow (Apple Health, Health Connect); strength workouts and massage from workouts.
-- Per-entry coach privacy for cannabis; the computed suggestions skip medication, mind, cycle and substances.
+- Per-entry coach privacy for cannabis; cycle joins medication and mind as private by default; the computed
+  suggestions skip medication, mind, cycle and substances.
+- Vaccination and jet lag days leave the effects comparisons like sick and travel days (vaccination also the
+  day after).
 - Caffeine preset `pre_workout` (200 mg).
 - Every id permanent, as before; the catalogue test counts 118.

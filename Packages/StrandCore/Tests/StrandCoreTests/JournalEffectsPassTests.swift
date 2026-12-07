@@ -32,7 +32,7 @@ final class JournalEffectsPassTests: XCTestCase {
         XCTAssertEqual(input.answers["alcohol"]?[d], true)
         XCTAssertEqual(input.amounts["alcohol"]?[d], 2)
         XCTAssertEqual(input.hoursBeforeSleep["alcohol"]?[d] ?? 0, 2, accuracy: 1e-9)
-        XCTAssertEqual(input.lateHours["alcohol"], JournalBehaviourCatalog.lateMealHoursBeforeSleep)
+        XCTAssertEqual(input.lateHours["alcohol"], JournalBehaviourCatalog.lateAlcoholHoursBeforeSleep, "the Sleep Hygiene Index window for alcohol")
         XCTAssertEqual(input.outcomes["mood"]?[d], 2)
         XCTAssertEqual(input.outcomes["deep_share"]?[day(1)] ?? 0, 20, accuracy: 1e-9)
         XCTAssertEqual(input.strainByDay[day(1)], 12)

@@ -11,11 +11,11 @@ import WhoopStore
 public enum JournalInsights {
 
     /// Whether a higher value of the outcome is the better one.
-    public static func higherIsBetter(_ outcome: String) -> Bool { !(outcome == "rhr" || outcome == "tension") }
+    public static func higherIsBetter(_ outcome: String) -> Bool { !["rhr", "tension", "muscle_soreness", "tiredness"].contains(outcome) }
 
     /// The body's outcomes in the order the cards list them, then the feelings.
     public static let outcomeOrder = ["recovery", "hrv", "rhr", "sleep_performance", "deep_share", "mood", "energy",
-                                      "tension"]
+                                      "tension", "sleep_quality_felt", "tiredness", "muscle_soreness"]
 
     /// The stored figure a card shows: the adjusted difference when there is one, else the plain one.
     public static func shownDelta(_ row: BehaviourEffectRow) -> Double? { row.adjustedDelta ?? row.delta }
@@ -29,7 +29,7 @@ public enum JournalInsights {
 
     /// The shown occurrence and amount rows, split by direction, for the body's outcomes or the feelings.
     public static func cards(_ rows: [BehaviourEffectRow], feelings: Bool) -> Cards {
-        let wanted = feelings ? ["mood", "energy", "tension"] : ["recovery", "hrv", "rhr", "sleep_performance", "deep_share"]
+        let wanted = feelings ? JournalBehaviourCatalog.outcomeScales : ["recovery", "hrv", "rhr", "sleep_performance", "deep_share"]
         var helps: [BehaviourEffectRow] = [], holds: [BehaviourEffectRow] = []
         for row in rows where row.shown && wanted.contains(row.outcome) && row.kind != "timing" {
             guard let delta = shownDelta(row), delta != 0 else { continue }
@@ -153,7 +153,8 @@ public enum JournalInsights {
     static let coachOutcome: [String: String] = [
         "recovery": "next-morning Charge", "hrv": "overnight HRV", "rhr": "resting heart rate",
         "sleep_performance": "Rest score", "deep_share": "deep-sleep share", "mood": "mood", "energy": "energy",
-        "tension": "tension",
+        "tension": "tension", "sleep_quality_felt": "felt sleep quality", "muscle_soreness": "muscle soreness",
+        "tiredness": "tiredness",
     ]
 
     /// Plain English sentences for the coach from the shown rows, strongest first. `name` gives each key's
@@ -218,7 +219,7 @@ public enum JournalInsights {
             return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
         }
         var totals: [String: (days: Int, amount: Double?, unit: String?)] = [:]
-        for o in week where o.answer == true && !JournalBehaviourCatalog.dayCheck.contains(o.behaviourId) {
+        for o in week where o.answer == true && !JournalBehaviourCatalog.outcomeScales.contains(o.behaviourId) {
             let key = JournalAnswers.key(of: o)
             var t = totals[key] ?? (0, nil, o.unit)
             t.days += 1

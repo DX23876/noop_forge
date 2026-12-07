@@ -23,6 +23,28 @@ final class JournalBookTests: XCTestCase {
         XCTAssertEqual(entries.first { $0.id == "caffeine" }?.name, JournalBehaviourNames.name("caffeine", languageTag: "de"))
     }
 
+    func testANewWearerStartsWithTheRecommendedSetAndOthersKeepTheirs() {
+        let fresh = Set(JournalBook.entries(settings: [], recentlyAnswered: [], languageTag: "en").filter(\.active).map(\.id))
+        XCTAssertEqual(fresh, JournalBehaviourCatalog.recommendedStart)
+        XCTAssertTrue(fresh.contains("sleep_quality_felt"))
+        let used = Set(JournalBook.entries(settings: [], recentlyAnswered: ["caffeine"], languageTag: "en")
+            .filter(\.active).map(\.id))
+        XCTAssertTrue(used.isSuperset(of: JournalWordingTable.noopStarterIds), "an existing wearer keeps the old starters")
+        XCTAssertFalse(used.contains("glycine"), "a new catalogue entry starts off for an existing wearer")
+        XCTAssertFalse(used.contains("sleep_quality_felt"))
+    }
+
+    func testAFeltScaleIsListedInItsCategoryNotInTheDayCheck() {
+        let entries = JournalBook.entries(settings: [], recentlyAnswered: [], languageTag: "en")
+        let page = JournalBook.page(day: yesterday, today: today, observations: [], entries: entries)
+        XCTAssertEqual(page.dayCheck.map(\.id), JournalBehaviourCatalog.dayCheck)
+        let sleep = page.groups.first { $0.category == JournalBehaviourCategory.sleepEvening.rawValue }
+        XCTAssertEqual(sleep?.rows.contains { $0.id == "sleep_quality_felt" }, true)
+        XCTAssertEqual(entries.first { $0.id == "muscle_soreness" }?.steps.count, 5)
+        XCTAssertEqual(page.groups.flatMap(\.rows).first { $0.id == "sleep_quality_felt" }?.state, "open",
+                       "a felt scale is never suggested")
+    }
+
     func testPageOrdersDayCheckGroupsAndMostlySameAndNeverSuggestsFeelings() {
         let entries = JournalBook.entries(settings: [], recentlyAnswered: ["single", "magnesium"], languageTag: "en")
         let observations = [

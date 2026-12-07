@@ -30,7 +30,8 @@ final class JournalBehaviourCatalogTests: XCTestCase {
 
     func testEveryFeelingHasFiveStepsWithEmojiInEveryLanguage() {
         let feelings = JournalBehaviourCatalog.all.filter(\.isFeeling).map(\.id)
-        XCTAssertEqual(feelings, JournalBehaviourCatalog.dayCheck)
+        XCTAssertEqual(Set(feelings), Set(JournalBehaviourCatalog.outcomeScales))
+        XCTAssertEqual(JournalBehaviourCatalog.dayCheck.count, 3, "the day check stays at three")
         for id in feelings {
             let steps = JournalBehaviourNames.scaleSteps[id]
             XCTAssertEqual(steps?.count, 5, id)
@@ -148,6 +149,26 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 12, languageTag: "pl"), "porcji")
         XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 22, languageTag: "pl"), "porcje")
         XCTAssertEqual(JournalBehaviourNames.unitName(.mg, count: 1, languageTag: "de"), "mg")
+    }
+
+    func testTheLargeCatalogueHoldsItsResearchedEntries() {
+        // docs/fork/research/journal-catalogue.md: 77 entries before the large catalogue, 41 added.
+        XCTAssertEqual(JournalBehaviourCatalog.all.count, 118)
+        for id in ["glycine", "warm_bath", "pet_in_bed", "late_workout", "nap_long", "alcohol_late", "period",
+                   "hot_flushes", "jet_lag", "night_shift", "nicotine", "cannabis", "tiredness"] {
+            XCTAssertNotNil(JournalBehaviourCatalog.behaviour(id), id)
+        }
+        XCTAssertFalse(JournalBehaviourCatalog.behaviours(in: .cycle).isEmpty)
+        XCTAssertTrue(JournalBehaviourCatalog.recommendedStart.isSubset(of: Set(JournalBehaviourCatalog.all.map(\.id))))
+        XCTAssertEqual(JournalBehaviourCatalog.recommendedStart.count, 12, "the day check and nine entries")
+    }
+
+    func testPrivateByDefault() {
+        XCTAssertTrue(JournalBehaviourCatalog.behaviour("cannabis")!.isCoachPrivateByDefault)
+        XCTAssertTrue(JournalBehaviourCatalog.behaviour("period")!.isCoachPrivateByDefault)
+        XCTAssertTrue(JournalBehaviourCatalog.behaviour("work_pressure")!.isCoachPrivateByDefault)
+        XCTAssertFalse(JournalBehaviourCatalog.behaviour("nicotine")!.isCoachPrivateByDefault)
+        XCTAssertFalse(JournalBehaviourCatalog.behaviour("caffeine")!.isCoachPrivateByDefault)
     }
 
     func testUnitsAndScaleSteps() {

@@ -192,6 +192,28 @@ final class JournalObservationsTests: XCTestCase {
         XCTAssertEqual(answered["caffeine_late"]?.answer, false, "an answer beats a derivation")
     }
 
+    func testLateAlcoholFromTheLastDrinkWithinFourHoursOfSleep() {
+        let onset = at(day, 23)
+        let late = build(events: [event("alcohol", ts: at(day, 20), amount: 1, unit: "drinks")], onsets: [day: onset])
+        XCTAssertEqual(late["alcohol_late"]?.answer, true)
+        XCTAssertEqual(late["alcohol_late"]?.provenance, .derived)
+        let early = build(events: [event("alcohol", ts: at(day, 18), amount: 1, unit: "drinks")], onsets: [day: onset])
+        XCTAssertEqual(early["alcohol_late"]?.answer, false)
+        let unknown = build(events: [event("alcohol", ts: at(day, 20), amount: 1, unit: "drinks")])
+        XCTAssertNil(unknown["alcohol_late"], "without the night's onset nothing is late or early")
+        let none = build(events: [event("alcohol", answer: false)])
+        XCTAssertEqual(none["alcohol_late"]?.answer, false)
+    }
+
+    func testLongNapFromTwoHoursOn() {
+        let long = build(events: [event("nap", ts: at(day, 14), amount: 130, unit: "minutes")])
+        XCTAssertEqual(long["nap_long"]?.answer, true)
+        let short = build(events: [event("nap", ts: at(day, 14), amount: 30, unit: "minutes")])
+        XCTAssertEqual(short["nap_long"]?.answer, false)
+        let unknown = build(events: [event("nap", ts: at(day, 14))])
+        XCTAssertNil(unknown["nap_long"], "a nap without its minutes is neither")
+    }
+
     func testLateMealFromFoodTimes() {
         let onset = at(day, 23)
         let late = build(events: [event("dinner", ts: at(day, 21), source: JournalEvent.Source.foodLog)], onsets: [day: onset])

@@ -421,6 +421,34 @@ public enum JournalObservations {
                         lastTs: late ? caffeine.lastTs : nil, sources: caffeine.sources, provenance: .derived)
                 }
             }
+            // Late alcohol, from the last drink of the day, only when the night's sleep onset is known.
+            if out[bucket(day, "alcohol_late")] == nil, let alcohol = out[bucket(day, "alcohol")] {
+                var late: Bool?
+                if alcohol.answer == false {
+                    late = false
+                } else if let last = alcohol.lastTs, let onset {
+                    late = Double(last) >= Double(onset) - JournalBehaviourCatalog.lateAlcoholHoursBeforeSleep * 3600
+                }
+                if let late {
+                    out[bucket(day, "alcohol_late")] = JournalObservation(
+                        day: day, behaviourId: "alcohol_late", answer: late, count: late ? 1 : 0,
+                        lastTs: late ? alcohol.lastTs : nil, sources: alcohol.sources, provenance: .derived)
+                }
+            }
+            // Long nap, from the nap's minutes.
+            if out[bucket(day, "nap_long")] == nil, let nap = out[bucket(day, "nap")] {
+                var long: Bool?
+                if nap.answer == false {
+                    long = false
+                } else if let minutes = nap.durationMinutes ?? (nap.unit == JournalUnit.minutes.rawValue ? nap.amount : nil) {
+                    long = minutes >= JournalBehaviourCatalog.longNapMinutes
+                }
+                if let long {
+                    out[bucket(day, "nap_long")] = JournalObservation(
+                        day: day, behaviourId: "nap_long", answer: long, count: long ? 1 : 0,
+                        lastTs: long ? nap.lastTs : nil, sources: nap.sources, provenance: .derived)
+                }
+            }
             // Late meal, from food with a time, only when the night's sleep onset is known.
             if out[bucket(day, "late_meal")] == nil, let onset {
                 let times = foodTimeIds.compactMap { out[bucket(day, $0)] }.filter { $0.answer == true }.compactMap(\.lastTs)

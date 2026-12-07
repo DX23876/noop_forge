@@ -83,6 +83,29 @@ import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.WineBar
+import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.Bathtub
+import androidx.compose.material.icons.rounded.Battery2Bar
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Laptop
+import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material.icons.rounded.Masks
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.material.icons.rounded.PersonalInjury
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.SetMeal
+import androidx.compose.material.icons.rounded.SmokingRooms
+import androidx.compose.material.icons.rounded.Vaccines
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WbIncandescent
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -640,6 +663,38 @@ internal fun journalSymbol(symbol: String?): ImageVector = when (symbol) {
     "figure.stand" -> Icons.Rounded.Accessibility
     "pencil" -> Icons.Rounded.Edit
     "arrow.triangle.2.circlepath" -> Icons.Rounded.Autorenew
+    "moon.stars.fill" -> Icons.Rounded.NightsStay
+    "fish.fill" -> Icons.Rounded.SetMeal
+    "bed.double.circle.fill" -> Icons.Rounded.Hotel
+    "laptopcomputer" -> Icons.Rounded.Laptop
+    "checklist" -> Icons.Rounded.Checklist
+    "bathtub.fill" -> Icons.Rounded.Bathtub
+    "lightbulb.max.fill", "lamp.desk.fill" -> Icons.Rounded.WbIncandescent
+    "thermometer.sun.fill", "thermometer.high" -> Icons.Rounded.Thermostat
+    "speaker.wave.3.fill" -> Icons.Rounded.VolumeUp
+    "eye.slash.fill" -> Icons.Rounded.VisibilityOff
+    "pawprint.fill" -> Icons.Rounded.Pets
+    "suitcase.fill" -> Icons.Rounded.Luggage
+    "zzz" -> Icons.Rounded.Bedtime
+    "dumbbell.fill" -> Icons.Rounded.FitnessCenter
+    "figure.run.circle.fill" -> Icons.Rounded.DirectionsRun
+    "hand.raised.fill" -> Icons.Rounded.PanTool
+    "figure.cooldown" -> Icons.Rounded.AccessibilityNew
+    "syringe.fill" -> Icons.Rounded.Vaccines
+    "bolt.trianglebadge.exclamationmark.fill" -> Icons.Rounded.PersonalInjury
+    "allergens.fill" -> Icons.Rounded.Masks
+    "battery.25percent" -> Icons.Rounded.Battery2Bar
+    "cloud.rain.fill", "cloud.fill" -> Icons.Rounded.Cloud
+    "bubble.left.and.exclamationmark.bubble.right.fill" -> Icons.Rounded.Forum
+    "briefcase.fill" -> Icons.Rounded.Work
+    "airplane" -> Icons.Rounded.Flight
+    "calendar.badge.checkmark" -> Icons.Rounded.EventAvailable
+    "moon.circle.fill" -> Icons.Rounded.DarkMode
+    "drop.circle.fill" -> Icons.Rounded.WaterDrop
+    "waveform.path" -> Icons.Rounded.GraphicEq
+    "pills.circle.fill" -> Icons.Rounded.Medication
+    "smoke.fill" -> Icons.Rounded.SmokingRooms
+    "leaf.circle.fill" -> Icons.Rounded.Spa
     else -> Icons.Rounded.Star
 }
 

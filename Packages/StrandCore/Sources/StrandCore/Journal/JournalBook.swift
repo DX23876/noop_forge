@@ -62,11 +62,14 @@ public enum JournalBook {
         JournalAnswers.rememberOwnNames(settings)
         let byId = Dictionary(settings.map { ($0.id, $0) }, uniquingKeysWith: { _, b in b })
         var out: [Entry] = []
+        // A wearer with nothing answered and nothing set starts with the recommended set; everyone else keeps the
+        // set they had, so an entry new to the catalogue starts off for them (owner decision 2026-12-07).
+        let start = settings.isEmpty && recentlyAnswered.isEmpty ? JournalBehaviourCatalog.recommendedStart : startIds
         for (index, def) in JournalBehaviourCatalog.all.enumerated() {
             let s = byId[def.id]
             let category = s?.category.flatMap(JournalBehaviourCategory.init(rawValue:)) ?? def.category
             let defaultActive = JournalBehaviourCatalog.dayCheck.contains(def.id) || recentlyAnswered.contains(def.id)
-                || startIds.contains(def.id)
+                || start.contains(def.id)
             out.append(Entry(
                 id: def.id, custom: false, category: category.rawValue,
                 categoryName: JournalBehaviourNames.categoryName(category, languageTag: languageTag),
@@ -156,8 +159,9 @@ public enum JournalBook {
         return JournalInsights.week(to: to, observations: observations, effects: rows)
     }
 
-    /// Asked from the start when the wearer has answered nothing yet: the day check and NOOP's ten starter
-    /// questions.
+    /// Asked by default for a wearer who has used the journal before: the day check and NOOP's ten starter
+    /// questions, as they were before the large catalogue. A new wearer starts with
+    /// `JournalBehaviourCatalog.recommendedStart` instead.
     public static let startIds: Set<String> = Set(JournalBehaviourCatalog.dayCheck)
         .union(JournalWordingTable.noopStarterIds)
 
@@ -269,14 +273,15 @@ public enum JournalBook {
                        durationMinutes: nil, scale: nil, count: 0, basis: nil, sources: [], askStillTrue: false)
         }
         let feelings = JournalBehaviourCatalog.dayCheck.compactMap { id in asked.first { $0.id == id } }.map(row)
-        let daily = asked.filter { !$0.isFeeling && $0.section == JournalSection.daily.rawValue }
+        // Felt scales the wearer chose are listed in their category like any entry; only the day check stands apart.
+        let daily = asked.filter { !JournalBehaviourCatalog.dayCheck.contains($0.id) && $0.section == JournalSection.daily.rawValue }
         var groups: [Group] = []
         for category in JournalBehaviourCategory.displayOrder {
             let members = daily.filter { $0.category == category.rawValue }.sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }
             guard let first = members.first else { continue }
             groups.append(Group(category: category.rawValue, name: first.categoryName, rows: members.map(row)))
         }
-        let mostly = asked.filter { !$0.isFeeling && $0.section == JournalSection.mostlySame.rawValue }
+        let mostly = asked.filter { !JournalBehaviourCatalog.dayCheck.contains($0.id) && $0.section == JournalSection.mostlySame.rawValue }
             .sorted { ($0.sortIndex, $0.name) < ($1.sortIndex, $1.name) }.map(row)
         let all = feelings + groups.flatMap(\.rows) + mostly
         return DayPage(day: day, canEdit: JournalPrefill.canFillIn(day: day, today: today), dayCheck: feelings,
