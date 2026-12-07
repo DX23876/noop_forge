@@ -1,6 +1,17 @@
 package com.noop.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,12 +78,12 @@ internal fun ChatGptAccountSection(vm: CoachViewModel) {
         } else {
             Text(stringResource(R.string.chatgpt_intro), style = NoopType.subhead, color = Palette.textSecondary)
             if (signingIn) {
-                CoachPrimaryButton(label = stringResource(R.string.chatgpt_signing_in), enabled = false, onClick = {})
+                ChatGptContinueButton(label = stringResource(R.string.chatgpt_signing_in), enabled = false, onClick = {})
                 Text(stringResource(android.R.string.cancel), style = NoopType.subhead, color = Palette.accent,
                      modifier = Modifier.clickable { vm.cancelChatGptSignIn() })
             } else {
-                CoachPrimaryButton(label = stringResource(R.string.chatgpt_continue), enabled = true,
-                                   onClick = { vm.signInWithChatGpt(context) })
+                ChatGptContinueButton(label = stringResource(R.string.chatgpt_continue), enabled = true,
+                                      onClick = { vm.signInWithChatGpt(context) })
             }
         }
     }
@@ -87,4 +98,31 @@ internal fun ChatGptAccountSection(vm: CoachViewModel) {
             }
         },
     )
+}
+
+/**
+ * "Continue with ChatGPT" in one of the two formats OpenAI approves for this button: black with the white mark, or
+ * white with the black mark in the dark scheme, the twin of `ChatGPTContinueButton` on Apple. Black and white are
+ * OpenAI's, not palette colours, so the button stays recognisable as their sign-in; the mark is their own file
+ * (`ic_chatgpt_mark_*`, from sign-in-with-chatgpt-devkit), unchanged and no larger than the label.
+ */
+@Composable
+private fun ChatGptContinueButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val dark = !Palette.isLight
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        modifier = Modifier
+            .height(48.dp)
+            .clip(shape)
+            .background(if (dark) Color.White else Color.Black)
+            .let { if (enabled) it.clickable(onClick = onClick) else it.alpha(0.6f) }
+            .padding(horizontal = 20.dp)
+            .semantics { contentDescription = label },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Image(painterResource(if (dark) R.drawable.ic_chatgpt_mark_black else R.drawable.ic_chatgpt_mark_white),
+              contentDescription = null, modifier = Modifier.size(21.dp))
+        Text(label, style = NoopType.headline, color = if (dark) Color.Black else Color.White)
+    }
 }

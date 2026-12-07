@@ -2876,10 +2876,7 @@ struct CoachSettingsView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    NoopButton(chatGPTLogin == nil ? "Continue with ChatGPT" : "Signing in…",
-                               systemImage: "person.crop.circle.badge.checkmark", kind: .primary,
-                               action: signInWithChatGPT)
-                        .disabled(chatGPTLogin != nil)
+                    ChatGPTContinueButton(signingIn: chatGPTLogin != nil, action: signInWithChatGPT)
                     Spacer()
                 }
             }
@@ -3103,5 +3100,37 @@ struct CoachSettingsView: View {
             keyDraft = ""
         }
         coach.connectCustom()
+    }
+}
+
+/// "Continue with ChatGPT" in one of the two formats OpenAI approves for this button: black with the white mark,
+/// or white with the black mark in dark mode. Black and white are OpenAI's, not palette colours, so the button
+/// stays recognisable as their sign-in; the mark is their own file (`chatgptMarkWhite` / `chatgptMarkBlack`,
+/// from sign-in-with-chatgpt-devkit), unchanged and no larger than the label.
+private struct ChatGPTContinueButton: View {
+    let signingIn: Bool
+    let action: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let dark = colorScheme == .dark
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(dark ? "chatgptMarkBlack" : "chatgptMarkWhite")
+                    .resizable()
+                    .frame(width: 21, height: 21)
+                    .accessibilityHidden(true)
+                Text(signingIn ? "Signing in…" : "Continue with ChatGPT")
+                    .font(StrandFont.headline.weight(.semibold))
+            }
+            .foregroundStyle(dark ? Color.black : Color.white)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 48)
+            .background(Capsule().fill(dark ? Color.white : Color.black))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(signingIn)
+        .opacity(signingIn ? 0.6 : 1)
     }
 }
