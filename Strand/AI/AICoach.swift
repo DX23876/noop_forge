@@ -4953,15 +4953,8 @@ final class AICoachEngine: ObservableObject {
     func journalEffectLines(limit: Int, includeSensitiveLogs: Bool) async -> [String] {
         guard let store = await repo.storeHandle() else { return [] }
         let rows = (try? await store.behaviourEffects(window: "90")) ?? []
-        let entries = Dictionary((await repo.journalBookEntries()).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return JournalInsights.coachLines(rows, name: { key in
-            let base = key.split(separator: ".").first.map(String.init) ?? key
-            return entries[base]?.custom == true ? (entries[base]?.name ?? key)
-                : JournalAnswers.displayName(key, languageTag: "en")
-        }, allowed: { key in
-            let base = key.split(separator: ".").first.map(String.init) ?? key
-            return includeSensitiveLogs || entries[base]?.coachPrivate != true
-        }, limit: limit)
+        return JournalInsights.coachLines(rows, entries: await repo.journalBookEntries(),
+                                          includePrivate: includeSensitiveLogs, limit: limit)
     }
 
     func onDeviceSignalsBlock(limit: Int = 4, includeLabBook: Bool = true,

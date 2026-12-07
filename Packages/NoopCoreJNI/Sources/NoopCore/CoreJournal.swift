@@ -19,6 +19,10 @@ enum CoreJournal {
     struct HealthWire: Decodable { var samples: [JournalSources.HealthSample]? }
     struct CleanupWire: Decodable { var suggestions: [JournalCleanup.Suggestion] }
     struct AssistantWire: Encodable { var own: JournalBook.OwnEntry?; var catalogue: String? }
+    struct DoseWire: Encodable {
+        var behavior: String, outcome: String, perUnit: Double, userSlope: Double?, priorSlope: Double, weight: Double
+        var nUser: Int, priorDominated: Bool, contradictsPrior: Bool, confidence: String, curve: [[Double]]
+    }
     struct DayWire: Encodable { var day: String; var answer: Bool?; var amount: Double?; var scale: Int? }
 
     static func run(_ op: String, args: [String: Any], json: String, reader: StoreReader) async -> String {
@@ -108,6 +112,29 @@ enum CoreJournal {
             return CoreRead.json(["due": JournalBook.morningDue(yesterday: p, today: today, shownOn: string("shownOn"),
                                                                  hour: int("hour") ?? 0,
                                                                  hasHistory: recent.contains { $0.provenance == .wearer })])
+        case "journal.coachLines":
+            // The coach's journal lines, the same words the iPhone's coach reads.
+            let rows = (try? await store.behaviourEffects(window: "90")) ?? []
+            let entries = await JournalBook.entries(reader: reader, today: today, languageTag: lang)
+            return CoreRead.json(JournalInsights.coachLines(rows, entries: entries, includePrivate: bool("includePrivate") ?? false,
+                                                            limit: int("limit") ?? 3))
+        case "journal.dose":
+            // The per-unit cards (alcohol per drink, caffeine per 100 mg), each on its usual outcome, from the stored rows.
+            var rows = (try? await store.behaviourEffects(window: "90")) ?? []
+            if !rows.contains(where: \.shown) { rows = (try? await store.behaviourEffects(window: "all")) ?? [] }
+            var out: [DoseWire] = []
+            for behavior in DosedBehavior.allCases {
+                let outcomeName = DoseResponsePriors.defaultOutcome(for: behavior)
+                let key = outcomeName == "HRV" ? "hrv" : "recovery"
+                guard let row = rows.first(where: { $0.behaviourId == behavior.rawValue && $0.outcome == key && $0.kind == "amount" }),
+                      let r = JournalInsights.doseResponse(row, outcomeName: outcomeName) else { continue }
+                out.append(DoseWire(behavior: r.behavior.rawValue, outcome: r.outcome, perUnit: r.perUnit, userSlope: r.userSlope,
+                                    priorSlope: r.priorSlope, weight: r.weight, nUser: r.nUser,
+                                    priorDominated: r.priorDominated, contradictsPrior: r.contradictsPrior,
+                                    confidence: r.confidence.rawValue,
+                                    curve: r.curve.map { [Double($0.dose), $0.outcomeDelta] }))
+            }
+            return CoreRead.json(out)
         case "journal.unsorted":
             return CoreRead.json(JournalBook.unsorted(await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)))
         case "journal.decide":
