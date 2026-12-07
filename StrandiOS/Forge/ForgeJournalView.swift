@@ -3,8 +3,8 @@ import StrandDesign
 import StrandCore
 import WhoopStore
 
-/// The journal as its own page on the iPhone (journal plan 2026-12-07, section G): the day under a warm glow in
-/// the journal's colour, then what went together with the days, the reminder and the caffeine log. The page used
+/// The journal as its own page on the iPhone (journal plan 2026-12-07, section G): the day in the same glass
+/// cards over the same backdrop as Today, then what went together with the days and the reminder. The page used
 /// to open on the What works screen with the journal on top; What works is now one tap away.
 ///
 /// Analysis migration required: no.
@@ -14,25 +14,30 @@ struct ForgeJournalView: View {
     @StateObject private var model = JournalBookModel()
     @State private var offset = 0
     @State private var dayKey = JournalBookModel.today
+    @AppStorage(CardAppearancePrefs.opacityKey) private var opacityPercent = ForgeCardModifier.defaultGlassPercent
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    /// Today's glass card and fill, so the journal's cards are Today's cards.
+    static func style(opacity: Double) -> JournalStyle {
+        JournalStyle(card: ForgeColor.card.opacity(opacity), fill: ForgeColor.fill, cardRadius: 22, tileRadius: 16)
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: 14) {
                 JournalDayCard(model: model, dayOffset: $offset, dayAnchor: dayKey)
-                VStack(alignment: .leading, spacing: 12) {
-                    JournalOverline(text: String(localized: "More"), symbol: "ellipsis.circle.fill",
-                                    tint: StrandPalette.textSecondary)
-                    NavigationLink { InsightsView() } label: { whatWentTogether }
-                        .buttonStyle(.plain)
-                    NoopCard { JournalReminderRow() }
+                NavigationLink { InsightsView() } label: {
+                    JournalCard { whatWentTogether }
                 }
+                .buttonStyle(.plain)
+                JournalCard { JournalReminderRow() }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 48)
-            .background(alignment: .top) { glow }
         }
-        .background(StrandPalette.surfaceBase.ignoresSafeArea())
+        .environment(\.journalStyle, Self.style(opacity: reduceTransparency ? 1 : Double(opacityPercent) / 100))
+        .background { ForgeBackground(tab: .today) }
         .onAppear { refreshDay() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }
     }
@@ -40,21 +45,6 @@ struct ForgeJournalView: View {
     private func refreshDay() {
         let key = JournalBookModel.today
         if key != dayKey { dayKey = key }
-    }
-
-    /// A soft light in the journal's colour behind the header, so the page has a colour of its own.
-    private var glow: some View {
-        ZStack {
-            RadialGradient(colors: [StrandPalette.metricAmber.opacity(0.26), .clear],
-                           center: UnitPoint(x: 0.88, y: 0.12), startRadius: 0, endRadius: 280)
-            RadialGradient(colors: [StrandPalette.metricRose.opacity(0.12), .clear],
-                           center: UnitPoint(x: 0.15, y: 0.0), startRadius: 0, endRadius: 300)
-        }
-        .frame(height: 460)
-        .padding(.horizontal, -20)
-        .padding(.top, -110)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     /// The way to What works: a small drawn picture and one line on what the stored effects already say.
@@ -68,7 +58,7 @@ struct ForgeJournalView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
             }
             .frame(width: 56, height: 56)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(StrandPalette.surfaceInset))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ForgeColor.fill))
             VStack(alignment: .leading, spacing: 4) {
                 Text("What went together")
                     .font(StrandFont.headline)
@@ -83,9 +73,7 @@ struct ForgeJournalView: View {
                 .font(.system(.footnote, weight: .semibold))
                 .foregroundStyle(StrandPalette.textTertiary)
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(StrandPalette.surfaceRaised))
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(Rectangle())
     }
 
     private var effectsLine: String {

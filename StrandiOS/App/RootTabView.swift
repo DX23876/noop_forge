@@ -425,6 +425,7 @@ struct RootTabView: View {
         }
         .sheet(isPresented: $showMorningJournal) {
             JournalMorningSheet()
+                .environment(\.journalStyle, ForgeJournalView.style(opacity: 1))
                 .environmentObject(model.repo)
                 .environmentObject(coach)
         }
