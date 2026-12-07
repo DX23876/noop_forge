@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import android.content.Context
+import kotlinx.coroutines.launch
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -513,6 +514,25 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val updateStore = remember { UpdateStore.from(context) }
     var showUpdatesInbox by remember { mutableStateOf(false) }
+    // Yesterday's journal over Today on the first opening of the morning (journal plan 2026-12-07, `JournalMorning`):
+    // checked on every resume, it says yes once a morning.
+    var showMorningJournal by remember { mutableStateOf(false) }
+    val morningScope = androidx.compose.runtime.rememberCoroutineScope()
+    val morningOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(morningOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !showMorningJournal && !showQuickActions) {
+                morningScope.launch {
+                    val due = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { JournalMorning.due(context.applicationContext) }.getOrDefault(false)
+                    }
+                    if (due) showMorningJournal = true
+                }
+            }
+        }
+        morningOwner.lifecycle.addObserver(observer)
+        onDispose { morningOwner.lifecycle.removeObserver(observer) }
+    }
     // #984: the changelog sheet a What's New inbox row opens. Held here (not inside the inbox) so it
     // survives the inbox sheet closing — the tap dismisses the inbox and presents this over the app.
     var showWhatsNewFromInbox by remember { mutableStateOf(false) }
@@ -808,6 +828,8 @@ fun AppRoot(viewModel: AppViewModel = viewModel()) {
                 }
             }
         }
+
+        if (showMorningJournal) JournalMorningSheet(onDismiss = { showMorningJournal = false })
 
         // The Updates inbox (opened by the Today header bell). Presented here so it has the nav for
         // deep-links — a row's "trends" key switches the bottom tab, mirroring the iOS NavRouter route.

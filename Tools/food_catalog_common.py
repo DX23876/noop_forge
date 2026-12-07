@@ -30,6 +30,11 @@ NUTRIENTS: list[str] = [
     "vitamin_c_mg", "pantothenic_mg", "biotin_ug",
 ]
 
+# Nutrients the app knows that no catalogue table carries: caffeine comes from the food recognition's estimate
+# (journal plan 2026-12-07), not from BLS or Open Food Facts. The app reads table columns by name, so a table
+# without them imports with them unknown.
+APP_ONLY_NUTRIENTS: set[str] = {"caffeine_mg"}
+
 # Descriptive columns before the nutrients. `group` is the source's own food group code (the BLS code's
 # letter, an Open Food Facts PNNS group); `nova` is the NOVA processing class 1 to 4 where known.
 META_COLUMNS: list[str] = ["id", "source", "name", "name_en", "brand", "group", "nova", "serving_g", "serving_label"]

@@ -136,6 +136,19 @@ enum CoreCoach {
         case "coach.configure":
             configure(coach, args)
             return CoreRead.json(["configured": coach.isConfigured])
+        case "coach.journalCleanup":
+            // Proposals for the imported wordings the journal does not know (`journalCleanupSuggestions`): the
+            // stronger model, only the wordings leave the device, nothing applied before the wearer confirms.
+            let wordings = args["wordings"] as? [String] ?? []
+            guard let suggestions = await coach.journalCleanupSuggestions(for: wordings) else { return #"{"error":"none"}"# }
+            return CoreRead.json(["suggestions": suggestions])
+        case "coach.journalAssistant":
+            // An own entry from one sentence (`journalAssistantEntry`), or the catalogue entry it already is.
+            switch await coach.journalAssistantEntry(for: args["sentence"] as? String ?? "") {
+            case .own(let own)?: return CoreRead.json(CoreJournal.AssistantWire(own: own, catalogue: nil))
+            case .catalogue(let id)?: return CoreRead.json(CoreJournal.AssistantWire(own: nil, catalogue: id))
+            case nil: return #"{"error":"none"}"#
+            }
         case "coach.send":
             let text = (args["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty, !coach.sending else { return #"{"ok":false}"# }

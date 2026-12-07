@@ -82,6 +82,11 @@ class NoopApplication : Application() {
         kotlin.concurrent.thread(name = "plan-mirror", isDaemon = true) {
             runCatching { com.noop.core.CoreDietPlan.mirror(com.noop.core.CoreDietPlan.load(this)) }
         }
+        // The old journal catalogue and caffeine card intakes into the core's journal, once (journal plan
+        // 2026-12-07); the core's own cursor makes later launches a no-op. Off the main thread.
+        kotlin.concurrent.thread(name = "journal-adopt", isDaemon = true) {
+            runCatching { com.noop.core.CoreJournal.adoptLegacy(this) }
+        }
         com.noop.analytics.SleepStageHealer.coreRestage = { id, start, end ->
             val experiment = com.noop.ble.PuffinExperiment.from(this)
             com.noop.core.CoreMath.restage(id, start, end, experiment.sleepStagerMethod, experiment.motionAwareWake,

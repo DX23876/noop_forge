@@ -347,17 +347,19 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
     val days by viewModel.recentDays.collectAsState()
     val hub = remember { com.noop.ui.InsightsHubViewModel() }
     val state by hub.state.collectAsState()
-    LaunchedEffect(days) { withContext(Dispatchers.IO) { hub.load(viewModel, days) } }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(days) { hub.load(context.applicationContext, viewModel, days) }
     val top = remember(state) { hub.rankFor(state, com.noop.ui.InsightsOutcome.Recovery).take(3) }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         WidgetHead(stringResource(R.string.forge_w_what_works))
         if (top.isEmpty()) {
             if (state.loaded) Text(stringResource(R.string.forge_ww_empty), style = Forge.type.caption, color = colors.textSecondary)
         } else {
-            val widest = top.maxOf { kotlin.math.abs(it.effect.pctChange ?: 0.0) }.coerceAtLeast(1.0)
+            val widest = top.maxOf { kotlin.math.abs(it.row.shownDelta ?: 0.0) }.coerceAtLeast(1.0)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 top.forEach { r ->
-                    val pct = r.effect.pctChange ?: 0.0
+                    // The stored difference in Charge points, adjusted for the day's strain, sleep and weekend.
+                    val pct = r.row.shownDelta ?: 0.0
                     val tint = if (pct >= 0) colors.charge else colors.effort
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -365,10 +367,10 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
                                 contentAlignment = Alignment.Center) {
                                 Icon(Icons.Rounded.EditNote, contentDescription = null, tint = colors.accent, modifier = Modifier.size(14.dp))
                             }
-                            Text(r.behavior, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.text,
+                            Text(r.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium), color = colors.text,
                                  maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                  modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-                            Text(stringResource(R.string.forge_ww_pct, if (pct >= 0) "+" else "−", Math.round(kotlin.math.abs(pct)).toInt()),
+                            Text((if (pct >= 0) "+" else "−") + Math.round(kotlin.math.abs(pct)),
                                  style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
                         }
                         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(6.dp)

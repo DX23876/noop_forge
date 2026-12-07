@@ -44,6 +44,17 @@ enum CoreJournal {
         case "journal.page": return CoreRead.json(await page())
         case "journal.entries":
             return CoreRead.json(await JournalBook.entries(reader: reader, today: today, languageTag: lang))
+        case "journal.label":
+            // A stored key or an old question text (an experiment, a habit goal) as the key it means and its name.
+            guard let stored = string("stored") else { return #"{"error":"args"}"# }
+            _ = await JournalBook.entries(reader: reader, today: today, languageTag: lang)
+            return CoreRead.json(["key": JournalAnswers.stableKey(stored),
+                                  "name": JournalAnswers.label(forStored: stored, languageTag: lang)])
+        case "journal.categories":
+            // Every category in the journal's order, named in the app's language (the own-entry picker).
+            return CoreRead.json(JournalBehaviourCategory.displayOrder.map {
+                ["id": $0.rawValue, "name": JournalBehaviourNames.categoryName($0, languageTag: lang)]
+            })
         case "journal.answer":
             guard let id = string("id"), let answer = bool("answer") else { return #"{"error":"args"}"# }
             return await done {
@@ -58,6 +69,17 @@ enum CoreJournal {
                 try await JournalBook.add(store: store, day: day, id: id, amount: double("amount"), unit: string("unit"),
                                           minuteOfDay: int("minute"), durationMinutes: double("duration"))
             }
+        case "journal.logIntake":
+            // An intake logged outside the journal page (the caffeine card), under a stable key so removing it
+            // there removes it here.
+            guard let key = string("key"), let id = string("id"), let at = int("at") else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.logIntake(store: store, key: key, id: id,
+                                                at: Date(timeIntervalSince1970: TimeInterval(at)),
+                                                amount: double("amount"), unit: string("unit"))
+            }
+        case "journal.removeIntakes":
+            return await done { try await JournalBook.removeIntakes(store: store, keys: args["keys"] as? [String] ?? []) }
         case "journal.remove":
             return await done { try await JournalBook.remove(store: store, eventIds: args["ids"] as? [String] ?? []) }
         case "journal.events":

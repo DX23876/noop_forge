@@ -460,10 +460,17 @@ public enum FoodCatalogImporter {
                 """)
         }
         let reader = try LineReader(url: table)
+        // The nutrient columns are read by name: a table built before a nutrient was added (the bundled one, a pack
+        // already published) still imports, its missing nutrients unknown. An unknown or repeated name is a table
+        // this build cannot read.
+        let known = Set(FoodNutrient.allCases.map(\.rawValue))
         guard let header = reader.next()?.components(separatedBy: "\t"),
-              header == metaColumns + FoodNutrient.allCases.map(\.rawValue) else { throw FoodCatalog.Failure.unknownFormat }
+              Array(header.prefix(metaColumns.count)) == metaColumns else { throw FoodCatalog.Failure.unknownFormat }
+        let tableNutrients = Array(header.dropFirst(metaColumns.count))
+        guard tableNutrients.allSatisfy(known.contains), Set(tableNutrients).count == tableNutrients.count
+        else { throw FoodCatalog.Failure.unknownFormat }
         let insertColumns = ["id", "source", "name", "name_en", "brand", "grp", "nova", "serving_g", "serving_label"]
-            + FoodNutrient.allCases.map { "n_\($0.rawValue)" }
+            + tableNutrients.map { "n_\($0)" }
         let insertSQL = "INSERT OR IGNORE INTO food (\(insertColumns.joined(separator: ", "))) VALUES ("
             + Array(repeating: "?", count: insertColumns.count).joined(separator: ", ") + ")"
         var rows = 0

@@ -14,7 +14,7 @@ extension AICoachEngine {
     /// or a reply with no line that passed the checks).
     func journalCleanupSuggestions(for wordings: [String]) async -> [JournalCleanup.Suggestion]? {
         guard CoachFeaturePrefs.isEnabled, isConfigured, !wordings.isEmpty else { return nil }
-        let language = Repository.journalLanguageTag
+        let language = JournalLanguage.tag
         guard let reply = await strongComplete(system: JournalCleanup.system,
                                                user: JournalCleanup.prompt(wordings: wordings, languageTag: language))
         else { return nil }
@@ -27,7 +27,7 @@ extension AICoachEngine {
         guard CoachFeaturePrefs.isEnabled, isConfigured, !trimmed.isEmpty else { return nil }
         guard let reply = await strongComplete(
             system: JournalCleanup.assistantSystem,
-            user: JournalCleanup.assistantPrompt(trimmed, languageTag: Repository.journalLanguageTag))
+            user: JournalCleanup.assistantPrompt(trimmed, languageTag: JournalLanguage.tag))
         else { return nil }
         return JournalCleanup.parseAssistant(reply)
     }

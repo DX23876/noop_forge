@@ -106,14 +106,29 @@ internal fun addCaffeineIntake(context: Context, atEpochSec: Long, mgInput: Stri
     val intake = CaffeineIntake(UUID.randomUUID().toString(), atEpochSec, sanitiseCaffeineMg(mgInput))
     val next = (listOf(intake) + loadCaffeineIntakes(context)).sortedByDescending { it.atEpochSec }
     saveCaffeineIntakes(context, next)
+    // Into the journal too (journal plan 2026-12-07), under the intake's id, so caffeine counts once.
+    val app = context.applicationContext
+    kotlin.concurrent.thread(name = "caffeine-journal", isDaemon = true) {
+        runCatching {
+            com.noop.core.CoreJournal.logIntake(app, com.noop.core.CoreJournal.CAFFEINE_LOG_PREFIX + intake.id, "caffeine",
+                                                intake.atEpochSec, intake.mg, "mg")
+        }
+    }
     return next
 }
 
 internal fun removeCaffeineIntake(context: Context, id: String): List<CaffeineIntake> {
     val next = loadCaffeineIntakes(context).filterNot { it.id == id }
     saveCaffeineIntakes(context, next)
+    val app = context.applicationContext
+    kotlin.concurrent.thread(name = "caffeine-journal", isDaemon = true) {
+        runCatching { com.noop.core.CoreJournal.removeIntakes(app, listOf(com.noop.core.CoreJournal.CAFFEINE_LOG_PREFIX + id)) }
+    }
     return next
 }
+
+/** The id prefix of an intake read from the journal's events; those are removed on the journal page. */
+private const val JOURNAL_INTAKE_PREFIX = "journal:"
 
 // MARK: - Cutoff window (PR#566, mvanhorn) — local-time helpers over the pure CaffeineDecay math.
 
@@ -139,13 +154,22 @@ internal fun isIntakePastCutoff(intake: CaffeineIntake, bedtimeMinutes: Int): Bo
  * claim. Twin of macOS CaffeineLogCard.
  */
 @Composable
-fun CaffeineLogCard() {
+fun CaffeineLogCard(journalRevision: Int = 0) {
     val context = LocalContext.current
     var intakes by remember { mutableStateOf(loadCaffeineIntakes(context)) }
     var mgDraft by remember { mutableStateOf("") }
+    // Caffeine entered on the journal page (journal plan 2026-12-07): shown and counted here, removed there.
+    var journalIntakes by remember { mutableStateOf(emptyList<CaffeineIntake>()) }
+    androidx.compose.runtime.LaunchedEffect(journalRevision, intakes) {
+        val since = System.currentTimeMillis() / 1000L - (CAFFEINE_RETENTION_HOURS * 3600).toLong()
+        journalIntakes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.noop.core.CoreJournal.caffeineIntakes(context.applicationContext, since) }.getOrDefault(emptyList())
+        }.map { CaffeineIntake(JOURNAL_INTAKE_PREFIX + it.eventId, it.atEpochSec, it.mg) }
+    }
+    val allIntakes = (intakes + journalIntakes).sortedByDescending { it.atEpochSec }
     // Recompute against "now" each recomposition; a logged intake bumps `intakes` which recomposes.
     val nowSec = System.currentTimeMillis() / 1000L
-    val estimate = CaffeineActiveEstimate.compute(intakes, nowSec)
+    val estimate = CaffeineActiveEstimate.compute(allIntakes, nowSec)
 
     // Cutoff nudge (PR#566, mvanhorn) — opt-in, default OFF. SharedPreferences isn't reactive, so the
     // toggle + bedtime mirror into local state and write straight through. The cutoff time is derived
@@ -169,7 +193,7 @@ fun CaffeineLogCard() {
                     color = Palette.textTertiary,
                 )
 
-                CaffeineActiveHint(estimate, hasAnyLog = intakes.isNotEmpty())
+                CaffeineActiveHint(estimate, hasAnyLog = allIntakes.isNotEmpty())
 
                 CaffeineDivider()
 
@@ -257,10 +281,11 @@ fun CaffeineLogCard() {
                     }
                 }
 
-                if (intakes.isNotEmpty()) {
+                if (allIntakes.isNotEmpty()) {
                     CaffeineDivider()
                     Text(uiString(R.string.l10n_caffeine_log_logged_today_0071a46c), style = NoopType.caption, color = Palette.textTertiary)
-                    intakes.forEach { intake ->
+                    allIntakes.forEach { intake ->
+                        val fromJournal = intake.id.startsWith(JOURNAL_INTAKE_PREFIX)
                         val late = cutoffEnabled && isIntakePastCutoff(intake, bedtimeMinutes)
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
@@ -269,6 +294,10 @@ fun CaffeineLogCard() {
                                     style = NoopType.body,
                                     color = Palette.textPrimary,
                                 )
+                                if (fromJournal) {
+                                    Text(stringResource(R.string.jb_source_journal), style = NoopType.caption,
+                                         color = Palette.textTertiary)
+                                }
                                 if (late) {
                                     Text(
                                         uiString(R.string.l10n_caffeine_log_after_your_clocklabel_cutoffminutes_cutoff_may_3c023900, clockLabel(cutoffMinutes)),
@@ -277,8 +306,10 @@ fun CaffeineLogCard() {
                                     )
                                 }
                             }
-                            CaffeineRemoveButton {
-                                intakes = removeCaffeineIntake(context, intake.id)
+                            if (!fromJournal) {
+                                CaffeineRemoveButton {
+                                    intakes = removeCaffeineIntake(context, intake.id)
+                                }
                             }
                         }
                     }

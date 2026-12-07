@@ -107,7 +107,8 @@ class FormatTests(unittest.TestCase):
         source = SWIFT_NUTRIENTS.read_text(encoding="utf-8")
         body = source.split("enum FoodNutrient", 1)[1].split("\n}\n", 1)[0]
         swift = re.findall(r'case \w+ = "([a-z0-9_]+)"', body)
-        self.assertEqual(swift, common.NUTRIENTS)
+        self.assertEqual([n for n in swift if n not in common.APP_ONLY_NUTRIENTS], common.NUTRIENTS)
+        self.assertTrue(common.APP_ONLY_NUTRIENTS <= set(swift), "an app-only nutrient the app no longer has")
 
     def test_bundled_table_matches_its_meta(self):
         meta = json.loads(BUNDLED_META.read_text(encoding="utf-8"))
