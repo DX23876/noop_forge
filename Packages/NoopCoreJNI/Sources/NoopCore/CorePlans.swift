@@ -152,6 +152,57 @@ public enum CorePlans {
         public var title: String
         public var minutes: Int
         public var lines: [String]
+        /// The board's cards, one per exercise (strength planner): what it is, why it is there and the slot a swap
+        /// pins it to.
+        public var entries: [PreviewEntry] = []
+    }
+
+    public struct PreviewEntry: Encodable {
+        public var exerciseId: String
+        public var name: String
+        public var sets: String
+        /// "focus:back", "spares:knee", "chosen" or nil (`PlanReason`).
+        public var reason: String?
+        public var pattern: String?
+        public var occurrence: Int?
+    }
+
+    /// `plans.intake`: the guided path (`PlanIntake`) from what the store and Android's settings already know.
+    public struct Intake: Encodable {
+        public var cards: [String]
+        public var planVisibleAfter: Int
+        public var daysPerWeek: Int
+        public var minutes: Int
+        public var experience: String
+        public var levers: [String]
+    }
+
+    public static func intake(store: WhoopStore, reader: StoreReader, args: [String: Any], today: String) async -> Intake {
+        let now = Int(Date().timeIntervalSince1970)
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 3 * 366 * 86_400, to: now + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: store, days: 3 * 366, now: now) { fusion }
+        let known = PlanIntake.Known(
+            experience: ExperienceCheck.suggest(sessionDays: history.sessionDays, today: today),
+            typicalDays: PlanIntake.typicalDays(sessionDays: history.sessionDays, today: today),
+            equipmentKnown: args["equipmentKnown"] as? Bool ?? false,
+            healthAnswered: args["healthAnswered"] as? Bool ?? false,
+            hasEatingPlan: args["hasEatingPlan"] as? Bool ?? false)
+        let path = PlanIntake.path(known)
+        return Intake(cards: path.cards.map(\.rawValue), planVisibleAfter: path.planVisibleAfter,
+                      daysPerWeek: path.prefill.daysPerWeek, minutes: path.prefill.minutes,
+                      experience: path.prefill.experience.rawValue,
+                      levers: PlanIntake.levers(detailed: args["detailed"] as? Bool ?? false).map(\.rawValue))
+    }
+
+    /// The wire form of a `PlanReason`, the same words the iPhone's chips switch on.
+    static func reasonKey(_ reason: PlanReason?) -> String? {
+        switch reason {
+        case .focus(let region)?: return "focus:\(region.rawValue)"
+        case .spares(let spot)?: return "spares:\(spot.rawValue)"
+        case .chosen?: return "chosen"
+        case nil: return nil
+        }
     }
 
     // MARK: - Reads
@@ -432,15 +483,23 @@ public enum CorePlans {
         if let weeks = (args["blockWeeks"] as? NSNumber)?.intValue, weeks > 0 {
             request.block = TrainingProgramBlock(weeks: weeks)
         }
+        request.focus = (args["focus"] as? [String] ?? []).compactMap(TrainingBodyRegion.init(rawValue:))
+        request.spare = Set((args["spare"] as? [String] ?? []).compactMap(BodySpot.init(rawValue:)))
+        request.pins = (args["pins"] as? [[String: Any]] ?? []).compactMap { pin in
+            guard let pattern = (pin["pattern"] as? String).flatMap(TrainingMovementPattern.init(rawValue:)),
+                  let exerciseId = pin["exerciseId"] as? String else { return nil }
+            return PlanPin(pattern: pattern, occurrence: (pin["occurrence"] as? NSNumber)?.intValue ?? 0,
+                           exerciseId: exerciseId)
+        }
         let now = Int(Date().timeIntervalSince1970)
-        let built = PlanBuilder.build(request, exercises: exercises, now: now)
+        let built = PlanBuilder.draft(request, exercises: exercises, now: now)
         guard !built.routines.isEmpty else { return nil }
         if args["save"] as? Bool == true {
             _ = await write(built.program, routines: built.routines, store: store,
                             activate: args["activate"] as? Bool == true, day: today)
         }
         var shown = preview(built.program, routines: built.routines, exercises: exercises,
-                            askedMinutes: request.minutesPerSession, store: store)
+                            askedMinutes: request.minutesPerSession, store: store, draft: built)
         let range = VolumeTargets.range(request.experience)
         shown.volumeRange = [range.lowerBound, range.upperBound]
         shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
@@ -459,7 +518,7 @@ public enum CorePlans {
 
     static func preview(_ program: TrainingProgram, routines: [TrainingRoutine],
                         exercises: [TrainingExercise], askedMinutes: Int,
-                        store: WhoopStore) -> Preview {
+                        store: WhoopStore, draft: PlanDraft? = nil) -> Preview {
         let byId = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let review = PlanReview.evaluate(program: program, routines: routines, exercises: byId,
                                          askedMinutesPerSession: askedMinutes)
@@ -479,6 +538,21 @@ public enum CorePlans {
                                        return "\(name): \(work.count) × \(seconds)s"
                                    }
                                    return "\(name): \(work.count)"
+                               },
+                               entries: routine.exercises.map { entry in
+                                   let work = entry.sets.filter { $0.phase == .work }
+                                   var sets = "\(work.count)"
+                                   if let low = work.first?.repsMin {
+                                       let high = work.first?.repsMax.map { $0 == low ? "\($0)" : "\(low)–\($0)" } ?? "\(low)+"
+                                       sets = "\(work.count) × \(high)"
+                                   } else if let seconds = work.first?.targetDurationS {
+                                       sets = "\(work.count) × \(seconds) s"
+                                   }
+                                   let slot = draft?.slots[entry.id]
+                                   return PreviewEntry(exerciseId: entry.exerciseId,
+                                                       name: byId[entry.exerciseId]?.title ?? entry.exerciseId,
+                                                       sets: sets, reason: reasonKey(draft?.reasons[entry.id]),
+                                                       pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence)
                                })
             },
             review: encode(review))
