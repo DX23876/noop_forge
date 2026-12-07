@@ -12,7 +12,7 @@ import Foundation
 // behaviour that is no longer wanted stays in the list and is simply not active.
 //
 // Analysis migration required: no. Nothing reads this catalogue yet; the reader that changes derived values
-// arrives with the recipe bump (AI-41).
+// arrives with the recipe bump (AI-40).
 
 /// Where a behaviour is filed in the journal. The raw value is stored and must never change.
 public enum JournalBehaviourCategory: String, CaseIterable, Codable, Sendable {

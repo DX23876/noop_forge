@@ -11,7 +11,7 @@ import Foundation
 // Matching is on `JournalRead.normalize` (whitespace collapsed, lower case), the same key the journal has
 // always folded on, so a trailing newline or a capital letter never makes a second behaviour.
 //
-// Analysis migration required: no. Nothing reads this table yet; the reader arrives with AI-41.
+// Analysis migration required: no. Nothing reads this table yet; the reader arrives with AI-40.
 
 /// Where one known wording points.
 public struct JournalWordingTarget: Hashable, Sendable {

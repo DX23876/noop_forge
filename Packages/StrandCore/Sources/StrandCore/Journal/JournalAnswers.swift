@@ -12,7 +12,7 @@ import WhoopStore
 // A key stored before this change (a habit goal's question text) is translated with `key(forStored:)`, so an
 // existing goal keeps counting the same habit.
 //
-// Analysis migration required: yes, with the readers switched to it (AI-41): imported wordings in another
+// Analysis migration required: yes, with the readers switched to it (AI-40): imported wordings in another
 // language now count as the behaviour they name.
 
 public enum JournalAnswers {

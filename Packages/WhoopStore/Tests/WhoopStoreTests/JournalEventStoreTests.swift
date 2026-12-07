@@ -137,3 +137,22 @@ final class JournalEventStoreTests: XCTestCase {
         } catch {}
     }
 }
+
+final class BehaviourEffectStoreTests: XCTestCase {
+    func testAReplaceSwapsTheWholeRun() async throws {
+        let store = try await WhoopStore.inMemory()
+        let a = BehaviourEffectRow(behaviourId: "alcohol", outcome: "recovery", kind: "occurrence", window: "90", lag: 1,
+                                   nWith: 12, nWithout: 40, meanWith: 48, meanWithout: 61, delta: -13, adjustedDelta: -10,
+                                   cohensD: -0.8, p: 0.001, q: 0.01, stage: "clear", shown: true, weekdayShare: 0.8,
+                                   carriedShare: 0, daysToNextStage: nil, needsSide: nil, unchanged30: false,
+                                   computedDay: "2026-12-07")
+        try await store.replaceBehaviourEffects([a])
+        let read = try await store.behaviourEffects(window: "90")
+        XCTAssertEqual(read, [a])
+        var b = a
+        b.behaviourId = "caffeine"
+        try await store.replaceBehaviourEffects([b])
+        let replaced = try await store.behaviourEffects()
+        XCTAssertEqual(replaced.map(\.behaviourId), ["caffeine"])
+    }
+}

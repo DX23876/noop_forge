@@ -14,7 +14,7 @@ import WhoopStore
 // adopted row the wearer has edited since. Wording decisions are only inserted where none exists.
 //
 // Analysis migration required: no by itself. This is a repair of stored INPUTS (the AnalysisRecipe rule's
-// exception) with its own cursor; what changes derived values is the reader switch, shipped with AI-41.
+// exception) with its own cursor; what changes derived values is the reader switch, shipped with AI-40.
 
 public enum JournalAdoption {
 

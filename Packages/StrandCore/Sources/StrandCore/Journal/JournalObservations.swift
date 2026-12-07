@@ -17,7 +17,7 @@ import WhoopStore
 //   the same thing seen twice (another source, within 30 minutes, amounts within 20 %).
 // - Late caffeine and a late meal are derived from times when no one answered them.
 //
-// Analysis migration required: no. Nothing reads this yet; the switch of the readers is AI-41's.
+// Analysis migration required: no. Nothing reads this yet; the switch of the readers is AI-40's.
 
 /// The day's answer for one behaviour.
 public struct JournalObservation: Equatable, Sendable {

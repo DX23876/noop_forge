@@ -2284,7 +2284,9 @@ extension WhoopStore {
         // section, own behaviours), `journalWording` which behaviour a question wording stands for (replacing the
         // aliases kept in preferences), `journalStack` one-tap groups ("Morning": creatine, magnesium). The old
         // `journal` table stays as it is and is folded at read time. Wearer input, four new tables, nothing
-        // existing touched. Analysis migration required: no (the reader that changes derived values is AI-41).
+        // existing touched. `behaviourEffect` is DERIVED: the daily analysis pass writes what each behaviour does to each
+        // outcome (`JournalEffectEngine`), screens and the coach only read it. Analysis migration required: yes, carried by
+        // AI-40, whose rebuild fills it (`AnalysisRecipe.RebuildStep.journalEffects`).
         migrator.registerMigration("v98-journal-events") { db in
             try db.execute(sql: """
                 CREATE TABLE journalEvent (
@@ -2344,6 +2346,33 @@ extension WhoopStore {
                   itemsJSON TEXT NOT NULL,
                   sortIndex INTEGER NOT NULL DEFAULT 0,
                   updatedTs INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE behaviourEffect (
+                  behaviourId TEXT NOT NULL,
+                  outcome TEXT NOT NULL,
+                  kind TEXT NOT NULL,
+                  window TEXT NOT NULL,
+                  lag INTEGER NOT NULL,
+                  nWith INTEGER NOT NULL,
+                  nWithout INTEGER NOT NULL,
+                  meanWith REAL,
+                  meanWithout REAL,
+                  delta REAL,
+                  adjustedDelta REAL,
+                  cohensD REAL,
+                  p REAL,
+                  q REAL,
+                  stage TEXT NOT NULL,
+                  shown INTEGER NOT NULL DEFAULT 0,
+                  weekdayShare REAL,
+                  carriedShare REAL,
+                  daysToNextStage INTEGER,
+                  needsSide TEXT,
+                  unchanged30 INTEGER NOT NULL DEFAULT 0,
+                  computedDay TEXT NOT NULL,
+                  PRIMARY KEY (behaviourId, outcome, kind, window)
                 )
                 """)
         }

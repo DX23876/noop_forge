@@ -9,7 +9,7 @@ import Foundation
 // match "still").
 //
 // Analysis migration required: no for the move. The behaviour keys (journal plan 2026-12-07) change what it finds
-// for imported answers in other languages: yes, carried by AI-41 with the journal's reader switch.
+// for imported answers in other languages: yes, carried by AI-40 with the journal's reader switch.
 
 public enum JournalCauseMatch: String, CaseIterable, Sendable {
     case sick, alcohol, travel, stress, hardWorkout, caffeine
