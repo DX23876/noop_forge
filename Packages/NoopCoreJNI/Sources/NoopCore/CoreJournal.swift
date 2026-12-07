@@ -1,5 +1,6 @@
 import Foundation
 import StrandCore
+import StrandAnalytics
 import WhoopStore
 
 /// The journal on Android (journal plan 2026-12-07, section H): every `journal.*` operation over the shared
@@ -18,6 +19,7 @@ enum CoreJournal {
     struct HealthWire: Decodable { var samples: [JournalSources.HealthSample]? }
     struct CleanupWire: Decodable { var suggestions: [JournalCleanup.Suggestion] }
     struct AssistantWire: Encodable { var own: JournalBook.OwnEntry?; var catalogue: String? }
+    struct DayWire: Encodable { var day: String; var answer: Bool?; var amount: Double?; var scale: Int? }
 
     static func run(_ op: String, args: [String: Any], json: String, reader: StoreReader) async -> String {
         let store = reader.store
@@ -92,6 +94,20 @@ enum CoreJournal {
             guard let id = string("id"), let stack = (try? await store.journalStacks())?.first(where: { $0.id == id })
             else { return #"{"error":"args"}"# }
             return await done { try await JournalBook.apply(stack: stack, store: store, day: day, minuteOfDay: int("minute")) }
+        case "journal.history":
+            // One entry's days for its history, the same window the iPhone's sheet shows (eight weeks by default).
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            let from = string("from") ?? WeeklyDigestEngine.addDays(today, -55)
+            let days = await JournalObservations.read(reader: reader, from: from, to: today).filter { $0.behaviourId == id }
+            return CoreRead.json(days.map { DayWire(day: $0.day, answer: $0.answer, amount: $0.amount, scale: $0.scale) })
+        case "journal.morningDue":
+            // The morning sheet's rule (`JournalBook.morningDue`); the caller keeps the day it last opened.
+            let yesterday = WeeklyDigestEngine.addDays(today, -1)
+            let recent = await JournalObservations.read(reader: reader, from: WeeklyDigestEngine.addDays(today, -30), to: today)
+            let p = await JournalBook.dayPage(reader: reader, day: yesterday, today: today, languageTag: lang)
+            return CoreRead.json(["due": JournalBook.morningDue(yesterday: p, today: today, shownOn: string("shownOn"),
+                                                                 hour: int("hour") ?? 0,
+                                                                 hasHistory: recent.contains { $0.provenance == .wearer })])
         case "journal.unsorted":
             return CoreRead.json(JournalBook.unsorted(await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)))
         case "journal.decide":

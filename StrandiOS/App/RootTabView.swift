@@ -168,6 +168,8 @@ struct RootTabView: View {
                 _tabPaths = State(initialValue: paths)
                 _showAllFeatures = State(initialValue: true)
             case "log": _quickAction = State(initialValue: .forgeLog)
+            case "journal": _quickAction = State(initialValue: .journal)
+            case "journal-morning": _showMorningJournal = State(initialValue: true)
             case let key where key.hasPrefix("sub-"):
                 // A Settings subpage by its name ("sub-storage"), opened over the page that links to it.
                 let subs: [String: (SettingsPage, SettingsSubpage)] = [

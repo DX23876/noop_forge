@@ -53,6 +53,14 @@ final class CoreJournalTests: XCTestCase {
 
         let hints = try await list("journal.hints", ["day": day, "today": day], reader)
         XCTAssertTrue(hints.allSatisfy { $0["kind"] is String })
+
+        let history = try await list("journal.history", ["id": "magnesium", "today": day], reader)
+        XCTAssertEqual(history.first?["amount"] as? Double, 300)
+        // Yesterday was never filled in, and the wearer has answered before: the morning sheet opens.
+        let morning = try await dict("journal.morningDue", ["today": "2026-12-08", "hour": 7], reader)
+        XCTAssertEqual(morning["due"] as? Bool, true)
+        let shown = try await dict("journal.morningDue", ["today": "2026-12-08", "hour": 7, "shownOn": "2026-12-08"], reader)
+        XCTAssertEqual(shown["due"] as? Bool, false)
     }
 
     func testCleanupAndAssistantGoThroughTheCoreChecks() async throws {
