@@ -44,7 +44,7 @@ object AppChangelog {
             items = listOf(
                 "**A Training tab for doing.** One button starts a session, your strength, walking and running plans sit side by side, and the week shows what is planned and what is done.",
                 "**ECG on Android.** A WHOOP MG records an ECG on Android too, and both apps compare, mark and share readings.",
-                "**A journal reminder.** One evening notification at a time you choose, only on days without an entry. Off until you switch it on.",
+                "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.",
                 "**Every night read again.** After the update NOOP calculates your history once more. A sofa evening your strap scored awake no longer counts as sleep.",
             ),
         ),

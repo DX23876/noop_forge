@@ -77,7 +77,7 @@ struct JournalEffectsSection: View {
                                 Text(verbatim: JournalEffectText.line(row))
                                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text(verbatim: "\(JournalEffectText.stage(row)) · " + String(localized: "\(row.nWith) days with it, \(row.nWithout) without"))
+                                Text(verbatim: [JournalEffectText.stage(row), String(localized: "\(row.nWith) days with it, \(row.nWithout) without")].joined(separator: " · "))
                                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                             }
                             Spacer(minLength: 0)

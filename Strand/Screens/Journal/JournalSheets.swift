@@ -266,7 +266,7 @@ struct JournalEntryEditor: View {
                     ForEach(rows, id: \.outcome) { r in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(verbatim: JournalEffectText.line(r)).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                            Text(verbatim: "\(JournalEffectText.stage(r)) · \(r.nWith + r.nWithout) " + String(localized: "days"))
+                            Text(verbatim: [JournalEffectText.stage(r), String(localized: "\(r.nWith + r.nWithout) days")].joined(separator: " · "))
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         }
                     }
