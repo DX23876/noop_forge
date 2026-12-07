@@ -13,6 +13,8 @@ struct JournalSheetFrame<Content: View>: View {
     let title: String
     /// Off when the sheet draws its own large header.
     var showsTitle = true
+    /// Runs before the sheet closes on Done, so an edit left open is kept rather than lost.
+    var onDone: (() async -> Void)?
     @Environment(\.dismiss) private var dismiss
     @ViewBuilder let content: () -> Content
 
@@ -27,7 +29,15 @@ struct JournalSheetFrame<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        if let onDone {
+                            Task { await onDone(); dismiss() }
+                        } else {
+                            dismiss()
+                        }
+                    }
+                }
             }
         }
         #if os(macOS)
@@ -128,6 +138,12 @@ struct JournalEntryEditor: View {
     /// The intake the form below the list changes; nil while none is picked.
     @State private var selected: JournalEditTarget.Focus?
     @State private var history: [JournalObservation] = []
+    /// Something in the form changed since it was filled; Done then saves it like Save.
+    @State private var dirty = false
+    @State private var filling = false
+    @State private var mergePicking = false
+    @State private var mergeWith: JournalBook.Entry?
+    @State private var releasing: JournalBook.AskedAs?
     @Environment(\.dismiss) private var dismiss
 
     private var entry: JournalBook.Entry? { model.entries[row.id] }
@@ -138,14 +154,30 @@ struct JournalEntryEditor: View {
     private var hasIntakes: Bool { row.state == "answered" && row.answer == true && !intakes.isEmpty && capturesDetails }
     private var isToday: Bool { model.day == JournalBookModel.today }
 
-    var body: some View {
-        JournalSheetFrame(title: entry?.name ?? row.id, showsTitle: false) {
+    var body: some View { withDialogs(entrySheet) }
+
+    private var entrySheet: some View {
+        JournalSheetFrame(title: entry?.name ?? row.id, showsTitle: false, onDone: saveOpenEdit) {
             header
             if model.page?.canEdit == true && !(entry?.isFeeling ?? false) {
                 if hasIntakes { intakeList } else { form }
             }
             historySection
             effectSection
+            askedAsSection
+            mergeSection
+        }
+        .onChangeCompat(of: yes) { _ in markDirty() }
+        .onChangeCompat(of: amountText) { _ in markDirty() }
+        .onChangeCompat(of: hasTime) { _ in markDirty() }
+        .onChangeCompat(of: time) { _ in markDirty() }
+        .onChangeCompat(of: minutes) { _ in markDirty() }
+        .sheet(isPresented: $mergePicking) {
+            JournalEntryPicker(entries: (model.page?.entries ?? []).filter {
+                $0.id != row.id && !$0.isFeeling && !$0.derived && $0.mergedInto == nil
+            }) { id, _ in
+                mergeWith = model.entries[id]
+            }
         }
         .task {
             yes = row.answer ?? true
@@ -157,6 +189,30 @@ struct JournalEntryEditor: View {
                 fill(amount: row.amount, minute: row.minuteOfDay, duration: row.durationMinutes)
             }
             history = await model.history(row.id)
+            // Filling the form is not an edit.
+            dirty = false
+        }
+    }
+
+    /// The merge and release confirmations, kept apart from the form so each part type-checks on its own.
+    private func withDialogs<Content: View>(_ content: Content) -> some View {
+        content
+        .confirmationDialog(Text("Which one stays?"), isPresented: Binding(get: { mergeWith != nil },
+                                                                             set: { if !$0 { mergeWith = nil } }),
+                            titleVisibility: .visible, presenting: mergeWith) { other in
+            Button("Keep \(entry?.name ?? row.id)") { Task { await model.merge(other.id, into: row.id) } }
+            Button("Keep \(other.name)") { Task { await model.merge(row.id, into: other.id); dismiss() } }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("The other one is archived and its answers count here. Separate undoes it at any time.")
+        }
+        .confirmationDialog(Text("Release this question?"), isPresented: Binding(get: { releasing != nil },
+                                                                                  set: { if !$0 { releasing = nil } }),
+                            titleVisibility: .visible, presenting: releasing) { item in
+            Button("Release") { Task { await model.release(item.wording) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { item in
+            Text("Its \(item.answers) answers no longer count here and wait in Tidy up until you sort it again. Nothing is deleted.")
         }
     }
 
@@ -165,7 +221,30 @@ struct JournalEntryEditor: View {
 
     private var tint: Color { JournalTint.category(entry?.category ?? "") }
 
+    private func markDirty() { if !filling { dirty = true } }
+
+    /// Done keeps what the form holds when it was changed and not saved: the same write as Save.
+    private func saveOpenEdit() async {
+        guard dirty, model.page?.canEdit == true, !(entry?.isFeeling ?? false) else { return }
+        let duration = minutes > 0 ? minutes : nil
+        if hasIntakes {
+            switch selected {
+            case .intake(let id)?:
+                await model.updateIntake(id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
+            case .new?:
+                await model.addIntake(row.id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
+            default: break
+            }
+        } else {
+            await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
+                               minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
+                               origin: row.state == "suggested" ? .edited : .new)
+        }
+    }
+
     private func fill(amount: Double?, minute: Int?, duration: Double?) {
+        filling = true
+        defer { DispatchQueue.main.async { filling = false } }
         amountText = amount.map(Self.text) ?? ""
         if let m = minute {
             hasTime = true
@@ -497,6 +576,54 @@ struct JournalEntryEditor: View {
         value == value.rounded() ? String(Int(value)) : String(value)
     }
 
+    // MARK: Asked as
+
+    @ViewBuilder private var askedAsSection: some View {
+        let items = model.askedAs[row.id] ?? []
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                JournalOverline(text: String(localized: "Asked as"))
+                NoopCard(padding: 12) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(items.enumerated()), id: \.element.wording) { index, item in
+                            if index > 0 { Divider().overlay(StrandPalette.hairline) }
+                            JournalAskedAsLine(item: item, mergedName: item.mergedFrom.map { model.entries[$0]?.name ?? $0 }) {
+                                releasing = item
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Merge
+
+    @ViewBuilder private var mergeSection: some View {
+        if let entry, !entry.isFeeling, !entry.derived {
+            let merged = (model.page?.entries ?? []).filter { $0.mergedInto == entry.id }
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(merged) { other in
+                    HStack {
+                        Text("\(other.name) counts here")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                        Spacer()
+                        Button("Separate") { Task { await model.split(other.id) } }
+                            .font(StrandFont.subhead.weight(.medium))
+                    }
+                }
+                Button { mergePicking = true } label: {
+                    Label("Merge with another entry", systemImage: "arrow.triangle.merge")
+                        .font(StrandFont.subhead.weight(.medium))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Capsule().fill(StrandPalette.surfaceInset))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     // MARK: History
 
     private var historySection: some View {
@@ -589,16 +716,26 @@ enum JournalProgressText {
 
 // MARK: - Catalogue
 
-/// "What should I ask?": every entry by category, searchable, each with its switch and its options.
+/// "What should I ask?": every entry by category, searchable, each with its switch and its options. Opened from a
+/// hint it can show only the entries new in the catalogue, or the asked ones that tell least, first.
 struct JournalCatalogSheet: View {
+    enum Mode { case all, newInCatalogue, leastDifference }
+
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var coach: AICoachEngine
     @ObservedObject var model: JournalBookModel
+    var mode: Mode = .all
     @State private var search = ""
     @State private var showOwn = false
+    @State private var showWordings = false
+    @State private var shownMode: Mode?
+
+    private var current: Mode { shownMode ?? mode }
 
     var body: some View {
         JournalSheetFrame(title: String(localized: "What to ask")) {
+            if !model.suggestions.isEmpty && current == .all { suggestionCard }
+            if current != .all { modeCard }
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(StrandPalette.textTertiary)
                 TextField(String(localized: "Search"), text: $search)
@@ -618,6 +755,7 @@ struct JournalCatalogSheet: View {
             .buttonStyle(.plain)
             let entries = (model.page?.entries ?? []).filter { !$0.archived && !$0.derived }
                 .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+            if current == .all {
             let categories = JournalBehaviourCategory.displayOrder.map(\.rawValue)
             ForEach(categories, id: \.self) { category in
                 let rows = entries.filter { $0.category == category }.sorted { $0.sortIndex < $1.sortIndex }
@@ -636,8 +774,144 @@ struct JournalCatalogSheet: View {
                     }
                 }
             }
+            mergedSection
+            if !model.askedAs.isEmpty {
+                Button { showWordings = true } label: {
+                    Label("Question wordings", systemImage: "text.quote")
+                        .font(StrandFont.subhead.weight(.medium))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Capsule().fill(StrandPalette.surfaceInset))
+                }
+                .buttonStyle(.plain)
+            }
+            } else {
+                modeList(entries)
+            }
         }
         .sheet(isPresented: $showOwn) { JournalOwnEntrySheet(model: model).environmentObject(coach) }
+        .sheet(isPresented: $showWordings) { JournalWordingsSheet(model: model) }
+    }
+
+    // MARK: Suggestions
+
+    private var suggestionCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            JournalOverline(text: String(localized: "Worth adding"), symbol: "sparkles", tint: StrandPalette.accent)
+            NoopCard(padding: 16) {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(model.suggestions, id: \.behaviourId) { s in suggestionRow(s) }
+                    Text(model.suggestions.contains(where: \.byCoach)
+                         ? "Picked by the coach from your goals, your chat and the mornings nothing explains."
+                         : "Entries with good evidence behind them, because several weak mornings have no explanation yet.")
+                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func suggestionRow(_ s: JournalSuggestions.Suggestion) -> some View {
+        let entry = model.entries[s.behaviourId]
+        let tint = JournalTint.category(entry?.category ?? "")
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Image(systemName: entry?.symbol ?? "circle")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 36, height: 36)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(0.16)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: entry?.name ?? s.behaviourId).font(StrandFont.body.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    if let reason = s.reason {
+                        Text(verbatim: reason).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let old = s.swapFor {
+                        Text("In place of \(model.entries[old]?.name ?? old)")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                Button { Task { await model.accept(s) } } label: {
+                    Text(s.swapFor == nil ? "Ask about it" : "Swap")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Capsule().fill(StrandPalette.accent.opacity(0.24)))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .buttonStyle(.plain)
+                Button { Task { await model.decline(s) } } label: {
+                    Text("No, thanks")
+                        .font(StrandFont.subhead.weight(.medium))
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Capsule().fill(StrandPalette.surfaceInset))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: Modes
+
+    private var modeCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(current == .newInCatalogue
+                 ? "New in the catalogue. Each one has a study or a sleep questionnaire behind it. Turn on what fits your days."
+                 : "What you are asked, the entries that tell least first. They have not changed or showed the smallest difference.")
+                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Show everything") { shownMode = .all }
+                .font(StrandFont.subhead.weight(.medium))
+        }
+    }
+
+    @ViewBuilder private func modeList(_ entries: [JournalBook.Entry]) -> some View {
+        let byId = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let ids = current == .newInCatalogue
+            ? JournalBehaviourCatalog.newInGeneration2
+            : model.leastDifference
+        let rows = ids.compactMap { byId[$0] }
+        NoopCard(padding: 12) {
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
+                    if index > 0 { Divider().overlay(StrandPalette.hairline) }
+                    catalogRow(entry)
+                }
+            }
+        }
+    }
+
+    // MARK: Merged
+
+    @ViewBuilder private var mergedSection: some View {
+        let merged = (model.page?.entries ?? []).filter { $0.mergedInto != nil }
+        if !merged.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                JournalOverline(text: String(localized: "Merged"), symbol: "arrow.triangle.merge")
+                NoopCard(padding: 12) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(merged.enumerated()), id: \.element.id) { index, entry in
+                            if index > 0 { Divider().overlay(StrandPalette.hairline) }
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: entry.name).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                                    Text("Counts as \(model.entries[entry.mergedInto ?? ""]?.name ?? entry.mergedInto ?? "")")
+                                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                                }
+                                Spacer()
+                                Button("Separate") { Task { await model.split(entry.id) } }
+                                    .font(StrandFont.subhead.weight(.medium))
+                            }
+                            .padding(.vertical, 8)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func catalogRow(_ entry: JournalBook.Entry) -> some View {
@@ -798,6 +1072,10 @@ struct JournalTidyUpSheet: View {
     @State private var failed = false
     @State private var picking: JournalBook.Unsorted?
     @State private var creating: JournalBook.Unsorted?
+    /// Wordings ticked for one action on all of them.
+    @State private var selected: Set<String> = []
+    @State private var pickingMany = false
+    @State private var creatingMany = false
 
     var body: some View {
         JournalSheetFrame(title: String(localized: "Tidy up")) {
@@ -818,9 +1096,22 @@ struct JournalTidyUpSheet: View {
                 }
             }
             if !suggestions.isEmpty { proposals }
+            if !selected.isEmpty { batchBar }
             ForEach(model.unsorted, id: \.wording) { item in
                 NoopCard(padding: 12) {
                     HStack(spacing: 12) {
+                        let on = selected.contains(item.wording)
+                        Button {
+                            if on { selected.remove(item.wording) } else { selected.insert(item.wording) }
+                        } label: {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .font(.title3)
+                                .foregroundStyle(on ? StrandPalette.accent : StrandPalette.textTertiary)
+                                .frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: item.wording))
+                        .accessibilityAddTraits(on ? .isSelected : [])
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: item.wording).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                             Text("\(item.answers) answers").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
@@ -851,6 +1142,56 @@ struct JournalTidyUpSheet: View {
             }
             .environmentObject(coach)
         }
+        .sheet(isPresented: $pickingMany) {
+            JournalEntryPicker(entries: model.page?.entries ?? []) { id, qualifier in
+                let wordings = Array(selected)
+                selected = []
+                Task { await model.decide(wordings, behaviourId: id, qualifier: qualifier) }
+            }
+        }
+        .sheet(isPresented: $creatingMany) {
+            let first = model.unsorted.first { selected.contains($0.wording) }?.wording ?? ""
+            JournalOwnEntrySheet(model: model, startName: first.trimmingCharacters(in: CharacterSet(charactersIn: "?"))) { id in
+                let wordings = Array(selected)
+                selected = []
+                Task { await model.decide(wordings, behaviourId: id) }
+            }
+            .environmentObject(coach)
+        }
+    }
+
+    /// One action for every ticked wording.
+    private var batchBar: some View {
+        NoopCard(padding: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("\(selected.count) selected").font(StrandFont.subhead.weight(.semibold))
+                    Spacer()
+                    Button("Deselect") { selected = [] }.font(StrandFont.subhead)
+                }
+                JournalFlowLayout(spacing: 8) {
+                    batchButton(String(localized: "Assign to one entry"), primary: true) { pickingMany = true }
+                    batchButton(String(localized: "Make one new entry")) { creatingMany = true }
+                    batchButton(String(localized: "Leave out")) {
+                        let wordings = Array(selected)
+                        selected = []
+                        Task { await model.decide(wordings, behaviourId: nil) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func batchButton(_ title: String, primary: Bool = false, run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Text(verbatim: title)
+                .font(StrandFont.subhead.weight(.semibold))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 40)
+                .background(Capsule().fill(primary ? StrandPalette.accent.opacity(0.24) : StrandPalette.surfaceInset))
+                .foregroundStyle(StrandPalette.textPrimary)
+        }
+        .buttonStyle(.plain)
     }
 
     private var proposals: some View {
@@ -939,6 +1280,81 @@ struct JournalEntryPicker: View {
                     .buttonStyle(.plain)
                 }
             }
+        }
+    }
+}
+
+// MARK: - Asked as
+
+/// One wording an entry was asked as: who put it there, how often it was answered, and Release.
+struct JournalAskedAsLine: View {
+    let item: JournalBook.AskedAs
+    var mergedName: String?
+    let release: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: item.wording).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: [Self.origin(item.origin), String(localized: "\(item.answers) answers"),
+                                mergedName.map { String(localized: "via \($0)") }].compactMap { $0 }.joined(separator: " · "))
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+            }
+            Spacer()
+            Button("Release", action: release)
+                .font(StrandFont.subhead.weight(.medium))
+        }
+        .padding(.vertical, 8)
+    }
+
+    static func origin(_ origin: JournalWordingResolver.Origin) -> String {
+        switch origin {
+        case .table: return String(localized: "Known wording")
+        case .name: return String(localized: "Same name")
+        case .user: return String(localized: "Sorted by you")
+        case .coach: return String(localized: "Sorted with the coach")
+        case .adopted: return String(localized: "From the older journal")
+        }
+    }
+}
+
+/// Every question wording and the entry it counts for, for "What to ask".
+struct JournalWordingsSheet: View {
+    @ObservedObject var model: JournalBookModel
+    @State private var releasing: JournalBook.AskedAs?
+
+    var body: some View {
+        JournalSheetFrame(title: String(localized: "Question wordings")) {
+            Text("Each question an import or the older journal asked, and the entry its answers count for. Release one to sort it again.")
+                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            let ids = model.askedAs.keys.sorted { (model.entries[$0]?.name ?? $0) < (model.entries[$1]?.name ?? $1) }
+            ForEach(ids, id: \.self) { id in
+                VStack(alignment: .leading, spacing: 8) {
+                    let entry = model.entries[id]
+                    JournalOverline(text: entry?.name ?? id, symbol: entry?.symbol,
+                                    tint: JournalTint.category(entry?.category ?? ""))
+                    NoopCard(padding: 12) {
+                        VStack(spacing: 0) {
+                            ForEach(Array((model.askedAs[id] ?? []).enumerated()), id: \.element.wording) { index, item in
+                                if index > 0 { Divider().overlay(StrandPalette.hairline) }
+                                JournalAskedAsLine(item: item, mergedName: item.mergedFrom.map { model.entries[$0]?.name ?? $0 }) {
+                                    releasing = item
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .confirmationDialog(Text("Release this question?"), isPresented: Binding(get: { releasing != nil },
+                                                                                  set: { if !$0 { releasing = nil } }),
+                            titleVisibility: .visible, presenting: releasing) { item in
+            Button("Release") { Task { await model.release(item.wording) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { item in
+            Text("Its \(item.answers) answers no longer count there and wait in Tidy up until you sort it again. Nothing is deleted.")
         }
     }
 }

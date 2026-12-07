@@ -11,6 +11,7 @@ import WhoopStore
 /// Analysis migration required: no.
 struct JournalDayCard: View {
     @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var coach: AICoachEngine
     @ObservedObject var model: JournalBookModel
     /// 0 is today, 1 yesterday, up to `JournalBookModel.daysBack`.
     @Binding var dayOffset: Int
@@ -25,6 +26,7 @@ struct JournalDayCard: View {
 
     @State private var editing: JournalEditTarget?
     @State private var showCatalog = false
+    @State private var catalogMode = JournalCatalogSheet.Mode.all
     @State private var showTidyUp = false
     @State private var editingStack: JournalStack?
     @State private var showMostlySame = false
@@ -54,12 +56,13 @@ struct JournalDayCard: View {
         }
         .task(id: LoadKey(offset: dayOffset, anchor: dayAnchor, seq: repo.refreshSeq)) {
             await model.load(repo: repo, day: JournalBookModel.day(offset: dayOffset))
+            await refreshSuggestions()
         }
         .sheet(item: $editing) { target in
             JournalEntryEditor(model: model, row: target.row, focus: target.focus)
                 .environmentObject(repo)
         }
-        .sheet(isPresented: $showCatalog) { JournalCatalogSheet(model: model).environmentObject(repo) }
+        .sheet(isPresented: $showCatalog) { JournalCatalogSheet(model: model, mode: catalogMode).environmentObject(repo) }
         .sheet(isPresented: $showTidyUp) { JournalTidyUpSheet(model: model).environmentObject(repo) }
         .sheet(item: $editingStack) { stack in JournalStackEditor(model: model, stack: stack) }
     }
@@ -133,20 +136,36 @@ struct JournalDayCard: View {
 
     // MARK: - Hints
 
+    /// One hint and the buttons that act on it, so a hint is never only a remark.
+    private struct HintItem {
+        struct Action { let title: String; let run: () -> Void }
+        let text: String
+        var actions: [Action] = []
+    }
+
     @ViewBuilder private var hintCard: some View {
-        let lines = model.hints.compactMap(hintText)
-        if !lines.isEmpty {
+        let items = model.hints.compactMap(hintItem)
+        if !items.isEmpty {
             JournalCard(wash: StrandPalette.metricAmber) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "lightbulb.fill")
                     .font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(StrandPalette.metricAmber)
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(lines, id: \.self) { line in
-                        Text(verbatim: line)
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(verbatim: item.text)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if !item.actions.isEmpty {
+                                JournalFlowLayout(spacing: 8) {
+                                    ForEach(Array(item.actions.enumerated()), id: \.offset) { index, action in
+                                        hintButton(action.title, primary: index == 0, run: action.run)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 Spacer(minLength: 0)
@@ -155,21 +174,67 @@ struct JournalDayCard: View {
         }
     }
 
-    private func hintText(_ hint: JournalInsights.Hint) -> String? {
+    private func hintButton(_ title: String, primary: Bool, run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Text(verbatim: title)
+                .font(StrandFont.subhead.weight(.semibold))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(primary ? StrandPalette.metricAmber.opacity(0.24) : style.fill))
+                .foregroundStyle(StrandPalette.textPrimary)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func openCatalog(_ mode: JournalCatalogSheet.Mode) {
+        catalogMode = mode
+        showCatalog = true
+    }
+
+    private func hintItem(_ hint: JournalInsights.Hint) -> HintItem? {
         let name: (String) -> String = { model.entries[$0]?.name ?? JournalAnswers.label(forStored: $0, languageTag: JournalLanguage.tag) }
         switch hint {
-        case .welcomeBack: return String(localized: "Good to have you back.")
+        case .welcomeBack: return HintItem(text: String(localized: "Good to have you back."))
+        case .unsorted(let n):
+            return HintItem(text: String(localized: "\(n) imported questions fit no entry yet. Sort them once and every answer follows."),
+                            actions: [.init(title: String(localized: "Tidy up")) { showTidyUp = true }])
+        case .newInCatalogue(let n):
+            return HintItem(text: String(localized: "The catalogue has \(n) new entries, each with a source behind it."),
+                            actions: [.init(title: String(localized: "Show them")) {
+                                openCatalog(.newInCatalogue)
+                                Task { await model.catalogueSeen() }
+                            }, .init(title: String(localized: "Not now")) { Task { await model.catalogueSeen() } }])
         case .manyQuestions(let n):
-            return String(localized: "\(n) questions a day is a lot. Turn off what you do not need to know about.")
+            return HintItem(text: String(localized: "\(n) questions a day is a lot. Turn off what you do not need to know about."),
+                            actions: [.init(title: String(localized: "Show what tells least")) { openCatalog(.leastDifference) }])
         case .weekdayPattern(let id):
-            return String(localized: "\(name(id)) falls mostly on the same weekdays, so the weekday may be what shows.")
+            return HintItem(text: String(localized: "\(name(id)) falls mostly on the same weekdays, so the weekday may be what shows."))
         case .mostlyCarried(let id):
-            return String(localized: "\(name(id)) is mostly confirmed from the day before. Check it still holds.")
+            return HintItem(text: String(localized: "\(name(id)) is mostly confirmed from the day before. Check it still holds."))
         case .unchanged(let id):
-            return String(localized: "\(name(id)) has not changed for 30 days, so no difference can show yet.")
+            return HintItem(text: String(localized: "\(name(id)) has not changed for 30 days, so no difference can show yet."),
+                            actions: [.init(title: String(localized: "Move to Mostly the same")) {
+                                Task { await model.setSection(id, mostlySame: true) }
+                            }])
         case .unchangedSeveral(let n):
-            return String(localized: "\(n) entries have not changed for 30 days, so no difference can show for them yet.")
+            return HintItem(text: String(localized: "\(n) entries have not changed for 30 days, so no difference can show for them yet."),
+                            actions: [.init(title: String(localized: "Show them")) { openCatalog(.leastDifference) }])
         }
+    }
+
+    // MARK: - Suggestions
+
+    /// This week's suggestions: from the coach's cheap model when the coach is on, otherwise computed. The model
+    /// makes a new set at most once a week and keeps it.
+    private func refreshSuggestions() async {
+        guard !fixedDay else { return }
+        let useCoach = CoachFeaturePrefs.isEnabled && coach.isConfigured
+        let since = Date().addingTimeInterval(-30 * 86_400)
+        let chat = useCoach ? coach.conversations.flatMap(\.messages)
+            .filter { $0.role == .user && $0.date >= since }.suffix(200).map(\.text) : []
+        let goals = useCoach ? CoachGoalStore.shared.goals.filter { $0.status == .active }.map(\.title) : []
+        await model.refreshSuggestions(ask: useCoach ? { system, user in await coach.cheapComplete(system: system, user: user) } : nil,
+                                       goals: goals, chatMessages: Array(chat))
     }
 
     // MARK: - Day check
@@ -183,7 +248,7 @@ struct JournalDayCard: View {
     private func scaleRow(_ row: JournalBook.Row, canEdit: Bool) -> some View {
         let entry = model.entries[row.id]
         // The good end sits on the right on every scale: tension's calm end is its lowest step, so it runs reversed.
-        let steps = row.id == "tension" ? Array((entry?.steps ?? []).reversed()) : (entry?.steps ?? [])
+        let steps = JournalTint.lowIsGood.contains(row.id) ? Array((entry?.steps ?? []).reversed()) : (entry?.steps ?? [])
         let chosen = steps.first { $0.value == row.scale }
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -290,12 +355,19 @@ struct JournalDayCard: View {
     private func tiles(_ rows: [JournalBook.Row], tint: Color, page: JournalBook.DayPage) -> some View {
         VStack(spacing: 8) {
             ForEach(rows) { row in
+                if model.entries[row.id]?.isFeeling == true {
+                    // A felt scale (sleep quality, soreness, tiredness) answers with its five steps in its category.
+                    scaleRow(row, canEdit: page.canEdit)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous).fill(style.fill))
+                } else {
                 JournalEntryRow(row: row, entry: model.entries[row.id], intakes: model.intakes[row.id] ?? [], tint: tint,
                                 canEdit: page.canEdit,
                                 confirm: { tap(row) },
                                 answer: { yes in answer(row, yes: yes) },
                                 clear: { Task { await model.clear(row.id) } },
                                 open: { focus in editing = JournalEditTarget(row: row, focus: focus) })
+                }
             }
         }
     }
@@ -407,7 +479,9 @@ struct JournalDayCard: View {
 
     private var footer: some View {
         JournalFlowLayout(spacing: 8) {
-            footerButton(String(localized: "What to ask"), symbol: "slider.horizontal.3") { showCatalog = true }
+            footerButton(model.suggestions.isEmpty ? String(localized: "What to ask")
+                         : String(localized: "What to ask · \(model.suggestions.count) ideas"),
+                         symbol: model.suggestions.isEmpty ? "slider.horizontal.3" : "sparkles") { openCatalog(.all) }
             if model.stacks.isEmpty {
                 footerButton(String(localized: "New set"), symbol: "square.stack.3d.up", action: newStack)
             }
@@ -716,8 +790,11 @@ enum JournalTint {
         let ramp = [StrandPalette.metricRose, StrandPalette.metricAmber, StrandPalette.restColor,
                     StrandPalette.metricCyan, StrandPalette.chargeColor]
         let i = max(0, min(4, value - 1))
-        return scale == "tension" ? ramp[4 - i] : ramp[i]
+        return lowIsGood.contains(scale) ? ramp[4 - i] : ramp[i]
     }
+
+    /// Scales whose low end is the good one: their steps run reversed, so the good end sits on the right.
+    static let lowIsGood: Set<String> = ["tension", "muscle_soreness", "tiredness"]
 
     static func scale(_ id: String) -> Color {
         switch id {

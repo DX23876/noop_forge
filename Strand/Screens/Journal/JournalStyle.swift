@@ -149,7 +149,7 @@ struct JournalScaleGlyph: View {
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
         default:
-            let curves: [CGFloat] = scale == "tension" ? [0.9, 0.45, 0, -0.45, -0.9] : [-0.9, -0.45, 0, 0.45, 0.9]
+            let curves: [CGFloat] = JournalTint.lowIsGood.contains(scale) ? [0.9, 0.45, 0, -0.45, -0.9] : [-0.9, -0.45, 0, 0.45, 0.9]
             let i = max(0, min(4, step - 1))
             JournalFace(curve: curves[i], wavy: scale == "tension" && i == 4)
                 .stroke(color, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
