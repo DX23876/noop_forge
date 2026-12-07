@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.Bedtime
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.Grain
+import androidx.compose.material.icons.rounded.Healing
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Hotel
@@ -68,6 +70,7 @@ import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.SentimentSatisfied
+import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Thermostat
@@ -75,6 +78,7 @@ import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
@@ -626,6 +630,10 @@ internal fun journalSymbol(symbol: String?): ImageVector = when (symbol) {
     "person.2.fill", "person.3.fill", "person.2.wave.2.fill" -> Icons.Rounded.People
     "house.fill" -> Icons.Rounded.Home
     "car.fill" -> Icons.Rounded.DirectionsCar
+    "bag.fill" -> Icons.Rounded.ShoppingBag
+    "wind" -> Icons.Rounded.Air
+    "bandage.fill" -> Icons.Rounded.Healing
+    "exclamationmark.triangle.fill" -> Icons.Rounded.Warning
     "square.stack.3d.up.fill", "square.stack.fill" -> Icons.Rounded.Layers
     "clock.fill" -> Icons.Rounded.Schedule
     "leaf.fill" -> Icons.Rounded.Spa

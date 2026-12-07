@@ -121,6 +121,7 @@ public enum JournalBehaviourNames {
         "protein": ["Protein", "Eiweiß", "Proteína", "Protéines", "Proteine", "Proteína", "Białko", "Белок", "蛋白质", "蛋白質"],
         "fat": ["Fat", "Fett", "Grasa", "Lipides", "Grassi", "Gordura", "Tłuszcz", "Жиры", "脂肪", "脂肪"],
         "carbs": ["Carbohydrates", "Kohlenhydrate", "Carbohidratos", "Glucides", "Carboidrati", "Hidratos de carbono", "Węglowodany", "Углеводы", "碳水化合物", "碳水化合物"],
+        "takeout": ["Takeaway food", "Essen zum Mitnehmen", "Comida para llevar", "Plats à emporter", "Cibo da asporto", "Comida take-away", "Jedzenie na wynos", "Еда навынос", "外卖", "外賣"],
         // Supplements
         "magnesium": ["Magnesium", "Magnesium", "Magnesio", "Magnésium", "Magnesio", "Magnésio", "Magnez", "Магний", "镁", "鎂"],
         "zinc": ["Zinc", "Zink", "Zinc", "Zinc", "Zinco", "Zinco", "Cynk", "Цинк", "锌", "鋅"],
@@ -150,6 +151,7 @@ public enum JournalBehaviourNames {
         "cold_exposure": ["Cold shower or ice bath", "Kalte Dusche oder Eisbad", "Ducha fría o baño de hielo", "Douche froide ou bain glacé", "Doccia fredda o bagno nel ghiaccio", "Duche frio ou banho de gelo", "Zimny prysznic lub kąpiel lodowa", "Холодный душ или ледяная ванна", "冷水澡或冰浴", "冷水澡或冰浴"],
         "hyperbaric": ["Hyperbaric chamber", "Überdruckkammer", "Cámara hiperbárica", "Caisson hyperbare", "Camera iperbarica", "Câmara hiperbárica", "Komora hiperbaryczna", "Барокамера", "高压氧舱", "高壓氧艙"],
         "meditation": ["Meditation", "Meditation", "Meditación", "Méditation", "Meditazione", "Meditação", "Medytacja", "Медитация", "冥想", "冥想"],
+        "breathing": ["Breathing exercise", "Atemübung", "Ejercicio de respiración", "Exercice de respiration", "Esercizio di respirazione", "Exercício de respiração", "Ćwiczenie oddechowe", "Дыхательное упражнение", "呼吸练习", "呼吸練習"],
         "outdoors": ["Time outdoors", "Zeit im Freien", "Tiempo al aire libre", "Temps dehors", "Tempo all'aperto", "Tempo ao ar livre", "Czas na zewnątrz", "Время на улице", "户外时间", "戶外時間"],
         "morning_light": ["Morning sunlight", "Morgenlicht", "Luz solar matutina", "Lumière du matin", "Luce del mattino", "Luz da manhã", "Poranne światło", "Утренний свет", "晨光", "晨光"],
         "nap": ["Nap", "Nickerchen", "Siesta", "Sieste", "Pisolino", "Sesta", "Drzemka", "Дневной сон", "小睡", "小睡"],
@@ -157,6 +159,8 @@ public enum JournalBehaviourNames {
         "sick": ["Sick", "Krank", "Enfermedad", "Maladie", "Malattia", "Doença", "Choroba", "Болезнь", "生病", "生病"],
         "bloating": ["Bloating", "Blähungen", "Hinchazón", "Ballonnements", "Gonfiore", "Inchaço", "Wzdęcia", "Вздутие", "腹胀", "腹脹"],
         "palpitations": ["Palpitations", "Herzklopfen", "Palpitaciones", "Palpitations", "Palpitazioni", "Palpitações", "Kołatanie serca", "Сердцебиение", "心悸", "心悸"],
+        "headache": ["Headache", "Kopfschmerzen", "Dolor de cabeza", "Mal de tête", "Mal di testa", "Dor de cabeça", "Ból głowy", "Головная боль", "头痛", "頭痛"],
+        "migraine": ["Migraine", "Migräne", "Migraña", "Migraine", "Emicrania", "Enxaqueca", "Migrena", "Мигрень", "偏头痛", "偏頭痛"],
         // Mind and mood
         "mood": ["Mood", "Stimmung", "Estado de ánimo", "Humeur", "Umore", "Humor", "Nastrój", "Настроение", "心情", "心情"],
         "tension": ["Tension", "Anspannung", "Tensión", "Tension", "Tensione", "Tensão", "Napięcie", "Напряжение", "紧张感", "緊張感"],

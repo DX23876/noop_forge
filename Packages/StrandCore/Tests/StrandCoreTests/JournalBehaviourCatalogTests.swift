@@ -107,6 +107,18 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertNil(JournalWordingTable.target(for: "Did you walk the dog?"))
     }
 
+    func testTheEnglishAndSpanishExportSamplesAreCovered() {
+        XCTAssertEqual(JournalWordingTable.whoopEnglish.count, 11)
+        XCTAssertEqual(JournalWordingTable.whoopSpanish.count, 6)
+        XCTAssertEqual(JournalWordingTable.target(for: "Consumed caffeine?"), .init("caffeine"))
+        XCTAssertEqual(JournalWordingTable.target(for: "experienced a MIGRAINE?"), .init("migraine"))
+        XCTAssertEqual(JournalWordingTable.target(for: "¿Consumiste cafeína?"), .init("caffeine"))
+        // Breathing practice is its own entry, not meditation.
+        XCTAssertEqual(JournalWordingTable.target(for: "¿Practicaste la respiración?"), .init("breathing"))
+        XCTAssertEqual(JournalBehaviourCatalog.behaviour("breathing")?.autoSources, [.breathe])
+        XCTAssertFalse(JournalBehaviourCatalog.behaviour("meditation")!.autoSources.contains(.breathe))
+    }
+
     // MARK: - Language resolution
 
     func testLanguageColumns() {

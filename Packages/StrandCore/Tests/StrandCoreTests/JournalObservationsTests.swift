@@ -127,6 +127,18 @@ final class JournalObservationsTests: XCTestCase {
         XCTAssertEqual(native["magnesium"]?.provenance, .legacyNative)
     }
 
+    /// Two wordings of one behaviour on one day ask about the same thing, so their numbers never add up: an
+    /// export that asked the same dose twice still reads as one dose, the larger one.
+    func testTwoWordingsOnOneDayTakeTheLargerAmountNotTheSum() {
+        let folded = build(imported: [row("Magnesium eingenommen?", true, value: 200),
+                                      row("Ein Magnesiumpräparat eingenommen?", true, value: 300)])
+        XCTAssertEqual(folded["magnesium"]?.amount, 300)
+        // Separate intakes from the event store still add up.
+        let intakes = build(events: [event("magnesium", ts: at(day, 8), amount: 200),
+                                     event("magnesium", ts: at(day, 20), amount: 300)])
+        XCTAssertEqual(intakes["magnesium"]?.amount, 500)
+    }
+
     func testTheWearersDecisionsOverrideTheTableAndCanIgnore() {
         let decisions = JournalWordingResolver(decisions: [
             JournalWordingDecision(wordingNorm: "single?", wording: "Single?", behaviourId: nil, origin: .user, decidedTs: 1),

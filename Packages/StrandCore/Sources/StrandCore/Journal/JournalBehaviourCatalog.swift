@@ -270,6 +270,7 @@ public enum JournalBehaviourCatalog {
         meal("protein", "bolt.fill", grams: true),
         meal("fat", "circle.hexagongrid.fill", grams: true),
         meal("carbs", "square.stack.3d.up.fill", grams: true),
+        meal("takeout", "bag.fill", sources: []),
     ]
 
     // MARK: - Supplements
@@ -334,7 +335,10 @@ public enum JournalBehaviourCatalog {
         minutes("sauna", "flame.fill", time: true, sources: [.workouts]),
         minutes("cold_exposure", "snowflake"),
         minutes("hyperbaric", "circle.circle.fill"),
-        minutes("meditation", "brain.head.profile", sources: [.mindfulness, .breathe]),
+        minutes("meditation", "brain.head.profile", sources: [.mindfulness]),
+        // Slow paced breathing is its own entry: it has its own evidence on heart rate variability, apart from
+        // meditation (owner decision 2026-12-07). NOOP's breathing session fills it.
+        minutes("breathing", "wind", sources: [.breathe]),
         minutes("outdoors", "tree.fill", sources: [.daylight]),
         .init(id: "morning_light", category: .movement, kind: .asked, autoSources: [.daylight],
               symbol: "sun.horizon.fill"),
@@ -347,6 +351,8 @@ public enum JournalBehaviourCatalog {
         .init(id: "sick", category: .body, kind: .asked, symbol: "thermometer.medium"),
         .init(id: "bloating", category: .body, kind: .asked, symbol: "circle.dotted"),
         .init(id: "palpitations", category: .body, kind: .asked, symbol: "waveform.path.ecg"),
+        .init(id: "headache", category: .body, kind: .asked, symbol: "bandage.fill"),
+        .init(id: "migraine", category: .body, kind: .asked, symbol: "exclamationmark.triangle.fill"),
     ]
 
     // MARK: - Mind and mood

@@ -252,7 +252,10 @@ public enum JournalObservations {
             case .high?: answer.high = (answer.high ?? false) || entry.answeredYes
             case nil: break
             }
-            if let value = entry.numericValue { answer.amount = (answer.amount ?? 0) + value }
+            // Two wordings of one behaviour on one day are two questions about the same thing (an export can ask
+            // the same intake twice), so their amounts never add up: the larger one stands (owner decision
+            // 2026-12-07). Separate intakes live in the event store and do add up there.
+            if let value = entry.numericValue { answer.amount = max(answer.amount ?? value, value) }
             if answer.note == nil { answer.note = entry.notes }
             answer.wordings.append(entry.question)
             out[key] = answer
