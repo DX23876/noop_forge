@@ -3,6 +3,8 @@ import SwiftUI
 import PhotosUI
 import StrandDesign
 import StrandAnalytics
+import StrandCore
+import WhoopStore
 
 /// What the redesign's Log sheet can open. The shell maps each to a screen that already exists, so the
 /// sheet only gathers the entry points that were spread over the quick-action menu, Today and More.
@@ -22,6 +24,10 @@ struct ForgeLogSheet: View {
     var acceptsPhotos = false
     @State private var photoItem: PhotosPickerItem?
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
+    @EnvironmentObject private var repo: Repository
+    /// The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
+    @State private var stacks: [JournalStack] = []
+    @State private var appliedStack: String?
 
     private struct Item: Identifiable {
         let choice: ForgeLogChoice
@@ -70,6 +76,28 @@ struct ForgeLogSheet: View {
                     }
                     Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.vertical, 2)
                 }
+                if !stacks.isEmpty {
+                    Text("Your sets").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
+                    FlowRows(spacing: 8) {
+                        ForEach(stacks, id: \.id) { stack in
+                            Button { Task { await apply(stack) } } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: appliedStack == stack.id ? "checkmark.circle.fill" : "square.stack.fill")
+                                        .font(.system(.subheadline, weight: .semibold))
+                                        .foregroundStyle(ForgeColor.accent)
+                                    Text(verbatim: stack.name)
+                                        .font(.system(.callout, weight: .medium))
+                                        .foregroundStyle(ForgeColor.text)
+                                }
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 40)
+                                .background(Capsule().fill(ForgeColor.fill))
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(appliedStack == stack.id)
+                        }
+                    }
+                }
                 Text("Log yourself").font(ForgeFont.section).foregroundStyle(ForgeColor.text).legibleOnPhoto()
                 FlowRows(spacing: 8) {
                     ForEach(direct) { item in
@@ -97,6 +125,16 @@ struct ForgeLogSheet: View {
         .onChange(of: photoItem) { _, item in
             Task { await handlePhoto(item) }
         }
+        .task { stacks = (try? await repo.storeHandle()?.journalStacks()) ?? [] }
+    }
+
+    /// Enters the set's entries for today at the current time.
+    private func apply(_ stack: JournalStack) async {
+        guard let store = await repo.storeHandle() else { return }
+        let day = JournalBookModel.today
+        try? await JournalBook.apply(stack: stack, store: store, day: day, minuteOfDay: JournalBookModel.minuteNow())
+        repo.journalWritten(day: day)
+        appliedStack = stack.id
     }
 
     private func coachButton(_ choice: ForgeLogChoice, _ title: LocalizedStringKey, _ image: String) -> some View {

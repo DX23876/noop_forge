@@ -60,6 +60,9 @@ struct RootTabView: View {
     @State private var quickAction: QuickAction?
     /// Presents the Devices manager (pair / switch bands) when a screen asks the shell to open it.
     @State private var showDevices = false
+    /// Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
+    @State private var showMorningJournal = false
+    @Environment(\.scenePhase) private var shellScenePhase
     /// Live Sessions (silent guardian). Owned by the SHELL now, not by Today: the entry moved off the Today
     /// dashboard into the quick-action menu, and the guardian wants the full screen, so it presents as a
     /// cover here rather than as one of the `quickAction` sheets.
@@ -417,6 +420,15 @@ struct RootTabView: View {
         // present the Devices manager in its own nav stack, the same way the quick-action screens do.
         .sheet(isPresented: $showDevices) {
             devicesScreen
+        }
+        .sheet(isPresented: $showMorningJournal) {
+            JournalMorningSheet()
+                .environmentObject(model.repo)
+                .environmentObject(coach)
+        }
+        .task(id: shellScenePhase) {
+            guard shellScenePhase == .active, quickAction == nil, !showMorningJournal else { return }
+            if await JournalMorning.due(repo: model.repo) { showMorningJournal = true }
         }
         // The redesign's "All features": the More index with its own stack, opened from the profile button.
         .sheet(isPresented: $showAllFeatures) {

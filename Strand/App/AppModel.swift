@@ -390,6 +390,7 @@ final class AppModel: ObservableObject {
         // the registry active id once the store opens. Single-device install keeps "my-whoop" throughout.
         self.ble = BLEManager(state: live, deviceId: deviceId)
         self.repo = Repository(deviceId: deviceId)
+        JournalReminder.repository = self.repo
         #if DEBUG
         // A demo build's account needs a body as much as it needs a history: the calorie goal, the
         // heart-rate zones, the body composition and AgeLess all start from the profile, and an empty one

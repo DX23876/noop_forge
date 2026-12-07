@@ -3207,6 +3207,12 @@ final class Repository: ObservableObject {
     /// write, so a burst of chip taps costs ONE pass instead of one per tap.
     private var journalIndexTask: Task<Void, Never>?
 
+    /// A journal page wrote something: tonight's reminder and the coach's journal index catch up.
+    func journalWritten(day: String) {
+        JournalReminder.noteLogged(day: day)
+        scheduleJournalIndexRefresh()
+    }
+
     /// Re-index the journal AFTER the write, off the caller's await.
     ///
     /// This used to be `await CoachSemanticMemory.shared.journalEntriesChanged(await journalEntries())`

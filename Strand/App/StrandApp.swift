@@ -41,6 +41,7 @@ struct StrandApp: App {
         CoachCheckIn.registerCategory()
         GoalEventNotifier.registerCategory()
         ActivitySuggestionNotifier.registerCategories()
+        JournalReminder.registerCategory()
         // K5: tapping a scheduled morning-brief notification routes to Coach via the shared NavRouter.
         let router = NavRouter()
         _router = StateObject(wrappedValue: router)

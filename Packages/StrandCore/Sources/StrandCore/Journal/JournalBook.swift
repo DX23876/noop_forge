@@ -170,7 +170,7 @@ public enum JournalBook {
         return out
     }
 
-    static func steps(_ id: String, languageTag: String) -> [Step] {
+    public static func steps(_ id: String, languageTag: String) -> [Step] {
         (1...5).map {
             Step(value: $0, emoji: JournalBehaviourNames.scaleEmoji(id, step: $0) ?? "",
                  word: JournalBehaviourNames.scaleStep(id, step: $0, languageTag: languageTag) ?? "\($0)")
@@ -216,6 +216,16 @@ public enum JournalBook {
         public let answered: Int
         public let asked: Int
         public let entries: [Entry]
+    }
+
+    /// Whether the morning sheet opens over Today: once a day, from 4:00 until noon, for a wearer who has used the
+    /// journal before (`hasHistory`) and only while yesterday's page still asks something. A day already answered
+    /// in the evening stays closed.
+    public static func morningDue(yesterday page: DayPage, today: String, shownOn: String?, hour: Int,
+                                  hasHistory: Bool) -> Bool {
+        guard hasHistory, shownOn != today, (4..<12).contains(hour), page.canEdit else { return false }
+        let rows = page.dayCheck + page.groups.flatMap(\.rows)
+        return rows.contains { $0.state == "open" || $0.state == "suggested" }
     }
 
     /// The page for `day`. `today` is the current journal day.

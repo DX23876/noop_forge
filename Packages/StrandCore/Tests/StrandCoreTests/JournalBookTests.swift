@@ -46,6 +46,23 @@ final class JournalBookTests: XCTestCase {
         XCTAssertEqual(order, JournalBehaviourCategory.displayOrder.map(\.rawValue).filter(order.contains))
     }
 
+    /// The morning sheet opens once a morning while yesterday still asks something, never for a new wearer.
+    func testMorningSheetOpensOnceWhileYesterdayAsks() {
+        let entries = JournalBook.entries(settings: [], recentlyAnswered: [], languageTag: "en")
+        let open = JournalBook.page(day: yesterday, today: today, observations: [], entries: entries)
+        XCTAssertTrue(JournalBook.morningDue(yesterday: open, today: today, shownOn: nil, hour: 7, hasHistory: true))
+        XCTAssertFalse(JournalBook.morningDue(yesterday: open, today: today, shownOn: today, hour: 7, hasHistory: true))
+        XCTAssertFalse(JournalBook.morningDue(yesterday: open, today: today, shownOn: nil, hour: 15, hasHistory: true))
+        XCTAssertFalse(JournalBook.morningDue(yesterday: open, today: today, shownOn: nil, hour: 7, hasHistory: false))
+        let answered = open.dayCheck.map {
+            JournalObservation(day: yesterday, behaviourId: $0.id, answer: nil, scale: 3, provenance: .wearer)
+        } + open.groups.flatMap(\.rows).map {
+            JournalObservation(day: yesterday, behaviourId: $0.id, answer: false, provenance: .wearer)
+        }
+        let done = JournalBook.page(day: yesterday, today: today, observations: answered, entries: entries)
+        XCTAssertFalse(JournalBook.morningDue(yesterday: done, today: today, shownOn: nil, hour: 7, hasHistory: true))
+    }
+
     func testWritesCountOnlyOnceConfirmed() async throws {
         let store = try await WhoopStore.inMemory()
         try await JournalBook.answer(store: store, day: yesterday, id: "magnesium", answer: true, amount: 300, unit: "mg",

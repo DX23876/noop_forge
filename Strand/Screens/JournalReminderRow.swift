@@ -6,9 +6,19 @@ struct JournalReminderRow: View {
     @State private var isOn = JournalReminder.isEnabled
     @State private var denied = false
     @State private var time = Self.date(minutes: JournalReminder.minutes)
+    @AppStorage(JournalMorning.enabledKey) private var morning = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            #if os(iOS)
+            Toggle(isOn: $morning) {
+                Text("Ask about yesterday in the morning")
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+            .toggleStyle(.switch)
+            .appleInspiredTint("settings.controls")
+            #endif
             Toggle(isOn: Binding(get: { isOn }, set: { on in
                 isOn = on
                 Task {

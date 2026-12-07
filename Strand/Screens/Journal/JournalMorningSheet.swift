@@ -1,0 +1,68 @@
+import SwiftUI
+import StrandDesign
+import StrandCore
+import StrandAnalytics
+
+// The morning sheet (journal plan 2026-12-07, section 2 item 1): on the first opening after waking, yesterday's
+// journal comes up over Today, before the figures. Whoever sees the Charge first rates their energy by it.
+//
+// Analysis migration required: no.
+
+/// When the sheet opens. The rule is the core's (`JournalBook.morningDue`); this keeps the switch and the day it
+/// last opened.
+@MainActor
+enum JournalMorning {
+    nonisolated static let enabledKey = "journal.morning.enabled"
+    private static let shownOnKey = "journal.morning.shownOn"
+
+    /// On unless the wearer turned it off.
+    static var isEnabled: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+
+    /// Whether to open the sheet now. Marks the day as shown when it says yes, so it opens once a morning.
+    static func due(repo: Repository, now: Date = Date()) async -> Bool {
+        guard isEnabled, let store = await repo.storeHandle() else { return false }
+        let today = Repository.logicalDayKey(now)
+        let shownOn = UserDefaults.standard.string(forKey: shownOnKey)
+        let hour = Calendar.current.component(.hour, from: now)
+        guard shownOn != today, (4..<12).contains(hour) else { return false }
+        let reader = repo.storeReader(store)
+        let yesterday = WeeklyDigestEngine.addDays(today, -1)
+        let recent = await JournalObservations.read(reader: reader, from: WeeklyDigestEngine.addDays(today, -30), to: today)
+        let page = await JournalBook.dayPage(reader: reader, day: yesterday, today: today, languageTag: JournalLanguage.tag)
+        let due = JournalBook.morningDue(yesterday: page, today: today, shownOn: shownOn, hour: hour,
+                                         hasHistory: recent.contains { $0.provenance == .wearer })
+        if due { UserDefaults.standard.set(today, forKey: shownOnKey) }
+        return due
+    }
+}
+
+/// Yesterday's page alone, with a title that says which day it is.
+struct JournalMorningSheet: View {
+    @StateObject private var model = JournalBookModel()
+    @State private var offset = 1
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("How was yesterday?")
+                        .font(StrandFont.title2.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text("Before you look at today's figures: a few taps on yesterday.")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    JournalDayCard(model: model, dayOffset: $offset, fixedDay: true)
+                }
+                .padding(16)
+            }
+            .background(StrandPalette.surfaceBase.ignoresSafeArea())
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
+}
