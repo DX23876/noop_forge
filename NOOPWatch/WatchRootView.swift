@@ -15,7 +15,7 @@ struct WatchRootView: View {
     enum Page: String, Hashable, CaseIterable { case today, log, training, breathe }
 
     @State private var page: Page
-    /// The one stack's path, so a ring tap, a tile and a deep link push the same way.
+    /// The one stack's path, so a ring, a tile and a deep link push the same way.
     @State private var path: [TodayDetail] = []
     @State private var launcher = WatchTrainingLauncher.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -30,7 +30,7 @@ struct WatchRootView: View {
     var body: some View {
         NavigationStack(path: $path) {
             TabView(selection: $page) {
-                WatchTodayView(open: openToday).tag(Page.today)
+                WatchTodayView().tag(Page.today)
                 WatchLogView().tag(Page.log)
                 WatchTrainingView().tag(Page.training)
                 WatchBreathePage().tag(Page.breathe)
@@ -75,9 +75,5 @@ struct WatchRootView: View {
             page = .breathe
             if start { WatchBreatheRequest.shared.requestStart() }
         }
-    }
-
-    private func openToday(_ detail: TodayDetail) {
-        path.append(detail)
     }
 }

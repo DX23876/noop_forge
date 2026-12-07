@@ -137,10 +137,6 @@ struct TodayContext {
 
     var scores: [TodayScore] { [score(.charge), score(.effort), score(.rest)] }
 
-    /// The colour of the light behind the page: the Charge score's own ring colour, or the plain Charge
-    /// colour while it has no number to show.
-    var glowColor: Color { score(.charge).color }
-
     // MARK: Day values
 
     /// Last night, when the scores are current (an aged-out night is not shown as last night).
