@@ -3329,6 +3329,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * never decides the line, because an offload runs for minutes behind its own progress.
      */
     suspend fun refreshConnectedSources(strapReady: Boolean): CoreSourceRefresh.Verdict? {
+        // #91: a pull to refresh is where the cache was seen to grow, so it is checked here as well as at launch.
+        withContext(Dispatchers.IO) { runCatching { com.noop.storage.CacheJanitor.run(getApplication()) } }
         val connected = buildSet {
             addAll(_refreshServices.value)
             if (strapReady) add(CoreSourceRefresh.Source.STRAP)

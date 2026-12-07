@@ -50,6 +50,8 @@ class NoopApplication : Application() {
         CrashCapture.install(this)
         // A native crash, a hang or a memory kill on screen ended the last run without the handler (#81).
         CrashCapture.recordSystemExit(this)
+        // #91: the cache is trimmed once it passes its budget, off the main thread.
+        Thread({ runCatching { com.noop.storage.CacheJanitor.run(this) } }, "cache-janitor").start()
         if (com.noop.core.CoreExerciseMedia.downloadId(this) > 0) com.noop.core.CoreExerciseMedia.enqueueInstall(this)
         // #1008: pin the pre-change Overnight-only default for existing installs before anything
         // reads it. Idempotent; a no-op on fresh installs and on every launch after the first.
