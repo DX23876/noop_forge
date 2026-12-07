@@ -21,9 +21,9 @@ final class MetricNameLocalizationTests: XCTestCase {
     // MARK: - The three scores are product names
 
     func testTheThreeScoresAreNeverTranslated() {
-        XCTAssertEqual(DomainTheme.charge.productName, "Charge")
-        XCTAssertEqual(DomainTheme.effort.productName, "Effort")
-        XCTAssertEqual(DomainTheme.rest.productName, "Rest")
+        XCTAssertEqual(DomainTheme.charge.productName, "Recovery")
+        XCTAssertEqual(DomainTheme.effort.productName, "Strain")
+        XCTAssertEqual(DomainTheme.rest.productName, "Sleep")
     }
 
     /// The guard that matters: `productName` must not resolve through the string catalog, or a German
