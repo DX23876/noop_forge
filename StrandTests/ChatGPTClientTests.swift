@@ -80,6 +80,52 @@ final class ChatGPTClientTests: XCTestCase {
         XCTAssertNil(ChatGPTLoginController.requestTarget(""))
     }
 
+    /// The request line can arrive over several reads: a piece without its line break is not a target yet, so the
+    /// listener keeps reading instead of answering 404 to half a callback.
+    func testATruncatedRequestLineIsNotATarget() {
+        XCTAssertNil(ChatGPTLoginController.requestTarget("GET /auth/cal"))
+        XCTAssertFalse(ChatGPTLoginController.hasRequestLine(Data("GET /auth/cal".utf8)))
+        XCTAssertTrue(ChatGPTLoginController.hasRequestLine(Data("GET /auth/callback?code=a HTTP/1.1\r\n".utf8)))
+        XCTAssertEqual(ChatGPTLoginController.requestTarget("GET /auth/callback?code=a HTTP/1.1\n"),
+                       "/auth/callback?code=a")
+    }
+
+    // MARK: - Revision (Android's copy follows it)
+
+    private final class MemoryVault: SecretVault {
+        var items: [String: Data] = [:]
+        func read(service: String, account: String) -> Data? { items[service + "|" + account] }
+        func write(_ data: Data, service: String, account: String) -> Bool {
+            items[service + "|" + account] = data
+            return true
+        }
+        func delete(service: String, account: String) { items[service + "|" + account] = nil }
+    }
+
+    /// Every change the coach makes to the sign-in moves the counter: a refresh that rotates the token, and the
+    /// forget after OpenAI ended the sign-in. Android copies the credential only when it moved.
+    func testSaveAndForgetMoveTheRevision() {
+        let defaults = UserDefaults.standard
+        let keptClient = defaults.object(forKey: ChatGPTAccount.issuedClientIDKey)
+        let keptEmail = defaults.object(forKey: ChatGPTAccount.lastEmailKey)
+        secretVaultOverride = MemoryVault()
+        defer {
+            secretVaultOverride = nil
+            defaults.set(keptClient, forKey: ChatGPTAccount.issuedClientIDKey)
+            defaults.set(keptEmail, forKey: ChatGPTAccount.lastEmailKey)
+        }
+        let start = ChatGPTAccount.revision
+        let credential = ChatGPTSignIn.Credential(clientID: "oaiapp_x", accessToken: "a", refreshToken: "r",
+                                                  idToken: "i", expiresAt: Date(timeIntervalSince1970: 1_800_000_000),
+                                                  email: nil, name: nil)
+        XCTAssertTrue(ChatGPTAccount.save(credential))
+        XCTAssertEqual(ChatGPTAccount.revision, start + 1)
+        XCTAssertEqual(ChatGPTAccount.stored, credential)
+        ChatGPTAccount.forget()
+        XCTAssertEqual(ChatGPTAccount.revision, start + 2)
+        XCTAssertNil(ChatGPTAccount.stored)
+    }
+
     func testOnlyTheCallbackPathIsACallback() {
         XCTAssertTrue(ChatGPTLoginFlow.isCallback("/auth/callback?code=a&state=b"))
         XCTAssertFalse(ChatGPTLoginFlow.isCallback("/favicon.ico"))

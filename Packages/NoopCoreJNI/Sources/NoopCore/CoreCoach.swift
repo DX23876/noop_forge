@@ -375,11 +375,12 @@ enum CoreCoach {
         }
     }
 
-    /// Whether `json` is a sign-in at least as fresh as the stored one. A different client (another account) always
-    /// counts as newer: the wearer signed in again.
+    /// Whether `json` is a sign-in fresher than the one this process holds. Every sign-in and refresh on Android
+    /// runs in here, so Kotlin's copy can only equal the stored one or trail it; the expiry tells which. The issued
+    /// client id belongs to the installation, not the account, so it says nothing about which is newer.
     private static func chatGPTCredentialIsNewer(_ json: String) -> Bool {
         guard let incoming = ChatGPTSignIn.Credential.from(json: json) else { return false }
-        guard let stored = ChatGPTAccount.stored, stored.clientID == incoming.clientID else { return true }
+        guard let stored = ChatGPTAccount.stored else { return true }
         return incoming.expiresAt > stored.expiresAt
     }
 
@@ -388,13 +389,14 @@ enum CoreCoach {
     ///  - `coach.chatgpt.begin {port}` → `{url}` for the Custom Tab.
     ///  - `coach.chatgpt.isCallback {target}` → whether a loopback request is the callback.
     ///  - `coach.chatgpt.finish {target}` → the outcome, the page to answer the browser with, and the credential.
-    ///  - `coach.chatgpt.cancel`, `coach.chatgpt.signOut`, `coach.chatgpt.models`.
+    ///  - `coach.chatgpt.cancel`, `coach.chatgpt.signOut`, `coach.chatgpt.account`, `coach.chatgpt.models`.
+    ///  - `coach.chatgpt.credential` → `{revision, credential}`: Kotlin keeps its encrypted copy in step with this
+    ///    process's sign-in, a rotated refresh token or a sign-in OpenAI ended included (`ChatGPTAccount.revision`).
     private static func chatGPT(_ op: String, args: [String: Any]) async -> String {
         struct Finish: Encodable {
             var outcome: String
             var message: String
             var page: String
-            var credential: String
         }
         switch op {
         case "coach.chatgpt.begin":
@@ -407,14 +409,13 @@ enum CoreCoach {
             let outcome = await ChatGPTLoginFlow.finish(requestTarget: args["target"] as? String ?? "",
                                                         session: .shared)
             let page = ChatGPTLoginFlow.callbackPage(outcome)
-            let credential = AIKeyStore.read(owner: ChatGPTAccount.owner) ?? ""
             switch outcome {
             case .signedIn(let label):
-                return CoreRead.json(Finish(outcome: "signedIn", message: label, page: page, credential: credential))
+                return CoreRead.json(Finish(outcome: "signedIn", message: label, page: page))
             case .cancelled:
-                return CoreRead.json(Finish(outcome: "cancelled", message: "", page: page, credential: ""))
+                return CoreRead.json(Finish(outcome: "cancelled", message: "", page: page))
             case .failed(let why):
-                return CoreRead.json(Finish(outcome: "failed", message: why, page: page, credential: ""))
+                return CoreRead.json(Finish(outcome: "failed", message: why, page: page))
             }
         case "coach.chatgpt.cancel":
             ChatGPTLoginFlow.cancel()
@@ -423,12 +424,17 @@ enum CoreCoach {
             await ChatGPTAccount.signOut(session: .shared)
             return "{}"
         case "coach.chatgpt.account":
-            return CoreRead.json(["account": ChatGPTAccount.stored?.accountLabel ?? ""])
+            // Android passes its stored copy, since the core holds none until `configure` ran in this process.
+            let credential = (args["credential"] as? String).flatMap(ChatGPTSignIn.Credential.from(json:))
+                ?? ChatGPTAccount.stored
+            return CoreRead.json(["account": credential?.accountLabel ?? ""])
+        case "coach.chatgpt.credential":
+            struct Credential: Encodable { var revision: Int; var credential: String }
+            return CoreRead.json(Credential(revision: ChatGPTAccount.revision,
+                                            credential: AIKeyStore.read(owner: ChatGPTAccount.owner) ?? ""))
         case "coach.chatgpt.models":
             do {
-                struct Models: Encodable { var models: [String]; var credential: String }
-                let models = try await ChatGPTClient().fetchModels(key: "", session: .shared)
-                return CoreRead.json(Models(models: models, credential: AIKeyStore.read(owner: ChatGPTAccount.owner) ?? ""))
+                return CoreRead.json(["models": try await ChatGPTClient().fetchModels(key: "", session: .shared)])
             } catch {
                 return CoreRead.json(["error": (error as? AICoachError)?.errorDescription ?? error.localizedDescription])
             }
@@ -531,12 +537,7 @@ enum CoreCoach {
         var actionLabels = ["breathe": "Breathe".localizedCatalogValue, "live": "Live Session".localizedCatalogValue,
                             "schedule": "Schedule a session".localizedCatalogValue]
         var showMeLabel = String(localized: "Show me")
-        /// The stored Sign in with ChatGPT credential while that provider is selected, so Kotlin can write a rotated
-        /// refresh token back to its encrypted store (`AiKeyStore`). Nil for every other provider.
-        var chatgptCredential: String?
-
         @MainActor init(_ coach: AICoachEngine) {
-            chatgptCredential = coach.provider == .chatGPT ? AIKeyStore.read(owner: ChatGPTAccount.owner) : nil
             messages = coach.messages.map { m in
                 // The marker never reaches the screen; the topic it names becomes the reply's "Show me".
                 let shown = m.role == .assistant ? HelpCatalog.split(m.text) : (text: m.text, topic: nil)

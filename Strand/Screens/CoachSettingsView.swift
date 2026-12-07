@@ -3104,8 +3104,8 @@ struct CoachSettingsView: View {
 }
 
 /// "Continue with ChatGPT" in one of the two formats OpenAI approves for this button: black with the white mark,
-/// or white with the black mark in dark mode. Black and white are OpenAI's, not palette colours, so the button
-/// stays recognisable as their sign-in; the mark is their own file (`chatgptMarkWhite` / `chatgptMarkBlack`,
+/// or white with the black mark in dark mode (`StrandPalette.chatGPTButtonInk` / `Paper`, OpenAI's colours, so the
+/// button stays recognisable as their sign-in); the mark is their own file (`chatgptMarkWhite` / `chatgptMarkBlack`,
 /// from sign-in-with-chatgpt-devkit), unchanged and no larger than the label.
 private struct ChatGPTContinueButton: View {
     let signingIn: Bool
@@ -3115,7 +3115,7 @@ private struct ChatGPTContinueButton: View {
     var body: some View {
         let dark = colorScheme == .dark
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: NoopButtonMetrics.iconSpacing) {
                 Image(dark ? "chatgptMarkBlack" : "chatgptMarkWhite")
                     .resizable()
                     .frame(width: 21, height: 21)
@@ -3123,14 +3123,14 @@ private struct ChatGPTContinueButton: View {
                 Text(signingIn ? "Signing in…" : "Continue with ChatGPT")
                     .font(StrandFont.headline.weight(.semibold))
             }
-            .foregroundStyle(dark ? Color.black : Color.white)
-            .padding(.horizontal, 20)
-            .frame(minHeight: 48)
-            .background(Capsule().fill(dark ? Color.white : Color.black))
+            .foregroundStyle(dark ? StrandPalette.chatGPTButtonInk : StrandPalette.chatGPTButtonPaper)
+            .padding(.horizontal, NoopButtonMetrics.hPadding)
+            .frame(height: NoopButtonMetrics.height)
+            .background(Capsule().fill(dark ? StrandPalette.chatGPTButtonPaper : StrandPalette.chatGPTButtonInk))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .disabled(signingIn)
-        .opacity(signingIn ? 0.6 : 1)
+        .opacity(signingIn ? NoopButtonMetrics.disabledOpacity : 1)
     }
 }

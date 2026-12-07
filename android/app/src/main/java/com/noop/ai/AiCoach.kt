@@ -272,13 +272,9 @@ class AiCoach(
         val key = AiKeyStore.read(ctx, provider)
         // Cloud providers need a key to list models; a local Custom server usually doesn't.
         if (key == null && provider != AiProvider.CUSTOM) return@withContext emptyList()
-        // The plan's list comes from the shared core, which holds and refreshes the sign-in. The credential it
-        // hands back may have been refreshed on the way, so it is kept.
+        // The plan's list comes from the shared core, which holds and refreshes the sign-in.
         if (provider == AiProvider.CHATGPT) {
-            val (models, credential) = runCatching { com.noop.core.CoreCoach.chatGptModels() }.getOrNull()
-                ?: return@withContext emptyList()
-            if (credential.isNotBlank()) AiKeyStore.saveChatGpt(ctx, credential)
-            return@withContext models
+            return@withContext runCatching { com.noop.core.CoreCoach.chatGptModels() }.getOrNull() ?: emptyList()
         }
 
         val url = when (provider) {

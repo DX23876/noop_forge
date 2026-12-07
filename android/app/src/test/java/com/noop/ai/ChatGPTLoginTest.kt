@@ -22,4 +22,11 @@ class ChatGPTLoginTest {
         assertNull(ChatGPTLogin.requestTarget(""))
         assertNull(ChatGPTLogin.requestTarget(null))
     }
+
+    /** The sync never asks the core about its own query, which would otherwise recurse through the hook. */
+    @Test
+    fun theCredentialQueryIsNotSyncedAfterItself() {
+        assertEquals("coach.chatgpt.credential", ChatGptCredentialSync.CREDENTIAL_OP)
+        ChatGptCredentialSync.afterCoachCall(ChatGptCredentialSync.CREDENTIAL_OP)
+    }
 }

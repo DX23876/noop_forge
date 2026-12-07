@@ -318,11 +318,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     val chatGptSigningIn: StateFlow<Boolean> = _chatGptSigningIn.asStateFlow()
 
     /** "Signed in as …": the account the stored sign-in belongs to, or null when there is none. */
-    fun chatGptAccount(ctx: Context): String? = AiKeyStore.readChatGpt(ctx)?.let { json ->
-        runCatching { org.json.JSONObject(json) }.getOrNull()?.let { o ->
-            o.optString("email").ifBlank { o.optString("name") }.ifBlank { "ChatGPT" }
-        }
-    }
+    fun chatGptAccount(ctx: Context): String? = AiKeyStore.readChatGpt(ctx)?.let { CoreCoach.chatGptAccount(it) }
 
     /** Signs in through the browser; on success the coach runs on the plan with the plan's own model list. */
     fun signInWithChatGpt(ctx: Context) {
@@ -334,7 +330,7 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 when (val result = com.noop.ai.ChatGPTLogin.signIn(appCtx)) {
                     is com.noop.ai.ChatGPTLogin.Result.SignedIn -> {
-                        AiKeyStore.saveChatGpt(appCtx, result.credential)
+                        // The core saved the sign-in; ChatGptCredentialSync has already copied it to AiKeyStore.
                         selectProvider(appCtx, AiProvider.CHATGPT)
                         _keyVersion.value += 1
                         refreshModels(appCtx)
@@ -760,8 +756,6 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun apply(state: CoreCoach.State) {
-        // A refreshed sign-in rotates its refresh token in the core; keep the encrypted copy in step with it.
-        state.chatgptCredential?.let { AiKeyStore.saveChatGpt(getApplication<Application>(), it) }
         _messages.value = state.messages.takeLast(MAX_STORED_MESSAGES)
         _canDeepen.value = state.canDeepen
         _chrome.value = state.chrome

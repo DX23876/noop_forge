@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -102,27 +101,27 @@ internal fun ChatGptAccountSection(vm: CoachViewModel) {
 
 /**
  * "Continue with ChatGPT" in one of the two formats OpenAI approves for this button: black with the white mark, or
- * white with the black mark in the dark scheme, the twin of `ChatGPTContinueButton` on Apple. Black and white are
- * OpenAI's, not palette colours, so the button stays recognisable as their sign-in; the mark is their own file
+ * white with the black mark in the dark scheme, the twin of `ChatGPTContinueButton` on Apple. The colours are
+ * OpenAI's ([Palette.chatGptButtonInk] / Paper), so the button stays recognisable as their sign-in; the mark is their own file
  * (`ic_chatgpt_mark_*`, from sign-in-with-chatgpt-devkit), unchanged and no larger than the label.
  */
 @Composable
 private fun ChatGptContinueButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     val dark = !Palette.isLight
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier = Modifier
             .height(48.dp)
             .clip(shape)
-            .background(if (dark) Color.White else Color.Black)
-            .let { if (enabled) it.clickable(onClick = onClick) else it.alpha(0.6f) }
-            .padding(horizontal = 20.dp)
+            .background(if (dark) Palette.chatGptButtonPaper else Palette.chatGptButtonInk)
+            .let { if (enabled) it.clickable(onClick = onClick) else it.alpha(Palette.disabledOpacity) }
+            .padding(horizontal = Metrics.space18)
             .semantics { contentDescription = label },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
     ) {
         Image(painterResource(if (dark) R.drawable.ic_chatgpt_mark_black else R.drawable.ic_chatgpt_mark_white),
               contentDescription = null, modifier = Modifier.size(21.dp))
-        Text(label, style = NoopType.headline, color = if (dark) Color.Black else Color.White)
+        Text(label, style = NoopType.headline, color = if (dark) Palette.chatGptButtonInk else Palette.chatGptButtonPaper)
     }
 }

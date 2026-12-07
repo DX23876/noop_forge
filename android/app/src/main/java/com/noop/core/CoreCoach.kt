@@ -14,9 +14,7 @@ import org.json.JSONObject
 object CoreCoach {
     data class State(val messages: List<ChatMsg>, val sending: Boolean, val error: String?, val configured: Boolean,
                      val name: String = "", val recovery: String? = null, val retryAfter: Int? = null,
-                     val canDeepen: Boolean = false, val chrome: Chrome = Chrome(),
-                     /** The core's Sign in with ChatGPT credential while that provider is on; kept in [com.noop.ai.AiKeyStore]. */
-                     val chatgptCredential: String? = null)
+                     val canDeepen: Boolean = false, val chrome: Chrome = Chrome())
 
     /** What the chat shows around the turns: the plan dot, the consent hint, card follow-ups, receipt and action labels. */
     data class Chrome(
@@ -135,27 +133,36 @@ object CoreCoach {
     fun chatGptIsCallback(target: String): Boolean =
         call("coach.chatgpt.isCallback", JSONObject().put("target", target).toString())?.optBoolean("callback") ?: false
 
-    /** What the core made of the callback: the outcome, the page to answer the browser with, the credential to keep. */
-    data class ChatGptFinish(val outcome: String, val message: String, val page: String, val credential: String)
+    /** What the core made of the callback: the outcome and the page to answer the browser with. The credential
+     *  itself reaches [com.noop.ai.AiKeyStore] through [com.noop.ai.ChatGptCredentialSync]. */
+    data class ChatGptFinish(val outcome: String, val message: String, val page: String)
 
     fun chatGptFinish(target: String): ChatGptFinish {
         val o = call("coach.chatgpt.finish", JSONObject().put("target", target).toString())
-            ?: return ChatGptFinish("failed", "", "", "")
-        return ChatGptFinish(o.optString("outcome", "failed"), o.optString("message"), o.optString("page"),
-                             o.optString("credential"))
+            ?: return ChatGptFinish("failed", "", "")
+        return ChatGptFinish(o.optString("outcome", "failed"), o.optString("message"), o.optString("page"))
     }
+
+    /** "Signed in as …" for a stored [credential], as the core words it (`Credential.accountLabel`); null for none. */
+    fun chatGptAccount(credential: String): String? =
+        call("coach.chatgpt.account", JSONObject().put("credential", credential).toString())
+            ?.optString("account")?.takeIf { it.isNotEmpty() }
+
+    /** The core's sign-in and how often this process changed it; see [com.noop.ai.ChatGptCredentialSync]. */
+    fun chatGptCredential(): Pair<Int, String>? =
+        call("coach.chatgpt.credential", "{}")?.let { it.optInt("revision") to it.optString("credential") }
 
     fun chatGptCancel() { call("coach.chatgpt.cancel", "{}") }
 
     /** Revokes the sign-in at OpenAI and forgets the core's copy. */
     fun chatGptSignOut() { call("coach.chatgpt.signOut", "{}") }
 
-    /** The plan's models and the credential as it stands after the request (it may have been refreshed). */
-    fun chatGptModels(): Pair<List<String>, String>? {
+    /** The plan's models, in OpenAI's order. */
+    fun chatGptModels(): List<String>? {
         val o = call("coach.chatgpt.models", "{}") ?: return null
         if (o.has("error")) throw Exception(o.optString("error"))
-        val list = o.optJSONArray("models") ?: return emptyList<String>() to o.optString("credential")
-        return (0 until list.length()).map { list.getString(it) } to o.optString("credential")
+        val list = o.optJSONArray("models") ?: return emptyList()
+        return (0 until list.length()).map { list.getString(it) }
     }
 
     /** One of the coach's own notes for the Today rail (`coach.notes`), already split as iOS splits it. */
@@ -497,7 +504,7 @@ object CoreCoach {
         val error = if (o.isNull("error")) null else o.optString("error").takeIf { it.isNotEmpty() }
         return State(messages, o.optBoolean("sending"), error, o.optBoolean("configured"), o.optString("name"),
                      opt(o, "recovery"), if (o.has("retryAfter") && !o.isNull("retryAfter")) o.optInt("retryAfter") else null,
-                     o.optBoolean("canDeepen"), parseChrome(o), opt(o, "chatgptCredential"))
+                     o.optBoolean("canDeepen"), parseChrome(o))
     }
 
     private fun parseChrome(o: JSONObject): Chrome {

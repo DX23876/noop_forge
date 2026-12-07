@@ -22,6 +22,9 @@ final class ChatGPTLoginController: NSObject, ASWebAuthenticationPresentationCon
     private var listener: NWListener?
     private var webSession: ASWebAuthenticationSession?
     private var continuation: CheckedContinuation<ChatGPTLoginFlow.Outcome, Never>?
+    /// True once the callback arrived and its code is being exchanged. Closing the sheet then no longer cancels:
+    /// the exchange is already under way and its outcome is the one to report.
+    private var exchanging = false
     private let session: URLSession
 
     init(session: URLSession = .shared) {
@@ -45,7 +48,7 @@ final class ChatGPTLoginController: NSObject, ASWebAuthenticationPresentationCon
                 // resolved the attempt) or because the wearer closed it.
                 Task { @MainActor in
                     guard let self else { return }
-                    if error != nil {
+                    if error != nil, !self.exchanging {
                         ChatGPTLoginFlow.cancel()
                         self.resolve(.cancelled)
                     }
@@ -118,29 +121,50 @@ final class ChatGPTLoginController: NSObject, ASWebAuthenticationPresentationCon
         }
     }
 
+    /// The most a request line may take; the callback's is well under this.
+    static let maxRequestBytes = 16_384
+
     /// Reads one request, answers it, closes. Only the callback path is acted on; anything else (a favicon) gets 404.
     private func serve(_ connection: NWConnection) {
         connection.start(queue: .main)
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 16_384) { [weak self] data, _, _, _ in
+        readRequestLine(connection, buffered: Data())
+    }
+
+    /// Reads until the request line is complete: it can arrive split over several reads.
+    private func readRequestLine(_ connection: NWConnection, buffered: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: Self.maxRequestBytes) {
+            [weak self] data, _, isComplete, error in
             Task { @MainActor in
                 guard let self else { connection.cancel(); return }
-                let request = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
-                let target = Self.requestTarget(request)
-                guard let target, ChatGPTLoginFlow.isCallback(target) else {
-                    Self.respond(connection, status: "404 Not Found", body: "")
+                let request = buffered + (data ?? Data())
+                if !Self.hasRequestLine(request), !isComplete, error == nil, request.count < Self.maxRequestBytes {
+                    self.readRequestLine(connection, buffered: request)
                     return
                 }
-                let outcome = await ChatGPTLoginFlow.finish(requestTarget: target, session: self.session)
-                Self.respond(connection, status: "200 OK", body: ChatGPTLoginFlow.callbackPage(outcome))
-                self.resolve(outcome)
+                await self.answer(connection, request: String(decoding: request, as: UTF8.self))
             }
         }
     }
 
-    /// The target of an HTTP request line, `GET /auth/callback?… HTTP/1.1`.
+    private func answer(_ connection: NWConnection, request: String) async {
+        guard let target = Self.requestTarget(request), ChatGPTLoginFlow.isCallback(target) else {
+            Self.respond(connection, status: "404 Not Found", body: "")
+            return
+        }
+        exchanging = true
+        let outcome = await ChatGPTLoginFlow.finish(requestTarget: target, session: session)
+        Self.respond(connection, status: "200 OK", body: ChatGPTLoginFlow.callbackPage(outcome))
+        resolve(outcome)
+    }
+
+    /// Whether `data` holds a whole request line, ended by a line break.
+    nonisolated static func hasRequestLine(_ data: Data) -> Bool { data.contains(0x0A) }
+
+    /// The target of a complete HTTP request line, `GET /auth/callback?… HTTP/1.1`. Nil for a line without its
+    /// line break, so a truncated read is never taken for a whole target.
     nonisolated static func requestTarget(_ request: String) -> String? {
-        guard let line = request.split(separator: "\r\n", maxSplits: 1).first ?? request.split(separator: "\n").first
-        else { return nil }
+        guard let end = request.firstIndex(where: { $0 == "\n" || $0 == "\r\n" }) else { return nil }
+        let line = request[..<end].trimmingCharacters(in: .whitespacesAndNewlines)
         let parts = line.split(separator: " ")
         guard parts.count >= 2, parts[0] == "GET" else { return nil }
         return String(parts[1])

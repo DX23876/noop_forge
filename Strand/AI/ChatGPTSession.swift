@@ -25,6 +25,14 @@ enum ChatGPTAccount {
 
     static let knownModelsKey = "ai.chatgpt.models"
 
+    /// Counts every save and forget this process made, a refresh and a sign-out included. Android keeps its own
+    /// encrypted copy of the sign-in (`AiKeyStore`) and reads this after each coach call, so a rotated refresh
+    /// token or a sign-in OpenAI ended reaches that copy even when no screen asked for the state.
+    private static let revisionLock = NSLock()
+    nonisolated(unsafe) private static var _revision = 0
+    static var revision: Int { revisionLock.lock(); defer { revisionLock.unlock() }; return _revision }
+    private static func bumpRevision() { revisionLock.lock(); _revision += 1; revisionLock.unlock() }
+
     /// The plan's models as last loaded, in OpenAI's order.
     static var knownModels: [String] {
         get { UserDefaults.standard.stringArray(forKey: knownModelsKey) ?? [] }
@@ -51,11 +59,16 @@ enum ChatGPTAccount {
     static func save(_ credential: ChatGPTSignIn.Credential) -> Bool {
         UserDefaults.standard.set(credential.clientID, forKey: issuedClientIDKey)
         if let email = credential.email { UserDefaults.standard.set(email, forKey: lastEmailKey) }
-        return AIKeyStore.save(credential.json, owner: owner)
+        let saved = AIKeyStore.save(credential.json, owner: owner)
+        bumpRevision()
+        return saved
     }
 
     /// Forgets the tokens. The host id and the issued client id stay, as OpenAI asks.
-    static func forget() { AIKeyStore.clear(owner: owner) }
+    static func forget() {
+        AIKeyStore.clear(owner: owner)
+        bumpRevision()
+    }
 
     /// Revokes the refresh token at OpenAI, then forgets it here. A failed revoke still forgets: the wearer asked
     /// to be signed out, and the token is useless without this device's storage anyway.
@@ -79,14 +92,22 @@ enum ChatGPTAccount {
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         req.httpBody = body
         let data: Data
-        do { (data, _) = try await session.data(for: req) } catch { throw coachTransportError(error) }
+        let response: URLResponse
+        do { (data, response) = try await session.data(for: req) } catch { throw coachTransportError(error) }
+        // The status is the server's own: a 5xx is its trouble and worth a retry, not a bad request of ours.
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status >= 500 {
+            let detail = providerErrorMessage(from: data)
+            throw AICoachError.server(status, detail.isEmpty ? "The sign-in server is not answering right now." : detail)
+        }
+        let failedStatus = (200...299).contains(status) ? 400 : status
         switch ChatGPTSignIn.credential(fromTokenResponse: data, clientID: clientID, nonce: nonce,
                                         previous: previous, now: Date()) {
         case .success(let credential): return credential
         case .failure(.signInAgain): throw AICoachError.chatGPTSignInAgain
         case .failure(.planNotEnabled): throw AICoachError.chatGPTPlan(.notEligible)
-        case .failure(.badIDToken(let why)): throw AICoachError.server(400, "ID token check failed: \(why)")
-        case .failure(.other(let why)): throw AICoachError.server(400, why)
+        case .failure(.badIDToken(let why)): throw AICoachError.server(failedStatus, "ID token check failed: \(why)")
+        case .failure(.other(let why)): throw AICoachError.server(failedStatus, why)
         }
     }
 }

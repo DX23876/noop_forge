@@ -27,7 +27,7 @@ object ChatGPTLogin {
     private const val WAIT_MS = 5 * 60 * 1000
 
     sealed class Result {
-        data class SignedIn(val account: String, val credential: String) : Result()
+        data class SignedIn(val account: String) : Result()
         object Cancelled : Result()
         data class Failed(val message: String) : Result()
     }
@@ -77,7 +77,9 @@ object ChatGPTLogin {
                 return Result.Cancelled
             }
             client.use { c ->
-                c.soTimeout = 15_000
+                // Short: a browser opens spare connections to the listener that never send a request, and this loop
+                // serves one at a time, so an idle one must not hold up the callback behind it.
+                c.soTimeout = 2_000
                 val line = runCatching { BufferedReader(InputStreamReader(c.getInputStream())).readLine() }.getOrNull()
                 val target = requestTarget(line)
                 if (target == null || !CoreCoach.chatGptIsCallback(target)) {
@@ -87,7 +89,7 @@ object ChatGPTLogin {
                 val finish = CoreCoach.chatGptFinish(target)
                 respond(c, "200 OK", finish.page)
                 return when (finish.outcome) {
-                    "signedIn" -> Result.SignedIn(finish.message, finish.credential)
+                    "signedIn" -> Result.SignedIn(finish.message)
                     "cancelled" -> Result.Cancelled
                     else -> Result.Failed(finish.message)
                 }

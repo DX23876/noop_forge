@@ -81,6 +81,7 @@ object SwiftCore {
         var answer: String? = null
         try {
             answer = nativeCall(op, args)
+            if (op.startsWith("coach.")) com.noop.ai.ChatGptCredentialSync.afterCoachCall(op)
             return answer
         } finally {
             CoreCallTrail.done(ticket, op, args.length, answer?.length ?: -1,
