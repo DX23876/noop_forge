@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Release
 
@@ -33,6 +33,20 @@ Last updated: 2026-12-06
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
 | D | Documentation layout | open |
 | C3 | `Tools/local-tests.sh`, gates, release notes, push, CI | open |
+
+## Since the last checkpoint (2026-12-07)
+
+- Today's tiles share one kit on both platforms (`ForgeTileKit`); Momentum is a stack of cards with a check
+  mark, swiped away to hide, no fold-out. Photographed on iOS only; the Android photo round is still open.
+- The Apple Watch app (`claude/great-hypatia-84o579`) is merged with its build fixes (`e6bcb02eb`).
+- The Updates inbox lists only detected activities that still wait for an answer, each with an X for "not
+  training" (core rule `ActivitySuggestions.inbox`, both platforms).
+- On the owner's iPhone: Debug 13.1.0 (335) from `e6bcb02eb`, WITHOUT the watch app. Xcode has no signed-in
+  account, so no profile exists for the watch targets; the owner signs in under Xcode › Settings › Accounts,
+  then the device build includes the watch. The two profiles that exist expire 2026-12-13.
+- Not merged on purpose: `feature/training-load-instruments` (colours rejected). Worktrees `core-fix-a`, `-b`,
+  `-c` belong to package 2's sessions; check before removing them.
+- Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
 
 ## Checked and not checked
 
