@@ -123,6 +123,48 @@ object CoreCoach {
 
     fun state(): State? = call("coach.state", "{}")?.let(::parse)
 
+    // MARK: Sign in with ChatGPT (`ChatGPTLoginFlow` in the core; [com.noop.ai.ChatGPTLogin] runs the listener)
+
+    /** The authorize URL for an attempt whose loopback listener has [port], or null when the core is not up. */
+    fun chatGptBegin(port: Int): String? =
+        call("coach.chatgpt.begin", JSONObject().put("port", port).toString())?.optString("url")?.takeIf { it.isNotEmpty() }
+
+    /** Whether a loopback request's [target] (path and query) is the attempt's callback. */
+    fun chatGptIsCallback(target: String): Boolean =
+        call("coach.chatgpt.isCallback", JSONObject().put("target", target).toString())?.optBoolean("callback") ?: false
+
+    /** What the core made of the callback: the outcome and the page to answer the browser with. The credential
+     *  itself reaches [com.noop.ai.AiKeyStore] through [com.noop.ai.ChatGptCredentialSync]. */
+    data class ChatGptFinish(val outcome: String, val message: String, val page: String)
+
+    fun chatGptFinish(target: String): ChatGptFinish {
+        val o = call("coach.chatgpt.finish", JSONObject().put("target", target).toString())
+            ?: return ChatGptFinish("failed", "", "")
+        return ChatGptFinish(o.optString("outcome", "failed"), o.optString("message"), o.optString("page"))
+    }
+
+    /** "Signed in as …" for a stored [credential], as the core words it (`Credential.accountLabel`); null for none. */
+    fun chatGptAccount(credential: String): String? =
+        call("coach.chatgpt.account", JSONObject().put("credential", credential).toString())
+            ?.optString("account")?.takeIf { it.isNotEmpty() }
+
+    /** The core's sign-in and how often this process changed it; see [com.noop.ai.ChatGptCredentialSync]. */
+    fun chatGptCredential(): Pair<Int, String>? =
+        call("coach.chatgpt.credential", "{}")?.let { it.optInt("revision") to it.optString("credential") }
+
+    fun chatGptCancel() { call("coach.chatgpt.cancel", "{}") }
+
+    /** Revokes the sign-in at OpenAI and forgets the core's copy. */
+    fun chatGptSignOut() { call("coach.chatgpt.signOut", "{}") }
+
+    /** The plan's models, in OpenAI's order. */
+    fun chatGptModels(): List<String>? {
+        val o = call("coach.chatgpt.models", "{}") ?: return null
+        if (o.has("error")) throw Exception(o.optString("error"))
+        val list = o.optJSONArray("models") ?: return emptyList()
+        return (0 until list.length()).map { list.getString(it) }
+    }
+
     /** One of the coach's own notes for the Today rail (`coach.notes`), already split as iOS splits it. */
     data class Note(
         val id: String, val date: Long, val origin: String, val kicker: String?, val headline: String, val body: String,
@@ -425,6 +467,7 @@ object CoreCoach {
     /** The Swift `AIProvider` raw value for a Kotlin provider. */
     internal fun providerId(provider: AiProvider): String = when (provider) {
         AiProvider.OPENAI -> "openAI"
+        AiProvider.CHATGPT -> "chatGPT"
         AiProvider.ANTHROPIC -> "anthropic"
         AiProvider.GEMINI -> "gemini"
         AiProvider.CUSTOM -> "custom"

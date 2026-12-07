@@ -185,6 +185,9 @@ targets:
         # re-sign), so this matters only for a SIGNED/sandboxed build (where the sandbox
         # otherwise blocks the Coach's request — #128). Data path stays network-free.
         com.apple.security.network.client: true
+        # Sign in with ChatGPT: a listener on 127.0.0.1 for the length of one sign-in, which OpenAI's open-source
+        # flow returns to. Loopback only (`ChatGPTLoginController`), never reachable from the network.
+        com.apple.security.network.server: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).noop.staging

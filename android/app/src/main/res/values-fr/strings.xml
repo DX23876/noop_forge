@@ -9058,4 +9058,17 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
         <item quantity="one">Quoi demander · %1$d idée</item>
         <item quantity="other">Quoi demander · %1$d idées</item>
     </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">Compte ChatGPT</string>
+    <string name="chatgpt_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="chatgpt_plan_note">Les réponses comptent dans les limites de ton abonnement ChatGPT. Tu peux plafonner ce que NOOP peut utiliser.</string>
+    <string name="chatgpt_manage_usage">Gérer l’utilisation</string>
+    <string name="chatgpt_sign_out">Se déconnecter</string>
+    <string name="chatgpt_intro">Utilise ton abonnement ChatGPT au lieu d’une clé API. Tu te connectes sur la page d’OpenAI, NOOP ne voit donc jamais ton mot de passe.</string>
+    <string name="chatgpt_continue">Continuer avec ChatGPT</string>
+    <string name="chatgpt_signing_in">Connexion…</string>
+    <string name="chatgpt_sign_in_failed">La connexion avec ChatGPT a échoué. Réessaie.</string>
+    <string name="chatgpt_welcome_title">Tu utilises ton abonnement ChatGPT</string>
+    <string name="chatgpt_welcome_message">Le coach fonctionne maintenant avec ton abonnement ChatGPT. Ses réponses comptent dans les limites de ton abonnement, et tu peux fixer un plafond pour NOOP dans Gérer l’utilisation.</string>
+    <string name="chatgpt_welcome_ok">Compris</string>
 </resources>

@@ -9059,4 +9059,17 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
         <item quantity="one">Qué preguntar · %1$d idea</item>
         <item quantity="other">Qué preguntar · %1$d ideas</item>
     </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">Cuenta de ChatGPT</string>
+    <string name="chatgpt_signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="chatgpt_plan_note">Las respuestas cuentan para los límites de tu plan de ChatGPT. Puedes limitar cuánto puede usar NOOP.</string>
+    <string name="chatgpt_manage_usage">Gestionar uso</string>
+    <string name="chatgpt_sign_out">Cerrar sesión</string>
+    <string name="chatgpt_intro">Usa tu plan de ChatGPT en lugar de una clave de API. Inicias sesión en la propia página de OpenAI, así que NOOP nunca ve tu contraseña.</string>
+    <string name="chatgpt_continue">Continuar con ChatGPT</string>
+    <string name="chatgpt_signing_in">Iniciando sesión…</string>
+    <string name="chatgpt_sign_in_failed">No se pudo iniciar sesión con ChatGPT. Inténtalo de nuevo.</string>
+    <string name="chatgpt_welcome_title">Estás usando tu plan de ChatGPT</string>
+    <string name="chatgpt_welcome_message">El coach ahora funciona con tu plan de ChatGPT. Sus respuestas cuentan para los límites de tu plan y puedes fijar un tope para NOOP en Gestionar uso.</string>
+    <string name="chatgpt_welcome_ok">Entendido</string>
 </resources>
