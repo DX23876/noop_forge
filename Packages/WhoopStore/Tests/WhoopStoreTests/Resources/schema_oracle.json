@@ -99,7 +99,8 @@
   "v95-food-classification",
   "v96-planned-day",
   "v97-removed-import",
-  "v98-journal-events"
+  "v98-journal-events",
+  "v99-journal-merge"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6466,6 +6467,12 @@
      "name": "updatedTs",
      "affinity": "INTEGER",
      "notNull": true,
+     "default": null
+    },
+    {
+     "name": "mergedInto",
+     "affinity": "TEXT",
+     "notNull": false,
      "default": null
     }
    ],

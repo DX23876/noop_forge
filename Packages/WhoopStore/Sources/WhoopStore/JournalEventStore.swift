@@ -108,12 +108,16 @@ public struct JournalBehaviourSetting: Equatable, Codable, Sendable, Identifiabl
     public var coachPrivate: Bool?
     /// "I always record this through Apple Health": a day with no measured value counts as no.
     public var autoMissingIsNo: Bool
+    /// The behaviour this one was merged into: its answers count there, its own rows stay as they are, so the
+    /// merge can be undone. A merged behaviour is archived as well.
+    public var mergedInto: String?
     public var updatedTs: Int
 
     public init(id: String, custom: Bool = false, nameOverride: String? = nil, category: String? = nil,
                 capturesJSON: String? = nil, unit: String? = nil, presetsJSON: String? = nil, askWhen: String? = nil,
                 active: Bool = true, section: String? = nil, sortIndex: Int? = nil, archived: Bool = false,
-                coachPrivate: Bool? = nil, autoMissingIsNo: Bool = false, updatedTs: Int) {
+                coachPrivate: Bool? = nil, autoMissingIsNo: Bool = false, mergedInto: String? = nil,
+                updatedTs: Int) {
         self.id = id
         self.custom = custom
         self.nameOverride = nameOverride
@@ -128,6 +132,7 @@ public struct JournalBehaviourSetting: Equatable, Codable, Sendable, Identifiabl
         self.archived = archived
         self.coachPrivate = coachPrivate
         self.autoMissingIsNo = autoMissingIsNo
+        self.mergedInto = mergedInto
         self.updatedTs = updatedTs
     }
 }
@@ -139,6 +144,9 @@ public struct JournalWordingDecision: Equatable, Codable, Sendable {
         case coach
         /// Carried over from the aliases the old journal kept in preferences.
         case adopted
+        /// The wearer released the wording from where the table or a decision put it: it is unsorted again,
+        /// whatever the built-in table says, until the wearer sorts it anew.
+        case released
     }
 
     /// The wording as `JournalRead.normalize` keys it.
@@ -294,12 +302,12 @@ extension WhoopStore {
                 try db.execute(sql: """
                     INSERT OR REPLACE INTO journalBehaviour
                       (id, custom, nameOverride, category, capturesJSON, unit, presetsJSON, askWhen, active, section,
-                       sortIndex, archived, coachPrivate, autoMissingIsNo, updatedTs)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       sortIndex, archived, coachPrivate, autoMissingIsNo, mergedInto, updatedTs)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, arguments: [s.id, s.custom ? 1 : 0, s.nameOverride, s.category, s.capturesJSON, s.unit,
                                      s.presetsJSON, s.askWhen, s.active ? 1 : 0, s.section, s.sortIndex,
                                      s.archived ? 1 : 0, s.coachPrivate.map { $0 ? 1 : 0 },
-                                     s.autoMissingIsNo ? 1 : 0, s.updatedTs])
+                                     s.autoMissingIsNo ? 1 : 0, s.mergedInto, s.updatedTs])
             }
         }
     }
@@ -312,7 +320,7 @@ extension WhoopStore {
             presetsJSON: row["presetsJSON"], askWhen: row["askWhen"], active: (row["active"] as Int) != 0,
             section: row["section"], sortIndex: row["sortIndex"], archived: (row["archived"] as Int) != 0,
             coachPrivate: coachPrivate.map { $0 != 0 }, autoMissingIsNo: (row["autoMissingIsNo"] as Int) != 0,
-            updatedTs: row["updatedTs"])
+            mergedInto: row["mergedInto"], updatedTs: row["updatedTs"])
     }
 
     // MARK: - Wording decisions

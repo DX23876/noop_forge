@@ -2376,6 +2376,13 @@ extension WhoopStore {
                 )
                 """)
         }
+        // Journal round two (decisions 2026-12-07): one behaviour merged into another keeps its rows and points at
+        // the survivor, so "Separate" undoes the merge without rewriting anything. Wearer input, one nullable
+        // column, nothing existing touched. Analysis migration required: no of its own; the merge changes what
+        // the next daily effects pass reads, which rides on AI-40.
+        migrator.registerMigration("v99-journal-merge") { db in
+            try db.execute(sql: "ALTER TABLE journalBehaviour ADD COLUMN mergedInto TEXT")
+        }
         return migrator
     }
 }

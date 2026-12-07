@@ -97,4 +97,21 @@ final class JournalInsightsTests: XCTestCase {
         XCTAssertEqual(week.totals.first, .init(behaviourId: "caffeine", days: 2, amount: 240, unit: "mg"))
         XCTAssertEqual(week.highlight?.behaviourId, "alcohol")
     }
+
+    func testImportAndCatalogueHintsComeFirstAndLeastDifferenceSortsTheQuestions() {
+        let hints = JournalInsights.hints([], dailyQuestionCount: 20, lastAnsweredDay: nil, today: "2026-12-07",
+                                          unsortedCount: 3, newInCatalogue: 12)
+        XCTAssertEqual(hints, [.unsorted(3), .newInCatalogue(12), .manyQuestions(20)])
+
+        func row(_ id: String, d: Double?, unchanged: Bool = false) -> BehaviourEffectRow {
+            BehaviourEffectRow(behaviourId: id, outcome: "recovery", kind: "occurrence", window: "all", lag: 0,
+                               nWith: 10, nWithout: 10, cohensD: d, stage: "tendency", shown: true,
+                               unchanged30: unchanged, computedDay: "2026-12-07")
+        }
+        let order = JournalInsights.leastDifferenceFirst(
+            ["alcohol", "sauna", "single", "reading", "outdoors"],
+            rows: [row("alcohol", d: -0.8), row("sauna", d: 0.1), row("single", d: nil, unchanged: true),
+                   row("outdoors", d: 0.3)])
+        XCTAssertEqual(order, ["single", "sauna", "outdoors", "alcohol", "reading"])
+    }
 }

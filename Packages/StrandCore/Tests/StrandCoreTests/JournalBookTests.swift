@@ -183,6 +183,103 @@ final class JournalBookTests: XCTestCase {
         XCTAssertEqual(resolver.resolve("Walked the dog?"), .behaviour("outdoors", nil))
     }
 
+    func testTidyUpSortsSeveralWordingsAtOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertJournal([
+            JournalEntry(day: "2026-12-01", question: "Walked the dog?", answeredYes: true, notes: nil),
+            JournalEntry(day: "2026-12-01", question: "Dog walk done?", answeredYes: true, notes: nil),
+            JournalEntry(day: "2026-12-01", question: "Watered plants?", answeredYes: true, notes: nil),
+            JournalEntry(day: "2026-12-01", question: "Fed the cat?", answeredYes: false, notes: nil),
+        ], deviceId: "my-whoop")
+        var obs = await JournalObservations.read(reader: reader(store), from: "2026-12-01", to: today)
+        XCTAssertEqual(JournalBook.unsorted(obs).count, 4)
+
+        try await JournalBook.decide(store: store, wordings: ["Watered plants?", "Fed the cat?"], behaviourId: nil)
+        let own = try await JournalBook.create(
+            store: store, own: .init(name: "Dog walk", category: "movement", captures: [], unit: nil, section: "daily",
+                                     askWhen: "morning"),
+            fromWordings: ["Walked the dog?", "Dog walk done?"], languageTag: "en")
+        obs = await JournalObservations.read(reader: reader(store), from: "2026-12-01", to: today)
+        XCTAssertTrue(JournalBook.unsorted(obs).isEmpty)
+        let walk = try XCTUnwrap(obs.first { $0.behaviourId == own })
+        XCTAssertEqual(walk.answer, true)
+        XCTAssertEqual(Set(walk.wordings), ["Walked the dog?", "Dog walk done?"], "both wordings fold into one answer")
+    }
+
+    func testReleasingAWordingSendsItBackToTheTidyUpEvenFromTheTable() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = try await store.upsertJournal([
+            JournalEntry(day: "2026-12-01", question: "Koffein konsumiert?", answeredYes: true, notes: nil),
+            JournalEntry(day: "2026-12-02", question: "Koffein konsumiert?", answeredYes: false, notes: nil),
+        ], deviceId: "my-whoop")
+        var obs = await JournalObservations.read(reader: reader(store), from: "2026-12-01", to: today)
+        let asked = JournalBook.askedAs(obs, resolver: JournalWordingResolver.latest)["caffeine"]
+        XCTAssertEqual(asked?.map(\.wording), ["Koffein konsumiert?"])
+        XCTAssertEqual(asked?.first?.origin, .table)
+        XCTAssertEqual(asked?.first?.answers, 2)
+
+        try await JournalBook.release(store: store, wording: "Koffein konsumiert?")
+        obs = await JournalObservations.read(reader: reader(store), from: "2026-12-01", to: today)
+        XCTAssertNil(obs.first { $0.behaviourId == "caffeine" }, "nothing counts as caffeine any more")
+        XCTAssertEqual(JournalBook.unsorted(obs).map(\.wording), ["Koffein konsumiert?"])
+        XCTAssertNil(JournalBook.askedAs(obs, resolver: JournalWordingResolver.latest)["caffeine"])
+
+        try await JournalBook.decide(store: store, wording: "Koffein konsumiert?", behaviourId: "caffeine")
+        obs = await JournalObservations.read(reader: reader(store), from: "2026-12-01", to: today)
+        XCTAssertEqual(JournalBook.askedAs(obs, resolver: JournalWordingResolver.latest)["caffeine"]?.first?.origin, .user)
+    }
+
+    func testMergingCountsAnswersUnderTheSurvivorAndSplittingUndoesIt() async throws {
+        let store = try await WhoopStore.inMemory()
+        let coffee = try await JournalBook.create(
+            store: store, own: .init(name: "Coffee cups", category: "drinks", captures: ["amount"], unit: "mg",
+                                     section: "daily", askWhen: "morning"), languageTag: "en")
+        let at = Date(timeIntervalSince1970: 1_764_576_000) // 2025-12-01, mid-morning in most zones
+        let day = StoreReader.localDayKey(at)
+        try await JournalBook.answer(store: store, day: day, id: coffee, answer: true, amount: 80, unit: "mg")
+        try await JournalBook.answer(store: store, day: day, id: "caffeine", answer: true, amount: 100, unit: "mg")
+
+        try await JournalBook.merge(store: store, coffee, into: "caffeine")
+        var obs = await JournalObservations.read(reader: reader(store), from: day, to: day)
+        XCTAssertNil(obs.first { $0.behaviourId == coffee })
+        XCTAssertEqual(obs.first { $0.behaviourId == "caffeine" }?.amount, 180, "own intakes add up")
+        var entries = JournalBook.entries(settings: try await store.journalBehaviourSettings(), recentlyAnswered: [],
+                                          languageTag: "en")
+        let merged = try XCTUnwrap(entries.first { $0.id == coffee })
+        XCTAssertTrue(merged.archived)
+        XCTAssertEqual(merged.mergedInto, "caffeine")
+
+        // A merge into the merged entry itself is refused instead of making a loop.
+        try await JournalBook.merge(store: store, "caffeine", into: coffee)
+        let caffeineSetting = try await store.journalBehaviourSettings().first { $0.id == "caffeine" }
+        XCTAssertNil(caffeineSetting?.mergedInto)
+
+        try await JournalBook.split(store: store, coffee)
+        obs = await JournalObservations.read(reader: reader(store), from: day, to: day)
+        XCTAssertEqual(obs.first { $0.behaviourId == coffee }?.amount, 80)
+        XCTAssertEqual(obs.first { $0.behaviourId == "caffeine" }?.amount, 100)
+        entries = JournalBook.entries(settings: try await store.journalBehaviourSettings(), recentlyAnswered: [],
+                                      languageTag: "en")
+        XCTAssertEqual(entries.first { $0.id == coffee }?.archived, false)
+        XCTAssertEqual(entries.first { $0.id == coffee }?.active, true)
+    }
+
+    func testNewInCatalogueShowsOnceForAnExistingWearerOnly() async throws {
+        let fresh = try await WhoopStore.inMemory()
+        var n = await JournalBook.newInCatalogueCount(store: fresh, settings: [], answered: [])
+        XCTAssertEqual(n, 0, "a new wearer starts on the current catalogue")
+        n = await JournalBook.newInCatalogueCount(store: fresh, settings: [], answered: ["caffeine"])
+        XCTAssertEqual(n, 0, "and is not told later either")
+
+        let existing = try await WhoopStore.inMemory()
+        let settings = [JournalBehaviourSetting(id: "glycine", active: true, updatedTs: 1)]
+        n = await JournalBook.newInCatalogueCount(store: existing, settings: settings, answered: ["caffeine"])
+        XCTAssertEqual(n, JournalBehaviourCatalog.newInGeneration2.count - 1, "what is already on is not offered")
+        try await JournalBook.catalogueSeen(store: existing)
+        n = await JournalBook.newInCatalogueCount(store: existing, settings: settings, answered: ["caffeine"])
+        XCTAssertEqual(n, 0)
+    }
+
     func testTheMoodRatingKeepsTheMoodSeriesInStep() async throws {
         let store = try await WhoopStore.inMemory()
         let d = "2026-12-07"

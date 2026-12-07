@@ -243,6 +243,23 @@ public enum JournalBehaviourCatalog {
         "sleep_quality_felt", "muscle_soreness",
     ])
 
+    /// The catalogue's generation. A wearer who started on an older one sees "New in the catalogue" once.
+    public static let generation = 2
+
+    /// What generation 2 added that the wearer answers (the derived ones are worked out, never asked): the
+    /// entries a "New in the catalogue" hint offers to someone who started before (owner decision 2026-12-07).
+    public static let newInGeneration2: [String] = [
+        "fatty_fish", "takeout", "glycine", "l_theanine", "valerian", "iron", "sleep_medication",
+        "busy_late", "todo_list", "warm_bath", "bright_light_evening", "light_while_sleeping", "bedroom_warm",
+        "noisy_night", "sleep_mask", "pet_in_bed", "slept_elsewhere", "sleep_quality_felt",
+        "breathing", "strength_training", "massage", "muscle_soreness",
+        "vaccination", "pain", "allergy_symptoms", "tiredness", "headache", "migraine",
+        "went_to_bed_upset", "worried_in_bed", "work_pressure",
+        "jet_lag", "high_altitude", "day_off", "night_shift",
+        "period", "period_pain", "pms_symptoms", "hormonal_contraception", "hot_flushes",
+        "nicotine", "cannabis",
+    ]
+
     /// Single behaviours kept off the coach by default although their category is not.
     public static let coachPrivateIds: Set<String> = ["cannabis"]
 

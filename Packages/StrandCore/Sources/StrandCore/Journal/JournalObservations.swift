@@ -111,13 +111,80 @@ public struct JournalWordingResolver: Sendable {
     private static let latestLock = NSLock()
     nonisolated(unsafe) private static var latestValue = JournalWordingResolver(decisions: [])
 
-    public init(decisions: [JournalWordingDecision]) {
+    /// Behaviours merged into another, to the one they were merged into.
+    private let merges: [String: String]
+
+    public init(decisions: [JournalWordingDecision], merges: [String: String] = [:]) {
         self.decisions = Dictionary(decisions.map { ($0.wordingNorm, $0) }, uniquingKeysWith: { _, last in last })
+        self.merges = merges
+    }
+
+    /// The wearer's decisions and merges as the store holds them.
+    public static func load(store: WhoopStore) async -> JournalWordingResolver {
+        let settings = (try? await store.journalBehaviourSettings()) ?? []
+        return JournalWordingResolver(decisions: (try? await store.journalWordingDecisions()) ?? [],
+                                      merges: mergeMap(settings))
+    }
+
+    /// The merge links of the wearer's settings.
+    public static func mergeMap(_ settings: [JournalBehaviourSetting]) -> [String: String] {
+        Dictionary(settings.compactMap { s in s.mergedInto.map { (s.id, $0) } }, uniquingKeysWith: { a, _ in a })
+    }
+
+    /// The behaviour an id counts under: itself, or the end of its merge chain. A loop stops where it closes.
+    public func survivor(_ id: String) -> String {
+        var current = id
+        var seen: Set<String> = [id]
+        while let next = merges[current], seen.insert(next).inserted { current = next }
+        return current
+    }
+
+    /// Ids merged (directly or through a chain) into `id`.
+    public func merged(into id: String) -> [String] {
+        merges.keys.filter { $0 != id && survivor($0) == id }.sorted()
     }
 
     public func resolve(_ wording: String) -> JournalWordingResolution {
+        switch place(wording) {
+        case .behaviour(let id, let qualifier): return .behaviour(survivor(id), qualifier)
+        case let other: return other
+        }
+    }
+
+    /// Where a wording points before merges, and who put it there.
+    public enum Origin: String, Codable, Sendable {
+        /// The built-in table of export wordings.
+        case table
+        /// The wording is a catalogue name in some language.
+        case name
+        case user
+        case coach
+        case adopted
+    }
+
+    /// Who sorted a wording, nil while it is unsorted or released.
+    public func origin(of wording: String) -> Origin? {
+        if let decision = decisions[JournalRead.normalize(wording)] {
+            switch decision.origin {
+            case .user: return .user
+            case .coach: return .coach
+            case .adopted: return .adopted
+            case .released: return nil
+            }
+        }
+        if JournalWordingTable.target(for: wording) != nil { return .table }
+        if JournalBehaviourNames.id(forName: wording) != nil { return .name }
+        return nil
+    }
+
+    /// Where a wording points before merges.
+    public func unmergedPlace(_ wording: String) -> JournalWordingResolution { place(wording) }
+
+    private func place(_ wording: String) -> JournalWordingResolution {
         let key = JournalRead.normalize(wording)
         if let decision = decisions[key] {
+            // Released: unsorted again, whatever the table says.
+            if decision.origin == .released { return .unknown }
             guard let id = decision.behaviourId else { return .ignored }
             return .behaviour(id, decision.qualifier.flatMap(JournalQualifier.init(rawValue:)))
         }
@@ -190,7 +257,11 @@ public enum JournalObservations {
                              range: (from: String, to: String)? = nil) -> [JournalObservation] {
         let legacy = legacyAnswers(imported: imported, native: native, resolver: resolver)
         var eventsByKey: [String: [JournalEvent]] = [:]
-        for event in events { eventsByKey[bucket(event.day, event.behaviourId), default: []].append(event) }
+        for var event in events {
+            // A merged behaviour's events count under the survivor; its own rows keep their id, so a split restores it.
+            event.behaviourId = resolver.survivor(event.behaviourId)
+            eventsByKey[bucket(event.day, event.behaviourId), default: []].append(event)
+        }
 
         var out: [String: JournalObservation] = [:]
         for key in Set(legacy.keys).union(eventsByKey.keys) {
@@ -497,8 +568,7 @@ public enum JournalObservations {
         }
         let native = (try? await reader.store.journalEntries(deviceId: JournalRead.nativeSource, from: from, to: to)) ?? []
         let events = (try? await reader.store.journalEvents(from: from, to: to)) ?? []
-        let decisions = (try? await reader.store.journalWordingDecisions()) ?? []
-        let resolver = JournalWordingResolver(decisions: decisions)
+        let resolver = await JournalWordingResolver.load(store: reader.store)
         JournalWordingResolver.remember(resolver)
         return build(imported: imported, native: native, events: events,
                      resolver: resolver, sleepOnsetByDay: sleepOnsetByDay,

@@ -79,6 +79,10 @@ public enum JournalInsights {
         case manyQuestions(Int)
         /// Back after a pause; says nothing about the days missed.
         case welcomeBack
+        /// Imported questions nobody has sorted yet; stays until they are sorted.
+        case unsorted(Int)
+        /// The catalogue grew since the wearer started; shown once, offers the new entries.
+        case newInCatalogue(Int)
     }
 
     public static let manyQuestionsAbove = 15
@@ -89,11 +93,13 @@ public enum JournalInsights {
     /// The hints for the journal page, the general ones first, then at most `entryHintsShown` about single entries,
     /// then the unchanged ones as one line when there are several.
     public static func hints(_ rows: [BehaviourEffectRow], dailyQuestionCount: Int, lastAnsweredDay: String?,
-                             today: String) -> [Hint] {
+                             today: String, unsortedCount: Int = 0, newInCatalogue: Int = 0) -> [Hint] {
         var out: [Hint] = []
+        if unsortedCount > 0 { out.append(.unsorted(unsortedCount)) }
         if let last = lastAnsweredDay, daysBetween(last, today) > pauseDays {
             out.append(.welcomeBack)
         }
+        if newInCatalogue > 0 { out.append(.newInCatalogue(newInCatalogue)) }
         if dailyQuestionCount > manyQuestionsAbove { out.append(.manyQuestions(dailyQuestionCount)) }
         var seen = Set<String>()
         var entries: [Hint] = []
@@ -112,6 +118,25 @@ public enum JournalInsights {
         if unchanged.count == 1 { out.append(.unchanged(unchanged[0])) }
         if unchanged.count > 1 { out.append(.unchangedSeveral(unchanged.count)) }
         return out
+    }
+
+    /// The asked entries ordered by how little they show, for "too many questions": first those unchanged for
+    /// 30 days, then those whose largest difference on any outcome is smallest, then those with nothing measured
+    /// yet. The wearer turns off from the top.
+    public static func leastDifferenceFirst(_ ids: [String], rows: [BehaviourEffectRow]) -> [String] {
+        var unchanged = Set<String>()
+        var largest: [String: Double] = [:]
+        for row in rows where row.kind == "occurrence" {
+            if row.unchanged30 { unchanged.insert(row.behaviourId) }
+            guard let d = row.cohensD, d.isFinite else { continue }
+            largest[row.behaviourId] = max(largest[row.behaviourId] ?? 0, abs(d))
+        }
+        func rank(_ id: String) -> (Int, Double, String) {
+            if unchanged.contains(id) { return (0, 0, id) }
+            if let d = largest[id] { return (1, d, id) }
+            return (2, 0, id)
+        }
+        return ids.sorted { rank($0) < rank($1) }
     }
 
     static func daysBetween(_ a: String, _ b: String) -> Int {

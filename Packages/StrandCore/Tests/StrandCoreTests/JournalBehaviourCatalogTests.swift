@@ -180,4 +180,13 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertNil(JournalBehaviourNames.scaleStep("caffeine", step: 1, languageTag: "de"))
         XCTAssertEqual(JournalBehaviourNames.categoryName(.sleepEvening, languageTag: "de"), "Schlaf und Abend")
     }
+
+    func testTheNewEntriesOfGenerationTwoExistAndAreAsked() {
+        XCTAssertEqual(Set(JournalBehaviourCatalog.newInGeneration2).count, JournalBehaviourCatalog.newInGeneration2.count)
+        for id in JournalBehaviourCatalog.newInGeneration2 {
+            let def = JournalBehaviourCatalog.behaviour(id)
+            XCTAssertNotNil(def, id)
+            XCTAssertNotEqual(def?.kind, .derived, "\(id) is worked out, never offered")
+        }
+    }
 }
