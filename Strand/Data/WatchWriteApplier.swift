@@ -3,6 +3,7 @@ import Foundation
 import StrandCore
 import StrandUtterance
 import StrandWatchLink
+import WhoopStore
 
 /// Stores the wearer's watch entries through the phone's own write paths, each exactly once.
 ///
@@ -65,11 +66,7 @@ final class WatchWriteApplier {
         case .caffeine(_, let mg):
             CaffeineLogStore.shared.log(at: write.loggedAt, mg: mg)
         case .journal(let question, let yes, let value):
-            if let value {
-                await repo.saveJournalNumeric(day: write.day, question: question, value: value, notes: nil)
-            } else {
-                await repo.saveJournalAnswer(day: write.day, question: question, answeredYes: yes ?? false, notes: nil)
-            }
+            await Self.journal(id: question, yes: yes, value: value, day: write.day, repo: repo)
         case .mood(let value):
             await repo.saveMood(day: write.day, value: value)
         case .activityStatus(let id):
@@ -232,3 +229,23 @@ enum WatchUtteranceReader {
     }
 }
 #endif
+
+extension WatchWriteApplier {
+    /// A journal answer from the watch. Its id is the behaviour id the bundle listed (`JournalBook.dayPage`), written
+    /// through the journal book with the behaviour's own unit; an id the book does not know (a watch build from before
+    /// the journal book, which sent the question text) is stored as the old journal row, which the book folds in.
+    static func journal(id: String, yes: Bool?, value: Double?, day: String, repo: Repository) async {
+        guard let store = await repo.storeHandle() else { return }
+        let page = await JournalBook.dayPage(reader: repo.storeReader(store), day: day, today: day,
+                                             languageTag: JournalLanguage.tag)
+        if let entry = page.entries.first(where: { $0.id == id }) {
+            try? await JournalBook.answer(store: store, day: day, id: id, answer: value != nil || (yes ?? false),
+                                          amount: value, unit: value != nil ? entry.unit : nil, origin: .new)
+            repo.journalWritten(day: day)
+        } else if let value {
+            await repo.saveJournalNumeric(day: day, question: id, value: value, notes: nil)
+        } else {
+            await repo.saveJournalAnswer(day: day, question: id, answeredYes: yes ?? false, notes: nil)
+        }
+    }
+}

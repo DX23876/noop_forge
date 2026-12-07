@@ -3122,6 +3122,30 @@ final class Repository: ObservableObject {
                                          languageTag: Self.journalLanguageTag)
     }
 
+    /// One day's native answers (question → answeredYes) for the 13.1 morning sheet. A
+    /// targeted read: the merged list carries no deviceId, so it can't distinguish native rows.
+    func nativeJournalAnswers(day: String) async -> [String: Bool] {
+        guard let store = await ensureStore() else { return [:] }
+        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
+                                                    from: day, to: day)) ?? []
+        let answers = Dictionary(rows.map { ($0.question, $0.answeredYes) },
+                                 uniquingKeysWith: { _, last in last })
+        let aliases = journalAliases()
+        return JournalMerge.foldDay(answers, aliases: aliases.map, aliasOrder: aliases.order)
+    }
+
+    /// One day's native numeric values (question → value) for the 13.1 morning sheet's rating.
+    /// Only rows that carry a numericValue appear; a plain yes/no answer is absent.
+    func nativeJournalNumeric(day: String) async -> [String: Double] {
+        guard let store = await ensureStore() else { return [:] }
+        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
+                                                    from: day, to: day)) ?? []
+        var out: [String: Double] = [:]
+        for r in rows { if let v = r.numericValue { out[r.question] = v } }
+        let aliases = journalAliases()
+        return JournalMerge.foldDay(out, aliases: aliases.map, aliasOrder: aliases.order)
+    }
+
     /// Distinct local-day keys (yyyy-MM-dd) in the inclusive range [from, to] that carry at least one
     /// NATIVE journal entry (the "noop-journal" device id only — matching the Android widget's
     /// `repo.journal(JOURNAL_DEVICE_ID, from, to)`). Backs the #627 Today journal widget's completion

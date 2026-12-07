@@ -88,47 +88,36 @@ import kotlinx.coroutines.withContext
 // [ForgeMorningSheet.FRESH_HOURS], already shown, or when the wearer turned it off (Settings, next to the journal
 // reminder). Analysis migration required: no.
 
+/**
+ * "Last night" over the journal's morning sheet (`JournalMorningSheet`), as iOS's `ForgeLastNightHeader`: the night's
+ * span and how the wearer slept in three steps. The morning has one sheet (merge of main into 13.1, 2026-12-07); the
+ * questions the 13.1 sheet asked are the journal page's own. The rating is stored as before, the numeric journal entry
+ * `RATING_QUESTION` under the wake day, written on the tap.
+ */
 object ForgeMorningSheet {
-    /** Same keys and meaning as iOS (`forge.morningSheet.*`), in the shared preferences file. */
-    const val ENABLED_KEY = "forge.morningSheet.enabled"
-    /** The local day of the last night the sheet opened for. Keyed on the day rather than the wake second: a later
-     *  pass can move a night's end by minutes, and the sheet must not come back for the same morning. */
-    const val LAST_SHOWN_KEY = "forge.morningSheet.lastNightDay"
-    const val QUESTIONS_KEY = "forge.morningSheet.questions"
     /** The journal question the sleep rating is stored under. */
     const val RATING_QUESTION = "How did you sleep?"
-    /** A night that ended longer ago than this is no longer "last night" for the sheet. */
+    /** A night that ended longer ago than this is no longer "last night". */
     const val FRESH_HOURS = 14.0
-    /** The questions asked when the wearer has not chosen any: the starters about the evening before. */
-    val defaultQuestions = listOf("Did you drink any alcohol?", "Did you take magnesium?",
-                                  "Did you eat close to bedtime?", "Did you view a screen in bed?")
 
-    /** A night as the sheet asks about it; times in epoch seconds. */
+    /** A night as the header shows it; times in epoch seconds. */
     data class Night(val start: Long, val end: Long, val asleepMinutes: Double) {
         val id: Long get() = end
     }
 
-    fun enabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED_KEY, true)
-    fun setEnabled(context: Context, on: Boolean) { NoopPrefs.of(context).edit().putBoolean(ENABLED_KEY, on).apply() }
-
-    /** The night to ask about now, or null. Pure over its inputs so the gate can be tested. */
-    fun due(latest: Night?, now: Long, lastShownDay: String?, enabled: Boolean, zone: ZoneId = ZoneId.systemDefault()): Night? {
-        if (!enabled || latest == null || latest.asleepMinutes <= 0) return null
+    /** The night to show now, or null. Pure over its inputs so the gate can be tested. */
+    fun fresh(latest: Night?, now: Long, zone: ZoneId = ZoneId.systemDefault()): Night? {
+        if (latest == null || latest.asleepMinutes <= 0) return null
         val age = now - latest.end
-        if (age < 0 || age > FRESH_HOURS * 3_600 || dayOf(latest, zone) == lastShownDay) return null
+        if (age < 0 || age > FRESH_HOURS * 3_600) return null
         val endDay = Instant.ofEpochSecond(latest.end).atZone(zone).toLocalDate()
         if (endDay != Instant.ofEpochSecond(now).atZone(zone).toLocalDate()) return null
         return latest
     }
 
-    /** The local day a night ended on (`yyyy-MM-dd`), which the once-per-night mark keys on. */
+    /** The local day a night ended on (`yyyy-MM-dd`), the day the rating is stored under. */
     fun dayOf(night: Night, zone: ZoneId = ZoneId.systemDefault()): String =
         Instant.ofEpochSecond(night.end).atZone(zone).toLocalDate().toString()
-
-    fun chosenQuestions(raw: String): List<String> {
-        val list = raw.split("\n").filter { it.isNotEmpty() }
-        return list.ifEmpty { defaultQuestions }
-    }
 
     /** The newest night the core knows of, with its minutes asleep as the Today timeline counts them. */
     internal fun latestNight(now: Long): Night? {
@@ -141,154 +130,44 @@ object ForgeMorningSheet {
     }
 }
 
-/**
- * Presents the sheet from the app root when a night is due, on a data change and on every return to the app. It is
- * marked as shown the moment it opens: skipping counts as an answer, so it never comes back for that night.
- */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The night's span and the sleep rating, at the top of the journal's morning sheet. Nothing when no fresh night. */
 @Composable
-fun ForgeMorningSheetHost(viewModel: AppViewModel) {
+fun ForgeLastNightHeader() {
     val context = LocalContext.current
+    val repo = remember { (context.applicationContext as com.noop.NoopApplication).repository }
     val scope = rememberCoroutineScope()
-    val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-    var presented by remember { mutableStateOf<ForgeMorningSheet.Night?>(null) }
-    var resumes by remember { mutableIntStateOf(0) }
-    val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) resumes++ }
-        owner.lifecycle.addObserver(observer)
-        onDispose { owner.lifecycle.removeObserver(observer) }
-    }
-    LaunchedEffect(coreRevision, resumes) {
-        if (presented != null) return@LaunchedEffect
-        val prefs = NoopPrefs.of(context)
-        if (!ForgeMorningSheet.enabled(context)) return@LaunchedEffect
-        val now = System.currentTimeMillis() / 1000L
-        val latest = withContext(Dispatchers.IO) {
-            runCatching { CoreRead.open(context); ForgeMorningSheet.latestNight(now) }.getOrNull()
-        }
-        val due = ForgeMorningSheet.due(latest, now, prefs.getString(ForgeMorningSheet.LAST_SHOWN_KEY, null), true) ?: return@LaunchedEffect
-        prefs.edit().putString(ForgeMorningSheet.LAST_SHOWN_KEY, ForgeMorningSheet.dayOf(due)).apply()
-        presented = due
-    }
-    val night = presented ?: return
-    ModalBottomSheet(onDismissRequest = { presented = null },
-                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                     containerColor = Forge.colors.canvas) {
-        ForgeMorningSheetContent(night, viewModel, scope) { presented = null }
-    }
-}
-
-@Composable
-private fun ForgeMorningSheetContent(night: ForgeMorningSheet.Night, viewModel: AppViewModel, scope: CoroutineScope,
-                                     onDismiss: () -> Unit) {
-    val colors = Forge.colors
-    val context = LocalContext.current
-    val zone = remember { ZoneId.systemDefault() }
-    val day = remember(night) { Instant.ofEpochSecond(night.end).atZone(zone).toLocalDate().toString() }
-    val items = remember { resolveJournalItems(emptyList(), loadJournalCatalogItems(context)).filter { !it.kind.isNumeric } }
-    val answers = remember { mutableStateMapOf<String, Boolean>() }
+    var night by remember { mutableStateOf<ForgeMorningSheet.Night?>(null) }
     var rating by remember { mutableStateOf<Int?>(null) }
-    var choosing by remember { mutableStateOf(false) }
-    var questionsRaw by remember { mutableStateOf(NoopPrefs.of(context).getString(ForgeMorningSheet.QUESTIONS_KEY, "") ?: "") }
-
-    // What the wearer already answered for the wake day: yes and no rows, and the stored rating.
-    LaunchedEffect(day) {
-        val rows = withContext(Dispatchers.IO) { runCatching { viewModel.repo.journal(JOURNAL_DEVICE_ID, day, day) }.getOrDefault(emptyList()) }
-        rows.forEach { r ->
-            if (r.numericValue == null) answers[r.question] = r.answeredYes
-            else if (r.question == ForgeMorningSheet.RATING_QUESTION) rating = r.numericValue.roundToInt()
+    LaunchedEffect(Unit) {
+        val now = System.currentTimeMillis() / 1000L
+        val found = withContext(Dispatchers.IO) {
+            runCatching { CoreRead.open(context); ForgeMorningSheet.fresh(ForgeMorningSheet.latestNight(now), now) }.getOrNull()
         }
-    }
-
-    val chosen = ForgeMorningSheet.chosenQuestions(questionsRaw)
-    val byKey = items.associateBy { it.canonical }
-    val chosenItems = chosen.mapNotNull { byKey[it] }
-
-    fun setAnswer(q: String, value: Boolean) {
-        val selected = answers[q] == value
-        if (selected) answers.remove(q) else answers[q] = value
-        scope.launch(Dispatchers.IO) {
-            if (selected) viewModel.repo.deleteJournalEntry(JOURNAL_DEVICE_ID, day, q)
-            else {
-                viewModel.repo.upsertJournal(listOf(JournalEntry(JOURNAL_DEVICE_ID, day, q, value)))
-                JournalReminder.noteLogged(context, day)
+        if (found != null) {
+            val day = ForgeMorningSheet.dayOf(found)
+            rating = withContext(Dispatchers.IO) {
+                runCatching { repo.journal(JOURNAL_DEVICE_ID, day, day) }.getOrDefault(emptyList())
+                    .firstOrNull { it.question == ForgeMorningSheet.RATING_QUESTION }?.numericValue?.roundToInt()
             }
         }
+        night = found
     }
-
-    fun save() {
-        val r = rating
-        scope.launch(Dispatchers.IO) {
-            if (r != null) {
-                viewModel.repo.upsertJournal(listOf(JournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION,
-                                                                 answeredYes = true, numericValue = r.toDouble())))
-                JournalReminder.noteLogged(context, day)
-            } else {
-                viewModel.repo.deleteJournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION)
-            }
-        }
-        onDismiss()
-    }
-
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
-               .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Box(Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.forge_morning_skip), style = Forge.type.body, color = colors.textSecondary,
-                 textAlign = TextAlign.End,
-                 modifier = Modifier.align(Alignment.CenterEnd).clickable(role = Role.Button, onClick = onDismiss)
-                     .padding(vertical = ForgeMetrics.space2))
-        }
-        Text(stringResource(R.string.forge_morning_title), style = Forge.type.title1, color = colors.text,
-             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        MorningSpan(night)
-        MorningRatingCard(rating) { rating = if (rating == it) null else it }
-        if (choosing) {
-            ForgeCard(Modifier.fillMaxWidth()) {
-                val chosenSet = chosen.toSet()
-                items.forEach { item ->
-                    val on = item.canonical in chosenSet
-                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
-                            .clickable(role = Role.Checkbox) {
-                                val list = ForgeMorningSheet.chosenQuestions(questionsRaw).toMutableList()
-                                if (on) list.removeAll { it == item.canonical } else list.add(item.canonical)
-                                questionsRaw = list.joinToString("\n")
-                                NoopPrefs.of(context).edit().putString(ForgeMorningSheet.QUESTIONS_KEY, questionsRaw).apply()
-                            }
-                            .semantics { selected = on },
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(item.display, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                        Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
-                             tint = if (on) colors.accent else colors.textTertiary, modifier = Modifier.size(22.dp))
-                    }
+    val shown = night ?: return
+    val day = ForgeMorningSheet.dayOf(shown)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        MorningSpan(shown)
+        MorningRatingCard(rating) { picked ->
+            val value = if (rating == picked) null else picked
+            rating = value
+            scope.launch(Dispatchers.IO) {
+                if (value != null) {
+                    repo.upsertJournal(listOf(JournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION,
+                                                           answeredYes = true, numericValue = value.toDouble())))
+                    JournalReminder.noteLogged(context, day)
+                } else {
+                    repo.deleteJournalEntry(JOURNAL_DEVICE_ID, day, ForgeMorningSheet.RATING_QUESTION)
                 }
             }
-        } else {
-            chosenItems.forEach { item ->
-                ForgeCard(Modifier.fillMaxWidth(), contentPadding = ForgeMetrics.space3) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        JournalGroupIcon(item.group, lit = answers[item.canonical] != false)
-                        Text(item.display, style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text,
-                             modifier = Modifier.weight(1f))
-                        JournalAnswerButtons(answers[item.canonical], journalGroupTint(item.group)) { setAnswer(item.canonical, it) }
-                    }
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                .clickable(role = Role.Button) { choosing = !choosing },
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Icon(Icons.Rounded.Tune, contentDescription = null, tint = colors.text, modifier = Modifier.size(18.dp))
-            Text(stringResource(if (choosing) R.string.forge_morning_done_choosing else R.string.forge_morning_choose),
-                 style = Forge.type.body.copy(fontWeight = FontWeight.Medium), color = colors.text,
-                 modifier = Modifier.padding(start = 8.dp))
-        }
-        Box(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(50)).background(colors.accent)
-                .clickable(role = Role.Button) { save() },
-            contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.forge_morning_save), style = Forge.type.headline, color = colors.onAccent)
         }
     }
 }

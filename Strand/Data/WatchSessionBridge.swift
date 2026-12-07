@@ -46,7 +46,7 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     static let minPushInterval: TimeInterval = 5 * 60
     /// How often the training pack is rebuilt to look for a new revision, unless a push is forced.
     static let packCheckInterval: TimeInterval = 5 * 60
-    /// How long the imported journal wordings are reused before being read again.
+    /// How long today's journal page is reused before being read again (a write from the watch clears it).
     static let journalCacheInterval: TimeInterval = 30 * 60
     /// The watch lists at most this many journal questions.
     static let maxJournalQuestions = 40
@@ -66,7 +66,7 @@ final class WatchSessionBridge: NSObject, ObservableObject {
 
     private var packCheckedAt: Date?
     private var lastPack: WatchTrainingPackBuilder.Output?
-    private var journalCache: (at: Date, imported: [String])?
+    private var journalCache: (at: Date, page: JournalBook.DayPage)?
     private var mediaJob: Task<Void, Never>?
     private var lastMediaInputs: String?
     private var cancellables: Set<AnyCancellable> = []
@@ -548,32 +548,33 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         return WatchStateBundle.Caffeine(day: day, totalMg: total, activeMg: active, cutoff: cutoff, drinks: [])
     }
 
-    /// The wearer's journal questions as the logging card lists them, with today's answers.
+    /// The wearer's journal for today as the journal page lists it (`JournalBook.dayPage`), with today's answers.
+    /// The feeling scales stay on the phone: the watch has its own mood entry. An id is a behaviour id, which
+    /// `WatchWriteApplier` writes back through the journal book.
     private func journalQuestions(repo: Repository, today: String) async -> [WatchStateBundle.JournalQuestion] {
-        let items = await journalItems(repo: repo)
-        let answers = await repo.journalEntries(days: 2).filter { $0.day == today }
-        let byKey = Dictionary(answers.map { (JournalCatalogStore.norm($0.question), $0) },
-                               uniquingKeysWith: { _, last in last })
-        return items.prefix(Self.maxJournalQuestions).map { item -> WatchStateBundle.JournalQuestion in
-            let answer = byKey[JournalCatalogStore.norm(item.canonical)]
-            return WatchStateBundle.JournalQuestion(id: item.canonical, text: item.display, style: item.kind.isNumeric ? "numeric" : "yesNo",
-                         answeredYes: answer?.answeredYes, value: answer?.numericValue)
+        guard let page = await journalPage(repo: repo, day: today) else { return [] }
+        let entries = Dictionary(page.entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let rows = page.groups.flatMap(\.rows) + page.mostlySame
+        return rows.compactMap { row -> WatchStateBundle.JournalQuestion? in
+            guard let entry = entries[row.id], !entry.isFeeling, entry.active else { return nil }
+            let answered = row.state == "answered"
+            return WatchStateBundle.JournalQuestion(
+                id: row.id, text: entry.name, style: entry.captures.contains("amount") ? "numeric" : "yesNo",
+                answeredYes: answered ? row.answer : nil, value: answered ? row.amount : nil)
         }
+        .prefix(Self.maxJournalQuestions).map { $0 }
     }
 
-    /// The catalogue resolved over the imported wordings, which are read again at most every half hour.
-    private func journalItems(repo: Repository) async -> [JournalCatalogItem] {
-        let imported: [String]
-        if let cache = journalCache, Date().timeIntervalSince(cache.at) < Self.journalCacheInterval {
-            imported = cache.imported
-        } else {
-            var seen = Set<String>()
-            imported = await repo.importedJournalEntries(days: 400).map(\.question).filter { seen.insert($0).inserted }
-            journalCache = (Date(), imported)
+    /// Today's journal page, read again at most every `journalCacheInterval` unless a write cleared it.
+    private func journalPage(repo: Repository, day: String) async -> JournalBook.DayPage? {
+        if let cache = journalCache, cache.page.day == day, Date().timeIntervalSince(cache.at) < Self.journalCacheInterval {
+            return cache.page
         }
-        return JournalCatalogStore().resolvedItems(imported: imported)
-            .sorted { ($0.group == $1.group) ? $0.sortIndex < $1.sortIndex
-                : (JournalGroup.displayOrder.firstIndex(of: $0.group) ?? 0) < (JournalGroup.displayOrder.firstIndex(of: $1.group) ?? 0) }
+        guard let store = await repo.storeHandle() else { return nil }
+        let page = await JournalBook.dayPage(reader: repo.storeReader(store), day: day,
+                                             today: day, languageTag: JournalLanguage.tag)
+        journalCache = (Date(), page)
+        return page
     }
 
     /// HR max and zones from the profile's one resolver (`hrZoneSet`), resting HR from the anchor row the
@@ -760,6 +761,7 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                 }
                 continue
             }
+            if case .journal = write.kind { journalCache = nil }
             switch await applier.apply(write, repo: model.repo) {
             case .applied, .duplicate: ack.applied.append(write.id)
             case .rejected(let reason): ack.rejected.append(WatchAck.Rejection(id: write.id, reason: reason))
@@ -770,10 +772,9 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     }
 
     private func vocabulary(model: AppModel) async -> WatchUtteranceReader.Vocabulary {
-        let items = await journalItems(repo: model.repo)
+        let questions = await journalQuestions(repo: model.repo, today: Repository.localDayKey(Date()))
         let system = UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
-        let journal: [(id: String, display: String)] = items.prefix(Self.maxJournalQuestions)
-            .map { (id: $0.canonical, display: $0.display) }
+        let journal: [(id: String, display: String)] = questions.map { (id: $0.id, display: $0.text) }
         return WatchUtteranceReader.Vocabulary(journal: journal, weightUnit: system == .imperial ? "lb" : "kg")
     }
 

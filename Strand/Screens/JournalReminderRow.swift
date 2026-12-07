@@ -6,10 +6,6 @@ struct JournalReminderRow: View {
     @State private var isOn = JournalReminder.isEnabled
     @State private var denied = false
     @State private var time = Self.date(minutes: JournalReminder.minutes)
-    #if os(iOS)
-    /// The morning "Last night" sheet (`ForgeMorningSheet`), shown with the new design.
-    @AppStorage(ForgeMorningSheet.enabledKey) private var morningSheet = true
-    #endif
     @AppStorage(JournalMorning.enabledKey) private var morning = true
 
     var body: some View {
@@ -57,20 +53,6 @@ struct JournalReminderRow: View {
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
-            #if os(iOS)
-            if NoopVisualStyle.skin == .forge {
-                Toggle(isOn: $morningSheet) {
-                    Text("Ask about last night when you open NOOP")
-                        .font(StrandFont.body)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                }
-                .toggleStyle(.switch)
-                .appleInspiredTint("settings.controls")
-                Text("Once each morning, after a night was recorded.")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textSecondary)
-            }
-            #endif
         }
         // Settings and the journal page both show this switch; whichever opens later reads the stored state.
         .onAppear {

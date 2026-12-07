@@ -477,7 +477,6 @@ struct RootTabView: View {
         .activitySuggestionSheetHost(repo)
         .yesterdayCheckSheetHost()
         // "Last night": the morning journal sheet, once per night on the first open after waking.
-        .forgeMorningSheetHost()
         // Live Sessions: a full-screen cover (the guardian owns the display mid-session), presented from
         // the quick-action menu or a coach deep-link. Same helper the macOS Today row uses.
         .liveSessionCover(isPresented: $showLiveSession)

@@ -119,8 +119,6 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
     )
     val section = Forge.type.title2.copy(fontWeight = FontWeight.Bold)
     // The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var stacks by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(emptyList<com.noop.core.CoreJournal.Stack>()) }
     var appliedStack by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     androidx.compose.runtime.LaunchedEffect(Unit) {

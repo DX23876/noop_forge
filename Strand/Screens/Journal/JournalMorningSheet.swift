@@ -46,6 +46,10 @@ struct JournalMorningSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    #if os(iOS)
+                    // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
+                    ForgeLastNightHeader()
+                    #endif
                     Text("How was yesterday?")
                         .font(StrandFont.title2.weight(.semibold))
                         .foregroundStyle(StrandPalette.textPrimary)

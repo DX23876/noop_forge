@@ -50,14 +50,6 @@ internal fun JournalReminderRows() {
                 }
             }
         }
-        // As iOS (Settings, Journal): once each morning after a night was recorded, the "Last night" sheet.
-        var morning by remember { mutableStateOf(ForgeMorningSheet.enabled(context)) }
-        RowDivider()
-        ToggleRow(stringResource(R.string.forge_morning_setting_title), stringResource(R.string.forge_morning_setting_note),
-                  morning) { value ->
-            morning = value
-            ForgeMorningSheet.setEnabled(context, value)
-        }
         if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption,
                          color = ForgeTokens.Color.systemOrange.resolve())
     }
