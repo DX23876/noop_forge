@@ -54,7 +54,7 @@ final class AnalysisRecipeTests: XCTestCase {
     func testEveryBumpRunsTheSameRebuildInOrder() {
         XCTAssertEqual(AnalysisRecipe.RebuildStep.allCases,
                        [.legacyRepairs, .healthspanReset, .workoutPeaks, .dailyHistory, .weeklyScores, .stressProxy,
-                        .rhythmDays, .workoutHeartRate, .cardioLoad, .energyHistory, .publish])
+                        .rhythmDays, .workoutHeartRate, .cardioLoad, .energyHistory, .journalEffects, .publish])
     }
 
     /// An interrupted rebuild resumes at the step it was in, and only for the recipe it was working toward.
@@ -77,7 +77,9 @@ final class AnalysisRecipeTests: XCTestCase {
         let finished = AnalysisRecipe.rebuildPosition(target: 32, after: .publish)
         XCTAssertNil(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: finished))
         let afterEnergy = AnalysisRecipe.rebuildPosition(target: 32, after: .energyHistory)
-        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterEnergy), .publish)
+        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterEnergy), .journalEffects)
+        let afterJournal = AnalysisRecipe.rebuildPosition(target: 32, after: .journalEffects)
+        XCTAssertEqual(AnalysisRecipe.firstOwedStep(target: 32, storedPosition: afterJournal), .publish)
     }
 
     /// The repairs of stored inputs that older recipes shipped still run for a store that predates them;

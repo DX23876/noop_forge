@@ -339,6 +339,13 @@ public enum AnalysisRecipe {
     // AI-40 rides along because 13.1 has not been released; only testing builds carry it. The rebuild's
     // `.healthspanReset` step clears the AgeLess weeks and the daily pass banks every day with raw strap heart rate
     // again. A testing build that already ran AI-40 rebanks only the days its daily pass covers.
+    // AI-40 also carries (2026-12-07, fork, journal plan): the journal reads one answer per behaviour id
+    // (`JournalObservations`), so an imported wording in any language counts as the behaviour it names in goals,
+    // "What works for you", the body-signal notice and the coach, and a new derived table, `behaviourEffect`,
+    // holds what each behaviour does to the mornings after it (`JournalEffectEngine`). The rebuild's
+    // `.journalEffects` step fills the table over the whole journal after the daily step; the daily pass keeps it
+    // current. The old journal rows, the dose rows, the caffeine log and the mood rows stay as they were: the
+    // one-time adoption into journal events (`JournalAdoption`) is a repair of stored inputs with its own cursor.
     public static let currentVersion = 40
 
     /// The first recipe whose migration is the full rebuild. A store below it may still owe the legacy
@@ -371,6 +378,9 @@ public enum AnalysisRecipe {
         case cardioLoad
         /// The energy history over every day with raw strap data, at least the standard refresh window.
         case energyHistory
+        /// What each journal behaviour does to the mornings after it, over the whole journal
+        /// (`JournalEffectsPass`), after the daily step stored every day's scores it compares.
+        case journalEffects
         /// The screens' snapshot, refreshed before the recipe cursor moves.
         case publish
     }

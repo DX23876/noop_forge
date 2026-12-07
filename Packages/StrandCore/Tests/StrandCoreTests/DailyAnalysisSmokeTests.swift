@@ -323,7 +323,7 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         XCTAssertTrue(ok)
         XCTAssertEqual(services.cardioRecomputes, 0)
         XCTAssertTrue(services.energyRefreshDays.isEmpty)
-        XCTAssertEqual(services.refreshes, 1, "only the publish step ran")
+        XCTAssertEqual(services.refreshes, 1, "only the journal and publish steps ran")
         let recipe = try await store.cursor(AnalysisRecipe.cursor)
         XCTAssertEqual(recipe, target)
     }
