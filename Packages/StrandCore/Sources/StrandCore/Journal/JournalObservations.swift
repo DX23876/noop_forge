@@ -99,6 +99,18 @@ public enum JournalWordingResolution: Equatable, Sendable {
 public struct JournalWordingResolver: Sendable {
     private let decisions: [String: JournalWordingDecision]
 
+    /// The resolver of the latest store read (`JournalObservations.read`), for code that compares a stored
+    /// question without reading the store itself (a goal counting its habit). Starts with the table alone.
+    public static var latest: JournalWordingResolver {
+        latestLock.lock(); defer { latestLock.unlock() }
+        return latestValue
+    }
+    static func remember(_ resolver: JournalWordingResolver) {
+        latestLock.lock(); latestValue = resolver; latestLock.unlock()
+    }
+    private static let latestLock = NSLock()
+    nonisolated(unsafe) private static var latestValue = JournalWordingResolver(decisions: [])
+
     public init(decisions: [JournalWordingDecision]) {
         self.decisions = Dictionary(decisions.map { ($0.wordingNorm, $0) }, uniquingKeysWith: { _, last in last })
     }
@@ -453,8 +465,10 @@ public enum JournalObservations {
         let native = (try? await reader.store.journalEntries(deviceId: JournalRead.nativeSource, from: from, to: to)) ?? []
         let events = (try? await reader.store.journalEvents(from: from, to: to)) ?? []
         let decisions = (try? await reader.store.journalWordingDecisions()) ?? []
+        let resolver = JournalWordingResolver(decisions: decisions)
+        JournalWordingResolver.remember(resolver)
         return build(imported: imported, native: native, events: events,
-                     resolver: JournalWordingResolver(decisions: decisions), sleepOnsetByDay: sleepOnsetByDay,
+                     resolver: resolver, sleepOnsetByDay: sleepOnsetByDay,
                      autoMissingIsNo: autoMissingIsNo, range: (from, to))
     }
 }

@@ -237,7 +237,7 @@ public enum CoreFitness {
         let merged = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: from, to: today),
                                             computed: await reader.unionComputedDailyMetrics(from: from, to: today))
         let days = merged.map { WhatWorksFeed.Day(day: $0.day, recovery: $0.recovery, sleepMinutes: $0.totalSleepMin) }
-        let journal = await JournalRead.entries(reader: reader, from: from, to: today, aliases: [:], aliasOrder: [:])
+        let journal = await JournalAnswers.read(reader: reader, from: from, to: today)
             .filter(\.answeredYes).map { (day: $0.day, question: $0.question, notes: $0.notes) }
         let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 365 * 86_400, to: now + 86_400,
                                                         dismissedDetectedSpans: [])

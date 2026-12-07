@@ -284,3 +284,35 @@ final class JournalPrefillTests: XCTestCase {
         XCTAssertFalse(JournalPrefill.canFillIn(day: "2026-12-08", today: "2026-12-07"))
     }
 }
+
+final class JournalAnswersTests: XCTestCase {
+
+    func testRowsUseBehaviourKeysAndFeelingEnds() {
+        let obs = JournalObservations.build(
+            imported: [JournalEntry(day: "2026-12-01", question: "Alkohol konsumiert?", answeredYes: true, notes: nil),
+                       JournalEntry(day: "2026-12-01", question: "Unter Stress gestanden?", answeredYes: true, notes: nil),
+                       JournalEntry(day: "2026-12-01", question: "Walked the dog?", answeredYes: false, notes: nil)],
+            native: [], events: [], resolver: JournalWordingResolver(decisions: []))
+        let rows = JournalAnswers.entries(obs)
+        XCTAssertEqual(rows.map(\.question).sorted(), ["Walked the dog?", "alcohol", "tension.high"])
+        XCTAssertEqual(rows.first { $0.question == "tension.high" }?.answeredYes, true)
+    }
+
+    func testStoredQuestionsResolveToTheSameKey() {
+        let table = JournalWordingResolver(decisions: [])
+        XCTAssertEqual(JournalAnswers.key(forStored: "Did you feel stressed?", resolver: table), "tension.high")
+        XCTAssertEqual(JournalAnswers.key(forStored: "Magnesium eingenommen?", resolver: table), "magnesium")
+        XCTAssertEqual(JournalAnswers.key(forStored: "magnesium", resolver: table), "magnesium")
+        XCTAssertEqual(JournalAnswers.key(forStored: "mood.low", resolver: table), "mood.low")
+        XCTAssertEqual(JournalAnswers.key(forStored: "Walked the dog?", resolver: table), "Walked the dog?")
+        XCTAssertTrue(JournalAnswers.matches("magnesium", stored: "Did you take magnesium?"))
+    }
+
+    func testDisplayNames() {
+        XCTAssertEqual(JournalAnswers.displayName("caffeine", languageTag: "de"), "Koffein")
+        XCTAssertEqual(JournalAnswers.displayName("tension.high", languageTag: "de"), "Anspannung · Angespannt")
+        XCTAssertEqual(JournalAnswers.displayName("Walked the dog?", languageTag: "de"), "Walked the dog?")
+        let own = JournalBehaviourSetting(id: "custom.1", custom: true, nameOverride: "Gassi", updatedTs: 1)
+        XCTAssertEqual(JournalAnswers.displayName("custom.1", languageTag: "de", settings: ["custom.1": own]), "Gassi")
+    }
+}

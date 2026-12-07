@@ -12,6 +12,15 @@ final class WhatWorksFeedTests: XCTestCase {
         XCTAssertEqual(JournalCauseMatch.present(in: [(question: "Getrunken", notes: "noop.cause.alcohol")]), [.alcohol])
     }
 
+    /// Behaviour keys from the journal's one fold name their cause in every language.
+    func testJournalCausesMatchBehaviourKeys() {
+        XCTAssertEqual(JournalCauseMatch.present(in: [(question: "alcohol", notes: nil)]), [.alcohol])
+        XCTAssertEqual(JournalCauseMatch.present(in: [(question: "sick", notes: nil)]), [.sick])
+        XCTAssertEqual(JournalCauseMatch.present(in: [(question: "tension.high", notes: nil)]), [.stress])
+        XCTAssertEqual(JournalCauseMatch.present(in: [(question: "caffeine_late", notes: nil)]), [.caffeine])
+        XCTAssertEqual(JournalCauseMatch.present(in: [(question: "tension.low", notes: nil)]), [])
+    }
+
     func testAlcoholTheEveningBeforeLowersTheMorningAgainstItsOwnMonth() {
         // 120 mornings: Charge 60, except 20 lower the morning after each alcohol evening.
         var days: [WhatWorksFeed.Day] = []

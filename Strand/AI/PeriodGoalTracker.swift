@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import WhoopStore
 import StrandAnalytics
 
@@ -292,7 +293,7 @@ enum PeriodGoalTracker {
             case .habitDays:
                 guard !isFuture else { return 0 }
                 guard let key = goal.habitKey,
-                      let entry = (index.journalByDay[day] ?? []).first(where: { $0.question == key })
+                      let entry = (index.journalByDay[day] ?? []).first(where: { JournalAnswers.matches($0.question, stored: key) })
                 else { return nil }
                 let hit = entry.answeredYes == goal.habitWantsYes
                 if hit { counted.append(dayItem(day, 1)) }

@@ -8,7 +8,8 @@ import Foundation
 // Imported WHOOP questions have no key; they are read by whole English words, never by fragments ("ill" must not
 // match "still").
 //
-// Analysis migration required: no. The rule moved without changing what it finds.
+// Analysis migration required: no for the move. The behaviour keys (journal plan 2026-12-07) change what it finds
+// for imported answers in other languages: yes, carried by AI-41 with the journal's reader switch.
 
 public enum JournalCauseMatch: String, CaseIterable, Sendable {
     case sick, alcohol, travel, stress, hardWorkout, caffeine
@@ -28,12 +29,30 @@ public enum JournalCauseMatch: String, CaseIterable, Sendable {
         }
     }
 
+    /// Journal behaviour keys (StrandCore's catalogue ids and feeling ends, `JournalAnswers`) per cause. A key
+    /// names its cause in every language and wording, so an imported German "Alkohol konsumiert?" counts as
+    /// alcohol, which the English words below never could.
+    var behaviourKeys: Set<String> {
+        switch self {
+        case .sick: return ["sick"]
+        case .alcohol: return ["alcohol"]
+        case .travel: return ["travel"]
+        case .stress: return ["tension.high"]
+        case .hardWorkout: return []
+        case .caffeine: return ["caffeine", "caffeine_late"]
+        }
+    }
+
     /// The causes named by these yes-answers.
     public static func present(in answers: [(question: String, notes: String?)]) -> Set<JournalCauseMatch> {
         var found = Set<JournalCauseMatch>()
         for answer in answers {
             if let notes = answer.notes, let keyed = allCases.first(where: { notes.contains($0.key) }) {
                 found.insert(keyed)
+                continue
+            }
+            if let byKey = allCases.first(where: { $0.behaviourKeys.contains(answer.question) }) {
+                found.insert(byKey)
                 continue
             }
             let q = answer.question.lowercased()
