@@ -1,0 +1,142 @@
+import Foundation
+import StrandCore
+import WhoopStore
+
+/// The journal on Android (journal plan 2026-12-07, section H): every `journal.*` operation over the shared
+/// `JournalBook`, `JournalInsights` and stores, so the Compose screens lay out exactly what the iPhone shows and
+/// hold no journal rule of their own.
+enum CoreJournal {
+    struct HintWire: Encodable { var kind: String; var behaviourId: String?; var count: Int? }
+    struct LegacyItemWire: Decodable {
+        var canonical: String, displayName: String?, isNumeric: Bool, numericUnit: String?, group: String
+        var hidden: Bool, custom: Bool, aliases: [String]
+    }
+    struct LegacyCaffeineWire: Decodable { var id: String; var at: Int; var mg: Double?; var externalId: String? }
+    struct AdoptWire: Decodable { var catalog: [LegacyItemWire]; var caffeine: [LegacyCaffeineWire] }
+    struct StackWire: Decodable { var stack: JournalStack }
+    struct OwnWire: Decodable { var own: JournalBook.OwnEntry }
+
+    static func run(_ op: String, args: [String: Any], json: String, reader: StoreReader) async -> String {
+        let store = reader.store
+        func string(_ key: String) -> String? { args[key] as? String }
+        func double(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
+        func int(_ key: String) -> Int? { (args[key] as? NSNumber)?.intValue }
+        func bool(_ key: String) -> Bool? { (args[key] as? NSNumber)?.boolValue }
+        let lang = string("lang") ?? "en"
+        let today = string("today") ?? StoreReader.localDayKey(Date())
+        let day = string("day") ?? today
+        func page() async -> JournalBook.DayPage {
+            await JournalBook.dayPage(reader: reader, day: day, today: today, languageTag: lang)
+        }
+        func done(_ body: () async throws -> Void) async -> String {
+            do { try await body(); return CoreRead.json(["ok": true]) } catch { return #"{"error":"write"}"# }
+        }
+        switch op {
+        case "journal.page": return CoreRead.json(await page())
+        case "journal.entries":
+            return CoreRead.json(await JournalBook.entries(reader: reader, today: today, languageTag: lang))
+        case "journal.answer":
+            guard let id = string("id"), let answer = bool("answer") else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.answer(store: store, day: day, id: id, answer: answer, amount: double("amount"),
+                                             unit: string("unit"), minuteOfDay: int("minute"),
+                                             durationMinutes: double("duration"), scale: int("scale"),
+                                             origin: string("origin").flatMap(JournalEvent.Origin.init(rawValue:)) ?? .new)
+            }
+        case "journal.add":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.add(store: store, day: day, id: id, amount: double("amount"), unit: string("unit"),
+                                          minuteOfDay: int("minute"), durationMinutes: double("duration"))
+            }
+        case "journal.remove":
+            return await done { try await JournalBook.remove(store: store, eventIds: args["ids"] as? [String] ?? []) }
+        case "journal.events":
+            return CoreRead.json((try? await store.journalEvents(from: string("from") ?? day, to: string("to") ?? day,
+                                                                behaviourId: string("id"))) ?? [])
+        case "journal.confirmAll":
+            let p = await page()
+            return CoreRead.json(["count": (try? await JournalBook.confirmSuggestions(store: store, page: p)) ?? 0])
+        case "journal.restNo":
+            let p = await page()
+            return CoreRead.json(["count": (try? await JournalBook.restNo(store: store, page: p)) ?? 0])
+        case "journal.setting":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.updateSetting(store: store, id: id) { s in
+                    if let v = bool("active") { s.active = v }
+                    if let v = bool("archived") { s.archived = v }
+                    if let v = string("section") { s.section = v }
+                    if let v = string("askWhen") { s.askWhen = v }
+                    if let v = bool("coachPrivate") { s.coachPrivate = v }
+                    if let v = bool("autoMissingIsNo") { s.autoMissingIsNo = v }
+                    if let v = string("name") { s.nameOverride = v.isEmpty ? nil : v }
+                    if let v = int("sortIndex") { s.sortIndex = v }
+                }
+            }
+        case "journal.create":
+            guard let own = try? JSONDecoder().decode(OwnWire.self, from: Data(json.utf8)).own else { return #"{"error":"args"}"# }
+            guard let id = try? await JournalBook.create(store: store, own: own, languageTag: lang) else { return #"{"error":"write"}"# }
+            return CoreRead.json(["id": id])
+        case "journal.stacks": return CoreRead.json((try? await store.journalStacks()) ?? [])
+        case "journal.stackSave":
+            guard let stack = try? JSONDecoder().decode(StackWire.self, from: Data(json.utf8)).stack else { return #"{"error":"args"}"# }
+            return await done { try await store.upsertJournalStack(stack) }
+        case "journal.stackDelete":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done { try await store.deleteJournalStack(id: id) }
+        case "journal.stackApply":
+            guard let id = string("id"), let stack = (try? await store.journalStacks())?.first(where: { $0.id == id })
+            else { return #"{"error":"args"}"# }
+            return await done { try await JournalBook.apply(stack: stack, store: store, day: day, minuteOfDay: int("minute")) }
+        case "journal.unsorted":
+            return CoreRead.json(JournalBook.unsorted(await JournalObservations.read(reader: reader, from: "2000-01-01", to: today)))
+        case "journal.decide":
+            guard let wording = string("wording") else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.decide(store: store, wording: wording, behaviourId: string("behaviourId"),
+                                             qualifier: string("qualifier"))
+            }
+        case "journal.answers":
+            return CoreRead.json(await JournalAnswers.read(reader: reader, from: string("from") ?? day, to: string("to") ?? day))
+        case "journal.effects":
+            return CoreRead.json((try? await store.behaviourEffects(window: string("window") ?? "90")) ?? [])
+        case "journal.cards":
+            let rows = (try? await store.behaviourEffects(window: string("window") ?? "90")) ?? []
+            return CoreRead.json(JournalInsights.cards(rows, feelings: bool("feelings") ?? false))
+        case "journal.progress":
+            return CoreRead.json(JournalInsights.progress((try? await store.behaviourEffects(window: string("window") ?? "all")) ?? []))
+        case "journal.hints":
+            return CoreRead.json(await JournalBook.hints(reader: reader, page: await page(), today: today).map(wire))
+        case "journal.week":
+            return CoreRead.json(await JournalBook.week(reader: reader, to: string("to") ?? today))
+        case "journal.adopt":
+            guard let wire = try? JSONDecoder().decode(AdoptWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
+            let catalog = wire.catalog.map {
+                JournalAdoption.LegacyCatalogItem(canonical: $0.canonical, displayName: $0.displayName, isNumeric: $0.isNumeric,
+                                                  numericUnit: $0.numericUnit, group: $0.group, hidden: $0.hidden,
+                                                  custom: $0.custom, aliases: $0.aliases)
+            }
+            let caffeine = wire.caffeine.map {
+                JournalAdoption.LegacyCaffeineIntake(id: $0.id, at: Date(timeIntervalSince1970: TimeInterval($0.at)),
+                                                     mg: $0.mg, externalId: $0.externalId)
+            }
+            guard let report = try? await JournalAdoption.run(reader: reader, catalog: catalog, caffeine: caffeine)
+            else { return #"{"error":"write"}"# }
+            return CoreRead.json(["events": report.events, "decisions": report.decisions, "settings": report.settings,
+                                  "skipped": report.skipped ? 1 : 0])
+        default:
+            return #"{"error":"unknownOp"}"#
+        }
+    }
+
+    static func wire(_ hint: JournalInsights.Hint) -> HintWire {
+        switch hint {
+        case .weekdayPattern(let id): return HintWire(kind: "weekdayPattern", behaviourId: id)
+        case .mostlyCarried(let id): return HintWire(kind: "mostlyCarried", behaviourId: id)
+        case .unchanged(let id): return HintWire(kind: "unchanged", behaviourId: id)
+        case .manyQuestions(let n): return HintWire(kind: "manyQuestions", count: n)
+        case .welcomeBack: return HintWire(kind: "welcomeBack")
+        }
+    }
+}

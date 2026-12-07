@@ -20,7 +20,7 @@ public enum JournalInsights {
     /// The stored figure a card shows: the adjusted difference when there is one, else the plain one.
     public static func shownDelta(_ row: BehaviourEffectRow) -> Double? { row.adjustedDelta ?? row.delta }
 
-    public struct Cards: Equatable, Sendable {
+    public struct Cards: Codable, Equatable, Sendable {
         /// Behaviours that went with a better outcome, strongest first.
         public var helps: [BehaviourEffectRow]
         /// Behaviours that went with a worse outcome, strongest first.
@@ -42,7 +42,7 @@ public enum JournalInsights {
     }
 
     /// How far one behaviour is from its first insight.
-    public struct Progress: Equatable, Sendable {
+    public struct Progress: Codable, Equatable, Sendable {
         public let behaviourId: String
         /// `tendency` or `clear`.
         public let nextStage: String
@@ -111,14 +111,14 @@ public enum JournalInsights {
 
     // MARK: - Weekly look
 
-    public struct WeekTotal: Equatable, Sendable {
+    public struct WeekTotal: Codable, Equatable, Sendable {
         public let behaviourId: String
         public let days: Int
         public let amount: Double?
         public let unit: String?
     }
 
-    public struct WeekSummary: Equatable, Sendable {
+    public struct WeekSummary: Codable, Equatable, Sendable {
         public let from: String
         public let to: String
         public let daysAnswered: Int
