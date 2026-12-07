@@ -1075,14 +1075,14 @@ internal object JournalEffectText {
     }
 
     /** One sentence for one row, for example "Charge 8 lower the next morning on days with it". */
-    fun line(context: Context, effect: CoreJournal.Effect, name: (String) -> String): String {
+    fun line(context: Context, effect: CoreJournal.Effect, step: String? = null, name: (String) -> String): String {
         val higher = (effect.shownDelta ?: 0.0) > 0
         val what = outcome(context, effect.outcome, name)
         val size = amount(effect)
         val whenText = lag(context, effect.lag)
         return when (effect.kind) {
             "amount" -> {
-                val step = context.getString(if (effect.behaviourId == "caffeine") R.string.jb_step_100mg else R.string.jb_step_unit)
+                val step = step ?: context.getString(if (effect.behaviourId == "caffeine") R.string.jb_step_100mg else R.string.jb_step_unit)
                 context.getString(if (higher) R.string.jb_line_amount_higher else R.string.jb_line_amount_lower, what, size, whenText, step)
             }
             "timing" -> context.getString(if (higher) R.string.jb_line_late_higher else R.string.jb_line_late_lower, what, size, whenText)
@@ -1107,6 +1107,10 @@ internal object JournalEffectText {
         return context.getString(res, name, p.daysNeeded)
     }
 }
+
+/** The step an entry's amount is compared in, as the core wrote it for the entry. */
+internal fun journalStep(state: JournalBookState, key: String): String? =
+    state.entries[key]?.effectStep ?: state.entries[key.substringBefore('.')]?.effectStep
 
 /** An entry's name, or a stored key's (a feeling with its end, `mood.low`), as the page names it. */
 internal fun journalName(state: JournalBookState, key: String): String {
@@ -1151,11 +1155,11 @@ fun JournalEffectsSection(state: JournalBookState) {
         }
         if (cards.helps.isNotEmpty()) {
             EffectList(stringResource(if (feelings) R.string.jb_what_lifts_you else R.string.jb_what_helps_you), cards.helps,
-                Palette.chargeColor, name)
+                Palette.chargeColor, { journalStep(state, it) }, name)
         }
         if (cards.holdsBack.isNotEmpty()) {
             EffectList(stringResource(if (feelings) R.string.jb_what_weighs_on_you else R.string.jb_what_holds_you_back),
-                cards.holdsBack, Palette.effortColor, name)
+                cards.holdsBack, Palette.effortColor, { journalStep(state, it) }, name)
         }
         val lines = state.progress.take(4)
         if (lines.isNotEmpty()) {
@@ -1176,7 +1180,8 @@ fun JournalEffectsSection(state: JournalBookState) {
 }
 
 @Composable
-private fun EffectList(title: String, rows: List<CoreJournal.Effect>, color: Color, name: (String) -> String) {
+private fun EffectList(title: String, rows: List<CoreJournal.Effect>, color: Color, step: (String) -> String?,
+                       name: (String) -> String) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Overline(title)
@@ -1188,7 +1193,7 @@ private fun EffectList(title: String, rows: List<CoreJournal.Effect>, color: Col
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(name(row.behaviourId), style = NoopType.subhead, fontWeight = FontWeight.SemiBold,
                                 color = Palette.textPrimary)
-                            Text(JournalEffectText.line(context, row, name), style = NoopType.subhead, color = Palette.textSecondary)
+                            Text(JournalEffectText.line(context, row, step(row.behaviourId), name), style = NoopType.subhead, color = Palette.textSecondary)
                             Text(listOf(JournalEffectText.stage(context, row),
                                         context.getString(R.string.jb_days_with_without, row.nWith, row.nWithout)).joinToString(" · "),
                                 style = NoopType.footnote, color = Palette.textTertiary)
@@ -1214,7 +1219,7 @@ private fun WeekCard(state: JournalBookState, week: CoreJournal.Week) {
                 }
                 if (top.isNotEmpty()) Text(top.joinToString(" · "), style = NoopType.subhead, color = Palette.textSecondary)
                 week.highlight?.let { h ->
-                    Text(listOf(journalName(state, h.behaviourId), JournalEffectText.line(context, h) { journalName(state, it) })
+                    Text(listOf(journalName(state, h.behaviourId), JournalEffectText.line(context, h, journalStep(state, h.behaviourId)) { journalName(state, it) })
                             .joinToString(": "),
                         style = NoopType.subhead, color = Palette.textSecondary)
                 }

@@ -81,12 +81,12 @@ enum JournalEffectText {
     }
 
     /// One sentence for one row, for example "Charge 8 lower the next morning on days with it".
-    static func line(_ row: BehaviourEffectRow) -> String {
+    static func line(_ row: BehaviourEffectRow, step: String? = nil) -> String {
         let higher = (JournalInsights.shownDelta(row) ?? 0) > 0
         let what = outcome(row.outcome), size = amount(row), when = lag(row.lag)
         switch row.kind {
         case "amount":
-            let step = row.behaviourId == "caffeine" ? String(localized: "100 mg") : String(localized: "unit")
+            let step = step ?? JournalInsights.stepText(row.behaviourId, unit: nil, languageTag: JournalLanguage.tag)
             return higher ? String(localized: "\(what) \(size) higher \(when) for each \(step) more")
                           : String(localized: "\(what) \(size) lower \(when) for each \(step) more")
         case "timing":

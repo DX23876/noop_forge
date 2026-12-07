@@ -85,7 +85,14 @@ public enum JournalEffectsPass {
         if !deepShare.isEmpty { input.outcomes["deep_share"] = deepShare }
 
         var feelings: [String: [String: Double]] = [:]
+        var units: [String: String] = [:]
+        var minutesByKey: [String: [String: Double]] = [:]
         for o in observations {
+            if let unit = o.unit { units[o.behaviourId] = unit }
+            // A duration is stored as a start and an end, not as an amount: its minutes are the amount.
+            if o.answer == true, o.amount == nil, let minutes = o.durationMinutes, minutes > 0 {
+                minutesByKey[o.behaviourId, default: [:]][o.day] = minutes
+            }
             if JournalBehaviourCatalog.outcomeScales.contains(o.behaviourId), let scale = o.scale {
                 feelings[o.behaviourId, default: [:]][o.day] = Double(scale)
             }
@@ -102,8 +109,13 @@ public enum JournalEffectsPass {
 
         for entry in JournalAnswers.entries(observations) {
             input.answers[entry.question, default: [:]][entry.day] = entry.answeredYes
-            if entry.answeredYes, let amount = entry.numericValue, amount > 0 {
-                input.amounts[entry.question, default: [:]][entry.day] = amount / JournalInsights.amountStep(entry.question)
+            guard entry.answeredYes else { continue }
+            if let amount = entry.numericValue, amount > 0 {
+                input.amounts[entry.question, default: [:]][entry.day] =
+                    amount / JournalInsights.amountStep(entry.question, unit: units[entry.question])
+            } else if let minutes = minutesByKey[entry.question]?[entry.day] {
+                input.amounts[entry.question, default: [:]][entry.day] =
+                    minutes / JournalInsights.amountStep(entry.question, unit: JournalUnit.minutes.rawValue)
             }
         }
         for key in input.answers.keys {

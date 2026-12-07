@@ -20,6 +20,8 @@ object CoreJournal {
         val steps: List<Step>, val active: Boolean, val archived: Boolean, val coachPrivate: Boolean,
         val autoMissingIsNo: Boolean, val autoSources: List<String>, val derived: Boolean, val sortIndex: Int,
         val mergedInto: String? = null,
+        /** The step its amount is compared in, written with its unit ("200 mg", "10 min"), from the core. */
+        val effectStep: String? = null,
     ) {
         val mostlySame get() = section == "mostlySame"
     }
@@ -112,6 +114,7 @@ object CoreJournal {
         o.optJSONArray("steps").objects().map { Step(it.optInt("value"), it.optString("emoji"), it.optString("word")) },
         o.optBoolean("active"), o.optBoolean("archived"), o.optBoolean("coachPrivate"), o.optBoolean("autoMissingIsNo"),
         o.optJSONArray("autoSources").strings(), o.optBoolean("derived"), o.optInt("sortIndex"), o.text("mergedInto"),
+        o.text("effectStep"),
     )
     private fun row(o: JSONObject) = Row(
         o.optString("id"), o.optString("state"), o.flag("answer"), o.number("amount"), o.text("unit"), o.int("minuteOfDay"),

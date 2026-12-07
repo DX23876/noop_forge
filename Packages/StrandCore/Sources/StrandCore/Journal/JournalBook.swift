@@ -55,6 +55,8 @@ public enum JournalBook {
         public let sortIndex: Int
         /// The entry this one was merged into; it is archived meanwhile and "Separate" brings it back.
         public var mergedInto: String? = nil
+        /// The step its amount is compared in, written with its unit ("200 mg", "10 min"), for the effect lines.
+        public var effectStep: String? = nil
     }
 
     /// The catalogue plus the wearer's own behaviours. `recentlyAnswered` turns a catalogue behaviour on when the
@@ -108,6 +110,10 @@ public enum JournalBook {
                 active: s.active, archived: s.archived,
                 coachPrivate: s.coachPrivate ?? category.isCoachPrivateByDefault, autoMissingIsNo: s.autoMissingIsNo,
                 autoSources: [], derived: false, sortIndex: s.sortIndex ?? 10_000, mergedInto: s.mergedInto))
+        }
+        for i in out.indices where out[i].captures.contains("amount") || out[i].captures.contains("duration") {
+            let unit = out[i].unit ?? (out[i].captures.contains("duration") ? JournalUnit.minutes.rawValue : nil)
+            out[i].effectStep = JournalInsights.stepText(out[i].id, unit: unit, languageTag: languageTag)
         }
         rememberHabits(out)
         return out

@@ -146,8 +146,47 @@ public enum JournalInsights {
 
     // MARK: - Per-unit cards
 
-    /// The step one unit of an amount stands for in the effects: caffeine per 100 mg, everything else per unit as logged.
-    public static func amountStep(_ key: String) -> Double { key == "caffeine" ? 100 : 1 }
+    /// The step an amount is compared in, so a card reads in a step a person would take: caffeine per 100 mg, a
+    /// drink per drink, a supplement per its smallest usual dose, minutes per ten. Before, everything but caffeine
+    /// was per milligram or minute as logged, which wrote "Mood 0.02 higher for each unit more". An own entry, or a
+    /// catalogue entry without usual doses, takes the step of its unit; an amount without a unit stays per one.
+    public static func amountStep(_ key: String, unit: String? = nil) -> Double {
+        let def = JournalBehaviourCatalog.behaviour(key)
+        if key == "caffeine" { return 100 }
+        let resolved = def?.unit ?? unit.flatMap(JournalUnit.init(rawValue:))
+        switch resolved {
+        case .drinks?: return 1
+        case .minutes?: return 10
+        case let other?:
+            if let usual = def?.presets.map(\.amount).filter({ $0 > 0 }).min() { return usual }
+            switch other {
+            case .mg, .g: return 10
+            case .ug: return 100
+            case .iu: return 1000
+            case .ml: return 250
+            case .drinks, .minutes: return 1
+            }
+        case nil: return 1
+        }
+    }
+
+    /// The step written with its unit in the app's language ("200 mg", "10 min", "1 drink", "0,5 mg").
+    public static func stepText(_ key: String, unit: String?, languageTag: String) -> String {
+        let step = amountStep(key, unit: unit)
+        let number = stepNumber(step, languageTag: languageTag)
+        guard let resolved = JournalBehaviourCatalog.behaviour(key)?.unit ?? unit.flatMap(JournalUnit.init(rawValue:))
+        else { return number }
+        return number + " " + JournalBehaviourNames.unitName(resolved, count: step, languageTag: languageTag)
+    }
+
+    static func stepNumber(_ value: Double, languageTag: String) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: languageTag)
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = false
+        f.maximumFractionDigits = 2
+        return f.string(from: NSNumber(value: value)) ?? String(value)
+    }
 
     /// A stored per-unit row as the dose card's reading: alcohol per drink, caffeine per 100 mg. The curve is the
     /// stored slope over 0 to `DoseResponseEngine.maxCurveDose` steps; while the wearer's days weigh less than the
