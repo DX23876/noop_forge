@@ -327,6 +327,19 @@ struct ActivitySuggestionRow: View {
             Spacer(minLength: 8)
             switch suggestion.state {
             case .open:
+                // One tap clears a span that was no training (owner 2026-12-07), without opening the sheet.
+                Button {
+                    StrandHaptic.selection.play()
+                    Task { await center.answer(suggestion, .everyday, origin: .inbox) }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Not training"))
                 Button("Answer", action: onAnswer)
                     .buttonStyle(.bordered)
                     .font(StrandFont.subhead)
