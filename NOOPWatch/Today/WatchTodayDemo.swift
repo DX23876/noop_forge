@@ -32,7 +32,9 @@ enum WatchTodayDemo {
         case "today": return AnyView(wrap(WatchTodayView()))
         // The stack as a ring tap leaves it: Today with Rest pushed through the path.
         case "ringtap":
-            return AnyView(NavigationStack(path: .constant([TodayDetail.rest])) { WatchTodayView() }
+            return AnyView(NavigationStack(path: .constant([TodayDetail.rest])) {
+                WatchTodayView().navigationDestination(for: TodayDetail.self, destination: TodayDetailView.init)
+            }
                 .environment(WatchLink.shared)
                 .environment(WatchLiveHR()))
         case "charge": detail = .charge
@@ -49,7 +51,7 @@ enum WatchTodayDemo {
     }
 
     private static func wrap<V: View>(_ view: V) -> some View {
-        NavigationStack { view }
+        NavigationStack { view.navigationDestination(for: TodayDetail.self, destination: TodayDetailView.init) }
             .environment(WatchLink.shared)
             .environment(WatchLiveHR())
     }

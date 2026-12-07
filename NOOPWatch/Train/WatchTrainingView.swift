@@ -346,6 +346,9 @@ enum WatchTrainingDemo {
     }
 
     static func seedIfNeeded() {
+        // Simulator only, as the Today demo: on a real watch a Debug build wrote a demo pack before the
+        // phone had sent the wearer's own routines.
+        #if targetEnvironment(simulator)
         guard !FileManager.default.fileExists(atPath: packURL.path)
             || ProcessInfo.processInfo.environment["NOOP_DEMO_SCREEN"] != nil else { return }
         let content = Content.make()
@@ -353,6 +356,7 @@ enum WatchTrainingDemo {
                                                                    payload: content.pack.stamped()))
         else { return }
         try? data.write(to: packURL, options: .atomic)
+        #endif
     }
 
     static func view(for key: String) -> AnyView? {

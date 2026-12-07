@@ -5,8 +5,9 @@ import StrandWatchLink
 // MARK: - WatchTodayView — page 1 of the deck
 //
 // The day at a glance, Apple fitness style on the true black canvas: the three NOOP scores as concentric
-// rings (Charge outside, Effort, Rest inside) with their numbers and names beside them, the wrist's own
-// live heart rate, and how old the phone's numbers are. Below, one tile per thing the phone has data for;
+// glowing rings (Charge outside, Effort, Rest inside) with the wrist's own live pulse inside them and the
+// numbers and names beneath, over a glow in the Charge colour. No title and no "as of today" stamp: the
+// page is today by definition, and only an aged bundle says how old it is. Below, one tile per thing the phone has data for;
 // each opens its detail page. A tap on a ring opens that score.
 //
 // Honesty carries through from the phone: a calibrating, missing or aged-out score draws an empty track
@@ -29,6 +30,12 @@ struct WatchTodayView: View {
                     TodayEmptyState()
                 } else {
                     TodayHero(ctx: ctx, liveHR: liveHR, onSelect: open)
+                        // The light rides with the rings, so the tiles below scroll over plain black.
+                        .background(alignment: .top) {
+                            TodayGlow(color: ctx.glowColor)
+                                .frame(width: 320, height: 300)
+                                .offset(y: -70)
+                        }
                     if link.isWaitingForPhone { TodayWaitingLine() }
                     TodayTiles(ctx: ctx)
                 }
@@ -37,14 +44,12 @@ struct WatchTodayView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .watchCanvas()
-        .navigationTitle(Text("Today"))
-        .navigationDestination(for: TodayDetail.self, destination: TodayDetailView.init)
         .onAppear { liveHR.start() }
         .onDisappear { liveHR.stop() }
     }
 }
 
-// MARK: - Hero: rings, legend, live heart rate, age
+// MARK: - Hero: rings with the pulse inside, the three scores, a glow in the Charge colour
 
 struct TodayHero: View {
     let ctx: TodayContext
@@ -53,52 +58,78 @@ struct TodayHero: View {
 
     var body: some View {
         let scores = ctx.scores
-        // Activity-style: the rings centred where the round display is widest, the three numbers in a
-        // row beneath them, each opening its score, then the wrist's heart rate.
-        VStack(spacing: 8) {
-            TodayRings(scores: scores, onSelect: onSelect)
-                .frame(width: 108, height: 108)
-                .frame(maxWidth: .infinity)
-            HStack(spacing: 4) {
+        // Activity-style: the rings as large as the round display allows, the wrist's own pulse inside
+        // them, then the three numbers in a row, each opening its score. Fresh scores carry no stamp;
+        // only an aged bundle says how old it is.
+        VStack(spacing: 10) {
+            ZStack {
+                TodayRings(scores: scores, onSelect: onSelect)
+                TodayRingCenter(liveHR: liveHR)
+            }
+            .frame(width: 136, height: 136)
+            .frame(maxWidth: .infinity)
+            HStack(alignment: .top, spacing: 2) {
                 ForEach(scores) { score in
                     NavigationLink(value: score.detail) { TodayLegendRow(score: score) }
                         .buttonStyle(.plain)
                         .frame(maxWidth: .infinity)
                 }
             }
-            // Heart rate and the scores' age on two lines: side by side, a long localized heart-rate
-            // state ("HF nicht verfügbar") cut the age off.
-            VStack(spacing: 2) {
-                TodayLiveHeartRate(liveHR: liveHR)
-                // Fresh scores need no stamp; only an old bundle says how old it is.
-                if let snap = ctx.snapshot, snap.isStale(now: ctx.now) {
-                    Text(String(localized: "stale · \(snap.freshnessText(now: ctx.now))"))
-                        .font(ForgeWatchPalette.Font.caption)
-                        .foregroundStyle(ForgeWatchPalette.tertiaryText)
-                        .lineLimit(1)
-                        .watchDimmable()
-                }
+            if let snap = ctx.snapshot, snap.isStale(now: ctx.now) {
+                Text(String(localized: "stale · \(snap.freshnessText(now: ctx.now))"))
+                    .font(ForgeWatchPalette.Font.caption)
+                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
+                    .watchDimmable()
             }
-            .frame(maxWidth: .infinity)
         }
-        .padding(.bottom, 2)
+        .padding(.bottom, 6)
     }
 }
 
-/// The three scores as one Activity-style stack. A tap lands on the ring under the finger.
+/// The light behind the hero: the Charge colour falling off into the black, so the page opens in the
+/// colour of the morning's score. Gone in Always On, where only data stays lit.
+struct TodayGlow: View {
+    let color: Color
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+    var body: some View {
+        RadialGradient(colors: [color.opacity(isLuminanceReduced ? 0 : 0.38), color.opacity(0)],
+                       center: .center, startRadius: 4, endRadius: 150)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The three scores as one Activity-style stack, each ring over a track in its own colour, the fill
+/// glowing softly. A tap lands on the ring under the finger.
 struct TodayRings: View {
     let scores: [TodayScore]
     let onSelect: (TodayDetail) -> Void
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
-            let line = side * 0.11
-            let gap = side * 0.025
+            let line = TodayRings.line(side)
+            let gap = TodayRings.gap(side)
             ZStack {
                 ForEach(Array(scores.enumerated()), id: \.element.id) { index, score in
-                    WatchRing(fraction: score.fraction, color: score.color, lineWidth: line)
-                        .padding(CGFloat(index) * (line + gap))
+                    ZStack {
+                        Circle()
+                            .inset(by: line / 2)
+                            .stroke(score.color.opacity(0.22), lineWidth: line)
+                        if let fraction = score.fraction {
+                            Circle()
+                                .inset(by: line / 2)
+                                .trim(from: 0, to: max(0.001, min(1, fraction)))
+                                .stroke(score.color, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                                .shadow(color: score.color.opacity(isLuminanceReduced ? 0 : 0.6), radius: 5)
+                        }
+                    }
+                    .padding(CGFloat(index) * (line + gap))
                 }
             }
             .frame(width: side, height: side)
@@ -114,6 +145,40 @@ struct TodayRings: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityHidden(true)
+    }
+
+    /// Ring width and the gap between rings, from the stack's side, so the middle keeps room for the
+    /// pulse on every case size.
+    static func line(_ side: CGFloat) -> CGFloat { side * 0.085 }
+    static func gap(_ side: CGFloat) -> CGFloat { side * 0.02 }
+}
+
+/// The wrist's own pulse inside the rings: a heart beating at the measured rate over the number. A
+/// dash until the first sample lands; the heart alone, dimmed, when Health access was refused.
+struct TodayRingCenter: View {
+    let liveHR: WatchLiveHR
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+    var body: some View {
+        VStack(spacing: 0) {
+            WatchBeatingHeart(bpm: liveHR.denied ? nil : liveHR.bpm,
+                              color: liveHR.denied ? ForgeWatchPalette.tertiaryText : ForgeWatchPalette.heart)
+                .font(ForgeWatchPalette.Font.caption)
+            if !liveHR.denied {
+                Text(liveHR.bpm.map { "\($0)" } ?? "–")
+                    .font(ForgeWatchPalette.Font.value)
+                    .foregroundStyle(ForgeWatchPalette.primaryText)
+                    .contentTransition(.numericText())
+                    .animation(isLuminanceReduced ? nil : .snappy, value: liveHR.bpm)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: 52)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Heart rate"))
+        .accessibilityValue(liveHR.denied ? Text("HR unavailable")
+                                          : Text(liveHR.bpm.map { "\($0) bpm" } ?? "–"))
     }
 }
 
@@ -143,7 +208,7 @@ struct TodayLegendRow: View {
                 .font(ForgeWatchPalette.Font.caption)
                 .foregroundStyle(ForgeWatchPalette.secondaryText)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
                 .watchDimmable()
         }
         .frame(maxWidth: .infinity)
@@ -151,36 +216,6 @@ struct TodayLegendRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(score.label)
         .accessibilityValue(score.numberText ?? String(localized: "Needs more data"))
-    }
-}
-
-/// The wrist's own heart rate. "HR unavailable" when Health access was refused, a dash until the first
-/// sample lands.
-struct TodayLiveHeartRate: View {
-    let liveHR: WatchLiveHR
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
-            WatchBeatingHeart(bpm: liveHR.denied ? nil : liveHR.bpm)
-                .font(ForgeWatchPalette.Font.caption)
-            if liveHR.denied {
-                Text("HR unavailable")
-                    .font(ForgeWatchPalette.Font.caption)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
-            } else {
-                Text(liveHR.bpm.map { "\($0)" } ?? "–")
-                    .font(ForgeWatchPalette.Font.value)
-                    .foregroundStyle(ForgeWatchPalette.primaryText)
-                    .contentTransition(.numericText())
-                    .animation(isLuminanceReduced ? nil : .snappy, value: liveHR.bpm)
-                Text("bpm")
-                    .font(ForgeWatchPalette.Font.caption)
-                    .foregroundStyle(ForgeWatchPalette.tertiaryText)
-            }
-        }
-        .fixedSize()
-        .accessibilityElement(children: .combine)
     }
 }
 
