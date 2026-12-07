@@ -133,6 +133,25 @@ final class JournalEffectFormulaTests: XCTestCase {
         let belowTen = Double(rows.filter { $0.p! < 0.1 }.count) / Double(rows.count)
         XCTAssertEqual(belowTen, 0.10, accuracy: 0.035, "share of no-link pairs below p 0.1")
         XCTAssertLessThanOrEqual(rows.filter { $0.stage == "clear" }.count, 2)
+        // A tendency is corrected too, only more loosely than "clear": nearly nothing of the 400 is shown.
+        XCTAssertLessThanOrEqual(rows.filter(\.shown).count, 2, "no-link pairs shown as a tendency")
+    }
+
+    /// A real link on few days still shows as a first tendency once the correction lets it through.
+    func testARealLinkOnFewDaysShowsAsATendency() throws {
+        var draw = Draw(state: 9)
+        let ds = days(40)
+        var input = JournalEffectEngine.Input()
+        let answers = Dictionary(uniqueKeysWithValues: ds.enumerated().map { ($1, $0 % 5 == 0) })
+        input.answers["alcohol"] = answers
+        input.outcomes["hrv"] = Dictionary(uniqueKeysWithValues: ds.map { d in
+            (d, 70 + draw.gauss(0, 4) - (answers[shift(d, -1)] == true ? 9 : 0))
+        })
+        let rows = JournalEffectEngine.rows(input, window: "all", from: nil, today: ds.last!)
+        let row = try XCTUnwrap(rows.first { $0.kind == "occurrence" && $0.outcome == "hrv" })
+        XCTAssertEqual(row.stage, "tendency")
+        XCTAssertTrue(row.shown)
+        XCTAssertLessThan(row.delta ?? 0, -5)
     }
 
     /// A link two mornings later is found there, with its size and sign.

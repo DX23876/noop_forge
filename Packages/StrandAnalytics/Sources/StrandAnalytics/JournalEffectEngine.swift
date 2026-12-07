@@ -19,7 +19,9 @@ import WhoopStore
 // is one family for the Benjamini–Hochberg correction. Nothing here claims a cause: the rows say what went together.
 //
 // Stages: collecting below `tendencyPairs` days on the smaller side, a tendency from there, clear from `clearPairs`
-// once the corrected p-value passes `SignificanceRule.fdrQ`.
+// once the corrected p-value passes `SignificanceRule.fdrQ`. A tendency is shown only when its corrected p-value
+// passes the looser `tendencyQ` (owner, 2026-12-07): an uncorrected p below 0.1 had shown 37 of 400 pairs with no
+// link at all.
 //
 // Analysis migration required: yes. A new derived table; AI-40's rebuild fills it (`RebuildStep.journalEffects`).
 
@@ -27,6 +29,8 @@ public enum JournalEffectEngine {
 
     public static let tendencyPairs = 5
     public static let clearPairs = 10
+    /// The false-discovery rate a shown tendency is corrected at: looser than "clear", still a family's correction.
+    public static let tendencyQ = 0.25
     /// Yes-days with an amount needed for a per-unit estimate.
     public static let amountDays = 8
     /// Days of the wearer's that weigh as much as the prior in the per-unit estimate.
@@ -248,7 +252,7 @@ public enum JournalEffectEngine {
         }
         row.stage = "tendency"
         row.daysToNextStage = smaller < clearPairs ? clearPairs - smaller : nil
-        row.shown = (row.p ?? 1) < 0.1
+        row.shown = (row.q ?? 1) <= tendencyQ
     }
 
     // MARK: - Adjustment

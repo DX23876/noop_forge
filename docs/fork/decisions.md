@@ -2891,3 +2891,12 @@ All of it lands in this release: logic in the core first, then the iPhone screen
 
 **Analysis migration required: yes** — the amount rule above changes what stored rows read as; it rides on
 the unshipped recipe 40, so no further bump.
+
+## 2026-12-07 — A journal tendency is corrected too, only more loosely than "clear"
+
+Tests with planted links and with none (`JournalEffectFormulaTests`) showed that a first tendency, shown at an
+uncorrected p below 0.1, put 37 of 400 pairs with no link at all on the journal's cards; in the demo journal,
+magnesium (taken with no link) showed as a tendency to more energy. Owner decision: a tendency is shown only when its
+Benjamini–Hochberg corrected p-value passes `JournalEffectEngine.tendencyQ` (0.25), the same family correction as
+"clear" (0.10) but looser. With no link nothing of the 400 is shown; a real link on eight days against thirty-two is
+still shown as a tendency. Analysis migration required: yes, carried by the unshipped AI-40.

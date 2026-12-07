@@ -37,7 +37,7 @@ final class JournalDemoSeedTests: XCTestCase {
         XCTAssertLessThan(shown("alcohol", "hrv")?.delta ?? 0, 0, "drinks before the lower HRV mornings")
         XCTAssertGreaterThan(shown("sauna", "hrv")?.delta ?? 0, 0, "the sauna before the higher HRV mornings")
         XCTAssertNotNil(rows.first { $0.behaviourId == "caffeine_late" && $0.shown }, "a late cup before the worse nights")
-        XCTAssertNil(rows.first { $0.behaviourId == "magnesium" && $0.stage == "clear" }, "magnesium is taken with no link")
+        XCTAssertNil(rows.first { $0.behaviourId == "magnesium" && $0.shown }, "magnesium is taken with no link")
     }
 
     /// Today stays open, a journal that already holds events is left alone, and the asked set is switched on.
