@@ -2402,6 +2402,18 @@ extension WhoopStore {
             try db.execute(sql: "DROP TABLE workoutRecording")
             try db.execute(sql: "ALTER TABLE workoutRecording_new RENAME TO workoutRecording")
         }
+        // The phone's unlocks and locks (fork, 2026-12-07): a wearer using the phone is awake, which the strap
+        // cannot tell from lying still. Phone-side input of no strap, one new table, nothing existing touched.
+        // Analysis migration required: yes, carried by AI-40 (the sleep detector reads it as wake).
+        migrator.registerMigration("v100-phone-use-event") { db in
+            try db.execute(sql: """
+                CREATE TABLE phoneUseEvent (
+                  ts INTEGER NOT NULL,
+                  unlocked INTEGER NOT NULL,
+                  PRIMARY KEY (ts, unlocked)
+                )
+                """)
+        }
         return migrator
     }
 }
