@@ -109,6 +109,32 @@ public enum JournalInsights {
         return Calendar(identifier: .gregorian).dateComponents([.day], from: x, to: y).day ?? 0
     }
 
+    // MARK: - Coach
+
+    /// English outcome names for the coach.
+    static let coachOutcome: [String: String] = [
+        "recovery": "next-morning Charge", "hrv": "overnight HRV", "rhr": "resting heart rate",
+        "sleep_performance": "Rest score", "deep_share": "deep-sleep share", "mood": "mood", "energy": "energy",
+        "tension": "tension",
+    ]
+
+    /// Plain English sentences for the coach from the shown rows, strongest first. `name` gives each key's
+    /// English name; `allowed` filters keys the wearer keeps private. Never a cause, only what went together.
+    public static func coachLines(_ rows: [BehaviourEffectRow], name: (String) -> String, allowed: (String) -> Bool,
+                                  limit: Int) -> [String] {
+        let shown = rows.filter { $0.shown && $0.kind != "timing" && allowed($0.behaviourId) }
+            .sorted { (abs($0.cohensD ?? 0) + ($0.stage == "clear" ? 10 : 0)) > (abs($1.cohensD ?? 0) + ($1.stage == "clear" ? 10 : 0)) }
+        return shown.prefix(limit).compactMap { r in
+            guard let delta = shownDelta(r), let outcome = coachOutcome[r.outcome] else { return nil }
+            let unit = r.outcome == "hrv" ? " ms" : r.outcome == "rhr" ? " bpm" : ""
+            let size = String(format: "%.1f", abs(delta)) + unit
+            let direction = delta > 0 ? "higher" : "lower"
+            let per = r.kind == "amount" ? " per unit" : " on days with it"
+            let strength = r.stage == "clear" ? "clear" : "a first tendency"
+            return "\(name(r.behaviourId)): \(outcome) \(size) \(direction)\(per) (\(strength), \(r.nWith) days with, \(r.nWithout) without)."
+        }
+    }
+
     // MARK: - Weekly look
 
     public struct WeekTotal: Codable, Equatable, Sendable {

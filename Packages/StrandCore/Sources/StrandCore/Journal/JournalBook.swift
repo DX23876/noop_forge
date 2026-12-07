@@ -261,11 +261,12 @@ public enum JournalBook {
     /// 1440 lands after midnight; `origin` says how it was entered (typed, confirmed from yesterday, from data).
     public static func answer(store: WhoopStore, day: String, id: String, answer: Bool, amount: Double? = nil,
                               unit: String? = nil, minuteOfDay: Int? = nil, durationMinutes: Double? = nil,
-                              scale: Int? = nil, origin: JournalEvent.Origin = .new, now: Date = Date()) async throws {
+                              scale: Int? = nil, origin: JournalEvent.Origin = .new, note: String? = nil,
+                              now: Date = Date()) async throws {
         let existing = try await store.journalEvents(from: day, to: day, behaviourId: id)
             .filter { $0.source == JournalEvent.Source.manual }
         let event = makeEvent(day: day, id: id, answer: answer, amount: amount, unit: unit, minuteOfDay: minuteOfDay,
-                              durationMinutes: durationMinutes, scale: scale, origin: origin, now: now)
+                              durationMinutes: durationMinutes, scale: scale, origin: origin, now: now, note: note)
         try await store.deleteJournalEvents(ids: existing.map(\.id))
         try await store.upsertJournalEvents([event])
     }
@@ -301,6 +302,53 @@ public enum JournalBook {
     }
 
     static func intakeEventId(_ key: String) -> String { "intake:" + key }
+
+    /// An answer given by name (the coach's tool, a goal's question, an older screen): the name resolves to its
+    /// behaviour; a feeling end becomes a rating at that end; a name nobody knows becomes an own entry, so the
+    /// answer is never lost and counts under one key from then on.
+    public static func answer(store: WhoopStore, day: String, named name: String, answer: Bool, amount: Double? = nil,
+                              unit: String? = nil, note: String? = nil, now: Date = Date()) async throws {
+        let resolver = JournalWordingResolver(decisions: (try? await store.journalWordingDecisions()) ?? [])
+        let key = JournalAnswers.key(forStored: name, resolver: resolver)
+        if let dot = key.lastIndex(of: "."), let qualifier = JournalQualifier(rawValue: String(key[key.index(after: dot)...])),
+           JournalBehaviourCatalog.behaviour(String(key[..<dot]))?.isFeeling == true {
+            let scale = answer ? (qualifier == .high ? 4 : 2) : 3
+            try await self.answer(store: store, day: day, id: String(key[..<dot]), answer: true, scale: scale,
+                                  note: note, now: now)
+            return
+        }
+        var id = key
+        if JournalBehaviourCatalog.behaviour(key) == nil, !key.hasPrefix("custom."),
+           let byName = JournalBehaviourNames.id(forName: name) {
+            id = byName
+        } else if JournalBehaviourCatalog.behaviour(key) == nil, !key.hasPrefix("custom.") {
+            id = JournalAdoption.customId(for: name)
+            if try await store.journalBehaviourSettings().first(where: { $0.id == id }) == nil {
+                let captures: JournalCaptures = amount == nil ? [] : [.amount]
+                try await store.upsertJournalBehaviourSettings([
+                    JournalBehaviourSetting(id: id, custom: true, nameOverride: name, category: JournalBehaviourCategory.other.rawValue,
+                                            capturesJSON: String(captures.rawValue), unit: unit, active: true,
+                                            updatedTs: Int(now.timeIntervalSince1970)),
+                ])
+            }
+        }
+        try await self.answer(store: store, day: day, id: id, answer: answer, amount: amount, unit: unit, note: note,
+                              now: now)
+    }
+
+    /// Clears the wearer's answer for a name on a day.
+    public static func clear(store: WhoopStore, day: String, named name: String) async throws {
+        let resolver = JournalWordingResolver(decisions: (try? await store.journalWordingDecisions()) ?? [])
+        var id = JournalAnswers.key(forStored: name, resolver: resolver)
+        if let dot = id.lastIndex(of: "."), JournalBehaviourCatalog.behaviour(String(id[..<dot]))?.isFeeling == true {
+            id = String(id[..<dot])
+        } else if JournalBehaviourCatalog.behaviour(id) == nil, !id.hasPrefix("custom.") {
+            id = JournalBehaviourNames.id(forName: name) ?? JournalAdoption.customId(for: name)
+        }
+        let manual = try await store.journalEvents(from: day, to: day, behaviourId: id)
+            .filter { $0.source == JournalEvent.Source.manual }
+        try await store.deleteJournalEvents(ids: manual.map(\.id))
+    }
 
     /// Removes one entered event.
     public static func remove(store: WhoopStore, eventIds: [String]) async throws {
@@ -343,7 +391,8 @@ public enum JournalBook {
     }
 
     static func makeEvent(day: String, id: String, answer: Bool, amount: Double?, unit: String?, minuteOfDay: Int?,
-                          durationMinutes: Double?, scale: Int?, origin: JournalEvent.Origin, now: Date) -> JournalEvent {
+                          durationMinutes: Double?, scale: Int?, origin: JournalEvent.Origin, now: Date,
+                          note: String? = nil) -> JournalEvent {
         let midnight = StoreReader.localDay(fromKey: day).map { Int($0.timeIntervalSince1970) }
         var ts: Int?
         if let midnight, let minuteOfDay { ts = midnight + minuteOfDay * 60 }
@@ -352,7 +401,7 @@ public enum JournalBook {
         let stamp = Int(now.timeIntervalSince1970)
         return JournalEvent(behaviourId: id, day: day, ts: ts, endTs: endTs, amount: amount, unit: unit, scale: scale,
                             answer: answer, source: JournalEvent.Source.manual, prefillOrigin: origin,
-                            createdTs: stamp, updatedTs: stamp)
+                            note: note, createdTs: stamp, updatedTs: stamp)
     }
 
     // MARK: - Settings

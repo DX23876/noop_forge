@@ -33,6 +33,19 @@ public enum JournalBehaviourNames {
         behaviours[id].map { $0[column(forLanguageTag: languageTag)] }
     }
 
+    /// The behaviour a name stands for in any offered language, case and accents ignored (the coach's tool and
+    /// older screens answer by name).
+    public static func id(forName name: String) -> String? {
+        let folded = fold(name)
+        guard !folded.isEmpty else { return nil }
+        return behaviours.first { $0.value.contains { fold($0) == folded } }?.key
+    }
+
+    static func fold(_ s: String) -> String {
+        s.trimmingCharacters(in: .whitespacesAndNewlines)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+    }
+
     public static func categoryName(_ category: JournalBehaviourCategory, languageTag: String) -> String {
         categories[category.rawValue]?[column(forLanguageTag: languageTag)] ?? category.rawValue
     }

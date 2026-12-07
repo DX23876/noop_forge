@@ -29,6 +29,19 @@ final class JournalInsightsTests: XCTestCase {
         XCTAssertEqual(feelings.holdsBack.map(\.behaviourId), ["alcohol"])
     }
 
+    func testCoachLinesLeavePrivateEntriesOutAndPutClearFirst() {
+        let rows = [
+            row("magnesium", "hrv", delta: 4),
+            row("alcohol", "recovery", delta: -8, stage: "clear", d: 0.9),
+            row("pain_relief", "rhr", delta: 3),
+            row("sauna", "recovery", delta: 2, shown: false),
+        ]
+        let lines = JournalInsights.coachLines(rows, name: { $0 }, allowed: { $0 != "pain_relief" }, limit: 5)
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[0].hasPrefix("alcohol: next-morning Charge 8.0 lower"))
+        XCTAssertTrue(lines[1].contains("overnight HRV 4.0 ms higher"))
+    }
+
     func testProgressPrefersTheChargeComparison() {
         var a = row("alcohol", "hrv", delta: 0, shown: false, stage: "collecting")
         a.daysToNextStage = 1; a.needsSide = "with"

@@ -3085,9 +3085,47 @@ final class Repository: ObservableObject {
         let now = Date()
         let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
         let to = Self.dayString(now.addingTimeInterval(86_400))
-        let aliases = journalAliases()
-        return await JournalRead.entries(reader: storeReader(store), from: from, to: to,
-                                         aliases: aliases.map, aliasOrder: aliases.order)
+        // One answer per behaviour and day, keyed by its id in every language and wording (journal plan
+        // 2026-12-07); `journalName(_:)` names a key for a screen.
+        return await JournalAnswers.read(reader: storeReader(store), from: from, to: to)
+    }
+
+    /// The app's language for journal names.
+    nonisolated static var journalLanguageTag: String { Bundle.main.preferredLocalizations.first ?? "en" }
+
+    /// The shown name of a journal key (a behaviour id, a feeling end, an own entry or an unsorted wording).
+    func journalName(_ key: String) async -> String {
+        let settings = Dictionary(((try? await ensureStore()?.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return JournalAnswers.displayName(key, languageTag: Self.journalLanguageTag, settings: settings)
+    }
+
+    /// The journal for the coach: one row per behaviour and day named in English, so the model reads the same
+    /// words whatever the app's language. Entries the wearer keeps private from the coach (mood and medication
+    /// by default) are registered with `CoachSensitiveJournalPolicy`, which every coach path already asks.
+    func coachJournalEntries(days: Int = 4000) async -> [JournalEntry] {
+        let rows = await journalEntries(days: days)
+        let entries = await journalBookEntries()
+        let byId = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let settings = Dictionary(entries.map { ($0.id, JournalBehaviourSetting(id: $0.id, nameOverride: $0.custom ? $0.name : nil, active: true, updatedTs: 0)) },
+                                  uniquingKeysWith: { a, _ in a })
+        var privateNames = Set<String>()
+        let named = rows.map { row -> JournalEntry in
+            let name = JournalAnswers.displayName(row.question, languageTag: "en", settings: settings)
+            let base = row.question.split(separator: ".").first.map(String.init) ?? row.question
+            if byId[row.question]?.coachPrivate == true || byId[base]?.coachPrivate == true { privateNames.insert(name) }
+            return JournalEntry(day: row.day, question: name, answeredYes: row.answeredYes, notes: row.notes,
+                                numericValue: row.numericValue)
+        }
+        CoachSensitiveJournalPolicy.setPrivateLabels(privateNames)
+        return named
+    }
+
+    /// The journal's entries as the wearer has them, named in the app's language.
+    func journalBookEntries() async -> [JournalBook.Entry] {
+        guard let store = await ensureStore() else { return [] }
+        return await JournalBook.entries(reader: storeReader(store), today: Self.localDayKey(Date()),
+                                         languageTag: Self.journalLanguageTag)
     }
 
     /// Imported journal rows only (used by the logging card to adopt the export's exact question
@@ -3206,12 +3244,8 @@ final class Repository: ObservableObject {
     /// Write one native answer (day per the importer's wake-day convention).
     func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String? = nil) async {
         guard let store = await ensureStore() else { return }
-        // A merged-away wording is not somewhere new answers should land: write under the question the
-        // user actually sees. The old rows stay exactly where they are.
-        let question = JournalMerge.writeTarget(question, aliases: journalAliases().map)
-        _ = try? await store.upsertJournal(
-            [JournalEntry(day: day, question: question, answeredYes: answeredYes, notes: notes)],
-            deviceId: Self.journalDeviceId)
+        // A journal event under the behaviour the name stands for (journal plan 2026-12-07); the old rows stay.
+        try? await JournalBook.answer(store: store, day: day, named: question, answer: answeredYes, note: notes)
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
     }
@@ -3221,11 +3255,7 @@ final class Repository: ObservableObject {
     /// while the value is carried for dose-response. Day per the importer's wake-day convention.
     func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async {
         guard let store = await ensureStore() else { return }
-        let question = JournalMerge.writeTarget(question, aliases: journalAliases().map)
-        _ = try? await store.upsertJournal(
-            [JournalEntry(day: day, question: question, answeredYes: true, notes: notes,
-                          numericValue: value)],
-            deviceId: Self.journalDeviceId)
+        try? await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
     }
@@ -3255,6 +3285,7 @@ final class Repository: ObservableObject {
             _ = try? await store.deleteJournal(deviceId: Self.journalDeviceId, day: day,
                                                question: wording)
         }
+        try? await JournalBook.clear(store: store, day: day, named: question)
         scheduleJournalIndexRefresh()
     }
 

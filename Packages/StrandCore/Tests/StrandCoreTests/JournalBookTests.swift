@@ -106,4 +106,27 @@ final class JournalBookTests: XCTestCase {
         let resolver = await JournalAnswers.resolver(store: store)
         XCTAssertEqual(resolver.resolve("Walked the dog?"), .behaviour("outdoors", nil))
     }
+
+    func testAnswersByNameResolveFeelingsAndOwnEntries() async throws {
+        let store = try await WhoopStore.inMemory()
+        let d = "2026-12-07"
+        let wording = JournalWordingTable.entries.first { $0.target.behaviourId == "alcohol" }!.wording
+        try await JournalBook.answer(store: store, day: d, named: wording, answer: true, amount: 2)
+        try await JournalBook.answer(store: store, day: d, named: "tension.high", answer: true)
+        try await JournalBook.answer(store: store, day: d, named: "Walked the dog", answer: true)
+        try await JournalBook.answer(store: store, day: d, named: "sauna", answer: true)
+        let events = try await store.journalEvents(from: d, to: d)
+        XCTAssertEqual(events.first { $0.behaviourId == "alcohol" }?.amount, 2)
+        XCTAssertEqual(events.first { $0.behaviourId == "tension" }?.scale, 4)
+        XCTAssertTrue(events.contains { $0.behaviourId == "sauna" }, "a catalogue name in any language")
+        let own = JournalAdoption.customId(for: "Walked the dog")
+        XCTAssertTrue(events.contains { $0.behaviourId == own })
+        let settings = try await store.journalBehaviourSettings()
+        XCTAssertEqual(settings.first { $0.id == own }?.nameOverride, "Walked the dog")
+
+        try await JournalBook.clear(store: store, day: d, named: wording)
+        let left = try await store.journalEvents(from: d, to: d)
+        XCTAssertFalse(left.contains { $0.behaviourId == "alcohol" })
+        XCTAssertEqual(left.count, 3)
+    }
 }
