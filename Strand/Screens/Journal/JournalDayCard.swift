@@ -35,17 +35,15 @@ struct JournalDayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let page = model.page {
-                JournalCard(wash: StrandPalette.metricAmber) {
+                JournalCard {
                     header(page)
                     if !fixedDay { dayChoice }
                 }
                 hintCard
                 JournalCard { dayCheck(page) }
                 if !model.stacks.isEmpty { JournalCard { stackRow } }
-                ForEach(page.groups, id: \.category) { group in
-                    JournalCard { groupSection(group, page: page) }
-                }
-                if !page.mostlySame.isEmpty { JournalCard { mostlySame(page) } }
+                ForEach(page.groups, id: \.category) { group in groupSection(group, page: page) }
+                if !page.mostlySame.isEmpty { mostlySame(page) }
                 actions(page)
                 footer
             } else {
@@ -184,15 +182,16 @@ struct JournalDayCard: View {
         let entry = model.entries[row.id]
         let steps = entry?.steps ?? []
         let chosen = steps.first { $0.value == row.scale }
-        let tint = JournalTint.scale(row.id)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                JournalOverline(text: entry?.name ?? row.id)
+                Text(verbatim: entry?.name ?? row.id)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
                 Spacer()
                 if let chosen {
                     Text(verbatim: chosen.word)
                         .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(tint)
+                        .foregroundStyle(JournalTint.step(row.id, chosen.value))
                         .transition(.opacity)
                 }
             }
@@ -200,21 +199,20 @@ struct JournalDayCard: View {
                 ForEach(steps, id: \.value) { step in
                     let on = row.scale == step.value
                     let dim = row.scale != nil && !on
+                    let color = JournalTint.step(row.id, step.value)
+                    let shape = RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous)
                     Button {
                         Task {
                             if on { await model.clear(row.id) } else { await model.answer(row.id, yes: true, scale: step.value) }
                         }
                     } label: {
-                        JournalScaleGlyph(scale: row.id, step: step.value,
-                                          color: on ? StrandPalette.inkOnBright
-                                              : (dim ? StrandPalette.textTertiary : StrandPalette.textPrimary))
-                            .scaleEffect(on ? 1.08 : 1)
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(
-                                RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous)
-                                    .fill(on ? tint : style.fill)
-                            )
-                            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: on)
+                        JournalScaleGlyph(scale: row.id, step: step.value, color: color)
+                            .opacity(dim ? 0.4 : 1)
+                            .frame(maxWidth: .infinity, minHeight: 58)
+                            .background(shape.fill(color.opacity(on ? 0.24 : 0.08)))
+                            .overlay { if on { shape.strokeBorder(color.opacity(0.7), lineWidth: 1.2) } }
+                            .scaleEffect(on ? 1.04 : 1)
+                            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: on)
                     }
                     .buttonStyle(.plain)
                     .disabled(!canEdit)
@@ -277,26 +275,28 @@ struct JournalDayCard: View {
 
     private func groupSection(_ group: JournalBook.Group, page: JournalBook.DayPage) -> some View {
         let tint = JournalTint.category(group.category)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 8) {
             JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category), tint: tint)
+                .padding(.horizontal, 4)
+                .padding(.top, 10)
             tiles(group.rows, tint: tint, page: page)
         }
     }
 
     private func tiles(_ rows: [JournalBook.Row], tint: Color, page: JournalBook.DayPage) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        VStack(spacing: 8) {
             ForEach(rows) { row in
-                JournalTile(row: row, entry: model.entries[row.id], tint: tint, canEdit: page.canEdit,
-                            tap: { tap(row) },
-                            answer: { yes in answer(row, yes: yes) },
-                            clear: { Task { await model.clear(row.id) } },
-                            open: { editing = row })
+                JournalEntryRow(row: row, entry: model.entries[row.id], tint: tint, canEdit: page.canEdit,
+                                confirm: { tap(row) },
+                                answer: { yes in answer(row, yes: yes) },
+                                clear: { Task { await model.clear(row.id) } },
+                                open: { editing = row })
             }
         }
     }
 
-    /// One tap does the same on every tile: a suggestion is confirmed, anything else goes open, yes, no and back
-    /// to open. Amount, time and minutes are added through the tile's own plus, never by a tap that also answers.
+    /// Confirms a suggestion as it stands; on any other row steps open, yes, no and back to open (the row's
+    /// switch calls it only for a suggestion).
     private func tap(_ row: JournalBook.Row) {
         if row.state == "suggested" {
             Task { await model.answer(row.id, yes: row.answer ?? true, amount: row.amount, unit: row.unit,
@@ -490,15 +490,16 @@ struct JournalProgressRing: View {
     }
 }
 
-/// One entry as a tile, all of one size in a grid of two: its symbol on a square of the section's colour, its state
-/// in the corner, its name and one short line for amount, time or where a prefill came from. One tap answers on
-/// every tile; an entry that takes an amount, a time or minutes has its own plus for them.
-struct JournalTile: View {
+/// One entry as a row of its own: a soft round symbol in the section's colour, the name with a short line for
+/// amount, time or where a prefill came from, and a three-way switch for no, open and yes, so what a tap does is
+/// always visible. An entry that takes an amount, a time or minutes opens its details from the name.
+struct JournalEntryRow: View {
     let row: JournalBook.Row
     let entry: JournalBook.Entry?
     let tint: Color
     let canEdit: Bool
-    let tap: () -> Void
+    /// Confirms a suggestion as it stands.
+    let confirm: () -> Void
     let answer: (Bool) -> Void
     let clear: () -> Void
     let open: () -> Void
@@ -510,61 +511,61 @@ struct JournalTile: View {
     private var hasDetails: Bool { !(entry?.captures.isEmpty ?? true) }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous)
-        Button(action: tap) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top) {
+        let shape = RoundedRectangle(cornerRadius: style.cardRadius - 4, style: .continuous)
+        HStack(spacing: 12) {
+            Button(action: open) {
+                HStack(spacing: 12) {
                     icon
-                    Spacer(minLength: 4)
-                    badge
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 4) {
+                            Text(verbatim: entry?.name ?? row.id)
+                                .font(StrandFont.body.weight(.semibold))
+                                .foregroundStyle(isNo ? StrandPalette.textSecondary : StrandPalette.textPrimary)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                            if hasDetails && canEdit {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(.caption2, weight: .bold))
+                                    .foregroundStyle(StrandPalette.textTertiary)
+                            }
+                        }
+                        if let detail {
+                            Text(verbatim: detail)
+                                .font(StrandFont.footnote)
+                                .foregroundStyle(row.askStillTrue ? StrandPalette.accent : (isYes ? tint : StrandPalette.textSecondary))
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: entry?.name ?? row.id)
-                        .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(isNo ? StrandPalette.textTertiary : StrandPalette.textPrimary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: detail ?? stateWord ?? " ")
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(row.askStillTrue ? StrandPalette.accent
-                                         : (isYes ? tint : StrandPalette.textSecondary))
-                        .lineLimit(1)
-                        .padding(.trailing, hasDetails && canEdit ? 30 : 0)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // Not `disabled`: that would grey the name of every entry without details.
+            .allowsHitTesting(hasDetails && canEdit)
+            JournalAnswerSwitch(state: switchState, suggested: isSuggested, tint: tint) { choice in
+                switch choice {
+                case .no: isNo ? clear() : (isSuggested && row.answer == false ? confirm() : answer(false))
+                case .open: if row.state == "answered" { clear() }
+                case .yes: isYes ? clear() : (isSuggested && row.answer == true ? confirm() : answer(true))
                 }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 100, alignment: .topLeading)
-            .background(shape.fill(isYes ? tint.opacity(0.18) : style.fill.opacity(isNo ? 0.5 : 1)))
-            .overlay {
-                if isYes {
-                    shape.strokeBorder(tint.opacity(0.55), lineWidth: 1)
-                } else if isSuggested {
-                    shape.strokeBorder(tint.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
-                }
-            }
-            .contentShape(shape)
-            .animation(.easeInOut(duration: 0.18), value: row.state)
-            .animation(.easeInOut(duration: 0.18), value: row.answer)
+            .disabled(!canEdit)
         }
-        .buttonStyle(.plain)
-        .disabled(!canEdit)
-        .overlay(alignment: .bottomTrailing) {
-            if hasDetails && canEdit {
-                Button(action: open) {
-                    Image(systemName: "plus")
-                        .font(.system(.footnote, weight: .bold))
-                        .foregroundStyle(tint)
-                        .frame(width: 28, height: 28)
-                        .background(Circle().fill(tint.opacity(0.18)))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Details"))
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .frame(minHeight: 64)
+        .background {
+            ZStack {
+                shape.fill(style.card)
+                shape.fill(LinearGradient(colors: [tint.opacity(isYes ? 0.20 : 0.08), .clear],
+                                          startPoint: .leading, endPoint: .trailing))
             }
         }
+        .overlay { shape.strokeBorder(isYes ? tint.opacity(0.45) : style.edge, lineWidth: 1) }
+        .animation(.easeInOut(duration: 0.18), value: row.state)
+        .animation(.easeInOut(duration: 0.18), value: row.answer)
         .contextMenu {
             if canEdit {
                 Button { answer(true) } label: { Label("Yes", systemImage: "checkmark") }
@@ -573,41 +574,26 @@ struct JournalTile: View {
             }
             Button(action: open) { Label("Details", systemImage: "ellipsis.circle") }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: [entry?.name ?? row.id, stateWord, detail].compactMap { $0 }.joined(separator: ", ")))
-        .accessibilityAddTraits(isYes ? .isSelected : [])
     }
 
-    /// The entry's symbol on a square of its section's colour, grey once answered no.
+    private var switchState: JournalAnswerSwitch.Choice {
+        if row.state == "answered" || isSuggested {
+            if row.answer == true { return .yes }
+            if row.answer == false { return .no }
+        }
+        return .open
+    }
+
+    /// The entry's symbol in a soft circle of its section's colour.
     private var icon: some View {
         Image(systemName: entry?.symbol ?? "circle")
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Color.white)
-            .frame(width: 34, height: 34)
-            .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(isNo ? AnyShapeStyle(StrandPalette.textTertiary.opacity(0.35)) : AnyShapeStyle(tint.gradient))
-            )
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(isNo ? StrandPalette.textTertiary : tint)
+            .frame(width: 40, height: 40)
+            .background(Circle().fill((isNo ? StrandPalette.textTertiary : tint).opacity(0.18)))
             .accessibilityHidden(true)
-    }
-
-    /// Yes as a filled check, no as a cross, open as an empty ring to tap, a suggestion as a dashed ring.
-    @ViewBuilder private var badge: some View {
-        if isYes {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 22))
-                .foregroundStyle(tint)
-        } else if isNo {
-            Image(systemName: "xmark.circle")
-                .font(.system(size: 22))
-                .foregroundStyle(StrandPalette.textTertiary)
-        } else if isSuggested {
-            Circle().strokeBorder(tint, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-                .frame(width: 22, height: 22)
-        } else {
-            Circle().strokeBorder(StrandPalette.textTertiary.opacity(0.7), lineWidth: 1.5)
-                .frame(width: 22, height: 22)
-        }
     }
 
     private var stateWord: String? {
@@ -620,7 +606,7 @@ struct JournalTile: View {
     /// Amount, time and where a prefill came from, in one short line.
     private var detail: String? {
         if row.askStillTrue { return String(localized: "Still true?") }
-        if isNo { return String(localized: "No") }
+        if isNo { return nil }
         var parts: [String] = []
         if let amount = row.amount, row.answer != false {
             parts.append(JournalFormat.amount(amount, entry: entry, fallbackUnit: row.unit))
@@ -642,6 +628,15 @@ struct JournalTile: View {
 
 /// The journal's colours: one per feeling and one per category, so each section has its own and a row never does.
 enum JournalTint {
+    /// The colour of one step of a feeling scale, from a hard day (rose) over the middle (indigo) to a good one
+    /// (green); tension runs the other way, since high tension is the hard end.
+    static func step(_ scale: String, _ value: Int) -> Color {
+        let ramp = [StrandPalette.metricRose, StrandPalette.metricAmber, StrandPalette.restColor,
+                    StrandPalette.metricCyan, StrandPalette.chargeColor]
+        let i = max(0, min(4, value - 1))
+        return scale == "tension" ? ramp[4 - i] : ramp[i]
+    }
+
     static func scale(_ id: String) -> Color {
         switch id {
         case "mood": return StrandPalette.metricAmber

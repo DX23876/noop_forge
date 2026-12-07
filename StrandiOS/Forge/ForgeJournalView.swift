@@ -19,7 +19,8 @@ struct ForgeJournalView: View {
 
     /// Today's glass card and fill, so the journal's cards are Today's cards.
     static func style(opacity: Double) -> JournalStyle {
-        JournalStyle(card: ForgeColor.card.opacity(opacity), fill: ForgeColor.fill, cardRadius: 22, tileRadius: 16)
+        JournalStyle(card: ForgeColor.card.opacity(opacity), fill: ForgeColor.fill, edge: ForgeColor.hairline,
+                     cardRadius: 22, tileRadius: 16)
     }
 
     var body: some View {
@@ -37,7 +38,7 @@ struct ForgeJournalView: View {
             .padding(.bottom, 48)
         }
         .environment(\.journalStyle, Self.style(opacity: reduceTransparency ? 1 : Double(opacityPercent) / 100))
-        .background { ForgeBackground(tab: .today) }
+        .background { backdrop }
         .onAppear { refreshDay() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { refreshDay() } }
     }
@@ -45,6 +46,20 @@ struct ForgeJournalView: View {
     private func refreshDay() {
         let key = JournalBookModel.today
         if key != dayKey { dayKey = key }
+    }
+
+    /// A deep tint behind the page, cool at the top and fading into the canvas, so the cards rest on a colour of
+    /// the journal's own instead of flat black.
+    private var backdrop: some View {
+        ZStack {
+            ForgeColor.canvas
+            LinearGradient(colors: [StrandPalette.metricCyan.opacity(0.16), StrandPalette.restColor.opacity(0.10),
+                                    ForgeColor.canvas.opacity(0)],
+                           startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.85))
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// The way to What works: a small drawn picture and one line on what the stored effects already say.

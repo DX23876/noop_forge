@@ -10,6 +10,8 @@ struct JournalStyle {
     var card: Color = StrandPalette.surfaceRaised
     /// The fill of a tile or control inside a card.
     var fill: Color = StrandPalette.surfaceInset
+    /// The fine light edge around a card or row.
+    var edge: Color = StrandPalette.hairline
     var cardRadius: CGFloat = 22
     var tileRadius: CGFloat = 16
 }
@@ -39,12 +41,63 @@ struct JournalCard<Content: View>: View {
             .background {
                 ZStack {
                     shape.fill(style.card)
+                    shape.fill(LinearGradient(colors: [Color.white.opacity(0.04), .clear],
+                                              startPoint: .top, endPoint: .bottom))
                     if let wash {
                         shape.fill(LinearGradient(colors: [wash.opacity(0.20), wash.opacity(0)],
                                                   startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.7)))
                     }
                 }
             }
+            .overlay { shape.strokeBorder(style.edge, lineWidth: 1) }
+    }
+}
+
+/// No, open and yes side by side, the chosen one raised: what a tap does is always in view. A suggestion shows
+/// its proposed answer with a dashed edge until it is confirmed.
+struct JournalAnswerSwitch: View {
+    enum Choice { case no, open, yes }
+    let state: Choice
+    var suggested = false
+    let tint: Color
+    let pick: (Choice) -> Void
+    @Environment(\.journalStyle) private var style
+
+    var body: some View {
+        HStack(spacing: 2) {
+            segment(.no, symbol: "xmark", label: String(localized: "No"))
+            segment(.open, symbol: "minus", label: String(localized: "Clear"))
+            segment(.yes, symbol: "checkmark", label: String(localized: "Yes"))
+        }
+        .padding(3)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.22)))
+    }
+
+    private func segment(_ choice: Choice, symbol: String, label: String) -> some View {
+        let on = state == choice
+        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+        return Button { pick(choice) } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: on ? .bold : .medium))
+                .foregroundStyle(on ? (choice == .yes ? tint : StrandPalette.textPrimary) : StrandPalette.textSecondary)
+                .frame(width: 42, height: 38)
+                .background {
+                    if on {
+                        shape.fill(choice == .yes ? tint.opacity(0.22) : style.fill)
+                    }
+                }
+                .overlay {
+                    if on && suggested && choice != .open {
+                        shape.strokeBorder(tint.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                    } else if on {
+                        shape.strokeBorder(style.edge, lineWidth: 1)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: label))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
