@@ -2278,6 +2278,75 @@ extension WhoopStore {
                 BEGIN SELECT RAISE(IGNORE); END
                 """)
         }
+        // The journal as entries (journal plan 2026-12-07): a behaviour id from StrandCore's catalogue instead of
+        // the question text, with amount, time, duration or a feeling scale, several per day, from the wearer, an
+        // import or a measured source. `journalBehaviour` holds the wearer's settings per behaviour (asked or not,
+        // section, own behaviours), `journalWording` which behaviour a question wording stands for (replacing the
+        // aliases kept in preferences), `journalStack` one-tap groups ("Morning": creatine, magnesium). The old
+        // `journal` table stays as it is and is folded at read time. Wearer input, four new tables, nothing
+        // existing touched. Analysis migration required: no (the reader that changes derived values is AI-41).
+        migrator.registerMigration("v98-journal-events") { db in
+            try db.execute(sql: """
+                CREATE TABLE journalEvent (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  behaviourId TEXT NOT NULL,
+                  day TEXT NOT NULL,
+                  ts INTEGER,
+                  endTs INTEGER,
+                  amount REAL,
+                  unit TEXT,
+                  scale INTEGER,
+                  answer INTEGER NOT NULL,
+                  source TEXT NOT NULL,
+                  externalId TEXT,
+                  prefillOrigin TEXT,
+                  note TEXT,
+                  createdTs INTEGER NOT NULL,
+                  updatedTs INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: "CREATE UNIQUE INDEX journalEvent_external ON journalEvent(source, externalId)")
+            try db.execute(sql: "CREATE INDEX journalEvent_behaviourDay ON journalEvent(behaviourId, day)")
+            try db.execute(sql: "CREATE INDEX journalEvent_day ON journalEvent(day)")
+            try db.execute(sql: """
+                CREATE TABLE journalBehaviour (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  custom INTEGER NOT NULL DEFAULT 0,
+                  nameOverride TEXT,
+                  category TEXT,
+                  capturesJSON TEXT,
+                  unit TEXT,
+                  presetsJSON TEXT,
+                  askWhen TEXT,
+                  active INTEGER NOT NULL DEFAULT 1,
+                  section TEXT,
+                  sortIndex INTEGER,
+                  archived INTEGER NOT NULL DEFAULT 0,
+                  coachPrivate INTEGER,
+                  autoMissingIsNo INTEGER NOT NULL DEFAULT 0,
+                  updatedTs INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE journalWording (
+                  wordingNorm TEXT NOT NULL PRIMARY KEY,
+                  wording TEXT NOT NULL,
+                  behaviourId TEXT,
+                  qualifier TEXT,
+                  origin TEXT NOT NULL,
+                  decidedTs INTEGER NOT NULL
+                )
+                """)
+            try db.execute(sql: """
+                CREATE TABLE journalStack (
+                  id TEXT NOT NULL PRIMARY KEY,
+                  name TEXT NOT NULL,
+                  itemsJSON TEXT NOT NULL,
+                  sortIndex INTEGER NOT NULL DEFAULT 0,
+                  updatedTs INTEGER NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }
