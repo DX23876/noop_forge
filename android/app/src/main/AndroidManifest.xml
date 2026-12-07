@@ -218,6 +218,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Sign in with ChatGPT: the browser returns here once the loopback listener has read the callback
+             (`ChatGPTLogin`). It only brings NOOP back to the front; the URL carries nothing. -->
+        <activity
+            android:name="com.noop.ui.ChatGPTReturnActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="noop" android:host="chatgpt-signed-in" />
+            </intent-filter>
+        </activity>
+
         <!--
           Launcher icon aliases. Exactly one is ever enabled (see SettingsScreen "App Icon"):
             .IconDefault — the Forge mark on stone (@mipmap/ic_launcher), enabled by default.

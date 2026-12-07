@@ -54,6 +54,7 @@ enum CoreCoach {
     }
 
     private static func perform(_ op: String, args: [String: Any], reader: StoreReader) async -> String {
+        if op.hasPrefix("coach.chatgpt.") { return await chatGPT(op, args: args) }
         // The swap sheet's comparison reads the wearer's own history through the engine (`planInputs`).
         if op == "coach.plan.compare" {
             let coach = await engine(reader: reader, settings: CoreGoalEnergy.settings(args), fresh: true)
@@ -374,6 +375,68 @@ enum CoreCoach {
         }
     }
 
+    /// Whether `json` is a sign-in at least as fresh as the stored one. A different client (another account) always
+    /// counts as newer: the wearer signed in again.
+    private static func chatGPTCredentialIsNewer(_ json: String) -> Bool {
+        guard let incoming = ChatGPTSignIn.Credential.from(json: json) else { return false }
+        guard let stored = ChatGPTAccount.stored, stored.clientID == incoming.clientID else { return true }
+        return incoming.expiresAt > stored.expiresAt
+    }
+
+    /// Sign in with ChatGPT for the Android screens. Kotlin runs the loopback listener and the Custom Tab;
+    /// everything that checks or stores the sign-in happens here (`ChatGPTLoginFlow`, `ChatGPTAccount`).
+    ///  - `coach.chatgpt.begin {port}` → `{url}` for the Custom Tab.
+    ///  - `coach.chatgpt.isCallback {target}` → whether a loopback request is the callback.
+    ///  - `coach.chatgpt.finish {target}` → the outcome, the page to answer the browser with, and the credential.
+    ///  - `coach.chatgpt.cancel`, `coach.chatgpt.signOut`, `coach.chatgpt.models`.
+    private static func chatGPT(_ op: String, args: [String: Any]) async -> String {
+        struct Finish: Encodable {
+            var outcome: String
+            var message: String
+            var page: String
+            var credential: String
+        }
+        switch op {
+        case "coach.chatgpt.begin":
+            let port = (args["port"] as? NSNumber)?.intValue ?? 0
+            guard port > 0 else { return #"{"error":"port"}"# }
+            return CoreRead.json(["url": ChatGPTLoginFlow.begin(port: port).absoluteString])
+        case "coach.chatgpt.isCallback":
+            return CoreRead.json(["callback": ChatGPTLoginFlow.isCallback(args["target"] as? String ?? "")])
+        case "coach.chatgpt.finish":
+            let outcome = await ChatGPTLoginFlow.finish(requestTarget: args["target"] as? String ?? "",
+                                                        session: .shared)
+            let page = ChatGPTLoginFlow.callbackPage(outcome)
+            let credential = AIKeyStore.read(owner: ChatGPTAccount.owner) ?? ""
+            switch outcome {
+            case .signedIn(let label):
+                return CoreRead.json(Finish(outcome: "signedIn", message: label, page: page, credential: credential))
+            case .cancelled:
+                return CoreRead.json(Finish(outcome: "cancelled", message: "", page: page, credential: ""))
+            case .failed(let why):
+                return CoreRead.json(Finish(outcome: "failed", message: why, page: page, credential: ""))
+            }
+        case "coach.chatgpt.cancel":
+            ChatGPTLoginFlow.cancel()
+            return "{}"
+        case "coach.chatgpt.signOut":
+            await ChatGPTAccount.signOut(session: .shared)
+            return "{}"
+        case "coach.chatgpt.account":
+            return CoreRead.json(["account": ChatGPTAccount.stored?.accountLabel ?? ""])
+        case "coach.chatgpt.models":
+            do {
+                struct Models: Encodable { var models: [String]; var credential: String }
+                let models = try await ChatGPTClient().fetchModels(key: "", session: .shared)
+                return CoreRead.json(Models(models: models, credential: AIKeyStore.read(owner: ChatGPTAccount.owner) ?? ""))
+            } catch {
+                return CoreRead.json(["error": (error as? AICoachError)?.errorDescription ?? error.localizedDescription])
+            }
+        default:
+            return #"{"error":"unknownOp"}"#
+        }
+    }
+
     /// The Android settings in the engine's terms. The key goes to the in-memory secret vault for this process,
     /// owned by the selected provider, so `isConfigured` reads it as Apple's Keychain key.
     private static func configure(_ coach: AICoachEngine, _ args: [String: Any]) {
@@ -397,7 +460,10 @@ enum CoreCoach {
         let key = args["key"] as? String ?? ""
         // Per provider on both platforms now: an empty key forgets THIS provider's, and the others keep
         // theirs, rather than every key sharing one slot where saving one destroyed the last.
-        if key.isEmpty {
+        if coach.provider == .chatGPT, !key.isEmpty, !chatGPTCredentialIsNewer(key) {
+            // The sign-in rotates its refresh token in here; Kotlin's copy can trail it by one refresh, and sending
+            // the older refresh token again would end the sign-in.
+        } else if key.isEmpty {
             AIKeyStore.clear(owner: coach.provider.rawValue)
         } else {
             AIKeyStore.save(key, owner: coach.provider.rawValue)
@@ -465,8 +531,12 @@ enum CoreCoach {
         var actionLabels = ["breathe": "Breathe".localizedCatalogValue, "live": "Live Session".localizedCatalogValue,
                             "schedule": "Schedule a session".localizedCatalogValue]
         var showMeLabel = String(localized: "Show me")
+        /// The stored Sign in with ChatGPT credential while that provider is selected, so Kotlin can write a rotated
+        /// refresh token back to its encrypted store (`AiKeyStore`). Nil for every other provider.
+        var chatgptCredential: String?
 
         @MainActor init(_ coach: AICoachEngine) {
+            chatgptCredential = coach.provider == .chatGPT ? AIKeyStore.read(owner: ChatGPTAccount.owner) : nil
             messages = coach.messages.map { m in
                 // The marker never reaches the screen; the topic it names becomes the reply's "Show me".
                 let shown = m.role == .assistant ? HelpCatalog.split(m.text) : (text: m.text, topic: nil)

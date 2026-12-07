@@ -1335,6 +1335,13 @@ object NoopPrefs {
     fun coachSignals(context: Context): Boolean =
         of(context).getBoolean(KEY_COACH_SIGNALS, false)
 
+    /** Whether the one-time "You're using your ChatGPT plan" note was shown (OpenAI's sign-in guidelines). */
+    fun chatGptWelcomed(context: Context): Boolean = of(context).getBoolean("coach_chatgpt_welcomed", false)
+
+    fun setChatGptWelcomed(context: Context) {
+        of(context).edit().putBoolean("coach_chatgpt_welcomed", true).apply()
+    }
+
     fun setCoachSignals(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_COACH_SIGNALS, enabled).apply()
     }

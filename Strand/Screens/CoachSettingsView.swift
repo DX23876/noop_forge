@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandCore
 
 /// Everything that configures Coach, moved out of the chat so the conversation stays clean: provider /
 /// key / model setup, the data-consent opt-ins, coaching persona, daily check-in, persistent memory,
@@ -29,6 +30,12 @@ struct CoachSettingsView: View {
     /// Whether `keyDraft` renders as plaintext (show/hide toggle, #P4 5.1) — while TYPING a new key
     /// only; the already-stored key is never loaded back into this field to be revealed.
     @State private var keyDraftVisible: Bool = false
+    /// Sign in with ChatGPT: the attempt in flight (kept alive for its length), and what to say when it failed.
+    @State private var chatGPTLogin: ChatGPTLoginController?
+    @State private var chatGPTSignInError: String?
+    /// OpenAI's guidelines ask for a one-time note on the first sign-in that the plan is now in use.
+    @AppStorage("ai.chatgpt.welcomed") private var chatGPTWelcomed = false
+    @State private var showChatGPTWelcome = false
     /// Confirmation gate before `clearKey()` — a deliberately separate, harder-to-reach action from
     /// Disconnect (#P4 4.3), since it actually deletes the Keychain key.
     @State private var showForgetKeyConfirm = false
@@ -1896,7 +1903,7 @@ struct CoachSettingsView: View {
             // Deliberately a SEPARATE, smaller action from Disconnect (#P4 4.3): disconnecting stops
             // using the provider but keeps the key so reconnecting is one tap; forgetting the key is the
             // only thing that actually deletes it from the Keychain, and needs its own confirmation.
-            if coach.provider != .custom && coach.hasKey {
+            if coach.provider != .custom && coach.provider != .chatGPT && coach.hasKey {
                 Button(role: .destructive) {
                     showForgetKeyConfirm = true
                 } label: {
@@ -2752,6 +2759,17 @@ struct CoachSettingsView: View {
             }
         }
 
+        if coach.provider == .chatGPT {
+            chatGPTAccountSection
+            if coach.chatGPTAccountLabel != nil { modelSelector }
+        } else {
+            apiKeyFields
+        }
+    }
+
+    /// Model, key and the save or connect button: every provider except ChatGPT, which signs in instead.
+    @ViewBuilder
+    private var apiKeyFields: some View {
         modelSelector
 
         VStack(alignment: .leading, spacing: 6) {
@@ -2820,6 +2838,84 @@ struct CoachSettingsView: View {
         }
     }
 
+    /// Sign in with ChatGPT: the button before, the account, "Manage usage" and Sign out after. The sign-in runs in
+    /// the system browser sheet; NOOP never sees the password.
+    @ViewBuilder
+    private var chatGPTAccountSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("ChatGPT account").strandOverline()
+            if let account = coach.chatGPTAccountLabel {
+                Label("Signed in as \(account)", systemImage: "checkmark.circle.fill")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.statusPositive.legibleText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Replies count against your ChatGPT plan's limits. You can cap how much NOOP may use.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Link(destination: ChatGPTSignIn.usageSettingsURL) {
+                        Label("Manage usage", systemImage: "gauge.with.dots.needle.33percent")
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.accent)
+                    }
+                    Spacer()
+                    Button(role: .destructive) {
+                        Task { await coach.signOutOfChatGPT() }
+                    } label: {
+                        Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                            .font(StrandFont.subhead)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(StrandPalette.statusCritical)
+                    .accessibilityHint("Signs NOOP out of your ChatGPT account. Your conversations stay.")
+                }
+            } else {
+                Text("Use your ChatGPT plan instead of an API key. You sign in on OpenAI's own page, so NOOP never sees your password.")
+                    .font(StrandFont.subhead)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    NoopButton(chatGPTLogin == nil ? "Continue with ChatGPT" : "Signing in…",
+                               systemImage: "person.crop.circle.badge.checkmark", kind: .primary,
+                               action: signInWithChatGPT)
+                        .disabled(chatGPTLogin != nil)
+                    Spacer()
+                }
+            }
+            if let chatGPTSignInError {
+                Label(chatGPTSignInError, systemImage: "exclamationmark.triangle.fill")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.statusCritical)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .alert("You're using your ChatGPT plan", isPresented: $showChatGPTWelcome) {
+            Button("Got it") { chatGPTWelcomed = true }
+        } message: {
+            Text("The coach now runs on your ChatGPT plan. Its replies count toward your plan's limits, and you can set a cap for NOOP under Manage usage.")
+        }
+    }
+
+    private func signInWithChatGPT() {
+        chatGPTSignInError = nil
+        let controller = ChatGPTLoginController()
+        chatGPTLogin = controller
+        Task { @MainActor in
+            let outcome = await controller.signIn()
+            chatGPTLogin = nil
+            switch outcome {
+            case .signedIn:
+                await coach.chatGPTSignedIn()
+                if !chatGPTWelcomed { showChatGPTWelcome = true }
+            case .cancelled:
+                break
+            case .failed(let why):
+                chatGPTSignInError = why
+            }
+        }
+    }
+
     /// A first-time, non-technical user hits a wall at paste-your-API-key with no idea where one comes
     /// from. One static link to the provider's own key page — no telemetry, no in-app browser, just
     /// `Link` opening the system browser. Nothing to show for Custom: a self-hosted server has no key
@@ -2846,7 +2942,7 @@ struct CoachSettingsView: View {
         case .anthropic:  return URL(string: "https://console.anthropic.com/settings/keys")
         case .gemini:     return URL(string: "https://aistudio.google.com/apikey")
         case .openRouter: return URL(string: "https://openrouter.ai/keys")
-        case .custom:     return nil
+        case .custom, .chatGPT: return nil
         }
     }
 

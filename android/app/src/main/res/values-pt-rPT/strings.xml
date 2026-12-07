@@ -8749,4 +8749,17 @@ Traçar cada série como variação face à sua própria primeira medição colo
         <item quantity="one">%1$d resposta</item>
         <item quantity="other">%1$d respostas</item>
     </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">Conta ChatGPT</string>
+    <string name="chatgpt_signed_in_as">Sessão iniciada como %1$s</string>
+    <string name="chatgpt_plan_note">As respostas contam para os limites do teu plano ChatGPT. Podes limitar quanto o NOOP pode usar.</string>
+    <string name="chatgpt_manage_usage">Gerir utilização</string>
+    <string name="chatgpt_sign_out">Terminar sessão</string>
+    <string name="chatgpt_intro">Usa o teu plano ChatGPT em vez de uma chave de API. Inicias sessão na página da OpenAI, por isso o NOOP nunca vê a tua palavra-passe.</string>
+    <string name="chatgpt_continue">Continuar com o ChatGPT</string>
+    <string name="chatgpt_signing_in">A iniciar sessão…</string>
+    <string name="chatgpt_sign_in_failed">Não foi possível iniciar sessão com o ChatGPT. Tenta novamente.</string>
+    <string name="chatgpt_welcome_title">Estás a usar o teu plano ChatGPT</string>
+    <string name="chatgpt_welcome_message">O coach funciona agora com o teu plano ChatGPT. As respostas contam para os limites do plano e podes definir um teto para o NOOP em Gerir utilização.</string>
+    <string name="chatgpt_welcome_ok">Percebi</string>
 </resources>

@@ -8771,4 +8771,17 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="one">%1$d Antwort</item>
         <item quantity="other">%1$d Antworten</item>
     </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">ChatGPT-Konto</string>
+    <string name="chatgpt_signed_in_as">Angemeldet als %1$s</string>
+    <string name="chatgpt_plan_note">Antworten zählen auf die Limits deines ChatGPT-Abos. Du kannst festlegen, wie viel NOOP davon nutzen darf.</string>
+    <string name="chatgpt_manage_usage">Nutzung verwalten</string>
+    <string name="chatgpt_sign_out">Abmelden</string>
+    <string name="chatgpt_intro">Nutze dein ChatGPT-Abo statt eines API-Schlüssels. Du meldest dich auf der Seite von OpenAI an, NOOP sieht dein Passwort nie.</string>
+    <string name="chatgpt_continue">Weiter mit ChatGPT</string>
+    <string name="chatgpt_signing_in">Anmeldung läuft…</string>
+    <string name="chatgpt_sign_in_failed">Die Anmeldung mit ChatGPT hat nicht geklappt. Versuch es noch einmal.</string>
+    <string name="chatgpt_welcome_title">Du nutzt jetzt dein ChatGPT-Abo</string>
+    <string name="chatgpt_welcome_message">Der Coach läuft jetzt über dein ChatGPT-Abo. Seine Antworten zählen auf die Limits deines Abos. Unter Nutzung verwalten kannst du NOOP eine Grenze setzen.</string>
+    <string name="chatgpt_welcome_ok">Verstanden</string>
 </resources>

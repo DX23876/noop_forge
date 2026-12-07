@@ -145,6 +145,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
+            AiProvider.CHATGPT -> throw Exception(CHATGPT_CORE_ONLY)
             AiProvider.OPENAI ->
                 callOpenAiCompatible(provider, provider.endpoint, model, key, groundedWithSummary, systemPrompt)
             AiProvider.ANTHROPIC ->
@@ -220,6 +221,7 @@ class AiCoach(
         val groundedWithSummary = injectDroppedSummary(grounded, groundedFull)
 
         when (provider) {
+            AiProvider.CHATGPT -> throw Exception(CHATGPT_CORE_ONLY)
             AiProvider.OPENAI ->
                 callOpenAiCompatibleStream(provider, provider.endpoint, model, key, groundedWithSummary, systemPrompt, onDelta)
             AiProvider.ANTHROPIC ->
@@ -270,6 +272,14 @@ class AiCoach(
         val key = AiKeyStore.read(ctx, provider)
         // Cloud providers need a key to list models; a local Custom server usually doesn't.
         if (key == null && provider != AiProvider.CUSTOM) return@withContext emptyList()
+        // The plan's list comes from the shared core, which holds and refreshes the sign-in. The credential it
+        // hands back may have been refreshed on the way, so it is kept.
+        if (provider == AiProvider.CHATGPT) {
+            val (models, credential) = runCatching { com.noop.core.CoreCoach.chatGptModels() }.getOrNull()
+                ?: return@withContext emptyList()
+            if (credential.isNotBlank()) AiKeyStore.saveChatGpt(ctx, credential)
+            return@withContext models
+        }
 
         val url = when (provider) {
             AiProvider.CUSTOM -> {
@@ -291,6 +301,7 @@ class AiCoach(
             }
             AiProvider.GEMINI -> builder.addHeader("x-goog-api-key", key!!)
             AiProvider.CUSTOM -> applyCustomAuthHeader(builder, key, customAuthHeader)
+            AiProvider.CHATGPT -> return@withContext emptyList()
         }
 
         runCatching {
@@ -328,6 +339,8 @@ class AiCoach(
         includeSignals: Boolean = false,
     ): String? {
         if (!consent) return null
+        // The plan is only reachable through the shared core, which `CoreCoach.brief` already tried.
+        if (provider == AiProvider.CHATGPT) return null
         val key = AiKeyStore.read(ctx, provider)
         if (key == null && provider != AiProvider.CUSTOM) return null
         if (provider == AiProvider.CUSTOM && (customBaseUrl.isBlank() || model.isBlank())) return null
@@ -1159,6 +1172,8 @@ class AiCoach(
     }
 
     companion object {
+        /** The Kotlin coach is the fallback for a process without the core; the ChatGPT plan only runs in the core. */
+        internal const val CHATGPT_CORE_ONLY = "ChatGPT replies run through the shared coach, which is not started yet."
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         /**
@@ -1244,7 +1259,7 @@ class AiCoach(
                     val keep = when (provider) {
                         AiProvider.OPENAI -> id.startsWith("gpt") || id.startsWith("o")
                         AiProvider.ANTHROPIC, AiProvider.CUSTOM -> true
-                        AiProvider.GEMINI -> true
+                        AiProvider.GEMINI, AiProvider.CHATGPT -> true
                     }
                     if (keep) ids.add(id)
                 }

@@ -49,6 +49,18 @@ enum class AiProvider(
         endpoint = "https://api.openai.com/v1/chat/completions",
         modelsEndpoint = "https://api.openai.com/v1/models",
     ),
+    /**
+     * The wearer's own ChatGPT plan through Sign in with ChatGPT. No key to paste: [ChatGPTLogin] signs in through
+     * the browser and the shared core (`Providers/ChatGPT.swift`) runs every request and keeps the sign-in fresh.
+     * The plan decides its models, so the list is loaded after sign-in rather than shipped.
+     */
+    CHATGPT(
+        displayName = "ChatGPT",
+        defaultModel = "",
+        models = emptyList(),
+        endpoint = "",
+        modelsEndpoint = "",
+    ),
     ANTHROPIC(
         displayName = "Anthropic",
         defaultModel = "claude-sonnet-4-6",

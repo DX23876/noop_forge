@@ -200,6 +200,11 @@ private fun CoachSetup(vm: CoachViewModel) {
                 )
             }
 
+            // ChatGPT signs in through the browser instead of a key; the plan supplies its own models.
+            if (provider == AiProvider.CHATGPT) {
+                ChatGptAccountSection(vm)
+            }
+
             // Server URL, Custom (local LLM) only.
             if (isCustom) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -236,7 +241,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             }
 
             // Model dropdown + live-list refresh.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (provider != AiProvider.CHATGPT) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Overline("Model")
                     Spacer(Modifier.weight(1f))
@@ -255,7 +260,7 @@ private fun CoachSetup(vm: CoachViewModel) {
             }
 
             // Masked key field, optional for a local Custom server.
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (provider != AiProvider.CHATGPT) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Overline(if (isCustom) "API Key (optional)" else "API Key")
                 CoachKeyField(
                     value = keyInput,
@@ -275,7 +280,7 @@ private fun CoachSetup(vm: CoachViewModel) {
                         vm.connectCustom(context)
                     },
                 )
-            } else {
+            } else if (provider != AiProvider.CHATGPT) {
                 CoachPrimaryButton(
                     label = uiString(R.string.l10n_coach_screen_save_key_f5216b3a),
                     enabled = keyInput.isNotBlank(),
