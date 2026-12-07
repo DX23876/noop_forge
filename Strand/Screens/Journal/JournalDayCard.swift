@@ -33,7 +33,7 @@ struct JournalDayCard: View {
     private struct LoadKey: Equatable { let offset: Int; let anchor: String; let seq: Int }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             if let page = model.page {
                 JournalCard {
                     header(page)
@@ -66,9 +66,9 @@ struct JournalDayCard: View {
 
     private func header(_ page: JournalBook.DayPage) -> some View {
         HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: title ?? Self.dayTitle(dayOffset))
-                    .font(.system(.largeTitle, design: .rounded).weight(.light))
+                    .font(.system(.title, design: .rounded).weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: subtitle ?? Self.dateLine(page.day))
@@ -115,9 +115,9 @@ struct JournalDayCard: View {
                     withAnimation(.easeInOut(duration: 0.2)) { dayOffset = offset }
                 } label: {
                     Text(verbatim: Self.dayLabel(offset))
-                        .font(StrandFont.subhead.weight(on ? .semibold : .regular))
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 36)
+                        .font(StrandFont.footnote.weight(on ? .semibold : .regular))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 32)
                         .background(Capsule().fill(on ? StrandPalette.textPrimary : style.fill))
                         .foregroundStyle(on ? StrandPalette.surfaceBase : StrandPalette.textSecondary)
                 }
@@ -137,12 +137,12 @@ struct JournalDayCard: View {
             JournalCard(wash: StrandPalette.metricAmber) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "lightbulb.fill")
-                    .font(.system(.subheadline, weight: .semibold))
+                    .font(.system(.footnote, weight: .semibold))
                     .foregroundStyle(StrandPalette.metricAmber)
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(lines, id: \.self) { line in
                         Text(verbatim: line)
-                            .font(StrandFont.subhead)
+                            .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -173,7 +173,7 @@ struct JournalDayCard: View {
     // MARK: - Day check
 
     private func dayCheck(_ page: JournalBook.DayPage) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 16) {
             ForEach(page.dayCheck) { row in scaleRow(row, canEdit: page.canEdit) }
         }
     }
@@ -182,25 +182,25 @@ struct JournalDayCard: View {
         let entry = model.entries[row.id]
         let steps = entry?.steps ?? []
         let chosen = steps.first { $0.value == row.scale }
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: entry?.name ?? row.id)
-                    .font(StrandFont.headline)
+                    .font(StrandFont.body.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Spacer()
                 if let chosen {
                     Text(verbatim: chosen.word)
-                        .font(StrandFont.subhead.weight(.semibold))
+                        .font(StrandFont.footnote.weight(.semibold))
                         .foregroundStyle(JournalTint.step(row.id, chosen.value))
                         .transition(.opacity)
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(steps, id: \.value) { step in
                     let on = row.scale == step.value
                     let dim = row.scale != nil && !on
                     let color = JournalTint.step(row.id, step.value)
-                    let shape = RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous)
+                    let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
                     Button {
                         Task {
                             if on { await model.clear(row.id) } else { await model.answer(row.id, yes: true, scale: step.value) }
@@ -208,11 +208,10 @@ struct JournalDayCard: View {
                     } label: {
                         JournalScaleGlyph(scale: row.id, step: step.value, color: color)
                             .opacity(dim ? 0.4 : 1)
-                            .frame(maxWidth: .infinity, minHeight: 58)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .background(shape.fill(color.opacity(on ? 0.24 : 0.08)))
-                            .overlay { if on { shape.strokeBorder(color.opacity(0.7), lineWidth: 1.2) } }
-                            .scaleEffect(on ? 1.04 : 1)
-                            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: on)
+                            .overlay { if on { shape.strokeBorder(color.opacity(0.7), lineWidth: 1) } }
+                            .animation(.easeInOut(duration: 0.18), value: on)
                     }
                     .buttonStyle(.plain)
                     .disabled(!canEdit)
@@ -240,9 +239,9 @@ struct JournalDayCard: View {
                                     .font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textSecondary)
                             }
-                            .padding(.horizontal, 16).padding(.vertical, 12)
-                            .frame(minHeight: 56)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .frame(minHeight: 44)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(StrandPalette.accent.opacity(0.14)))
                         }
                         .buttonStyle(.plain)
@@ -255,9 +254,9 @@ struct JournalDayCard: View {
                     Button(action: newStack) {
                         Label("New set", systemImage: "plus")
                             .font(StrandFont.body.weight(.medium))
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 56)
-                            .background(RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous).fill(style.fill))
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(style.fill))
                             .foregroundStyle(StrandPalette.textSecondary)
                     }
                     .buttonStyle(.plain)
@@ -278,7 +277,7 @@ struct JournalDayCard: View {
         return VStack(alignment: .leading, spacing: 8) {
             JournalOverline(text: group.name, symbol: JournalTint.symbol(group.category), tint: tint)
                 .padding(.horizontal, 4)
-                .padding(.top, 10)
+                .padding(.top, 8)
             tiles(group.rows, tint: tint, page: page)
         }
     }
@@ -359,7 +358,7 @@ struct JournalDayCard: View {
                 Button { Task { await model.confirmAll() } } label: {
                     Label("Confirm all", systemImage: "checkmark")
                         .font(StrandFont.headline)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                         .background(Capsule().fill(StrandPalette.accent))
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                 }
@@ -371,7 +370,7 @@ struct JournalDayCard: View {
                         Text("Everything else: no")
                             .font(StrandFont.subhead.weight(.medium))
                             .foregroundStyle(StrandPalette.textPrimary)
-                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(style.card))
                     }
                     .buttonStyle(.plain)
@@ -379,7 +378,7 @@ struct JournalDayCard: View {
                     Button { Task { await model.restNo() } } label: {
                         Text("Everything else: no")
                             .font(StrandFont.headline)
-                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .frame(maxWidth: .infinity, minHeight: 48)
                             .background(Capsule().fill(style.card))
                             .foregroundStyle(StrandPalette.textPrimary)
                     }
@@ -390,7 +389,7 @@ struct JournalDayCard: View {
                 Label("All answered", systemImage: "checkmark.seal.fill")
                     .font(StrandFont.headline)
                     .foregroundStyle(StrandPalette.chargeColor)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(maxWidth: .infinity, minHeight: 48)
             }
             if !page.canEdit {
                 Text("Days further back stay as they are.")
@@ -461,23 +460,24 @@ struct JournalProgressRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(StrandPalette.surfaceInset, lineWidth: 7)
+            Circle().stroke(StrandPalette.surfaceInset, lineWidth: 5)
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(AngularGradient(colors: [StrandPalette.metricAmber, StrandPalette.effortColor, StrandPalette.metricAmber],
                                         center: .center),
-                        style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .shadow(color: StrandPalette.effortColor.opacity(0.55), radius: 8)
+                .shadow(color: StrandPalette.effortColor.opacity(0.5), radius: 6)
                 .animation(.easeOut(duration: 0.5), value: fraction)
             if done {
                 Image(systemName: "checkmark")
-                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(StrandPalette.effortColor)
             } else {
                 VStack(spacing: 0) {
                     Text(verbatim: "\(answered)")
-                        .font(.system(.title3, design: .rounded, weight: .semibold).monospacedDigit())
+                        .font(.system(.headline, design: .rounded, weight: .semibold).monospacedDigit())
+                        .contentTransition(.numericText())
                         .foregroundStyle(StrandPalette.textPrimary)
                     Text(verbatim: "/" + String(asked))
                         .font(StrandFont.caption.monospacedDigit())
@@ -485,7 +485,7 @@ struct JournalProgressRing: View {
                 }
             }
         }
-        .frame(width: 72, height: 72)
+        .frame(width: 52, height: 52)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(answered) of \(asked) answered"))
     }
@@ -523,14 +523,14 @@ struct JournalEntryRow: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: style.cardRadius - 4, style: .continuous)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             mainLine
             if showsIntakes { intakeChips.transition(.opacity.combined(with: .move(edge: .top))) }
         }
         .padding(.leading, 12)
         .padding(.trailing, 8)
         .padding(.vertical, 8)
-        .frame(minHeight: 64)
+        .frame(minHeight: 52)
         .background {
             ZStack {
                 shape.fill(style.card)
@@ -563,15 +563,17 @@ struct JournalEntryRow: View {
                 let time = intake.minuteOfDay.map(JournalFormat.time)
                 let plain = figures == nil && time == nil
                 Button { if intake.editable { open(.intake(intake.id)) } } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: plain ? "plus" : (time != nil ? "clock" : "circle.fill"))
-                            .font(.system(size: plain || time != nil ? 11 : 5, weight: .bold))
+                    // The time leads each chip on its own; a clock beside it only pushed the plus onto a second line.
+                    HStack(spacing: 4) {
+                        if plain {
+                            Image(systemName: "plus").font(.system(size: 11, weight: .bold))
+                        }
                         Text(verbatim: plain ? Self.askFor(entry) : [time, figures].compactMap { $0 }.joined(separator: " · "))
                             .font(StrandFont.footnote.weight(.semibold).monospacedDigit())
                     }
                     .foregroundStyle(plain ? StrandPalette.textSecondary : tint)
                     .padding(.horizontal, 10)
-                    .frame(minHeight: 30)
+                    .frame(minHeight: 28)
                     .background {
                         let capsule = Capsule()
                         if plain {
@@ -589,7 +591,7 @@ struct JournalEntryRow: View {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(tint)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 28, height: 28)
                         .background(Circle().fill(tint.opacity(0.16)))
                         .contentShape(Circle())
                 }
@@ -597,8 +599,8 @@ struct JournalEntryRow: View {
                 .accessibilityLabel(Text("Add another"))
             }
         }
-        .padding(.leading, 52)
-        .padding(.bottom, 2)
+        .padding(.leading, 44)
+        .padding(.bottom, 4)
     }
 
     /// What a plain yes is still missing, in the entry's own terms.
@@ -663,9 +665,9 @@ struct JournalEntryRow: View {
     /// The entry's symbol in a soft circle of its section's colour.
     private var icon: some View {
         Image(systemName: entry?.symbol ?? "circle")
-            .font(.system(size: 16, weight: .semibold))
+            .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(isNo ? StrandPalette.textTertiary : tint)
-            .frame(width: 40, height: 40)
+            .frame(width: 32, height: 32)
             .background(Circle().fill((isNo ? StrandPalette.textTertiary : tint).opacity(0.18)))
             .accessibilityHidden(true)
     }

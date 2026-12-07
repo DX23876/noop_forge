@@ -25,7 +25,7 @@ struct ForgeJournalView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 JournalDayCard(model: model, dayOffset: $offset, dayAnchor: dayKey)
                 NavigationLink { InsightsView() } label: {
                     JournalCard { whatWentTogether }
@@ -64,22 +64,22 @@ struct ForgeJournalView: View {
 
     /// The way to What works: a small drawn picture and one line on what the stored effects already say.
     private var whatWentTogether: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             ZStack {
-                Circle().fill(StrandPalette.metricPurple.opacity(0.22)).frame(width: 34, height: 34).offset(x: -8)
-                Circle().fill(StrandPalette.chargeColor.opacity(0.28)).frame(width: 34, height: 34).offset(x: 8)
+                Circle().fill(StrandPalette.metricPurple.opacity(0.22)).frame(width: 26, height: 26).offset(x: -6)
+                Circle().fill(StrandPalette.chargeColor.opacity(0.28)).frame(width: 26, height: 26).offset(x: 6)
                 Image(systemName: "sparkles")
-                    .font(.system(.subheadline, weight: .bold))
+                    .font(.system(.footnote, weight: .bold))
                     .foregroundStyle(StrandPalette.textPrimary)
             }
-            .frame(width: 56, height: 56)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ForgeColor.fill))
-            VStack(alignment: .leading, spacing: 4) {
+            .frame(width: 44, height: 44)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ForgeColor.fill))
+            VStack(alignment: .leading, spacing: 2) {
                 Text("What went together")
-                    .font(StrandFont.headline)
+                    .font(StrandFont.body.weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                 Text(verbatim: effectsLine)
-                    .font(StrandFont.subhead)
+                    .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

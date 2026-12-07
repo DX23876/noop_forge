@@ -195,15 +195,15 @@ struct JournalEntryEditor: View {
 
     /// The entry's symbol and name large, so the sheet says what it is about before anything else.
     private var header: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             Image(systemName: entry?.symbol ?? "circle")
-                .font(.system(.title3, weight: .semibold))
+                .font(.system(.headline, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 52, height: 52)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(tint.opacity(0.18)))
+                .frame(width: 44, height: 44)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tint.opacity(0.18)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry?.name ?? row.id)
-                    .font(.system(.title2, design: .rounded).weight(.semibold))
+                    .font(.system(.title3, design: .rounded).weight(.semibold))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let category = entry?.categoryName {
@@ -218,7 +218,7 @@ struct JournalEntryEditor: View {
 
     /// Each intake of the day as a line to tap, one more to add, and the picked one's amount, time and minutes.
     private var intakeList: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 10) {
                 JournalOverline(text: String(localized: "This day"))
                 VStack(spacing: 0) {
@@ -238,14 +238,14 @@ struct JournalEntryEditor: View {
                             Spacer()
                         }
                         .padding(.horizontal, 16)
-                        .frame(minHeight: 52)
+                        .frame(minHeight: 48)
                         .background(selected == .new ? tint.opacity(0.14) : .clear)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(StrandPalette.surfaceInset))
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceInset))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             if let selected, selected != .entry { intakeForm(selected) }
         }
@@ -275,7 +275,7 @@ struct JournalEntryEditor: View {
                 }
             }
             .padding(.horizontal, 16)
-            .frame(minHeight: 52)
+            .frame(minHeight: 48)
             .background(on ? tint.opacity(0.14) : .clear)
             .contentShape(Rectangle())
         }
@@ -291,7 +291,7 @@ struct JournalEntryEditor: View {
     }
 
     private func intakeForm(_ target: JournalEditTarget.Focus) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 20) {
             detailBlocks
             VStack(spacing: 8) {
                 Button {
@@ -308,7 +308,7 @@ struct JournalEntryEditor: View {
                 } label: {
                     Text("Save")
                         .font(StrandFont.headline)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .frame(maxWidth: .infinity, minHeight: 48)
                         .background(Capsule().fill(StrandPalette.accent))
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                 }
@@ -340,7 +340,7 @@ struct JournalEntryEditor: View {
     // MARK: First answer
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 8) {
                 answerTile(true)
                 answerTile(false)
@@ -356,7 +356,7 @@ struct JournalEntryEditor: View {
             } label: {
                 Text("Save")
                     .font(StrandFont.headline)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .background(Capsule().fill(StrandPalette.accent))
                     .foregroundStyle(StrandPalette.forgeOnAccent)
             }
@@ -372,8 +372,8 @@ struct JournalEntryEditor: View {
             Label(value ? String(localized: "Yes") : String(localized: "No"),
                   systemImage: value ? "checkmark" : "xmark")
                 .font(StrandFont.headline)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(on ? (value ? tint.opacity(0.24) : StrandPalette.textTertiary.opacity(0.22)) : StrandPalette.surfaceInset))
                 .foregroundStyle(on ? StrandPalette.textPrimary : StrandPalette.textSecondary)
         }
@@ -405,15 +405,15 @@ struct JournalEntryEditor: View {
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
-                        .font(.system(.largeTitle, design: .rounded).weight(.light).monospacedDigit())
+                        .font(.system(.title, design: .rounded).weight(.light).monospacedDigit())
                         .multilineTextAlignment(.center)
                         .fixedSize()
                     if let unit = entry?.unitName {
                         Text(verbatim: unit).font(StrandFont.headline).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 72)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(StrandPalette.surfaceInset))
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceInset))
                 roundButton("plus", label: String(localized: "More")) {
                     amountText = Self.text((amount ?? 0) + amountStep)
                 }
@@ -437,7 +437,7 @@ struct JournalEntryEditor: View {
                                     .foregroundStyle(preset.name.isEmpty ? StrandPalette.textPrimary : StrandPalette.textSecondary)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 10)
-                            .frame(minHeight: 52)
+                            .frame(minHeight: 48)
                             .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(on ? tint.opacity(0.24) : StrandPalette.surfaceInset))
                         }
@@ -451,15 +451,18 @@ struct JournalEntryEditor: View {
 
     private var timeBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            // One line: the label, the time when there is one, and the switch that says whether there is.
+            HStack(spacing: 12) {
                 JournalOverline(text: String(localized: "Time"))
                 Spacer()
-                Toggle("With time", isOn: $hasTime.animation(.easeInOut(duration: 0.2))).labelsHidden()
-            }
-            if hasTime {
-                DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+                if hasTime {
+                    DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .transition(.opacity)
+                }
+                Toggle("With time", isOn: $hasTime.animation(.easeInOut(duration: 0.2)))
                     .labelsHidden()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tint(tint)
             }
         }
     }
@@ -470,9 +473,9 @@ struct JournalEntryEditor: View {
             HStack(spacing: 12) {
                 roundButton("minus", label: String(localized: "Less")) { minutes = max(0, minutes - 5) }
                 Text("\(Int(minutes)) minutes")
-                    .font(.system(.title2, design: .rounded).weight(.light).monospacedDigit())
-                    .frame(maxWidth: .infinity, minHeight: 72)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(StrandPalette.surfaceInset))
+                    .font(.system(.title3, design: .rounded).weight(.light).monospacedDigit())
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(StrandPalette.surfaceInset))
                 roundButton("plus", label: String(localized: "More")) { minutes = min(600, minutes + 5) }
             }
         }
@@ -482,7 +485,7 @@ struct JournalEntryEditor: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(.title3, weight: .semibold))
-                .frame(width: 56, height: 56)
+                .frame(width: 48, height: 48)
                 .background(Circle().fill(tint.opacity(0.18)))
                 .foregroundStyle(tint)
         }
@@ -502,20 +505,20 @@ struct JournalEntryEditor: View {
             NoopCard(padding: 16) {
                 let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
                 let days = (0..<56).reversed().map { JournalBookModel.day(offset: $0) }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 12) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 8) {
                     ForEach(days, id: \.self) { day in
                         let o = byDay[day]
                         let known = o?.answer != nil || o?.scale != nil
                         ZStack {
                             Circle()
                                 .fill(color(o))
-                                .frame(width: known ? 18 : 6, height: known ? 18 : 6)
+                                .frame(width: known ? 14 : 5, height: known ? 14 : 5)
                             if day == days.last {
                                 Circle().strokeBorder(StrandPalette.textSecondary, lineWidth: 1.5)
-                                    .frame(width: 26, height: 26)
+                                    .frame(width: 20, height: 20)
                             }
                         }
-                        .frame(height: 26)
+                        .frame(height: 20)
                         .accessibilityLabel(Text(verbatim: "\(day): \(o?.answer == true ? "yes" : o?.answer == false ? "no" : "-")"))
                     }
                 }

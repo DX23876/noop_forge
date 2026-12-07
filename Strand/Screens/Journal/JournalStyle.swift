@@ -35,7 +35,7 @@ struct JournalCard<Content: View>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: 14) { content() }
+        VStack(alignment: .leading, spacing: 12) { content() }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
@@ -64,30 +64,33 @@ struct JournalAnswerSwitch: View {
     @Environment(\.journalStyle) private var style
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             segment(.no, symbol: "xmark", label: String(localized: "No"))
             segment(.open, symbol: "minus", label: String(localized: "Clear"))
             segment(.yes, symbol: "checkmark", label: String(localized: "Yes"))
         }
-        .padding(3)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black.opacity(0.22)))
+        .padding(2)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.22)))
     }
 
     private func segment(_ choice: Choice, symbol: String, label: String) -> some View {
-        let on = state == choice
-        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+        // Open is the absence of an answer, not a third answer: nothing is raised until no or yes is chosen,
+        // so an unanswered row does not look as if its middle were picked.
+        let on = state == choice && choice != .open
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Button { pick(choice) } label: {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: on ? .bold : .medium))
-                .foregroundStyle(on ? (choice == .yes ? tint : StrandPalette.textPrimary) : StrandPalette.textSecondary)
-                .frame(width: 42, height: 38)
+                .font(.system(size: 14, weight: on ? .bold : .medium))
+                .foregroundStyle(on ? (choice == .yes ? tint : StrandPalette.textPrimary)
+                                 : (choice == .open ? StrandPalette.textTertiary : StrandPalette.textSecondary))
+                .frame(width: 40, height: 36)
                 .background {
                     if on {
                         shape.fill(choice == .yes ? tint.opacity(0.22) : style.fill)
                     }
                 }
                 .overlay {
-                    if on && suggested && choice != .open {
+                    if on && suggested {
                         shape.strokeBorder(tint.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
                     } else if on {
                         shape.strokeBorder(style.edge, lineWidth: 1)
@@ -97,7 +100,7 @@ struct JournalAnswerSwitch: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: label))
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityAddTraits(state == choice ? .isSelected : [])
     }
 }
 
@@ -143,14 +146,14 @@ struct JournalScaleGlyph: View {
         switch scale {
         case "energy":
             Image(systemName: Self.battery[max(0, min(4, step - 1))])
-                .font(.system(size: 22, weight: .regular))
+                .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
         default:
             let curves: [CGFloat] = scale == "tension" ? [0.9, 0.45, 0, -0.45, -0.9] : [-0.9, -0.45, 0, 0.45, 0.9]
             let i = max(0, min(4, step - 1))
             JournalFace(curve: curves[i], wavy: scale == "tension" && i == 4)
-                .stroke(color, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-                .frame(width: 26, height: 26)
+                .stroke(color, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                .frame(width: 22, height: 22)
         }
     }
 
