@@ -642,6 +642,8 @@ struct WatchExerciseMediaView: View {
 struct WatchExerciseAnimation<Placeholder: View>: View {
     @Environment(WatchLink.self) private var link
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     let exerciseId: String
     @ViewBuilder var placeholder: () -> Placeholder
     @State private var frames: [UIImage] = []
@@ -652,11 +654,17 @@ struct WatchExerciseAnimation<Placeholder: View>: View {
                 placeholder()
             } else {
                 let duration = max(0.05, link.mediaManifest?.items.first { $0.exerciseId == exerciseId }?.frameDuration ?? 0.1)
-                TimelineView(.animation(minimumInterval: duration, paused: isLuminanceReduced)) { context in
-                    let index = Int(context.date.timeIntervalSinceReferenceDate / duration) % frames.count
-                    Image(uiImage: frames[max(0, min(frames.count - 1, index))])
-                        .resizable()
-                        .scaledToFit()
+                // The first frame alone on the dimmed screen and while motion is quieted (`NoopMotionState`): a
+                // paused timeline keeps rendering, so the resting frame has none behind it.
+                if isLuminanceReduced || motion.poseStill(reduceMotion) {
+                    Image(uiImage: frames[0]).resizable().scaledToFit()
+                } else {
+                    TimelineView(.animation(minimumInterval: duration)) { context in
+                        let index = Int(context.date.timeIntervalSinceReferenceDate / duration) % frames.count
+                        Image(uiImage: frames[max(0, min(frames.count - 1, index))])
+                            .resizable()
+                            .scaledToFit()
+                    }
                 }
             }
         }

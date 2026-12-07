@@ -21,6 +21,7 @@ struct ForgeAgeEmber: View {
     private var k: Double { compact ? 0.62 : 1 }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
 
     /// The ring is open at the bottom: this far from the top to either end, in radians.
     private static let halfSpan = 140.0 * .pi / 180
@@ -31,6 +32,8 @@ struct ForgeAgeEmber: View {
     private var tint: Color { younger ? ForgeColor.charge : ForgeColor.effort }
     private var ink: Color { younger ? ForgeColor.chargeInk : ForgeColor.effortInk }
     private var steady: Bool { abs(gap) < 0.5 }
+    /// Drawn as one resting frame: the small card never moves, and the large one rests when motion is quieted.
+    private var still: Bool { compact || motion.poseStill(reduceMotion) }
 
     /// Years of gap as an angle from the top. It saturates, so a large gap still fits the ring and a small one
     /// stays visible; it only ever grows with the gap.
@@ -41,9 +44,15 @@ struct ForgeAgeEmber: View {
 
     var body: some View {
         ZStack {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || compact)) { timeline in
-                Canvas { context, size in
-                    draw(&context, size: size, t: (reduceMotion || compact) ? 0 : timeline.date.timeIntervalSinceReferenceDate)
+            // Still under Reduce Motion, Low Power Mode and "Reduce motion in NOOP" (`NoopMotionState`), and on the
+            // small card: the resting frame is drawn with no timeline behind it, as a paused one keeps rendering.
+            if still {
+                Canvas { context, size in draw(&context, size: size, t: 0) }
+            } else {
+                TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+                    Canvas { context, size in
+                        draw(&context, size: size, t: timeline.date.timeIntervalSinceReferenceDate)
+                    }
                 }
             }
             VStack(spacing: 2) {
@@ -97,7 +106,7 @@ struct ForgeAgeEmber: View {
 
         // The ribbon: fine strands that leave the top together, fan out on slow, wide waves and gather again at
         // the tip, like silk. Low frequencies only, so nothing ever looks tangled.
-        let breath = (reduceMotion || compact) ? 0.6 : sin(t * 0.3) * 0.5 + 0.5
+        let breath = still ? 0.6 : sin(t * 0.3) * 0.5 + 0.5
         func strand(_ k: Int) -> Path {
             let f = 0.55 + 0.9 * unit(k, 12.9898)
             let phase = unit(k, 37.719) * 2 * .pi
@@ -147,7 +156,7 @@ struct ForgeAgeEmber: View {
             let pt = point(c, radius + spread + sway, sign * s * end)
             let fade = pow(sin(.pi * s), 0.8)
             let size = 1.3 + 2.4 * unit(i, 41.3)
-            let twinkle = (reduceMotion || compact) ? 1 : 0.65 + 0.35 * sin(t * (0.6 + unit(i, 9.1)) + Double(i))
+            let twinkle = still ? 1 : 0.65 + 0.35 * sin(t * (0.6 + unit(i, 9.1)) + Double(i))
             ctx.fill(Path(ellipseIn: CGRect(x: pt.x - size, y: pt.y - size, width: size * 2, height: size * 2)),
                      with: .color((i % 3 == 0 ? Color.white : tint).opacity(0.75 * fade * twinkle)))
         }
