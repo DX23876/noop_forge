@@ -34,6 +34,12 @@ public struct PlanRequest: Equatable, Sendable {
     public var block: TrainingProgramBlock?
     /// The goal, its urgency and the if-then plan, kept with the plan (Q46).
     public var intent: PlanIntent?
+    /// Regions the wearer wants stronger or bigger: each gets one more accessory in the sessions that train it.
+    public var focus: [TrainingBodyRegion] = []
+    /// Spots that hurt: their accessories are left out and nearby main movements are made gentler (`BodySpot`).
+    public var spare: Set<BodySpot> = []
+    /// Exercises the wearer chose on the board, kept through every rebuild while they still fit.
+    public var pins: [PlanPin] = []
 
     public init(daysPerWeek: Int = 3, equipment: Set<String> = [],
                 experience: TrainingExperience = .beginner,
@@ -74,6 +80,8 @@ public enum PlanBuilder {
     struct Slot {
         let pattern: TrainingMovementPattern
         let isCompound: Bool
+        /// The region this slot was added for, when it is a focus accessory.
+        var focus: TrainingBodyRegion? = nil
 
         static func main(_ p: TrainingMovementPattern) -> Slot { Slot(pattern: p, isCompound: true) }
         static func extra(_ p: TrainingMovementPattern) -> Slot { Slot(pattern: p, isCompound: false) }
@@ -222,13 +230,18 @@ public enum PlanBuilder {
     /// same plan twice gives the same plan.
     static func candidates(for pattern: TrainingMovementPattern, slot: Slot,
                            from library: [(TrainingExercise, ExerciseAnatomy)],
-                           equipment: Set<String>, used: Set<String>) -> [TrainingExercise] {
+                           equipment: Set<String>, used: Set<String>,
+                           gentle: Bool = false) -> [TrainingExercise] {
         library
             .filter { $0.1.movementPattern == pattern }
             .filter { !used.contains($0.0.id) }
             .filter { equipment.isEmpty || TrainingEquipmentCatalog.matches($0.0.equipmentIds, available: equipment) }
+            .filter { !gentle || gentleRank($0.0) != nil }
             .sorted { left, right in
-                let (a, b) = (rank(left, slot: slot), rank(right, slot: slot))
+                let (a, b) = gentle
+                    ? ((gentleRank(left.0) ?? 9) * 1000 + rank(left, slot: slot),
+                       (gentleRank(right.0) ?? 9) * 1000 + rank(right, slot: slot))
+                    : (rank(left, slot: slot), rank(right, slot: slot))
                 if a != b { return a < b }
                 return left.0.title.localizedCaseInsensitiveCompare(right.0.title) == .orderedAscending
             }
@@ -258,12 +271,20 @@ public enum PlanBuilder {
     /// equipment given, which a caller should say out loud rather than saving an empty plan.
     public static func build(_ request: PlanRequest, exercises: [TrainingExercise],
                              now: Int) -> (program: TrainingProgram, routines: [TrainingRoutine]) {
+        let built = draft(request, exercises: exercises, now: now)
+        return (built.program, built.routines)
+    }
+
+    /// The plan with the reason each exercise is there and the slot it fills, which the board needs for its chips
+    /// and to keep a swap through the next rebuild. The same plan `build` returns.
+    public static func draft(_ request: PlanRequest, exercises: [TrainingExercise], now: Int) -> PlanDraft {
         let library: [(TrainingExercise, ExerciseAnatomy)] = exercises.compactMap { exercise in
             guard let anatomy = TrainingMuscleProjection.anatomy(for: exercise) else { return nil }
             return (exercise, anatomy)
         }
         let templates = split(days: request.daysPerWeek, emphasis: request.emphasis)
         let days = weekShape(daysPerWeek: request.daysPerWeek, emphasis: request.emphasis).map(\.weekday)
+        let avoided = request.spare.reduce(into: Set<TrainingMovementPattern>()) { $0.formUnion($1.avoided) }
 
         var program = TrainingProgram(
             title: request.title ?? defaultTitle(request),
@@ -274,22 +295,48 @@ public enum PlanBuilder {
         var routines: [TrainingRoutine] = []
         var used = Set<String>()
         var schedule: [TrainingWeekday: [UUID]] = [:]
+        var reasons: [UUID: PlanReason] = [:]
+        var slotsById: [UUID: PlanPinSlot] = [:]
+        var seen: [TrainingMovementPattern: Int] = [:]
 
         for (index, template) in templates.enumerated() {
             var entries: [RoutineExercise] = []
             // How many of the entries are main lifts. They are added first, so they are the first
             // `mains` of the list, and `trim` must never cut into them.
             var mains = 0
-            for slot in template.slots {
+            for slot in shaped(template.slots, request: request, avoided: avoided) {
+                let occurrence = seen[slot.pattern, default: 0]
+                seen[slot.pattern] = occurrence + 1
+                let spot = request.spare.sorted { $0.rawValue < $1.rawValue }
+                    .first { $0.gentle.contains(slot.pattern) || $0.avoided.contains(slot.pattern) }
+                let pinned = request.pins.first { $0.pattern == slot.pattern && $0.occurrence == occurrence }
+                    .flatMap { pin in library.first { $0.0.id == pin.exerciseId }?.0 }
+                    .flatMap { exercise -> TrainingExercise? in
+                        guard request.equipment.isEmpty
+                                || TrainingEquipmentCatalog.matches(exercise.equipmentIds, available: request.equipment)
+                        else { return nil }
+                        return exercise
+                    }
                 // A pattern nothing can fill is skipped rather than substituted: a session with one
                 // movement missing is honest, a session with a movement that does not belong is not.
-                guard let exercise = candidates(for: slot.pattern, slot: slot, from: library,
-                                                equipment: request.equipment, used: used).first
+                guard let exercise = pinned
                       ?? candidates(for: slot.pattern, slot: slot, from: library,
-                                    equipment: request.equipment, used: []).first
+                                    equipment: request.equipment, used: used, gentle: spot != nil).first
+                      ?? candidates(for: slot.pattern, slot: slot, from: library,
+                                    equipment: request.equipment, used: [], gentle: spot != nil).first
+                      // A main lift with no gentler implement at hand keeps its usual one: dropping it would
+                      // be a different plan. Its chip then says nothing, since nothing about it is gentler.
+                      ?? (slot.isCompound && spot != nil
+                          ? candidates(for: slot.pattern, slot: slot, from: library,
+                                       equipment: request.equipment, used: used).first : nil)
                 else { continue }
                 used.insert(exercise.id)
-                entries.append(entry(exercise, slot: slot, request: request))
+                let made = entry(exercise, slot: slot, request: request)
+                entries.append(made)
+                slotsById[made.id] = PlanPinSlot(pattern: slot.pattern, occurrence: occurrence)
+                if pinned != nil { reasons[made.id] = .chosen }
+                else if let region = slot.focus { reasons[made.id] = .focus(region) }
+                else if let spot, gentleRank(exercise) != nil { reasons[made.id] = .spares(spot) }
                 if slot.isCompound { mains += 1 }
             }
             guard !entries.isEmpty else { continue }
@@ -302,7 +349,27 @@ public enum PlanBuilder {
             if index < days.count { schedule[days[index], default: []].append(routine.id) }
         }
         program.schedule = schedule
-        return (program, routines)
+        let kept = Set(routines.flatMap { $0.exercises.map(\.id) })
+        return PlanDraft(program: program, routines: routines,
+                         reasons: reasons.filter { kept.contains($0.key) },
+                         slots: slotsById.filter { kept.contains($0.key) })
+    }
+
+    /// A session's slots in the order the builder fills them: main lifts, then the focus accessories, then the
+    /// rest. Trimming to the time drops from the end, so what the wearer asked for outlasts the ordinary extras.
+    /// Accessories that load a sore spot are left out; main lifts never are.
+    static func shaped(_ slots: [Slot], request: PlanRequest, avoided: Set<TrainingMovementPattern>) -> [Slot] {
+        let mains = slots.filter(\.isCompound)
+        let extras = slots.filter { !$0.isCompound && !avoided.contains($0.pattern) }
+        var focus: [Slot] = []
+        for region in request.focus {
+            guard trainsHalf(of: region, in: slots), let pattern = focusPattern(region),
+                  !avoided.contains(pattern) else { continue }
+            var slot = Slot.extra(pattern)
+            slot.focus = region
+            focus.append(slot)
+        }
+        return mains + focus + extras
     }
 
     private static func entry(_ exercise: TrainingExercise, slot: Slot,
