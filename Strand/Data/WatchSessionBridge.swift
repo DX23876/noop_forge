@@ -1,45 +1,83 @@
 #if os(iOS)
 import Foundation
+import Combine
 import WatchConnectivity
+import StrandAnalytics
+import StrandCore
 import StrandDesign
+import StrandTraining
+import StrandWatchLink
 import WhoopStore   // DailyMetric (the anchor row's recovery / strain / sleep fields)
 
-/// The PHONE side of the watch link (M3). The iPhone is the brain: M1 computes Charge / Effort / Rest
-/// with confidence + provenance. This bridge takes the latest computed scores, builds a
-/// `WatchScoreSnapshot` (the one shared Codable type, defined in StrandDesign so both sides agree on
-/// the wire shape), and pushes it to the watch over WatchConnectivity.
+/// The PHONE side of the watch link. The iPhone is the brain: it computes Charge / Effort / Rest and every
+/// other value, and the watch draws them. This bridge gathers what the phone has ALREADY computed into one
+/// `WatchStateBundle` (Packages/StrandWatchLink) and pushes it to the watch; it stores the wearer's watch
+/// entries through the phone's own write paths and acknowledges them; it sends the training pack and, with
+/// the wearer's consent, small exercise animations as files; and it stores workouts finished on the watch.
 ///
-/// Transport choice: `updateApplicationContext` (latest-state semantics, no queue). The watch only ever
-/// wants the most recent snapshot, so we never want a backlog of `transferUserInfo` messages piling up
-/// while the watch is off the wrist. Every dashboard refresh overwrites the single context.
+/// Transport:
+/// - `updateApplicationContext` (latest state, no queue) carries the bundle under `WatchLinkKey.bundle`,
+///   beside the legacy `WatchScoreSnapshot` key and the strength companion key, so an older watch app
+///   keeps working off the same context.
+/// - `transferUserInfo` carries acks (queued, survives the watch being away).
+/// - `transferFile` carries the training pack, the media items and their manifest.
 ///
-/// It also writes the same snapshot into the shared app group's UserDefaults (`latestWatchSnapshot`),
-/// so a freshly launched watch app + its complication read the last known value immediately even before
-/// the next live push lands.
-///
-/// The honesty rule carries through unchanged: a calibrating score is sent as `nil` + its Calibrating
-/// flag true, never a fabricated number. The watch renders "needs more data" for it.
+/// Nothing here computes a score. Every number comes from a builder the phone's own screens and widgets
+/// use: the score snapshot from `buildSnapshot`, the fitness and goal payloads as the widget publishers
+/// stored them in the App Group, the Sleep tab's model for last night, the Charge breakdown's drivers.
+/// A value without a clean existing source is left nil, and the watch shows "needs more data" for it.
 @MainActor
 final class WatchSessionBridge: NSObject, ObservableObject {
 
-    /// The most recent snapshot we built + sent, surfaced for debug / a Settings "watch sync" readout.
-    /// Also one half of the push gate below: a rebuilt snapshot whose headline values match this one is
-    /// not worth a budgeted transfer, so `pushLatest` skips it.
+    /// The most recent snapshot built + sent, surfaced for debug / a Settings "watch sync" readout.
     @Published private(set) var lastSent: WatchScoreSnapshot?
-    /// When the last snapshot was actually pushed, the other half of the push gate. nil until the first
-    /// push of this process, which therefore always passes the spacing check.
-    private var lastPushedAt: Date?
-    /// Minimum spacing between pushes (30 minutes). Complication/context transfers ride a system budget
-    /// (~50/day for complication updates), so `pushLatest` never sends more often than this, and only
-    /// when the headline values actually changed. BOTH checks must pass; see `shouldPush`.
-    static let minPushInterval: TimeInterval = 30 * 60
-    /// Whether a watch is currently paired + has the NOOP watch app installed + is reachable enough to
-    /// receive context. Application context still queues for delivery when the watch is briefly away, so
-    /// this is informational, not a gate on sending.
+    /// The most recent bundle actually handed to WatchConnectivity.
+    @Published private(set) var lastBundle: WatchStateBundle?
+    /// Whether a paired watch with the NOOP app is reachable right now. Application context still queues
+    /// for delivery when the watch is briefly away, so this is informational, not a gate on sending.
     @Published private(set) var isWatchReachable = false
+    /// Whether an Apple Watch is paired with this iPhone, so Settings shows the Apple Watch page only
+    /// to someone who has one.
+    @Published private(set) var hasPairedWatch = false
+
+    /// An unchanged bundle is sent again at most this often (so the watch's "as of" age stays honest);
+    /// a bundle whose content changed goes at once. Application context is not budgeted like complication
+    /// transfers, and identical contexts are coalesced by the system anyway.
+    static let minPushInterval: TimeInterval = 5 * 60
+    /// How often the training pack is rebuilt to look for a new revision, unless a push is forced.
+    static let packCheckInterval: TimeInterval = 5 * 60
+    /// How long the imported journal wordings are reused before being read again.
+    static let journalCacheInterval: TimeInterval = 30 * 60
+    /// The watch lists at most this many journal questions.
+    static let maxJournalQuestions = 40
 
     private let session: WCSession?
     private var strengthWorkoutState: StrengthWorkoutCompanionState?
+    private let applier = WatchWriteApplier()
+    /// The Sleep tab's own presentation cache, so last night is the night the Sleep tab shows.
+    private let sleepPresentation = SleepPresentationStore()
+
+    private var lastPushedAt: Date?
+    /// The last sent bundle with its ticking parts blanked (`comparable`), for the change gate.
+    private var lastComparable: WatchStateBundle?
+    private var pushInFlight = false
+    private var queuedPush = false
+    private var queuedForce = false
+
+    private var packCheckedAt: Date?
+    private var lastPack: WatchTrainingPackBuilder.Output?
+    private var journalCache: (at: Date, imported: [String])?
+    private var mediaJob: Task<Void, Never>?
+    private var lastMediaInputs: String?
+    private var cancellables: Set<AnyCancellable> = []
+    private var observing = false
+
+    // UserDefaults keys for what has been sent, so a relaunch does not resend unchanged files.
+    private static let sentPackRevisionKey = "noop.watch.sentPackRevision"
+    private static let sentMediaRevisionKey = "noop.watch.sentMediaRevision"
+    private static let sentMediaNamesKey = "noop.watch.sentMediaNames"
+    /// The manifest revision recorded once the "media withdrawn" manifest went out.
+    private static let mediaDisabledRevision = "disabled"
 
     override init() {
         // WCSession is only meaningful where the framework is supported (a real device, not every
@@ -57,6 +95,39 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         if session.activationState != .activated {
             session.activate()
         }
+        observeIfNeeded()
+    }
+
+    /// Phone-side entries that never bump `refreshSeq` (water, caffeine) and the media consent switch
+    /// reach the watch through these, the same way they reach Today's cards.
+    private func observeIfNeeded() {
+        guard !observing, let model = AppModel.shared else { return }
+        observing = true
+        model.repo.$hydrationSeq.dropFirst()
+            .merge(with: CaffeineLogStore.shared.$intakes.dropFirst().map { _ in 0 })
+            .debounce(for: .seconds(2), scheduler: RunLoop.main)
+            .sink { [weak self, weak model] _ in
+                guard let self, let model else { return }
+                Task { @MainActor in await self.pushLatest(from: model) }
+            }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: WatchWorkoutPrefs.changedNotification)
+            .debounce(for: .seconds(1), scheduler: RunLoop.main)
+            .sink { [weak self, weak model] _ in
+                guard let self, let model else { return }
+                Task { @MainActor in await self.pushLatest(from: model, force: true) }
+            }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: WatchMediaPrefs.changedNotification)
+            .receive(on: RunLoop.main)
+            .sink { [weak self, weak model] _ in
+                guard let self, let model else { return }
+                Task { @MainActor in
+                    self.lastMediaInputs = nil
+                    await self.pushLatest(from: model, force: true)
+                }
+            }
+            .store(in: &cancellables)
     }
 
     func sendStrengthWorkoutState(_ state: StrengthWorkoutCompanionState?) {
@@ -71,112 +142,161 @@ final class WatchSessionBridge: NSObject, ObservableObject {
         try? session.updateApplicationContext(context)
     }
 
-    // MARK: - Sending
+    // MARK: - Pushing the state
 
-    /// Build a snapshot from the latest computed scores + their confidence and push it to the watch.
-    /// Call this whenever the dashboard refreshes (the same trigger that republishes the Home-screen
-    /// widget). It reads the SAME most-recent scored day the widget anchors on, so the wrist, the widget
-    /// and Today never disagree about which day they describe.
-    ///
-    /// SELF-THROTTLED (the watch budget gate): callers may invoke this as often as they like, the push
-    /// only goes out when `shouldPush` passes, at most once per `minPushInterval` AND only when the
-    /// snapshot's headline values differ from the last push. A skipped snapshot is not lost: the next
-    /// trigger (a refreshSeq bump, a foreground, a launch) rebuilds it fresh off the same model.
-    ///
-    /// `async` because Rest (sleep_performance) lives in a computed metric series rather than a
-    /// `DailyMetric` column, so it needs an `exploreSeries` read (mirrors `WidgetSnapshot.publish`).
+    /// Build the bundle off `model` and push it. The entrypoint the iOS app calls from the SAME refreshes
+    /// that republish the Home-screen widget (scenePhase active, after a Health sync, on a refreshSeq
+    /// bump), so the wrist updates in lockstep with the widget. Self-gated: an unchanged bundle goes at
+    /// most every `minPushInterval`; `force` (after applying watch entries, on the watch's request) skips
+    /// the spacing and rebuilds the training pack. Calls that arrive while a build runs are folded into
+    /// one more build afterwards.
+    func pushLatest(from model: AppModel, force: Bool = false) async {
+        if pushInFlight {
+            queuedPush = true
+            queuedForce = queuedForce || force
+            return
+        }
+        pushInFlight = true
+        var nextForce = force
+        repeat {
+            queuedPush = false
+            await pushOnce(from: model, force: nextForce)
+            nextForce = queuedForce
+            queuedForce = false
+        } while queuedPush
+        pushInFlight = false
+    }
+
+    /// Alias kept for callers that read better with "send".
     func sendLatest(from model: AppModel) async {
-        let snap = await Self.buildSnapshot(from: model)
-        // A contentless snapshot (a cold launch races the first repo refresh, so `days` is still empty)
-        // must NOT push: it would stomp the watch's last REAL data with the empty state AND burn the
-        // 30-minute spacing gate, locking out the genuine snapshot that lands seconds later. Skip
-        // without touching lastPushedAt/lastSent, so the first real snapshot passes the gate untouched.
+        await pushLatest(from: model)
+    }
+
+    private func pushOnce(from model: AppModel, force: Bool) async {
+        let now = Date()
+        let scores = await Self.buildScores(from: model, now: now)
+        // A cold launch races the first repo refresh: `days` is still empty and every score nil. Pushing
+        // then would stomp the watch's last REAL data with the empty state, so wait for the repository.
+        let snap = scores.snapshot
         let contentless = snap.scoreDay == nil && snap.charge == nil && snap.effort == nil
             && snap.rest == nil && snap.sleepSummary.isEmpty
-        if contentless { return }
-        let now = Date()
-        guard shouldPush(snap, now: now) else { return }
+        if contentless && !model.repo.loaded { return }
+
+        await checkTrainingPack(model: model, now: now, force: force)
+        let bundle = await buildBundle(model: model, scores: scores, now: now)
+        let comparable = Self.comparable(bundle)
+        let changed = comparable != lastComparable
+        if !force, !changed, let at = lastPushedAt, now.timeIntervalSince(at) < Self.minPushInterval { return }
+        guard send(bundle, snapshot: snap, comparable: comparable) else { return }
         lastPushedAt = now
-        send(snap)
+        lastComparable = comparable
     }
 
-    /// Build the latest snapshot off `model` and push it to the watch. The entrypoint the iOS app entry
-    /// calls from the SAME refresh that republishes the Home-screen widget (scenePhase active, after a
-    /// Health sync, and on an active-phase refreshSeq bump), so the wrist updates in lockstep with the
-    /// widget instead of only ever showing placeholder data. Thin alias over `sendLatest` and therefore
-    /// self-throttled the same way; named for the app-entry call site to read clearly.
-    func pushLatest(from model: AppModel) async {
-        await sendLatest(from: model)
+    /// Hands the bundle (and the legacy snapshot) to WatchConnectivity. False when nothing was sent, so
+    /// the gate state is not advanced by a push that never left the phone.
+    @discardableResult
+    private func send(_ bundle: WatchStateBundle, snapshot snap: WatchScoreSnapshot,
+                      comparable: WatchStateBundle) -> Bool {
+        lastSent = snap
+        // Always mirror into the shared group: the phone's own widgets and a cold start read it.
+        snap.save()
+        let forgeDesign = ForgeDesignPrefs.isEnabled()
+        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?.set(forgeDesign, forKey: WatchScoreSnapshot.forgeDesignKey)
+
+        guard let session, session.activationState == .activated else { return false }
+        isWatchReachable = session.isReachable
+        guard session.isPaired, session.isWatchAppInstalled else { return false }
+        do {
+            let bundleData = try bundle.encodedWithinBudget()
+            var context = session.applicationContext
+            context[WatchLinkKey.bundle] = bundleData
+            context[WatchScoreSnapshot.contextKey] = try JSONEncoder().encode(snap)
+            context[WatchScoreSnapshot.forgeDesignKey] = forgeDesign
+            try session.updateApplicationContext(context)
+            // The complication budget (~50 a day) is spent only when something a complication draws moved.
+            if session.isComplicationEnabled,
+               comparable.headlineDiffers(from: lastComparable),
+               session.remainingComplicationUserInfoTransfers > 0 {
+                _ = session.transferCurrentComplicationUserInfo([WatchLinkKey.bundle: bundleData])
+            }
+            lastBundle = bundle
+            return true
+        } catch {
+            // Non-fatal: the next refresh tries again.
+            return false
+        }
     }
 
-    /// The budget gate: complication/context transfers share a ~50/day system budget, so a push must
-    /// pass BOTH checks. (1) Spacing: at least `minPushInterval` since the last actual push (nil = never
-    /// pushed this process, passes). (2) Substance: the snapshot's HEADLINE values differ from the last
-    /// pushed one, so an unchanged dashboard never burns a transfer re-stating the same scores.
-    private func shouldPush(_ snap: WatchScoreSnapshot, now: Date) -> Bool {
-        if let at = lastPushedAt, now.timeIntervalSince(at) < Self.minPushInterval { return false }
-        return Self.headlineChanged(from: lastSent, to: snap)
+    /// The bundle with the parts that tick on their own blanked: build time, the snapshot's `asOf` and
+    /// live heart rate, the widget payloads' `updated` stamps, the heart-rate trace and the decaying
+    /// caffeine. What is left changes only when a value the wearer would notice changes.
+    static func comparable(_ bundle: WatchStateBundle) -> WatchStateBundle {
+        var c = bundle
+        let epoch = Date(timeIntervalSince1970: 0)
+        c.generatedAt = epoch
+        c.hrTrace = nil
+        c.caffeine?.activeMg = nil
+        if let data = c.scoreSnapshot, var s = try? JSONDecoder().decode(WatchScoreSnapshot.self, from: data) {
+            s.asOf = epoch
+            s.hr = nil
+            c.scoreSnapshot = try? JSONEncoder().encode(s)
+        }
+        if let data = c.fitness, var f = try? JSONDecoder().decode(FitnessWidgetSnapshot.self, from: data) {
+            f.updated = epoch
+            c.fitness = try? JSONEncoder().encode(f)
+        }
+        if let data = c.goals, var g = try? JSONDecoder().decode(GoalWidgetSnapshot.self, from: data) {
+            g.updated = epoch
+            c.goals = try? JSONEncoder().encode(g)
+        }
+        return c
     }
 
-    /// Whether the headline content of `next` differs from the last-pushed snapshot. Headline = the
-    /// scores (with their calibrating flags), the sleep summary line, and the day the scores are ABOUT.
-    /// `hr` and `asOf` are deliberately NOT headline: hr ticks ~1 Hz and `asOf` differs on every build,
-    /// so counting either as "changed" would defeat the dedup and re-send identical scores all day.
-    /// nil `last` (nothing pushed yet) always counts as changed.
-    static func headlineChanged(from last: WatchScoreSnapshot?, to next: WatchScoreSnapshot) -> Bool {
-        guard let last else { return true }
-        return last.charge != next.charge
-            || last.chargeCalibrating != next.chargeCalibrating
-            || last.effort != next.effort
-            || last.effortCalibrating != next.effortCalibrating
-            || last.effortShown != next.effortShown
-            || last.rest != next.rest
-            || last.restCalibrating != next.restCalibrating
-            || last.sleepSummary != next.sleepSummary
-            || last.scoreDay != next.scoreDay
-            // The goal complication's words and fill are headline too: a goal reached should reach the
-            // wrist without waiting for a score change.
-            || last.goals != next.goals
+    // MARK: - Scores (the legacy snapshot, shared with the bundle)
+
+    struct Scores {
+        let snapshot: WatchScoreSnapshot
+        /// The day the scores describe (`Repository.widgetAnchor`).
+        let anchor: DailyMetric?
+        /// Rest for the anchor day, as the snapshot carries it.
+        let restScore: Double?
+        /// Rest by day, for the trend strip.
+        let restByDay: [String: Double]
     }
 
-    /// Build the snapshot off the app state. Pure read; no side effects. Split out so the wiring is easy
-    /// to follow and the calibrating logic sits in one place.
+    /// The legacy snapshot alone, for callers that only want the scores.
     static func buildSnapshot(from model: AppModel) async -> WatchScoreSnapshot {
+        await buildScores(from: model, now: Date()).snapshot
+    }
+
+    /// Build the scores off the app state. Pure read; no side effects.
+    static func buildScores(from model: AppModel, now: Date) async -> Scores {
         // #911: anchor the way Today does, through the SHARED `Repository.widgetAnchor` the Home/Lock
-        // widget and the iOS Live Activity now also use, so the wrist, the widget, the Live Activity and
-        // Today always describe the same day. `Date()` is read here so the day rolls live as the phone
-        // republishes; the helper folds in the #304 pre-04:00 carve-out and the #547 future-day guard, and
-        // anchors on today's row (not "the most recent day with any recovery score") so it can't drift
-        // around the rollover. When today isn't scored yet it carries over the last STRICTLY-PRIOR scored
-        // day for the recovery side.
+        // widget and the iOS Live Activity also use, so the wrist, the widget, the Live Activity and
+        // Today always describe the same day. The helper folds in the #304 pre-04:00 carve-out and the
+        // #547 future-day guard. When today isn't scored yet it carries over the last STRICTLY-PRIOR
+        // scored day for the recovery side.
         let days = model.repo.days
-        let now = Date()
         let day = Repository.widgetAnchor(days: days, now: now)
 
-        // Rest (sleep_performance) for that same anchor day. exploreSeries merges imported + on-device,
-        // exactly like the Today Rest tile and the widget. The tail fallback (restSeries.last) is ONLY
-        // valid when the anchor day IS the local today: early in a fresh day today's Rest row may not
-        // exist yet, so we borrow the latest known value. For an anchor that is NOT today, borrowing the
-        // tail would surface a DIFFERENT day's Rest as this day's without any cal marker (the cross-day
-        // bug), so we leave it nil and let restCalibrating flag it honestly. #977: the tail is ALSO gated on
-        // freshness now — a live 5.0 whose sleep never scores used to push a weeks-old Rest to the watch
-        // forever; a stale tail falls through to nil so the watch shows its honest calibrating state. Mirrors
+        // Rest (sleep_performance) for that same anchor day, merged imported + on-device exactly like
+        // the Today Rest tile and the widget. The tail fallback is ONLY valid when the anchor day IS the
+        // local today and fresh (#977); otherwise nil and restCalibrating flags it honestly. Mirrors
         // TodayView.freshRestScore.
         var restScore: Double?
+        var restByDay: [String: Double] = [:]
         if let day {
             let restSeries = await model.repo.exploreSeries(key: "sleep_performance", source: model.deviceId)
-            let restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
+            restByDay = Dictionary(restSeries.map { ($0.day, $0.value) }, uniquingKeysWith: { _, last in last })
             let anchorIsToday = day.day == Repository.localDayKey(now)
             restScore = TodayView.freshRestScore(
                 todayValue: restByDay[day.day], lastDay: restSeries.last?.day,
                 lastValue: restSeries.last?.value, isTodaySelected: anchorIsToday, todayKey: day.day)
         }
 
-        // The honesty rule: a missing number that is genuinely mid-calibration is flagged so the watch
-        // shows a cal marker, not a dash that looks like an outage. We treat "no number for the anchor
-        // day" as calibrating only when there is at least some day data to calibrate FROM. With no day
-        // at all (a fresh, never-synced phone) the flags stay false and the watch shows its neutral
-        // "open NOOP on your iPhone" empty state instead of implying calibration is underway.
+        // The honesty rule: "no number for the anchor day" is calibrating only when there is some day
+        // data to calibrate FROM. With no day at all the flags stay false and the watch shows its neutral
+        // "open NOOP on your iPhone" state instead.
         let hasAnyDay = day != nil
         let charge = day?.recovery
         // Live only for today's own row: a carried day keeps that day's figure, because `scoreDay` names it.
@@ -197,9 +317,8 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             restCalibrating: hasAnyDay && rest == nil,
             hr: model.bpm ?? model.live.heartRate,
             sleepSummary: sleepSummary(for: day),
-            asOf: Date(),
-            // The day the scores are ABOUT (not when we built this), so the watch can label recency
-            // honestly ("Yesterday") even when the build is fresh. nil when there's no anchor day at all.
+            asOf: now,
+            // The day the scores are ABOUT, so the watch can label recency honestly ("Yesterday").
             scoreDay: day?.day,
             goals: Self.watchGoals(),
             effortShown: effort.flatMap { stored in
@@ -207,12 +326,27 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                     ? String(format: "%.1f", UnitFormatter.effortValue(stored, scale: .whoop)) : nil
             }
         )
-        return snap
+        return Scores(snapshot: snap, anchor: day, restScore: restScore, restByDay: restByDay)
+    }
+
+    /// Whether the headline content of `next` differs from `last` (scores with their calibrating flags,
+    /// the sleep line, the day, the goals). `hr` and `asOf` are not headline.
+    static func headlineChanged(from last: WatchScoreSnapshot?, to next: WatchScoreSnapshot) -> Bool {
+        guard let last else { return true }
+        return last.charge != next.charge
+            || last.chargeCalibrating != next.chargeCalibrating
+            || last.effort != next.effort
+            || last.effortCalibrating != next.effortCalibrating
+            || last.effortShown != next.effortShown
+            || last.rest != next.rest
+            || last.restCalibrating != next.restCalibrating
+            || last.sleepSummary != next.sleepSummary
+            || last.scoreDay != next.scoreDay
+            || last.goals != next.goals
     }
 
     /// The weekly goals for the watch's goal complication: the ones needing attention first, worded
     /// exactly as on the phone.
-    @MainActor
     static func watchGoals() -> [WatchScoreSnapshot.Goal]? {
         let week = GoalTrackingStore.shared.periodSnapshots.filter { $0.goal.status == .active && $0.goal.period == .week }
         guard !week.isEmpty else { return nil }
@@ -228,10 +362,8 @@ final class WatchSessionBridge: NSObject, ObservableObject {
     }
 
     /// A one line sleep summary for the glance, formatted on the phone (the watch never recomputes it).
-    /// "7h 12m · 81%" when both are present; just the duration or just the efficiency when only one is;
-    /// empty when neither is known (the watch then hides the line). Formatted through the app's string
-    /// catalog ("%lldh %lldm" / "%lld%%", the same keys the Sleep screens use) so the wrist shows the
-    /// phone's language, not hardcoded English.
+    /// "7h 12m · 81%" when both are present; empty when neither is known. Same catalog keys as the Sleep
+    /// screens, so the wrist shows the phone's language.
     static func sleepSummary(for day: DailyMetric?) -> String {
         guard let day else { return "" }
         var parts: [String] = []
@@ -241,42 +373,457 @@ final class WatchSessionBridge: NSObject, ObservableObject {
             parts.append(String(localized: "\(h)h \(m)m"))
         }
         if let eff = day.efficiency, eff > 0 {
-            // efficiency is stored as a fraction in [0,1] in some paths and as a percent in others; the
-            // cached DailyMetric carries the percent-style value the Today tile reads, so render it as a
-            // whole percent and clamp defensively.
+            // Stored as a fraction in some paths and as a percent in others; render a whole percent.
             let pct = eff <= 1.0 ? eff * 100 : eff
             parts.append(String(localized: "\(Int(pct.rounded()))%"))
         }
         return parts.joined(separator: " · ")
     }
 
-    /// Push a snapshot to the watch via application context (latest-state) and mirror it into the shared
-    /// app group so a cold-launched watch reads it at once. A no-op (bar the app-group write) when the
-    /// session is unsupported or not yet activated.
-    func send(_ snap: WatchScoreSnapshot) {
-        lastSent = snap
-        // Always mirror into the shared group: the watch app + complication read this on launch even if
-        // the live context has not been delivered yet.
-        snap.save()
-        let forgeDesign = ForgeDesignPrefs.isEnabled()
-        UserDefaults(suiteName: WatchScoreSnapshot.appGroupId)?.set(forgeDesign, forKey: WatchScoreSnapshot.forgeDesignKey)
+    // MARK: - The bundle
 
-        guard let session, session.activationState == .activated else { return }
-        isWatchReachable = session.isReachable
-        do {
-            let data = try JSONEncoder().encode(snap)
-            // updateApplicationContext replaces any previous context, so the watch always gets exactly
-            // the latest snapshot and never a queued backlog.
-            var context = session.applicationContext
-            context[WatchScoreSnapshot.contextKey] = data
-            context[WatchScoreSnapshot.forgeDesignKey] = forgeDesign
-            try session.updateApplicationContext(context)
-        } catch {
-            // A failed context update is non-fatal: the app-group mirror above still carries the latest
-            // value, and the next dashboard refresh will try again.
+    private func buildBundle(model: AppModel, scores: Scores, now: Date) async -> WatchStateBundle {
+        let repo = model.repo
+        let today = Repository.localDayKey(now)
+        let group = UserDefaults(suiteName: WidgetSnapshot.suiteName)
+        // The glance widget's payload as `WidgetSnapshot.publish` stored it: stress, heart rate, energy.
+        let glance = WidgetSnapshot.load()
+
+        var bundle = WatchStateBundle(day: today, generatedAt: now)
+        bundle.scoreSnapshot = try? JSONEncoder().encode(scores.snapshot)
+        // The fitness and goal widgets' payloads, byte for byte as their publishers stored them.
+        bundle.fitness = group?.data(forKey: FitnessWidgetSnapshot.storageKey)
+        bundle.goals = group?.data(forKey: GoalWidgetSnapshot.storageKey)
+        if let glance {
+            let stress: [(ts: Int64, value: Double?)] = glance.stressCurve(now: now).map { (ts: $0.ts, value: $0.level) }
+            bundle.stressTrace = Self.trace(stress, fallbackStep: 3_600)
+            let hrPoints = HrTrace.prune(glance.hrSeries ?? [], nowSec: Int64(now.timeIntervalSince1970))
+            let hr: [(ts: Int64, value: Double?)] = hrPoints.map { (ts: $0.ts, value: Double($0.bpm)) }
+            bundle.hrTrace = Self.trace(hr, fallbackStep: 60)
+            if let energy = glance.energy, energy.day == today {
+                // Intake is not in the glance payload and has no single phone-side figure to reuse yet.
+                bundle.energy = WatchStateBundle.Energy(activeKcal: energy.activeKcal.map(Double.init),
+                                      totalKcal: energy.totalKcal.map(Double.init), intakeKcal: nil)
+            }
+        }
+        bundle.trend = Self.trend(days: repo.days, scores: scores, now: now)
+        bundle.chargeDrivers = Self.chargeDrivers(repo: repo, scores: scores)
+        bundle.sleepNight = await sleepNight(repo: repo, now: now)
+        bundle.hydration = await Self.hydration(model: model, day: today)
+        bundle.caffeine = Self.caffeine(day: today, now: now)
+        bundle.mood = await repo.mood(day: today)
+        bundle.activityStatusId = ActivityStatusStore.load(now: now).state.rawValue
+        bundle.statusOptions = ActivityStatus.State.allCases.map {
+            WatchStateBundle.StatusOption(id: $0.rawValue, name: $0.displayName, symbol: $0.symbolName)
+        }
+        // Momentum's feed is resolved inside Today's view from live inputs; there is no stored figure to
+        // reuse, so it stays nil rather than being worked out a second way here.
+        bundle.momentum = nil
+        if let routine = lastPack?.openToday.first {
+            bundle.nextSession = WatchStateBundle.NextSession(title: routine.title, symbol: "dumbbell.fill", at: nil,
+                                       routineId: routine.id, sportKey: nil)
+        }
+        bundle.cycle = model.cycleCurrent.map {
+            WatchStateBundle.Cycle(dayOfCycle: $0.cycleDay, phase: $0.phase.rawValue)
+        }
+        // The next alarm is left nil: the phone has no single resolver for "the alarm that will fire" to
+        // reuse, and a second resolution would be a second readout that can disagree with the Alarms screen.
+        bundle.strap = WatchStateBundle.Strap(batteryPercent: WidgetSnapshot.activeBatteryPct(from: model).map(Double.init),
+                             connected: model.live.connected, nextAlarm: nil)
+        bundle.journal = await journalQuestions(repo: repo, today: today)
+        bundle.profile = Self.profile(model: model, anchor: scores.anchor)
+        bundle.workoutSettings = WatchWorkoutPrefs.current()
+        bundle.trainingPackRevision = UserDefaults.standard.string(forKey: Self.sentPackRevisionKey)
+        let mediaRevision = UserDefaults.standard.string(forKey: Self.sentMediaRevisionKey)
+        bundle.mediaRevision = mediaRevision == Self.mediaDisabledRevision ? nil : mediaRevision
+        bundle.appliedWriteIds = applier.recentIds
+        return bundle
+    }
+
+    /// An evenly spaced trace from timestamped points: the smallest gap between points is the step, and
+    /// a slot without a point is a gap. Thinned to `Trace.maxPoints`.
+    static func trace(_ points: [(ts: Int64, value: Double?)], fallbackStep: TimeInterval) -> WatchStateBundle.Trace? {
+        let sorted = points.sorted { $0.ts < $1.ts }
+        guard let first = sorted.first, let last = sorted.last else { return nil }
+        let gaps = zip(sorted, sorted.dropFirst()).map { $1.ts - $0.ts }.filter { $0 > 0 }
+        let step = gaps.min().map { TimeInterval($0) } ?? fallbackStep
+        guard step > 0 else { return nil }
+        let count = Int((TimeInterval(last.ts - first.ts) / step).rounded()) + 1
+        guard count > 0, count <= 20_000 else { return nil }
+        var values = [Double?](repeating: nil, count: count)
+        for point in sorted {
+            let i = Int((TimeInterval(point.ts - first.ts) / step).rounded())
+            if values.indices.contains(i) { values[i] = point.value }
+        }
+        return WatchStateBundle.Trace(start: Date(timeIntervalSince1970: TimeInterval(first.ts)), step: step,
+                                      values: values).thinned()
+    }
+
+    /// The last seven days. The anchor day takes the snapshot's own figures, so the strip and the rings
+    /// can never show two values for one day.
+    static func trend(days: [DailyMetric], scores: Scores, now: Date) -> [WatchStateBundle.TrendDay] {
+        let byDay = Dictionary(days.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
+        let calendar = Calendar.current
+        let keys = (0..<7).reversed().compactMap { offset in
+            calendar.date(byAdding: .day, value: -offset, to: now).map(Repository.localDayKey)
+        }
+        return keys.map { key -> WatchStateBundle.TrendDay in
+            if key == scores.snapshot.scoreDay {
+                return WatchStateBundle.TrendDay(day: key, charge: scores.snapshot.charge,
+                                                 effort: scores.snapshot.effort, rest: scores.snapshot.rest)
+            }
+            let row = byDay[key]
+            return WatchStateBundle.TrendDay(day: key, charge: row?.recovery, effort: row?.strain,
+                                             rest: scores.restByDay[key])
         }
     }
 
+    /// The "What shaped it" rows for the anchor day, composed exactly as the Charge detail composes them.
+    static func chargeDrivers(repo: Repository, scores: Scores) -> [WatchStateBundle.ChargeDriver] {
+        guard let row = scores.anchor,
+              let breakdown = ChargeBreakdownFormat.compute(row: row, baselines: repo.chargeBaselines(forDay: row.day),
+                                                            restScore: scores.restScore) else { return [] }
+        return breakdown.drivers.map { driver -> WatchStateBundle.ChargeDriver in
+            // The labels come from the analytics package in English; the catalog carries their translations.
+            WatchStateBundle.ChargeDriver(id: driver.label,
+                  name: Bundle.main.localizedString(forKey: driver.label, value: driver.label, table: nil),
+                  valueText: ForgeToday.driverValue(driver.valueText),
+                  direction: driver.deltaPoints.signum())
+        }
+    }
+
+    /// Last night as the Sleep tab shows it: its window, its stager segments (only when they are the real
+    /// timeline, never the synthesized architecture of an imported night) and the sleep-debt balance.
+    private func sleepNight(repo: Repository, now: Date) async -> WatchStateBundle.SleepNight? {
+        guard let presentation = try? await sleepPresentation.presentation(
+            repo: repo, revision: SleepPresentationRevision(repo: repo)),
+            let model = presentation.model else { return nil }
+        let ledger = model.sleepDebtLedger
+        let debt: Double? = ledger.nightCount > 0 ? max(0, -ledger.balanceMin) : nil
+        let night = model.night
+        let wake = Date(timeIntervalSince1970: TimeInterval(night.session.endTs))
+        // Only a night that ended within the last day and a half is "last night".
+        guard !model.isStubNight, now.timeIntervalSince(wake) < 36 * 3_600 else {
+            return debt.map { WatchStateBundle.SleepNight(bedtime: nil, wake: nil, segments: [], debtMin: $0) }
+        }
+        let bedtime = night.onsetDate
+        var segments: [WatchStateBundle.SleepSegment] = []
+        if model.isPersistedHypnogram || (night.realSegments?.count ?? 0) >= 2 {
+            let intervals = model.intervals.sorted { $0.start < $1.start }
+            let origin = intervals.first?.start ?? 0
+            segments = intervals.map { interval -> WatchStateBundle.SleepSegment in
+                WatchStateBundle.SleepSegment(stage: interval.stage.rawValue,
+                      start: bedtime.addingTimeInterval(interval.start - origin),
+                      end: bedtime.addingTimeInterval(interval.end - origin))
+            }
+        }
+        return WatchStateBundle.SleepNight(bedtime: bedtime, wake: wake, segments: segments, debtMin: debt)
+    }
+
+    static func hydration(model: AppModel, day: String) async -> WatchStateBundle.Hydration {
+        let repo = model.repo
+        let custom = UserDefaults.standard.object(forKey: HydrationStore.customSizeKey) as? Int ?? HydrationGoal.cupML
+        let presets = Array(Set([HydrationGoal.sipML, HydrationGoal.cupML, HydrationGoal.bottleML, custom]))
+            .filter { $0 > 0 }.sorted().map(Double.init)
+        let total = await repo.hydrationTotal(day: day)
+        return WatchStateBundle.Hydration(day: day, totalMl: total,
+                                          goalMl: Double(repo.hydrationGoalML(profileSex: model.profile.sex)),
+                                          presetsMl: presets)
+    }
+
+    /// Today's caffeine from the one intake store. The phone keeps no drink catalogue of its own, so
+    /// `drinks` is empty; the cutoff is only sent while the wearer has the bedtime cutoff switched on.
+    static func caffeine(day: String, now: Date) -> WatchStateBundle.Caffeine {
+        let store = CaffeineLogStore.shared
+        let todays = store.intakes.filter { Repository.localDayKey($0.at) == day }
+        let total = todays.reduce(0.0) { $0 + ($1.mg ?? 0) }
+        let active = store.estimate().totalRemainingMg.map { $0.rounded() }
+        var cutoff: Date?
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: CaffeineLogCard.cutoffEnabledKey) {
+            let bedtime = defaults.object(forKey: CaffeineLogCard.bedtimeMinutesKey) as? Int ?? 23 * 60
+            let minutes = CaffeineDecay.cutoffMinutesSinceMidnight(bedtimeMinutes: bedtime)
+            cutoff = Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: now)
+        }
+        return WatchStateBundle.Caffeine(day: day, totalMg: total, activeMg: active, cutoff: cutoff, drinks: [])
+    }
+
+    /// The wearer's journal questions as the logging card lists them, with today's answers.
+    private func journalQuestions(repo: Repository, today: String) async -> [WatchStateBundle.JournalQuestion] {
+        let items = await journalItems(repo: repo)
+        let answers = await repo.journalEntries(days: 2).filter { $0.day == today }
+        let byKey = Dictionary(answers.map { (JournalCatalogStore.norm($0.question), $0) },
+                               uniquingKeysWith: { _, last in last })
+        return items.prefix(Self.maxJournalQuestions).map { item -> WatchStateBundle.JournalQuestion in
+            let answer = byKey[JournalCatalogStore.norm(item.canonical)]
+            return WatchStateBundle.JournalQuestion(id: item.canonical, text: item.display, style: item.kind.isNumeric ? "numeric" : "yesNo",
+                         answeredYes: answer?.answeredYes, value: answer?.numericValue)
+        }
+    }
+
+    /// The catalogue resolved over the imported wordings, which are read again at most every half hour.
+    private func journalItems(repo: Repository) async -> [JournalCatalogItem] {
+        let imported: [String]
+        if let cache = journalCache, Date().timeIntervalSince(cache.at) < Self.journalCacheInterval {
+            imported = cache.imported
+        } else {
+            var seen = Set<String>()
+            imported = await repo.importedJournalEntries(days: 400).map(\.question).filter { seen.insert($0).inserted }
+            journalCache = (Date(), imported)
+        }
+        return JournalCatalogStore().resolvedItems(imported: imported)
+            .sorted { ($0.group == $1.group) ? $0.sortIndex < $1.sortIndex
+                : (JournalGroup.displayOrder.firstIndex(of: $0.group) ?? 0) < (JournalGroup.displayOrder.firstIndex(of: $1.group) ?? 0) }
+    }
+
+    /// HR max and zones from the profile's one resolver (`hrZoneSet`), resting HR from the anchor row the
+    /// Charge ring reads, the body-weight unit and the profile weight (which follows the weight series).
+    static func profile(model: AppModel, anchor: DailyMetric?) -> WatchStateBundle.Profile {
+        let profile = model.profile
+        let zones = profile.hrZoneSet.zones.map {
+            WatchStateBundle.Zone(index: $0.number, lowerBpm: Int($0.lower.rounded()), upperBpm: Int($0.upper.rounded()))
+        }
+        let system = UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
+        return WatchStateBundle.Profile(hrMax: profile.hrMax > 0 ? profile.hrMax : nil, restingHr: anchor?.restingHr, zones: zones,
+                     weightUnit: system == .imperial ? "lb" : "kg",
+                     latestWeightKg: profile.weightKg > 0 ? profile.weightKg : nil)
+    }
+
+    // MARK: - Training pack
+
+    /// Rebuilds the pack at most every `packCheckInterval` (always when forced) and sends it as a file
+    /// when its revision differs from the one last sent. Then looks at the exercise media.
+    private func checkTrainingPack(model: AppModel, now: Date, force: Bool) async {
+        if !force, let at = packCheckedAt, now.timeIntervalSince(at) < Self.packCheckInterval { return }
+        packCheckedAt = now
+        let output = await WatchTrainingPackBuilder.build(repo: model.repo, now: now)
+        lastPack = output
+        sendPackIfNeeded(output.pack)
+        syncMedia(order: output.mediaOrder, packRevision: output.pack.revision)
+    }
+
+    private func sendPackIfNeeded(_ pack: WatchTrainingPack) {
+        guard let session, session.activationState == .activated, session.isPaired, session.isWatchAppInstalled,
+              UserDefaults.standard.string(forKey: Self.sentPackRevisionKey) != pack.revision,
+              let data = try? WatchLinkCoder.encode(WatchEnvelope(kind: WatchTrainingPack.kind, payload: pack)),
+              let url = Self.outgoingFile("training-pack-\(pack.revision).json", data: data) else { return }
+        // An older pack still in flight is superseded.
+        for transfer in session.outstandingFileTransfers
+        where transfer.file.metadata?[WatchLinkKey.fileKind] as? String == WatchFileKind.trainingPack.rawValue {
+            transfer.cancel()
+        }
+        session.transferFile(url, metadata: [WatchLinkKey.fileKind: WatchFileKind.trainingPack.rawValue,
+                                             WatchLinkKey.fileRevision: pack.revision])
+        UserDefaults.standard.set(pack.revision, forKey: Self.sentPackRevisionKey)
+    }
+
+    /// Outgoing files live until their transfer finishes (`didFinish`).
+    private static var outgoingDirectory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("WatchOutgoing", isDirectory: true)
+    }
+
+    private static func outgoingFile(_ name: String, data: Data) -> URL? {
+        let dir = outgoingDirectory
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(name)
+        return (try? data.write(to: url, options: .atomic)) != nil ? url : nil
+    }
+
+    // MARK: - Exercise media
+
+    /// Sends the exercise animations the watch should hold, only with the wearer's consent and an
+    /// installed media pack, off the main thread; withdraws them (a manifest with `enabled == false`) when
+    /// the consent is taken back or the pack is gone. Runs again only when its inputs changed.
+    private func syncMedia(order: [TrainingExercise], packRevision: String) {
+        guard mediaJob == nil, let session, session.activationState == .activated,
+              session.isPaired, session.isWatchAppInstalled else { return }
+        let store = ExerciseMediaStore.shared
+        let enabled = WatchMediaPrefs.isEnabled && store.isAvailable
+        let sentRevision = UserDefaults.standard.string(forKey: Self.sentMediaRevisionKey)
+        let inputs = "\(enabled)|\(packRevision)|\(store.providerId)"
+        guard inputs != lastMediaInputs || (enabled && sentRevision == nil) else { return }
+        lastMediaInputs = inputs
+
+        guard enabled else {
+            // Withdraw only what was sent; a watch that never got media needs no manifest.
+            if let sentRevision, sentRevision != Self.mediaDisabledRevision {
+                sendMediaManifest(WatchMediaManifest(revision: Self.mediaDisabledRevision, items: [], enabled: false))
+                UserDefaults.standard.set(Self.mediaDisabledRevision, forKey: Self.sentMediaRevisionKey)
+                UserDefaults.standard.removeObject(forKey: Self.sentMediaNamesKey)
+            }
+            return
+        }
+        let sources: [WatchMediaTranscoder.Source] = order.compactMap { exercise in
+            guard let url = store.mediaURL(for: exercise, variant: .animation),
+                  ExerciseMedia(url: url).kind != .video else { return nil }
+            return WatchMediaTranscoder.Source(exerciseId: exercise.id, url: url)
+        }
+        mediaJob = Task { [weak self] in
+            let outputs = await Task.detached(priority: .utility) { WatchMediaTranscoder.transcode(sources) }.value
+            self?.finishMedia(outputs)
+            self?.mediaJob = nil
+        }
+    }
+
+    private func finishMedia(_ outputs: [WatchMediaTranscoder.Output]) {
+        guard let session, session.activationState == .activated else { return }
+        let selected = WatchMediaManifest.selecting(outputs.map(\.item))
+        let revision = WatchMediaTranscoder.revision(of: selected)
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: Self.sentMediaRevisionKey) != revision else { return }
+        var sent = Set(defaults.stringArray(forKey: Self.sentMediaNamesKey) ?? [])
+        let urls = Dictionary(outputs.map { ($0.item.fileName, $0.fileURL) }, uniquingKeysWith: { first, _ in first })
+        let inFlight = Set(session.outstandingFileTransfers.compactMap { $0.file.metadata?[WatchLinkKey.fileName] as? String })
+        for item in selected where !sent.contains(item.fileName) && !inFlight.contains(item.fileName) {
+            guard let url = urls[item.fileName] else { continue }
+            session.transferFile(url, metadata: [WatchLinkKey.fileKind: WatchFileKind.mediaItem.rawValue,
+                                                 WatchLinkKey.fileName: item.fileName])
+            sent.insert(item.fileName)
+        }
+        // The watch deletes what the manifest no longer lists; the phone forgets those names too.
+        sent.formIntersection(selected.map(\.fileName))
+        defaults.set(Array(sent), forKey: Self.sentMediaNamesKey)
+        sendMediaManifest(WatchMediaManifest(revision: revision, items: selected, enabled: true))
+        defaults.set(revision, forKey: Self.sentMediaRevisionKey)
+    }
+
+    private func sendMediaManifest(_ manifest: WatchMediaManifest) {
+        guard let session,
+              let data = try? WatchLinkCoder.encode(WatchEnvelope(kind: WatchMediaManifest.kind, payload: manifest)),
+              let url = Self.outgoingFile("media-manifest-\(manifest.revision).json", data: data) else { return }
+        session.transferFile(url, metadata: [WatchLinkKey.fileKind: WatchFileKind.mediaManifest.rawValue,
+                                             WatchLinkKey.fileRevision: manifest.revision])
+    }
+
+    /// A transfer that failed is sent again on a later check; a finished pack or manifest file is removed.
+    private func fileTransferFinished(kind: String?, revision: String?, name: String?, failed: Bool, url: URL) {
+        let defaults = UserDefaults.standard
+        switch kind.flatMap(WatchFileKind.init(rawValue:)) {
+        case .trainingPack?:
+            if failed, let revision, defaults.string(forKey: Self.sentPackRevisionKey) == revision {
+                defaults.removeObject(forKey: Self.sentPackRevisionKey)
+                packCheckedAt = nil
+            }
+            try? FileManager.default.removeItem(at: url)
+        case .mediaManifest?:
+            if failed, let revision, defaults.string(forKey: Self.sentMediaRevisionKey) == revision {
+                defaults.removeObject(forKey: Self.sentMediaRevisionKey)
+                lastMediaInputs = nil
+            }
+            try? FileManager.default.removeItem(at: url)
+        case .mediaItem?:
+            // Media files stay in the transcoder's cache; a failed one is offered again.
+            if failed, let name {
+                var sent = Set(defaults.stringArray(forKey: Self.sentMediaNamesKey) ?? [])
+                sent.remove(name)
+                defaults.set(Array(sent), forKey: Self.sentMediaNamesKey)
+                defaults.removeObject(forKey: Self.sentMediaRevisionKey)
+                lastMediaInputs = nil
+            }
+        case .completedWorkout?, nil:
+            break
+        }
+    }
+
+    /// A watch app that was removed lost its files; forget what was sent so it all goes again.
+    private func forgetSentFiles() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: Self.sentPackRevisionKey)
+        defaults.removeObject(forKey: Self.sentMediaRevisionKey)
+        defaults.removeObject(forKey: Self.sentMediaNamesKey)
+        packCheckedAt = nil
+        lastMediaInputs = nil
+    }
+
+    // MARK: - Entries from the watch
+
+    /// Applies a batch of watch entries, answers with one ack, then pushes a fresh bundle so the watch's
+    /// own totals come back from the phone. Without a running app model nothing is acked, and the watch's
+    /// outbox sends the entries again later.
+    private func handle(writes: [WatchWrite]) async {
+        guard let model = AppModel.shared, !writes.isEmpty else { return }
+        var ack = WatchAck()
+        for write in writes {
+            if case .rawUtterance(let text, let locale) = write.kind {
+                guard write.isPlausible else {
+                    ack.rejected.append(WatchAck.Rejection(id: write.id, reason: "implausible"))
+                    continue
+                }
+                let words = await vocabulary(model: model)
+                let proposals = await WatchUtteranceReader.proposals(
+                    for: write, text: text, locale: locale, vocabulary: words, coach: model.coach)
+                if proposals.isEmpty {
+                    ack.rejected.append(WatchAck.Rejection(id: write.id, reason: "unreadable"))
+                } else {
+                    ack.utteranceProposals.append(WatchAck.UtteranceProposal(utteranceId: write.id, proposals: proposals))
+                }
+                continue
+            }
+            switch await applier.apply(write, repo: model.repo) {
+            case .applied, .duplicate: ack.applied.append(write.id)
+            case .rejected(let reason): ack.rejected.append(WatchAck.Rejection(id: write.id, reason: reason))
+            }
+        }
+        sendAck(ack)
+        await pushLatest(from: model, force: true)
+    }
+
+    private func vocabulary(model: AppModel) async -> WatchUtteranceReader.Vocabulary {
+        let items = await journalItems(repo: model.repo)
+        let system = UnitSystem(rawValue: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
+        let journal: [(id: String, display: String)] = items.prefix(Self.maxJournalQuestions)
+            .map { (id: $0.canonical, display: $0.display) }
+        return WatchUtteranceReader.Vocabulary(journal: journal, weightUnit: system == .imperial ? "lb" : "kg")
+    }
+
+    private func sendAck(_ ack: WatchAck) {
+        guard let session, session.activationState == .activated,
+              !ack.applied.isEmpty || !ack.rejected.isEmpty || !ack.utteranceProposals.isEmpty,
+              let data = try? WatchLinkCoder.encode(WatchEnvelope(kind: WatchAck.kind, payload: ack)) else { return }
+        // Queued delivery survives the watch being away; the message, when it is in reach, is just faster.
+        session.transferUserInfo([WatchLinkKey.ack: data])
+        if session.isReachable {
+            session.sendMessage([WatchLinkKey.ack: data], replyHandler: nil, errorHandler: nil)
+        }
+    }
+
+    /// A workout finished on the watch. Strength goes through the same idempotent completion the phone's
+    /// own logger uses (`finishNativeWorkout`, keyed by the workout id), then its physiology is linked;
+    /// cardio was saved to Health by the watch and arrives through the Health import, so it is only
+    /// acknowledged. A store that is not open yet is not acked, so the watch sends the file again.
+    private func handle(completed workout: WatchCompletedWorkout) async {
+        guard let model = AppModel.shared else { return }
+        var ack = WatchAck()
+        if let strength = workout.strength {
+            var saved = strength
+            do {
+                try await model.repo.finishNativeWorkout(saved)
+            } catch Repository.RepositoryTrainingError.storeUnavailable {
+                return
+            } catch {
+                // The one other refusal is the session rating (out of range, or a different rating
+                // already stored for that start). The sets matter more than the rating: store without it.
+                saved.sessionRPE = nil
+                saved.sessionRPEOrigin = nil
+                do {
+                    try await model.repo.finishNativeWorkout(saved)
+                } catch {
+                    ack.rejected.append(WatchAck.Rejection(id: workout.id, reason: "invalid"))
+                    sendAck(ack)
+                    return
+                }
+            }
+            let linked = saved
+            Task { await model.repo.linkNativeWorkoutPhysiology(linked) }
+            ack.applied.append(workout.id)
+        } else {
+            ack.applied.append(workout.id)
+        }
+        sendAck(ack)
+        // The "last time" values changed: rebuild the pack now.
+        await pushLatest(from: model, force: true)
+    }
 }
 
 // MARK: - WCSessionDelegate
@@ -285,8 +832,14 @@ extension WatchSessionBridge: WCSessionDelegate {
     nonisolated func session(_ session: WCSession,
                              activationDidCompleteWith activationState: WCSessionActivationState,
                              error: Error?) {
+        let installed = session.isWatchAppInstalled
+        let paired = session.isPaired
         Task { @MainActor in
             self.isWatchReachable = session.isReachable
+            self.hasPairedWatch = paired
+            if !installed { self.forgetSentFiles() }
+            self.observeIfNeeded()
+            if let model = AppModel.shared { await self.pushLatest(from: model, force: true) }
         }
     }
 
@@ -297,15 +850,51 @@ extension WatchSessionBridge: WCSessionDelegate {
         session.activate()
     }
 
+    nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
+        let installed = session.isWatchAppInstalled
+        let paired = session.isPaired
+        Task { @MainActor in
+            self.hasPairedWatch = paired
+            if !installed {
+                self.forgetSentFiles()
+            } else if let model = AppModel.shared {
+                await self.pushLatest(from: model, force: true)
+            }
+        }
+    }
+
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
         Task { @MainActor in
             self.isWatchReachable = session.isReachable
         }
     }
 
-    /// The watch's "send me the latest" request on launch. We re-mirror the last snapshot into the
-    /// shared app group and reply with it inline so the watch has a value the instant it asks. The
-    /// reply also lets the watch confirm the link is live.
+    /// Entries from the watch: one `WatchWrite` envelope per transfer. Decoded here, on WatchConnectivity's
+    /// queue, so only Sendable values cross to the main actor.
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        guard let data = userInfo[WatchLinkKey.write] as? Data else { return }
+        let write: WatchWrite
+        do {
+            write = try WatchLinkCoder.decode(WatchWrite.self, kind: WatchWrite.kind, from: data).payload
+        } catch WatchLinkDecodeError.newerSchema {
+            // From a newer watch app: left unacknowledged, so the watch keeps it until this app is updated.
+            return
+        } catch {
+            // Unreadable: nothing to store. Refuse it by the envelope's id when that can be read, rather
+            // than leaving the watch waiting forever.
+            if let header = try? WatchLinkCoder.decoder().decode(EnvelopeId.self, from: data) {
+                let ack = WatchAck(rejected: [WatchAck.Rejection(id: header.id, reason: "unreadable")])
+                Task { @MainActor in self.sendAck(ack) }
+            }
+            return
+        }
+        Task { @MainActor in await self.handle(writes: [write]) }
+    }
+
+    private struct EnvelopeId: Decodable { var id: UUID }
+
+    /// A message with a reply handler: the strength companion's commands and telemetry, and the watch's
+    /// "send me the latest" request, answered with the current context dictionary.
     nonisolated func session(_ session: WCSession,
                              didReceiveMessage message: [String: Any],
                              replyHandler: @escaping ([String: Any]) -> Void) {
@@ -325,22 +914,74 @@ extension WatchSessionBridge: WCSessionDelegate {
             }
             return
         }
-        guard message[WatchScoreSnapshot.requestLatestKey] != nil else {
+        guard message[WatchLinkKey.requestLatest] != nil || message[WatchScoreSnapshot.requestLatestKey] != nil else {
             replyHandler([:])
             return
         }
-        // Read the last value we mirrored into the shared group and hand it straight back. Done off the
-        // main actor since the request arrives on WC's queue; the app-group read is process-safe.
-        var reply: [String: Any] = [:]
-        if let snap = WatchScoreSnapshot.load(), let data = try? JSONEncoder().encode(snap) {
+        // The context last set holds the bundle, the legacy snapshot and the companion state. Before the
+        // first push of this process it is empty; the app-group snapshot then answers for the scores.
+        var reply = session.applicationContext
+        if reply[WatchScoreSnapshot.contextKey] == nil, let snap = WatchScoreSnapshot.load(),
+           let data = try? JSONEncoder().encode(snap) {
             reply[WatchScoreSnapshot.contextKey] = data
         }
+        let answer = reply
         Task { @MainActor in
-            if let state = self.strengthWorkoutState,
-               let data = try? JSONEncoder().encode(state) {
-                reply[StrengthWorkoutCompanionState.contextKey] = data
+            var final = answer
+            if let state = self.strengthWorkoutState, let data = try? JSONEncoder().encode(state) {
+                final[StrengthWorkoutCompanionState.contextKey] = data
             }
-            replyHandler(reply)
+            replyHandler(final)
+            if let model = AppModel.shared { await self.pushLatest(from: model) }
+        }
+    }
+
+    /// The same messages sent without a reply handler (the watch's companion buttons and its "entries
+    /// waiting" nudge). A request for the latest state answers with a forced push.
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if let data = message[StrengthWorkoutCompanionState.commandKey] as? Data,
+           let command = try? JSONDecoder().decode(StrengthWorkoutCompanionCommand.self, from: data) {
+            Task { @MainActor in AppModel.shared?.strengthWorkoutWatchCommandHandler?(command) }
+            return
+        }
+        if let data = message[StrengthWorkoutCompanionTelemetry.messageKey] as? Data,
+           let telemetry = try? JSONDecoder().decode(StrengthWorkoutCompanionTelemetry.self, from: data) {
+            Task { @MainActor in AppModel.shared?.strengthWorkoutWatchTelemetryHandler?(telemetry) }
+            return
+        }
+        if message[WatchLinkKey.requestLatest] != nil || message[WatchScoreSnapshot.requestLatestKey] != nil {
+            Task { @MainActor in
+                if let model = AppModel.shared { await self.pushLatest(from: model, force: true) }
+            }
+        }
+    }
+
+    /// A finished workout from the watch. The file is deleted when this returns, so it is read and decoded
+    /// here, synchronously.
+    nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        guard file.metadata?[WatchLinkKey.fileKind] as? String == WatchFileKind.completedWorkout.rawValue,
+              let data = try? Data(contentsOf: file.fileURL) else { return }
+        guard let envelope = try? WatchLinkCoder.decode(WatchCompletedWorkout.self, kind: WatchCompletedWorkout.kind,
+                                                        from: data) else {
+            if let raw = file.metadata?[WatchLinkKey.fileRevision] as? String, let id = UUID(uuidString: raw) {
+                let ack = WatchAck(rejected: [WatchAck.Rejection(id: id, reason: "unreadable")])
+                Task { @MainActor in self.sendAck(ack) }
+            }
+            return
+        }
+        let workout = envelope.payload
+        Task { @MainActor in await self.handle(completed: workout) }
+    }
+
+    nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        let metadata = fileTransfer.file.metadata
+        let kind = metadata?[WatchLinkKey.fileKind] as? String
+        let revision = metadata?[WatchLinkKey.fileRevision] as? String
+        let name = metadata?[WatchLinkKey.fileName] as? String
+        let url = fileTransfer.file.fileURL
+        let failed = error != nil
+        Task { @MainActor in
+            self.fileTransferFinished(kind: kind, revision: revision, name: name, failed: failed, url: url)
         }
     }
 }

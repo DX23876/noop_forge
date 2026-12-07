@@ -326,6 +326,7 @@ struct StrandiOSApp: App {
                 .dashboardPresentationScope(model: model)
                 .environmentObject(model.profile)
                 .environmentObject(model.behavior)
+                .environmentObject(watch)
                 .environmentObject(model.intelligence)
                 .environmentObject(model.coach)
                 .environmentObject(health)
@@ -408,11 +409,15 @@ struct StrandiOSApp: App {
                 // by the .active republish on return.
                 .onReceive(model.repo.$refreshSeq.dropFirst()) { _ in
                     guard scenePhase == .active else { return }
-                    Task { await WidgetSnapshot.publish(from: model) }
-                    // The watch rides the same active-only hook because the bridge now SELF-THROTTLES
-                    // (30-minute spacing + headline-change dedup, both must pass, see WatchSessionBridge),
-                    // so a refresh storm can't burn the ~50/day complication transfer budget.
-                    Task { await watch.pushLatest(from: model) }
+                    // The watch rides the same active-only hook, AFTER the publish: its bundle carries the
+                    // fitness and goal payloads the widget publishers have just stored. The bridge gates
+                    // itself (an unchanged bundle at most every five minutes, complication transfers only
+                    // when a complication's values moved, see WatchSessionBridge), so a refresh storm
+                    // can't burn the ~50/day complication transfer budget.
+                    Task {
+                        await WidgetSnapshot.publish(from: model)
+                        await watch.pushLatest(from: model)
+                    }
                 }
                 // Energy is stored outside the daily caches, so a re-price (a body-data or basal-formula
                 // change, a workout edit) bumps only `energyPresentationRevision` and never `refreshSeq`:

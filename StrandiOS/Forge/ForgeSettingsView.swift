@@ -13,6 +13,8 @@ enum ForgeSettingsRoute: Hashable {
     /// The grouped Strap page and the Devices and data sources page.
     case strap
     case devicesSources
+    /// How the watch app opens and how workouts run on it; listed only with a paired watch.
+    case appleWatch
 }
 
 /// The redesign's Settings (opened from the profile photo): profile and strap first, then the existing
@@ -24,6 +26,7 @@ struct ForgeSettingsView<DeviceRow: View>: View {
     @ViewBuilder var deviceRow: () -> DeviceRow
 
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var watch: WatchSessionBridge
     @Environment(\.dismiss) private var dismiss
     @Environment(\.forgeTab) private var tab
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
@@ -78,6 +81,14 @@ struct ForgeSettingsView<DeviceRow: View>: View {
                                          subtitle: Text("Devices, imports and where steps come from"))
                     }
                     .buttonStyle(.plain)
+                    if watch.hasPairedWatch {
+                        NavigationLink(value: ForgeSettingsRoute.appleWatch) {
+                            ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
+                                             title: Text("Apple Watch"),
+                                             subtitle: Text("Start page, zones, splits, animations"))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
                 group("Look and language") {
                     pageRow(.appearance, value: profileValue)

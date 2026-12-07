@@ -26,6 +26,34 @@ object ForgeTokens {
         val systemTeal = ForgeColor(light = 0xFF30B0C7, dark = 0xFF40C8E0)
         val systemYellow = ForgeColor(light = 0xFFFFCC00, dark = 0xFFFFD60A)
     }
+    object ForgeWatchPalette {
+        val breathe = ForgeColor(light = 0xFF5AC8FA, dark = 0xFF5AC8FA)
+        val caffeine = ForgeColor(light = 0xFFC08A5B, dark = 0xFFC08A5B)
+        val caution = ForgeColor(light = 0xFFFFD60A, dark = 0xFFFFD60A)
+        val effort = ForgeColor(light = 0xFFFF8A3D, dark = 0xFFFF8A3D)
+        val hairline = ForgeColor(light = 0x1FFFFFFF, dark = 0x1FFFFFFF)
+        val heart = ForgeColor(light = 0xFFFF375F, dark = 0xFFFF375F)
+        val hydration = ForgeColor(light = 0xFF32ADE6, dark = 0xFF32ADE6)
+        val journal = ForgeColor(light = 0xFFBF5AF2, dark = 0xFFBF5AF2)
+        val mood = ForgeColor(light = 0xFFFFD60A, dark = 0xFFFFD60A)
+        val negative = ForgeColor(light = 0xFFFF453A, dark = 0xFFFF453A)
+        val positive = ForgeColor(light = 0xFF30D158, dark = 0xFF30D158)
+        val rest = ForgeColor(light = 0xFFA996FF, dark = 0xFFA996FF)
+        val secondaryText = ForgeColor(light = 0xB8EBEBF5, dark = 0xB8EBEBF5)
+        val tertiaryText = ForgeColor(light = 0x94EBEBF5, dark = 0x94EBEBF5)
+        val tile = ForgeColor(light = 0xFF1C1C1E, dark = 0xFF1C1C1E)
+        val tileRaised = ForgeColor(light = 0xFF2C2C2E, dark = 0xFF2C2C2E)
+        val track = ForgeColor(light = 0x26FFFFFF, dark = 0x26FFFFFF)
+        val training = ForgeColor(light = 0xFFA3E635, dark = 0xFFA3E635)
+        val weight = ForgeColor(light = 0xFF64D2FF, dark = 0xFF64D2FF)
+        const val actionGap: Float = 12f
+        const val actionHeight: Float = 38f
+        const val ringLine: Float = 7f
+        const val ringLineSmall: Float = 4f
+        const val spacing: Float = 8f
+        const val tileCorner: Float = 14f
+        const val tilePadding: Float = 10f
+    }
     object MuscleLoadMap {
         const val aspect: Float = 0.5f
     }

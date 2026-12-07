@@ -88,6 +88,13 @@ packages:
     path: Packages/StrandCore
   StrandTraining:
     path: Packages/StrandTraining
+  # The iPhone <-> Apple Watch contract (bundle, writes, acks, outbox, training pack). Foundation and
+  # StrandTraining only; tested with `swift test`.
+  StrandWatchLink:
+    path: Packages/StrandWatchLink
+  # The offline reader for spoken log entries, shared by the watch and the phone.
+  StrandUtterance:
+    path: Packages/StrandUtterance
   MuscleMap:
     path: Packages/MuscleMap
   StrandImport:
@@ -453,6 +460,8 @@ targets:
       - package: MarkdownUI
       - package: ZIPFoundation
       - package: PolarProtocol
+      - package: StrandWatchLink
+      - package: StrandUtterance
       - framework: Vendor/Nomic/llama.xcframework
         embed: true
       # The canonical Apple build is complete. Release packaging derives the free-Apple-ID
@@ -541,6 +550,17 @@ targets:
         excludes:
           - "Info.plist"
           - "NOOPWatch.entitlements"
+      # The phone's widget snapshot types, compiled unchanged into the watch: the bundle carries their
+      # encoded JSON, so the watch decodes the very types the phone's widget builders produce.
+      # Foundation (+ StrandDesign) only; the same files already compile into the macOS test bundle.
+      - StrandiOSShared/WidgetSnapshot.swift
+      - StrandiOSShared/FitnessWidgetSnapshot.swift
+      - StrandiOSShared/GoalWidgetSnapshot.swift
+      - StrandiOSShared/GoalWidgetGlyph.swift
+      - StrandiOSShared/HrTrace.swift
+      - StrandiOSShared/StressTrace.swift
+      # The catalogue-to-figure muscle mapping, so the watch's muscle map lights what the phone's does.
+      - Strand/Screens/TrainingMuscleMapIds.swift
     info:
       path: NOOPWatch/Info.plist
       properties:
@@ -557,8 +577,19 @@ targets:
         # Built from the same $(BUNDLE_ID_PREFIX) rather than $(PRODUCT_BUNDLE_IDENTIFIER) because that
         # build setting would resolve to THIS target's own id, not NOOPiOS's.
         WKCompanionAppBundleIdentifier: $(BUNDLE_ID_PREFIX).noopai
-        NSHealthShareUsageDescription: "NOOP reads your heart rate from the Watch sensor to show a live readout on your wrist. It stays on your device."
-        NSHealthUpdateUsageDescription: "NOOP records a basic workout session on your Watch for a higher-fidelity heart rate. The session stays on your device."
+        NSHealthShareUsageDescription: "NOOP reads your heart rate, energy and distance from the Watch sensors to show them live on your wrist during a workout. They stay on your devices."
+        NSHealthUpdateUsageDescription: "NOOP saves the workouts you record on your Watch to Health, with heart rate, energy, distance and, outdoors, the route. They stay on your devices."
+        NSLocationWhenInUseUsageDescription: "NOOP records the route of an outdoor workout, saved with the workout in Health. It stays on your devices."
+        NSMotionUsageDescription: "NOOP measures the elevation you climb during an outdoor workout with the barometer. It stays on your devices."
+        # Keeps a running workout (and its sensors) alive with the wrist down.
+        WKBackgroundModes:
+          - workout-processing
+        # A tap on a complication, a Smart Stack card or a control opens the matching page
+        # (WatchDeepLink in StrandWatchLink).
+        CFBundleURLTypes:
+          - CFBundleURLName: noopwatch
+            CFBundleURLSchemes:
+              - noopwatch
     entitlements:
       path: NOOPWatch/NOOPWatch.entitlements
       properties:
@@ -586,6 +617,10 @@ targets:
     dependencies:
       - package: StrandDesign
       - package: StrandAnalytics
+      - package: StrandWatchLink
+      - package: StrandTraining
+      - package: StrandUtterance
+      - package: MuscleMap
       # The complication WidgetKit extension is embedded inside the watch app.
       - target: NOOPWatchComplications
 
@@ -604,6 +639,15 @@ targets:
         excludes:
           - "Info.plist"
           - "NOOPWatchComplications.entitlements"
+      # The open-page intents the Control Center controls run, shared with the watch app.
+      - NOOPWatch/Intents/NOOPOpenPageIntents.swift
+      # Same snapshot types as the watch app, for the detail complications and the Smart Stack.
+      - StrandiOSShared/WidgetSnapshot.swift
+      - StrandiOSShared/FitnessWidgetSnapshot.swift
+      - StrandiOSShared/GoalWidgetSnapshot.swift
+      - StrandiOSShared/GoalWidgetGlyph.swift
+      - StrandiOSShared/HrTrace.swift
+      - StrandiOSShared/StressTrace.swift
     info:
       path: NOOPWatchComplications/Info.plist
       properties:
@@ -632,6 +676,7 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
     dependencies:
       - package: StrandDesign
+      - package: StrandWatchLink
 
 # Explicit schemes so `xcodebuild -scheme Strand …` builds + tests the macOS app (with StrandTests
 # wired in) and `-scheme NOOPiOS …` builds the iOS app. Names match the app-build CI matrix.

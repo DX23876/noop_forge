@@ -30,6 +30,13 @@ final class WatchLiveHR {
 
     /// Ask for permission (idempotent) and start streaming. Call when the glance appears.
     func start() {
+        #if DEBUG
+        // Demo screenshots: the simulator has no wrist, so a demo screen shows a believable resting reading.
+        if ProcessInfo.processInfo.environment["NOOP_DEMO_SCREEN"] != nil {
+            bpm = 64
+            return
+        }
+        #endif
         #if canImport(HealthKit)
         guard HKHealthStore.isHealthDataAvailable(), let hrType else {
             denied = true

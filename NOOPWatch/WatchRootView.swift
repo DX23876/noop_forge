@@ -1,53 +1,78 @@
 import SwiftUI
 import StrandDesign
+import StrandWatchLink
 
 // MARK: - WatchRootView — the vertical page deck
 //
-// The watchOS 10 layout: one NavigationStack around a vertical page TabView, so the Digital Crown (or a
-// vertical swipe) moves between full-screen pages and each page puts its title in the system bar next to
-// the clock instead of spending a row of the face on it. The glance (today's synced scores) comes first,
-// then the three on-watch active features. Every page paints the same near-black canvas with a soft wash
-// of its own domain colour at the top, so the page you are on is recognisable before you read anything.
-// The phone stays the brain for the SCORES on the glance; Breathe / Workout / Intervals run on the watch's
-// own sensors + haptics.
+// watchOS 10 layout: a vertical page TabView, each page with its own NavigationStack so a tile or a row
+// pushes its detail page and the Digital Crown moves between pages. Four pages, in the order a day uses
+// them: Today (rings, tiles, details), Log (quick entries and voice), Training (planned, routines,
+// cardio, strength), Breathe (with Intervals). True black canvas throughout (Forge on the OLED).
 struct WatchRootView: View {
-    enum Page: Hashable { case glance, breathe, workout, intervals }
+    enum Page: String, Hashable, CaseIterable { case today, log, training, breathe }
 
     @State private var page: Page
+    /// The Today page's stack, so a ring tap and a tile push the same way.
+    @State private var todayPath: [TodayDetail] = []
+    @State private var launcher = WatchTrainingLauncher.shared
+    @Environment(\.scenePhase) private var scenePhase
 
-    init(initialPage: Page = .glance) {
-        _page = State(initialValue: initialPage)
+    /// Opens on `initialPage`, or without one on the page chosen on the phone (Settings › Apple Watch):
+    /// the workout list unless the wearer picked Today.
+    init(initialPage: Page? = nil) {
+        let chosen = WatchLink.shared.workoutSettings.startPage == .today ? Page.today : Page.training
+        _page = State(initialValue: initialPage ?? chosen)
     }
 
     var body: some View {
-        NavigationStack {
-            TabView(selection: $page) {
-                WatchGlanceView()
-                    .navigationTitle("Today")
-                    .containerBackground(Self.wash(StrandPalette.chargeColor), for: .tabView)
-                    .tag(Page.glance)
-                WatchBreatheView()
-                    .navigationTitle("Breathe")
-                    .containerBackground(Self.wash(StrandPalette.restColor), for: .tabView)
-                    .tag(Page.breathe)
-                WatchWorkoutView()
-                    .navigationTitle("Workout")
-                    .containerBackground(Self.wash(StrandPalette.effortColor), for: .tabView)
-                    .tag(Page.workout)
-                WatchIntervalView()
-                    .navigationTitle("Intervals")
-                    .containerBackground(Self.wash(StrandPalette.effortColor), for: .tabView)
-                    .tag(Page.intervals)
-            }
-            .tabViewStyle(.verticalPage)
+        TabView(selection: $page) {
+            NavigationStack(path: $todayPath) { WatchTodayView(open: openToday) }
+                .tag(Page.today)
+            NavigationStack { WatchLogView() }
+                .tag(Page.log)
+            NavigationStack { WatchTrainingView() }
+                .tag(Page.training)
+            NavigationStack { WatchBreathePage() }
+                .tag(Page.breathe)
+        }
+        .tabViewStyle(.verticalPage)
+        .containerBackground(ForgeWatchPalette.canvas, for: .tabView)
+        // The Action button, Siri or a crash recovery asked for a workout: show the Training page.
+        .onChange(of: launcher.wantsTrainingPage || launcher.hasSessionOnScreen, initial: true) { _, wants in
+            if wants { page = .training }
+        }
+        // A tap on a complication, a Smart Stack card or a control.
+        .onOpenURL { url in
+            guard let link = WatchDeepLink(url: url) else { return }
+            open(link)
+        }
+        // A Control Center control left its page in the app group before bringing the app forward.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active,
+                  let link = WatchDeepLink.takePending(from: UserDefaults(suiteName: WatchScoreSnapshot.appGroupId))
+            else { return }
+            open(link)
         }
     }
 
-    /// The page background: the domain colour fading into the canvas within the top third, so content
-    /// below always sits on the plain near-black surface the design tokens were tuned for.
-    private static func wash(_ tint: Color) -> LinearGradient {
-        LinearGradient(stops: [.init(color: tint.opacity(0.30), location: 0),
-                               .init(color: StrandPalette.surfaceBase, location: 0.45)],
-                       startPoint: .top, endPoint: .bottom)
+    private func open(_ link: WatchDeepLink) {
+        // A running workout keeps the screen: the link waits behind it.
+        guard !launcher.hasSessionOnScreen else { page = .training; return }
+        switch link {
+        case .today(let detail):
+            page = .today
+            todayPath = detail.flatMap(TodayDetail.init(rawValue:)).map { [$0] } ?? []
+        case .log:
+            page = .log
+        case .workouts:
+            page = .training
+        case .breathe(let start):
+            page = .breathe
+            if start { WatchBreatheRequest.shared.requestStart() }
+        }
+    }
+
+    private func openToday(_ detail: TodayDetail) {
+        todayPath.append(detail)
     }
 }
