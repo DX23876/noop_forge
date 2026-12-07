@@ -114,7 +114,7 @@ struct JournalEffectsSection: View {
                     Text("Journal filled in on \(week.daysAnswered) of 7 days.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     let top = week.totals.prefix(3).map { t -> String in
-                        let amount = t.amount.map { " (" + JournalFormat.amount($0, unit: model.entries[t.behaviourId]?.unitName) + ")" } ?? ""
+                        let amount = t.amount.map { " (" + JournalFormat.amount($0, entry: model.entries[t.behaviourId]) + ")" } ?? ""
                         return "\(name(t.behaviourId)) \(t.days)×\(amount)"
                     }
                     if !top.isEmpty {

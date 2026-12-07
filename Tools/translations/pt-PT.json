@@ -5046,5 +5046,14 @@
   "the next morning": "na manhã seguinte",
   "the same day": "no mesmo dia",
   "unit": "unidade",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Um diário novo.** Cada hábito uma só vez, na tua língua, com quantidade e hora. De manhã aparece o dia anterior e o diário mostra o que coincidiu com os teus dias."
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Um diário novo.** Cada hábito uma só vez, na tua língua, com quantidade e hora. De manhã aparece o dia anterior e o diário mostra o que coincidiu com os teus dias.",
+  "After a few days of answers, this fills in.": "Depois de alguns dias de respostas, isto fica preenchido.",
+  "All answered": "Tudo respondido",
+  "Everything else: no": "Tudo o resto: não",
+  "Suggested": "Sugerido",
+  "Tap a face": "Toca numa cara",
+  "What went together": "O que coincidiu",
+  "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld entradas não mudaram em 30 dias, por isso ainda não podem mostrar diferença.",
+  "%lld entries went together with your days.": "%lld entradas coincidiram com os teus dias.",
+  "%lld more days, then a first look.": "Mais %lld dias e depois uma primeira tendência."
 }

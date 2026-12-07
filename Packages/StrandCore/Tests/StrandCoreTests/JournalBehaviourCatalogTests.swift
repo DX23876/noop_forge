@@ -125,6 +125,19 @@ final class JournalBehaviourCatalogTests: XCTestCase {
         XCTAssertNil(JournalBehaviourNames.name("walk_the_dog", languageTag: "en"))
     }
 
+    func testCountedUnitTakesItsNumber() {
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 1, languageTag: "de"), "Getränk")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 2, languageTag: "de"), "Getränke")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 1.5, languageTag: "en"), "drinks")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 1, languageTag: "en"), "drink")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 21, languageTag: "ru"), "порция")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 3, languageTag: "ru"), "порции")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 5, languageTag: "ru"), "порций")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 12, languageTag: "pl"), "porcji")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, count: 22, languageTag: "pl"), "porcje")
+        XCTAssertEqual(JournalBehaviourNames.unitName(.mg, count: 1, languageTag: "de"), "mg")
+    }
+
     func testUnitsAndScaleSteps() {
         XCTAssertEqual(JournalBehaviourNames.unitName(.mg, languageTag: "de"), "mg")
         XCTAssertEqual(JournalBehaviourNames.unitName(.drinks, languageTag: "de"), "Getränke")

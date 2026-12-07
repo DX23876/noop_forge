@@ -5202,5 +5202,14 @@
   "the next morning": "第二天早上",
   "the same day": "當天",
   "unit": "單位",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**全新的日記。** 每個習慣只記一次，用你的語言，帶數量和時間。早上會先問昨天，日記會顯示哪些情況和你的日子同時出現。"
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**全新的日記。** 每個習慣只記一次，用你的語言，帶數量和時間。早上會先問昨天，日記會顯示哪些情況和你的日子同時出現。",
+  "After a few days of answers, this fills in.": "回答幾天之後，這裡就會有內容。",
+  "All answered": "全部已回答",
+  "Everything else: no": "其餘：否",
+  "Suggested": "建議",
+  "Tap a face": "點一個表情",
+  "What went together": "哪些情況同時出現",
+  "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld 個項目 30 天沒有變化，所以暫時看不出差別。",
+  "%lld entries went together with your days.": "有 %lld 個項目和你的日子同時出現。",
+  "%lld more days, then a first look.": "再過 %lld 天，就能看到初步趨勢。"
 }

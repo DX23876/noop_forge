@@ -5024,5 +5024,14 @@
   "the next morning": "на следующее утро",
   "the same day": "в тот же день",
   "unit": "единицу",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Новый дневник.** Каждая привычка один раз, на вашем языке, с количеством и временем. Утром появляется вчерашний день, а дневник показывает, что совпадало с вашими днями."
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Новый дневник.** Каждая привычка один раз, на вашем языке, с количеством и временем. Утром появляется вчерашний день, а дневник показывает, что совпадало с вашими днями.",
+  "After a few days of answers, this fills in.": "Через несколько дней с ответами здесь появятся данные.",
+  "All answered": "Всё отвечено",
+  "Everything else: no": "Всё остальное: нет",
+  "Suggested": "Предложено",
+  "Tap a face": "Нажмите на лицо",
+  "What went together": "Что совпадало",
+  "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld записи не менялись 30 дней, поэтому разница пока не видна.",
+  "%lld entries went together with your days.": "%lld записи совпадали с вашими днями.",
+  "%lld more days, then a first look.": "Ещё %lld дня, потом первая тенденция."
 }

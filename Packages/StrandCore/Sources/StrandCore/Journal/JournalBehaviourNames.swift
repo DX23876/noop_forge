@@ -68,6 +68,26 @@ public enum JournalBehaviourNames {
         return units[unit.rawValue]?[column(forLanguageTag: languageTag)] ?? unit.symbol
     }
 
+    /// The written unit for a counted amount, in the grammatical number that amount takes ("1 drink",
+    /// "2 drinks"; Polish and Russian also have their form for five and more). Symbols stay as they are.
+    public static func unitName(_ unit: JournalUnit, count: Double, languageTag: String) -> String {
+        guard !unit.isSymbol else { return unit.symbol }
+        let col = column(forLanguageTag: languageTag)
+        let other = unitName(unit, languageTag: languageTag)
+        let tag = AppLanguageCatalog.offered.indices.contains(col) ? AppLanguageCatalog.offered[col].tag : "en"
+        let slavic = tag == "pl" || tag == "ru"
+        guard count == count.rounded(), abs(count) < 1_000_000 else {
+            return tag == "pl" ? (unitsMany[unit.rawValue]?[col] ?? other) : other
+        }
+        let n = Int(abs(count))
+        if slavic {
+            if tag == "ru" ? (n % 10 == 1 && n % 100 != 11) : n == 1 { return unitsOne[unit.rawValue]?[col] ?? other }
+            if (2...4).contains(n % 10) && !(12...14).contains(n % 100) { return other }
+            return unitsMany[unit.rawValue]?[col] ?? other
+        }
+        return n == 1 ? (unitsOne[unit.rawValue]?[col] ?? other) : other
+    }
+
     /// A named amount shortcut ("Cup of coffee"), or nil for a shortcut that is just its amount.
     public static func presetName(_ id: String, languageTag: String) -> String? {
         presets[id].map { $0[column(forLanguageTag: languageTag)] }
@@ -207,6 +227,16 @@ public enum JournalBehaviourNames {
 
     static let units: [String: [String]] = [
         "drinks": ["drinks", "Getränke", "bebidas", "verres", "drink", "bebidas", "porcje", "порции", "杯", "杯"],
+    ]
+
+    /// The unit for exactly one (Russian: 1, 21, 31 …).
+    static let unitsOne: [String: [String]] = [
+        "drinks": ["drink", "Getränk", "bebida", "verre", "drink", "bebida", "porcja", "порция", "杯", "杯"],
+    ]
+
+    /// The Polish and Russian form for five and more (and Polish fractions); the other columns repeat `units`.
+    static let unitsMany: [String: [String]] = [
+        "drinks": ["drinks", "Getränke", "bebidas", "verres", "drink", "bebidas", "porcji", "порций", "杯", "杯"],
     ]
 
     static let presets: [String: [String]] = [

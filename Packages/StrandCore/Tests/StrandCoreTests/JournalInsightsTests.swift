@@ -70,6 +70,14 @@ final class JournalInsightsTests: XCTestCase {
                                              today: "2026-12-07"), [])
     }
 
+    func testHintsStayShort() {
+        var rows: [BehaviourEffectRow] = []
+        for id in ["a", "b", "c"] { var r = row(id, "recovery", delta: -5); r.weekdayShare = 0.8; rows.append(r) }
+        for id in ["x", "y", "z"] { var r = row(id, "recovery", delta: 0, shown: false); r.unchanged30 = true; rows.append(r) }
+        let hints = JournalInsights.hints(rows, dailyQuestionCount: 5, lastAnsweredDay: nil, today: "2026-12-07")
+        XCTAssertEqual(hints, [.weekdayPattern("a"), .weekdayPattern("b"), .unchangedSeveral(3)])
+    }
+
     func testWeekSummary() {
         let obs = [
             JournalObservation(day: "2026-12-01", behaviourId: "mood", answer: nil, scale: 4, provenance: .wearer),

@@ -11,16 +11,18 @@ import WhoopStore
 /// A sheet's frame: a title, Done, and the content scrolling under it.
 struct JournalSheetFrame<Content: View>: View {
     let title: String
+    /// Off when the sheet draws its own large header.
+    var showsTitle = true
     @Environment(\.dismiss) private var dismiss
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) { content() }
-                    .padding(16)
+                VStack(alignment: .leading, spacing: 20) { content() }
+                    .padding(20)
             }
-            .navigationTitle(Text(verbatim: title))
+            .navigationTitle(Text(verbatim: showsTitle ? title : ""))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -115,7 +117,8 @@ struct JournalEntryEditor: View {
     private var captures: [String] { entry?.captures ?? [] }
 
     var body: some View {
-        JournalSheetFrame(title: entry?.name ?? row.id) {
+        JournalSheetFrame(title: entry?.name ?? row.id, showsTitle: false) {
+            header
             if model.page?.canEdit == true && !(entry?.isFeeling ?? false) { form }
             historySection
             effectSection
@@ -135,80 +138,201 @@ struct JournalEntryEditor: View {
     private var amount: Double? { Double(amountText.replacingOccurrences(of: ",", with: ".")) }
     private var minuteOfDay: Int? { hasTime ? JournalBookModel.minuteNow(time) : nil }
 
-    private var form: some View {
-        NoopCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 16) {
-                Picker("Answer", selection: $yes) {
-                    Text("Yes").tag(true)
-                    Text("No").tag(false)
+    private var tint: Color { JournalTint.category(entry?.category ?? "") }
+
+    /// The entry's symbol and name large, so the sheet says what it is about before anything else.
+    private var header: some View {
+        HStack(spacing: 14) {
+            Image(systemName: entry?.symbol ?? "circle")
+                .font(.system(.title3, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 52, height: 52)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(tint.opacity(0.18)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: entry?.name ?? row.id)
+                    .font(.system(.title2, design: .rounded).weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let category = entry?.categoryName {
+                    Text(verbatim: category).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                 }
-                .pickerStyle(.segmented)
-                if yes {
-                    if captures.contains("amount") {
-                        HStack {
-                            TextField(String(localized: "Amount"), text: $amountText)
-                                #if os(iOS)
-                                .keyboardType(.decimalPad)
-                                #endif
-                                .textFieldStyle(.roundedBorder)
-                            if let unit = entry?.unitName { Text(verbatim: unit).foregroundStyle(StrandPalette.textSecondary) }
-                        }
-                        if let presets = entry?.presets, !presets.isEmpty {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(presets, id: \.id) { preset in
-                                        Button {
-                                            amountText = preset.amount == preset.amount.rounded()
-                                                ? String(Int(preset.amount)) : String(preset.amount)
-                                        } label: {
-                                            Text(verbatim: "\(preset.name) · \(JournalFormat.amount(preset.amount, unit: entry?.unitName))")
-                                                .font(StrandFont.footnote)
-                                                .padding(.horizontal, 10).padding(.vertical, 6)
-                                                .background(Capsule().fill(StrandPalette.surfaceInset))
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if captures.contains("time") || captures.contains("amount") {
-                        Toggle("With time", isOn: $hasTime)
-                        if hasTime {
-                            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
-                        }
-                    }
-                    if captures.contains("duration") {
-                        Stepper(value: $minutes, in: 0...600, step: 5) {
-                            Text("\(Int(minutes)) minutes")
-                        }
-                    }
-                }
-                HStack(spacing: 12) {
-                    Button {
-                        Task {
-                            await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
-                                               minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
-                                               origin: row.state == "suggested" ? .edited : .new)
-                            dismiss()
-                        }
-                    } label: { Text("Save").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent)
-                    if yes && captures.contains("amount") && row.state == "answered" {
-                        Button {
-                            Task {
-                                await model.addIntake(row.id, amount: amount, unit: entry?.unit,
-                                                      minute: minuteOfDay ?? (model.day == JournalBookModel.today
-                                                                              ? JournalBookModel.minuteNow() : nil))
-                                dismiss()
-                            }
-                        } label: { Text("Add another").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
-                    }
-                }
-                .controlSize(.large)
             }
         }
+        .padding(.bottom, 4)
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            HStack(spacing: 8) {
+                answerTile(true)
+                answerTile(false)
+            }
+            if yes {
+                if captures.contains("amount") { amountBlock }
+                if captures.contains("time") || captures.contains("amount") { timeBlock }
+                if captures.contains("duration") { durationBlock }
+            }
+            VStack(spacing: 8) {
+                Button {
+                    Task {
+                        await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
+                                           minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
+                                           origin: row.state == "suggested" ? .edited : .new)
+                        dismiss()
+                    }
+                } label: {
+                    Text("Save")
+                        .font(StrandFont.headline)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Capsule().fill(StrandPalette.accent))
+                        .foregroundStyle(StrandPalette.forgeOnAccent)
+                }
+                .buttonStyle(.plain)
+                if yes && captures.contains("amount") && row.state == "answered" {
+                    Button {
+                        Task {
+                            await model.addIntake(row.id, amount: amount, unit: entry?.unit,
+                                                  minute: minuteOfDay ?? (model.day == JournalBookModel.today
+                                                                          ? JournalBookModel.minuteNow() : nil))
+                            dismiss()
+                        }
+                    } label: {
+                        Label("Add another", systemImage: "plus")
+                            .font(StrandFont.subhead.weight(.medium))
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func answerTile(_ value: Bool) -> some View {
+        let on = yes == value
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { yes = value }
+        } label: {
+            Label(value ? String(localized: "Yes") : String(localized: "No"),
+                  systemImage: value ? "checkmark" : "xmark")
+                .font(StrandFont.headline)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(on ? (value ? tint.opacity(0.24) : StrandPalette.textTertiary.opacity(0.22)) : StrandPalette.surfaceInset))
+                .foregroundStyle(on ? StrandPalette.textPrimary : StrandPalette.textSecondary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// The step the plus and minus buttons take, in the entry's own unit.
+    private var amountStep: Double {
+        switch entry?.unit {
+        case "mg": return 10
+        case "ug": return 25
+        case "iu": return 500
+        case "ml": return 50
+        default: return 1
+        }
+    }
+
+    private var amountBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            JournalOverline(text: String(localized: "Amount"))
+            HStack(spacing: 12) {
+                roundButton("minus", label: String(localized: "Less")) {
+                    let next = max(0, (amount ?? 0) - amountStep)
+                    amountText = Self.text(next)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    TextField(String(localized: "Amount"), text: $amountText, prompt: Text(verbatim: "0"))
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                        .font(.system(.largeTitle, design: .rounded).weight(.light).monospacedDigit())
+                        .multilineTextAlignment(.center)
+                        .fixedSize()
+                    if let unit = entry?.unitName {
+                        Text(verbatim: unit).font(StrandFont.headline).foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 72)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(StrandPalette.surfaceInset))
+                roundButton("plus", label: String(localized: "More")) {
+                    amountText = Self.text((amount ?? 0) + amountStep)
+                }
+            }
+            if let presets = entry?.presets, !presets.isEmpty {
+                JournalFlowLayout(spacing: 8) {
+                    ForEach(presets, id: \.id) { preset in
+                        let on = amount == preset.amount
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.15)) { amountText = Self.text(preset.amount) }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(verbatim: preset.name)
+                                    .font(StrandFont.subhead.weight(.semibold))
+                                    .foregroundStyle(StrandPalette.textPrimary)
+                                Text(verbatim: JournalFormat.amount(preset.amount, entry: entry))
+                                    .font(StrandFont.footnote)
+                                    .foregroundStyle(StrandPalette.textSecondary)
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .frame(minHeight: 52)
+                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(on ? tint.opacity(0.24) : StrandPalette.surfaceInset))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+            }
+        }
+    }
+
+    private var timeBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                JournalOverline(text: String(localized: "Time"))
+                Spacer()
+                Toggle("With time", isOn: $hasTime.animation(.easeInOut(duration: 0.2))).labelsHidden()
+            }
+            if hasTime {
+                DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private var durationBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            JournalOverline(text: String(localized: "Duration"))
+            HStack(spacing: 12) {
+                roundButton("minus", label: String(localized: "Less")) { minutes = max(0, minutes - 5) }
+                Text("\(Int(minutes)) minutes")
+                    .font(.system(.title2, design: .rounded).weight(.light).monospacedDigit())
+                    .frame(maxWidth: .infinity, minHeight: 72)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(StrandPalette.surfaceInset))
+                roundButton("plus", label: String(localized: "More")) { minutes = min(600, minutes + 5) }
+            }
+        }
+    }
+
+    private func roundButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(.title3, weight: .semibold))
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(tint.opacity(0.18)))
+                .foregroundStyle(tint)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: label))
+    }
+
+    static func text(_ value: Double) -> String {
+        value == value.rounded() ? String(Int(value)) : String(value)
     }
 
     // MARK: History
@@ -219,19 +343,27 @@ struct JournalEntryEditor: View {
             NoopCard(padding: 16) {
                 let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
                 let days = (0..<56).reversed().map { JournalBookModel.day(offset: $0) }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7), spacing: 12) {
                     ForEach(days, id: \.self) { day in
                         let o = byDay[day]
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(color(o))
-                            .frame(height: 18)
-                            .accessibilityLabel(Text(verbatim: "\(day): \(o?.answer == true ? "yes" : o?.answer == false ? "no" : "-")"))
+                        let known = o?.answer != nil || o?.scale != nil
+                        ZStack {
+                            Circle()
+                                .fill(color(o))
+                                .frame(width: known ? 18 : 6, height: known ? 18 : 6)
+                            if day == days.last {
+                                Circle().strokeBorder(StrandPalette.textSecondary, lineWidth: 1.5)
+                                    .frame(width: 26, height: 26)
+                            }
+                        }
+                        .frame(height: 26)
+                        .accessibilityLabel(Text(verbatim: "\(day): \(o?.answer == true ? "yes" : o?.answer == false ? "no" : "-")"))
                     }
                 }
                 let amounts = history.compactMap(\.amount)
                 if !amounts.isEmpty {
                     let average = amounts.reduce(0, +) / Double(amounts.count)
-                    Text("On average \(JournalFormat.amount(average, unit: entry?.unitName)) on days with it")
+                    Text("On average \(JournalFormat.amount(average, entry: entry)) on days with it")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         .padding(.top, 8)
                 }
@@ -239,12 +371,14 @@ struct JournalEntryEditor: View {
         }
     }
 
+    /// Days with it in the entry's own colour, days without it faint, unknown days as a small dot, so the
+    /// grid reads at a glance instead of looking like a placeholder.
     private func color(_ o: JournalObservation?) -> Color {
-        if let scale = o?.scale { return StrandPalette.accent.opacity(0.2 + Double(scale) * 0.15) }
+        if let scale = o?.scale { return tint.opacity(0.2 + Double(scale) * 0.15) }
         switch o?.answer {
-        case true?: return StrandPalette.accent
-        case false?: return StrandPalette.accent.opacity(0.18)
-        default: return StrandPalette.surfaceInset
+        case true?: return tint
+        case false?: return tint.opacity(0.22)
+        default: return StrandPalette.textTertiary.opacity(0.35)
         }
     }
 
@@ -303,10 +437,23 @@ struct JournalCatalogSheet: View {
 
     var body: some View {
         JournalSheetFrame(title: String(localized: "What to ask")) {
-            TextField(String(localized: "Search"), text: $search)
-                .textFieldStyle(.roundedBorder)
-            Button { showOwn = true } label: { Label("Own entry", systemImage: "plus.circle.fill") }
-                .buttonStyle(.borderedProminent)
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(StrandPalette.textTertiary)
+                TextField(String(localized: "Search"), text: $search)
+                    .textFieldStyle(.plain)
+                    .font(StrandFont.body)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 48)
+            .background(Capsule().fill(StrandPalette.surfaceInset))
+            Button { showOwn = true } label: {
+                Label("Own entry", systemImage: "plus.circle.fill")
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Capsule().fill(StrandPalette.accent.opacity(0.22)))
+            }
+            .buttonStyle(.plain)
             let entries = (model.page?.entries ?? []).filter { !$0.archived && !$0.derived }
                 .filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
             let categories = JournalBehaviourCategory.displayOrder.map(\.rawValue)
@@ -314,7 +461,8 @@ struct JournalCatalogSheet: View {
                 let rows = entries.filter { $0.category == category }.sorted { $0.sortIndex < $1.sortIndex }
                 if !rows.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(verbatim: rows[0].categoryName).strandOverline()
+                        JournalOverline(text: rows[0].categoryName, symbol: JournalTint.symbol(category),
+                                        tint: JournalTint.category(category))
                         NoopCard(padding: 12) {
                             VStack(spacing: 0) {
                                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
@@ -332,7 +480,12 @@ struct JournalCatalogSheet: View {
 
     private func catalogRow(_ entry: JournalBook.Entry) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: entry.symbol).foregroundStyle(StrandPalette.accent).frame(width: 24)
+            let tint = JournalTint.category(entry.category)
+            Image(systemName: entry.symbol)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 36, height: 36)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(0.16)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: entry.name).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                 if entry.section == JournalSection.mostlySame.rawValue {
@@ -358,6 +511,7 @@ struct JournalCatalogSheet: View {
                 .fixedSize()
                 Toggle("", isOn: Binding(get: { entry.active }, set: { on in Task { await model.setActive(entry.id, on) } }))
                     .labelsHidden()
+                    .tint(tint)
             }
         }
         .padding(.vertical, 8)

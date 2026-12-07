@@ -242,6 +242,7 @@ enum CoreJournal {
         case .weekdayPattern(let id): return HintWire(kind: "weekdayPattern", behaviourId: id)
         case .mostlyCarried(let id): return HintWire(kind: "mostlyCarried", behaviourId: id)
         case .unchanged(let id): return HintWire(kind: "unchanged", behaviourId: id)
+        case .unchangedSeveral(let n): return HintWire(kind: "unchangedSeveral", count: n)
         case .manyQuestions(let n): return HintWire(kind: "manyQuestions", count: n)
         case .welcomeBack: return HintWire(kind: "welcomeBack")
         }

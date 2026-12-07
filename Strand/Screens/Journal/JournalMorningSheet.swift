@@ -45,16 +45,12 @@ struct JournalMorningSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("How was yesterday?")
-                        .font(StrandFont.title2.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text("Before you look at today's figures: a few taps on yesterday.")
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    JournalDayCard(model: model, dayOffset: $offset, fixedDay: true)
-                }
-                .padding(16)
+                JournalDayCard(model: model, dayOffset: $offset, fixedDay: true,
+                               title: String(localized: "How was yesterday?"),
+                               subtitle: String(localized: "Before you look at today's figures: a few taps on yesterday."))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             #if os(iOS)

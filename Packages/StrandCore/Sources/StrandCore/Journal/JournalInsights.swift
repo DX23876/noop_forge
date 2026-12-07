@@ -73,6 +73,8 @@ public enum JournalInsights {
         case mostlyCarried(String)
         /// The answer has not changed in 30 days, so no difference can show.
         case unchanged(String)
+        /// Several entries have not changed in 30 days; one line says so instead of one line each.
+        case unchangedSeveral(Int)
         /// More daily questions than are comfortable to answer.
         case manyQuestions(Int)
         /// Back after a pause; says nothing about the days missed.
@@ -81,8 +83,11 @@ public enum JournalInsights {
 
     public static let manyQuestionsAbove = 15
     public static let pauseDays = 7
+    /// At most this many hints about single entries, so the page opens on the questions and not on a wall of notes.
+    public static let entryHintsShown = 2
 
-    /// The hints for the journal page, one per behaviour at most, the general ones first.
+    /// The hints for the journal page, the general ones first, then at most `entryHintsShown` about single entries,
+    /// then the unchanged ones as one line when there are several.
     public static func hints(_ rows: [BehaviourEffectRow], dailyQuestionCount: Int, lastAnsweredDay: String?,
                              today: String) -> [Hint] {
         var out: [Hint] = []
@@ -91,16 +96,21 @@ public enum JournalInsights {
         }
         if dailyQuestionCount > manyQuestionsAbove { out.append(.manyQuestions(dailyQuestionCount)) }
         var seen = Set<String>()
+        var entries: [Hint] = []
+        var unchanged: [String] = []
         for row in rows.sorted(by: { $0.behaviourId < $1.behaviourId }) where row.kind == "occurrence" {
             guard !seen.contains(row.behaviourId) else { continue }
-            if row.unchanged30 { out.append(.unchanged(row.behaviourId)); seen.insert(row.behaviourId); continue }
+            if row.unchanged30 { unchanged.append(row.behaviourId); seen.insert(row.behaviourId); continue }
             if row.shown, let share = row.weekdayShare, share > 0.7 {
-                out.append(.weekdayPattern(row.behaviourId)); seen.insert(row.behaviourId); continue
+                entries.append(.weekdayPattern(row.behaviourId)); seen.insert(row.behaviourId); continue
             }
             if row.shown, let share = row.carriedShare, share > 0.5 {
-                out.append(.mostlyCarried(row.behaviourId)); seen.insert(row.behaviourId)
+                entries.append(.mostlyCarried(row.behaviourId)); seen.insert(row.behaviourId)
             }
         }
+        out.append(contentsOf: entries.prefix(entryHintsShown))
+        if unchanged.count == 1 { out.append(.unchanged(unchanged[0])) }
+        if unchanged.count > 1 { out.append(.unchangedSeveral(unchanged.count)) }
         return out
     }
 
