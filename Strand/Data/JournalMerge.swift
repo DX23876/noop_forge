@@ -57,8 +57,8 @@ enum JournalMerge {
     /// stopword list counted `ein`/`eingenommen` as agreement — two different supplements scored as a
     /// duplicate. Meanwhile "Alkohol konsumiert?" and "Did you drink any alcohol?" share not one
     /// token, so the real duplicate scored zero. No weighting fixes both: telling magnesium from zinc
-    /// takes knowing what they are, which is what `AICoachEngine.journalDuplicateCandidates`
-    /// (`Strand/AI/JournalDuplicateReviewer.swift`) asks a model for.
+    /// takes knowing what they are, which is what the coach's journal tidy-up
+    /// (`Strand/AI/JournalCleanupReviewer.swift`) asks a model for.
     struct Candidate: Equatable, Identifiable {
         let questions: [String]
         /// The wording proposed as the survivor. The user can pick a different one before merging.

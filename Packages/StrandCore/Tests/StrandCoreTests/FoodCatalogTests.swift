@@ -2,6 +2,7 @@ import XCTest
 import ZIPFoundation
 @testable import StrandCore
 import WhoopStore
+import GRDB
 
 final class FoodCatalogTests: XCTestCase {
     private var directory: URL!
@@ -165,6 +166,29 @@ final class FoodCatalogTests: XCTestCase {
         await catalog.removePack(country: "germany")
         let gone = await catalog.installedPacks()
         XCTAssertTrue(gone.isEmpty)
+    }
+
+    /// A table built before a nutrient was added (caffeine, 2026-12-07) still imports; the new nutrient is unknown.
+    func testATableWithoutANewerNutrientStillImports() async throws {
+        let older = FoodNutrient.allCases.filter { $0 != .caffeineMg }.map(\.rawValue)
+        let header = FoodCatalogImporter.metaColumns + older
+        let row = ["off:4000000000017", "off", "Müsli", "", "", "", "", "", "", "430", "9", "62", "15"]
+        let text = ([header, row + Array(repeating: "", count: header.count - row.count)])
+            .map { $0.joined(separator: "\t") }.joined(separator: "\n") + "\n"
+        let source = directory.appendingPathComponent("older.tsv")
+        try text.write(to: source, atomically: true, encoding: .utf8)
+        let target = directory.appendingPathComponent("older.sqlite")
+        try FoodCatalogImporter.build(table: source, into: target, meta: [:], indexSuffixes: false)
+        let queue = try DatabaseQueue(path: target.path)
+        let found = try await queue.read { db in try Row.fetchOne(db, sql: "SELECT * FROM food") }
+        let item = try XCTUnwrap(found.flatMap(FoodCatalog.item))
+        XCTAssertEqual(item.per100g[.energyKcal], 430)
+        XCTAssertNil(item.per100g[.caffeineMg])
+
+        let unknown = directory.appendingPathComponent("unknown.tsv")
+        try ((FoodCatalogImporter.metaColumns + ["mystery_g"]).joined(separator: "\t") + "\n").write(to: unknown, atomically: true, encoding: .utf8)
+        XCTAssertThrowsError(try FoodCatalogImporter.build(table: unknown, into: directory.appendingPathComponent("u.sqlite"),
+                                                          meta: [:], indexSuffixes: false))
     }
 
     func testABadDownloadLeavesTheOldPack() async throws {

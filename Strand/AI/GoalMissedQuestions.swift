@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import WhoopStore
 
 /// The next-day question (goals plan §17j): a daily goal NOOP could not see done is asked about once,
@@ -41,7 +42,7 @@ enum GoalMissedQuestions {
     private static func journalLogged(_ occurrence: GoalActionOccurrence,
                                       _ journalByDay: [String: [JournalEntry]]) -> Bool {
         guard case .journal(let question, _) = occurrence.action.requirement else { return false }
-        return (journalByDay[occurrence.day] ?? []).contains { $0.question == question }
+        return (journalByDay[occurrence.day] ?? []).contains { JournalAnswers.matches($0.question, stored: question) }
     }
 
     /// One question per goal, about its most recent open day; answering it brings up the next one.

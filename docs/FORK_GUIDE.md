@@ -143,6 +143,33 @@ strength sync — inbound, with one outbound write the user reviews and sends by
 The coach, its memory and its tools are fork-only; upstream has no equivalent. Design and tool
 surface: [`fork/COACH.md`](fork/COACH.md).
 
+### The journal
+
+Fork-only since 13.1 (2026-12-07); upstream keys every answer by its question text. Here every habit is one
+entry with a fixed id, a category and a name in each app language, recorded as events with an amount, a time
+or a duration. All of it lives in the shared core, so iPhone, Mac and Android behave alike:
+
+- **Catalogue and wordings** (`Packages/StrandCore/Sources/StrandCore/Journal/`): `JournalBehaviourCatalog`
+  holds the entries, `JournalBehaviourNames` their names, `JournalWordingTable` maps imported WHOOP question
+  texts to entries. An id is never renamed or reused.
+- **Storage** (`WhoopStore/JournalEventStore.swift`): `journalEvent`, `journalBehaviour` (per-entry settings),
+  `journalWording` (decisions for unknown wordings), `journalStack` (sets) and the derived `behaviourEffect`.
+  The old `journal` table is read, never rewritten; `JournalAdoption` moved the older stores in once, with its
+  own cursor.
+- **Reading**: `JournalObservations` folds old rows and events into one answer per day and entry,
+  `JournalPrefill` builds the day's suggestions (feelings are never prefilled, an unconfirmed "like yesterday"
+  counts as unknown), `JournalBook` is the page both apps draw.
+- **What it went with**: the daily analysis pass stores `behaviourEffect` (`JournalEffectsPass`, adjusted for
+  strain, sleep and weekends); screens, the coach and Today's "What works" only read it. The rebuild runs as the
+  recipe's `.journalEffects` step.
+- **Sources**: food log, workouts, naps, Apple Health and Health Connect fill entries through
+  `JournalSources`; a source's events are replaced per day range, a failed read deletes nothing. Zone 2 training
+  and the breathing exercise are still answered by hand.
+- **Coach**: `JournalCleanupReviewer` (strong model) proposes how to sort unknown wordings and fills the own-entry
+  assistant from one sentence; only wordings leave the device, never answers or private entries.
+- **Android** reaches all of it through the `journal.*` ops in `Packages/NoopCoreJNI/Sources/NoopCore/CoreJournal.swift`
+  (`android/.../core/CoreJournal.kt`); Kotlin draws the screens only.
+
 ### CI actually runs here
 
 The fork runs the macOS workflows only around a release, which changes what validates a change:

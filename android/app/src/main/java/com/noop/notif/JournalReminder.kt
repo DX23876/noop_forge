@@ -89,7 +89,10 @@ class JournalReminderWorker(context: Context, parameters: WorkerParameters) : Co
         if (JournalReminder.enabled(context)) {
             val today = journalDayKey()
             val rows: Boolean? = try {
-                WhoopRepository.from(context).journal(JOURNAL_DEVICE_ID, today, today).isNotEmpty()
+                // The core's journal (journal plan 2026-12-07); the old question journal's rows count too.
+                val core = com.noop.core.CoreJournal.loggedDays(context, today, today)
+                val old = runCatching { WhoopRepository.from(context).journal(JOURNAL_DEVICE_ID, today, today) }.getOrNull()
+                if (core == null && old == null) null else (today in core.orEmpty() || !old.isNullOrEmpty())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {

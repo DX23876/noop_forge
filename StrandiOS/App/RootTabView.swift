@@ -60,6 +60,9 @@ struct RootTabView: View {
     @State private var quickAction: QuickAction?
     /// Presents the Devices manager (pair / switch bands) when a screen asks the shell to open it.
     @State private var showDevices = false
+    /// Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
+    @State private var showMorningJournal = false
+    @Environment(\.scenePhase) private var shellScenePhase
     /// Live Sessions (silent guardian). Owned by the SHELL now, not by Today: the entry moved off the Today
     /// dashboard into the quick-action menu, and the guardian wants the full screen, so it presents as a
     /// cover here rather than as one of the `quickAction` sheets.
@@ -165,6 +168,8 @@ struct RootTabView: View {
                 _tabPaths = State(initialValue: paths)
                 _showAllFeatures = State(initialValue: true)
             case "log": _quickAction = State(initialValue: .forgeLog)
+            case "journal": _quickAction = State(initialValue: .journal)
+            case "journal-morning": _showMorningJournal = State(initialValue: true)
             case let key where key.hasPrefix("sub-"):
                 // A Settings subpage by its name ("sub-storage"), opened over the page that links to it.
                 let subs: [String: (SettingsPage, SettingsSubpage)] = [
@@ -417,6 +422,15 @@ struct RootTabView: View {
         // present the Devices manager in its own nav stack, the same way the quick-action screens do.
         .sheet(isPresented: $showDevices) {
             devicesScreen
+        }
+        .sheet(isPresented: $showMorningJournal) {
+            JournalMorningSheet()
+                .environmentObject(model.repo)
+                .environmentObject(coach)
+        }
+        .task(id: shellScenePhase) {
+            guard shellScenePhase == .active, quickAction == nil, !showMorningJournal else { return }
+            if await JournalMorning.due(repo: model.repo) { showMorningJournal = true }
         }
         // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
         // button; its stack is the old More stack, so every deep link into Settings still lands.

@@ -1069,12 +1069,15 @@ extension AICoachEngine {
                         knownJournalQuestions: Self.knownJournalQuestions(journalQuestions)))
     }
 
-    /// The catalog is local user settings, not provider context. It includes custom fields even before
-    /// the first answer is recorded; imported fields are supplied by the caller from the local store.
+    /// The journal's entries are local settings, not provider context: the wearer's active habits by key and by
+    /// name in the app's language and English, plus the keys the caller read from the store.
     static func knownJournalQuestions(_ imported: [String]) -> [String] {
-        JournalCatalogStore()
-            .resolvedItems(imported: imported)
-            .flatMap { [$0.canonical, $0.display] }
+        let language = JournalLanguage.tag
+        let habits = JournalBook.latestHabits.flatMap { key in
+            [key, JournalAnswers.label(forStored: key, languageTag: language), JournalAnswers.label(forStored: key, languageTag: "en")]
+        }
+        var seen = Set<String>()
+        return (habits + imported).filter { seen.insert($0).inserted }
     }
 
     /// The same policy over routing flags that were resolved ELSEWHERE — by the lexicon for the

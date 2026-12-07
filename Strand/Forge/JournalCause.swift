@@ -20,6 +20,17 @@ enum JournalCause: String, CaseIterable {
     /// The causes offered as chips under a notice. A hard workout is already known from the workouts.
     static let chips: [JournalCause] = [.sick, .alcohol, .travel, .stress]
 
+    /// The journal entry a chip answers (journal plan 2026-12-07): stress is the high end of the tension scale.
+    var behaviourKey: String {
+        switch self {
+        case .sick: return "sick"
+        case .alcohol: return "alcohol"
+        case .travel: return "travel"
+        case .stress: return "tension.high"
+        case .hardWorkout: return "hard_workout"
+        }
+    }
+
     /// The question shown in the journal for an entry the chip writes, in the app's language.
     var question: String {
         switch self {

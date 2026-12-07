@@ -189,4 +189,6 @@
     <string name="score_name_recovery__native">Erholung</string>
     <string name="score_name_strain__native">Belastung</string>
     <string name="score_name_sleep__native">Schlaf</string>
+    <string name="jb_outcome_charge__native">Erholung</string>
+    <string name="jb_outcome_rest__native">Schlaf</string>
 </resources>

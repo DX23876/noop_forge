@@ -124,8 +124,8 @@ struct JournalReminderCard: View {
         }
     }
 
-    /// Screen-reader label for a strip bar (#656): the day it deep-links to. Twin of JournalLogCard's
-    /// day-picker labels; "%lld days ago" is a String Catalog key so it stays localized.
+    /// Screen-reader label for a strip bar (#656): the day it deep-links to. Twin of the journal day
+    /// card's day pills; "%lld days ago" is a String Catalog key so it stays localized.
     private static func barLabel(_ offset: Int) -> LocalizedStringKey {
         switch offset {
         case 0: return "Today"

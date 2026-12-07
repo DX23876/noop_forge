@@ -974,6 +974,14 @@ public final class DailyAnalysis {
             guard await repo.refreshWhoopEnergyModel(days: days, profile: profile.analyticsProfile()) else {
                 throw RebuildUnfinished()
             }
+        case .journalEffects:
+            let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+            let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                     registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                         $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                     })
+            await JournalSources.run(reader: reader, days: days, now: now)
+            await JournalEffectsPass.run(reader: reader, now: now, force: true)
         case .publish:
             await repo.refresh(days: 120)
         }
@@ -4401,6 +4409,19 @@ public final class DailyAnalysis {
                                          steps: steps)
         }
         markPostLoopPhase("ageless")
+
+        // Fork (journal plan 2026-12-07): what each journal behaviour does to the mornings after it, after this
+        // pass stored its scores; reruns only when an answer, an amount, a time or an outcome changed.
+        do {
+            let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+            let reader = StoreReader(store: store, activeDeviceId: (try? registry.activeDeviceId()) ?? deviceId,
+                                     registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
+                                         $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
+                                     })
+            await JournalSources.run(reader: reader)
+            await JournalEffectsPass.run(reader: reader)
+        }
+        markPostLoopPhase("journal-effects")
 
         results = out
         note = out.isEmpty

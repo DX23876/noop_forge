@@ -580,7 +580,7 @@ final class AICoachEngine: ObservableObject {
     func prepareSemanticMemory() async {
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
-            ? await repo.journalEntries()
+            ? await repo.coachJournalEntries()
             : []
         await memory.prewarm(
             conversations: conversations,
@@ -593,7 +593,7 @@ final class AICoachEngine: ObservableObject {
     func performSemanticMemoryMaintenance(limit: Int = 240) async {
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
-            ? await repo.journalEntries()
+            ? await repo.coachJournalEntries()
             : []
         await memory.performMaintenance(
             conversations: conversations,
@@ -608,7 +608,7 @@ final class AICoachEngine: ObservableObject {
     func startManualSemanticIndexing() async {
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
-            ? await repo.journalEntries()
+            ? await repo.coachJournalEntries()
             : []
         await memory.reconcile(
             conversations: conversations,
@@ -629,7 +629,7 @@ final class AICoachEngine: ObservableObject {
         await memory.unload()
         let entries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
-            ? await repo.journalEntries()
+            ? await repo.coachJournalEntries()
             : []
         await memory.reconcile(
             conversations: conversations,
@@ -1841,7 +1841,7 @@ final class AICoachEngine: ObservableObject {
         // the local policy only and never appended to the provider prompt.
         let semanticJournalEntries = semanticAllowedScopes.contains(.personalLogs)
             || semanticAllowedScopes.contains(.sensitiveLogs)
-            ? await repo.journalEntries()
+            ? await repo.coachJournalEntries()
             : []
         let journalQuestions = toolConsent.allows(.myLogs)
             ? semanticJournalEntries.map(\.question)
@@ -2223,20 +2223,17 @@ final class AICoachEngine: ObservableObject {
         return "Logged \(amount) caffeine at \(time). It appears in the app's Caffeine card, where the user can correct or remove it."
     }
 
-    /// `log_journal`: persist a yes/no or numeric behaviour for a day via the repository's journal
-    /// store (SQLite), and register the behaviour in the catalog so it appears in the Journal UI
-    /// (`addCustom` de-duplicates, so an existing question is untouched).
+    /// `log_journal`: persist a yes/no or numeric behaviour for a day through the journal (`JournalBook`): a
+    /// catalogue name in any language lands on its entry, any other name becomes an own entry.
     func logJournalTool(behavior: String, answeredYes: Bool?, value: Double?, day rawDay: String?) async -> String {
         let name = behavior.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return "No behaviour name given — nothing was logged." }
         let day = Self.normalizedDay(rawDay)
         if let value, value.isFinite {
-            JournalCatalogStore().addCustom(name, kind: .numeric(unitLabel: nil))
             await repo.saveJournalNumeric(day: day, question: name, value: value)
             return "Logged \(name) = \(value) for \(day) in the user's journal."
         }
         let yes = answeredYes ?? true
-        JournalCatalogStore().addCustom(name, kind: .bool)
         await repo.saveJournalAnswer(day: day, question: name, answeredYes: yes)
         return "Logged \(name): \(yes ? "yes" : "no") for \(day) in the user's journal."
     }
@@ -2412,7 +2409,7 @@ final class AICoachEngine: ObservableObject {
 
         case "journal":
             let cutoffDay = StoreReader.localDayKey(Date().addingTimeInterval(-Double(days) * 86_400))
-            let entries = (await repo.journalEntries()).filter {
+            let entries = (await repo.coachJournalEntries()).filter {
                 $0.day >= cutoffDay
                     && (onlySensitive == CoachSensitiveJournalPolicy.isSensitive(label: $0.question))
             }
@@ -2738,7 +2735,7 @@ final class AICoachEngine: ObservableObject {
             if !proposals.isEmpty { areas.append(.init(name: "Training plan", summary: "\(proposals.count) local plan proposals/decisions")) }
         }
         if toolConsent.allows(.myLogs) {
-            let journalCount = (await repo.journalEntries()).filter {
+            let journalCount = (await repo.coachJournalEntries()).filter {
                 toolConsent.allows(.sensitiveLogs)
                     || !CoachSensitiveJournalPolicy.isSensitive(label: $0.question)
             }.count
@@ -4952,12 +4949,20 @@ final class AICoachEngine: ObservableObject {
     /// second opt-in; returns "" when there's nothing worth adding. `limit` caps the correlation list
     /// (the `get_personal_patterns` tool parameter), not the dose-response section (at most one line per
     /// `DosedBehavior` case).
+    /// The stored journal effects as English sentences, private entries left out unless allowed.
+    func journalEffectLines(limit: Int, includeSensitiveLogs: Bool) async -> [String] {
+        guard let store = await repo.storeHandle() else { return [] }
+        let rows = (try? await store.behaviourEffects(window: "90")) ?? []
+        return JournalInsights.coachLines(rows, entries: await repo.journalBookEntries(),
+                                          includePrivate: includeSensitiveLogs, limit: limit)
+    }
+
     func onDeviceSignalsBlock(limit: Int = 4, includeLabBook: Bool = true,
                               includeSensitiveLogs: Bool = false) async -> String {
         var lines: [String] = []
 
         // 1. Strongest behaviour→outcome associations (EffectRanker over the journal × Charge).
-        let entries = (await repo.journalEntries()).filter {
+        let entries = (await repo.coachJournalEntries()).filter {
             includeSensitiveLogs || !CoachSensitiveJournalPolicy.isSensitive(label: $0.question)
         }
         var byBehaviour: [String: Set<String>] = [:]
@@ -4965,7 +4970,13 @@ final class AICoachEngine: ObservableObject {
         let recoveryByDay = Dictionary(
             repo.days.compactMap { d in d.recovery.map { (d.day, $0) } },
             uniquingKeysWith: { _, last in last })
-        if !byBehaviour.isEmpty {
+        // The stored effects first (journal plan 2026-12-07): the same rows the journal's cards show, computed in
+        // the daily pass with the day's circumstances taken out. The older analysis answers only without them.
+        let storedLines = await journalEffectLines(limit: max(1, min(6, limit)), includeSensitiveLogs: includeSensitiveLogs)
+        if !storedLines.isEmpty {
+            lines.append("WHAT WENT TOGETHER IN THE JOURNAL (adjusted for strain, sleep and weekends):")
+            lines += storedLines.map { "  • " + $0 }
+        } else if !byBehaviour.isEmpty {
             let windows = CoachJournalPatternAnalyzer.analyze(entries: entries,
                                                                outcomeByDay: recoveryByDay,
                                                                outcomeName: "Charge")

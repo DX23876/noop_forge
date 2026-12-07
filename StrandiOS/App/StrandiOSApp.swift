@@ -129,6 +129,7 @@ struct StrandiOSApp: App {
         CoachCheckIn.registerCategory()
         GoalEventNotifier.registerCategory()
         ActivitySuggestionNotifier.registerCategories()
+        JournalReminder.registerCategory()
         let model = AppModel()
         // A notification button may launch NOOP in the background to answer a suggestion.
         ActivitySuggestionCenter.shared.attach(model.repo)

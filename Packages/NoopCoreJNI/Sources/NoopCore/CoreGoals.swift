@@ -587,8 +587,9 @@ public enum CoreGoals {
 
         func goalJournalEntries(days: Int) async -> [JournalEntry] {
             let r = range(days: days)
-            return await JournalRead.entries(reader: reader, from: r.from, to: r.to,
-                aliases: settings.journalAliases, aliasOrder: settings.journalAliasOrder)
+            // One fold for every reader (`JournalAnswers`); the old aliases are wording decisions since the
+            // journal's adoption, so the alias settings are no longer read here.
+            return await JournalAnswers.read(reader: reader, from: r.from, to: r.to)
         }
 
         func goalHydrationHistory(days: Int, now: Date) async -> [(day: String, value: Double)] {

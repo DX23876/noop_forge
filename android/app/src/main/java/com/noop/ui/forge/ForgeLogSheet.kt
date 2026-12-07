@@ -7,6 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.CheckCircle
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -113,6 +118,16 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
         LogItem("liveHR", ForgeLogChoice.LiveHeartRate, R.string.forge_log_live_hr, Icons.Rounded.Favorite, colors.heart),
     )
     val section = Forge.type.title2.copy(fontWeight = FontWeight.Bold)
+    // The journal's one-tap sets ("Morning": creatine, magnesium): one tap enters all of them for today, now.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var stacks by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(emptyList<com.noop.core.CoreJournal.Stack>()) }
+    var appliedStack by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        stacks = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.noop.core.CoreJournal.stacks(context.applicationContext) }.getOrDefault(emptyList())
+        }
+    }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
@@ -134,6 +149,35 @@ internal fun ForgeLogSheet(coachOn: Boolean, onDismiss: () -> Unit, coachPhotos:
                     }
                 }
                 Box(Modifier.fillMaxWidth().height(0.5.dp).background(colors.divider))
+            }
+            if (stacks.isNotEmpty()) {
+                Text(stringResource(R.string.jb_your_sets), style = section, color = colors.text)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    stacks.forEach { stack ->
+                        val applied = appliedStack == stack.id
+                        Row(Modifier.heightIn(min = 40.dp).background(colors.surfaceTop, CircleShape)
+                                .clickable(enabled = !applied, role = Role.Button) {
+                                    scope.launch {
+                                        val app = context.applicationContext
+                                        val day = com.noop.ui.journalToday()
+                                        val done = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                            com.noop.core.CoreJournal.applyStack(app, stack.id, day,
+                                                com.noop.ui.JournalBookState.minuteNow())
+                                        }
+                                        if (done) {
+                                            com.noop.notif.JournalReminder.noteLogged(app, day)
+                                            appliedStack = stack.id
+                                        }
+                                    }
+                                }.padding(horizontal = 14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (applied) Icons.Rounded.CheckCircle else Icons.Rounded.Layers, contentDescription = null,
+                                 tint = colors.accent, modifier = Modifier.size(18.dp))
+                            Text(stack.name, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text)
+                        }
+                    }
+                }
             }
             Text(stringResource(R.string.forge_log_yourself), style = section, color = colors.text)
             // Round symbols in four columns, as iOS's grid.

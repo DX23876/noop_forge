@@ -105,6 +105,7 @@ enum FoodText {
         case .vitaminCMg: String(localized: "Vitamin C")
         case .pantothenicMg: String(localized: "Pantothenic acid")
         case .biotinUg: String(localized: "Biotin")
+        case .caffeineMg: String(localized: "Caffeine")
         }
     }
 

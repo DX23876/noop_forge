@@ -30,7 +30,14 @@ internal fun JournalReminderRows() {
     }
     // Android 13 and later ask before the first notification.
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { turn(true) }
+    var morning by remember { mutableStateOf(com.noop.ui.JournalMorning.isEnabled(context)) }
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+        // Yesterday's journal over Today on the first opening of the morning (`JournalMorning`).
+        ToggleRow(stringResource(R.string.jb_ask_yesterday_morning), null, morning) { value ->
+            com.noop.ui.JournalMorning.setEnabled(context, value)
+            morning = value
+        }
+        RowDivider()
         ToggleRow(stringResource(R.string.journal_reminder), stringResource(R.string.journal_reminder_note), on) { value ->
             if (value && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else turn(value)
         }

@@ -3,9 +3,7 @@ package com.noop.ui.forge
 import android.content.Context
 import com.noop.ui.journalDisplayName
 import androidx.compose.ui.draw.alpha
-import com.noop.ui.resolveJournalItems
 import com.noop.ui.loadJournalCatalogItems
-import com.noop.ui.JournalCatalogItem
 import com.noop.NoopApplication
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -1269,7 +1267,7 @@ private fun shortName(goal: CoreGoals.Period): String = shortName(LocalContext.c
 private fun shortName(context: Context, goal: CoreGoals.Period): String = when (goal.metric) {
     "stepDays" -> context.getString(R.string.forge_goals_steps_name, whole(goal.threshold ?: 8_000.0))
     "sleepNights" -> context.getString(R.string.forge_goals_nights_name, hours(goal.threshold ?: 7.0))
-    "habitDays" -> goal.habitKey?.let { journalDisplayName(loadJournalCatalogItems(context), it) }
+    "habitDays" -> goal.habitKey?.let { com.noop.core.CoreJournal.names[it] ?: journalDisplayName(loadJournalCatalogItems(context), it) }
         ?: context.getString(metricLabelRes(goal.metric))
     else -> context.getString(metricLabelRes(goal.metric))
 }
@@ -1432,16 +1430,15 @@ private fun weekdayInitial(day: String): String =
 
 // MARK: - Journal habits
 
-/** The journal's own list, starter, imported and custom questions, as the Apple habit picker offers it. */
+/** What a habit goal can count: the journal's active entries, not a feeling and not derived, by name (as on the iPhone). */
 @Composable
-internal fun journalHabits(): List<JournalCatalogItem> {
+internal fun journalHabits(): List<com.noop.core.CoreJournal.Entry> {
     val context = LocalContext.current
-    var items by remember { mutableStateOf<List<JournalCatalogItem>>(emptyList()) }
+    var items by remember { mutableStateOf<List<com.noop.core.CoreJournal.Entry>>(emptyList()) }
     LaunchedEffect(Unit) {
         items = withContext(Dispatchers.IO) {
-            val repo = (context.applicationContext as NoopApplication).repository
-            val imported = runCatching { repo.journal("my-whoop", "0000-01-01", "9999-12-31") }.getOrDefault(emptyList())
-            resolveJournalItems(imported.map { it.question }.distinct(), loadJournalCatalogItems(context))
+            com.noop.core.CoreJournal.entries(context).filter { it.active && !it.archived && !it.isFeeling && !it.derived }
+                .sortedBy { it.name.lowercase(Locale.getDefault()) }
         }
     }
     return items
@@ -1449,18 +1446,18 @@ internal fun journalHabits(): List<JournalCatalogItem> {
 
 /** Which journal question a habit goal counts, and whether a yes or a no keeps it. */
 @Composable
-internal fun HabitPicker(items: List<JournalCatalogItem>, key: String?, wantsYes: Boolean,
+internal fun HabitPicker(items: List<com.noop.core.CoreJournal.Entry>, key: String?, wantsYes: Boolean,
                          onKey: (String) -> Unit, onWantsYes: (Boolean) -> Unit) {
     if (items.isEmpty()) {
         Text(stringResource(R.string.forge_goals_habit_none), style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
     items.forEachIndexed { i, item ->
-        Row(Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { onKey(item.canonical) }
+        Row(Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { onKey(item.id) }
                 .padding(vertical = ForgeMetrics.space2),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(item.displayName ?: item.canonical, style = Forge.type.body, color = Forge.colors.text,
+            Text(item.name, style = Forge.type.body, color = Forge.colors.text,
                  modifier = Modifier.weight(1f))
-            if (item.canonical == key) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.accent)
+            if (item.id == key) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.accent)
         }
         if (i < items.lastIndex) RowDivider()
     }

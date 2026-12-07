@@ -34,6 +34,7 @@ public enum CoreLocalization {
         // default, "steak" found only German names on an English phone (DX23876/noop discussion 70).
         let code = language?.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { String($0).lowercased() }
         FoodCatalog.nameLanguage = code ?? "en"
+        JournalLanguage.tag = language?.isEmpty == false ? language! : "en"
     }
 
     static func lookup(_ key: String) -> String? {

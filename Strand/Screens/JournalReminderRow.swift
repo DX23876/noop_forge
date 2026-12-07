@@ -10,9 +10,19 @@ struct JournalReminderRow: View {
     /// The morning "Last night" sheet (`ForgeMorningSheet`), shown with the new design.
     @AppStorage(ForgeMorningSheet.enabledKey) private var morningSheet = true
     #endif
+    @AppStorage(JournalMorning.enabledKey) private var morning = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            #if os(iOS)
+            Toggle(isOn: $morning) {
+                Text("Ask about yesterday in the morning")
+                    .font(StrandFont.body)
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+            .toggleStyle(.switch)
+            .appleInspiredTint("settings.controls")
+            #endif
             Toggle(isOn: Binding(get: { isOn }, set: { on in
                 isOn = on
                 Task {

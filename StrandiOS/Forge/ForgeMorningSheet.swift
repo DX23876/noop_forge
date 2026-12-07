@@ -70,6 +70,10 @@ struct ForgeMorningSheetHost: ViewModifier {
 
     private func check() async {
         guard presented == nil, NoopVisualStyle.skin == .forge else { return }
+        // The journal's own morning sheet (`JournalMorning`, journal plan 2026-12-07) asks at the same moment;
+        // while it is on, this one stays closed so a morning never opens two sheets. Which one stays is open
+        // for the owner (merge of main into 13.1, 2026-12-07).
+        guard !JournalMorning.isEnabled else { return }
         #if DEBUG
         let lookback = CommandLine.arguments.contains("--demo-morning-sheet") ? 30 : 2
         #else

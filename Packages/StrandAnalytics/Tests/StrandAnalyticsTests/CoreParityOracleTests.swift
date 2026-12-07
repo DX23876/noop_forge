@@ -424,28 +424,6 @@ final class CoreParityOracleTests: XCTestCase {
                    CoachSuggestions.suggestions(for: (a["today"] is NSNull) ? nil : dailyRows([a["today"]!]).first,
                                                 recent: dailyRows(a["recent"]))
                }),
-        Oracle(name: "EffectRanker.rank",
-               inputs: cases(25, seed: 23) { r in
-                   let start = 20_500, n = r.int(10...80)
-                   let days = (0..<n).map { day(start + $0) }
-                   var behaviors: [String: [String]] = [:], controls: [String: [String]] = [:]
-                   for name in ["alcohol", "caffeine", "late meal", "stretching"].prefix(r.int(1...4)) {
-                       behaviors[name] = days.filter { _ in r.chance(0.35) }
-                       controls[name] = days.filter { d in !(behaviors[name]!.contains(d)) && r.chance(0.8) }
-                   }
-                   var outcome: [String: Double] = [:]
-                   for d in days where r.chance(0.9) { outcome[d] = r.double(20...95) }
-                   return ["behaviors": behaviors, "controls": controls, "outcome": outcome]
-               },
-               run: { a in
-                   let toSets = { (any: Any?) in (any as! [String: [String]]).mapValues(Set.init) }
-                   return EffectRanker.rank(behaviors: toSets(a["behaviors"]), controls: toSets(a["controls"]),
-                                            outcomeByDay: a["outcome"] as! [String: Double], outcome: "charge").map {
-                       ["behavior": $0.behavior, "lag": $0.lag, "delta": $0.effect.delta, "d": $0.effect.cohensD,
-                        "p": $0.effect.pApprox, "n": $0.effect.nWith, "nWithout": $0.effect.nWithout,
-                        "adjustedP": nn($0.adjustedP), "fdr": $0.fdrSignificant, "confidence": $0.confidence.rawValue]
-                   }
-               }),
         Oracle(name: "StrapComparison.compare",
                inputs: cases(40, seed: 24) { r in
                    func side() -> [String: Double] {
@@ -706,24 +684,6 @@ final class CoreParityOracleTests: XCTestCase {
                        RawImuSample(ax: $0[0], ay: $0[1], az: $0[2], gx: $0[3], gy: $0[4], gz: $0[5]) }, sampleRateHz: a["hz"] as! Int)
                    return ["accel": f.accelEnergyG, "gyro": f.gyroEnergyDps, "jerk": f.jerkRms, "cadence": nn(f.cadenceHz),
                            "strength": f.cadenceStrength, "n": f.sampleCount]
-               }),
-        Oracle(name: "DoseResponseEngine.estimate",
-               inputs: cases(30, seed: 38) { r in
-                   let start = 20_900
-                   var dose: [String: Int] = [:], outcome: [String: Double] = [:]
-                   for d in 0..<r.int(0...90) {
-                       if r.chance(0.8) { dose[day(start + d)] = r.int(0...3) }
-                       if r.chance(0.85) { outcome[day(start + d + 1)] = r.double(20...95) }
-                   }
-                   return ["behavior": ["alcohol", "caffeine"][r.int(0...1)], "dose": dose, "outcome": outcome]
-               },
-               run: { a in
-                   guard let d = DoseResponseEngine.estimate(behavior: DosedBehavior(rawValue: a["behavior"] as! String)!,
-                                                             doseByDay: a["dose"] as! [String: Int],
-                                                             outcomeByDay: a["outcome"] as! [String: Double]) else { return NSNull() }
-                   return ["perUnit": d.perUnit, "user": nn(d.userSlope), "prior": d.priorSlope, "weight": d.weight, "n": d.nUser,
-                           "priorDominated": d.priorDominated, "contradicts": d.contradictsPrior, "confidence": d.confidence.rawValue,
-                           "curve": d.curve.map { $0.dose }]
                }),
         Oracle(name: "HRVFreqDomain.freqDomain",
                inputs: cases(30, seed: 39) { r in

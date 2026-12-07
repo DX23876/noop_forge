@@ -15,7 +15,7 @@ enum CoachFoodClassify {
     static let system = """
         You work out what a packaged food is made of, so a nutrition score can count it. Reply with JSON only, \
         shares between 0 and 1, never grams: \
-        {"groups": {"vegetables": 0.3, "nuts": 0.2}, "whole_grain": 0.4, "free_sugar": 0.8, "processing": 3}
+        {"groups": {"vegetables": 0.3, "nuts": 0.2}, "whole_grain": 0.4, "free_sugar": 0.8, "processing": 3, "caffeine_mg": 0}
         Rules:
         - "groups" holds at most three of: vegetables (also mushrooms, not potatoes or corn), fruit (whole fruit, \
         not juice and not dried), nuts (nuts, seeds, nut butter), legumes (beans, lentils, peas, soy), red_meat \
@@ -41,6 +41,9 @@ enum CoachFoodClassify {
         vitamin or a starter culture does not make a food ultra-processed: ask what the product mostly is. The \
         class the label database gives is worked out by rule from single markers and is often too strict; \
         decide for yourself.
+        - "caffeine_mg" is the caffeine in milligrams per 100 g as sold: about 40 for brewed coffee, 210 for \
+        espresso, 32 for an energy drink, 10 for cola, 20 for black tea, 60 for dark chocolate, 0 for a food \
+        without coffee, tea, cocoa, guarana or added caffeine. Leave it out when you cannot tell.
         - Judge by what the food is made of, never by whether it is healthy. Leave a figure out when the product \
         does not let you tell.
         """
@@ -87,6 +90,13 @@ enum CoachFoodClassify {
                                      processing: processing, author: .coach)
         // An empty answer is a real answer ("this is a cheese"), so only an unsound one is refused.
         return out.isSound ? out : nil
+    }
+
+    /// The caffeine per 100 g the answer gives, or nil when it gave none or an impossible one.
+    static func caffeine(_ reply: String) -> Double? {
+        guard let value = (CoachFoodLogging.jsonObject(in: reply)?["caffeine_mg"] as? NSNumber)?.doubleValue,
+              value >= 0, value <= 1_000 else { return nil }
+        return value
     }
 
     /// `red_meat` as the prompt writes it, `redMeat` as the score names it.
@@ -140,6 +150,10 @@ extension AICoachEngine {
               let classification = CoachFoodClassify.parse(reply) else { return nil }
         var next = item
         next.classification = classification
+        // A stated caffeine stays; the coach's estimate fills only a gap (journal plan 2026-12-07).
+        if next.per100g[.caffeineMg] == nil, let caffeine = CoachFoodClassify.caffeine(reply) {
+            next.per100g[.caffeineMg] = caffeine
+        }
         out = next
         return next
     }

@@ -269,7 +269,7 @@ enum GoalActionEvaluator {
         case .manual:
             return false
         case .journal(let question, let wantsYes):
-            return journal.contains { $0.question == question && $0.answeredYes == wantsYes }
+            return journal.contains { JournalAnswers.matches($0.question, stored: question) && $0.answeredYes == wantsYes }
         case .workout(let sports, let minimumMinutes):
             return workouts.contains { workout in
                 let duration = workout.durationS ?? Double(max(0, workout.endTs - workout.startTs))

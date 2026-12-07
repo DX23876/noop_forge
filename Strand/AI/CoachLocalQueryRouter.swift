@@ -219,7 +219,20 @@ enum CoachSensitiveJournalPolicy {
         "单身", "單身", "大麻", "病"
     ]
 
+    /// Names of journal entries the wearer keeps private from the coach, whatever their words
+    /// (`Repository.coachJournalEntries`).
+    private static let privateLock = NSLock()
+    nonisolated(unsafe) private static var privateLabels: Set<String> = []
+
+    static func setPrivateLabels(_ labels: Set<String>) {
+        privateLock.lock(); privateLabels = labels; privateLock.unlock()
+    }
+
     static func isSensitive(label: String) -> Bool {
+        privateLock.lock()
+        let isPrivate = privateLabels.contains(label)
+        privateLock.unlock()
+        if isPrivate { return true }
         let folded = label.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
             .lowercased()
         if unsegmentedTerms.contains(where: { folded.contains($0) }) { return true }

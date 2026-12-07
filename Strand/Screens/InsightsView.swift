@@ -131,7 +131,6 @@ struct InsightsView: View {
         }
     }
 
-    @State private var outcome: Outcome = .recovery
 
     // MARK: Personal-experiment state (LOCAL ONLY, UserDefaults-backed, single user)
     //
@@ -143,9 +142,9 @@ struct InsightsView: View {
     @AppStorage("noop.experiment.durationDays") private var experimentDurationDays = ExperimentLength.twoWeeks.rawValue
     @AppStorage("noop.experiment.baselineDays") private var experimentBaselineDays = ExperimentLength.twoWeeks.rawValue
 
-    /// The journal catalog, read for `hiddenQuestions` so a behaviour the user has
-    /// hidden never resurfaces as an eligible experiment candidate (triage fix b).
-    @StateObject private var catalog = JournalCatalogStore()
+    /// The journal page's state (journal plan 2026-12-07): the day it shows, the entries and the stored
+    /// effects. Every rule behind it lives in the core.
+    @StateObject private var journal = JournalBookModel()
 
     // MARK: Loaded state
 
@@ -171,9 +170,6 @@ struct InsightsView: View {
     // on EVERY render, including hover/animation/1Hz HR ticks. Cache them in
     // @State and recompute only when their inputs change.
 
-    /// Ranked behaviour effects for the current outcome, recomputed via
-    /// recomputeRanked() only when behaviours / outcomeByKey / outcome change.
-    @State private var ranked: [BehaviorEffect] = []
     /// Curated metric relationships, recomputed via recomputeRelationships()
     /// only when the loaded series change.
     @State private var relationships: [Relationship] = []
@@ -241,27 +237,17 @@ struct InsightsView: View {
                 ForgeSectionHeading("Journal")
                     .padding(.bottom, NoopMetrics.space2)
             }
-            // Native logging, always reachable: the account-free way into Insights — and deliberately
-            // OUTSIDE the `loaded` gate. The card reads the one day it shows by itself, so it is usable
-            // while the history read behind the analysis below is still running. It used to sit under
-            // that gate and wait for every series and workout in the database first.
-            JournalLogCard(importedQuestions: importedQuestions,
-                           dayAnchor: currentDayKey,
-                           dayOffset: $journalDayOffset,
-                           onChanged: { journalChanged() })
+            // Native logging, always reachable and deliberately OUTSIDE the `loaded` gate: the day card reads
+            // the one day it shows by itself (with the day check that used to be the separate mood card), so it
+            // is usable while the history read behind the sections below is still running.
+            JournalDayCard(model: journal, dayOffset: $journalDayOffset, dayAnchor: currentDayKey)
                 .padding(.bottom, NoopMetrics.gap)
             NoopCard { JournalReminderRow() }
-                .padding(.bottom, sectionGap)
-            // Mind, daily mood check-in + mood↔body correlations.
-            // Self-contained (owns its own load/state); sits with the
-            // journal card so the two daily-logging surfaces read as one
-            // "log today" block above the derived insights.
-            MindSection()
                 .padding(.bottom, sectionGap)
             // Caffeine window (#526), log an intake + a rough on-device "still active" hint.
             // Self-contained (owns its own UserDefaults-backed store); sits in the same
             // "log today" block. Opt-in: shows nothing until the user logs an intake.
-            CaffeineLogCard()
+            CaffeineLogCard(journalRevision: journal.revision)
                 .padding(.bottom, sectionGap)
             if !loaded {
                 ComingSoon.loading("Reading your journal and outcomes…", title: "Reading your journal")
@@ -278,7 +264,9 @@ struct InsightsView: View {
                     }
                     .padding(.bottom, sectionGap)
                 } else {
-                    behaviourSection
+                    SectionHeader("What it went with", overline: "Your journal")
+                        .padding(.bottom, NoopMetrics.space2)
+                    JournalEffectsSection(model: journal)
                         .padding(.bottom, sectionGap)
                 }
                 activityCostSection
@@ -294,10 +282,8 @@ struct InsightsView: View {
         // data change and the moment the calendar day rolls over (driven by the foreground/appear refresh
         // of `currentDayKey` below), so yesterday's answers leave "Today" and the new day starts fresh.
         .task(id: InsightsLoadKey(seq: repo.refreshSeq, dayKey: currentDayKey)) { await load(allowCache: true) }
-        // Recompute the cached ranking only when the outcome selection changes.
-        // (behaviours / outcomeByKey change only at load, which calls
-        //  recomputeRanked() directly, so keying on `outcome` is sufficient.)
-        .onChangeCompat(of: outcome) { _ in recomputeRanked() }
+        // The journal page wrote something: the derived half below catches up (debounced).
+        .onChangeCompat(of: journal.revision) { _ in journalChanged() }
         // The experiment memo's other inputs are its own controls: the picked behaviour and outcome, the
         // start day, and the two window lengths. (behaviours / outcomeByKey change only at load, which
         // recomputes it directly.)
@@ -424,15 +410,10 @@ struct InsightsView: View {
         }
 
         // Journal → behaviours map (only "yes" answers count as the behaviour occurring).
-        // journalEntries() is the imported ∪ native union (native wins per day+question). A numeric
-        // log writes answeredYes=true too (#322), so a numeric item lands in the with/without split
-        // here unchanged, on top of the numeric series read below.
-        // One pass over the journal, not two: `journalEntries()` reads the imported rows and the native
-        // rows and merges them, and `importedJournalEntries()` (needed below for the catalog's exact
-        // question strings) then re-read the imported half a second time. Merging here with the same
-        // `mergeJournal` the repository uses keeps one merge rule while halving the read.
-        let imported = await repo.importedJournalEntries()
-        let native = await repo.nativeJournalEntries()
+        // One answer per behaviour and day, keyed by its id in every language and wording (journal plan
+        // 2026-12-07). There is no imported half to keep apart any more: the core folds both.
+        let imported: [JournalEntry] = []
+        let native = await repo.journalEntries()
 
         // Daily metrics for the strap-only outcome fallback (merged, imported-wins). The view is
         // MainActor-isolated, so reading the published cache here is on the right actor.
@@ -472,7 +453,6 @@ struct InsightsView: View {
             self.activityCosts = costs
             self.loaded = true
             // Seed the memoized derived state from the freshly loaded inputs.
-            self.recomputeRanked()
             self.recomputeRelationships()
             self.recomputeExperiment()
             // #833: snapshot what we just read onto the long-lived `repo`, keyed by the seq + dayKey we
@@ -576,7 +556,6 @@ struct InsightsView: View {
         numericJournalByKey = c.numericJournalByKey
         activityCosts = c.activityCosts
         loaded = true
-        recomputeRanked()
         recomputeRelationships()
         recomputeExperiment()
     }
@@ -625,18 +604,6 @@ struct InsightsView: View {
     }
 
     // MARK: - Memoized recomputation
-
-    /// Rebuild the cached behaviour ranking for the current inputs.
-    /// Called at load and whenever `outcome` changes, NOT in `body`.
-    private func recomputeRanked() {
-        let outcomeDays = outcomeByKey[outcome.key] ?? [:]
-        ranked = BehaviorInsights.rank(
-            behaviors: behaviours,
-            controls: controls,
-            outcomeByDay: outcomeDays,
-            outcome: outcome.outcomeName
-        )
-    }
 
     /// Rebuild the cached metric relationships from the loaded series.
     /// Called at load only, the series don't change after that.
@@ -700,7 +667,7 @@ struct InsightsView: View {
                     experimentField("Behaviour") {
                         Picker("Behaviour", selection: experimentBehaviourBinding) {
                             ForEach(candidates, id: \.self) { q in
-                                Text(verbatim: q).tag(q)
+                                Text(verbatim: experimentName(q)).tag(q)
                             }
                         }
                         .labelsHidden()
@@ -730,7 +697,7 @@ struct InsightsView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: snapshot.behavior)
+                    Text(verbatim: experimentName(snapshot.behavior))
                         .font(StrandFont.headline)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2)
@@ -868,26 +835,23 @@ struct InsightsView: View {
     }
 
     private func computeExperimentCandidates() -> [String] {
+        // Keys, not wordings: an experiment saved under an old question text resolves to the entry it means.
         let saved = experimentBehaviour.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hidden = Set(catalog.hiddenQuestions.map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
-        // Logged behaviours first (most relevant), then imported wording, then the saved
-        // selection so an in-flight pick never vanishes mid-edit.
-        let raw = behaviours.keys.sorted() + importedQuestions + (saved.isEmpty ? [] : [saved])
+        let raw = behaviours.keys.sorted() + (saved.isEmpty ? [] : [JournalAnswers.stableKey(saved)])
         var seen = Set<String>()
-        var out: [String] = []
-        for q in raw {
-            let t = q.trimmingCharacters(in: .whitespaces)
-            let key = t.lowercased()
-            if !t.isEmpty, !hidden.contains(key), seen.insert(key).inserted { out.append(t) }
-        }
-        return out
+        return raw.filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 
     private var resolvedExperimentBehaviour: String? {
         let candidates = experimentCandidates
-        let saved = experimentBehaviour.trimmingCharacters(in: .whitespacesAndNewlines)
+        let saved = JournalAnswers.stableKey(experimentBehaviour.trimmingCharacters(in: .whitespacesAndNewlines))
         if !saved.isEmpty, candidates.contains(saved) { return saved }
         return candidates.first
+    }
+
+    /// The shown name of an experiment's behaviour key.
+    private func experimentName(_ key: String) -> String {
+        journal.entries[key]?.name ?? JournalAnswers.label(forStored: key, languageTag: JournalLanguage.tag)
     }
 
     private var experimentBehaviourBinding: Binding<String> {
@@ -1074,196 +1038,6 @@ struct InsightsView: View {
         let label: String
         let tone: StrandTone
     }
-
-    // MARK: - Behaviour effects section
-
-    private var behaviourSection: some View {
-        // `ranked` is memoized in @State (see recomputeRanked()); reading it
-        // here does no expensive work per render.
-        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            // Keep the outcome labels intrinsic while they fit beside the header. When either
-            // localization or Dynamic Type needs more room, move the control to its own row.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center) {
-                    SectionHeader("Behaviour Effects",
-                                  overline: "What moves your \(outcome.outcomeName)")
-                    Spacer(minLength: NoopMetrics.space2)
-                    behaviourOutcomeControl
-                        .fixedSize(horizontal: true, vertical: false)
-                }
-
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    SectionHeader("Behaviour Effects",
-                                  overline: "What moves your \(outcome.outcomeName)")
-                    behaviourOutcomeControl
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                }
-            }
-
-            if ranked.isEmpty {
-                noEffects
-            } else if NoopVisualStyle.skin == .forge {
-                NoopCard {
-                    VStack(spacing: NoopMetrics.space2) {
-                        ForEach(ranked.indices, id: \.self) { i in
-                            if i > 0 { Divider().overlay(StrandPalette.hairline) }
-                            forgeEffectRow(ranked[i])
-                        }
-                    }
-                }
-            } else {
-                ForEach(ranked.indices, id: \.self) { i in
-                    effectCard(ranked[i])
-                        .staggeredAppear(index: i)
-                }
-            }
-        }
-    }
-
-    /// New design: the effect as a line; the sentence and the two means open under it.
-    private func forgeEffectRow(_ e: BehaviorEffect) -> some View {
-        let good = e.delta == 0 ? nil : (e.delta > 0) == outcome.higherIsBetter
-        let tint = good == nil ? StrandPalette.textSecondary
-            : good == true ? StrandPalette.statusPositive : StrandPalette.statusCritical
-        let sign = e.delta > 0 ? "+" : e.delta < 0 ? "−" : ""
-        let value = e.pctChange.map { "\(sign)\(Int(abs($0).rounded()))%" }
-            ?? sign + UnitFormatter.localizedMark(String(format: "%.1f", abs(e.delta)))
-        return ForgeEffectRow(title: e.behavior,
-                              note: e.significant ? String(localized: "Clear pattern") : String(localized: "Still exploring"),
-                              value: value, fraction: max(-1, min(1, e.cohensD / 0.8)), tint: tint) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Text(ForgeEffectWording.line(delta: e.delta, percent: e.pctChange))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Text("With \(formatOutcome(e.meanWith))")
-                    Spacer()
-                    Text("Without \(formatOutcome(e.meanWithout))")
-                }
-                .font(StrandFont.caption.monospacedDigit())
-                .foregroundStyle(StrandPalette.textTertiary)
-                Text(verbatim: EffectDayCounts.phrase(with: e.nWith, without: e.nWithout))
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-        }
-    }
-
-    private var behaviourOutcomeControl: some View {
-        SegmentedPillControl(Outcome.allCases, selection: $outcome,
-                             adaptsToAvailableWidth: true) { $0.label }
-            .accessibilityLabel("Outcome metric")
-    }
-
-    private var noEffects: some View {
-        NoopCard {
-            Text(String(localized: "Not enough overlap between your journal answers and \(outcome.outcomeName) to measure an effect yet. Keep logging. Effects need days both with and without each behaviour."))
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// One behaviour-effect card: sentence + with/without StatTiles + significance pill.
-    private func effectCard(_ e: BehaviorEffect) -> some View {
-        // Sign-aware tint: did this behaviour move the outcome the GOOD way?
-        // good move = (delta > 0 when higherIsBetter) OR (delta < 0 when lower is better).
-        let movedGood: Bool? = {
-            if e.delta == 0 { return nil }
-            let up = e.delta > 0
-            return up == outcome.higherIsBetter
-        }()
-        let tint: StrandTone = {
-            guard let good = movedGood else { return .neutral }
-            // Only let strong-tint shine when significant; weak effects read muted.
-            if e.significant { return good ? .positive : .critical }
-            return good ? .positive : .warning
-        }()
-        let tintColor = toneColor(tint)
-        let deltaText: String = {
-            let arrow = e.delta > 0 ? "↑" : (e.delta < 0 ? "↓" : "→")
-            if let pct = e.pctChange { return "\(arrow) \(Int(abs(pct).rounded()))%" }
-            return "\(arrow) \(String(format: "%.1f", abs(e.delta)))"
-        }()
-        // Build the plain-English sentence ONCE and reuse it for both the visible
-        // copy and the accessibility label (was computed twice per card).
-        let sentence = BehaviorInsights.sentence(e)
-
-        // The card wash reads as the OUTCOME's colour world (so the whole Behaviour
-        // Effects section sits in one world), while the dot / StatTile accents stay
-        // sign-aware to flag the good/bad direction.
-        return NoopCard(tint: outcome.domain.color) {
-            VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-
-                // Header: behaviour name + significance pill. The old direction dot becomes a small liquid
-                // vessel filled to the effect magnitude (|Cohen's d|, capped where large is about 0.8+) in
-                // the sign-aware tint, the leading-gauge idiom Today uses, so the strength reads at a glance.
-                HStack(alignment: .center) {
-                    HStack(spacing: 10) {
-                        LiquidVessel(value: min(1, abs(e.cohensD) / 0.8), tint: tintColor, animated: false)
-                            .frame(width: 26, height: 26)
-                            .accessibilityHidden(true)
-                        Text(e.behavior)
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    Spacer()
-                    StatePill(e.significant ? "SIGNIFICANT" : "EXPLORATORY",
-                              tone: e.significant ? .positive : .neutral,
-                              showsDot: false)
-                }
-
-                // Plain-English sentence.
-                Text(sentence)
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                // With / without means as uniform StatTiles.
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 168), spacing: NoopMetrics.gap)],
-                    alignment: .leading,
-                    spacing: NoopMetrics.gap
-                ) {
-                    StatTile(label: "With",
-                             value: formatOutcome(e.meanWith),
-                             caption: EffectDayCounts.days(e.nWith),
-                             accent: tintColor,
-                             delta: deltaText,
-                             deltaColor: tintColor)
-                    StatTile(label: "Without",
-                             value: formatOutcome(e.meanWithout),
-                             caption: EffectDayCounts.days(e.nWithout),
-                             accent: StrandPalette.textPrimary)
-                }
-
-                Divider().overlay(StrandPalette.hairline)
-
-                // Effect-size footer: Cohen's d + interpretation.
-                HStack {
-                    Text("Effect size").strandOverline()
-                    Spacer()
-                    HStack(spacing: 6) {
-                        Text(verbatim: UnitFormatter.effectSize(e.cohensD))
-                            .font(StrandFont.captionNumber)
-                            .foregroundStyle(tintColor)
-                        Text(effectMagnitudeWord(e.cohensD))
-                            .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.textTertiary)
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-        // Whole-string key per variant (never a concatenated localized tail on an a11y label).
-        .accessibilityLabel(e.significant
-            ? String(localized: "\(sentence) Cohen's d \(String(format: "%.2f", e.cohensD)). Statistically significant.")
-            : String(localized: "\(sentence) Cohen's d \(String(format: "%.2f", e.cohensD)). Exploratory, not yet significant."))
-    }
-
-    // MARK: - Metric relationships section
 
     // MARK: - Activity Cost section (#439)
 
@@ -1532,11 +1306,6 @@ struct InsightsView: View {
         }
     }
 
-    /// Format an outcome value with sensible units for the selected metric.
-    private func formatOutcome(_ v: Double) -> String {
-        formatOutcome(v, as: outcome)
-    }
-
     /// Format an outcome value with sensible units for a specific metric (used by the
     /// experiment card, which formats against its own stored outcome rather than the
     /// segmented selection).
@@ -1548,15 +1317,6 @@ struct InsightsView: View {
         }
     }
 
-    /// Cohen's d → conventional magnitude word.
-    private func effectMagnitudeWord(_ d: Double) -> String {
-        switch abs(d) {
-        case ..<0.2:  return String(localized: "negligible")
-        case ..<0.5:  return String(localized: "small")
-        case ..<0.8:  return String(localized: "moderate")
-        default:      return String(localized: "large")
-        }
-    }
 
     /// |r| → strength word.
     private func strengthWord(_ r: Double) -> String {

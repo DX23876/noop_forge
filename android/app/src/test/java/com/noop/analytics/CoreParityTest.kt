@@ -203,16 +203,6 @@ class CoreParityTest {
         "CoachSuggestions.suggestions" to { i ->
             CoachSuggestions.suggestions(if (i.isNull("today")) null else daily(i.getJSONObject("today")), dailies(i.getJSONArray("recent")))
         },
-        "EffectRanker.rank" to { i ->
-            fun sets(o: JSONObject) = o.keys().asSequence().associateWith { k -> strings(o.getJSONArray(k)).toSet() }
-            val out = i.getJSONObject("outcome")
-            EffectRanker.rank(sets(i.getJSONObject("behaviors")), sets(i.getJSONObject("controls")),
-                              out.keys().asSequence().associateWith { out.getDouble(it) }, "charge").map {
-                obj("behavior" to it.behavior, "lag" to it.lag, "delta" to it.effect.delta, "d" to it.effect.cohensD,
-                    "p" to it.effect.pApprox, "n" to it.effect.nWith, "nWithout" to it.effect.nWithout,
-                    "adjustedP" to it.adjustedP, "fdr" to it.fdrSignificant, "confidence" to it.confidence.raw)
-            }
-        },
         "StrapComparison.compare" to { i ->
             // Swift spells the case `restingHR`; every other kind is the plain camel case.
             fun swiftName(kind: MetricArbitrationPolicy.MetricKind) =
@@ -345,14 +335,6 @@ class CoreParityTest {
                 i.getInt("hz"))
             obj("accel" to f.accelEnergyG, "gyro" to f.gyroEnergyDps, "jerk" to f.jerkRms, "cadence" to f.cadenceHz,
                 "strength" to f.cadenceStrength, "n" to f.sampleCount)
-        },
-        "DoseResponseEngine.estimate" to { i ->
-            val dose = i.getJSONObject("dose"); val out = i.getJSONObject("outcome")
-            DoseResponseEngine.estimate(DosedBehavior.entries.first { it.raw == i.getString("behavior") },
-                dose.keys().asSequence().associateWith { dose.getInt(it) }, out.keys().asSequence().associateWith { out.getDouble(it) })
-                ?.let { d -> obj("perUnit" to d.perUnit, "user" to d.userSlope, "prior" to d.priorSlope, "weight" to d.weight, "n" to d.nUser,
-                                 "priorDominated" to d.priorDominated, "contradicts" to d.contradictsPrior, "confidence" to d.confidence.raw,
-                                 "curve" to d.curve.map { it.dose }) }
         },
         "HRVFreqDomain.freqDomain" to { i ->
             HrvFreqDomain.freqDomainRaw(doubles(i.getJSONArray("rr")))

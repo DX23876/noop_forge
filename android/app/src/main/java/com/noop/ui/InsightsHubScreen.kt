@@ -46,11 +46,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.analytics.DoseCurvePoint
 import com.noop.analytics.DoseResponse
-import com.noop.analytics.DoseResponseEngine
-import com.noop.analytics.DoseResponsePriors
 import com.noop.analytics.DosedBehavior
-import com.noop.analytics.EffectRanker
-import com.noop.analytics.RankedEffect
+import com.noop.core.CoreJournal
 import com.noop.analytics.ScoreConfidence
 import com.noop.data.DailyMetric
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,21 +65,20 @@ import kotlin.math.roundToInt
 // Strand/Screens/InsightsHubView.swift. Two halves, both pure association on the user's
 // own logged days, never advice / cause / diagnosis:
 //
-//  1. WHAT MOVES YOUR CHARGE — the unified lag-aware EffectRanker feed. Each row keeps the
+//  1. WHAT MOVES YOUR CHARGE — the stored journal comparisons from the core. Each row keeps the
 //     strongest honest lag ({0,+1,+2}) so it reads "shows up the next morning"; carries the
 //     sign-aware sentence, with/without means, a lead/lag chip, the effect-size word, and a
 //     Solid / Building / Calibrating confidence pill (not a bare "significant" stamp).
 //
-//  2. ALCOHOL / CAFFEINE DOSE-RESPONSE — the personal DoseResponseEngine curve that SHRINKS
+//  2. ALCOHOL / CAFFEINE DOSE-RESPONSE — the core's personal dose curve that SHRINKS
 //     toward a documented population prior until enough nights accrue. Plots the shrunk curve,
 //     states "each extra drink ≈ −N for you" (honest when prior-dominated, or when YOUR data
 //     contradicts the prior), and an evening "damage forecast" — "a 2nd drink tonight ≈ −X
 //     Charge tomorrow" — driven by a small dose stepper on the latest Charge. Never a nudge
 //     to drink or abstain.
 //
-// SELF-CONTAINED: owns its own InsightsHubViewModel (constructed from vm.repo + cached days);
-// does NOT edit AppViewModel / AppRoot / the central nav. Wave 3 surfaces it at the head of the
-// Insights hub. All maths is in com.noop.analytics (EffectRanker / DoseResponseEngine).
+// SELF-CONTAINED: owns its own InsightsHubViewModel, which reads what the daily analysis pass stored
+// in the shared core (journal.effects, journal.dose). No maths here.
 
 @Composable
 fun InsightsHubScreen(vm: AppViewModel) {
@@ -91,7 +87,8 @@ fun InsightsHubScreen(vm: AppViewModel) {
     val state by hub.state.collectAsState()
 
     // Re-derive whenever the cached days change underneath (journal + dose are read via repo).
-    androidx.compose.runtime.LaunchedEffect(days) { hub.load(vm, days) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(days) { hub.load(context.applicationContext, vm, days) }
 
     var outcome by remember { mutableStateOf(InsightsOutcome.Recovery) }
     val ranked = remember(state, outcome) { hub.rankFor(state, outcome) }
@@ -141,7 +138,7 @@ fun InsightsHubScreen(vm: AppViewModel) {
 private fun MoversSection(
     outcome: InsightsOutcome,
     onOutcome: (InsightsOutcome) -> Unit,
-    ranked: List<RankedEffect>,
+    ranked: List<InsightsHubViewModel.Mover>,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         // Header then the outcome selector on its own row below it — on a ~360dp phone the pill
@@ -175,21 +172,29 @@ private fun MoversSection(
 }
 
 @Composable
-private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
-    val e = r.effect
+private fun MoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutcome) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val e = r.row
+    val delta = e.shownDelta ?: 0.0
+    val clear = e.stage == "clear"
     val movedGood: Boolean? = when {
-        e.delta == 0.0 -> null
-        else -> (e.delta > 0) == outcome.higherIsBetter
+        delta == 0.0 -> null
+        else -> (delta > 0) == outcome.higherIsBetter
     }
     val tone: StrandTone = when (movedGood) {
         null -> StrandTone.Neutral
         true -> StrandTone.Positive
-        false -> if (r.fdrSignificant) StrandTone.Critical else StrandTone.Warning
+        false -> if (clear) StrandTone.Critical else StrandTone.Warning
     }
     val tintColor = tone.color
-    val arrow = if (e.delta > 0) "↑" else if (e.delta < 0) "↓" else "→"
-    val deltaText = e.pctChange?.let { "$arrow ${abs(it).roundToInt()}%" }
-        ?: "$arrow ${String.format(Locale.US, "%.1f", abs(e.delta))}"
+    val arrow = if (delta > 0) "↑" else if (delta < 0) "↓" else "→"
+    val deltaText = "$arrow ${String.format(Locale.US, "%.1f", abs(delta))}"
+    val confidence = when (e.stage) {
+        "clear" -> ScoreConfidence.SOLID
+        "tendency" -> ScoreConfidence.BUILDING
+        else -> ScoreConfidence.CALIBRATING
+    }
+    val cohensD = e.cohensD ?: 0.0
 
     NoopCard(tint = outcome.domain.color) {
         Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
@@ -207,26 +212,26 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
                             .drawBehind { drawCircle(tintColor) },
                     )
                     Text(
-                        r.behavior,
+                        r.name,
                         style = NoopType.headline,
                         color = Palette.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                StatePill(r.leadLagText, tone = StrandTone.Accent, showsDot = false)
+                StatePill(JournalEffectText.lag(context, e.lag), tone = StrandTone.Accent, showsDot = false)
                 Spacer(Modifier.width(6.dp))
-                ConfidencePill(r.confidence)
+                ConfidencePill(confidence)
             }
 
-            Text(r.sentence(), style = NoopType.body, color = Palette.textSecondary)
+            Text(JournalEffectText.line(context, e) { r.name }, style = NoopType.body, color = Palette.textSecondary)
 
             // With / without means as uniform StatTiles.
             Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
                 StatTile(
                     modifier = Modifier.weight(1f),
                     label = uiString(R.string.l10n_insights_hub_screen_with_564f8c6e),
-                    value = outcome.format(e.meanWith),
+                    value = e.meanWith?.let { outcome.format(it) } ?: "—",
                     caption = "n = ${e.nWith}",
                     accent = tintColor,
                     delta = deltaText,
@@ -235,7 +240,7 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
                 StatTile(
                     modifier = Modifier.weight(1f),
                     label = uiString(R.string.l10n_insights_hub_screen_without_cb735356),
-                    value = outcome.format(e.meanWithout),
+                    value = e.meanWithout?.let { outcome.format(it) } ?: "—",
                     caption = "n = ${e.nWithout}",
                     accent = Palette.textPrimary,
                 )
@@ -246,12 +251,12 @@ private fun MoverCard(r: RankedEffect, outcome: InsightsOutcome) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Overline("Effect size", modifier = Modifier.weight(1f))
                 Text(
-                    String.format(Locale.US, "d = %.2f", e.cohensD),
+                    String.format(Locale.US, "d = %.2f", cohensD),
                     style = NoopType.captionNumber,
                     color = tintColor,
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(effectMagnitudeWord(e.cohensD), style = NoopType.caption, color = Palette.textTertiary)
+                Text(effectMagnitudeWord(cohensD), style = NoopType.caption, color = Palette.textTertiary)
             }
         }
     }
@@ -322,14 +327,6 @@ private fun DoseResponseCard(card: DoseCardData) {
                 )
             }
 
-            if (card.timingProxy) {
-                Text(
-                    uiString(R.string.l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326),
-                    style = NoopType.footnote,
-                    color = Palette.textTertiary,
-                )
-            }
-
             HorizontalDivider(color = Palette.hairline)
 
             DamageForecast(card, previewDose = previewDose, onPreviewDose = { previewDose = it }, domain = domain)
@@ -348,7 +345,7 @@ private fun DamageForecast(
     val fromDose = 1
     val delta = r.delta(fromDose, previewDose)
     val projected = card.latestOutcome?.let { max(0.0, min(card.outcomeCeiling, it + delta)) }
-    val stepLabel = if (previewDose <= 1) "no extra" else "$previewDose${card.dosePlusSuffix(previewDose)}"
+    val stepLabel = if (previewDose <= 1) "no extra" else card.stepLabel(previewDose)
 
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         // Overline then the dose stepper on its own row — the choices (0…max+) overflow a ~360dp
@@ -501,136 +498,78 @@ internal data class DoseCardData(
     val outcomeName: String get() = response.outcome
     val title: String get() = if (behavior == DosedBehavior.ALCOHOL) "Alcohol" else "Caffeine"
     val icon get() = if (behavior == DosedBehavior.ALCOHOL) Icons.Filled.LocalBar else Icons.Filled.Coffee
-    val unitNoun: String get() = if (behavior == DosedBehavior.ALCOHOL) "drink" else "later step"
-    val unitLabel: String get() = if (behavior == DosedBehavior.ALCOHOL) "drink" else "late-caffeine"
-    val timingProxy: Boolean get() = behavior == DosedBehavior.CAFFEINE
+    val unitNoun: String get() = if (behavior == DosedBehavior.ALCOHOL) "drink" else "100 mg"
+    val unitLabel: String get() = if (behavior == DosedBehavior.ALCOHOL) "drink" else "caffeine"
     val outcomeSuffix: String get() = if (outcomeName == "HRV") " ms" else "%"
     val outcomeCeiling: Double get() = if (outcomeName == "HRV") 400.0 else 100.0
     val forecastOverline: String
-        get() = if (behavior == DosedBehavior.ALCOHOL) "Tonight’s forecast" else "Timing forecast"
+        get() = if (behavior == DosedBehavior.ALCOHOL) "Tonight’s forecast" else "Caffeine forecast"
 
-    val doseChoices: List<Int> get() = (0..DoseResponseEngine.maxCurveDose).toList()
+    /** The steps the evening stepper offers (0 to MAX_DOSE drinks or hundreds of mg). */
+    val doseChoices: List<Int> get() = (0..DoseResponse.MAX_DOSE).toList()
 
-    fun doseChoiceLabel(d: Int): String = when (behavior) {
-        DosedBehavior.ALCOHOL -> if (d >= DoseResponseEngine.maxCurveDose) "$d+" else "$d"
-        DosedBehavior.CAFFEINE -> when (d) {
-            0 -> "AM"
-            1 -> "Noon"
-            2 -> "2pm+"
-            else -> "Eve"
+    fun doseChoiceLabel(d: Int): String {
+        val top = d >= DoseResponse.MAX_DOSE
+        return when (behavior) {
+            DosedBehavior.ALCOHOL -> if (top) "$d+" else "$d"
+            DosedBehavior.CAFFEINE -> if (top) "${d * 100}+" else "${d * 100}"
         }
     }
 
-    fun dosePlusSuffix(d: Int): String =
-        if (behavior == DosedBehavior.ALCOHOL) {
-            if (d >= DoseResponseEngine.maxCurveDose) "+ drinks" else " drinks"
-        } else ""
+    /** The whole step phrase for forecast copy. */
+    fun stepLabel(d: Int): String {
+        val top = d >= DoseResponse.MAX_DOSE
+        return when (behavior) {
+            DosedBehavior.ALCOHOL -> if (top) "$d+ drinks" else "$d drinks"
+            DosedBehavior.CAFFEINE -> if (top) "${d * 100}+ mg caffeine" else "${d * 100} mg caffeine"
+        }
+    }
 }
 
 // MARK: - View-model
 //
-// Self-contained: loads the journal (behaviour → days), dose rows (under the dedicated
-// noop-journal-dose source), and outcome series (cached DailyMetric rows), then runs
-// EffectRanker for the ranked feed and DoseResponseEngine for each dosed behaviour with data.
-// No edits to AppViewModel. Holds an immutable snapshot in a StateFlow.
+// Reads what the daily analysis pass stored (journal plan 2026-12-07): the comparisons for the feed and the per-unit
+// fits for the dose cards, through the shared core as the iPhone does. Nothing is computed here.
 
 internal class InsightsHubViewModel {
 
+    /** One stored comparison as a card: the entry's name and the row. */
+    data class Mover(val name: String, val row: CoreJournal.Effect)
+
     data class Snapshot(
         val loaded: Boolean = false,
-        val behaviours: Map<String, Set<String>> = emptyMap(),
-        /** Per behaviour, the days it was logged NO — the only legitimate control group. */
-        val controls: Map<String, Set<String>> = emptyMap(),
-        val outcomeByKey: Map<String, Map<String, Double>> = emptyMap(),
+        val movers: List<Mover> = emptyList(),
         val doseCards: List<DoseCardData> = emptyList(),
     )
 
     private val _state = MutableStateFlow(Snapshot())
     val state: StateFlow<Snapshot> = _state.asStateFlow()
 
-    companion object {
-        const val DOSE_SOURCE = "noop-journal-dose"
-        private val OUTCOME_KEYS = listOf("recovery", "hrv", "sleep_performance", "rhr")
-
-        fun doseKey(behavior: DosedBehavior): String = "dose_${behavior.raw}"
-
-        fun matches(behavior: DosedBehavior, question: String): Boolean {
-            val q = question.lowercase(Locale.US)
-            return when (behavior) {
-                DosedBehavior.ALCOHOL -> q.contains("alcohol") || q.contains("drink")
-                DosedBehavior.CAFFEINE -> q.contains("caffeine") || q.contains("coffee")
-            }
+    suspend fun load(context: android.content.Context, vm: AppViewModel, days: List<DailyMetric>) {
+        val (effects, names, doses) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            Triple(CoreJournal.effects(context), CoreJournal.entries(context).associate { it.id to it.name }, CoreJournal.dose(context))
         }
+        fun name(key: String): String = names[key] ?: names[key.substringBefore('.')] ?: key
+        val movers = effects.filter { it.shown && it.kind == "occurrence" }.map { Mover(name(it.behaviourId), it) }
 
-        fun outcomeKeyFor(engineName: String): String = when (engineName) {
-            "Charge" -> "recovery"
-            "HRV" -> "hrv"
-            "Rest" -> "sleep_performance"
-            "Resting HR" -> "rhr"
-            else -> "recovery"
+        // The wearer's latest Charge and HRV, the anchor of the evening what-if.
+        val restTraits = vm.restTraits.value
+        fun latest(outcome: InsightsOutcome): Double? =
+            days.mapNotNull { d -> outcome.pick(d, restTraits)?.let { d.day to it } }.maxByOrNull { it.first }?.second
+        val cards = doses.mapNotNull { d ->
+            val behavior = DosedBehavior.entries.firstOrNull { it.raw == d.behavior } ?: return@mapNotNull null
+            val confidence = ScoreConfidence.entries.firstOrNull { it.raw == d.confidence } ?: ScoreConfidence.CALIBRATING
+            val response = DoseResponse(behavior, d.outcome, d.perUnit, d.userSlope, d.priorSlope, d.weight, d.nUser,
+                d.priorDominated, d.contradictsPrior, confidence, d.curve.map { DoseCurvePoint(it.first, it.second) })
+            DoseCardData(behavior, response, latest(if (d.outcome == "HRV") InsightsOutcome.Hrv else InsightsOutcome.Recovery))
         }
+        _state.value = Snapshot(loaded = true, movers = movers, doseCards = cards)
     }
 
-    suspend fun load(vm: AppViewModel, days: List<DailyMetric>) {
-        // Journal → behaviour → days (imported ∪ native, native wins). BOTH answers count now, kept in
-        // separate maps; the merge is what guarantees a day cannot be Yes and No for one question.
-        val imported = vm.repo.journal("my-whoop", "0000-01-01", "9999-12-31")
-        val native = vm.repo.journal(JOURNAL_DEVICE_ID, "0000-01-01", "9999-12-31")
-        val entries = mergeJournalEntries(imported, native)
-        val byBehaviour = HashMap<String, MutableSet<String>>()
-        val controlsByBehaviour = HashMap<String, MutableSet<String>>()
-        // Yes days and NO days, kept apart. A day with no journal row for the question appears in
-        // neither, so the ranker cannot mistake "never logged" for "logged No" (#EffectRanker.effect).
-        for (e in entries) {
-            val bucket = if (e.answeredYes) byBehaviour else controlsByBehaviour
-            bucket.getOrPut(e.question) { mutableSetOf() }.add(e.day)
-        }
-        val behaviours = byBehaviour.mapValues { it.value.toSet() }
-        val controls = controlsByBehaviour.mapValues { it.value.toSet() }
-
-        // Outcome series straight off the cached DailyMetric rows (the guaranteed Android source).
-        val outcomeByKey = HashMap<String, Map<String, Double>>()
-        for (o in InsightsOutcome.entries) {
-            val dict = HashMap<String, Double>()
-            val restTraits = vm.restTraits.value
-            for (d in days) o.pick(d, restTraits)?.let { dict[d.day] = it }
-            outcomeByKey[o.key] = dict
-        }
-
-        // Dose rows per dosed behaviour, under the dedicated dose source; logged "yes" days
-        // back-fill dose = 1, explicit dose rows override (matches the Swift contract).
-        val doseCards = ArrayList<DoseCardData>()
-        for (behavior in DosedBehavior.entries) {
-            val doses = HashMap<String, Int>()
-            for ((question, set) in behaviours) if (matches(behavior, question)) {
-                for (day in set) doses[day] = max(doses[day] ?: 0, 1)
-            }
-            val rows = vm.repo.metricSeries(DOSE_SOURCE, doseKey(behavior), "0000-01-01", "9999-12-31")
-            for (row in rows) doses[row.day] = row.value.roundToInt()
-            if (doses.isEmpty()) continue
-
-            val outcomeName = DoseResponsePriors.defaultOutcome(behavior)
-            val outcomeDays = outcomeByKey[outcomeKeyFor(outcomeName)] ?: emptyMap()
-            val response = DoseResponseEngine.estimate(behavior, doses, outcomeDays) ?: continue
-            val latest = outcomeDays.keys.maxOrNull()?.let { outcomeDays[it] }
-            doseCards.add(DoseCardData(behavior, response, latest))
-        }
-
-        _state.value = Snapshot(
-            loaded = true,
-            behaviours = behaviours,
-            controls = controls,
-            outcomeByKey = outcomeByKey,
-            doseCards = doseCards,
-        )
-    }
-
-    /** Re-rank the mover feed for a (possibly new) outcome — cheap, no DB. */
-    fun rankFor(snapshot: Snapshot, outcome: InsightsOutcome): List<RankedEffect> {
-        if (!snapshot.loaded) return emptyList()
-        val outcomeDays = snapshot.outcomeByKey[outcome.key] ?: emptyMap()
-        return EffectRanker.rank(snapshot.behaviours, snapshot.controls, outcomeDays, outcome.outcomeName)
-    }
+    /** The movers for an outcome, clear ones first, then by size. */
+    fun rankFor(snapshot: Snapshot, outcome: InsightsOutcome): List<Mover> =
+        snapshot.movers.filter { it.row.outcome == outcome.key }
+            .sortedWith(compareByDescending<Mover> { it.row.stage == "clear" }.thenByDescending { abs(it.row.cohensD ?: 0.0) })
 }
 
 // MARK: - Copy helpers

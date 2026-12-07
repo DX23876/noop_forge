@@ -207,3 +207,7 @@ internal const val LOGICAL_DAY_ROLLOVER_HOUR: Int = 4
 
 /** Exposed for symmetry / call-site readability (start of the rollover window). */
 internal val LOGICAL_DAY_ROLLOVER_TIME: LocalTime = LocalTime.of(LOGICAL_DAY_ROLLOVER_HOUR, 0)
+
+/** Today's journal day: the logical day, so an entry after midnight before sleep still counts for the evening (iOS
+ *  `JournalBookModel.today`, `Repository.logicalDayKey`). */
+internal fun journalToday(): String = logicalDayKeyNow()

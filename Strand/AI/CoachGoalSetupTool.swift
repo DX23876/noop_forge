@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import WhoopStore
 
 extension AICoachEngine {
@@ -260,9 +261,11 @@ extension AICoachEngine {
             case "manual": requirement = .manual
             case "journal":
                 // Only an entry the wearer's journal already has (§17j Q7, Q12): the coach never adds one.
-                let available = JournalCatalogStore().items.filter { !$0.hidden }.map(\.canonical)
-                guard let question = raw["journal_question"] as? String, available.contains(question) else {
-                    let list = available.isEmpty ? "none" : available.joined(separator: " | ")
+                let available = JournalBook.latestHabits
+                guard let named = raw["journal_question"] as? String, let question = JournalBook.habitKey(named: named),
+                      available.isEmpty || available.contains(question) else {
+                    let names = available.map { JournalAnswers.label(forStored: $0, languageTag: "en") }
+                    let list = names.isEmpty ? "none" : names.joined(separator: " | ")
                     return .failure(.init(description: "journal_question must be one of the user's journal entries "
                                           + "(\(list)); otherwise use type manual and suggest adding the entry"))
                 }

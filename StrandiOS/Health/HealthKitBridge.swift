@@ -204,6 +204,7 @@ final class HealthKitBridge: ObservableObject {
         var s = Set<HKObjectType>()
         for id in HealthKitBridge.quantityReadIds { if let t = HKObjectType.quantityType(forIdentifier: id) { s.insert(t) } }
         if let sleep = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) { s.insert(sleep) }
+        for id in HealthKitBridge.journalCategoryReadIds { if let t = HKObjectType.categoryType(forIdentifier: id) { s.insert(t) } }
         s.insert(HKObjectType.workoutType())
         // #1205: workout routes (GPS) so imported workouts can show their map. Routes are separate
         // samples associated with each HKWorkout; without this in readTypes the route query returns
@@ -264,8 +265,13 @@ final class HealthKitBridge: ObservableObject {
         // its own narrow type; Health Connect has no caffeine-only scope (caffeine is a field on
         // NutritionRecord, behind READ_NUTRITION — the whole food log), which is why Android is not
         // matched here. Never written back.
-        .dietaryCaffeine
+        .dietaryCaffeine,
+        // Journal (journal plan 2026-12-07) — READ-ONLY. Drinks logged in another app answer the journal's alcohol,
+        // time in daylight its time outdoors and morning light. Prefills only; the wearer's answer wins.
+        .numberOfAlcoholicBeverages, .timeInDaylight
     ]
+    /// Journal categories read from Health: mindful minutes answer meditation, sexual activity its own entry.
+    private static let journalCategoryReadIds: [HKCategoryTypeIdentifier] = [.mindfulSession, .sexualActivity]
     private static let quantityWriteIds: [HKQuantityTypeIdentifier] = [
         .restingHeartRate, .heartRateVariabilitySDNN, .oxygenSaturation, .respiratoryRate
     ]
@@ -1215,6 +1221,13 @@ final class HealthKitBridge: ObservableObject {
                     CaffeineLogStore.shared.replaceImported(imported)
                 }
             }
+            // The journal's Health samples over the sync window, replaced per journal day; a failed read
+            // (nil) deletes nothing (journal plan 2026-12-07).
+            let journalSamples = await collectJournalSamples(start: start, end: end)
+            try await JournalSources.storeHealth(
+                reader: repo.storeReader(store), samples: journalSamples, source: JournalEvent.Source.appleHealth,
+                from: HealthKitBridge.dayString(cal.date(byAdding: .day, value: 1, to: start) ?? start),
+                to: HealthKitBridge.dayString(end))
             // Hourly step counts (v41-apple-step-hour). `appleDaily.steps` above flattens a whole day to
             // one total, so an hour the phone spent dead/on a desk is invisible — the day just reads low.
             // Walk the same window at HOURLY granularity into `appleStepHour` so a UI can show the shape
@@ -3646,6 +3659,43 @@ final class HealthKitBridge: ObservableObject {
             }
             store.execute(q)
         }
+    }
+
+    /// Caffeine, alcoholic drinks, mindful minutes, daylight and sexual activity for the journal, or nil when any
+    /// read failed, so the caller never mistakes a failed read for an empty cupboard.
+    private func collectJournalSamples(start: Date, end: Date) async -> [JournalSources.HealthSample]? {
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate),
+            Self.notNoopAuthored,
+        ])
+        let wanted: [(HKSampleType?, String, HKUnit?)] = [
+            (HKQuantityType.quantityType(forIdentifier: .dietaryCaffeine), "caffeine", .gramUnit(with: .milli)),
+            (HKQuantityType.quantityType(forIdentifier: .numberOfAlcoholicBeverages), "alcohol", .count()),
+            (HKQuantityType.quantityType(forIdentifier: .timeInDaylight), "daylight", nil),
+            (HKCategoryType.categoryType(forIdentifier: .mindfulSession), "mindful", nil),
+            (HKCategoryType.categoryType(forIdentifier: .sexualActivity), "sexual", nil),
+        ]
+        var out: [JournalSources.HealthSample] = []
+        for (type, kind, unit) in wanted {
+            guard let type else { continue }
+            let samples: [HKSample]? = await withCheckedContinuation { cont in
+                let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit,
+                                      sortDescriptors: nil) { _, samples, error in
+                    cont.resume(returning: error == nil ? (samples ?? []) : nil)
+                }
+                store.execute(q)
+            }
+            guard let samples else { return nil }
+            for s in samples where !Self.isNoopAuthored(s) {
+                var value: Double?
+                if let unit, let q = s as? HKQuantitySample { value = q.quantity.doubleValue(for: unit) }
+                let instant = kind == "caffeine" || kind == "alcohol" || kind == "sexual"
+                out.append(JournalSources.HealthSample(
+                    kind: kind, id: s.uuid.uuidString, start: Int(s.startDate.timeIntervalSince1970),
+                    end: instant ? nil : Int(s.endDate.timeIntervalSince1970), value: value))
+            }
+        }
+        return out
     }
 
     private struct WorkoutImportBatch {

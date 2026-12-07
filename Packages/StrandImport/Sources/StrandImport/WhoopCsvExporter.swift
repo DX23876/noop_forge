@@ -244,6 +244,13 @@ public enum WhoopCsvExporter {
         return out
     }
 
+    /// A plain CSV table with the same field escaping as the WHOOP-shaped files (formula guard, quoting).
+    public static func table(_ header: [String], _ rows: [[String?]]) -> String {
+        var out = header.map { field($0) }.joined(separator: ",") + "\r\n"
+        for row in rows { out += row.map { field($0) }.joined(separator: ",") + "\r\n" }
+        return out
+    }
+
     /// Full-fidelity metricSeries dump ({deviceId, day, key, value}). The sidecar is documentation /
     /// fidelity only; the importers deliberately ignore it (they only read the four CSVs). Sorted
     /// for a stable, diffable file.

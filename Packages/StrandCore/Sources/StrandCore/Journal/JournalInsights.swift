@@ -1,0 +1,226 @@
+import Foundation
+import StrandAnalytics
+import WhoopStore
+
+// JournalInsights.swift — what the journal screens on both platforms show from the stored effect rows: the
+// "helps" and "holds back" cards, progress towards a first insight, the gentle hints, and the weekly look.
+// Pure; the screens only render (journal plan 2026-12-07, sections 2.9 and 2.10). No streaks, no points.
+//
+// Analysis migration required: no. Reads the stored rows; computes nothing that is stored.
+
+public enum JournalInsights {
+
+    /// Whether a higher value of the outcome is the better one.
+    public static func higherIsBetter(_ outcome: String) -> Bool { !(outcome == "rhr" || outcome == "tension") }
+
+    /// The body's outcomes in the order the cards list them, then the feelings.
+    public static let outcomeOrder = ["recovery", "hrv", "rhr", "sleep_performance", "deep_share", "mood", "energy",
+                                      "tension"]
+
+    /// The stored figure a card shows: the adjusted difference when there is one, else the plain one.
+    public static func shownDelta(_ row: BehaviourEffectRow) -> Double? { row.adjustedDelta ?? row.delta }
+
+    public struct Cards: Codable, Equatable, Sendable {
+        /// Behaviours that went with a better outcome, strongest first.
+        public var helps: [BehaviourEffectRow]
+        /// Behaviours that went with a worse outcome, strongest first.
+        public var holdsBack: [BehaviourEffectRow]
+    }
+
+    /// The shown occurrence and amount rows, split by direction, for the body's outcomes or the feelings.
+    public static func cards(_ rows: [BehaviourEffectRow], feelings: Bool) -> Cards {
+        let wanted = feelings ? ["mood", "energy", "tension"] : ["recovery", "hrv", "rhr", "sleep_performance", "deep_share"]
+        var helps: [BehaviourEffectRow] = [], holds: [BehaviourEffectRow] = []
+        for row in rows where row.shown && wanted.contains(row.outcome) && row.kind != "timing" {
+            guard let delta = shownDelta(row), delta != 0 else { continue }
+            let better = (delta > 0) == higherIsBetter(row.outcome)
+            if better { helps.append(row) } else { holds.append(row) }
+        }
+        func strength(_ r: BehaviourEffectRow) -> Double { abs(r.cohensD ?? 0) + (r.stage == "clear" ? 10 : 0) }
+        return Cards(helps: helps.sorted { strength($0) > strength($1) },
+                     holdsBack: holds.sorted { strength($0) > strength($1) })
+    }
+
+    /// How far one behaviour is from its first insight.
+    public struct Progress: Codable, Equatable, Sendable {
+        public let behaviourId: String
+        /// `tendency` or `clear`.
+        public let nextStage: String
+        public let daysNeeded: Int
+        /// `with` (more days with it) or `without`.
+        public let side: String
+    }
+
+    /// One line per behaviour still short of a stage, from its charge comparison (or its first outcome), fewest
+    /// days needed first.
+    public static func progress(_ rows: [BehaviourEffectRow]) -> [Progress] {
+        var byId: [String: BehaviourEffectRow] = [:]
+        for row in rows where row.kind == "occurrence" && row.daysToNextStage != nil && row.needsSide != nil {
+            if let kept = byId[row.behaviourId], kept.outcome == "recovery" { continue }
+            if byId[row.behaviourId] == nil || row.outcome == "recovery" { byId[row.behaviourId] = row }
+        }
+        return byId.values.compactMap { row -> Progress? in
+            guard let days = row.daysToNextStage, let side = row.needsSide, !row.unchanged30 else { return nil }
+            return Progress(behaviourId: row.behaviourId, nextStage: row.stage == "collecting" ? "tendency" : "clear",
+                            daysNeeded: days, side: side)
+        }.sorted { ($0.daysNeeded, $0.behaviourId) < ($1.daysNeeded, $1.behaviourId) }
+    }
+
+    public enum Hint: Equatable, Sendable {
+        /// Most yes-days fall on two weekdays, so the weekday may be what shows.
+        case weekdayPattern(String)
+        /// More than half the answers were carried over from the day before.
+        case mostlyCarried(String)
+        /// The answer has not changed in 30 days, so no difference can show.
+        case unchanged(String)
+        /// More daily questions than are comfortable to answer.
+        case manyQuestions(Int)
+        /// Back after a pause; says nothing about the days missed.
+        case welcomeBack
+    }
+
+    public static let manyQuestionsAbove = 15
+    public static let pauseDays = 7
+
+    /// The hints for the journal page, one per behaviour at most, the general ones first.
+    public static func hints(_ rows: [BehaviourEffectRow], dailyQuestionCount: Int, lastAnsweredDay: String?,
+                             today: String) -> [Hint] {
+        var out: [Hint] = []
+        if let last = lastAnsweredDay, daysBetween(last, today) > pauseDays {
+            out.append(.welcomeBack)
+        }
+        if dailyQuestionCount > manyQuestionsAbove { out.append(.manyQuestions(dailyQuestionCount)) }
+        var seen = Set<String>()
+        for row in rows.sorted(by: { $0.behaviourId < $1.behaviourId }) where row.kind == "occurrence" {
+            guard !seen.contains(row.behaviourId) else { continue }
+            if row.unchanged30 { out.append(.unchanged(row.behaviourId)); seen.insert(row.behaviourId); continue }
+            if row.shown, let share = row.weekdayShare, share > 0.7 {
+                out.append(.weekdayPattern(row.behaviourId)); seen.insert(row.behaviourId); continue
+            }
+            if row.shown, let share = row.carriedShare, share > 0.5 {
+                out.append(.mostlyCarried(row.behaviourId)); seen.insert(row.behaviourId)
+            }
+        }
+        return out
+    }
+
+    static func daysBetween(_ a: String, _ b: String) -> Int {
+        guard let x = StoreReader.localDay(fromKey: a), let y = StoreReader.localDay(fromKey: b) else { return 0 }
+        return Calendar(identifier: .gregorian).dateComponents([.day], from: x, to: y).day ?? 0
+    }
+
+    // MARK: - Per-unit cards
+
+    /// The step one unit of an amount stands for in the effects: caffeine per 100 mg, everything else per unit as logged.
+    public static func amountStep(_ key: String) -> Double { key == "caffeine" ? 100 : 1 }
+
+    /// A stored per-unit row as the dose card's reading: alcohol per drink, caffeine per 100 mg. The curve is the
+    /// stored slope over 0 to `DoseResponseEngine.maxCurveDose` steps; while the wearer's days weigh less than the
+    /// prior the card says it is mostly typical.
+    public static func doseResponse(_ row: BehaviourEffectRow, outcomeName: String) -> DoseResponse? {
+        guard row.kind == "amount", let slope = row.adjustedDelta ?? row.delta else { return nil }
+        let behaviour: DosedBehavior
+        switch row.behaviourId {
+        case "alcohol": behaviour = .alcohol
+        case "caffeine": behaviour = .caffeine
+        default: return nil
+        }
+        let prior = behaviour == .alcohol && row.outcome == "recovery"
+            ? DoseResponsePriors.prior(for: .alcohol, outcome: "Charge")?.slopePerUnit ?? 0 : 0
+        let weight = Double(row.nWith) / (Double(row.nWith) + JournalEffectEngine.priorWeightDays)
+        let priorDominated = weight < 0.5 && prior != 0
+        let contradicts = !priorDominated && prior != 0 && slope != 0 && (slope > 0) != (prior > 0)
+        let confidence: ScoreConfidence = row.stage == "clear" ? .solid : row.stage == "tendency" ? .building : .calibrating
+        let curve = (0...DoseResponseEngine.maxCurveDose).map { DoseCurvePoint(dose: $0, outcomeDelta: Double($0) * slope) }
+        return DoseResponse(behavior: behaviour, outcome: outcomeName, perUnit: slope, userSlope: nil, priorSlope: prior,
+                            weight: weight, nUser: row.nWith, priorDominated: priorDominated, contradictsPrior: contradicts,
+                            confidence: confidence, curve: curve)
+    }
+
+    // MARK: - Coach
+
+    /// English outcome names for the coach.
+    static let coachOutcome: [String: String] = [
+        "recovery": "next-morning Charge", "hrv": "overnight HRV", "rhr": "resting heart rate",
+        "sleep_performance": "Rest score", "deep_share": "deep-sleep share", "mood": "mood", "energy": "energy",
+        "tension": "tension",
+    ]
+
+    /// Plain English sentences for the coach from the shown rows, strongest first. `name` gives each key's
+    /// English name; `allowed` filters keys the wearer keeps private. Never a cause, only what went together.
+    public static func coachLines(_ rows: [BehaviourEffectRow], name: (String) -> String, allowed: (String) -> Bool,
+                                  limit: Int) -> [String] {
+        let shown = rows.filter { $0.shown && $0.kind != "timing" && allowed($0.behaviourId) }
+            .sorted { (abs($0.cohensD ?? 0) + ($0.stage == "clear" ? 10 : 0)) > (abs($1.cohensD ?? 0) + ($1.stage == "clear" ? 10 : 0)) }
+        return shown.prefix(limit).compactMap { r in
+            guard let delta = shownDelta(r), let outcome = coachOutcome[r.outcome] else { return nil }
+            let unit = r.outcome == "hrv" ? " ms" : r.outcome == "rhr" ? " bpm" : ""
+            let size = String(format: "%.1f", abs(delta)) + unit
+            let direction = delta > 0 ? "higher" : "lower"
+            let per = r.kind == "amount" ? " per unit" : " on days with it"
+            let strength = r.stage == "clear" ? "clear" : "a first tendency"
+            return "\(name(r.behaviourId)): \(outcome) \(size) \(direction)\(per) (\(strength), \(r.nWith) days with, \(r.nWithout) without)."
+        }
+    }
+
+    /// The coach's lines named as the coach reads them: own entries by the wearer's name, the rest in English,
+    /// and entries kept from the coach left out unless the wearer allowed sensitive logs. One rule for every
+    /// platform's coach.
+    public static func coachLines(_ rows: [BehaviourEffectRow], entries: [JournalBook.Entry], includePrivate: Bool,
+                                  limit: Int) -> [String] {
+        let byId = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        func base(_ key: String) -> String { key.split(separator: ".").first.map(String.init) ?? key }
+        return coachLines(rows, name: { key in
+            let entry = byId[base(key)]
+            return entry?.custom == true ? (entry?.name ?? key) : JournalAnswers.displayName(key, languageTag: "en")
+        }, allowed: { key in includePrivate || byId[base(key)]?.coachPrivate != true }, limit: limit)
+    }
+
+    // MARK: - Weekly look
+
+    public struct WeekTotal: Codable, Equatable, Sendable {
+        public let behaviourId: String
+        public let days: Int
+        public let amount: Double?
+        public let unit: String?
+    }
+
+    public struct WeekSummary: Codable, Equatable, Sendable {
+        public let from: String
+        public let to: String
+        public let daysAnswered: Int
+        public let moodAverage: Double?
+        public let energyAverage: Double?
+        public let tensionAverage: Double?
+        /// The behaviours of the week by the days they happened, most first (feelings left out).
+        public let totals: [WeekTotal]
+        /// The strongest effect shown right now, for one sentence.
+        public let highlight: BehaviourEffectRow?
+    }
+
+    /// The week from Monday through `sunday`'s day (or any seven days ending on `to`).
+    public static func week(to: String, observations: [JournalObservation], effects: [BehaviourEffectRow])
+        -> WeekSummary {
+        let from = WeeklyDigestEngine.addDays(to, -6)
+        let week = observations.filter { $0.day >= from && $0.day <= to }
+        func average(_ id: String) -> Double? {
+            let values = week.filter { $0.behaviourId == id }.compactMap(\.scale).map(Double.init)
+            return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+        }
+        var totals: [String: (days: Int, amount: Double?, unit: String?)] = [:]
+        for o in week where o.answer == true && !JournalBehaviourCatalog.dayCheck.contains(o.behaviourId) {
+            let key = JournalAnswers.key(of: o)
+            var t = totals[key] ?? (0, nil, o.unit)
+            t.days += 1
+            if let amount = o.amount { t.amount = (t.amount ?? 0) + amount }
+            totals[key] = t
+        }
+        let cards = cards(effects.filter { $0.window == String(JournalEffectsPass.recentDays) }, feelings: false)
+        return WeekSummary(
+            from: from, to: to, daysAnswered: Set(week.map(\.day)).count,
+            moodAverage: average("mood"), energyAverage: average("energy"), tensionAverage: average("tension"),
+            totals: totals.map { WeekTotal(behaviourId: $0.key, days: $0.value.days, amount: $0.value.amount, unit: $0.value.unit) }
+                .sorted { ($1.days, $0.behaviourId) < ($0.days, $1.behaviourId) },
+            highlight: cards.helps.first ?? cards.holdsBack.first)
+    }
+}

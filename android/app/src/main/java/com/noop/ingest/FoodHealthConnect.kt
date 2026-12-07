@@ -107,6 +107,8 @@ object FoodHealthConnect {
         val filter = TimeRangeFilter.between(from.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant())
         data class Sum(var kcal: Double = 0.0, var protein: Double = 0.0, var carbs: Double = 0.0, var fat: Double = 0.0)
         val sums = HashMap<Pair<String, String>, Sum>()
+        // Caffeine other apps logged, each record with its time, for the journal (journal plan 2026-12-07).
+        val caffeine = JSONArray()
         val own = context.packageName
         var token: String? = null
         val ok = runCatching {
@@ -121,6 +123,9 @@ object FoodHealthConnect {
                     sum.protein += r.protein?.inGrams ?: 0.0
                     sum.carbs += r.totalCarbohydrate?.inGrams ?: 0.0
                     sum.fat += r.totalFat?.inGrams ?: 0.0
+                    val mg = r.caffeine?.inMilligrams ?: 0.0
+                    if (mg > 0) caffeine.put(JSONObject().put("kind", "caffeine").put("id", r.metadata.id)
+                        .put("start", r.startTime.epochSecond).put("value", mg))
                 }
                 token = page.pageToken
             } while (!token.isNullOrEmpty())
@@ -134,6 +139,9 @@ object FoodHealthConnect {
         }
         val preferred = com.noop.ui.NoopPrefs.of(context).getString(PREF_PREFERRED_SOURCE, "") ?: ""
         SwiftCore.call("food.importHealth", JSONObject().put("rows", rows).put("preferred", preferred)
+            .put("from", from.toString()).put("to", today.toString()).toString())
+        // The window's caffeine replaces what Health Connect gave the journal before; a failed read never got here.
+        SwiftCore.call("journal.health", com.noop.core.CoreJournal.base(context).put("samples", caffeine)
             .put("from", from.toString()).put("to", today.toString()).toString())
     }
 }

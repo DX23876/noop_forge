@@ -2,14 +2,12 @@ package com.noop.ai
 
 import android.content.Context
 import com.noop.analytics.CoachSuggestions
-import com.noop.analytics.EffectRanker
 import com.noop.analytics.LabMarkerCategory
 import com.noop.analytics.MarkerCatalog
 import com.noop.analytics.SseDeltas
 import com.noop.analytics.SseProvider
 import com.noop.analytics.StressIndex
 import com.noop.data.DailyMetric
-import com.noop.data.JournalEntry
 import com.noop.data.LabMarkerRow
 import com.noop.data.WhoopRepository
 import com.noop.ingest.ActivityFileImporter
@@ -63,10 +61,6 @@ class AiCoach(
     // K13: cached summary of the dropped middle turns, regenerated when the dropped set changes.
     @Volatile private var droppedSummary: String? = null
     @Volatile private var droppedSummaryKey: List<String> = emptyList()
-
-    /** The source id native (in-app) journal answers are stored under (matches the UI's
-     *  JOURNAL_DEVICE_ID); used for the opt-in on-device-signals context only. */
-    private val journalDeviceId = "noop-journal"
 
     private val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -123,7 +117,7 @@ class AiCoach(
             // v5: a SECOND opt-in (on top of `consent`) may append a SUMMARY-ONLY line of the user's
             // strongest on-device patterns + Lab Book markers. Summary text only, no raw rows, no
             // per-day series, so the anonymity / no-raw-egress posture holds. Best-effort; never blocks.
-            val signals = if (includeSignals) runCatching { buildSignalsContext() }.getOrNull() else null
+            val signals = if (includeSignals) runCatching { buildSignalsContext(ctx) }.getOrNull() else null
             // #2033: per-session workout detail, so the coach can tell a run from a lift. Best-effort
             // like the blocks around it; a read that throws leaves the day table standing rather than
             // failing the send. Matches where Swift appends it in `buildFullContext`.
@@ -205,7 +199,7 @@ class AiCoach(
         val groundedFull = if (consent) {
             val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
             val stress = runCatching { stressLineToday() }.getOrNull()
-            val signals = if (includeSignals) runCatching { buildSignalsContext() }.getOrNull() else null
+            val signals = if (includeSignals) runCatching { buildSignalsContext(ctx) }.getOrNull() else null
             // #2033: per-session workout detail, so the coach can tell a run from a lift. Best-effort
             // like the blocks around it; a read that throws leaves the day table standing rather than
             // failing the send. Matches where Swift appends it in `buildFullContext`.
@@ -579,30 +573,21 @@ class AiCoach(
         java.time.Instant.ofEpochSecond(startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
 
     /**
-     * SUMMARY-ONLY on-device signals context (v5): the user's strongest associations (from the same
-     * [EffectRanker] the Insights hub surfaces) and a one-line-per-marker Lab Book snapshot. Sent only
-     * behind the second opt-in. Deliberately compact + textual, no raw per-day series, no identifiers,      * so nothing beyond a plain English summary leaves the device. Returns null/blank when there's
-     * nothing to say (the coach then just uses the standard metrics context).
+     * SUMMARY-ONLY on-device signals context (v5): what went together in the wearer's journal, read from
+     * what the daily analysis pass stored in the shared core (`journal.coachLines`, the same lines the iPhone
+     * coach reads; entries kept from the coach are left out there), and a one-line-per-marker Lab Book
+     * snapshot. Sent only behind the second opt-in. Deliberately compact and textual, no raw per-day series,
+     * no identifiers. Returns null when there's nothing to say (the coach then uses the standard metrics).
      */
-    private suspend fun buildSignalsContext(): String? {
+    private suspend fun buildSignalsContext(ctx: Context): String? {
         val sb = StringBuilder()
 
-        // --- Strongest associations on the user's own logged days (recovery as the outcome) ---
-        val (behaviours, controls) = runCatching { journalBehaviours() }
-            .getOrDefault(emptyMap<String, Set<String>>() to emptyMap())
-        val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
-        if (behaviours.isNotEmpty() && days.isNotEmpty()) {
-            val recoveryByDay = days.mapNotNull { d -> d.recovery?.let { d.day to it } }.toMap()
-            val ranked = runCatching { EffectRanker.rank(behaviours, controls, recoveryByDay, "Charge") }
-                .getOrDefault(emptyList())
-                .take(3)
-            if (ranked.isNotEmpty()) {
-                sb.append("ON-DEVICE PATTERNS (associations in the user's own logged days — not causes, ")
-                sb.append("not diagnoses; weaker confidence means fewer days so far):\n")
-                for (r in ranked) {
-                    sb.append("  • ${r.behavior}: ${r.sentence()} [${r.confidence.name.lowercase()}]\n")
-                }
-            }
+        // --- What went together in the journal (stored, adjusted comparisons) ---
+        val journalLines = runCatching { com.noop.core.CoreJournal.coachLines(ctx, includePrivate = false, limit = 6) }
+            .getOrDefault(emptyList())
+        if (journalLines.isNotEmpty()) {
+            sb.append("WHAT WENT TOGETHER IN THE JOURNAL (adjusted for strain, sleep and weekends):\n")
+            for (line in journalLines) sb.append("  • ").append(line).append("\n")
         }
 
         // --- Lab Book snapshot: the latest reading per marker the user has entered ---
@@ -620,24 +605,6 @@ class AiCoach(
         }
 
         return sb.toString().trim().takeIf { it.isNotEmpty() }
-    }
-
-    /** Behaviour → the days it was logged YES and the days it was logged NO (imported ∪ native), for
-     *  EffectRanker. Kept apart: a day with no journal row for a question belongs to neither, so an
-     *  unanswered day is never counted as a No — see [EffectRanker.effect]. */
-    private suspend fun journalBehaviours(): Pair<Map<String, Set<String>>, Map<String, Set<String>>> {
-        val imported = repo.journal(deviceId, "0000-01-01", "9999-12-31")
-        val native = repo.journal(journalDeviceId, "0000-01-01", "9999-12-31")
-        val byKey = LinkedHashMap<Pair<String, String>, JournalEntry>()
-        for (e in imported) byKey[e.day to e.question] = e
-        for (e in native) byKey[e.day to e.question] = e   // native wins on a collision
-        val yes = HashMap<String, MutableSet<String>>()
-        val no = HashMap<String, MutableSet<String>>()
-        for (e in byKey.values) {
-            val bucket = if (e.answeredYes) yes else no
-            bucket.getOrPut(e.question) { mutableSetOf() }.add(e.day)
-        }
-        return yes.mapValues { it.value.toSet() } to no.mapValues { it.value.toSet() }
     }
 
     /** The latest reading per Lab Book marker key (stored under the ACTIVE strap deviceId). #1304/#512:

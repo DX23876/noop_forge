@@ -45,6 +45,9 @@ public enum FoodNutrient: String, CaseIterable, Sendable, Codable {
     case vitaminCMg = "vitamin_c_mg"
     case pantothenicMg = "pantothenic_mg"
     case biotinUg = "biotin_ug"
+    /// Caffeine, for the journal (journal plan 2026-12-07): read from a label or estimated by the coach, never
+    /// borrowed from a composition table and never scored.
+    case caffeineMg = "caffeine_mg"
 }
 
 extension FoodNutrient {

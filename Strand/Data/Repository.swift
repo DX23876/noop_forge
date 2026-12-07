@@ -3085,73 +3085,41 @@ final class Repository: ObservableObject {
         let now = Date()
         let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
         let to = Self.dayString(now.addingTimeInterval(86_400))
-        let aliases = journalAliases()
-        return await JournalRead.entries(reader: storeReader(store), from: from, to: to,
-                                         aliases: aliases.map, aliasOrder: aliases.order)
+        // One answer per behaviour and day, keyed by its id in every language and wording (journal plan
+        // 2026-12-07); `journalName(_:)` names a key for a screen.
+        return await JournalAnswers.read(reader: storeReader(store), from: from, to: to)
     }
 
-    /// Imported journal rows only (used by the logging card to adopt the export's exact question
-    /// strings into the catalog, so logged and imported days group under one behaviour).
-    func importedJournalEntries(days: Int = 4000) async -> [JournalEntry] {
+    /// The app's language for journal names.
+    nonisolated static var journalLanguageTag: String { JournalLanguage.tag }
+
+    /// The shown name of a journal key (a behaviour id, a feeling end, an own entry or an unsorted wording).
+    func journalName(_ key: String) async -> String {
+        let settings = Dictionary(((try? await ensureStore()?.journalBehaviourSettings()) ?? []).map { ($0.id, $0) },
+                                  uniquingKeysWith: { _, b in b })
+        return JournalAnswers.displayName(key, languageTag: Self.journalLanguageTag, settings: settings)
+    }
+
+    /// The journal for the coach: one row per behaviour and day named in English, so the model reads the same
+    /// words whatever the app's language. Entries the wearer keeps private from the coach (mood and medication
+    /// by default) are registered with `CoachSensitiveJournalPolicy`, which every coach path already asks.
+    func coachJournalEntries(days: Int = 4000) async -> [JournalEntry] {
+        let coach = JournalAnswers.coachEntries(await journalEntries(days: days), entries: await journalBookEntries())
+        CoachSensitiveJournalPolicy.setPrivateLabels(coach.privateNames)
+        return coach.entries
+    }
+
+    /// What a habit goal can count: the journal's active entries, not a feeling and not derived, by name.
+    func journalHabitChoices() async -> [JournalBook.Entry] {
+        await journalBookEntries().filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// The journal's entries as the wearer has them, named in the app's language.
+    func journalBookEntries() async -> [JournalBook.Entry] {
         guard let store = await ensureStore() else { return [] }
-        let now = Date()
-        let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
-        let to = Self.dayString(now.addingTimeInterval(86_400))
-        var rows: [JournalEntry] = []
-        for id in importedReadIds { rows += (try? await store.journalEntries(deviceId: id, from: from, to: to)) ?? [] }
-        // Folded here too: this list is what the catalog adopts as its question wordings, so a merged
-        // wording must not come back in through the side door and re-appear as its own row.
-        let aliases = journalAliases()
-        return JournalMerge.fold(imported: rows, native: [],
-                                 aliases: aliases.map, aliasOrder: aliases.order)
-    }
-
-    /// Answers per question wording, across the imported sources AND the native one — the weight
-    /// behind each candidate in the duplicate review. Counted in SQL (`GROUP BY question`).
-    func journalQuestionCounts() async -> [String: Int] {
-        guard let store = await ensureStore() else { return [:] }
-        return (try? await store.journalQuestionCounts(
-            deviceIds: importedReadIds + [Self.journalDeviceId])) ?? [:]
-    }
-
-    /// Native journal rows only ("noop-journal"). The other half of `journalEntries()`: a caller that
-    /// needs BOTH the merged union and the imported rows on their own (Insights does — it feeds the
-    /// catalog the export's exact question strings) can read each side once and merge with
-    /// `mergeJournal`, instead of calling `journalEntries()` and `importedJournalEntries()` and reading
-    /// every imported row twice.
-    func nativeJournalEntries(days: Int = 4000) async -> [JournalEntry] {
-        guard let store = await ensureStore() else { return [] }
-        let now = Date()
-        let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
-        let to = Self.dayString(now.addingTimeInterval(86_400))
-        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId, from: from, to: to)) ?? []
-        let aliases = journalAliases()
-        return JournalMerge.fold(imported: [], native: rows,
-                                 aliases: aliases.map, aliasOrder: aliases.order)
-    }
-
-    /// One day's native answers (question → answeredYes) for the logging card's chip state. A
-    /// targeted read , the merged list carries no deviceId, so it can't distinguish native rows.
-    func nativeJournalAnswers(day: String) async -> [String: Bool] {
-        guard let store = await ensureStore() else { return [:] }
-        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
-                                                    from: day, to: day)) ?? []
-        let answers = Dictionary(rows.map { ($0.question, $0.answeredYes) },
-                                 uniquingKeysWith: { _, last in last })
-        let aliases = journalAliases()
-        return JournalMerge.foldDay(answers, aliases: aliases.map, aliasOrder: aliases.order)
-    }
-
-    /// One day's native numeric values (question → value) for the logging card's numeric fields.
-    /// Only rows that carry a numericValue appear; a plain yes/no answer is absent.
-    func nativeJournalNumeric(day: String) async -> [String: Double] {
-        guard let store = await ensureStore() else { return [:] }
-        let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
-                                                    from: day, to: day)) ?? []
-        var out: [String: Double] = [:]
-        for r in rows { if let v = r.numericValue { out[r.question] = v } }
-        let aliases = journalAliases()
-        return JournalMerge.foldDay(out, aliases: aliases.map, aliasOrder: aliases.order)
+        return await JournalBook.entries(reader: storeReader(store), today: Self.localDayKey(Date()),
+                                         languageTag: Self.journalLanguageTag)
     }
 
     /// Distinct local-day keys (yyyy-MM-dd) in the inclusive range [from, to] that carry at least one
@@ -3162,7 +3130,9 @@ final class Repository: ObservableObject {
         guard let store = await ensureStore() else { return [] }
         let rows = (try? await store.journalEntries(deviceId: Self.journalDeviceId,
                                                     from: from, to: to)) ?? []
-        return Set(rows.map { $0.day })
+        // Entries made on the journal page since the journal plan of 2026-12-07 are events, not rows.
+        let events = (try? await store.journalEvents(from: from, to: to)) ?? []
+        return Set(rows.map { $0.day }).union(events.filter { $0.source == JournalEvent.Source.manual }.map(\.day))
     }
 
     /// The questions answered natively on each day of [from, to], merged wordings folded the same way
@@ -3188,6 +3158,12 @@ final class Repository: ObservableObject {
     /// Coalesces the semantic index refresh that follows journal writes. One task, replaced on every
     /// write, so a burst of chip taps costs ONE pass instead of one per tap.
     private var journalIndexTask: Task<Void, Never>?
+
+    /// A journal page wrote something: tonight's reminder and the coach's journal index catch up.
+    func journalWritten(day: String) {
+        JournalReminder.noteLogged(day: day)
+        scheduleJournalIndexRefresh()
+    }
 
     /// Re-index the journal AFTER the write, off the caller's await.
     ///
@@ -3220,12 +3196,8 @@ final class Repository: ObservableObject {
     /// Write one native answer (day per the importer's wake-day convention).
     func saveJournalAnswer(day: String, question: String, answeredYes: Bool, notes: String? = nil) async {
         guard let store = await ensureStore() else { return }
-        // A merged-away wording is not somewhere new answers should land: write under the question the
-        // user actually sees. The old rows stay exactly where they are.
-        let question = JournalMerge.writeTarget(question, aliases: journalAliases().map)
-        _ = try? await store.upsertJournal(
-            [JournalEntry(day: day, question: question, answeredYes: answeredYes, notes: notes)],
-            deviceId: Self.journalDeviceId)
+        // A journal event under the behaviour the name stands for (journal plan 2026-12-07); the old rows stay.
+        try? await JournalBook.answer(store: store, day: day, named: question, answer: answeredYes, note: notes)
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
     }
@@ -3235,27 +3207,9 @@ final class Repository: ObservableObject {
     /// while the value is carried for dose-response. Day per the importer's wake-day convention.
     func saveJournalNumeric(day: String, question: String, value: Double, notes: String? = nil) async {
         guard let store = await ensureStore() else { return }
-        let question = JournalMerge.writeTarget(question, aliases: journalAliases().map)
-        _ = try? await store.upsertJournal(
-            [JournalEntry(day: day, question: question, answeredYes: true, notes: notes,
-                          numericValue: value)],
-            deviceId: Self.journalDeviceId)
+        try? await JournalBook.answer(store: store, day: day, named: question, answer: true, amount: value, note: notes)
         JournalReminder.noteLogged(day: day)
         scheduleJournalIndexRefresh()
-    }
-
-    /// Per-question numeric series (question → [day: value]) over the imported ∪ native union, native
-    /// winning per (day, question). Only rows that carry a numericValue contribute, so a numeric
-    /// journal item ("caffeine mg", "alcohol units") becomes a daily series the effect ranker can
-    /// consume the same way it consumes any metric series. Behaviours logged only as yes/no never
-    /// appear here (nil numericValue), so this is additive and never perturbs the boolean effects.
-    func numericJournalSeries() async -> [String: [String: Double]] {
-        let entries = await journalEntries()
-        var out: [String: [String: Double]] = [:]
-        for e in entries {
-            if let v = e.numericValue { out[e.question, default: [:]][e.day] = v }
-        }
-        return out
     }
 
     /// Clear one native answer (never touches imported rows , scoped to the dedicated source id).
@@ -3269,6 +3223,7 @@ final class Repository: ObservableObject {
             _ = try? await store.deleteJournal(deviceId: Self.journalDeviceId, day: day,
                                                question: wording)
         }
+        try? await JournalBook.clear(store: store, day: day, named: question)
         scheduleJournalIndexRefresh()
     }
 

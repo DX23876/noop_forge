@@ -13,6 +13,12 @@ import StrandCore
 @MainActor
 enum JournalReminder {
     nonisolated static let requestPrefix = "journal-daily"
+    /// The notification's category: the day check's five mood steps as buttons, so the first answer needs no app.
+    nonisolated static let category = "noop.journal.daycheck"
+    nonisolated static let moodActionPrefix = "noop.journal.mood."
+    nonisolated static let dayInfoKey = "journal.day"
+    /// Where a mood button writes. Set once by the app model; weak, so the reminder never keeps a store alive.
+    static weak var repository: Repository?
     private static let ahead = 14
 
     private enum K {
@@ -72,13 +78,19 @@ enum JournalReminder {
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Journal")
-        content.body = String(localized: "Nothing logged today yet. It takes a minute.")
         content.sound = .default
+        content.categoryIdentifier = category
         let logged = UserDefaults.standard.string(forKey: K.savedOn).map { Set([$0]) } ?? []
         let times = WeightTracker.reminderTimes(after: Date(), minutes: minutes, weekdays: [],
                                                 weighedInDays: logged, count: ahead)
         for (i, time) in times.enumerated() {
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: time)
+            let content = content.mutableCopy() as? UNMutableNotificationContent ?? content
+            let day = day(askedAt: time)
+            content.userInfo = [dayInfoKey: day]
+            content.body = day == Repository.localDayKey(time)
+                ? String(localized: "How was today? Tap a face or open the journal.")
+                : String(localized: "How was yesterday? Tap a face or open the journal.")
             center.add(UNNotificationRequest(
                 identifier: "\(requestPrefix)-\(i)", content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
@@ -86,4 +98,36 @@ enum JournalReminder {
     }
 
     private static var identifiers: [String] { (0..<ahead).map { "\(requestPrefix)-\($0)" } }
+
+    /// The day a reminder asks about: the evening asks about today, a reminder before noon about yesterday.
+    nonisolated static func day(askedAt time: Date) -> String {
+        let hour = Calendar.current.component(.hour, from: time)
+        let date = hour < 12 ? Calendar.current.date(byAdding: .day, value: -1, to: time) ?? time : time
+        return Repository.localDayKey(date)
+    }
+
+    /// Adds the day-check category (five mood steps) to the ones already registered, instead of replacing them.
+    static func registerCategory() {
+        let steps = JournalBook.steps("mood", languageTag: JournalLanguage.tag)
+        let actions = steps.map {
+            UNNotificationAction(identifier: "\(moodActionPrefix)\($0.value)", title: "\($0.emoji) \($0.word)", options: [])
+        }
+        let ours = UNNotificationCategory(identifier: category, actions: actions, intentIdentifiers: [], options: [])
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationCategories { existing in
+            center.setNotificationCategories(existing.filter { $0.identifier != category }.union([ours]))
+        }
+    }
+
+    /// A mood button was pressed: the day check's mood is written for the day the notification asked about.
+    /// Returns false for any other action, which then opens the journal as a tap does.
+    static func handle(actionIdentifier: String, userInfo: [AnyHashable: Any]) async -> Bool {
+        guard actionIdentifier.hasPrefix(moodActionPrefix),
+              let scale = Int(actionIdentifier.dropFirst(moodActionPrefix.count)) else { return false }
+        guard let repo = repository, let store = await repo.storeHandle() else { return true }
+        let day = userInfo[dayInfoKey] as? String ?? Repository.localDayKey(Date())
+        try? await JournalBook.answer(store: store, day: day, id: "mood", answer: true, scale: scale)
+        repo.journalWritten(day: day)
+        return true
+    }
 }

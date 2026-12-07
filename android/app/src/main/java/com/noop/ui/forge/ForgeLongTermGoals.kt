@@ -281,9 +281,9 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
         val habits = journalHabits()
         // "Keep a journal habit" says nothing on the list: the name follows the habit picked until the wearer types one.
         fun named(key: String?, yes: Boolean): String = key?.let { k ->
-            val item = habits.firstOrNull { it.canonical == k }
+            val item = habits.firstOrNull { it.id == k }
             context.getString(if (yes) R.string.forge_goals_habit_do_title else R.string.forge_goals_habit_avoid_title,
-                              item?.displayName ?: item?.canonical ?: k)
+                              item?.name ?: com.noop.core.CoreJournal.names[k] ?: k)
         } ?: ""
         val generic = template?.title?.let { catalogText(it) }
         fun pick(key: String?, yes: Boolean) {

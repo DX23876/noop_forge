@@ -52,7 +52,7 @@ struct ForgeSearchView: View {
             Screen(title: String(localized: "What works"), place: health, symbol: "wand.and.sparkles", target: .more(.insightsHub),
                    keywords: ["insights", "habits", "alcohol", "patterns", "effects"]),
             Screen(title: String(localized: "Journal"), place: health, symbol: "book.closed.fill", target: .more(.insights),
-                   keywords: ["log", "behaviour", "experiment", "caffeine"]),
+                   keywords: ["log", "behaviour", "experiment", "caffeine", "alcohol", "supplement", "medication", "mood", "habit"]),
             Screen(title: String(localized: "Momentum"), place: health, symbol: "bolt.horizontal", target: .more(.momentum), keywords: ["priority", "what matters", "levers"]),
             Screen(title: String(localized: "Your scoring model"), place: profile, symbol: "brain.head.profile", target: .more(.intelligence),
                    keywords: ["how scoring works", "intelligence", "forecast", "tomorrow"]),

@@ -10,7 +10,7 @@ public enum FoodEstimate {
 
     /// Never borrowed: these are always on a label and the label is the truth for them.
     public static let labelNutrients: Set<FoodNutrient> = [.energyKcal, .proteinG, .carbsG, .fatG, .sugarG, .satFatG,
-                                                           .saltG, .sodiumMg, .alcoholG, .waterG]
+                                                           .saltG, .sodiumMg, .alcoholG, .waterG, .caffeineMg]
 
     /// The vitamins and minerals a product leaves out.
     public static func missing(_ item: FoodItem) -> [FoodNutrient] {

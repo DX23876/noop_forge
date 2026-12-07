@@ -390,6 +390,7 @@ final class AppModel: ObservableObject {
         // the registry active id once the store opens. Single-device install keeps "my-whoop" throughout.
         self.ble = BLEManager(state: live, deviceId: deviceId)
         self.repo = Repository(deviceId: deviceId)
+        JournalReminder.repository = self.repo
         #if DEBUG
         // A demo build's account needs a body as much as it needs a history: the calorie goal, the
         // heart-rate zones, the body composition and AgeLess all start from the profile, and an empty one
@@ -750,6 +751,7 @@ final class AppModel: ObservableObject {
                await WhoopImporter.repairAbsoluteSkinTempIfNeeded(store: store, deviceId: self.deviceId) {
                 await self.repo.refresh()
             }
+            await self.adoptJournalStoresOnce()
             await self.intelligence.prepareAnalysisRecipe()
             try? await Task.sleep(nanoseconds: 6_000_000_000)  // give the first offload a moment
             // FIX 2(a): DEFER the heavy one-shot 4000-day heal/rescore while an import is in flight. A
@@ -1982,6 +1984,35 @@ final class AppModel: ObservableObject {
 
     /// End the WHOOP present-scan (idempotent). Call on leaving the wizard's pick step / on dismiss.
     func stopWhoopScan() { ble.stopWhoopScan() }
+
+    /// Brings the journal's older stores (the preferences catalogue and its aliases, the caffeine log, the dose
+    /// rows, the mood rows) into journal events once (`JournalAdoption`, its own cursor), then mirrors every
+    /// hand-logged caffeine intake into the journal from now on.
+    func adoptJournalStoresOnce() async {
+        guard let store = await repo.storeHandle() else { return }
+        let catalog = JournalCatalogStore().items.map {
+            JournalAdoption.LegacyCatalogItem(canonical: $0.canonical, displayName: $0.displayName,
+                                              isNumeric: $0.kind.isNumeric, numericUnit: $0.kind.unitLabel,
+                                              group: $0.group.rawValue, hidden: $0.hidden, custom: $0.custom,
+                                              aliases: $0.aliases)
+        }
+        let caffeine = CaffeineLogStore.shared.intakes.filter { !$0.isImported }.map {
+            JournalAdoption.LegacyCaffeineIntake(id: $0.id.uuidString, at: $0.at, mg: $0.mg, externalId: $0.externalId)
+        }
+        _ = try? await JournalAdoption.run(reader: repo.storeReader(store), catalog: catalog, caffeine: caffeine)
+        CaffeineLogStore.journalSink = { change in
+            Task {
+                switch change {
+                case .added(let intake):
+                    try? await JournalBook.logIntake(store: store, key: "caffeine-log:" + intake.id.uuidString,
+                                                     id: "caffeine", at: intake.at, amount: intake.mg,
+                                                     unit: JournalUnit.mg.rawValue)
+                case .removed(let ids):
+                    try? await JournalBook.removeIntakes(store: store, keys: ids.map { "caffeine-log:" + $0.uuidString })
+                }
+            }
+        }
+    }
 
     /// Start the profile-weight → weigh-in bridge and the profile → energy re-price. Idempotent; see
     /// `profileWeightCancellable` and `profileEnergyCancellable`.

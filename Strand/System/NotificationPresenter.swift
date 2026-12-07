@@ -86,7 +86,14 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
                 Task { @MainActor in YesterdayCheckCenter.shared.open() }
             }
         } else if request.identifier.hasPrefix(JournalReminder.requestPrefix) {
-            if response.actionIdentifier != UNNotificationDismissActionIdentifier { onJournalTapped?() }
+            let action = response.actionIdentifier
+            let info = request.content.userInfo
+            if action.hasPrefix(JournalReminder.moodActionPrefix) {
+                // A mood button answers in the notification centre; the app is not brought forward.
+                Task { @MainActor in _ = await JournalReminder.handle(actionIdentifier: action, userInfo: info) }
+            } else if action != UNNotificationDismissActionIdentifier {
+                onJournalTapped?()
+            }
         } else if request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {
             onCoachBriefTapped?()
         } else if request.content.categoryIdentifier.hasPrefix(ActivitySuggestionNotifier.categoryPrefix) {

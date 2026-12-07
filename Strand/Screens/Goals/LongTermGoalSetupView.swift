@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import WhoopStore
 import StrandDesign
 import StrandAnalytics
@@ -58,8 +59,8 @@ struct LongTermGoalSetupView: View {
     @State private var replaceOffer: ReplaceOffer?
     @State private var showLimit = false
     @State private var showRisk = false
-    @StateObject private var journal = JournalCatalogStore()
-    @State private var importedQuestions: [String] = []
+    /// The journal's entries a habit goal can count: active, not a feeling, not derived.
+    @State private var habits: [JournalBook.Entry] = []
 
     private var calendar: Calendar { TrainingPreferences.weekCalendar }
     private var now: Date { Date() }
@@ -107,7 +108,7 @@ struct LongTermGoalSetupView: View {
         guard !loaded else { return }
         loaded = true
         inputs = await tracking.loadFullPeriodInputs(repo: repo)
-        importedQuestions = Array(Set(await repo.importedJournalEntries().map(\.question))).sorted()
+        habits = await repo.journalHabitChoices()
         series = await tracking.loadLevelSeries(repo: repo, metrics: Set<LongTermMetric>([.restingHr, .sleepHeartRate, .vo2max, .bodyFat,
                                                                       .leanMass, .waist, .sleepConsistency]).union(LongTermMetric.lifts))
         let weights = await repo.weightDailyValues(days: GoalMeasure.weightWindowDays)
@@ -569,15 +570,12 @@ struct LongTermGoalSetupView: View {
 
     private var habitPicker: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // The journal's own list: starter questions, imported ones and custom ones. `items` alone
-            // holds only edited or custom entries, so a fresh journal looked empty here.
-            let items = journal.resolvedItems(imported: importedQuestions)
-            if items.isEmpty {
+            if habits.isEmpty {
                 factLine(String(localized: "Your journal has no habits yet. Add one in Journal first."))
             }
-            Picker("Habit", selection: Binding(get: { habitKey ?? "" }, set: { habitKey = $0.isEmpty ? nil : $0; nameAfterHabit() })) {
+            Picker("Habit", selection: Binding(get: { habitKey.map(JournalAnswers.stableKey) ?? "" }, set: { habitKey = $0.isEmpty ? nil : $0; nameAfterHabit() })) {
                 Text("Choose").tag("")
-                ForEach(items) { item in Text(item.displayName ?? item.canonical).tag(item.canonical) }
+                ForEach(habits) { item in Text(verbatim: item.name).tag(item.id) }
             }
             Picker("Goal", selection: $habitWantsYes) {
                 Text("Do it").tag(true)
@@ -595,7 +593,7 @@ struct LongTermGoalSetupView: View {
         let generic = template.title.localizedCatalogValue
         guard title.isEmpty || title == generic || title == autoTitle else { return }
         guard let key = habitKey else { title = generic; return }
-        let name = journal.displayName(for: key)
+        let name = JournalLabel.display(key)
         title = habitWantsYes ? String(localized: "Do: \(name)") : String(localized: "Avoid: \(name)")
         autoTitle = title
     }
