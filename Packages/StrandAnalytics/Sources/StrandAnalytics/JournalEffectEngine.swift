@@ -11,7 +11,10 @@ import WhoopStore
 // - timing: late against early yes-days, by the hours from the last time to sleep onset.
 //
 // Every comparison is adjusted for the day's other circumstances with a small least-squares fit (the strain of the
-// day before the outcome, the night's sleep when the outcome is not itself a sleep measure, a weekend evening).
+// day before the outcome, the night's sleep when the outcome is not itself a sleep measure, an outcome that falls on a
+// Saturday or Sunday, so a Friday or Saturday evening before a free morning).
+// p-values come from Student's t (`StudentT`), and the better of an outcome's two lags pays for the choice (Šidák), so
+// with no link a pair comes out below p 0.1 on one run in ten, as the threshold says, not on one in five.
 // Sick and travel days, and the day after a sick day, leave every comparison but their own. Every test of a run
 // is one family for the Benjamini–Hochberg correction. Nothing here claims a cause: the rows say what went together.
 //
@@ -38,6 +41,14 @@ public enum JournalEffectEngine {
     public static let feelingOutcomes = ["mood", "energy", "tension", "sleep_quality_felt", "muscle_soreness", "tiredness"]
 
     public static func lags(for outcome: String) -> [Int] { feelingOutcomes.contains(outcome) ? [0, 1] : [1, 2] }
+
+    /// Felt scales that describe the night after the journal day, the night the strap measured for the next morning:
+    /// outcomes only, never a cause ("How well I slept" before a high Charge says the same night twice).
+    public static let nightScales: Set<String> = ["sleep_quality_felt"]
+
+    static func isNightScale(_ key: String) -> Bool {
+        nightScales.contains(key.split(separator: ".", maxSplits: 1).first.map(String.init) ?? key)
+    }
 
     /// Everything one run needs, keyed by journal day ("yyyy-MM-dd").
     public struct Input: Sendable {
@@ -74,7 +85,7 @@ public enum JournalEffectEngine {
         var tests: [(row: BehaviourEffectRow, p: Double?)] = []
         let inWindow: (String) -> Bool = { d in (from.map { d >= $0 } ?? true) && d <= today }
 
-        for key in input.answers.keys.sorted() {
+        for key in input.answers.keys.sorted() where !isNightScale(key) {
             let answers = input.answers[key]!.filter { inWindow($0.key) }
             let excluded = input.exclusionKeys.contains(key) ? Set<String>() : input.excludedDays
             let yes = Set(answers.filter { $0.value && !excluded.contains($0.key) }.map(\.key))
@@ -138,10 +149,12 @@ public enum JournalEffectEngine {
                            input: Input, window: String, today: String, hints: Hints)
         -> (row: BehaviourEffectRow, p: Double?)? {
         var best: (lag: Int, effect: BehaviorEffect)?
+        var compared = 0
         for lag in lags(for: outcome) {
-            let shifted = EffectRanker.shiftedOutcome(series, byLag: lag)
+            let shifted = shifted(series, lag)
             guard let e = BehaviorInsights.effect(behaviorDays: yes, controlDays: no, outcomeByDay: shifted,
                                                   behavior: key, outcome: outcome) else { continue }
+            compared += 1
             if best == nil || e.pApprox < best!.effect.pApprox { best = (lag, e) }
         }
         let primaryLag = lags(for: outcome)[0]
@@ -152,7 +165,7 @@ public enum JournalEffectEngine {
                                      unchanged30: hints.unchanged30, computedDay: today)
         guard let best else {
             // Nothing to compare yet: still a row, so the journal can say how many days are missing.
-            let shifted = EffectRanker.shiftedOutcome(series, byLag: primaryLag)
+            let shifted = shifted(series, primaryLag)
             row.nWith = yes.filter { shifted[$0] != nil }.count
             row.nWithout = no.filter { shifted[$0] != nil }.count
             return yes.isEmpty && no.isEmpty ? nil : (row, nil)
@@ -162,10 +175,12 @@ public enum JournalEffectEngine {
         row.meanWithout = e.meanWithout
         row.delta = e.delta
         row.cohensD = e.cohensD
-        row.p = e.pApprox
+        // The better of the compared lags was chosen after looking: its p pays for that choice.
+        let p = 1 - pow(1 - e.pApprox, Double(max(1, compared)))
+        row.p = p
         row.adjustedDelta = adjusted(indicatorDays: yes, controlDays: no, lag: best.lag, outcome: outcome,
                                      series: series, input: input)
-        return (row, e.pApprox)
+        return (row, p)
     }
 
     // MARK: - Amount
@@ -174,7 +189,7 @@ public enum JournalEffectEngine {
                        input: Input, window: String, today: String) -> (row: BehaviourEffectRow, p: Double?)? {
         guard let amounts = input.amounts[key] else { return nil }
         let lag = lags(for: outcome)[0]
-        let shifted = EffectRanker.shiftedOutcome(series, byLag: lag)
+        let shifted = shifted(series, lag)
         var xs: [Double] = [], ys: [Double] = [], days: [String] = []
         for d in yes.sorted() { if let a = amounts[d], let y = shifted[d] { xs.append(a); ys.append(y); days.append(d) } }
         let withAmount = xs.count
@@ -201,7 +216,7 @@ public enum JournalEffectEngine {
         let early = Set(yes.filter { hours[$0].map { $0 > edge } ?? false })
         guard late.count >= 3, early.count >= 3 else { return nil }
         let lag = lags(for: outcome)[0]
-        let shifted = EffectRanker.shiftedOutcome(series, byLag: lag)
+        let shifted = shifted(series, lag)
         guard let e = BehaviorInsights.effect(behaviorDays: late, controlDays: early, outcomeByDay: shifted,
                                               behavior: key, outcome: outcome) else { return nil }
         let row = BehaviourEffectRow(behaviourId: key, outcome: outcome, kind: "timing", window: window, lag: lag,
@@ -241,7 +256,7 @@ public enum JournalEffectEngine {
     /// The with-minus-without difference after the day's circumstances, or nil when too few complete days remain.
     static func adjusted(indicatorDays: Set<String>, controlDays: Set<String>, lag: Int, outcome: String,
                          series: [String: Double], input: Input) -> Double? {
-        let shifted = EffectRanker.shiftedOutcome(series, byLag: lag)
+        let shifted = shifted(series, lag)
         var xs: [Double] = [], ys: [Double] = [], days: [String] = []
         for d in indicatorDays.union(controlDays).sorted() {
             guard let y = shifted[d] else { continue }
@@ -260,7 +275,8 @@ public enum JournalEffectEngine {
         let outcomeDays = days.map { add($0, lag) }
         let strain = outcomeDays.map { input.strainByDay[add($0, -1)] }
         let sleep = sleepOutcomes.contains(outcomeKey) ? nil : outcomeDays.map { input.sleepMinutesByDay[$0] }
-        let weekend = days.map { d -> Double? in weekday(d).map { $0 == 6 || $0 == 7 ? 1 : 0 } }
+        // A free morning: the outcome falls on a Saturday or Sunday (after a Friday or Saturday evening).
+        let weekend = outcomeDays.map { d -> Double? in weekday(d).map { $0 == 6 || $0 == 7 ? 1 : 0 } }
         var columns: [[Double?]] = []
         for candidate in [strain, sleep, weekend].compactMap({ $0 }) {
             let present = candidate.compactMap { $0 }
@@ -276,7 +292,7 @@ public enum JournalEffectEngine {
         let k = 2 + columns.count
         guard rows.count >= 2 * k + 6 else { return nil }
         guard let (beta, se) = leastSquares(rows, ys) else { return nil }
-        let p: Double? = se[1] > 0 ? 2 * (1 - CorrelationEngine.normalCDF(abs(beta[1] / se[1]))) : nil
+        let p: Double? = se[1] > 0 ? StudentT.twoSidedP(t: beta[1] / se[1], df: Double(rows.count - k)) : nil
         return Fit(slope: beta[1], p: p)
     }
 
@@ -326,21 +342,65 @@ public enum JournalEffectEngine {
 
     // MARK: - Days
 
-    static func add(_ day: String, _ n: Int) -> String { CorrelationEngine.shiftDay(day, by: n) ?? day }
+    static func add(_ day: String, _ n: Int) -> String {
+        n == 0 ? day : DayNumber.of(day).map { DayNumber.key($0 + n) } ?? day
+    }
 
     /// ISO weekday, Monday 1 to Sunday 7.
     static func weekday(_ day: String) -> Int? {
-        guard let date = dayFormatter.date(from: day) else { return nil }
-        let w = Calendar(identifier: .gregorian).component(.weekday, from: date)
-        return w == 1 ? 7 : w - 1
+        DayNumber.of(day).map { (($0 % 7) + 10) % 7 + 1 }   // day 0, 1970-01-01, was a Thursday
     }
 
-    private static let dayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "UTC")
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
+    /// The outcome on day D, keyed by the journal day D − lag it follows.
+    static func shifted(_ series: [String: Double], _ lag: Int) -> [String: Double] {
+        if lag == 0 { return series }
+        var out = [String: Double](minimumCapacity: series.count)
+        for (day, value) in series { if let n = DayNumber.of(day) { out[DayNumber.key(n - lag)] = value } }
+        return out
+    }
+}
+
+/// "yyyy-MM-dd" keys as day numbers (days since 1970-01-01, proleptic Gregorian) and back, without a calendar object:
+/// one run shifts days and reads weekdays some hundred thousand times, and building a calendar for each made a
+/// journal of forty entries take most of a minute.
+enum DayNumber {
+    static func of(_ day: String) -> Int? {
+        let u = Array(day.utf8)
+        guard u.count == 10, u[4] == 45, u[7] == 45 else { return nil }
+        func number(_ range: Range<Int>) -> Int? {
+            var value = 0
+            for i in range {
+                let digit = Int(u[i]) - 48
+                guard (0...9).contains(digit) else { return nil }
+                value = value * 10 + digit
+            }
+            return value
+        }
+        guard let y = number(0..<4), let m = number(5..<7), let d = number(8..<10),
+              (1...12).contains(m), d >= 1 else { return nil }
+        // Hinnant's days-from-civil.
+        let year = m <= 2 ? y - 1 : y
+        let era = (year >= 0 ? year : year - 399) / 400
+        let yearOfEra = year - era * 400
+        let dayOfYear = (153 * ((m + 9) % 12) + 2) / 5 + d - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        return era * 146_097 + dayOfEra - 719_468
+    }
+
+    static func key(_ number: Int) -> String {
+        let z = number + 719_468
+        let era = (z >= 0 ? z : z - 146_096) / 146_097
+        let dayOfEra = z - era * 146_097
+        let yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
+        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        let mp = (5 * dayOfYear + 2) / 153
+        let d = dayOfYear - (153 * mp + 2) / 5 + 1
+        let m = mp < 10 ? mp + 3 : mp - 9
+        let y = yearOfEra + era * 400 + (m <= 2 ? 1 : 0)
+        func pad(_ v: Int, _ width: Int) -> String {
+            let s = String(v)
+            return String(repeating: "0", count: max(0, width - s.count)) + s
+        }
+        return pad(y, 4) + "-" + pad(m, 2) + "-" + pad(d, 2)
+    }
 }
