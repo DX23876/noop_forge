@@ -63,19 +63,19 @@ struct NOOPRingsWidgetView: View {
         switch family {
         case .systemMedium:
             HStack(spacing: 0) {
-                RingGauge(value: snap.recovery, maxValue: 100, tint: chargeTint, label: "Charge")
+                RingGauge(value: snap.recovery, maxValue: 100, tint: chargeTint, label: DomainTheme.charge.productName)
                     .frame(maxWidth: .infinity)
-                RingGauge(value: snap.effort, maxValue: 100, tint: StrandPalette.effortColor, label: "Effort",
+                RingGauge(value: snap.effort, maxValue: 100, tint: StrandPalette.effortColor, label: DomainTheme.effort.productName,
                           shown: snap.effort == nil ? nil : snap.effortDisplay)
                     .frame(maxWidth: .infinity)
-                RingGauge(value: snap.rest, maxValue: 100, tint: StrandPalette.restColor, label: "Rest")
+                RingGauge(value: snap.rest, maxValue: 100, tint: StrandPalette.restColor, label: DomainTheme.rest.productName)
                     .frame(maxWidth: .infinity)
             }
             .padding(12)
         default:
             // .systemSmall: Charge alone — the one score that matters most at a glance (matches the
             // lock-screen accessory's headline choice in NOOPWidget).
-            RingGauge(value: snap.recovery, maxValue: 100, tint: chargeTint, label: "Charge")
+            RingGauge(value: snap.recovery, maxValue: 100, tint: chargeTint, label: DomainTheme.charge.productName)
                 .padding(12)
         }
     }

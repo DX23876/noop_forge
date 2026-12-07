@@ -1875,55 +1875,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga"
+            "value" : "Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica"
+            "value" : "Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia"
+            "value" : "Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga"
+            "value" : "Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд"
+            "value" : "Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量"
+            "value" : "Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量"
+            "value" : "Recovery"
           }
         }
       }
@@ -8773,55 +8773,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort und Rest erscheinen hier, sobald das iPhone sie gesendet hat."
+            "value" : "Recovery, Strain und Sleep erscheinen hier, sobald das iPhone sie gesendet hat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu Charge, Effort y Rest aparecen aquí cuando el iPhone los envía."
+            "value" : "Tu Recovery, Strain y Sleep aparecen aquí cuando el iPhone los envía."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos Charge, Effort et Rest s'affichent ici dès que l'iPhone les a envoyés."
+            "value" : "Vos Recovery, Strain et Sleep s'affichent ici dès que l'iPhone les a envoyés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort e Rest compaiono qui appena l'iPhone li invia."
+            "value" : "Recovery, Strain e Sleep compaiono qui appena l'iPhone li invia."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort i Rest pojawią się tu, gdy iPhone je wyśle."
+            "value" : "Recovery, Strain i Sleep pojawią się tu, gdy iPhone je wyśle."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O teu Charge, Effort e Rest aparecem aqui quando o iPhone os enviar."
+            "value" : "O teu Recovery, Strain e Sleep aparecem aqui quando o iPhone os enviar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort и Rest появятся здесь, когда iPhone их отправит."
+            "value" : "Recovery, Strain и Sleep появятся здесь, когда iPhone их отправит."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 发送后，你的 Charge、Effort 和 Rest 会显示在这里。"
+            "value" : "iPhone 发送后，你的 Recovery、Strain 和 Sleep 会显示在这里。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone 傳送後，你的 Charge、Effort 和 Rest 會顯示在這裡。"
+            "value" : "iPhone 傳送後，你的 Recovery、Strain 和 Sleep 會顯示在這裡。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Recovery, Strain and Sleep appear here once the phone has sent them."
           }
         }
       }

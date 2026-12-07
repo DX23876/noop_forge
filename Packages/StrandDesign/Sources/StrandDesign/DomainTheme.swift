@@ -14,27 +14,21 @@ public enum DomainTheme: String, CaseIterable, Sendable {
     case rest
     case stress
 
-    /// The score's own name, deliberately NEVER translated.
-    ///
-    /// Charge / Effort / Rest are what this product calls its three scores — names, not descriptions —
-    /// the way WHOOP keeps "Strain" and "Recovery" in every language. Translating them had two costs:
-    /// the same number was called something different per locale, and the German "Anstrengung" (11
-    /// characters against "Effort"'s 6) became the widest label the hero row and the metric tiles ever
-    /// had to carry, which is what pushed the tile label to "AN-STRE…".
+    /// The score's own name: WHOOP's English name (Recovery, Strain, Sleep) in every language, or the app
+    /// language's word while `ScoreNaming.inAppLanguageKey` is on. See `ScoreNaming` for why.
     ///
     /// It lives here, beside the colours, because BOTH Today screens (`TodayView` and
-    /// `LiquidTodayView`) name these scores and they had already drifted: the Liquid hero said
-    /// "Charge" while its own metric tile 300 points below said "Recovery" — in English, before any
-    /// translation. One source, so that cannot happen again.
+    /// `LiquidTodayView`) name these scores and they had already drifted: the Liquid hero said one name
+    /// while its own metric tile 300 points below said another. One source, so that cannot happen again.
     ///
     /// `.stress` is not one of the three. It is an ordinary metric name and stays translated.
     public var productName: String {
-        switch self {
-        case .charge: return "Charge"
-        case .effort: return "Effort"
-        case .rest:   return "Rest"
-        case .stress: return String(localized: "Stress", bundle: .module)
+        guard let english = ScoreNaming.englishName(self) else {
+            return String(localized: "Stress", bundle: .module)
         }
+        // The app's `ScoreNames` table answers while the switch is on; without it the English name stands.
+        guard ScoreNaming.inAppLanguage() else { return english }
+        return Bundle.main.localizedString(forKey: english, value: english, table: ScoreNaming.tableName)
     }
 
     /// The dominant accent colour for the world.

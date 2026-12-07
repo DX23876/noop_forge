@@ -60,6 +60,13 @@ struct StrandiOSApp: App {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     init() {
+        // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
+        ScoreNamesBundle.installIfChosen()
+        #if os(iOS)
+        // The widgets read the switch from the App Group, so they name the scores as the app does.
+        UserDefaults(suiteName: WidgetSnapshot.suiteName)?.set(ScoreNaming.inAppLanguage(), forKey: ScoreNaming.inAppLanguageKey)
+        #endif
+
         // Foods from the German Nutrient Database in the app language, before anything reads the catalogue.
         FoodCatalog.nameLanguage = AppLanguage.activeLocale.language.languageCode?.identifier ?? "de"
 

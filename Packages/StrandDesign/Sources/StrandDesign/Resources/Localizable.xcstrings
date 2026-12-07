@@ -3238,49 +3238,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esfuerzo"
+            "value" : "Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort"
+            "value" : "Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sforzo"
+            "value" : "Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysiłek"
+            "value" : "Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esforço"
+            "value" : "Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усилие"
+            "value" : "Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "Strain"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain"
           }
         }
       }

@@ -168,7 +168,7 @@ struct TodayChargeDetail: View {
     var body: some View {
         let ctx = TodayContext(link: link)
         let drivers = ctx.stale ? [] : (ctx.bundle?.chargeDrivers ?? [])
-        TodayPage(String(localized: "Charge")) {
+        TodayPage(DomainTheme.charge.productName) {
             TodayScoreHero(score: ctx.score(.charge), ctx: ctx)
             if !drivers.isEmpty {
                 TodaySectionTitle(String(localized: "What moved it"))
@@ -212,7 +212,7 @@ struct TodayEffortDetail: View {
     var body: some View {
         let ctx = TodayContext(link: link)
         let week = ctx.effortWeek
-        TodayPage(String(localized: "Effort")) {
+        TodayPage(DomainTheme.effort.productName) {
             TodayScoreHero(score: ctx.score(.effort), ctx: ctx)
             if !week.isEmpty {
                 TodaySectionTitle(String(localized: "Last 7 days"))
@@ -232,7 +232,7 @@ struct TodayRestDetail: View {
     var body: some View {
         let ctx = TodayContext(link: link)
         let night = ctx.stale ? nil : ctx.bundle?.sleepNight
-        TodayPage(String(localized: "Rest")) {
+        TodayPage(DomainTheme.rest.productName) {
             TodayScoreHero(score: ctx.score(.rest), ctx: ctx)
             if let sleep = ctx.sleep {
                 TodayRow(label: String(localized: "Slept"), value: TodayFormat.duration(minutes: sleep.totalMin))
@@ -675,9 +675,9 @@ struct TodayTrendDetail: View {
         let days = Array(ctx.trend.suffix(7))
         TodayPage(String(localized: "7-day trend")) {
             if days.isEmpty { TodayNoData(String(localized: "No data yet.")) }
-            row(String(localized: "Charge"), ForgeWatchPalette.charge, days.map(\.charge), days)
-            row(String(localized: "Effort"), ForgeWatchPalette.effort, days.map(\.effort), days)
-            row(String(localized: "Rest"), ForgeWatchPalette.rest, days.map(\.rest), days)
+            row(DomainTheme.charge.productName, ForgeWatchPalette.charge, days.map(\.charge), days)
+            row(DomainTheme.effort.productName, ForgeWatchPalette.effort, days.map(\.effort), days)
+            row(DomainTheme.rest.productName, ForgeWatchPalette.rest, days.map(\.rest), days)
         }
     }
 

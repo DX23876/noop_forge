@@ -2854,3 +2854,19 @@ The Apple Health card in setup appears only when the installed signature really 
 entitlement. The profile alone did not prove it, so the app also asks HealthKit once and reads the error.
 
 **Analysis migration required: no** — sharing only; nothing derived changes.
+
+## 2026-12-07 — The scores carry WHOOP's names; one switch names them in the app's language
+
+Charge, Effort and Rest are called Recovery, Strain and Sleep in every language by default (owner,
+DX23876/noop#93). Settings › Language offers "Score names in my language" where a translated table exists,
+so far German (Erholung, Belastung, Schlaf). This replaces the 2026-11-19 choice to keep English names
+everywhere: the German words live only behind the switch.
+
+Catalogue keys stay as they were; only values changed, so no source literal moved. The translated variants
+are a second table (`ScoreNames.xcstrings` on Apple, `<name>__native` resources and `<code>-names.l10n`
+core tables on Android), each written with the grammar its word needs. Apple reads it through a main-bundle
+subclass (`ScoreNamesBundle`), which also answers the private lookup `String(localized:)` uses, since that
+call reaches neither public method. Keys shared with workout rest or RPE keep their meaning and are not
+renamed. Languages other than English and German were renamed mechanically and still need a review.
+
+**Analysis migration required: no** — names only; no stored or derived value changes.

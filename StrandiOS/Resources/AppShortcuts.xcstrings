@@ -876,55 +876,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie hoch ist meine Charge in ${applicationName}"
+            "value" : "Wie hoch ist meine Recovery in ${applicationName}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuál es mi Carga en ${applicationName}"
+            "value" : "Cuál es mi Recovery en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelle est ma Charge dans ${applicationName}"
+            "value" : "Quelle est ma Recovery dans ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual è la mia Carica in ${applicationName}"
+            "value" : "Qual è la mia Recovery in ${applicationName}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaka jest moja Energia w ${applicationName}"
+            "value" : "Jaka jest moja Recovery w ${applicationName}"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qual é a minha Carga no ${applicationName}"
+            "value" : "Qual é a minha Recovery no ${applicationName}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какой у меня Заряд в ${applicationName}"
+            "value" : "Какой у меня Recovery в ${applicationName}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我在${applicationName}中的能量是多少"
+            "value" : "我在${applicationName}中的Recovery是多少"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我在${applicationName}中的能量是多少"
+            "value" : "我在${applicationName}中的Recovery是多少"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's my Recovery in ${applicationName}"
           }
         }
       }

@@ -332,55 +332,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga"
+            "value" : "Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica"
+            "value" : "Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga"
+            "value" : "Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд"
+            "value" : "Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量"
+            "value" : "Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量"
+            "value" : "Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia"
+            "value" : "Recovery"
           }
         }
       }
@@ -396,55 +396,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge –"
+            "value" : "Recovery –"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga –"
+            "value" : "Recovery –"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge –"
+            "value" : "Recovery –"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga –"
+            "value" : "Recovery –"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд –"
+            "value" : "Recovery –"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia –"
+            "value" : "Recovery –"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica –"
+            "value" : "Recovery –"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 –"
+            "value" : "Recovery –"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 –"
+            "value" : "Recovery –"
           }
         }
       }
@@ -460,55 +460,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge · %@"
+            "value" : "Recovery · %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga · %1$@"
+            "value" : "Recovery · %1$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge · %1$@"
+            "value" : "Recovery · %1$@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga · %@"
+            "value" : "Recovery · %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд · %@"
+            "value" : "Recovery · %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia · %@"
+            "value" : "Recovery · %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica · %@"
+            "value" : "Recovery · %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 · %@"
+            "value" : "Recovery · %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 · %@"
+            "value" : "Recovery · %@"
           }
         }
       }
@@ -524,55 +524,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge · cal"
+            "value" : "Recovery · cal"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga · cal"
+            "value" : "Recovery · cal"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga · cal"
+            "value" : "Recovery · cal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд · кал"
+            "value" : "Recovery · кал"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia · kal"
+            "value" : "Recovery · kal"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica · cal"
+            "value" : "Recovery · cal"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 · 校准"
+            "value" : "Recovery · 校准"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 · 校準"
+            "value" : "Recovery · 校準"
           }
         }
       }
@@ -588,55 +588,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge %lld · %lld bpm%@"
+            "value" : "Recovery %lld · %lld bpm%@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga %1$lld · %2$lld bpm%3$@"
+            "value" : "Recovery %1$lld · %2$lld bpm%3$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge %1$lld · %2$lld bpm%3$@"
+            "value" : "Recovery %1$lld · %2$lld bpm%3$@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga %lld · %lld bpm%@"
+            "value" : "Recovery %lld · %lld bpm%@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд %lld · %lld уд/мин%@"
+            "value" : "Recovery %lld · %lld уд/мин%@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia %lld · %lld bpm%@"
+            "value" : "Recovery %lld · %lld bpm%@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica %lld · %lld bpm%@"
+            "value" : "Recovery %lld · %lld bpm%@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 %lld · %lld bpm%@"
+            "value" : "Recovery %lld · %lld bpm%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 %lld · %lld bpm%@"
+            "value" : "Recovery %lld · %lld bpm%@"
           }
         }
       }
@@ -652,55 +652,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge %lld out of 100"
+            "value" : "Recovery %lld out of 100"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga %1$lld de 100"
+            "value" : "Recovery %1$lld de 100"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge de %1$lld sur 100"
+            "value" : "Recovery de %1$lld sur 100"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga de %lld em 100"
+            "value" : "Recovery de %lld em 100"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд %lld из 100"
+            "value" : "Recovery %lld из 100"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia %lld na 100"
+            "value" : "Recovery %lld na 100"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica %lld su 100"
+            "value" : "Recovery %lld su 100"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 %lld，满分 100"
+            "value" : "Recovery %lld，满分 100"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 %lld，滿分 100"
+            "value" : "Recovery %lld，滿分 100"
           }
         }
       }
@@ -716,55 +716,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge %lld%@"
+            "value" : "Recovery %lld%@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga %1$lld%2$@"
+            "value" : "Recovery %1$lld%2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge %1$lld%2$@"
+            "value" : "Recovery %1$lld%2$@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga %lld%@"
+            "value" : "Recovery %lld%@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд %lld%@"
+            "value" : "Recovery %lld%@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia %lld%@"
+            "value" : "Recovery %lld%@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica %lld%@"
+            "value" : "Recovery %lld%@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 %lld%@"
+            "value" : "Recovery %lld%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量 %lld%@"
+            "value" : "Recovery %lld%@"
           }
         }
       }
@@ -780,7 +780,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge calibrating"
+            "value" : "Recovery calibrating"
           }
         },
         "es" : {
@@ -804,19 +804,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд калибруется"
+            "value" : "Recovery калибруется"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibracja Energia"
+            "value" : "Kalibracja Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica in calibrazione"
+            "value" : "Recovery in calibrazione"
           }
         },
         "zh-Hans" : {
@@ -844,7 +844,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge calibrating, needs more data"
+            "value" : "Recovery calibrating, needs more data"
           }
         },
         "es" : {
@@ -868,19 +868,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд калибруется, нужно больше данных"
+            "value" : "Recovery калибруется, нужно больше данных"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibracja Energia, wymaga więcej danych"
+            "value" : "Kalibracja Recovery, wymaga więcej danych"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica in calibrazione, servono più dati"
+            "value" : "Recovery in calibrazione, servono più dati"
           }
         },
         "zh-Hans" : {
@@ -908,55 +908,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge out of date, last synced %@. Open NOOP on iPhone."
+            "value" : "Recovery out of date, last synced %@. Open NOOP on iPhone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga fuera de la fecha, última sincronizada %1$@. Abrir NOOP en iPhone."
+            "value" : "Recovery fuera de la fecha, última sincronizada %1$@. Abrir NOOP en iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge hors date, dernière synchronisation %1$@. Ouvrez NOOP sur iPhone."
+            "value" : "Recovery hors date, dernière synchronisation %1$@. Ouvrez NOOP sur iPhone."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga desatualizada, última sincronização %@. Abra o NOOP no iPhone."
+            "value" : "Recovery desatualizada, última sincronização %@. Abra o NOOP no iPhone."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд устарел, последняя синхронизация %@. Откройте NOOP на iPhone."
+            "value" : "Recovery устарел, последняя синхронизация %@. Откройте NOOP на iPhone."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia nieaktualny, ostatnia synchronizacja %@. Otwórz NOOP na iPhonie."
+            "value" : "Recovery nieaktualny, ostatnia synchronizacja %@. Otwórz NOOP na iPhonie."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica non aggiornata, ultima sincronizzazione %@. Apri NOOP su iPhone."
+            "value" : "Recovery non aggiornata, ultima sincronizzazione %@. Apri NOOP su iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量已过期，上次同步：%@。请在 iPhone 上打开 NOOP。"
+            "value" : "Recovery已过期，上次同步：%@。请在 iPhone 上打开 NOOP。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量已過期，上次同步：%@。請在 iPhone 上開啟 NOOP。"
+            "value" : "Recovery已過期，上次同步：%@。請在 iPhone 上開啟 NOOP。"
           }
         }
       }
@@ -972,7 +972,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge stale · %@"
+            "value" : "Recovery stale · %@"
           }
         },
         "es" : {
@@ -990,37 +990,37 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga obsoleta · %@"
+            "value" : "Recovery obsoleta · %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд устарел · %@"
+            "value" : "Recovery устарел · %@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia nieaktualne · %@"
+            "value" : "Recovery nieaktualne · %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica datata · %@"
+            "value" : "Recovery datata · %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量已过期 · %@"
+            "value" : "Recovery已过期 · %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量已過期 · %@"
+            "value" : "Recovery已過期 · %@"
           }
         }
       }
@@ -1036,55 +1036,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge unavailable"
+            "value" : "Recovery unavailable"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga no disponible"
+            "value" : "Recovery no disponible"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge non disponible"
+            "value" : "Recovery non disponible"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga indisponível"
+            "value" : "Recovery indisponível"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд недоступен"
+            "value" : "Recovery недоступен"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia niedostępny"
+            "value" : "Recovery niedostępny"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica non disponibile"
+            "value" : "Recovery non disponibile"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量不可用"
+            "value" : "Recovery不可用"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量無法使用"
+            "value" : "Recovery無法使用"
           }
         }
       }
@@ -1100,55 +1100,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort"
+            "value" : "Strain"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esfuerzo"
+            "value" : "Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort"
+            "value" : "Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sforzo"
+            "value" : "Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esforço"
+            "value" : "Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усилие"
+            "value" : "Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysiłek"
+            "value" : "Strain"
           }
         }
       }
@@ -1164,55 +1164,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort %@ out of 21"
+            "value" : "Strain %@ out of 21"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esfuerzo %@ de 21"
+            "value" : "Strain %@ de 21"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort %@ sur 21"
+            "value" : "Strain %@ sur 21"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sforzo %@ su 21"
+            "value" : "Strain %@ su 21"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysiłek %@ na 21"
+            "value" : "Strain %@ na 21"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esforço %@ de 21"
+            "value" : "Strain %@ de 21"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усилие %@ из 21"
+            "value" : "Strain %@ из 21"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗 %@（满分 21）"
+            "value" : "Strain %@（满分 21）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗 %@（滿分 21）"
+            "value" : "Strain %@（滿分 21）"
           }
         }
       }
@@ -1360,55 +1360,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Charge"
+            "value" : "NOOP Recovery"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga de NOOP"
+            "value" : "Recovery de NOOP"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge NOOP"
+            "value" : "Recovery NOOP"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica NOOP"
+            "value" : "Recovery NOOP"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga NOOP"
+            "value" : "Recovery NOOP"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Заряд"
+            "value" : "NOOP Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 能量"
+            "value" : "NOOP Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP 能量"
+            "value" : "NOOP Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Energia"
+            "value" : "NOOP Recovery"
           }
         }
       }
@@ -1808,55 +1808,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest"
+            "value" : "Sleep"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descanso"
+            "value" : "Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repos"
+            "value" : "Sleep"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riposo"
+            "value" : "Sleep"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descanso"
+            "value" : "Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отдых"
+            "value" : "Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息"
+            "value" : "Sleep"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息"
+            "value" : "Sleep"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpoczynek"
+            "value" : "Sleep"
           }
         }
       }
@@ -1936,13 +1936,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Charge (recovery) on the watch face, with Effort and Rest in the rectangular card."
+            "value" : "Your Recovery on the watch face, with Strain and Sleep in the rectangular card."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu Carga (recuperación) en la esfera del reloj, con Esfuerzo y Descanso en la tarjeta rectangular."
+            "value" : "Tu Recovery (recuperación) en la esfera del reloj, con Strain y Sleep en la tarjeta rectangular."
           }
         },
         "fr" : {
@@ -1954,37 +1954,37 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua Carica (recupero) sul quadrante, con Sforzo e Riposo nella scheda rettangolare."
+            "value" : "La tua Recovery (recupero) sul quadrante, con Strain e Sleep nella scheda rettangolare."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tua Carga (recuperação) no mostrador do relógio, com Esforço e Descanso no cartão rectangular."
+            "value" : "A tua Recovery (recuperação) no mostrador do relógio, com Strain e Sleep no cartão rectangular."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш заряд (восстановление) на циферблате, с показателями «Усилие» и «Отдых» в прямоугольной карточке."
+            "value" : "Ваш заряд (восстановление) на циферблате, с показателями «Strain» и «Sleep» в прямоугольной карточке."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "表盘上显示你的能量（恢复），矩形卡片中显示消耗和休息。"
+            "value" : "表盘上显示你的Recovery（恢复），矩形卡片中显示Strain和Sleep。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "錶面上顯示你的能量（恢復），矩形卡片中則是消耗與休息。"
+            "value" : "錶面上顯示你的Recovery（恢復），矩形卡片中則是Strain與Sleep。"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje Energia (odzyskiwanie) na tarczy zegarka, z Wysiłek i Odpoczynek na prostokątnej karcie."
+            "value" : "Twoje Recovery (odzyskiwanie) na tarczy zegarka, z Strain i Sleep na prostokątnej karcie."
           }
         }
       }
@@ -2806,55 +2806,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Effort"
+            "value" : "NOOP Strain"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Strain"
           }
         }
       }
@@ -2864,55 +2870,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP Rest"
+            "value" : "NOOP Sleep"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP Sleep"
           }
         }
       }
@@ -3676,55 +3688,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morgens Charge, vor dem Start deine nächste Einheit, abends Rest."
+            "value" : "Morgens Recovery, vor dem Start deine nächste Einheit, abends Sleep."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge por la mañana, tu próxima sesión antes de empezar, Rest por la noche."
+            "value" : "Recovery por la mañana, tu próxima sesión antes de empezar, Sleep por la noche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge le matin, votre prochaine séance avant qu'elle commence, Rest le soir."
+            "value" : "Recovery le matin, votre prochaine séance avant qu'elle commence, Sleep le soir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge al mattino, la prossima sessione prima che inizi, Rest la sera."
+            "value" : "Recovery al mattino, la prossima sessione prima che inizi, Sleep la sera."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rano Charge, przed startem następna sesja, wieczorem Rest."
+            "value" : "Rano Recovery, przed startem następna sesja, wieczorem Sleep."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge de manhã, a próxima sessão antes de começar, Rest à noite."
+            "value" : "Recovery de manhã, a próxima sessão antes de começar, Sleep à noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Утром Charge, перед началом — следующая тренировка, вечером Rest."
+            "value" : "Утром Recovery, перед началом — следующая тренировка, вечером Sleep."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早上显示 Charge，开始前显示下一次训练，晚上显示 Rest。"
+            "value" : "早上显示 Recovery，开始前显示下一次训练，晚上显示 Sleep。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早上顯示 Charge，開始前顯示下一次訓練，晚上顯示 Rest。"
+            "value" : "早上顯示 Recovery，開始前顯示下一次訓練，晚上顯示 Sleep。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery in the morning, your next session before it starts, Sleep in the evening."
           }
         }
       }
@@ -3734,55 +3752,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Rest-Wert und die letzte Nacht."
+            "value" : "Dein Sleep-Wert und die letzte Nacht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu puntuación Rest y el sueño de anoche."
+            "value" : "Tu puntuación Sleep y el sueño de anoche."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre score Rest et la nuit dernière."
+            "value" : "Votre score Sleep et la nuit dernière."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo punteggio Rest e il sonno di stanotte."
+            "value" : "Il tuo punteggio Sleep e il sonno di stanotte."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twój wynik Rest i ostatnia noc."
+            "value" : "Twój wynik Sleep i ostatnia noc."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tua pontuação Rest e o sono da última noite."
+            "value" : "A tua pontuação Sleep e o sono da última noite."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш показатель Rest и прошлая ночь."
+            "value" : "Ваш показатель Sleep и прошлая ночь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Rest 分数和昨晚的睡眠。"
+            "value" : "你的 Sleep 分数和昨晚的睡眠。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的 Rest 分數和昨晚的睡眠。"
+            "value" : "你的 Sleep 分數和昨晚的睡眠。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Sleep score and last night's sleep."
           }
         }
       }
@@ -3792,55 +3816,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort von heute, wie das iPhone ihn zeigt."
+            "value" : "Strain von heute, wie das iPhone ihn zeigt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Effort de hoy tal como lo muestra el iPhone."
+            "value" : "El Strain de hoy tal como lo muestra el iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'Effort du jour tel que l'iPhone l'affiche."
+            "value" : "L'Strain du jour tel que l'iPhone l'affiche."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'Effort di oggi come lo mostra l'iPhone."
+            "value" : "L'Strain di oggi come lo mostra l'iPhone."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiejszy Effort tak, jak pokazuje go iPhone."
+            "value" : "Dzisiejszy Strain tak, jak pokazuje go iPhone."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Effort de hoje tal como o iPhone o mostra."
+            "value" : "O Strain de hoje tal como o iPhone o mostra."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort за сегодня, как его показывает iPhone."
+            "value" : "Strain за сегодня, как его показывает iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日 Effort，与 iPhone 显示一致。"
+            "value" : "今日 Strain，与 iPhone 显示一致。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日 Effort，與 iPhone 顯示一致。"
+            "value" : "今日 Strain，與 iPhone 顯示一致。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Strain as the phone shows it."
           }
         }
       }

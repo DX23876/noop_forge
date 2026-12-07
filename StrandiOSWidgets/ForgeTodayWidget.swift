@@ -106,10 +106,10 @@ struct ForgeTodayWidgetView: View {
         case .systemLarge, .systemMedium:
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 0) {
-                    ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: "Charge").frame(maxWidth: .infinity)
-                    ForgeWidgetRing(value: snap.effort, tint: ForgeWidgetColor.effort, label: "Effort",
+                    ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName).frame(maxWidth: .infinity)
+                    ForgeWidgetRing(value: snap.effort, tint: ForgeWidgetColor.effort, label: DomainTheme.effort.productName,
                                     shown: snap.effort == nil ? nil : snap.effortDisplay).frame(maxWidth: .infinity)
-                    ForgeWidgetRing(value: snap.rest, tint: ForgeWidgetColor.rest, label: "Rest").frame(maxWidth: .infinity)
+                    ForgeWidgetRing(value: snap.rest, tint: ForgeWidgetColor.rest, label: DomainTheme.rest.productName).frame(maxWidth: .infinity)
                 }
                 if let brief = entry.brief {
                     HStack(alignment: .top, spacing: 6) {
@@ -122,7 +122,7 @@ struct ForgeTodayWidgetView: View {
             }
             .padding(4)
         default:
-            ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: "Charge", size: 86)
+            ForgeWidgetRing(value: snap.recovery, tint: chargeTint, label: DomainTheme.charge.productName, size: 86)
         }
     }
 }

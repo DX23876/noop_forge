@@ -148,19 +148,23 @@ object CoreShadow {
 
     /**
      * The wearer's language for the text the shared core writes (`CoreLocalization`): the app's chosen language, or
-     * the phone's, as the per-language table `core-l10n/<code>.l10n` built from the Apple String Catalog. English,
-     * or a language without a table, leaves the core on its English source.
+     * the phone's, as the per-language table `core-l10n/<code>.l10n` built from the Apple String Catalog. A language
+     * without a table leaves the core on its English source.
      */
     private fun localizationFile(context: Context, dir: File): File? {
         val code = languageTag(context).substringBefore('-').lowercase()
-        if (code == "en") return null
+        // The table with the scores named in the app language while the wearer's switch is on (`ScoreNames`), where
+        // the language has one; English has its own table for the strings whose words differ from their key.
+        val named = com.noop.ui.ScoreNames.inAppLanguage(context) &&
+            runCatching { context.assets.list("core-l10n")?.contains("$code-names.l10n") == true }.getOrDefault(false)
+        val asset = if (named) "$code-names.l10n" else "$code.l10n"
         val target = File(dir, "l10n.json")
-        // Keyed like the other resources, with the language: a new APK or another language copies the table again.
-        val key = apkStamp(context)?.let { "$it:$code" }
+        // Keyed like the other resources, with the table: a new APK, another language or the switch copies it again.
+        val key = apkStamp(context)?.let { "$it:$asset" }
         val marker = File(dir, ".l10n-installed")
         if (key != null && target.isFile && runCatching { marker.readText() }.getOrNull() == key) return target
         return runCatching {
-            context.assets.open("core-l10n/$code.l10n").use { input -> target.outputStream().use { input.copyTo(it) } }
+            context.assets.open("core-l10n/$asset").use { input -> target.outputStream().use { input.copyTo(it) } }
             key?.let { runCatching { marker.writeText(it) } }
             target
         }.getOrNull()

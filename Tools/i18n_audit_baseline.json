@@ -293,6 +293,10 @@
       "strain (0-21)"
     ],
     [
+      "android/app/src/main/java/com/noop/ui/forge/ForgeActivitySuggestion.kt",
+      "notTraining"
+    ],
+    [
       "android/app/src/main/java/com/noop/widget/NoopCompactGlanceWidget.kt",
       "$it%"
     ],

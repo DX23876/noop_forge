@@ -192,6 +192,18 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
                            }
                        })
         }
+        // The three scores keep WHOOP's English names unless the wearer asks for the app language's words
+        // (`ScoreNames`); offered where the language has them written.
+        if (com.noop.ui.ScoreNames.translatedHere()) {
+            RowDivider()
+            var named by remember { mutableStateOf(com.noop.ui.ScoreNames.inAppLanguage(context)) }
+            ToggleRow(stringResource(R.string.score_names_in_my_language), stringResource(R.string.score_names_in_my_language_detail),
+                      checked = named, onChange = { on ->
+                          named = on
+                          com.noop.ui.ScoreNames.set(context, on)
+                          context.hostingActivity()?.recreate()
+                      })
+        }
         RowDivider()
         val clock = ClockPrefs.preference(context)
         val clockLabel: @Composable (ClockFormatPreference) -> String = {

@@ -41,9 +41,9 @@ struct TodayScore: Identifiable {
 
     var label: String {
         switch kind {
-        case .charge: return String(localized: "Charge")
-        case .effort: return String(localized: "Effort")
-        case .rest: return String(localized: "Rest")
+        case .charge: return DomainTheme.charge.productName
+        case .effort: return DomainTheme.effort.productName
+        case .rest: return DomainTheme.rest.productName
         }
     }
 

@@ -381,9 +381,9 @@ internal fun DashboardTrendsCard(date: LocalDate, isToday: Boolean, effortFormat
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.width(92.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LegendRow(colors.charge, "Charge", last(CoreRead.Metric.Charge)?.roundToInt()?.toString())
-                    LegendRow(colors.effort, "Effort", last(CoreRead.Metric.Effort)?.let(effortFormat))
-                    LegendRow(colors.rest, "Rest", last(CoreRead.Metric.Rest)?.roundToInt()?.toString())
+                    LegendRow(colors.charge, stringResource(R.string.forge_charge), last(CoreRead.Metric.Charge)?.roundToInt()?.toString())
+                    LegendRow(colors.effort, stringResource(R.string.forge_effort), last(CoreRead.Metric.Effort)?.let(effortFormat))
+                    LegendRow(colors.rest, stringResource(R.string.forge_rest), last(CoreRead.Metric.Rest)?.roundToInt()?.toString())
                 }
                 MultiLine(series, from, date, Modifier.weight(1f).height(100.dp))
             }

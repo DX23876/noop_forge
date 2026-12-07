@@ -296,6 +296,7 @@ private struct SettingsPageContent: View, Equatable {
     // App-owned copy language. Apple binds a bundle localization at process launch, so this writes the
     // standard AppleLanguages override and takes effect after the user reopens NOOP.
     @AppStorage(AppLanguage.storageKey) private var appLanguageRaw = AppLanguage.system.rawValue
+    @AppStorage(ScoreNaming.inAppLanguageKey) private var scoreNamesInAppLanguage = false
     // Chart colour style: Titanium (brand) or Classic (throwback red→green). Re-colours gauges + charts.
     @AppStorage(ChartStyle.storageKey) private var chartStyleRaw = ChartStyle.health.rawValue
     // Sleep tab stage-CHART shape: Classic per-stage rows, or the WHOOP-style stepped hypnogram Filled/Ribbon.
@@ -1905,6 +1906,19 @@ private struct SettingsPageContent: View, Equatable {
                     .settingsMenuTint(classic: StrandPalette.accent)
                     .accessibilityLabel("Language")
                     .onChangeCompat(of: appLanguageRaw) { AppLanguage.apply($0) }
+                }
+                // The three scores keep WHOOP's English names unless the wearer asks for the app language's
+                // words (`ScoreNaming`). Applied by the bundle at launch, so it waits for a reopen like Language.
+                // Offered where the language has them written.
+                if ScoreNaming.translatedHere {
+                    rowDivider
+                    FormRow(icon: SettingsIcon("textformat"), label: "Score names in my language",
+                            info: Text("Recovery, Strain and Sleep keep their English names in every language. Switch this on to name them in the app's language. Takes effect after you reopen NOOP.")) {
+                        Toggle("Score names in my language", isOn: $scoreNamesInAppLanguage)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .tint(StrandPalette.accent)
+                    }
                 }
                 if NoopVisualStyle.skin != .forge {
                     Text("Language changes take effect after you reopen NOOP.")

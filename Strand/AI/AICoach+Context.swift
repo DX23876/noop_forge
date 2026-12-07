@@ -1,5 +1,8 @@
 import Foundation
 import StrandCore
+#if !os(Android)
+import StrandDesign
+#endif
 #if canImport(Combine)
 import Combine
 #endif
@@ -67,6 +70,22 @@ extension AICoachEngine {
             + "does not exist on the axis they read."
     }
 
+    /// The names the app shows for the three scores, so the coach says what the screen says (`ScoreNaming`):
+    /// WHOOP's English names by default, the app language's words when the wearer chose them.
+    nonisolated static func scoreNamesNote() -> String {
+        #if os(Android)
+        // No StrandDesign here: the catalogue keys resolve through the core table, which already holds the
+        // English names or, with the switch on, the names table (`CoreShadow.localizationFile`).
+        let (charge, effort, rest) = (String(localized: "Charge"), String(localized: "Effort"), String(localized: "Rest"))
+        #else
+        let (charge, effort, rest) = (DomainTheme.charge.productName, DomainTheme.effort.productName,
+                                      DomainTheme.rest.productName)
+        #endif
+        return "SCORE NAMES — in this app the three daily scores are called \"\(charge)\" "
+            + "(the charge figures below), \"\(effort)\" (effort) and "
+            + "\"\(rest)\" (rest). Use exactly these names when you talk to the user."
+    }
+
     func buildContext(includeGoals: Bool = true) -> String {
         let days = repo.days // oldest → newest
         var lines: [String] = [clockLine(), "", "USER BIOMETRIC SUMMARY (the user's own wearable data):"]
@@ -102,6 +121,7 @@ extension AICoachEngine {
             lines.append("")
             lines.append(axisNote)
         }
+        lines.append(Self.scoreNamesNote())
         lines.append("")
         lines.append("Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), "
                      + "deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:")
@@ -163,6 +183,7 @@ extension AICoachEngine {
         if let axisNote = Self.effortAxisNote(scale: UnitPrefs.currentEffortScale()) {
             lines.append(axisNote)
         }
+        lines.append(Self.scoreNamesNote())
         if let latest = days.last {
             lines.append("Latest recorded day: " + dayLine(latest))
         }
