@@ -501,7 +501,7 @@ struct JournalEntryEditor: View {
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Last eight weeks").strandOverline()
+            JournalOverline(text: String(localized: "Last eight weeks"))
             NoopCard(padding: 16) {
                 let byDay = Dictionary(history.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
                 let days = (0..<56).reversed().map { JournalBookModel.day(offset: $0) }
@@ -550,7 +550,7 @@ struct JournalEntryEditor: View {
         let rows = model.effects.filter { ($0.behaviourId == row.id || $0.behaviourId.hasPrefix(row.id + ".")) && $0.shown }
         let progress = model.progress.first { $0.behaviourId == row.id }
         VStack(alignment: .leading, spacing: 8) {
-            Text("What it went with").strandOverline()
+            JournalOverline(text: String(localized: "What it went with"))
             NoopCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 12) {
                     if rows.isEmpty {

@@ -39,11 +39,13 @@ struct JournalDayCard: View {
                     header(page)
                     if !fixedDay { dayChoice }
                 }
-                hintCard
                 JournalCard { dayCheck(page) }
                 if !model.stacks.isEmpty { JournalCard { stackRow } }
                 ForEach(page.groups, id: \.category) { group in groupSection(group, page: page) }
                 if !page.mostlySame.isEmpty { mostlySame(page) }
+                // Below the questions: the morning's task comes first, and the hint sits beside the actions that
+                // act on it (what to ask about).
+                hintCard
                 actions(page)
                 footer
             } else {
@@ -180,7 +182,8 @@ struct JournalDayCard: View {
 
     private func scaleRow(_ row: JournalBook.Row, canEdit: Bool) -> some View {
         let entry = model.entries[row.id]
-        let steps = entry?.steps ?? []
+        // The good end sits on the right on every scale: tension's calm end is its lowest step, so it runs reversed.
+        let steps = row.id == "tension" ? Array((entry?.steps ?? []).reversed()) : (entry?.steps ?? [])
         let chosen = steps.first { $0.value == row.scale }
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -199,7 +202,9 @@ struct JournalDayCard: View {
                 ForEach(steps, id: \.value) { step in
                     let on = row.scale == step.value
                     let dim = row.scale != nil && !on
-                    let color = JournalTint.step(row.id, step.value)
+                    // Colour only on the chosen step: before a choice the five steps are one quiet set, after it the
+                    // choice is the one thing in colour.
+                    let color = on ? JournalTint.step(row.id, step.value) : StrandPalette.textSecondary
                     let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
                     Button {
                         Task {
@@ -207,9 +212,9 @@ struct JournalDayCard: View {
                         }
                     } label: {
                         JournalScaleGlyph(scale: row.id, step: step.value, color: color)
-                            .opacity(dim ? 0.4 : 1)
+                            .opacity(dim ? 0.5 : 1)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(shape.fill(color.opacity(on ? 0.24 : 0.08)))
+                            .background(shape.fill(on ? color.opacity(0.24) : style.fill))
                             .overlay { if on { shape.strokeBorder(color.opacity(0.7), lineWidth: 1) } }
                             .animation(.easeInOut(duration: 0.18), value: on)
                     }
@@ -492,8 +497,8 @@ struct JournalProgressRing: View {
 }
 
 /// One entry as a row of its own: a soft round symbol in the section's colour, the name with a short line for
-/// amount, time or where a prefill came from, and a three-way switch for no, open and yes, so what a tap does is
-/// always visible. An entry that takes an amount, a time or minutes opens its details from the name.
+/// amount, time or where a prefill came from, and a switch for no and yes, so what a tap does is always
+/// visible. An entry that takes an amount, a time or minutes opens its details from the name.
 struct JournalEntryRow: View {
     let row: JournalBook.Row
     let entry: JournalBook.Entry?
@@ -534,11 +539,10 @@ struct JournalEntryRow: View {
         .background {
             ZStack {
                 shape.fill(style.card)
-                shape.fill(LinearGradient(colors: [tint.opacity(isYes ? 0.20 : 0.08), .clear],
+                shape.fill(LinearGradient(colors: [tint.opacity(isYes ? 0.24 : 0.08), .clear],
                                           startPoint: .leading, endPoint: .trailing))
             }
         }
-        .overlay { shape.strokeBorder(isYes ? tint.opacity(0.45) : style.edge, lineWidth: 1) }
         .animation(.easeInOut(duration: 0.18), value: row.state)
         .animation(.easeInOut(duration: 0.18), value: row.answer)
         .animation(.easeInOut(duration: 0.2), value: intakes)

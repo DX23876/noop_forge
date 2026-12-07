@@ -39,22 +39,22 @@ struct JournalCard<Content: View>: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
+                // Today's card: the fill and an optional wash, no rim, so the journal reads as part of the same app.
                 ZStack {
                     shape.fill(style.card)
-                    shape.fill(LinearGradient(colors: [Color.white.opacity(0.04), .clear],
-                                              startPoint: .top, endPoint: .bottom))
                     if let wash {
-                        shape.fill(LinearGradient(colors: [wash.opacity(0.20), wash.opacity(0)],
+                        shape.fill(LinearGradient(colors: [wash.opacity(0.22), wash.opacity(0)],
                                                   startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.7)))
                     }
                 }
             }
-            .overlay { shape.strokeBorder(style.edge, lineWidth: 1) }
     }
 }
 
-/// No, open and yes side by side, the chosen one raised: what a tap does is always in view. A suggestion shows
-/// its proposed answer with a dashed edge until it is confirmed.
+/// No and yes side by side, the chosen one raised: what a tap does is always in view. The host takes an answer
+/// back when its chosen side is tapped again (`pick` gets that side), so an unanswered row needs no third mark;
+/// VoiceOver reaches the same through a Clear action, which calls `pick(.open)`. A suggestion shows its proposed
+/// answer with a dashed edge until it is confirmed.
 struct JournalAnswerSwitch: View {
     enum Choice { case no, open, yes }
     let state: Choice
@@ -66,24 +66,26 @@ struct JournalAnswerSwitch: View {
     var body: some View {
         HStack(spacing: 0) {
             segment(.no, symbol: "xmark", label: String(localized: "No"))
-            segment(.open, symbol: "minus", label: String(localized: "Clear"))
             segment(.yes, symbol: "checkmark", label: String(localized: "Yes"))
         }
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.22)))
+        .accessibilityElement(children: .contain)
+        .accessibilityActions {
+            if state != .open && !suggested {
+                Button(String(localized: "Clear")) { pick(.open) }
+            }
+        }
     }
 
     private func segment(_ choice: Choice, symbol: String, label: String) -> some View {
-        // Open is the absence of an answer, not a third answer: nothing is raised until no or yes is chosen,
-        // so an unanswered row does not look as if its middle were picked.
-        let on = state == choice && choice != .open
+        let on = state == choice
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Button { pick(choice) } label: {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: on ? .bold : .medium))
-                .foregroundStyle(on ? (choice == .yes ? tint : StrandPalette.textPrimary)
-                                 : (choice == .open ? StrandPalette.textTertiary : StrandPalette.textSecondary))
-                .frame(width: 40, height: 36)
+                .foregroundStyle(on ? (choice == .yes ? tint : StrandPalette.textPrimary) : StrandPalette.textSecondary)
+                .frame(width: 44, height: 36)
                 .background {
                     if on {
                         shape.fill(choice == .yes ? tint.opacity(0.22) : style.fill)
@@ -92,15 +94,13 @@ struct JournalAnswerSwitch: View {
                 .overlay {
                     if on && suggested {
                         shape.strokeBorder(tint.opacity(0.8), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-                    } else if on {
-                        shape.strokeBorder(style.edge, lineWidth: 1)
                     }
                 }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: label))
-        .accessibilityAddTraits(state == choice ? .isSelected : [])
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
