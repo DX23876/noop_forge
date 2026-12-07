@@ -147,14 +147,12 @@ public enum ActivitySuggestions {
             .sorted { $0.start > $1.start }
     }
 
-    /// The inbox rows: the last `listDays` days, open first (newest first), then answered and logged ones.
+    /// The inbox rows: only what still waits for an answer, newest first. Answered, auto-saved and logged spans
+    /// stay out: they listed two weeks of "Walk detected · Saved as walk" under "Waiting for you" with no way to
+    /// clear them (owner 2026-12-07). A saved walk is undone where it lives, in the workouts.
     public static func inbox(_ all: [Suggestion], now: Int) -> [Suggestion] {
-        let recent = all.filter { $0.end > now - listDays * 86_400 && $0.isSettled(now: now) }
-        // Open ones only while they are worth asking: above the wearer's level and from the last few days.
-        let open = recent.filter { isAskable($0, now: now) }
+        all.filter { $0.end > now - listDays * 86_400 && $0.isSettled(now: now) && isAskable($0, now: now) }
             .sorted { $0.start > $1.start }
-        let rest = recent.filter { $0.state != .open }.sorted { $0.start > $1.start }
-        return open + rest
     }
 
     /// The logging sheet's chips for a day: every open suggestion of that day, below the level too, so a

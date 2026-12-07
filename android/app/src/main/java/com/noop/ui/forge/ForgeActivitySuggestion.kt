@@ -248,7 +248,7 @@ private fun Pill(label: String, icon: ImageVector?, tint: Color, prominent: Bool
     }
 }
 
-/** The inbox rows: the last two weeks, open first, answered ones faded with Undo. Nothing while detection is off. */
+/** The inbox rows: the last two weeks' open ones that still wait for an answer. Nothing while detection is off. */
 @Composable
 internal fun ForgeActivityInboxSection() {
     val context = LocalContext.current

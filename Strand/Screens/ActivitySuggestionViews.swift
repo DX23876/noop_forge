@@ -264,8 +264,8 @@ struct ActivitySuggestionCard: View {
 
 // MARK: - Inbox rows
 
-/// The suggestions of the last two weeks for the Updates inbox: open ones first, then the answered ones
-/// faded, each with Undo. Renders nothing while detection is off or nothing was detected.
+/// The suggestions of the last two weeks that still wait for an answer, for the Updates inbox. Renders nothing
+/// while detection is off or nothing waits.
 struct ActivitySuggestionInboxSection: View {
     @EnvironmentObject var repo: Repository
     @ObservedObject private var center = ActivitySuggestionCenter.shared
