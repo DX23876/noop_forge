@@ -1,6 +1,6 @@
 import Foundation
 import StrandCore
-#if !os(Android)
+#if canImport(StrandDesign)
 import StrandDesign
 #endif
 #if canImport(Combine)
@@ -73,8 +73,8 @@ extension AICoachEngine {
     /// The names the app shows for the three scores, so the coach says what the screen says (`ScoreNaming`):
     /// WHOOP's English names by default, the app language's words when the wearer chose them.
     nonisolated static func scoreNamesNote() -> String {
-        #if os(Android)
-        // No StrandDesign here: the catalogue keys resolve through the core table, which already holds the
+        #if !canImport(StrandDesign)
+        // No StrandDesign here (Android, and the core package built on its own): the catalogue keys resolve through the core table, which already holds the
         // English names or, with the switch on, the names table (`CoreShadow.localizationFile`).
         let (charge, effort, rest) = (String(localized: "Charge"), String(localized: "Effort"), String(localized: "Rest"))
         #else
