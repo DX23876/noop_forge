@@ -294,6 +294,20 @@ public enum JournalBook {
                               durationMinutes: durationMinutes, scale: scale, origin: origin, now: now, note: note)
         try await store.deleteJournalEvents(ids: existing.map(\.id))
         try await store.upsertJournalEvents([event])
+        try await mirrorMood(store: store, day: day, id: id, scale: answer ? scale : nil)
+    }
+
+    /// The day check's mood is also kept as the `noop-mood` series the mood tile, the explorer and the coach's
+    /// mood readers chart. Written only here, from the journal's own answer, so the two can never disagree.
+    static func mirrorMood(store: WhoopStore, day: String, id: String, scale: Int?) async throws {
+        guard id == "mood" else { return }
+        if let scale {
+            _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: JournalAdoption.moodKey, value: Double(scale))],
+                                                   deviceId: JournalAdoption.moodSource)
+        } else {
+            _ = try await store.deleteMetricSeriesPoint(deviceId: JournalAdoption.moodSource, day: day,
+                                                        key: JournalAdoption.moodKey)
+        }
     }
 
     /// Another intake on the same day (a second coffee), beside the ones already there.
@@ -373,11 +387,14 @@ public enum JournalBook {
         let manual = try await store.journalEvents(from: day, to: day, behaviourId: id)
             .filter { $0.source == JournalEvent.Source.manual }
         try await store.deleteJournalEvents(ids: manual.map(\.id))
+        try await mirrorMood(store: store, day: day, id: id, scale: nil)
     }
 
-    /// Removes one entered event.
+    /// Removes entered events (a removed mood rating leaves the mood series too).
     public static func remove(store: WhoopStore, eventIds: [String]) async throws {
+        let moods = try await store.journalEvents(ids: eventIds).filter { $0.behaviourId == "mood" }
         try await store.deleteJournalEvents(ids: eventIds)
+        for event in moods { try await mirrorMood(store: store, day: event.day, id: "mood", scale: nil) }
     }
 
     /// Confirms every suggestion on the page as it stands ("All correct"). Feelings are never suggested.

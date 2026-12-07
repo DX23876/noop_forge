@@ -1072,7 +1072,7 @@ extension AICoachEngine {
     /// The journal's entries are local settings, not provider context: the wearer's active habits by key and by
     /// name in the app's language and English, plus the keys the caller read from the store.
     static func knownJournalQuestions(_ imported: [String]) -> [String] {
-        let language = Repository.journalLanguageTag
+        let language = JournalLanguage.tag
         let habits = JournalBook.latestHabits.flatMap { key in
             [key, JournalAnswers.label(forStored: key, languageTag: language), JournalAnswers.label(forStored: key, languageTag: "en")]
         }

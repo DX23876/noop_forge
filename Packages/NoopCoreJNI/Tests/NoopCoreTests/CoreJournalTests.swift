@@ -55,6 +55,21 @@ final class CoreJournalTests: XCTestCase {
         XCTAssertTrue(hints.allSatisfy { $0["kind"] is String })
     }
 
+    func testCleanupAndAssistantGoThroughTheCoreChecks() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let prompt = try await dict("journal.cleanupPrompt", ["wordings": ["Walked the dog?"], "lang": "en"], reader)
+        XCTAssertTrue((prompt["user"] as? String)?.contains("1. Walked the dog?") == true)
+        let parsed = try await list("journal.cleanupParse", ["reply": "MAP 1 outdoors", "wordings": ["Walked the dog?"]], reader)
+        XCTAssertEqual(parsed.first?["behaviourId"] as? String, "outdoors")
+        let applied = try await dict("journal.cleanupApply", ["suggestions": parsed], reader)
+        XCTAssertEqual(applied["count"] as? Int, 1)
+        let bad = try await dict("journal.cleanupParse", ["reply": "Looks fine", "wordings": ["Walked the dog?"]], reader)
+        XCTAssertEqual(bad["error"] as? String, "invalid")
+        let entry = try await dict("journal.assistantParse", ["reply": "CATALOGUE sauna"], reader)
+        XCTAssertEqual(entry["catalogue"] as? String, "sauna")
+    }
+
     func testAdoptionRunsOnceFromTheAndroidPreferences() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

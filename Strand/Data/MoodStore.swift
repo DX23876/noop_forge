@@ -1,5 +1,6 @@
 import Foundation
 import WhoopStore
+import StrandCore
 
 // MARK: - MoodStore
 //
@@ -39,8 +40,8 @@ extension Repository {
     func saveMood(day: String, value: Int) async {
         guard MoodStore.scale.contains(value),
               let store = await storeHandle() else { return }
-        _ = try? await store.upsertMetricSeries(
-            [MetricPoint(day: day, key: MoodStore.moodKey, value: Double(value))],
-            deviceId: MoodStore.moodDeviceId)
+        // The journal's day check is the one place a mood is stored; it keeps the `noop-mood` series in step.
+        try? await JournalBook.answer(store: store, day: day, id: "mood", answer: true, scale: value)
+        JournalReminder.noteLogged(day: day)
     }
 }

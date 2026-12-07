@@ -215,6 +215,14 @@ final class CoreCoachData: CoachDataReading {
         HydrationGoal.dailyGoalML(sex: profileSex, effort: days.first { $0.day == StoreReader.localDayKey(now) }?.strain)
     }
     func journalEntries(days: Int) async -> [JournalEntry] { await goals.goalJournalEntries(days: days) }
+    func journalBookEntries() async -> [JournalBook.Entry] {
+        await JournalBook.entries(reader: reader, today: StoreReader.localDayKey(now), languageTag: JournalLanguage.tag)
+    }
+    func coachJournalEntries(days: Int) async -> [JournalEntry] {
+        let coach = JournalAnswers.coachEntries(await journalEntries(days: days), entries: await journalBookEntries())
+        CoachSensitiveJournalPolicy.setPrivateLabels(coach.privateNames)
+        return coach.entries
+    }
     /// A weigh-in the coach logs, into the core's weight lane as Body logs one (`CoreBody.logWeight`).
     func logWeight(kg: Double, at: Date, note: String?, source: WeightSource) async -> BodyWeightRow? {
         await CoreBody.weighIn(store: reader.store, kg: kg, at: at, note: note, source: source.storageToken)

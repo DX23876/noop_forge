@@ -16,6 +16,8 @@ enum CoreJournal {
     struct StackWire: Decodable { var stack: JournalStack }
     struct OwnWire: Decodable { var own: JournalBook.OwnEntry }
     struct HealthWire: Decodable { var samples: [JournalSources.HealthSample]? }
+    struct CleanupWire: Decodable { var suggestions: [JournalCleanup.Suggestion] }
+    struct AssistantWire: Encodable { var own: JournalBook.OwnEntry?; var catalogue: String? }
 
     static func run(_ op: String, args: [String: Any], json: String, reader: StoreReader) async -> String {
         let store = reader.store
@@ -134,6 +136,37 @@ enum CoreJournal {
             else { return #"{"error":"write"}"# }
             return CoreRead.json(["events": report.events, "decisions": report.decisions, "settings": report.settings,
                                   "skipped": report.skipped ? 1 : 0])
+        case "journal.cleanupPrompt":
+            // The coach's tidy-up, the same words the iPhone sends: the unknown wordings unless the caller names them.
+            var wordings = args["wordings"] as? [String] ?? []
+            if wordings.isEmpty {
+                wordings = JournalBook.unsorted(await JournalObservations.read(reader: reader, from: "2000-01-01", to: today))
+                    .map(\.wording)
+            }
+            return CoreRead.json(["system": JournalCleanup.system,
+                                  "user": JournalCleanup.prompt(wordings: wordings, languageTag: lang)].merging(
+                                    ["wordings": wordings.joined(separator: "\n")], uniquingKeysWith: { a, _ in a }))
+        case "journal.cleanupParse":
+            guard let reply = string("reply"), let wordings = args["wordings"] as? [String] else { return #"{"error":"args"}"# }
+            guard let suggestions = JournalCleanup.parse(reply, wordings: wordings, languageTag: lang) else {
+                return #"{"error":"invalid"}"#
+            }
+            return CoreRead.json(suggestions)
+        case "journal.cleanupApply":
+            guard let wire = try? JSONDecoder().decode(CleanupWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
+            guard let count = try? await JournalCleanup.apply(store: store, suggestions: wire.suggestions, languageTag: lang)
+            else { return #"{"error":"write"}"# }
+            return CoreRead.json(["count": count])
+        case "journal.assistantPrompt":
+            guard let sentence = string("sentence") else { return #"{"error":"args"}"# }
+            return CoreRead.json(["system": JournalCleanup.assistantSystem,
+                                  "user": JournalCleanup.assistantPrompt(sentence, languageTag: lang)])
+        case "journal.assistantParse":
+            switch JournalCleanup.parseAssistant(string("reply") ?? "") {
+            case .own(let own): return CoreRead.json(AssistantWire(own: own, catalogue: nil))
+            case .catalogue(let id): return CoreRead.json(AssistantWire(own: nil, catalogue: id))
+            case nil: return #"{"error":"invalid"}"#
+            }
         default:
             return #"{"error":"unknownOp"}"#
         }

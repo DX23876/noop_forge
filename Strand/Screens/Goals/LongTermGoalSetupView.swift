@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import WhoopStore
 import StrandDesign
 import StrandAnalytics

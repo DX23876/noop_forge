@@ -107,6 +107,21 @@ final class JournalBookTests: XCTestCase {
         XCTAssertEqual(resolver.resolve("Walked the dog?"), .behaviour("outdoors", nil))
     }
 
+    func testTheMoodRatingKeepsTheMoodSeriesInStep() async throws {
+        let store = try await WhoopStore.inMemory()
+        let d = "2026-12-07"
+        try await JournalBook.answer(store: store, day: d, id: "mood", answer: true, scale: 4)
+        var series = try await store.metricSeries(deviceId: "noop-mood", key: "mood", from: d, to: d)
+        XCTAssertEqual(series.map(\.value), [4])
+        try await JournalBook.answer(store: store, day: d, id: "mood", answer: true, scale: 2)
+        series = try await store.metricSeries(deviceId: "noop-mood", key: "mood", from: d, to: d)
+        XCTAssertEqual(series.map(\.value), [2])
+        let ids = try await store.journalEvents(from: d, to: d, behaviourId: "mood").map(\.id)
+        try await JournalBook.remove(store: store, eventIds: ids)
+        series = try await store.metricSeries(deviceId: "noop-mood", key: "mood", from: d, to: d)
+        XCTAssertTrue(series.isEmpty)
+    }
+
     func testAnswersByNameResolveFeelingsAndOwnEntries() async throws {
         let store = try await WhoopStore.inMemory()
         let d = "2026-12-07"

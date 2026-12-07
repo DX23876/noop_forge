@@ -68,6 +68,10 @@ protocol CoachDataReading: AnyObject {
     func hydrationHistory(days: Int, now: Date) async -> [(day: String, value: Double)]
     func hydrationGoalML(profileSex: String) -> Int
     func journalEntries(days: Int) async -> [JournalEntry]
+    /// The journal for the coach: English names, private entries registered with the sensitivity policy.
+    func coachJournalEntries(days: Int) async -> [JournalEntry]
+    /// The journal's entries as the wearer has them, named in the app's language.
+    func journalBookEntries() async -> [JournalBook.Entry]
     func logWeight(kg: Double, at: Date, note: String?, source: WeightSource) async -> BodyWeightRow?
 
     /// The wearer's profile as the coach reads it (Apple's `ProfileStore`, Android's preferences).
@@ -122,6 +126,7 @@ extension CoachDataReading {
         await hydrationHistory(days: days, now: Date())
     }
     func journalEntries() async -> [JournalEntry] { await journalEntries(days: 4000) }
+    func coachJournalEntries() async -> [JournalEntry] { await coachJournalEntries(days: 4000) }
     @discardableResult
     func logWeight(kg: Double, at: Date = Date()) async -> BodyWeightRow? {
         await logWeight(kg: kg, at: at, note: nil, source: .manual)

@@ -210,6 +210,16 @@ extension WhoopStore {
         }
     }
 
+    /// The events with these ids, in no particular order.
+    public func journalEvents(ids: [String]) async throws -> [JournalEvent] {
+        guard !ids.isEmpty else { return [] }
+        return try syncRead { db in
+            let marks = Array(repeating: "?", count: ids.count).joined(separator: ",")
+            return try Row.fetchAll(db, sql: "SELECT * FROM journalEvent WHERE id IN (\(marks))",
+                                    arguments: StatementArguments(ids)).map(Self.journalEvent)
+        }
+    }
+
     /// Writes events. A row with the same id is replaced; a row whose `(source, externalId)` is already stored
     /// under another id updates that row and keeps its id and creation time, so a source read twice never
     /// duplicates.

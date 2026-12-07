@@ -3091,7 +3091,7 @@ final class Repository: ObservableObject {
     }
 
     /// The app's language for journal names.
-    nonisolated static var journalLanguageTag: String { Bundle.main.preferredLocalizations.first ?? "en" }
+    nonisolated static var journalLanguageTag: String { JournalLanguage.tag }
 
     /// The shown name of a journal key (a behaviour id, a feeling end, an own entry or an unsorted wording).
     func journalName(_ key: String) async -> String {
@@ -3104,30 +3104,18 @@ final class Repository: ObservableObject {
     /// words whatever the app's language. Entries the wearer keeps private from the coach (mood and medication
     /// by default) are registered with `CoachSensitiveJournalPolicy`, which every coach path already asks.
     func coachJournalEntries(days: Int = 4000) async -> [JournalEntry] {
-        let rows = await journalEntries(days: days)
-        let entries = await journalBookEntries()
-        let byId = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let settings = Dictionary(entries.map { ($0.id, JournalBehaviourSetting(id: $0.id, nameOverride: $0.custom ? $0.name : nil, active: true, updatedTs: 0)) },
-                                  uniquingKeysWith: { a, _ in a })
-        var privateNames = Set<String>()
-        let named = rows.map { row -> JournalEntry in
-            let name = JournalAnswers.displayName(row.question, languageTag: "en", settings: settings)
-            let base = row.question.split(separator: ".").first.map(String.init) ?? row.question
-            if byId[row.question]?.coachPrivate == true || byId[base]?.coachPrivate == true { privateNames.insert(name) }
-            return JournalEntry(day: row.day, question: name, answeredYes: row.answeredYes, notes: row.notes,
-                                numericValue: row.numericValue)
-        }
-        CoachSensitiveJournalPolicy.setPrivateLabels(privateNames)
-        return named
+        let coach = JournalAnswers.coachEntries(await journalEntries(days: days), entries: await journalBookEntries())
+        CoachSensitiveJournalPolicy.setPrivateLabels(coach.privateNames)
+        return coach.entries
     }
 
-    /// The journal's entries as the wearer has them, named in the app's language.
     /// What a habit goal can count: the journal's active entries, not a feeling and not derived, by name.
     func journalHabitChoices() async -> [JournalBook.Entry] {
         await journalBookEntries().filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
+    /// The journal's entries as the wearer has them, named in the app's language.
     func journalBookEntries() async -> [JournalBook.Entry] {
         guard let store = await ensureStore() else { return [] }
         return await JournalBook.entries(reader: storeReader(store), today: Self.localDayKey(Date()),

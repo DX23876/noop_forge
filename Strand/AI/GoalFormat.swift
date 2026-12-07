@@ -185,6 +185,6 @@ enum GoalFormat {
 /// Journal keys are canonical strings; their display name may have been renamed in the catalog.
 enum JournalLabel {
     static func display(_ canonical: String) -> String {
-        JournalAnswers.label(forStored: canonical, languageTag: Repository.journalLanguageTag)
+        JournalAnswers.label(forStored: canonical, languageTag: JournalLanguage.tag)
     }
 }
