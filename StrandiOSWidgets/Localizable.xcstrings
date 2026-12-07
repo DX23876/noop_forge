@@ -122,55 +122,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort, Rest"
+            "value" : "Recovery, Strain, Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge、Effort、Rest"
+            "value" : "Recovery、Strain、Sleep"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge、Effort、Rest"
+            "value" : "Recovery、Strain、Sleep"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery · Strain · Sleep"
           }
         }
       }
@@ -238,55 +244,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort und Rest im neuen Design, mit der letzten Zeile des Coachs."
+            "value" : "Recovery, Strain und Sleep im neuen Design, mit der letzten Zeile des Coachs."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort y Rest con el nuevo diseño y la última frase del coach."
+            "value" : "Recovery, Strain y Sleep con el nuevo diseño y la última frase del coach."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort et Rest dans le nouveau design, avec la dernière phrase du coach."
+            "value" : "Recovery, Strain et Sleep dans le nouveau design, avec la dernière phrase du coach."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort e Rest nel nuovo design, con l'ultima frase del coach."
+            "value" : "Recovery, Strain e Sleep nel nuovo design, con l'ultima frase del coach."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort i Rest w nowym wyglądzie, z ostatnim zdaniem coacha."
+            "value" : "Recovery, Strain i Sleep w nowym wyglądzie, z ostatnim zdaniem coacha."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort e Rest no novo design, com a última frase do coach."
+            "value" : "Recovery, Strain e Sleep no novo design, com a última frase do coach."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort и Rest в новом дизайне с последней фразой коуча."
+            "value" : "Recovery, Strain и Sleep в новом дизайне с последней фразой коуча."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新设计中的 Charge、Effort 和 Rest，附教练的最新一句话。"
+            "value" : "新设计中的 Recovery、Strain 和 Sleep，附教练的最新一句话。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新設計中的 Charge、Effort 和 Rest，附教練的最新一句話。"
+            "value" : "新設計中的 Recovery、Strain 和 Sleep，附教練的最新一句話。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery, Strain and Sleep in the new design, with the coach's latest line."
           }
         }
       }
@@ -827,49 +839,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga, Esfuerzo y Descanso como anillos, más frecuencia cardíaca en vivo y batería de la pulsera de un vistazo."
+            "value" : "Recovery, Strain y Sleep como anillos, más frecuencia cardíaca en vivo y batería de la pulsera de un vistazo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort et Repos en anneaux, avec la fréquence cardiaque en direct et la batterie du bracelet en un coup d'œil."
+            "value" : "Recovery, Strain et Sleep en anneaux, avec la fréquence cardiaque en direct et la batterie du bracelet en un coup d'œil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica, Sforzo e Riposo come anelli, più frequenza cardiaca in diretta e batteria della fascia a colpo d'occhio."
+            "value" : "Recovery, Strain e Sleep come anelli, più frequenza cardiaca in diretta e batteria della fascia a colpo d'occhio."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia, Wysiłek i Odpoczynek jako pierścienie oraz tętno na żywo i bateria opaski w skrócie."
+            "value" : "Recovery, Strain i Sleep jako pierścienie oraz tętno na żywo i bateria opaski w skrócie."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga, Esforço e Descanso em anéis, mais frequência cardíaca em direto e bateria da pulseira num relance."
+            "value" : "Recovery, Strain e Sleep em anéis, mais frequência cardíaca em direto e bateria da pulseira num relance."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд, Усилие и Отдых в виде колец, а также пульс в реальном времени и заряд браслета с одного взгляда."
+            "value" : "Recovery, Strain и Sleep в виде колец, а также пульс в реальном времени и заряд браслета с одного взгляда."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以圆环显示能量、消耗和休息，并一眼看到实时心率和手环电量。"
+            "value" : "以圆环显示Recovery、Strain和Sleep，并一眼看到实时心率和手环电量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以圓環顯示能量、消耗和休息，並一眼看到即時心率和手環電量。"
+            "value" : "以圓環顯示Recovery、Strain和Sleep，並一眼看到即時心率和手環電量。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery, Strain and Sleep as score rings, plus live HR and strap battery at a glance."
           }
         }
       }
@@ -879,55 +897,61 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort und Rest als drei Ringe, genau wie unter Heute."
+            "value" : "Recovery, Strain und Sleep als drei Ringe, genau wie unter Heute."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort y Rest como tres anillos, igual que en Hoy."
+            "value" : "Recovery, Strain y Sleep como tres anillos, igual que en Hoy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Effort et Repos sous forme de trois anneaux, comme dans Aujourd'hui."
+            "value" : "Recovery, Strain et Sleep sous forme de trois anneaux, comme dans Aujourd'hui."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Fatica e Riposo come tre anelli, proprio come Oggi."
+            "value" : "Recovery, Fatica e Sleep come tre anelli, proprio come Oggi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poziom energii, Wysiłek i Odpoczynek jako trzy pierścienie, tak jak w Dziś."
+            "value" : "Poziom energii, Strain i Sleep jako trzy pierścienie, tak jak w Dziś."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Esforço e Descanso como três anéis, assim como hoje."
+            "value" : "Recovery, Strain e Sleep como três anéis, assim como hoje."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge, Усилие и отдых в виде трех колец, как и сегодня."
+            "value" : "Recovery, Strain и отдых в виде трех колец, как и сегодня."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量、消耗和休息三个圆环，与“今天”页面一致。"
+            "value" : "Recovery、Strain和Sleep三个圆环，与“今天”页面一致。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量、消耗和休息三個圓環，與「今天」頁面一致。"
+            "value" : "Recovery、Strain和Sleep三個圓環，與「今天」頁面一致。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery, Strain and Sleep as three rings, just like Today."
           }
         }
       }
@@ -3387,55 +3411,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest"
+            "value" : "Sleep"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descanso"
+            "value" : "Sleep"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repos"
+            "value" : "Sleep"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riposo"
+            "value" : "Sleep"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpoczynek"
+            "value" : "Sleep"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descanso"
+            "value" : "Sleep"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отдых"
+            "value" : "Sleep"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息"
+            "value" : "Sleep"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "休息"
+            "value" : "Sleep"
           }
         }
       }
@@ -6319,55 +6343,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga"
+            "value" : "Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge"
+            "value" : "Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carica"
+            "value" : "Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Energia"
+            "value" : "Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carga"
+            "value" : "Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд"
+            "value" : "Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量"
+            "value" : "Recovery"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量"
+            "value" : "Recovery"
           }
         }
       }
@@ -6383,49 +6407,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semana de Carga"
+            "value" : "Semana de Recovery"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semaine de Charge"
+            "value" : "Semaine de Recovery"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settimana di Carica"
+            "value" : "Settimana di Recovery"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tydzień Energii"
+            "value" : "Tydzień Recovery"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semana de Carga"
+            "value" : "Semana de Recovery"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неделя Заряда"
+            "value" : "Неделя Recovery"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量周"
+            "value" : "Recovery周"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能量週"
+            "value" : "Recovery週"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery week"
           }
         }
       }
@@ -6563,55 +6593,55 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort"
+            "value" : "Strain"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esfuerzo"
+            "value" : "Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Effort"
+            "value" : "Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sforzo"
+            "value" : "Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wysiłek"
+            "value" : "Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esforço"
+            "value" : "Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усилие"
+            "value" : "Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "Strain"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗"
+            "value" : "Strain"
           }
         }
       }
@@ -6627,49 +6657,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semana de Esfuerzo"
+            "value" : "Semana de Strain"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semaine d'Effort"
+            "value" : "Semaine d'Strain"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settimana di Sforzo"
+            "value" : "Settimana di Strain"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tydzień Wysiłku"
+            "value" : "Tydzień Strain"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Semana de Esforço"
+            "value" : "Semana de Strain"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Неделя Усилия"
+            "value" : "Неделя Strain"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗周"
+            "value" : "Strain周"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "消耗週"
+            "value" : "Strain週"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain week"
           }
         }
       }
@@ -7558,15 +7594,60 @@
     },
     "Skip" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Überspringen" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Omitir" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Passer" } },
-        "it" : { "stringUnit" : { "state" : "translated", "value" : "Salta" } },
-        "pl" : { "stringUnit" : { "state" : "translated", "value" : "Pomiń" } },
-        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Pular" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跳过" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "跳過" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳過"
+          }
+        }
       }
     },
     "Sleep" : {
@@ -7824,49 +7905,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Carga de hoy y los últimos siete días de un vistazo."
+            "value" : "La Recovery de hoy y los últimos siete días de un vistazo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Charge d'aujourd'hui et les sept derniers jours en un coup d'œil."
+            "value" : "La Recovery d'aujourd'hui et les sept derniers jours en un coup d'œil."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Carica di oggi e gli ultimi sette giorni a colpo d'occhio."
+            "value" : "La Recovery di oggi e gli ultimi sette giorni a colpo d'occhio."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiejsza Energia i ostatnie siedem dni na rzut oka."
+            "value" : "Dzisiejsza Recovery i ostatnie siedem dni na rzut oka."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Carga de hoje e os últimos sete dias num relance."
+            "value" : "A Recovery de hoje e os últimos sete dias num relance."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заряд сегодня и последние семь дней одним взглядом."
+            "value" : "Recovery сегодня и последние семь дней одним взглядом."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日能量与过去七天一目了然。"
+            "value" : "今日Recovery与过去七天一目了然。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日能量與過去七天一目了然。"
+            "value" : "今日Recovery與過去七天一目了然。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Recovery and the last seven days at a glance."
           }
         }
       }
@@ -7882,49 +7969,55 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Esfuerzo de hoy y la carga de los últimos siete días."
+            "value" : "El Strain de hoy y la carga de los últimos siete días."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'Effort d'aujourd'hui et la charge des sept derniers jours."
+            "value" : "L'Strain d'aujourd'hui et la charge des sept derniers jours."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo Sforzo di oggi e il carico degli ultimi sette giorni."
+            "value" : "Lo Strain di oggi e il carico degli ultimi sette giorni."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dzisiejszy Wysiłek i obciążenie z ostatnich siedmiu dni."
+            "value" : "Dzisiejszy Strain i obciążenie z ostatnich siedmiu dni."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Esforço de hoje e a carga dos últimos sete dias."
+            "value" : "O Strain de hoje e a carga dos últimos sete dias."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усилие сегодня и нагрузка за последние семь дней."
+            "value" : "Strain сегодня и нагрузка за последние семь дней."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日消耗与过去七天的负荷。"
+            "value" : "今日Strain与过去七天的负荷。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今日消耗與過去七天的負荷。"
+            "value" : "今日Strain與過去七天的負荷。"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Strain and the load of the last seven days."
           }
         }
       }

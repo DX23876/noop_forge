@@ -937,9 +937,9 @@ struct StrengthWorkoutSummaryView: View {
     @State private var zoneMinutes: [Double]?
     @State private var loadedPhysiology = false
     @State private var titleSaveTask: Task<Void, Never>?
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     private enum TargetUpdateState { case offered, saving, saved, failed }
@@ -1486,9 +1486,9 @@ struct NativeWorkoutLoggerView: View {
     @AppStorage(TrainingPreferences.mediaPresentationKey) private var mediaPresentationRaw = TrainingMediaPresentation.large.rawValue
     @AppStorage(TrainingPreferences.hapticsKey) private var hapticsEnabled = true
     @AppStorage(TrainingPreferences.strapDoubleTapKey) private var strapDoubleTapLogsSet = true
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
     #if os(macOS)
     @State private var macActivity: NSObjectProtocol?
@@ -1599,7 +1599,7 @@ struct NativeWorkoutLoggerView: View {
                         // as an ordinary nav-bar action next to "Back" and the "..." menu.
                         Button("Finish") { requestFinish() }
                             .fontWeight(.semibold)
-                            .tint(StrandPalette.chargeColor)
+                            .tint(doneTint)
                     }
                 }
             }
@@ -1794,6 +1794,69 @@ struct NativeWorkoutLoggerView: View {
     // MARK: New design: the list of exercises
 
     /// The exercise being logged stays open, with a superset partner beside it.
+    /// Why today's target is what it is, and the plates for the next set, as plain lines under the title.
+    @ViewBuilder private func forgeGuidance(_ exercise: NativeWorkoutExercise, definition: TrainingExercise?) -> some View {
+        let reason = exercise.progressionReason.flatMap { reason in
+            ProgressionReasonText.text(reason).map { (text: $0, symbol: ProgressionReasonText.symbol(reason)) }
+        }
+        let plates = plateLine(exercise, definition: definition)
+        if reason != nil || plates != nil {
+            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                if let reason {
+                    Label {
+                        Text(reason.text).foregroundStyle(StrandPalette.textPrimary)
+                    } icon: {
+                        Image(systemName: reason.symbol).foregroundStyle(StrandPalette.forgeTrainingAccent)
+                    }
+                }
+                if let plates {
+                    Label {
+                        Text(plates).foregroundStyle(StrandPalette.textSecondary)
+                    } icon: {
+                        Image(systemName: "circle.circle").foregroundStyle(StrandPalette.textSecondary)
+                    }
+                }
+            }
+            .font(StrandFont.caption.weight(.medium).monospacedDigit())
+        }
+    }
+
+    /// "Per side: 20 + 20 + 2.5 kg" for the next open set of a barbell exercise; nil for any other.
+    private func plateLine(_ exercise: NativeWorkoutExercise, definition: TrainingExercise?) -> String? {
+        let equipment = (exercise.equipmentSnapshot?.equipmentIds ?? definition?.equipmentIds ?? [])
+            .map(TrainingDisplayNames.canonicalEquipment)
+        guard equipment.contains("barbell") || exercise.equipmentSnapshot?.barWeightKg != nil,
+              let kg = exercise.sets.first(where: { !$0.isCompleted })?.weightKg,
+              let plates = TrainingPreferences.platesPerSide(totalKg: kg, barKg: exercise.equipmentSnapshot?.barWeightKg)
+        else { return nil }
+        let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...2))
+        let list = plates.map { TrainingPreferences.displayWeight($0, unit: weightUnit).formatted(style) }
+            .joined(separator: " + ")
+        return String(localized: "Per side: \(list) \(weightUnit.symbol)")
+    }
+
+    /// A finished working set that beats every earlier set of the exercise on estimated 1RM, this
+    /// session's earlier sets included, so only the set that raised the bar says so.
+    private func isRecordSet(_ exerciseIndex: Int, _ setIndex: Int) -> Bool {
+        guard model.draft.exercises.indices.contains(exerciseIndex) else { return false }
+        let exercise = model.draft.exercises[exerciseIndex]
+        guard exercise.sets.indices.contains(setIndex) else { return false }
+        let set = exercise.sets[setIndex]
+        guard set.isCompleted, set.phase == .work else { return false }
+        func reps(_ s: NativeWorkoutSet) -> Int? {
+            s.reps ?? s.leftReps.flatMap { left in s.rightReps.map { min(left, $0) } }
+        }
+        var earlier: [(weightKg: Double?, reps: Int?)] = performance.entries(for: exercise.exerciseId)
+            .flatMap(\.workingSets).map { ($0.weightKg, $0.completedReps) }
+        earlier += exercise.sets.prefix(setIndex).filter { $0.isCompleted && $0.phase == .work }
+            .map { ($0.weightKg, reps($0)) }
+        return LiftMetrics.isEstimatedRecord(weightKg: set.weightKg, reps: reps(set), earlier: earlier)
+    }
+
+    /// A finished set, a finished exercise and the progression hint: Training's orange in the new design,
+    /// where green belongs to Charge; the shipped design keeps its green.
+    private var doneTint: Color { forgeSkin ? StrandPalette.forgeTrainingAccent : StrandPalette.chargeColor }
+
     private func isCurrentExercise(_ exercise: NativeWorkoutExercise) -> Bool {
         guard let id = nextExerciseId else { return false }
         if exercise.id == id { return true }
@@ -1872,7 +1935,7 @@ struct NativeWorkoutLoggerView: View {
                 Spacer(minLength: NoopMetrics.space2)
                 if done {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.title3).foregroundStyle(StrandPalette.chargeColor)
+                        .font(.title3).foregroundStyle(doneTint)
                 } else if started {
                     Text("\(exercise.sets.filter(\.isCompleted).count)/\(exercise.sets.count)")
                         .font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
@@ -2160,6 +2223,7 @@ struct NativeWorkoutLoggerView: View {
                 if let note = exercise.note {
                     Text(note).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary).lineLimit(2)
                 }
+                if forgeSkin { forgeGuidance(exercise, definition: definition) }
                 exerciseChips(exercise, title: definition?.title ?? exercise.exerciseId)
                 setTable(exerciseIndex, exercise,
                          mode: TrainingSetColumns.effectiveMode(definition?.mode ?? .weightReps,
@@ -2217,7 +2281,7 @@ struct NativeWorkoutLoggerView: View {
                     }
                 } else {
                     Label("Complete", systemImage: "checkmark.circle.fill")
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.chargeColor)
+                        .font(StrandFont.caption).foregroundStyle(doneTint)
                 }
                 setCountButtons(exercise)
             }
@@ -2478,6 +2542,12 @@ struct NativeWorkoutLoggerView: View {
                         trailingSetControls(exerciseIndex, setIndex, set, isNextSet: isNextSet)
                     }
                 }
+            }
+            if forgeSkin, isRecordSet(exerciseIndex, setIndex) {
+                Label("Record", systemImage: "trophy.fill")
+                    .font(StrandFont.caption.weight(.semibold))
+                    .foregroundStyle(StrandPalette.forgeTrainingAccent)
+                    .padding(.leading, SetColumns.set + SetColumns.spacing)
             }
         }
         .padding(.vertical, NoopMetrics.space1)
@@ -2958,11 +3028,12 @@ struct NativeWorkoutLoggerView: View {
                     chipLabel(String(localized: "Note"), symbol: "square.and.pencil")
                 }
                 .buttonStyle(.plain)
-                if let reason = exercise.progressionReason, let short = ProgressionReasonText.short(reason),
+                // The new design says the reason in a line of its own above the chips.
+                if !forgeSkin, let reason = exercise.progressionReason, let short = ProgressionReasonText.short(reason),
                    let text = ProgressionReasonText.text(reason) {
                     // The short word fits the row; the sentence behind it opens on a tap.
                     Menu { Text(text) } label: {
-                        chipLabel(short, symbol: ProgressionReasonText.symbol(reason), tint: StrandPalette.chargeColor)
+                        chipLabel(short, symbol: ProgressionReasonText.symbol(reason), tint: doneTint)
                     }
                     .menuStyle(.button)
                     .buttonStyle(.plain)
@@ -3302,12 +3373,12 @@ private struct ForgeSetCheck: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         ZStack {
-            shape.fill(completed ? StrandPalette.chargeColor : isNext ? Color.clear : StrandPalette.surfaceInset)
-            if isNext, !completed { shape.strokeBorder(StrandPalette.chargeColor, lineWidth: 2) }
+            shape.fill(completed ? StrandPalette.forgeTrainingAccent : isNext ? Color.clear : StrandPalette.surfaceInset)
+            if isNext, !completed { shape.strokeBorder(StrandPalette.forgeTrainingAccent, lineWidth: 2) }
             if completed {
                 Image(systemName: "checkmark")
                     .font(StrandFont.subhead.weight(.bold))
-                    .foregroundStyle(StrandPalette.forgeOnAccent)
+                    .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
             }
         }
         .frame(width: 28, height: 28)
@@ -3322,9 +3393,9 @@ private struct TrainingExerciseHistorySheet: View {
     let mode: TrainingMeasurementMode
     let unilateral: Bool
     let entries: [TrainingPerformanceHistory.Entry]
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {
@@ -3571,7 +3642,7 @@ private struct TrainingPlateCalculatorView: View {
     @AppStorage("training.plateCalculator.available") private var availableRaw = "25,20,15,10,5,2.5,1.25"
     @AppStorage("training.plateCalculator.profiles") private var profilesRaw = "[]"
     @AppStorage("training.plateCalculator.selectedProfile") private var selectedProfileId = ""
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     @AppStorage("training.plateCalculator.barLbKg") private var imperialBarKg = 45 / UnitFormatter.poundsPerKilogram
     @AppStorage(TrainingPreferences.imperialPlatePairsKey) private var imperialAvailableRaw = TrainingPreferences.defaultImperialPlatePairsKg
     @AppStorage("training.plateCalculator.profilesLb") private var imperialProfilesRaw = "[]"
@@ -3579,7 +3650,7 @@ private struct TrainingPlateCalculatorView: View {
     @State private var profileName = ""
 
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
     private var activeBarKg: Double { weightUnit == .pounds ? imperialBarKg : barKg }
     private var activeAvailableRaw: String {
@@ -3910,9 +3981,9 @@ private struct RoutineEditorView: View {
         TrainingPreferences.defaultRestSeconds
     @AppStorage(TrainingPreferences.warmupRestKey) private var warmupRest =
         TrainingPreferences.defaultWarmupRestSeconds
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {
@@ -4207,9 +4278,9 @@ private struct TrainingRoutinePreviewView: View {
 private struct RoutineExerciseEditor: View {
     @Binding var entry: RoutineExercise
     let exercise: TrainingExercise?
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {
@@ -4264,9 +4335,9 @@ private struct RoutineSetEditor: View {
     @Binding var set: RoutineSetPlan
     let mode: TrainingMeasurementMode
     let number: Int
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     var body: some View {

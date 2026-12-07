@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,11 +72,37 @@ private fun Classic(content: @Composable () -> Unit) {
 /** The newest day carrying [pick], today first, as Today's per-field carry reads it. */
 private fun latest(days: List<DailyMetric>, pick: (DailyMetric) -> Any?): DailyMetric? = days.lastOrNull { pick(it) != null }
 
+/**
+ * Opens a session on its own sheet, with the same actions the Workouts page offers (edit, copy, remove). The sheets
+ * belong to the composable that asked.
+ */
 @Composable
-internal fun TodayWorkoutsForge(viewModel: AppViewModel, compact: TileSize? = null) {
+internal fun rememberWorkoutOpener(viewModel: AppViewModel): (com.noop.data.WorkoutRow) -> Unit {
+    var detail by remember { mutableStateOf<com.noop.data.WorkoutRow?>(null) }
+    var editing by remember { mutableStateOf<Pair<com.noop.data.WorkoutRow, Boolean>?>(null) }
+    detail?.let { row ->
+        com.noop.ui.WorkoutDetailSheet(vm = viewModel, row = row, onDismiss = { detail = null }, actions = {
+            ForgeWorkoutActions(viewModel, row, onEdit = { r, copy -> detail = null; editing = r to copy },
+                                onRemoved = { detail = null })
+        })
+    }
+    editing?.let { (row, copy) ->
+        com.noop.ui.ManualWorkoutDialog(editing = row, isCopy = copy, onDismiss = { editing = null }, onSave = { saved, replacing ->
+            viewModel.saveManualWorkout(saved, if (copy) null else replacing)
+            editing = null
+        })
+    }
+    return { detail = it }
+}
+
+@Composable
+internal fun TodayWorkoutsForge(viewModel: AppViewModel, compact: TileSize? = null, onOpenAll: () -> Unit = {}) {
+    val openWorkout = rememberWorkoutOpener(viewModel)
+    // The session's own page, or the list before there is one, as iOS's `ForgeLastWorkoutWidget`.
+    val open: (com.noop.data.WorkoutRow?) -> Unit = { row -> if (row != null) openWorkout(row) else onOpenAll() }
     val workouts by viewModel.workouts.collectAsState()
-    if (compact != null) { LatestWorkoutTile(workouts, compact); return }
-    if (ForgeDesign.preview) { LatestWorkoutCard(workouts); return }
+    if (compact != null) { LatestWorkoutTile(workouts, compact, open); return }
+    if (ForgeDesign.preview) { LatestWorkoutCard(workouts, open); return }
     Classic {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             com.noop.ui.TodayWorkoutsSection(workouts) { }
@@ -200,12 +229,14 @@ internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
     val o = output ?: return
     val newDesign = ForgeDesign.preview
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // The new design heads it as iOS's section: the title in sentence case, bold.
-            if (newDesign) Text(stringResource(R.string.forge_tl_title), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold),
-                                color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
-            else Text(stringResource(R.string.forge_tl_title).uppercase(), style = Forge.type.overline,
-                      color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
+        val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+        // The new design heads it as the other Today tiles (iOS `ForgeTileHeader`): its mark in the training colour,
+        // the name, the chevron that opens the page.
+        if (newDesign) Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenAll).padding(horizontal = 4.dp)) {
+            ForgeTileHeader(stringResource(R.string.forge_tl_title), Icons.Rounded.BarChart, accent)
+        } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.forge_tl_title).uppercase(), style = Forge.type.overline,
+                 color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.forge_momentum_all), style = Forge.type.caption, color = Forge.colors.accent,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAll))
         }
@@ -213,7 +244,7 @@ internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
         // left out; with neither, one quiet sentence says what fills the card.
         if (newDesign && o.strength.possibleCount == 0 && o.cardio.possibleCount == 0) {
             ForgeCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.forge_tl_empty_today), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                ForgeTileEmpty(Icons.Rounded.BarChart, stringResource(R.string.forge_tl_empty_today), accent)
             }
         } else HeroLanes(o)
     }
@@ -240,14 +271,15 @@ internal fun ForgeLiveSessionCover(viewModel: AppViewModel, onClose: () -> Unit)
  * pick as the full card, so the two forms cannot name different sessions.
  */
 @Composable
-private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact: TileSize) {
+private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact: TileSize,
+                              onOpen: (com.noop.data.WorkoutRow?) -> Unit) {
     val now = System.currentTimeMillis() / 1000
     val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
     val minutes = row?.let { ((it.durationS ?: (it.endTs - it.startTs).coerceAtLeast(0).toDouble()) / 60) }
     ForgeCardTile(Icons.Rounded.DirectionsRun, stringResource(R.string.forge_lw_title),
                   minutes?.let { TodayTimeline.hoursMinutes(it) }, "",
                   if (compact == TileSize.Medium) row?.let { com.noop.ui.WorkoutEditing.localizedSport(it.sport) } else null,
-                  Forge.colors.effort) { }
+                  Forge.colors.effort) { onOpen(row) }
 }
 
 /**
@@ -256,20 +288,17 @@ private fun LatestWorkoutTile(workouts: List<com.noop.data.WorkoutRow>, compact:
  * line saying where workouts come from.
  */
 @Composable
-private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>) {
+private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, onOpen: (com.noop.data.WorkoutRow?) -> Unit) {
     val colors = Forge.colors
     val now = System.currentTimeMillis() / 1000
     val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
     val effortFormat = rememberEffortFormat()
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_lw_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.text, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
-        }
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(row) }) {
+        ForgeTileHeader(stringResource(R.string.forge_lw_title), Icons.Rounded.FitnessCenter, ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (row == null) {
-            Text(stringResource(R.string.forge_lw_none), style = Forge.type.caption, color = colors.textSecondary)
+            ForgeTileEmpty(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_lw_none),
+                           ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
         } else {
             val zone = java.time.ZoneId.systemDefault()
             val start = java.time.Instant.ofEpochSecond(row.startTs).atZone(zone)

@@ -7,9 +7,10 @@ enum TrainingMuscleMapAppearance {
     /// Under the redesign's chrome a share reads as one violet ramp (strength's colour there), and a selected
     /// muscle is outlined in the text colour: its ember accent drew a brown rim that read as an error.
     private static var forge: Bool { NoopVisualStyle.skin == .forge }
-    /// Training's data teal (OpenGym's), matched to the green controls around it; the violet clashed.
-    /// From the design system, so Android's generated token draws the same figure in the same colour.
-    private static let forgeStrength = StrandPalette.trainingData
+    /// The lit muscles take the Training area's orange (2026-12-05): worked muscles are load, which reads warm, and
+    /// graphite sat too close to the figure's own shading. From the design system, so Android's generated token
+    /// draws the same figure in the same colour.
+    private static let forgeStrength = StrandPalette.forgeTrainingAccent
 
     /// The colour training work is drawn in: the lit muscles, a plan's training days, a session's
     /// figure. One place, so the pictures of one subject are one colour.
@@ -34,51 +35,10 @@ enum TrainingMuscleMapAppearance {
             hairColor: StrandPalette.textTertiary.opacity(0.45))
     }
 
-    static func muscle(_ id: String) -> Muscle? {
-        switch id {
-        case "chest": return .chest
-        case "upper_chest": return .upperChest
-        case "lower_chest": return .lowerChest
-        case "serratus": return .serratus
-        case "front_delts": return .frontDeltoid
-        case "side_delts": return .deltoids
-        case "rear_delts": return .rearDeltoid
-        case "rotator_cuff": return .rotatorCuff
-        case "triceps": return .triceps
-        case "biceps": return .biceps
-        case "forearms": return .forearm
-        case "lats", "upper_back": return .upperBack
-        case "rhomboids": return .rhomboids
-        case "traps": return .trapezius
-        case "upper_traps": return .upperTrapezius
-        case "lower_traps": return .lowerTrapezius
-        case "lower_back": return .lowerBack
-        case "abdominals": return .abs
-        case "upper_abs": return .upperAbs
-        case "lower_abs": return .lowerAbs
-        case "obliques": return .obliques
-        case "quadriceps": return .quadriceps
-        case "inner_quadriceps": return .innerQuad
-        case "outer_quadriceps": return .outerQuad
-        case "hamstrings": return .hamstring
-        case "glutes", "abductors": return .gluteal
-        case "hip_flexors": return .hipFlexors
-        case "adductors": return .adductors
-        case "calves": return .calves
-        case "tibialis": return .tibialis
-        case "neck": return .neck
-        default: return nil
-        }
-    }
+    static func muscle(_ id: String) -> Muscle? { TrainingMuscleMapIds.muscle(id) }
 
     static func intensities(_ values: [String: Double]) -> [MuscleIntensity] {
-        let maximum = max(0.01, values.values.max() ?? 0.01)
-        var merged: [Muscle: Double] = [:]
-        for (key, value) in values {
-            guard let muscle = muscle(key) else { continue }
-            merged[muscle] = max(merged[muscle] ?? 0, value / maximum)
-        }
-        return merged.map { MuscleIntensity(muscle: $0.key, intensity: $0.value) }
+        TrainingMuscleMapIds.intensities(values)
     }
 
     static func boundedIntensities(_ values: [String: Double]) -> [MuscleIntensity] {

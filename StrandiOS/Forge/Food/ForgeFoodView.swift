@@ -65,7 +65,9 @@ struct ForgeFoodView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let onProfile {
-                    ForgeLargeHeader(title: "Nutrition", subtitle: FoodDayPicker.title(model.day), onProfile: onProfile) {
+                    // No day beside the title: the day row right below already names it, and two readouts of one
+                    // fact must not be able to disagree.
+                    ForgeLargeHeader(title: "Nutrition", subtitle: "", onProfile: onProfile) {
                         ForgeCoachButton(page: .nutrition, day: model.day)
                         ForgeSearchButton()
                     }

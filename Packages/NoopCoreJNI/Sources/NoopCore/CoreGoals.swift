@@ -552,10 +552,10 @@ public enum CoreGoals {
 
         func goalWorkoutRows(days: Int) async -> [WorkoutRow] {
             let now = Int(self.now.timeIntervalSince1970)
-            let raw = await reader.rawWorkoutRows(from: now - days * 86_400, to: now + 86_400,
-                                                  dismissedDetectedSpans: settings.dismissedWorkoutSpans)
-            let deduped = WorkoutSource.dedupCrossSource(raw)
-            return await WorkoutHeartRateFills.overlay(deduped.sorted { $0.startTs > $1.startTs }, store: reader.store)
+            // The fused sessions Training shows, so a pair the wearer merged counts once here too.
+            let fused = await TrainingSessionResolver.read(reader: reader, from: now - days * 86_400, to: now + 86_400,
+                                                           dismissedDetectedSpans: settings.dismissedWorkoutSpans)
+            return await WorkoutHeartRateFills.overlay(fused.countableRows, store: reader.store)
         }
 
         func goalWeightDailyValues(days: Int) async -> [(day: String, value: Double)] {
@@ -582,8 +582,7 @@ public enum CoreGoals {
 
         func goalAppleDailyRows(days: Int) async -> [AppleDaily] {
             let r = range(days: days)
-            return (try? await reader.store.appleDaily(deviceId: MetricResolver.appleHealthSource,
-                                                       from: r.from, to: r.to)) ?? []
+            return (try? await PhoneHealthReads.daily(store: reader.store, from: r.from, to: r.to)) ?? []
         }
 
         func goalJournalEntries(days: Int) async -> [JournalEntry] {
@@ -623,8 +622,10 @@ public enum CoreGoals {
         }
 
         func goalVO2Inputs(days: Int) async -> (manual: (day: String, value: Double)?, appleHealth: [(day: String, value: Double)]) {
-            (settings.energyManualVO2.map { ($0.day, $0.vo2max) },
-             await goalLevelValues(key: "vo2max", source: MetricResolver.appleHealthSource, days: days))
+            // The phone's measured VO₂max from either namespace; on Android it is filed under Health Connect.
+            let r = range(days: days)
+            let phone = (try? await PhoneHealthReads.vo2max(store: reader.store, from: r.from, to: r.to)) ?? []
+            return (settings.energyManualVO2.map { ($0.day, $0.vo2max) }, phone.map { (day: $0.day, value: $0.value) })
         }
 
         func goalBodyMetrics(days: Int) async -> BodyMetrics {

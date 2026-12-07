@@ -339,7 +339,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                 }
                                 EmptyTimelineState(metric, ownedOnly, metricUnsupported)
                             }
-                            else -> TimelineChart(
+                            else -> Box(Modifier.fillMaxWidth().height(280.dp)) {
+                            TimelineChart(
                                 points = displayPoints,
                                 windowStart = visible.first,
                                 windowEnd = visible.last,
@@ -358,6 +359,16 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                 scrubEnabled = true,
                                 formatValue = { formatValue(metric, it) + unitSuffix(metric, tempUnit) },
                             )
+                            // Heart rate on the one pulse scale (blue at rest to red in zone 5), like every pulse curve:
+                            // the same curve redrawn in the core's colour levels over the plain line.
+                            if (metric == TimelineMetric.Hr) {
+                                com.noop.ui.forge.PulseLineOverlay(
+                                    points = displayPoints, windowStart = visible.first, windowEnd = visible.last,
+                                    resting = com.noop.ui.forge.pulseScaleResting(recentDays),
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                            }
                         }
                     }
                     // X-axis: HH:mm labels aligned to their gridlines via the same wall-clock mapping.

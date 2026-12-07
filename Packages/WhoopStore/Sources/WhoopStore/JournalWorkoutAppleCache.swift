@@ -195,11 +195,14 @@ extension WhoopStore {
                 WHERE deviceId = ? AND sport = ? AND startTs >= ? AND startTs <= ?
                 """, arguments: [deviceId, sport, from, to])
             let deleted = db.changesCount
-            // v78: a workout's elevation goes with it, so a later row on the same key never inherits it.
-            try db.execute(sql: """
-                DELETE FROM workoutElevation
-                WHERE deviceId = ? AND sport = ? AND startTs >= ? AND startTs <= ?
-                """, arguments: [deviceId, sport, from, to])
+            // v78: a workout's elevation goes with it, so a later row on the same key never inherits it. The
+            // same holds for the heart rate NOOP filled in (v73) and where its energy came from (v72).
+            for table in ["workoutElevation", "workoutHeartRateFill", "workoutEnergySource"] {
+                try db.execute(sql: """
+                    DELETE FROM \(table)
+                    WHERE deviceId = ? AND sport = ? AND startTs >= ? AND startTs <= ?
+                    """, arguments: [deviceId, sport, from, to])
+            }
             return deleted
         }
     }

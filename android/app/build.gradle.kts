@@ -215,11 +215,16 @@ val buildCoreLocalization by tasks.registering {
     description = "Splits the Apple String Catalogs per language for the shared Swift core on Android."
     val catalogs = listOf(rootProject.file("../Strand/Resources/Localizable.xcstrings"),
                           rootProject.file("../Packages/StrandDesign/Sources/StrandDesign/Resources/Localizable.xcstrings"))
-    inputs.files(catalogs).withPropertyName("catalogs")
+    // The scores named in the app language (`ScoreNames`): a second table per language that has them, `<code>-names.l10n`,
+    // the ordinary table with those strings replaced, read while the wearer's switch is on.
+    val scoreNames = rootProject.file("../Strand/Resources/ScoreNames.xcstrings")
+    inputs.files(catalogs + scoreNames).withPropertyName("catalogs")
     outputs.dir(forkCoreLocalization)
     doLast {
-        val languages = mapOf("de" to "de", "fr" to "fr", "es" to "es", "pt-PT" to "pt", "pl" to "pl", "it" to "it",
-                              "ru" to "ru", "zh-Hans" to "zh")
+        // English too: a source key can show other words than it spells (the score names, 2026-12-07), so English
+        // gets the strings whose catalogue value differs from the key.
+        val languages = mapOf("en" to "en", "de" to "de", "fr" to "fr", "es" to "es", "pt-PT" to "pt", "pl" to "pl",
+                              "it" to "it", "ru" to "ru", "zh-Hans" to "zh")
         val tables = languages.values.associateWith { sortedMapOf<String, String>() }
         @Suppress("UNCHECKED_CAST")
         for (catalog in catalogs) {
@@ -230,6 +235,7 @@ val buildCoreLocalization by tasks.registering {
                     val unit = (localizations[apple] as? Map<String, Any?>)?.get("stringUnit") as? Map<String, Any?> ?: continue
                     val value = unit["value"] as? String ?: continue
                     if (unit["state"] == "new" || value.isEmpty()) continue
+                    if (file == "en" && value == key) continue
                     tables.getValue(file).putIfAbsent(key, value)
                 }
             }
@@ -238,6 +244,18 @@ val buildCoreLocalization by tasks.registering {
         // Not `.json`: the core's JSON assets are stored uncompressed, and these tables compress to a third.
         val json = groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build()
         for ((file, table) in tables) dir.resolve("$file.l10n").writeText(json.toJson(table))
+        @Suppress("UNCHECKED_CAST")
+        val named = (groovy.json.JsonSlurper().parse(scoreNames) as Map<String, Any?>)["strings"] as Map<String, Any?>
+        for ((apple, file) in languages) {
+            val overrides = named.mapNotNull { (key, entry) ->
+                val unit = (((entry as? Map<String, Any?>)?.get("localizations") as? Map<String, Any?>)?.get(apple)
+                    as? Map<String, Any?>)?.get("stringUnit") as? Map<String, Any?>
+                (unit?.get("value") as? String)?.let { key to it }
+            }
+            if (overrides.isEmpty()) continue
+            val merged = sortedMapOf<String, String>().apply { putAll(tables.getValue(file)); putAll(overrides.toMap()) }
+            dir.resolve("$file-names.l10n").writeText(json.toJson(merged))
+        }
     }
 }
 // The licence texts of the third-party code, verbatim, from the folder the Apple apps ship them from; the

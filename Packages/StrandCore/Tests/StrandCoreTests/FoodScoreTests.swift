@@ -153,6 +153,16 @@ final class FoodScoreTests: XCTestCase {
         XCTAssertLessThan(b.score, a.score)
     }
 
+    /// Salt stands in per entry: one entry with sodium must not make every other entry's salt count as nothing.
+    func testSaltCountsPerEntryBesideEntriesWithSodium() throws {
+        let entries = days.flatMap { day in [
+            entry("bls:X100000", "Gericht", day: day, totals: ["energy_kcal": 1_500, "salt_g": 5]),
+            entry("off:3", "Brot", day: day, totals: ["energy_kcal": 500, "sodium_mg": 500]),
+        ] }
+        let result = try XCTUnwrap(FoodScore.week(entries: entries, lastDay: "2026-11-08", male: false))
+        XCTAssertEqual(part(result, .sodium).amountPerDay, 5 * 400 + 500, accuracy: 0.001)
+    }
+
     func testProductsUseTheirStoredGroupAndProcessedShareStaysOutside() throws {
         let entries = days.flatMap { day in [
             entry("off:1", "Gemüsemischung", day: day, grams: 160, totals: ["energy_kcal": 100]),

@@ -200,7 +200,7 @@ extension Repository {
     /// the new day total (ml). Additive by design — each tap is a quick-add, like the WHOOP buttons.
     /// Mirrors Android `HydrationStore.log`.
     @discardableResult
-    func logHydration(amountMl: Int, day: String? = nil) async -> Double {
+    func logHydration(amountMl: Int, day: String? = nil, at loggedAt: Date = Date()) async -> Double {
         let dayKey = day ?? Repository.localDayKey(Date())
         guard amountMl > 0, let store = await storeHandle() else { return await hydrationTotal(day: dayKey) }
         // MANUAL total, never the combined one (#949) — see `hydrationManualTotal`.
@@ -210,7 +210,7 @@ extension Repository {
             [MetricPoint(day: dayKey, key: HydrationStore.key, value: next)],
             deviceId: HydrationStore.sourceId)
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
-        let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl)
+        let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt)
         Self.writeHydrationEntries(entries, day: dayKey)
         // #989: hydration writes never bump refreshSeq, so tell the Today card directly.
         noteHydrationChanged()

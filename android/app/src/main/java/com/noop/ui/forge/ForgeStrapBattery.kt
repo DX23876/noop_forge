@@ -92,19 +92,8 @@ internal fun ForgeStrapBatteryPage(viewModel: AppViewModel, onBack: () -> Unit, 
     val state = resolveBattery(activeIsWhoop, live.connected, live.batteryPct, live.charging)
     // As iOS: a fresh reading is asked for when the page opens on a connected strap.
     LaunchedEffect(Unit) { if (live.connected) viewModel.getBattery() }
-    // The persisted charge of the last fourteen days, which the runtime estimate rests on (iOS seeds its live buffer
-    // with the same window, `seedBatteryHistory`).
-    val samples by produceState<List<Pair<Long, Double>>>(emptyList(), live.connected, live.batteryPct) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val now = System.currentTimeMillis() / 1000
-                viewModel.repo.batterySamples(viewModel.activeStrapId, now - 14L * 86_400, now, limit = 2_000)
-                    .mapNotNull { s -> s.soc?.let { s.ts to it } }.sortedBy { it.first }
-            }.getOrDefault(emptyList())
-        }
-    }
-    val rated = if (live.whoop5Detected) BatteryEstimator.ratedLifeHoursWhoop5 else BatteryEstimator.ratedLifeHoursWhoop4
-    val hours = remember(samples, rated) { BatteryEstimator.estimate(samples, rated)?.hoursRemaining }
+    val samples = rememberBatterySamples(viewModel)
+    val hours = rememberStrapHoursLeft(viewModel, samples)
     val tint = when (state) {
         is StrapBatteryState.Charge -> when {
             state.pct <= 15 -> ForgeTokens.StrandPalette.statusCritical.resolve()
@@ -166,11 +155,41 @@ private fun detailText(state: StrapBatteryState, charging: Boolean, hours: Doubl
     StrapBatteryState.NotActiveDevice -> null
     StrapBatteryState.Offline -> stringResource(R.string.forge_bat_offline_detail)
     is StrapBatteryState.Pending -> stringResource(R.string.forge_bat_pending_detail)
-    is StrapBatteryState.Charge -> when {
-        charging || hours == null || !hours.isFinite() || hours <= 0 -> null
-        hours < 48 -> Math.round(hours).toInt().let { pluralStringResource(R.plurals.forge_bat_hours_left, it, it) }
-        else -> Math.round(hours / 24).toInt().let { pluralStringResource(R.plurals.forge_bat_days_left, it, it) }
+    is StrapBatteryState.Charge -> runtimeLeftText(charging, hours)
+}
+
+/** The persisted charge of the last fourteen days, which the runtime estimate rests on (iOS seeds its live buffer
+ *  with the same window, `seedBatteryHistory`). */
+@Composable
+internal fun rememberBatterySamples(viewModel: AppViewModel): List<Pair<Long, Double>> {
+    val live by viewModel.live.collectAsState()
+    val samples by produceState<List<Pair<Long, Double>>>(emptyList(), live.connected, live.batteryPct) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val now = System.currentTimeMillis() / 1000
+                viewModel.repo.batterySamples(viewModel.activeStrapId, now - 14L * 86_400, now, limit = 2_000)
+                    .mapNotNull { s -> s.soc?.let { s.ts to it } }.sortedBy { it.first }
+            }.getOrDefault(emptyList())
+        }
     }
+    return samples
+}
+
+/** Hours of charge left from [samples], or null before an estimate can be trusted (#713). */
+@Composable
+internal fun rememberStrapHoursLeft(viewModel: AppViewModel, samples: List<Pair<Long, Double>>): Double? {
+    val live by viewModel.live.collectAsState()
+    val rated = if (live.whoop5Detected) BatteryEstimator.ratedLifeHoursWhoop5 else BatteryEstimator.ratedLifeHoursWhoop4
+    return remember(samples, rated) { BatteryEstimator.estimate(samples, rated)?.hoursRemaining }
+}
+
+/** "~9 days left" or "~20 h left"; null while charging or without an estimate. The battery page and the You page
+ *  head both say it with this one rule, so the two cannot disagree. */
+@Composable
+internal fun runtimeLeftText(charging: Boolean, hours: Double?): String? = when {
+    charging || hours == null || !hours.isFinite() || hours <= 0 -> null
+    hours < 48 -> Math.round(hours).toInt().let { pluralStringResource(R.plurals.forge_bat_hours_left, it, it) }
+    else -> Math.round(hours / 24).toInt().let { pluralStringResource(R.plurals.forge_bat_days_left, it, it) }
 }
 
 /** A battery drawn as one, filled to the charge in its level colour; offline an empty dashed outline (iOS

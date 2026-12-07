@@ -450,10 +450,10 @@ struct TrainingHistoryBandStrip: View {
 struct TrainingHistoryLiftChart: View {
     let lifts: [TrainingHistoryModel.Lift]
     let range: TrainingHistoryRange
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     private struct Point: Identifiable {

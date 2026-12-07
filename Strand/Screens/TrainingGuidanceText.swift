@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// The words of Training Load phase 2 (docs/fork/TRAINING_LOAD_PLAN.md §8), one place for Today, the Training tab,
 /// Training Load and the morning notification, so the same advice always reads the same (Q5). Plain everyday
@@ -58,7 +59,7 @@ enum TrainingGuidanceText {
         switch advice.reason {
         case .safety:
             // The note below says what was reported and what happens next; this only says where (one statement once).
-            return String(localized: "Rest is the plan for today. The note below says what happens next.")
+            return String(localized: "A rest day is planned for today. The note below says what happens next.")
         case .illness:
             return String(localized: "Your body is showing that it is fighting something. Rest helps you more right now than any training.")
         case .strainedRecovery:
@@ -97,7 +98,11 @@ enum TrainingGuidanceText {
     static func offer(_ offer: TrainingOffer) -> String {
         switch offer {
         case .planned(let title): return title
-        case .cardio(let sport, let minutes): return String(localized: "\(minutes) min \(sport)")
+        case .cardio(let sport, let minutes):
+            // The sport arrives as its stored name; the one sport-name resolver translates it (a bare
+            // "Running" key is the state word "Läuft", so a direct catalogue lookup read wrong).
+            let name = WorkoutSource.localizedDisplaySport(sport)
+            return String(localized: "\(minutes) min \(name)")
         case .strength(let group, let sets): return String(localized: "Strength for \(muscleGroup(group)): \(sets) hard sets")
         case .easyMovement: return String(localized: "Easy walk or stretching")
         case .startWalk(let minutes): return String(localized: "\(minutes) min brisk walk")
@@ -140,7 +145,7 @@ enum TrainingGuidanceText {
 
     // MARK: Enough
 
-    static let enoughTitle = String(localized: "Enough this week")
+    static let enoughTitle = String(localized: "Enough this week?")
     static var activeMinutesLabel: String { String(localized: "Active minutes") }
     static var strengthDaysLabel: String { String(localized: "Strength days") }
 

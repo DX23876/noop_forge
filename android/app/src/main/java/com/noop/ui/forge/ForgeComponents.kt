@@ -52,6 +52,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
@@ -109,15 +113,37 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
     }
     // iOS: opacity 0.06, radius 8, y 5 under an opaque card in the light appearance (`NoopCardChrome`).
     val lifted = !glass && !colors.dark && opacity > 0f
-    val shadow = CARD_SHADOW.copy(alpha = CARD_SHADOW.alpha * opacity)
+    // The new design rests on iOS's warm shadow tint (`NoopVisualStyle.shadowTint`) at 0.12 instead of neutral black.
+    val shadow = (if (newDesign) Color(0xFF5C3D1F).copy(alpha = 0.16f) else CARD_SHADOW).let { it.copy(alpha = it.alpha * opacity) }
     val rim = when {
         glass -> colors.heroBorder
         transparent -> colors.divider.copy(alpha = colors.divider.alpha * opacity)
         else -> null
     }
     Box(modifier
-            .then(if (lifted) Modifier.shadow(6.dp, shape, ambientColor = shadow, spotColor = shadow)
-                  else Modifier)
+            .then(when {
+                // The new design draws iOS's two soft warm shadows OUTSIDE the card only: a framework shadow shows
+                // through the translucent glass as a second, square-looking card inside it.
+                lifted && newDesign -> Modifier.drawBehind {
+                    val rr = androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height,
+                        androidx.compose.ui.geometry.CornerRadius(radius.toPx()))
+                    val outline = androidx.compose.ui.graphics.Path().apply { addRoundRect(rr) }
+                    clipPath(outline, androidx.compose.ui.graphics.ClipOp.Difference) {
+                        drawIntoCanvas { canvas ->
+                            val paint = android.graphics.Paint().apply { isAntiAlias = true }
+                            fun layer(blur: Float, dy: Float, alpha: Float) {
+                                paint.setShadowLayer(blur.dp.toPx(), 0f, dy.dp.toPx(),
+                                    Color(0xFF5C3D1F).copy(alpha = alpha * opacity).toArgb())
+                                paint.color = android.graphics.Color.BLACK
+                                canvas.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, radius.toPx(), radius.toPx(), paint)
+                            }
+                            layer(3f, 1f, 0.10f); layer(18f, 8f, 0.12f)
+                        }
+                    }
+                }
+                lifted -> Modifier.shadow(6.dp, shape, ambientColor = shadow, spotColor = shadow)
+                else -> Modifier
+            })
             .clip(shape).onGloballyPositioned { position.value = it.positionInWindow() }) {
         if (blur && scene != null) {
             Box(Modifier.matchParentSize().graphicsLayer {
@@ -129,6 +155,19 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
         // otherwise ended where its content did, its lower corners cut square under the full-size shadow and clip.
         Box(Modifier.matchParentSize().background(surface)
                 .then(if (rim != null) Modifier.border(BorderStroke(ForgeMetrics.hairline, rim), shape) else Modifier))
+        // iOS's Forge card catches light from above: a 1 px white rim fading out by a third of the height (light only).
+        if (newDesign && !colors.dark && !glass) {
+            Box(Modifier.matchParentSize().drawBehind {
+                val w = 1.dp.toPx()
+                drawRoundRect(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.9f * opacity), Color.White.copy(alpha = 0f)),
+                        startY = 0f, endY = size.height * 0.35f),
+                    topLeft = Offset(w / 2, w / 2), size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+            })
+        }
         // A wash of `wash` from the top edge over the surface, in the card's own shape (iOS `ForgeCardModifier.wash`).
         if (wash != null) {
             Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(

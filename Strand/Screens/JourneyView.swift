@@ -103,7 +103,7 @@ struct JourneyView: View {
             }
             .sheet(item: $editingMilestone) { edit in
                 MilestoneEditorSheet(edit: edit,
-                                     unit: goalStore.goal(id: edit.goalId)?.kind.unit ?? "") {
+                                     kind: goalStore.goal(id: edit.goalId)?.kind) {
                     Task { await trackingStore.refresh(repo: repo) }
                 }
             }
@@ -170,8 +170,8 @@ struct JourneyView: View {
                 .foregroundStyle(reached ? StrandPalette.statusPositive
                                  : (isNext ? StrandPalette.accent : StrandPalette.textTertiary))
                 .accessibilityHidden(true)
-            Text(String(format: "%.1f", milestone.value).replacingOccurrences(of: ".0", with: "")
-                 + " " + goal.kind.unit)
+            Text(String(format: "%.1f", goal.kind.shown(milestone.value)).replacingOccurrences(of: ".0", with: "")
+                 + " " + goal.kind.shownUnit)
                 .font(isNext ? StrandFont.subhead : StrandFont.footnote)
                 .foregroundStyle(reached ? StrandPalette.textSecondary : StrandPalette.textPrimary)
             if milestone.isCustom {
@@ -185,8 +185,8 @@ struct JourneyView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(reached
-                            ? Text("Reached \(String(format: "%.1f", milestone.value)) \(goal.kind.unit)")
-                            : Text("Waypoint \(String(format: "%.1f", milestone.value)) \(goal.kind.unit), expected \(milestone.expectedDate.formatted(.dateTime.day().month()))"))
+                            ? Text("Reached \(String(format: "%.1f", goal.kind.shown(milestone.value))) \(goal.kind.shownUnit)")
+                            : Text("Waypoint \(String(format: "%.1f", goal.kind.shown(milestone.value))) \(goal.kind.shownUnit), expected \(milestone.expectedDate.formatted(.dateTime.day().month()))"))
     }
 
     /// One sentence about the plan: where it says you should be, and what the trend implies. Silent
@@ -194,8 +194,8 @@ struct JourneyView: View {
     private func courseSummary(_ snapshot: GoalTrackingSnapshot?) -> String? {
         guard let snapshot, let course = snapshot.course, let goal = goalStore.goal(id: goalId)
         else { return nil }
-        let unit = goal.kind.unit
-        let planned = String(format: "%.1f", course.plannedNow)
+        let unit = goal.kind.shownUnit
+        let planned = String(format: "%.1f", goal.kind.shown(course.plannedNow))
         switch course.verdict {
         case .notEnoughData:
             return String(localized: "Plan says \(planned) \(unit) today. Not enough measured history yet to judge the pace.")
@@ -206,7 +206,7 @@ struct JourneyView: View {
         case .unforeseeable:
             return String(localized: "Plan says \(planned) \(unit) today. The current pace is too slow to project an arrival.")
         case .ahead, .behind:
-            let off = String(format: "%.1f", abs(course.deviation))
+            let off = String(format: "%.1f", goal.kind.shown(abs(course.deviation)))
             let word = course.verdict == .ahead
                 ? String(localized: "ahead of plan") : String(localized: "behind plan")
             guard let projected = course.projectedDate, let late = course.daysLate else {
@@ -389,8 +389,8 @@ struct JourneyView: View {
     private func measuredProgress(_ goal: CoachGoal) -> (fraction: Double?, line: String)? {
         guard let snapshot = trackingStore.snapshot(for: goal.id),
               let measurement = snapshot.measurement else { return nil }
-        let value = measurement.value
-        let unit = goal.kind.unit
+        let value = goal.kind.shown(measurement.value)
+        let unit = goal.kind.shownUnit
         // Held, not scored: the kinds NOOP can put a number on without knowing what "on track" would
         // mean for them. A number with no bar and no percentage, said in as many words.
         guard goal.kind.isQuantified else {
@@ -401,8 +401,10 @@ struct JourneyView: View {
                                 + "progress bar.", value, unit))
         }
         let line = goal.kind == .consistency
-            ? String(format: "Averaging %.1f %@, from %.1f toward %.1f.", value, unit, baseline, target)
-            : String(format: "%.1f %@ now, from %.1f toward %.1f %@.", value, unit, baseline, target, unit)
+            ? String(format: "Averaging %.1f %@, from %.1f toward %.1f.", value, unit,
+                     goal.kind.shown(baseline), goal.kind.shown(target))
+            : String(format: "%.1f %@ now, from %.1f toward %.1f %@.", value, unit,
+                     goal.kind.shown(baseline), goal.kind.shown(target), unit)
         return (snapshot.progressFraction, line)
     }
 

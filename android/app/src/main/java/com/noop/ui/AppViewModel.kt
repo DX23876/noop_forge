@@ -1073,6 +1073,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // existing WHOOP flow below runs unchanged; it only acts when a non-WHOOP strap is the active
         // device. The Devices screen (next task) calls onActiveDeviceChanged after a setActive.
         noopApp.sourceCoordinator.start()
+        // The SpO2 candidate's caption depends on the strap: verified on a 5.0/MG, unconfirmed on a 4.0.
+        viewModelScope.launch {
+            activeStrapIdFlow.collect { id ->
+                val row = runCatching { pairedDevices() }.getOrDefault(emptyList()).firstOrNull { it.id == id }
+                Spo2CandidateCaption.activeIsWhoop4 =
+                    com.noop.protocol.DeviceFamily.forRegistryDevice(row?.model, row?.brand) ==
+                        com.noop.protocol.DeviceFamily.WHOOP4
+            }
+        }
         // #1410: on the first launch after an update, append an APP_VERSION_CHANGED event so a single
         // export can answer "what ran when". Idempotent — the stored last-seen version only advances
         // once the transition is recorded, so a background-only launch is caught on the next UI open.
@@ -3193,6 +3202,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         NoopPrefs.setHcSyncHours(appContext, hours)
     }
 
+    /** Disconnect Health Connect on its own, as iOS's "Disconnect Apple Health": stop reading and writing at once and
+     *  give the permissions back, so nothing resumes at the next launch. Nothing stored is deleted, in NOOP or in Health
+     *  Connect; connecting again asks for the permissions anew. Returns false when Android refused the revoke. */
+    suspend fun disconnectHealthConnect(): Boolean {
+        setHcAutoSync(false)
+        setHcWriteback(false)
+        return withContext(Dispatchers.IO) {
+            runCatching { HealthConnectClient.getOrCreate(appContext).permissionController.revokeAllPermissions() }.isSuccess
+        }
+    }
+
     /** Flip Health Connect writeback (computed metrics → HC). Persists; the UI requests the write
      *  permissions and kicks the first write via [writebackHealthConnectNow]. While on, every 15-min
      *  recompute re-writes (idempotent — clientRecordId upserts). Default OFF. */
@@ -3226,7 +3246,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val now = System.currentTimeMillis()
         if (!force && last != 0L && now - last < intervalMs) return
         if (_hcSyncing.value) return
-        viewModelScope.launch { runHealthConnectImport() }
+        // Issue 81: a catch-up that took the app down with it never recorded its sync, so every launch ran it
+        // again and died again before the wearer could do anything. A run still marked as in flight at the next
+        // catch-up died that way: automatic sync is switched off and the wearer starts the next one by hand.
+        val flight = appContext.getSharedPreferences("noop_hc_catchup", android.content.Context.MODE_PRIVATE)
+        if (!force && flight.getBoolean("in_flight", false)) {
+            flight.edit().putBoolean("in_flight", false).commit()
+            setHcAutoSync(false)
+            return
+        }
+        viewModelScope.launch {
+            flight.edit().putBoolean("in_flight", true).commit()
+            try {
+                runHealthConnectImport()
+            } finally {
+                flight.edit().putBoolean("in_flight", false).commit()
+            }
+        }
     }
 
     /**
@@ -3293,6 +3329,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * never decides the line, because an offload runs for minutes behind its own progress.
      */
     suspend fun refreshConnectedSources(strapReady: Boolean): CoreSourceRefresh.Verdict? {
+        // #91: a pull to refresh is where the cache was seen to grow, so it is checked here as well as at launch.
+        withContext(Dispatchers.IO) { runCatching { com.noop.storage.CacheJanitor.run(getApplication()) } }
         val connected = buildSet {
             addAll(_refreshServices.value)
             if (strapReady) add(CoreSourceRefresh.Source.STRAP)
@@ -3709,6 +3747,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun setEffortStrengthBonus(enabled: Boolean) {
         com.noop.core.CoreFeatures.setEffortStrengthBonus(appContext, enabled)
+        rescoreHistoryReusingUnchangedDays()
+    }
+
+    /** Lab "Blood oxygen on a WHOOP 4.0" (#2945): the 4.0's unconfirmed candidate reaches the tile, as on iOS. The
+     *  flip rescores the history with unchanged days reused; the value is never written to Health Connect. */
+    fun setWhoop4Spo2Candidate(enabled: Boolean) {
+        NoopPrefs.setWhoop4Spo2Candidate(appContext, enabled)
+        rescoreHistoryReusingUnchangedDays()
+    }
+
+    /** One core pass over the whole history, reusing the days whose inputs did not move (a Lab switch flip). */
+    private fun rescoreHistoryReusingUnchangedDays() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 com.noop.core.CoreShadow.ensureStarted(appContext, deviceId)

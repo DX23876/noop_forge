@@ -16,8 +16,8 @@ struct FoodHeroPicture: View {
             .frame(height: height)
             .clipped()
             .mask {
-                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.4),
-                                       .init(color: .black.opacity(0.35), location: 0.7), .init(color: .clear, location: 0.92)],
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.3),
+                                       .init(color: .black.opacity(0.3), location: 0.58), .init(color: .clear, location: 0.8)],
                                startPoint: .top, endPoint: .bottom)
             }
             .allowsHitTesting(false)

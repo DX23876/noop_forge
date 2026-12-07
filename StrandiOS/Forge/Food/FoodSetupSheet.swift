@@ -123,11 +123,12 @@ private struct FoodSetupHeader: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 12) {
-                Image(image)
-                    .resizable()
-                    .scaledToFill()
+                // The frame is fixed first and the picture fills it as an overlay: a bare scaledToFill image
+                // proposes its own, wider size to the row, which pushed the text below it past the left edge.
+                Color.clear
                     .frame(maxWidth: .infinity)
                     .frame(height: 150)
+                    .overlay { Image(image).resizable().scaledToFill() }
                     .clipShape(.rect(cornerRadius: ForgeRadius.card))
                     .accessibilityHidden(true)
                 Text(title).font(ForgeFont.rounded(24)).foregroundStyle(ForgeColor.text)

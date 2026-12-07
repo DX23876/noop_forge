@@ -75,6 +75,11 @@ enum GoalShapeReading: Equatable {
         let strongestWeekday: Int?
         let strongestWeekdayShare: Double?
         let adherenceTarget: Double
+        /// How many weeks the consistency share looks at, and whether that is every week since the goal
+        /// began (a goal with a fixed end) rather than a rolling window. The share is labelled with it, so
+        /// it does not read as contradicting a streak that counts a different stretch.
+        let judgedWeeks: Int
+        let sinceStart: Bool
         /// A goal with a fixed end that has passed it: judged once, as reached or not.
         let fixedEndReached: Bool
     }
@@ -165,7 +170,8 @@ enum LongTermGoalReader {
             guard let id = spec.weeklyGoalId,
                   let weekly = periodSnapshots.first(where: { $0.id == id }) else { return nil }
             return consistency(goal: goal, spec: spec, weeklyGoalId: id, history: weekly.history,
-                               thisWeek: weekly.result.current, weeklyTarget: weekly.goal.target,
+                               thisWeek: weekly.result.current, thisWeekState: weekly.result.state,
+                               weeklyTarget: weekly.goal.target,
                                weeklyMetric: weekly.goal.metric, weeklyThreshold: weekly.goal.threshold,
                                workouts: weekly.goal.isWorkoutBasedWeekly ? matching(inputs.workouts, weekly.goal.sportFilter) : [],
                                now: now, calendar: calendar)
@@ -422,7 +428,8 @@ enum LongTermGoalReader {
     // MARK: - Consistency
 
     static func consistency(goal: CoachGoal, spec: GoalMeasureSpec, weeklyGoalId: UUID,
-                            history: [PeriodGoalSnapshot.HistoryEntry], thisWeek: Double, weeklyTarget: Double,
+                            history: [PeriodGoalSnapshot.HistoryEntry], thisWeek: Double,
+                            thisWeekState: PeriodGoalState = .noData, weeklyTarget: Double,
                             weeklyMetric: PeriodMetric = .workouts, weeklyThreshold: Double? = nil,
                             workouts: [WorkoutRow], now: Date, calendar: Calendar) -> GoalShapeReading {
         // A goal with a fixed end judges only its own weeks; an open one the rolling window, which may
@@ -433,7 +440,8 @@ enum LongTermGoalReader {
             let createdKey = dayKey(createdWeek, calendar)
             entries = entries.filter { $0.periodStart >= createdKey }
         }
-        let outcomes = entries.map(\.outcome)
+        // The same list the weekly goal's own series uses: a reached running week counts on both pages.
+        let outcomes = PeriodGoalPace.seriesOutcomes(finished: entries.map(\.outcome), current: thisWeekState)
         let target = spec.adherenceTarget ?? LongTermGoalMath.adherenceTarget
         let window = spec.fixedEnd != nil ? outcomes.count : (spec.adherenceWeeks ?? LongTermGoalMath.adherenceWindowWeeks)
         let reading = LongTermGoalMath.adherence(weeks: outcomes, target: target, window: window)
@@ -454,6 +462,8 @@ enum LongTermGoalReader {
                                   averagePerWeek: mean(last), previousAveragePerWeek: mean(earlier),
                                   strongestWeekday: weekday?.weekday, strongestWeekdayShare: weekday?.share,
                                   adherenceTarget: target,
+                                  judgedWeeks: min(window, outcomes.count),
+                                  sinceStart: spec.fixedEnd != nil,
                                   fixedEndReached: spec.fixedEnd.map { now >= $0 } ?? false))
     }
 

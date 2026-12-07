@@ -80,12 +80,14 @@ import kotlin.math.roundToInt
 
 /** The lane colours of the Signature style (`StrandPalette.LaneColorTable.signature`), deep → colour → bright. */
 private object LaneColors {
-    val strengthDeep = ForgeColor(light = 0xFF064E53, dark = 0xFF086E74)
-    val strength = ForgeColor(light = 0xFF0A8F97, dark = 0xFF1ED6E0)
-    val strengthBright = ForgeColor(light = 0xFF0FB3BC, dark = 0xFF7CEBF0)
-    val cardioDeep = ForgeColor(light = 0xFF291268, dark = 0xFF3A1A93)
-    val cardio = ForgeColor(light = 0xFF440CDF, dark = 0xFF7D51F6)
-    val cardioBright = ForgeColor(light = 0xFF622FEE, dark = 0xFFA98CF8)
+    // The new design (2026-12-05): strength is graphite, cardio is heart pink; the Signature style keeps teal and violet.
+    private val preview get() = ForgeDesign.preview
+    val strengthDeep get() = if (preview) ForgeColor(light = 0xFF2C2C30, dark = 0xFFAEAEB2) else ForgeColor(light = 0xFF064E53, dark = 0xFF086E74)
+    val strength get() = if (preview) ForgeColor(light = 0xFF3A3A3F, dark = 0xFFC7C7CC) else ForgeColor(light = 0xFF0A8F97, dark = 0xFF1ED6E0)
+    val strengthBright get() = if (preview) ForgeColor(light = 0xFF636366, dark = 0xFFE5E5EA) else ForgeColor(light = 0xFF0FB3BC, dark = 0xFF7CEBF0)
+    val cardioDeep get() = if (preview) ForgeColor(light = 0xFFA80C3A, dark = 0xFFD92B55) else ForgeColor(light = 0xFF291268, dark = 0xFF3A1A93)
+    val cardio get() = if (preview) ForgeColor(light = 0xFFD70F4A, dark = 0xFFFF375F) else ForgeColor(light = 0xFF440CDF, dark = 0xFF7D51F6)
+    val cardioBright get() = if (preview) ForgeColor(light = 0xFFF2486F, dark = 0xFFFF6B88) else ForgeColor(light = 0xFF622FEE, dark = 0xFFA98CF8)
 }
 
 /** The two training lanes and the identity each carries on every screen (`TrainingLane`). */

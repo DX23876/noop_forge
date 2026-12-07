@@ -525,7 +525,13 @@ extension WhoopStore {
                 VALUES (?, ?, ?, ?, NULL, NULL, ?, 1, NULL)
                 ON CONFLICT(deviceId, startTs) DO NOTHING
                 """, arguments: [deviceId, startTs, endTs, efficiency, stagesJSON])
-            return db.changesCount
+            let inserted = db.changesCount
+            // A nap is a scoring input like an edited night (`applySleepEdit`, `deleteSleepSession`): its days are
+            // marked so the analysis pass re-derives them instead of reusing what it stored before.
+            if inserted > 0 {
+                try Self.markAnalysisInputsChanged(db, deviceId: deviceId, timestamps: [startTs, endTs])
+            }
+            return inserted
         }
     }
 

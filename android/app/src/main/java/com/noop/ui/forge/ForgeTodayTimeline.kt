@@ -170,7 +170,8 @@ internal object TodayTimeline {
 }
 
 @Composable
-internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit) {
+internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, onOpen: (MoreDest) -> Unit = {}, openRequest: Int = 0) {
+    val openWorkout = rememberWorkoutOpener(viewModel)
     val context = LocalContext.current
     val workouts by viewModel.workouts.collectAsState()
     var nights by remember { mutableStateOf<List<CoreRead.Night>>(emptyList()) }
@@ -196,6 +197,8 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit) {
     val needMin = remember { com.noop.alarm.WindDownStore.from(context).sleepNeedMinutes }
     val bedtime = wake.minusMinutes(needMin.toLong()).toEpochSecond()
     var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // The header's date opens the whole day, as iOS's `dayOpen = true`.
+    androidx.compose.runtime.LaunchedEffect(openRequest) { if (openRequest > 0) open = true }
     val live = rememberMomentumLive(viewModel)
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val todayKey = com.noop.ui.logicalDayNow(ZoneId.systemDefault()).toString()
@@ -264,6 +267,12 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit) {
                  style = Forge.type.subhead, color = Forge.colors.accent,
                  modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { open = !open }.padding(4.dp))
         }
+        // Nothing yet today: iOS says what will appear here, on a card of its own (`ForgeTodayView.timeline`).
+        if (entries.isEmpty() && ForgeDesign.preview) {
+            ForgeCard(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space3)) {
+                Text(stringResource(R.string.forge_tl_empty), style = Forge.type.body, color = Forge.colors.textSecondary)
+            }
+        }
         RailRow(time = time(context, now), dot = Forge.colors.effort, last = entries.isEmpty()) {
             Text(stringResource(R.string.forge_timeline_now), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
                  color = Color.White,
@@ -281,22 +290,37 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit) {
             }
             val last = i == entries.lastIndex
             when (e) {
-                is TodayTimeline.Entry.Workout -> RailRow(time(context, e.endTs), Forge.colors.effort, last) { WorkoutEntry(e.row) }
-                is TodayTimeline.Entry.Wake -> RailRow(time(context, e.endTs), Forge.colors.rest, last) { WakeEntry(e) }
+                is TodayTimeline.Entry.Workout -> RailRow(time(context, e.endTs), Forge.colors.effort, last,
+                                                                onClick = { openWorkout(e.row) }) { WorkoutEntry(e.row) }
+                is TodayTimeline.Entry.Wake -> RailRow(time(context, e.endTs), Forge.colors.rest, last, onClick = onSleep) { WakeEntry(e) }
                 is TodayTimeline.Entry.Walks -> RailRow(time(context, e.endTs), Forge.colors.effort, last) {
-                    FactRow(Icons.Rounded.DirectionsWalk, Forge.colors.charge, stringResource(R.string.forge_tl_walks, e.rows.size), "",
-                            TodayTimeline.hoursMinutes(e.minutes), stringResource(R.string.forge_tl_h_walked))
+                    // Opened, each walk leads to its own page (iOS `walksCard`).
+                    var shown by remember(e.endTs) { mutableStateOf(false) }
+                    Column {
+                        Box(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { shown = !shown }) {
+                            FactRow(Icons.Rounded.DirectionsWalk, Forge.colors.charge, stringResource(R.string.forge_tl_walks, e.rows.size), "",
+                                    TodayTimeline.hoursMinutes(e.minutes), stringResource(R.string.forge_tl_h_walked))
+                        }
+                        if (shown) e.rows.forEach { row ->
+                            Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { openWorkout(row) }
+                                    .padding(vertical = ForgeMetrics.space3),
+                                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                                Text(time(context, row.startTs), style = Forge.type.captionNumber, color = Forge.colors.textSecondary)
+                                Text(workoutFacts(row), style = Forge.type.subhead, color = Forge.colors.text)
+                            }
+                        }
+                    }
                 }
-                is TodayTimeline.Entry.Meal -> RailRow(time(context, e.endTs), Forge.colors.food, last) {
+                is TodayTimeline.Entry.Meal -> RailRow(time(context, e.endTs), Forge.colors.food, last, onClick = { onOpen(MoreDest.Food) }) {
                     FactRow(Icons.Rounded.Restaurant, Forge.colors.food, mealName(e.meal.kind),
                             e.meal.entries.joinToString(", ") { it.name.substringBefore(", ") },
                             ((e.meal.totals["energy_kcal"] ?: 0.0).toInt()).toString(), "kcal")
                 }
-                is TodayTimeline.Entry.Ecg -> RailRow(time(context, e.endTs), Forge.colors.accent, last) {
+                is TodayTimeline.Entry.Ecg -> RailRow(time(context, e.endTs), Forge.colors.accent, last, onClick = { onOpen(MoreDest.Ecg) }) {
                     FactRow(Icons.Rounded.MonitorHeart, Forge.colors.accent, stringResource(R.string.forge_tl_ecg), e.reading.title,
                             e.reading.averageHr?.toString(), "bpm")
                 }
-                is TodayTimeline.Entry.Weight -> RailRow(time(context, e.endTs), Forge.colors.rest, last) {
+                is TodayTimeline.Entry.Weight -> RailRow(time(context, e.endTs), Forge.colors.rest, last, onClick = { onOpen(MoreDest.Weight) }) {
                     val units = UnitPrefs.system(context)
                     FactRow(Icons.Rounded.MonitorWeight, Forge.colors.rest, stringResource(R.string.forge_tl_weight),
                             e.change30?.let { c -> stringResource(R.string.forge_tl_weight_30,
@@ -382,7 +406,7 @@ internal fun CoachWhySheet(note: com.noop.core.CoreCoach.Note, onDismiss: () -> 
 
 /** One row of the rail: the time in its column, a dot on the line, the entry beside them. */
 @Composable
-private fun RailRow(time: String?, dot: Color, last: Boolean, content: @Composable () -> Unit) {
+private fun RailRow(time: String?, dot: Color, last: Boolean, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val line = Forge.colors.divider
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Box(Modifier.width(56.dp).padding(top = 14.dp)) {
@@ -394,20 +418,27 @@ private fun RailRow(time: String?, dot: Color, last: Boolean, content: @Composab
             Box(Modifier.width(1.dp).fillMaxHeight(if (last) 0.2f else 1f).background(line))
             Box(Modifier.padding(top = 17.dp).size(9.dp).background(dot, CircleShape))
         }
-        Box(Modifier.weight(1f).padding(start = ForgeMetrics.space2, top = 6.dp, bottom = ForgeMetrics.space3)) { content() }
+        Box(Modifier.weight(1f).then(onClick?.let { Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = it) } ?: Modifier)
+                .padding(start = ForgeMetrics.space2, top = 6.dp, bottom = ForgeMetrics.space3)) { content() }
     }
+}
+
+/** A session's length, and its distance where it has one. */
+@Composable
+private fun workoutFacts(row: WorkoutRow): String {
+    val system = UnitPrefs.distanceSystem(LocalContext.current)
+    val minutes = ((row.durationS ?: (row.endTs - row.startTs).toDouble()) / 60).toInt()
+    return buildList {
+        add(stringResource(R.string.forge_timeline_minutes, minutes))
+        row.distanceM?.takeIf { it > 0 }?.let { add(UnitFormatter.distanceFromMeters(it, system)) }
+    }.joinToString(" · ")
 }
 
 @Composable
 private fun WorkoutEntry(row: WorkoutRow) {
     val context = LocalContext.current
     val scale = remember { UnitPrefs.effortScale(context) }
-    val system = remember { UnitPrefs.distanceSystem(context) }
-    val minutes = ((row.durationS ?: (row.endTs - row.startTs).toDouble()) / 60).toInt()
-    val detail = buildList {
-        add(stringResource(R.string.forge_timeline_minutes, minutes))
-        row.distanceM?.takeIf { it > 0 }?.let { add(UnitFormatter.distanceFromMeters(it, system)) }
-    }.joinToString(" · ")
+    val detail = workoutFacts(row)
     // Its sport's own symbol and colour, as iOS's `workoutCard`.
     FactRow(com.noop.ui.sportIcon(row.sport), forgeSportTint(row.sport), rememberSessionName(row), detail,
             row.strain?.let { UnitFormatter.effortDisplay(it, scale).removeSuffix(".0") }, stringResource(R.string.forge_effort))

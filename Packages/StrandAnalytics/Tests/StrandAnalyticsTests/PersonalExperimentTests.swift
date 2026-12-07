@@ -52,7 +52,7 @@ final class PersonalExperimentTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(snap.interventionMean), 95, accuracy: 1e-9)
     }
 
-    /// The window: the intervention side takes the first `durationDays` outcome days from the start and
+    /// The window: the intervention side takes the first `durationDays` calendar days from the start and
     /// keeps the logged ones, days elapsed is inclusive and capped by the duration, and an experiment
     /// that has not started has no snapshot at all.
     func testTheWindowAndTheElapsedCount() throws {
@@ -73,5 +73,17 @@ final class PersonalExperimentTests: XCTestCase {
         XCTAssertNil(PersonalExperiment.snapshot(
             outcomeByDay: outcomes, loggedDays: logged, controlDays: controls,
             startedDay: "", today: "2026-11-07", durationDays: 3, baselineWindowDays: 2))
+    }
+
+    /// The window is calendar days from the start, not the first `durationDays` days that carry a value: with
+    /// a missing day inside it, a two-day experiment must not reach a third calendar day.
+    func testTheWindowCountsCalendarDaysNotDaysWithAValue() throws {
+        var sparse = outcomes
+        sparse["2026-11-06"] = nil                       // no outcome on the experiment's second day
+        let snap = try XCTUnwrap(PersonalExperiment.snapshot(
+            outcomeByDay: sparse, loggedDays: ["2026-11-05", "2026-11-06", "2026-11-07"], controlDays: controls,
+            startedDay: "2026-11-05", today: "2026-11-07", durationDays: 2, baselineWindowDays: 2))
+        XCTAssertEqual(snap.interventionDays, ["2026-11-05"])
+        XCTAssertEqual(try XCTUnwrap(snap.interventionMean), 90, accuracy: 1e-9)
     }
 }

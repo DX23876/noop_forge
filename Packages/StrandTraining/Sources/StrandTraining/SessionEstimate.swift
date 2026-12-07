@@ -13,19 +13,28 @@ public enum SessionEstimate {
     public static func workSeconds(_ set: RoutineSetPlan) -> Int {
         if let duration = set.targetDurationS { return max(0, duration) }
         let reps = set.repsMax ?? set.repsMin ?? 10
-        return max(10, reps * 3)
+        let (product, overflow) = reps.multipliedReportingOverflow(by: 3)
+        if overflow { return reps > 0 ? Int.max : 10 }
+        return max(10, product)
+    }
+
+    /// Sums that stop at `Int.max`: a plan file with absurd numbers reads as a very long session,
+    /// never as an arithmetic overflow.
+    static func adding(_ a: Int, _ b: Int) -> Int {
+        let (sum, overflow) = a.addingReportingOverflow(b)
+        return overflow ? (b > 0 ? Int.max : Int.min) : sum
     }
 
     /// Seconds one exercise takes: every set's work plus a rest after each set but the last, since
     /// the rest after the final set belongs to the next exercise's own first rest, not to this one.
     public static func seconds(_ entry: RoutineExercise) -> Int {
         guard !entry.sets.isEmpty else { return 0 }
-        let work = entry.sets.reduce(0) { $0 + workSeconds($1) }
+        let work = entry.sets.reduce(0) { adding($0, workSeconds($1)) }
         let rests = entry.sets.dropLast().reduce(0) { total, set in
-            total + (set.phase == .warmup ? (entry.warmupRestSeconds ?? entry.restSeconds)
-                                          : entry.restSeconds)
+            adding(total, set.phase == .warmup ? (entry.warmupRestSeconds ?? entry.restSeconds)
+                                               : entry.restSeconds)
         }
-        return work + rests
+        return adding(work, rests)
     }
 
     /// Seconds a whole routine takes, with one rest between exercises.
@@ -39,14 +48,15 @@ public enum SessionEstimate {
             if let group = entry.supersetId {
                 let paired = routine.exercises.filter { $0.supersetId == group }
                 paired.forEach { handled.insert($0.id) }
-                total += paired.map(seconds).max() ?? 0
-                total += entry.restSeconds
+                total = adding(total, paired.map(seconds).max() ?? 0)
+                total = adding(total, entry.restSeconds)
             } else {
                 handled.insert(entry.id)
-                total += seconds(entry) + entry.restSeconds
+                total = adding(total, adding(seconds(entry), entry.restSeconds))
             }
         }
         // The rest counted after the last exercise is dropped again: nobody rests before leaving.
+        if total == Int.max { return total }
         return max(0, total - (routine.exercises.last?.restSeconds ?? 0))
     }
 

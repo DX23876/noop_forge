@@ -6,6 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -508,12 +512,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     val historyScroll = androidx.compose.foundation.rememberScrollState()
     val pageScroll = if (history) historyScroll else dayScroll
     val addTo: (CoreFood.Slot?) -> Unit = { slot -> addSlot = slot; adding = true }
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(Modifier.fillMaxSize()) {
         // drawable-night holds the night photo, drawable the daylight one, so it never sits as a dark block on light.
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.food_hero), contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopEnd,
             // Short enough to fade out before the compact plate, which must stay readable on the light canvas.
-            modifier = Modifier.fillMaxWidth().height(270.dp)
+            // The picture runs on under the status bar, as iOS's does: the shell pads the page below it, so the
+            // picture reaches up by that much and is that much taller.
+            modifier = Modifier.fillMaxWidth().offset(y = -statusBar).height(270.dp + statusBar)
                 // Read in the layer phase, so scrolling moves the picture without recomposing the page.
                 .graphicsLayer {
                     compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen

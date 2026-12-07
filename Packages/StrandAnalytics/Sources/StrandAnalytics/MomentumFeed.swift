@@ -68,6 +68,12 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
     /// a first-week check, upkeep of a goal that became easy or keeps slipping, or a goal the data
     /// suggests. The app emits at most one, and only in the windows where it applies.
     case goalCheckIn
+    /// Today's training advice, in words: what to do today and why. It lived as a card on the Training tab,
+    /// which is for acting; the feed says it once, where messages are read.
+    case trainingAdvice
+    /// Short notes about training that are news rather than controls: a moment worth marking, the way back
+    /// after a break, the pain check, a week carried or out of balance.
+    case trainingNote
 
     /// Ordering tier, lower is more important. The comment above is the contract; this is it in code.
     public var tier: Int {
@@ -77,7 +83,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // the tier the same way the existing ones do — the BUILDER only emits them when that is true.
         case .planDeviation, .weeklyTrainingGoal, .healthAlert, .strapBattery: return 1
         case .milestone, .weightMilestone, .goalCheckIn: return 2
-        case .restDayNeeded, .recoveryRead, .trainingSuggestion: return 3
+        case .restDayNeeded, .recoveryRead, .trainingSuggestion, .trainingAdvice, .trainingNote: return 3
         case .stepGoal, .stepsBelowUsual, .sleepCatchUp, .bedtimeTarget:      return 4
         case .streak, .hrvTrend, .cyclePhase:      return 5
         }
@@ -95,7 +101,7 @@ public enum MomentumKind: String, CaseIterable, Equatable, Sendable {
         // out by 22:40" are nonsense on last Tuesday, and a health alert is a live state, not a record.
         case .statusOverride, .planDeviation, .weeklyTrainingGoal, .restDayNeeded,
              .trainingSuggestion, .stepGoal, .stepsBelowUsual, .sleepCatchUp,
-             .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn:
+             .healthAlert, .bedtimeTarget, .strapBattery, .goalCheckIn, .trainingAdvice, .trainingNote:
             return false
         }
     }
@@ -175,6 +181,41 @@ public struct MomentumMessage: Equatable, Sendable {
         self.progress = progress
         self.deltaText = deltaText
         self.action = action
+    }
+}
+
+extension MomentumMessage {
+    /// The figure a one-line row shows beside the headline: `deltaText`, unless the headline already states the same
+    /// number ("HRV 27% above your baseline" beside "HRV +27%"), so a row never says one figure twice. Numbers are
+    /// compared as written, with a decimal comma read as a point.
+    public var compactDelta: String? {
+        guard let deltaText else { return nil }
+        let figures = Self.figures(in: deltaText)
+        guard !figures.isEmpty else { return deltaText }
+        return figures.isSubset(of: Self.figures(in: headline)) ? nil : deltaText
+    }
+
+    private static func figures(in text: String) -> Set<String> {
+        var out: Set<String> = []
+        var current = ""
+        var pendingSeparator = false
+        func flush() {
+            if !current.isEmpty { out.insert(current) }
+            current = ""
+            pendingSeparator = false
+        }
+        for ch in text {
+            if ch.isASCII, ch.isNumber {
+                if pendingSeparator { current.append("."); pendingSeparator = false }
+                current.append(ch)
+            } else if (ch == "." || ch == ","), !current.isEmpty, !pendingSeparator {
+                pendingSeparator = true
+            } else {
+                flush()
+            }
+        }
+        flush()
+        return out
     }
 }
 

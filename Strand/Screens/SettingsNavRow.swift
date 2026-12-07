@@ -47,7 +47,16 @@ struct SettingsNavRow: View {
         .accessibilityLabel(Text(accessibilityLabel ?? title))
     }
 
+    @ViewBuilder
     private var label: some View {
+        if NoopVisualStyle.skin == .forge {
+            SettingsLinkLabel(icon: icon.map { SettingsIcon($0.symbol) }, title: Text(title))
+        } else {
+            classicLabel
+        }
+    }
+
+    private var classicLabel: some View {
         HStack(spacing: NoopMetrics.space3) {
             if let icon {
                 Image(systemName: icon.symbol)
@@ -71,7 +80,7 @@ struct SettingsNavRow: View {
                 .foregroundStyle(StrandPalette.textTertiary)
                 .accessibilityHidden(true)
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: SettingsRowFont.rowHeight)
         .contentShape(Rectangle())
     }
 }

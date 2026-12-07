@@ -87,7 +87,13 @@ public enum OuraRespScale {
     /// `forVendorRate` hands them to `AnalyticsEngine`, which takes the night's median as
     /// `dailyMetric.respRateBpm`. Stager input and nightly value are separate questions, and the answer
     /// differs because the stager wants a waveform and the daily metric wants a rate.
+    ///
+    /// Since AI-40 no WHOOP row passes either: the only WHOOP rows ever banked came from the 4.0 v24
+    /// `@80`, which is an optical slot-control word and not a breathing waveform (#2945). Old rows stay
+    /// stored (raw samples are never erased) but no longer steer staging; the AI-40 rebuild restages
+    /// every 4.0 night without them. `deviceId` is kept so the provenance rule stays legible here.
     public static func forScoring(_ rows: [RespSample], deviceId: String) -> [RespSample] {
-        isRingRateStream(deviceId: deviceId) ? [] : rows
+        _ = deviceId
+        return []
     }
 }

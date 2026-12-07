@@ -5525,7 +5525,7 @@ private fun MetricGrid(
                 frac = v?.let { (it / 100.0).coerceIn(0.0, 1.0) },
                 // Say WHOSE number this is. The Apple tile has carried this caption all along; Android
                 // showed an unlabelled figure, which is the harder of the two to argue with.
-                caption = if (onCandidate) uiString(R.string.spo2_strap_estimate_caption) else null,
+                caption = if (onCandidate) uiString(Spo2CandidateCaption.res) else null,
                 spark = spo2SparkSeries(w.spo2, w.spo2Candidate),
             )
         },

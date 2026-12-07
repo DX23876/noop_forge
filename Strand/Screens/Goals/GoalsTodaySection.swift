@@ -19,6 +19,9 @@ struct GoalsTodaySection: View {
     /// True draws the "GOALS · All ›" head above the card (Liquid Today); false keeps it
     /// inside the card (classic, Trends, Overview).
     var headerOutside: Bool = false
+    /// True draws the card in the Forge look of the iOS Today board (owner 2026-12-07): its head inside, every goal
+    /// as a small glowing ring like the three above. The other Today styles keep the shapes.
+    var forge: Bool = false
 
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var goals = CoachGoalStore.shared
@@ -60,22 +63,61 @@ struct GoalsTodaySection: View {
 
     var body: some View {
         if hasAnyGoal {
-            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                if headerOutside { outsideHeader }
-                NoopCard(padding: 14) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if !headerOutside { inCardHeader }
-                        content
-                    }
-                }
-            }
-            .sheet(item: $sheet) { which in sheetContent(which) }
+            card.sheet(item: $sheet) { which in sheetContent(which) }
         } else if !inviteDismissed {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 if headerOutside { outsideHeader }
                 GoalsInviteCard(onDismiss: { inviteDismissed = true })
             }
         }
+    }
+
+    @ViewBuilder
+    private var card: some View {
+        #if os(iOS)
+        if forge {
+            VStack(alignment: .leading, spacing: 12) {
+                NavigationLink(value: TabRoute.goals) {
+                    ForgeTileHeader(symbol: "target", title: String(localized: "Goals"), tint: ForgeColor.accent)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Goals — open the goals overview"))
+                content
+            }
+            .forgeCard(radius: ForgeRadius.card, padding: 16)
+        } else {
+            classicCard
+        }
+        #else
+        classicCard
+        #endif
+    }
+
+    private var classicCard: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+            if headerOutside { outsideHeader }
+            NoopCard(padding: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !headerOutside { inCardHeader }
+                    content
+                }
+            }
+        }
+    }
+
+    /// The line between two rows: the card's hairline, and in the Forge look set in from the ring's edge.
+    @ViewBuilder
+    private var rowSeparator: some View {
+        #if os(iOS)
+        if forge {
+            Rectangle().fill(ForgeColor.hairline).frame(height: 1).padding(.leading, 68)
+        } else {
+            Divider().overlay(StrandPalette.hairline)
+        }
+        #else
+        Divider().overlay(StrandPalette.hairline)
+        #endif
     }
 
     // MARK: - Content
@@ -87,12 +129,12 @@ struct GoalsTodaySection: View {
     private var content: some View {
         let spot = spotlight
         ForEach(Array(spot.rows.enumerated()), id: \.element.id) { index, row in
-            if index > 0 { Divider().overlay(StrandPalette.hairline) }
+            if index > 0 { rowSeparator }
             spotlightRow(row)
         }
         if !tracking.todayActions.isEmpty {
-            if !spot.rows.isEmpty { Divider().overlay(StrandPalette.hairline) }
-            TodayDailyGoalsBlock(occurrences: tracking.todayActions, onToggleManual: toggleDaily)
+            if !spot.rows.isEmpty { rowSeparator }
+            TodayDailyGoalsBlock(occurrences: tracking.todayActions, onToggleManual: toggleDaily, forge: forge)
         }
         GoalNotifyOffer(occurrences: tracking.todayActions)
         if let summary = spot.summary {
@@ -133,7 +175,7 @@ struct GoalsTodaySection: View {
             .buttonStyle(.plain)
         }
         // Daily goals NOOP could not see done, asked the next day (§17j); above the workout question (Q13).
-        MissedGoalsBlock(limit: 3)
+        MissedGoalsBlock(limit: 3, forge: forge)
         if let suggestion = tracking.pendingWorkoutAttributions.first {
             Button { sheet = .attribution(suggestion) } label: { attributionRow(suggestion) }
                 .buttonStyle(.plain)
@@ -146,14 +188,21 @@ struct GoalsTodaySection: View {
     private func spotlightRow(_ row: GoalSpotlight.Row) -> some View {
         switch row {
         case .period(let snapshot, let reason):
+            let caption = reason == .reachedToday ? String(localized: "Reached today")
+                                                  : GoalFormat.remainingLine(snapshot)
             NavigationLink(value: TabRoute.periodGoal(snapshot.id)) {
-                GoalShapeRow(icon: snapshot.goal.metric.icon, tint: snapshot.identityColor,
-                             title: GoalFormat.shortName(snapshot.goal), style: snapshot.style,
-                             value: GoalFormat.progress(snapshot),
-                             caption: reason == .reachedToday ? String(localized: "Reached today")
-                                                              : GoalFormat.remainingLine(snapshot)) {
-                    PeriodShapeGlyph(snapshot: snapshot)
+                #if os(iOS)
+                if forge {
+                    ForgeGoalRingRow(icon: snapshot.goal.metric.icon, tint: snapshot.identityColor,
+                                     title: GoalFormat.shortName(snapshot.goal), style: snapshot.style,
+                                     value: GoalFormat.progress(snapshot), caption: caption,
+                                     fraction: snapshot.state == .achieved ? 1 : snapshot.result.fraction)
+                } else {
+                    periodShapeRow(snapshot, caption: caption)
                 }
+                #else
+                periodShapeRow(snapshot, caption: caption)
+                #endif
             }
             .buttonStyle(.plain)
             .contextMenu { periodMenu(snapshot) }
@@ -167,17 +216,20 @@ struct GoalsTodaySection: View {
                 : base
             let tint = CoachIconColors.color(for: "coach.goal.\(snapshot.goal.kind.rawValue)")
             // A catalog goal opens its page; a goal measured by kind keeps its next step and its journey.
+            let icon = GoalCatalog.template(for: snapshot.goal)?.icon ?? snapshot.goal.kind.icon
             Button { sheet = content == nil ? .journey(snapshot.id) : .page(snapshot.id) } label: {
-                GoalShapeRow(icon: GoalCatalog.template(for: snapshot.goal)?.icon ?? snapshot.goal.kind.icon,
-                             tint: tint, title: snapshot.displayTitle, style: style,
-                             value: content?.heroValue ?? "",
-                             caption: content?.heroCaption ?? snapshot.localizedNextAction) {
-                    if let reading = snapshot.reading {
-                        GoalShapeGlyph(reading: reading, tint: tint)
-                    } else if let fraction = snapshot.displayProgress {
-                        PaceTrack(fraction: fraction, tint: tint, height: 6)
-                    }
+                #if os(iOS)
+                if forge {
+                    ForgeGoalRingRow(icon: icon, tint: tint, title: snapshot.displayTitle, style: style,
+                                     value: content?.heroValue ?? "",
+                                     caption: content?.heroCaption ?? snapshot.localizedNextAction,
+                                     fraction: snapshot.displayProgress)
+                } else {
+                    longTermShapeRow(snapshot, content: content, style: style, tint: tint, icon: icon)
                 }
+                #else
+                longTermShapeRow(snapshot, content: content, style: style, tint: tint, icon: icon)
+                #endif
             }
             .buttonStyle(.plain)
             .contextMenu {
@@ -186,6 +238,27 @@ struct GoalsTodaySection: View {
                     GoalPrefs.setPinned(snapshot.id, !pinned)
                     tracking.objectWillChange.send()
                 }
+            }
+        }
+    }
+
+    private func periodShapeRow(_ snapshot: PeriodGoalSnapshot, caption: String) -> some View {
+        GoalShapeRow(icon: snapshot.goal.metric.icon, tint: snapshot.identityColor,
+                     title: GoalFormat.shortName(snapshot.goal), style: snapshot.style,
+                     value: GoalFormat.progress(snapshot), caption: caption) {
+            PeriodShapeGlyph(snapshot: snapshot)
+        }
+    }
+
+    private func longTermShapeRow(_ snapshot: GoalTrackingSnapshot, content: LongTermGoalContent?,
+                                  style: GoalStatusStyle, tint: Color, icon: String) -> some View {
+        GoalShapeRow(icon: icon, tint: tint, title: snapshot.displayTitle, style: style,
+                     value: content?.heroValue ?? "",
+                     caption: content?.heroCaption ?? snapshot.localizedNextAction) {
+            if let reading = snapshot.reading {
+                GoalShapeGlyph(reading: reading, tint: tint)
+            } else if let fraction = snapshot.displayProgress {
+                PaceTrack(fraction: fraction, tint: tint, height: 6)
             }
         }
     }

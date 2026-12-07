@@ -142,6 +142,17 @@ public enum AppleHealthAggregator {
         return u == "lb" || u == "lbs" || u.contains("pound")
     }
 
+    /// An energy value in kcal. Apple exports energy in the unit the phone is set to: `kcal` and
+    /// `Cal` are kilocalories, but a phone set to kilojoules writes `kJ`, which taken as kcal reads
+    /// 4.184 times too high. `J` is converted too; any other unit is taken as kcal, as before.
+    static func energyKcal(_ value: Double, unit: String?) -> Double {
+        switch unit?.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "kj": return value / 4.184
+        case "j": return value / 4_184
+        default: return value
+        }
+    }
+
     /// Apple exports overlapping cumulative energy from multiple producers. Prefer the Watch source
     /// and otherwise take one source's total; adding sources measures the same activity twice.
     static func preferredEnergyTotal(_ values: [String: Double]) -> Double? {
@@ -403,9 +414,15 @@ public struct AppleDailySampleAccumulator {
             // Sum WITHIN a source, never across sources (iPhone + Watch overlap → double-count). (#589)
             if let v = s.value { byDay[day]!.stepsBySource[s.sourceName ?? "", default: 0] += v }
         case AppleHealthAggregator.activeEnergy:
-            if let v = s.value { byDay[day]!.activeBySource[s.sourceName ?? "", default: 0] += v }
+            if let v = s.value {
+                byDay[day]!.activeBySource[s.sourceName ?? "", default: 0]
+                    += AppleHealthAggregator.energyKcal(v, unit: s.unit)
+            }
         case AppleHealthAggregator.basalEnergy:
-            if let v = s.value { byDay[day]!.basalBySource[s.sourceName ?? "", default: 0] += v }
+            if let v = s.value {
+                byDay[day]!.basalBySource[s.sourceName ?? "", default: 0]
+                    += AppleHealthAggregator.energyKcal(v, unit: s.unit)
+            }
         case AppleHealthAggregator.vo2max:
             if let v = s.value {
                 let acc = byDay[day]!

@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "Strand/Screens/TrainingGuidanceText.swift"
 CATALOG = ROOT / "Strand/Resources/Localizable.xcstrings"
 LANGUAGES = ["de", "es", "fr", "it", "pl", "pt-PT", "ru", "zh-Hans", "zh-Hant"]
-GERMAN_ENGLISH_WORDS = ["Cardio", "Recovery", "Push", "Strength", "Easy", "Workout", "Session"]
+# "Recovery" is not here: it is the score's name, kept English in every language since 2026-12-07 (`ScoreNaming`).
+GERMAN_ENGLISH_WORDS = ["Cardio", "Push", "Strength", "Easy", "Workout", "Session"]
 
 
 def advice_sentences() -> list[str]:

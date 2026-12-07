@@ -327,6 +327,11 @@ fun decodeHistorical(frame: ByteArray, family: DeviceFamily = DeviceFamily.WHOOP
             out["sleep_state"] = (it shr 4) and 3
             out["sleep_state_byte"] = it
         }
+        // WHOOP 4.0 record-tail candidates (#2945), twin of whoop_protocol.json v24 @35/@86/@92. Logged per
+        // offload by [Whoop4TailProbe]; only the in-window SpO2 candidate is banked (as the aux byte).
+        frame.histU8(35, limit)?.let { out["beat_confidence"] = it }
+        frame.histU8(86, limit)?.let { out["spo2_candidate_86"] = it }
+        frame.histU32(92, limit)?.let { out["step_counter_92"] = it }
     }
 
     // Validate the v24-layout guess for an unmapped version: gravity is the DSP-separated orientation
@@ -957,6 +962,8 @@ fun extractHistoricalStreams(
     // stored — the field has been decoded all along with nothing consuming it, so there is no evidence
     // on whether it beats the gravity-delta stillness the stager derives today. Twin of Swift.
     val dynAccel = DynAccelDiag()
+    // #2945 diagnostic: WHOOP 4.0 v24 tail candidates for the strap log. Twin of Swift `Streams.whoop4Tail`.
+    val whoop4Tail = Whoop4TailProbe()
 
     // The plausible-timestamp window for this batch (#547): the absolute floor [MIN_PLAUSIBLE_UNIX,
     // wallNow + FUTURE_MARGIN] PLUS, when the strap's GET_DATA_RANGE markers are known AND well-formed
@@ -1168,20 +1175,38 @@ fun extractHistoricalStreams(
                     sleepState.add(SleepStateRow(ts, st, rawByte = p.intOrNull("sleep_state_byte")))
                 }
                 p.intOrNull("resp_rate_raw")?.let { raw -> resp.add(RespRow(ts, raw)) }
+                if (p.intOrNull("hist_version") == 24) {
+                    // The 4.0 SpO2 candidate rides the aux byte slot the 5/MG candidate uses; 0 (outside a
+                    // measuring window) banks nothing. Twin of Swift `extractHistoricalStreams`.
+                    val cand = p.intOrNull("spo2_candidate_86")
+                    if (cand != null && cand != 0) v18Aux.add(V18AuxRow(ts = ts, auxByte82 = cand.toLong()))
+                    @Suppress("UNCHECKED_CAST")
+                    whoop4Tail.add(
+                        ts = ts, confidence = p.intOrNull("beat_confidence"),
+                        rr = (p["rr_intervals"] as? List<Int>) ?: emptyList(),
+                        spo2Candidate = cand, counter = p.longOrNull("step_counter_92"),
+                    )
+                }
                 // `dynAccel` is the strap's OWN gravity-removed motion magnitude
                 // (`dynamic_acceleration@41`) for this same second, riding the gravity row it belongs
                 // beside. It was decoded and dropped here until now, so every second of it was lost once
                 // the offload was acked. null for a WHOOP 4.0 or a record whose f32 failed the [0, 8] g gate.
+                // All three axes or none: a 4.0 f32 triplet can decode as NaN or infinity (Swift
+                // `GravitySample.finite`).
                 p.doubleOrNull("gravity_x")?.let { gx ->
-                    gravity.add(
-                        GravityRow(
-                            ts,
-                            x = gx,
-                            y = p.doubleOrNull("gravity_y") ?: 0.0,
-                            z = p.doubleOrNull("gravity_z") ?: 0.0,
-                            dynAccel = p.doubleOrNull("dynamic_acceleration"),
-                        ),
-                    )
+                    val gy = p.doubleOrNull("gravity_y") ?: 0.0
+                    val gz = p.doubleOrNull("gravity_z") ?: 0.0
+                    if (gx.isFinite() && gy.isFinite() && gz.isFinite()) {
+                        gravity.add(
+                            GravityRow(
+                                ts,
+                                x = gx,
+                                y = gy,
+                                z = gz,
+                                dynAccel = p.doubleOrNull("dynamic_acceleration")?.takeIf { it.isFinite() },
+                            ),
+                        )
+                    }
                 }
                 // #520: fold the gravity-removed motion magnitude into the diagnostic summary. The
                 // threshold is the stager's own cut, borrowed as a reference point (the stager thresholds a
@@ -1350,6 +1375,7 @@ fun extractHistoricalStreams(
         droppedImplausibleNewestTs = droppedNewest,
         droppedRtcEvents = droppedRtcEvents,
         dynAccel = dynAccel,
+        whoop4Tail = whoop4Tail,
     )
 }
 

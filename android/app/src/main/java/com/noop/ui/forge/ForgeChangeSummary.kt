@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -149,14 +150,10 @@ internal fun TodayChangesForge(onOpen: () -> Unit, strapId: String = "my-whoop")
     val steady = list.size - better - worse
     val effortFormat = rememberEffortFormat()
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_w_changes), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.text, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
-        }
+        ForgeTileHeader(stringResource(R.string.forge_w_changes), Icons.Rounded.Insights, colors.accent)
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (list.isEmpty()) {
-            if (rows != null) Text(stringResource(R.string.forge_ch_few), style = Forge.type.caption, color = colors.textSecondary)
+            if (rows != null) ForgeTileEmpty(Icons.Rounded.Insights, stringResource(R.string.forge_ch_wait), colors.accent)
             return@ForgeCard
         }
         val (head, top) = ChangeSummary.headline(list)

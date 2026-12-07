@@ -111,11 +111,12 @@ enum LongTermFormat {
         case .stepsTotal, .stepsAverage:
             return Int(value.rounded()).formatted()
         case .weight, .leanMass, .liftSquat, .liftBench, .liftDeadlift, .liftPress, .liftRow:
-            return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) kg")
+            // In the wearer's unit; the Android core reads no unit setting and keeps kilograms.
+            return UnitFormatter.massText(value, system: UnitPrefs.bodySystem)
         case .bodyFat:
             return String(localized: "\(value.formatted(.number.precision(.fractionLength(1)))) %")
         case .waist:
-            return String(localized: "\(value.formatted(.number.precision(.fractionLength(0...1)))) cm")
+            return UnitFormatter.lengthText(value, system: UnitPrefs.bodySystem)
         case .sleepAverage:
             return hoursAndMinutes(value)
         case .hrvAverage:
@@ -384,7 +385,8 @@ struct LongTermGoalContent {
             heroValue = LongTermFormat.perWeek(d.weeklyTarget, d.weeklyMetric)
             heroCaption = LongTermFormat.dayBar(d.weeklyMetric, threshold: d.weeklyThreshold)
             figures = [
-                .init(id: 0, label: String(localized: "Consistency"),
+                .init(id: 0, label: d.sinceStart ? String(localized: "Consistency since start")
+                                                 : String(localized: "Consistency, \(d.judgedWeeks) weeks"),
                       value: r.share.map { "\(Int(($0 * 100).rounded())) %" } ?? "–"),
                 .init(id: 1, label: String(localized: "This week"),
                       value: "\(LongTermFormat.number(d.thisWeek)) / \(LongTermFormat.number(d.weeklyTarget))",

@@ -24,6 +24,9 @@ import StrandCore
 
 struct BodyView: View {
     @EnvironmentObject var repo: Repository
+    /// Body weights on this screen follow Settings › Units; observed so a switch redraws it.
+    @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
+    private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
     @EnvironmentObject private var profile: ProfileStore
 
     @StateObject private var model = BodyModel()
@@ -190,21 +193,22 @@ struct BodyView: View {
                           spacing: 10) {
                     tile(label: String(localized: "Weight"), icon: "scalemass.fill",
                          reading: model.current(WhoopStore.bodyWeightMetricKey),
-                         unit: UnitFormatter.massUnit(UnitPrefs.currentSystem()),
-                         factor: UnitPrefs.currentSystem() == .imperial ? UnitFormatter.kgToPounds(1) : 1, tint: DomainTheme.effort.color)
+                         unit: UnitFormatter.massUnit(bodyUnits), tint: DomainTheme.effort.color,
+                         scale: UnitFormatter.massValue(1, system: bodyUnits))
                     tile(label: String(localized: "Body fat"), icon: "drop.fill",
                          reading: model.current("body_fat"),
                          unit: "%", tint: StrandPalette.metricCyan)
                     tile(label: String(localized: "Waist"), icon: "ruler.fill",
                          reading: model.current("waist"),
-                         unit: "cm", tint: StrandPalette.metricAmber)
+                         unit: UnitFormatter.lengthUnit(bodyUnits), tint: StrandPalette.metricAmber,
+                         scale: UnitFormatter.lengthValue(1, system: bodyUnits))
                 }
             }
         }
     }
 
-    private func tile(label: String, icon: String, reading: BodyReading?, unit: String, factor: Double = 1,
-                      tint: Color) -> some View {
+    private func tile(label: String, icon: String, reading: BodyReading?, unit: String,
+                      tint: Color, scale: Double = 1) -> some View {
         let forge = NoopVisualStyle.skin == .forge
         return VStack(alignment: .leading, spacing: 2) {
             if !forge {
@@ -213,7 +217,7 @@ struct BodyView: View {
                     .foregroundStyle(tint)
                     .accessibilityHidden(true)
             }
-            Text(reading.map { "\(($0.value * factor).formatted(.number.precision(.fractionLength(1)))) \(unit)" }
+            Text(reading.map { "\(($0.value * scale).formatted(.number.precision(.fractionLength(1)))) \(unit)" }
                  ?? "—")
                 .font(StrandFont.number(26))
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -381,38 +385,36 @@ struct BodyView: View {
     /// concludes they are not growing — and in both cases the tape often disagrees with the scale, for
     /// the same reason. Water and glycogen mask real change on a scale for weeks at a time.
     private func weightContextText(_ weightKg: Double, total: CircumferenceTotal) -> String {
-        let system = UnitPrefs.currentSystem()
-        let shown = system == .imperial ? UnitFormatter.kgToPounds(abs(weightKg)) : abs(weightKg)
-        let weight = "\(shown.formatted(.number.precision(.fractionLength(1)))) \(UnitFormatter.massUnit(system))"
+        let kg = UnitFormatter.massText(abs(weightKg), system: bodyUnits)
         let stalled = abs(weightKg) < 0.4
 
         if stalled {
             if total.lostCm > 0 && total.gainedCm > 0 {
-                return String(localized: "Your weight barely moved — \(weight) — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale.")
+                return String(localized: "Your weight barely moved — \(kg) — but the tape moved in both directions. Coming down in one place while going up in another is exactly what recomposition looks like, and it is invisible on a scale.")
             }
             if total.lostCm > 0 {
-                return String(localized: "Your weight barely moved over this period — \(weight) — and the tape still came down. That is what a stalled scale looks like when something is in fact happening.")
+                return String(localized: "Your weight barely moved over this period — \(kg) — and the tape still came down. That is what a stalled scale looks like when something is in fact happening.")
             }
-            return String(localized: "Your weight barely moved over this period — \(weight) — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on.")
+            return String(localized: "Your weight barely moved over this period — \(kg) — and the tape still went up. Size added without scale weight is easy to miss and easy to give up on.")
         }
 
         if weightKg > 0 {
             if total.gainedCm > 0 && total.lostCm == 0 {
-                return String(localized: "Your weight is up \(weight), and the tape agrees — the sites you are training are growing with it.")
+                return String(localized: "Your weight is up \(kg), and the tape agrees — the sites you are training are growing with it.")
             }
             if total.lostCm > 0 && total.gainedCm > 0 {
-                return String(localized: "Your weight is up \(weight), and the tape went both ways — some sites growing while others came down.")
+                return String(localized: "Your weight is up \(kg), and the tape went both ways — some sites growing while others came down.")
             }
-            return String(localized: "Your weight is up \(weight) while these sites came down.")
+            return String(localized: "Your weight is up \(kg) while these sites came down.")
         }
 
         if total.lostCm > 0 && total.gainedCm == 0 {
-            return String(localized: "Your weight is down \(weight), and the tape agrees.")
+            return String(localized: "Your weight is down \(kg), and the tape agrees.")
         }
         if total.gainedCm > 0 {
-            return String(localized: "Your weight is down \(weight) while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like.")
+            return String(localized: "Your weight is down \(kg) while these sites grew — losing while holding or adding size is the harder version, and this is what it looks like.")
         }
-        return String(localized: "Your weight is down \(weight) over the same period.")
+        return String(localized: "Your weight is down \(kg) over the same period.")
     }
 
     private func noMovementText(_ total: CircumferenceTotal) -> some View {
@@ -432,9 +434,9 @@ struct BodyView: View {
                 Text(model.label(change.key)).font(StrandFont.subhead)
                     .foregroundStyle(counts ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                 Spacer()
-                Text("\(change.fromValue.formatted(.number.precision(.fractionLength(1)))) → \(change.toValue.formatted(.number.precision(.fractionLength(1)))) cm")
+                Text(verbatim: "\(UnitFormatter.lengthText(change.fromValue, system: bodyUnits)) → \(UnitFormatter.lengthText(change.toValue, system: bodyUnits))")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                Text("\(change.deltaCm > 0 ? "+" : "−")\(abs(change.deltaCm).formatted(.number.precision(.fractionLength(1))))")
+                Text(verbatim: "\(change.deltaCm > 0 ? "+" : "−")\(UnitFormatter.lengthValue(abs(change.deltaCm), system: bodyUnits).formatted(.number.precision(.fractionLength(1))))")
                     .font(StrandFont.subhead)
                     .foregroundStyle(counts ? StrandPalette.textPrimary : StrandPalette.textTertiary)
                     .frame(width: 46, alignment: .trailing)
@@ -576,7 +578,7 @@ struct BodyView: View {
                                           gradient: neutralGradient, lineWidth: 1.5,
                                           showsArea: false, showsHead: false, showsHover: false)
                                     .frame(width: 46, height: 18)
-                                Text("\(reading.value.formatted(.number.precision(.fractionLength(1)))) cm")
+                                Text(verbatim: UnitFormatter.lengthText(reading.value, system: bodyUnits))
                                     .font(StrandFont.subhead)
                                     .foregroundStyle(StrandPalette.textPrimary)
                                 Text(reading.day == newestSiteDay ? "" : dayText(reading.day))

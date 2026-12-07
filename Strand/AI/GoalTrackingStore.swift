@@ -70,7 +70,13 @@ final class GoalTrackingStore: GoalTrackingModel {
 extension Repository: GoalInputReading {
     func goalDays() async -> [DailyMetric] { days }
     func goalStore() async -> WhoopStore? { await storeHandle() }
-    func goalWorkoutRows(days: Int) async -> [WorkoutRow] { await workoutRows(days: days, reconcileHrCap: 0) }
+    /// The fused sessions Training shows (`countableRows`), so a pair the wearer merged counts once in a
+    /// goal as well; the raw cross-source list kept counting both.
+    func goalWorkoutRows(days: Int) async -> [WorkoutRow] {
+        let rows = await trainingSessions(days: days).countableRows
+        guard let store = await storeHandle() else { return rows }
+        return await overlayWorkoutFills(rows, store: store)
+    }
     func goalWeightDailyValues(days: Int) async -> [(day: String, value: Double)] { await weightDailyValues(days: days) }
     func goalSeries(key: String, source: String, days: Int) async -> [(day: String, value: Double)] {
         await series(key: key, source: source, days: days)

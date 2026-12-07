@@ -59,7 +59,9 @@ public enum DayCycleResolver {
         // reliable and carried a `reliableAwakeCoverage` parameter for it; the gate was dropped but the
         // parameter survived, unread on both platforms and passed `false` by every one of its five call
         // sites. Removed rather than left looking like a switch someone could flip.
-        guard age < absoluteMaxOpenSeconds else {
+        // The fallback midnight can lie past the cap (onset between 6 and 8 puts it up to 42 h out); until it
+        // has passed, the sleep stays the window, so a window never starts after its own end.
+        guard age < absoluteMaxOpenSeconds || fallback > now else {
             let day = AnalyticsEngine.dayString(fallback, offsetSec: offsetSec)
             return DayCycleWindow(id: "synthetic:\(day)", startInclusive: fallback, endExclusive: now,
                                   displayDay: day, source: .syntheticMidnight)

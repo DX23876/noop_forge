@@ -12,43 +12,28 @@ struct SettingsSection<Content: View>: View {
     var headerAction: (label: LocalizedStringKey, perform: () -> Void)? = nil
     /// The new design leaves the footer out when the page's own head already says the same thing.
     var forgeBlurbHidden = false
+    /// One short line that stays visible under the card in the new design: only for what overwrites data,
+    /// recalculates, costs battery or leaves the device.
+    var note: LocalizedStringKey? = nil
     @ViewBuilder let content: Content
 
     var body: some View {
         if NoopVisualStyle.skin == .forge {
-            // The new design's settings group, built as iOS Settings builds one: a small header above the
-            // card, the controls on the card, and the plain explanation as a footer under it, so a page
-            // reads as one list of groups instead of a stack of text boxes.
+            // The new design's settings group: the name above the card with the explanation behind the info
+            // symbol directly beside it, and the controls as the card's rows.
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                let info = forgeBlurbHidden ? nil : Text(blurb)
                 if !headerHidden || headerAction != nil {
-                    HStack(alignment: .firstTextBaseline) {
-                        if !headerHidden {
-                            Text(title)
-                                .font(StrandFont.footnote.weight(.semibold))
-                                .textCase(.uppercase)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        if let headerAction {
-                            Spacer(minLength: NoopMetrics.space2)
-                            Button(headerAction.label, action: headerAction.perform)
-                                .font(StrandFont.body.weight(.semibold))
-                                .foregroundStyle(StrandPalette.accent)
-                                .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, NoopMetrics.space4)
+                    SettingsGroupHeader(title: headerHidden && headerAction == nil ? nil : title, infoTitle: title,
+                                        info: info, action: headerAction)
+                    SettingsList { content }
+                } else {
+                    SettingsCardBody(infoTitle: title, info: info) { content }
                 }
-                NoopCard {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                        content
-                    }
-                    .font(SettingsRowFont.value)
-                }
-                if !forgeBlurbHidden {
-                    Text(blurb)
+                if let note {
+                    Text(note)
                         .settingsCaption()
-                        .padding(.horizontal, NoopMetrics.space4)
+                        .padding(.horizontal, 6)
                 }
             }
         } else {
@@ -109,6 +94,8 @@ enum SettingsRowFont {
     static var value: Font { NoopVisualStyle.skin == .forge ? StrandFont.body : StrandFont.subhead }
     /// The same size where the classic look used its larger body text for a label.
     static var title: Font { StrandFont.body }
+    /// How tall one setting's row is at least: roomier in the new design.
+    static var rowHeight: CGFloat { NoopVisualStyle.skin == .forge ? 52 : 44 }
 }
 
 /// The explanation that sits under a setting or a group: secondary text that wraps instead of clipping.
@@ -141,29 +128,23 @@ extension View {
 struct SettingsSubGroup<Content: View>: View {
     var title: LocalizedStringKey? = nil
     var footer: Text? = nil
+    /// One short line that stays visible under the card (see `SettingsSection.note`).
+    var note: Text? = nil
     var spacing: CGFloat = NoopMetrics.space3
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            if let title {
-                Text(title)
-                    .font(StrandFont.footnote.weight(.semibold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, NoopMetrics.space4)
+            if title != nil {
+                SettingsGroupHeader(title: title, infoTitle: title, info: footer)
+                SettingsList { content }
+            } else {
+                SettingsCardBody(infoTitle: title, info: footer) { content }
             }
-            NoopCard {
-                VStack(alignment: .leading, spacing: spacing) {
-                    content
-                }
-                .font(SettingsRowFont.value)
-            }
-            if let footer {
-                footer
+            if let note {
+                note
                     .settingsCaption()
-                    .padding(.horizontal, NoopMetrics.space4)
+                    .padding(.horizontal, 6)
             }
         }
     }
@@ -171,54 +152,29 @@ struct SettingsSubGroup<Content: View>: View {
 
 /// A switch row on a `SettingsSubGroup` card: the label at the setting size, with an optional hint under it.
 struct SettingsSubToggle: View {
+    var icon: SettingsIcon? = nil
     let title: LocalizedStringKey
     var hint: Text? = nil
     @Binding var isOn: Bool
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(SettingsRowFont.value).foregroundStyle(StrandPalette.textPrimary)
-                if let hint {
-                    hint.settingsCaption()
-                }
-            }
-        }
-        .tint(StrandPalette.chargeColor)
-        .frame(minHeight: 44)
+        SettingsToggleRow(icon: icon, title: title, info: hint, isOn: $isOn)
     }
 }
 
 /// The label of a tappable row on a `SettingsSubGroup` card: title at the setting size, an optional hint
 /// under it, an optional value and a chevron.
 struct SettingsSubRowLabel: View {
+    var icon: SettingsIcon? = nil
     let title: LocalizedStringKey
     var hint: Text? = nil
     var value: String? = nil
     var isDestructive = false
 
     var body: some View {
-        HStack(spacing: NoopMetrics.space2) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(SettingsRowFont.value)
-                    .foregroundStyle(isDestructive ? StrandPalette.statusCritical : StrandPalette.textPrimary)
-                    .multilineTextAlignment(.leading)
-                if let hint {
-                    hint.settingsCaption().multilineTextAlignment(.leading)
-                }
-            }
-            Spacer(minLength: NoopMetrics.space2)
-            if let value {
-                Text(value).font(SettingsRowFont.value).foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
-            }
-            Image(systemName: "chevron.right")
-                .font(StrandFont.caption.weight(.semibold))
-                .foregroundStyle(StrandPalette.textTertiary)
-                .accessibilityHidden(true)
-        }
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
+        SettingsLinkLabel(icon: icon,
+                          title: isDestructive ? Text(title).foregroundColor(StrandPalette.statusCritical) : Text(title),
+                          info: hint, value: value)
     }
 }
 
@@ -251,5 +207,172 @@ struct SettingsSubLink<Destination: View>: View {
             SettingsSubRowLabel(title: title, hint: hint)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// The head of a settings group in the new design: the upper-case title, an optional action and the info
+/// symbol that holds the group's explanation. Draws nothing when it has none of the three.
+struct SettingsGroupHeader: View {
+    var title: LocalizedStringKey? = nil
+    var infoTitle: LocalizedStringKey? = nil
+    var info: Text? = nil
+    var action: (label: LocalizedStringKey, perform: () -> Void)? = nil
+
+    var body: some View {
+        if title != nil || info != nil || action != nil {
+            HStack(alignment: .center, spacing: 2) {
+                if let title {
+                    Text(title)
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                if let info {
+                    SettingsInfoButton(title: infoTitle.map { Text($0) }, text: info)
+                }
+                Spacer(minLength: NoopMetrics.space2)
+                if let action {
+                    Button(action.label, action: action.perform)
+                        .font(StrandFont.body.weight(.semibold))
+                        .foregroundStyle(StrandPalette.accent)
+                        .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 6)
+        }
+    }
+}
+
+/// A card without a name above it. Its info symbol sits in the card's top corner, over the first row's end.
+struct SettingsCardBody<Content: View>: View {
+    var infoTitle: LocalizedStringKey? = nil
+    var info: Text? = nil
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        SettingsList {
+            if let info {
+                SettingsRowLabel(title: Text(infoTitle ?? "More information"), info: info)
+            }
+            content
+        }
+    }
+}
+
+/// The info symbol that keeps an explanation off the page until it is asked for.
+struct SettingsInfoButton: View {
+    var title: Text? = nil
+    let text: Text
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            Image(systemName: "info.circle")
+                .font(.system(.callout))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(width: 30, height: 24)
+                .contentShape(Rectangle().inset(by: -10))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text("More information"))
+        .popover(isPresented: $shown) {
+            SettingsInfoBubble(title: title, text: text)
+        }
+    }
+}
+
+/// The explanation in a small bubble beside its symbol; it scrolls when it is long.
+private struct SettingsInfoBubble: View {
+    let title: Text?
+    let text: Text
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            words
+            ScrollView { words }
+        }
+        .frame(width: 300)
+        .frame(maxHeight: 420)
+        .modifier(SettingsBubbleStaysSmall())
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let title {
+                title.font(StrandFont.body.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+            }
+            text.font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(NoopMetrics.space4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// On a phone a popover would become a sheet; this keeps the bubble. The Mac has no such adaptation.
+private struct SettingsBubbleStaysSmall: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, macOS 13.3, *) {
+            content.presentationCompactAdaptation(.popover)
+        } else {
+            content
+        }
+    }
+}
+
+/// A few choices as large tiles with a picture of each, for settings one can see.
+struct SettingsChoiceTiles<Value: Hashable>: View {
+    struct Option: Identifiable {
+        let value: Value
+        let label: LocalizedStringKey
+        let colors: [Color]
+        var symbol: String? = nil
+        var id: Value { value }
+    }
+
+    let title: LocalizedStringKey
+    let options: [Option]
+    @Binding var selection: Value
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            Text(title).font(SettingsRowFont.title).foregroundStyle(StrandPalette.textPrimary)
+            HStack(spacing: NoopMetrics.space2) {
+                ForEach(options) { option in
+                    tile(option)
+                }
+            }
+        }
+        .padding(.vertical, NoopMetrics.space2)
+    }
+
+    private func tile(_ option: Option) -> some View {
+        let selected = option.value == selection
+        return Button { selection = option.value } label: {
+            VStack(spacing: NoopMetrics.space2) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(LinearGradient(colors: option.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                    if let symbol = option.symbol {
+                        Image(systemName: symbol)
+                            .font(.system(.title2, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(height: 56)
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(selected ? StrandPalette.chargeColor : .clear, lineWidth: 2.5))
+                Text(option.label)
+                    .font(StrandFont.footnote.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? StrandPalette.textPrimary : StrandPalette.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

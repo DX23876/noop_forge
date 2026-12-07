@@ -120,9 +120,12 @@ public struct DeviceRegistryStore: Sendable {
         try dbQueue.write { db in try Self.upsert(db, d) }
     }
 
-    /// I1: promoting one device demotes whatever was active, atomically (single write transaction).
+    /// I1: promoting one device demotes whatever was active, atomically (single write transaction). An id the
+    /// registry does not hold changes nothing, so the registry never ends up with no active device.
     public func setActive(_ id: String) throws {
         try dbQueue.write { db in
+            guard try Bool.fetchOne(db, sql: "SELECT 1 FROM pairedDevice WHERE id = ?", arguments: [id]) ?? false
+            else { return }
             try db.execute(sql: "UPDATE pairedDevice SET status = 'paired' WHERE status = 'active'")
             try db.execute(sql: "UPDATE pairedDevice SET status = 'active', lastSeenAt = ? WHERE id = ?",
                            arguments: [Int(Date().timeIntervalSince1970), id])

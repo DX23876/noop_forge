@@ -80,7 +80,7 @@ public enum NoopVisualStyle {
 
     /// How the new design colours the whole app. Colorful is the default; the other three are calmer.
     public enum ForgeColorProfile: String, CaseIterable, Identifiable, Sendable {
-        case colorful, stone, slate, sage
+        case colorful, stone, slate, sage, ember
         public var id: String { rawValue }
         public static let storageKey = "noop.forgeDesign.colorProfile"
         public static func resolve(_ raw: String?) -> ForgeColorProfile { raw.flatMap(ForgeColorProfile.init) ?? .colorful }
@@ -105,6 +105,14 @@ public enum NoopVisualStyle {
                              inset: pair("#E4E8EE", "#202730"), border: pair("#A3ADBB", "#4D5764"),
                              borderHighlight: pair("#FFFFFF", "#4D5764"), divider: pair("#A3ADBB", "#4D5764"),
                              accent: pair("#3F5F85", "#8FB3DC"), onAccent: pair("#FFFFFF", "#0B1B2B"))
+            // Warm beige in Light, a glowing-coal brown in Dark, with an amber-orange accent: the forge's own
+            // colours instead of a neutral grey.
+            case .ember:
+                return .init(canvas: pair("#F1E6D3", "#120E0A"), surface: pair("#FBF4E8", "#1D1712"),
+                             surfaceTop: pair("#FBF4E8", "#211A14"), surfaceBottom: pair("#F6EDDD", "#19140F"),
+                             inset: pair("#F1E4CF", "#2A2119"), border: pair("#A8957C", "#5A4A3A"),
+                             borderHighlight: pair("#FFFFFF", "#5A4A3A"), divider: pair("#A8957C", "#5A4A3A"),
+                             accent: pair("#B8501A", "#F0924A"), onAccent: pair("#FFFFFF", "#2A1405"))
             case .sage:
                 return .init(canvas: pair("#EFF2EC", "#0B100D"), surface: pair("#FFFFFF", "#151B17"),
                              surfaceTop: pair("#FFFFFF", "#181F1A"), surfaceBottom: pair("#F9FBF8", "#121714"),
@@ -143,6 +151,8 @@ public enum NoopVisualStyle {
         #endif
     }
 
+    /// A warm brown for light-mode shadows, so depth on sand is not grey.
+    public static let shadowTint = Color(red: 0.36, green: 0.24, blue: 0.12)
     public static let canvas = token(ChromeHex.canvas, forge: ForgeHex.canvas, profile: \.canvas)
     public static let surface = token(ChromeHex.surface, forge: ForgeHex.surface, profile: \.surface)
     public static let surfaceTop = token(ChromeHex.surfaceTop, forge: ForgeHex.surfaceTop, profile: \.surfaceTop)

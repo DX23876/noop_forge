@@ -62,14 +62,20 @@ enum HelpTips {
     static let seenKey = "help.tips.seen"
     static let dayKey = "help.tips.day"
     static let todayTipKey = "help.tips.todayTip"
+    /// When the tips were first asked for on this device; the window below counts from it.
+    static let startedKey = "help.tips.startedAt"
+    /// Tips come only in the first days of use (owner, 2026-12-04). After that the guide holds them all and
+    /// nothing is pushed onto the page on its own.
+    static let windowDays = 14
 
     static func isEnabled(defaults: UserDefaults = .standard) -> Bool { !defaults.bool(forKey: offKey) }
     static func setEnabled(_ on: Bool, defaults: UserDefaults = .standard) { defaults.set(!on, forKey: offKey) }
 
     /// The tip to show among the topics whose place is on screen (`visible`), or nil. Today's tip stays today's
     /// until it is put away; a new one comes only on another day.
-    static func next(visible: [HelpTopic], dayKey: String, defaults: UserDefaults = .standard) -> HelpTopic? {
+    static func next(visible: [HelpTopic], dayKey: String, now: Date = Date(), defaults: UserDefaults = .standard) -> HelpTopic? {
         guard isEnabled(defaults: defaults), !HelpTour.isActive(defaults: defaults) else { return nil }
+        guard withinWindow(now: now, defaults: defaults) else { return nil }
         let seen = seenSet(defaults)
         if defaults.string(forKey: Self.dayKey) == dayKey {
             guard let raw = defaults.string(forKey: todayTipKey), let topic = HelpTopic(rawValue: raw),
@@ -80,6 +86,16 @@ enum HelpTips {
         defaults.set(dayKey, forKey: Self.dayKey)
         defaults.set(topic.rawValue, forKey: todayTipKey)
         return topic
+    }
+
+    /// Whether the first `windowDays` of use are still running. The start is written the first time it is asked.
+    static func withinWindow(now: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
+        let started = defaults.object(forKey: startedKey) as? Double
+        guard let started else {
+            defaults.set(now.timeIntervalSince1970, forKey: startedKey)
+            return true
+        }
+        return now.timeIntervalSince1970 - started < Double(windowDays) * 86_400
     }
 
     /// The wearer put the tip away: it never comes back.

@@ -22,6 +22,7 @@ import WhoopStore
 
 struct FullDayChartView: View {
     @EnvironmentObject var repo: Repository
+    @EnvironmentObject private var profile: ProfileStore
 
     /// The day this timeline is showing (its real calendar midnight). Defaults to the logical day so an
     /// after-midnight open still lands on the night the user is living, not an empty new calendar day (#144).
@@ -287,6 +288,8 @@ struct FullDayChartView: View {
             sleep: sleepSpan,
             workouts: workoutSpans,
             gradient: gradientFor(metric),
+            // Heart rate on the one pulse scale (blue at rest to red in zone 5), like every pulse curve.
+            pulseLevel: metric == .hr ? PulseColorScale.level(profile: profile, days: repo.days) : nil,
             valueRange: valueRange(displayPoints),
             xRange: dayBounds,
             height: 280,

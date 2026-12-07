@@ -86,6 +86,9 @@ enum EnergyProvenance {
 /// estimate that never touches it.
 struct EnergyCalculationView: View {
     let summary: DailyEnergySummary
+    /// Body weights on this screen follow Settings › Units; observed so a switch redraws it.
+    @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
+    private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
 
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
@@ -141,7 +144,7 @@ struct EnergyCalculationView: View {
         if let weight = summary.modelWeightKg {
             let source = summary.modelWeightSource == "history"
                 ? String(localized: "weight history") : String(localized: "profile")
-            row("Body weight used", "\(weight.formatted(.number.precision(.fractionLength(1)))) kg · \(source)")
+            row("Body weight used", "\(UnitFormatter.massText(weight, system: bodyUnits)) · \(source)")
         }
         if let raw = summary.rawWhoopTotalKcal {
             row("Model", "WHOOP \(EnergyProvenance.modelGeneration) · \(Int(raw.rounded())) kcal")
@@ -171,9 +174,9 @@ struct EnergyCalculationView: View {
             if let measured = model.measuredVO2max, let at = model.measuredWeightKg,
                abs(at - model.weightKg) >= 0.5 {
                 let measuredText = measured.formatted(.number.precision(.fractionLength(1)))
-                let atText = at.formatted(.number.precision(.fractionLength(1)))
-                let nowText = model.weightKg.formatted(.number.precision(.fractionLength(1)))
-                Text("Measured \(measuredText) ml/kg/min at \(atText) kg, converted to \(nowText) kg.")
+                let atText = UnitFormatter.massText(at, system: bodyUnits)
+                let nowText = UnitFormatter.massText(model.weightKg, system: bodyUnits)
+                Text("Measured \(measuredText) ml/kg/min at \(atText), converted to \(nowText).")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

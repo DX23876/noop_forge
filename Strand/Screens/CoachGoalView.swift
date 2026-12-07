@@ -57,8 +57,8 @@ struct CoachGoalEditorView: View {
     private var draft: CoachGoal {
         CoachGoal(kind: kind,
                   title: title,
-                  baseline: Double(baselineText.replacingOccurrences(of: ",", with: ".")),
-                  target: Double(targetText.replacingOccurrences(of: ",", with: ".")),
+                  baseline: Double(baselineText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
+                  target: Double(targetText.replacingOccurrences(of: ",", with: ".")).map(kind.stored(fromShown:)),
                   targetDate: hasTargetDate ? targetDate : nil,
                   motivation: motivation,
                   motivationTags: CoachGoal.MotivationTag.allCases.filter { motivationTags.contains($0) },
@@ -194,8 +194,8 @@ struct CoachGoalEditorView: View {
                 field("Goal", placeholder: placeholderTitle, text: $title)
                 if kind.isQuantified {
                     HStack(spacing: 10) {
-                        field("From (\(kind.unit))", placeholder: "now", text: $baselineText, numeric: true)
-                        field("To (\(kind.unit))", placeholder: "target", text: $targetText, numeric: true)
+                        field("From (\(kind.shownUnit))", placeholder: "now", text: $baselineText, numeric: true)
+                        field("To (\(kind.shownUnit))", placeholder: "target", text: $targetText, numeric: true)
                     }
                 }
                 Toggle(isOn: $hasTargetDate) {
@@ -349,7 +349,7 @@ struct CoachGoalEditorView: View {
         case .sleep:       return "e.g. Sleep 7.5 hours a night"
         case .strength:    return "e.g. Get back to full-body strength work"
         case .hardSets:    return "e.g. 18 hard sets a week for legs"
-        case .weight:      return "e.g. Get to 78 kg"
+        case .weight:      return UnitPrefs.bodySystem == .imperial ? "e.g. Get to 170 lb" : "e.g. Get to 78 kg"
         case .stress:      return "e.g. Fewer high-stress days each week"
         case .recovery:    return "e.g. Wake up feeling more recovered"
         // Catalog areas are not offered here (`templateFreeCases`); they share the open placeholder.
@@ -364,8 +364,8 @@ struct CoachGoalEditorView: View {
         guard let id = editingGoalId, let g = store.goal(id: id) else { return }
         kind = g.kind
         title = g.title
-        baselineText = g.baseline.map { String(format: "%g", $0) } ?? ""
-        targetText = g.target.map { String(format: "%g", $0) } ?? ""
+        baselineText = g.baseline.map { String(format: "%g", (g.kind.shown($0) * 10).rounded() / 10) } ?? ""
+        targetText = g.target.map { String(format: "%g", (g.kind.shown($0) * 10).rounded() / 10) } ?? ""
         // An existing goal's own answer always wins, and counts as the user's own choice — the kind
         // default must never quietly add a date to a goal that was saved without one.
         hasTargetDate = g.targetDate != nil

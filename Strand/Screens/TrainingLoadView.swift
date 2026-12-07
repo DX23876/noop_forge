@@ -309,7 +309,10 @@ struct TrainingLoadView: View {
         .environment(\.pagePicture, page == .fitness && NoopVisualStyle.skin == .forge ? nil
                      : PagePicture(symbol: page == .fitness ? "chart.line.uptrend.xyaxis" : "chart.bar.fill",
                                    accent: page == .fitness ? "heart.fill" : "dumbbell.fill",
-                                   tint: page == .fitness ? StrandPalette.metricCyan : StrandPalette.effortColor,
+                                   // The Training tab's own orange in the new design (design round 2026-12-05).
+                                   tint: page == .fitness ? StrandPalette.metricCyan
+                                       : (NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent
+                                                                         : StrandPalette.effortColor),
                                    forgeUsesBanner: false))
         // Plain symbols and status words on both pages, no tile or capsule behind each (design round 2026-12-02).
         .environment(\.forgeQuietSymbols, true)
@@ -348,9 +351,20 @@ struct TrainingLoadView: View {
                         Button("Keep separate") {
                             Task { await model.resolve(candidates, merge: false, repo: repo) }
                         }.buttonStyle(.bordered)
-                        Button("Merge") {
-                            Task { await model.resolve(candidates, merge: true, repo: repo) }
-                        }.buttonStyle(.noopProminent)
+                        if NoopVisualStyle.skin == .forge {
+                            // Filled in the Training orange (design round 2026-12-05): drawn like "Keep separate",
+                            // the two answers read as one kind of button and neither as the likely one.
+                            Button("Merge") {
+                                Task { await model.resolve(candidates, merge: true, repo: repo) }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(StrandPalette.forgeTrainingAccent)
+                            .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
+                        } else {
+                            Button("Merge") {
+                                Task { await model.resolve(candidates, merge: true, repo: repo) }
+                            }.buttonStyle(.noopProminent)
+                        }
                     }
                 }
             }
@@ -580,20 +594,17 @@ struct TrainingLoadView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(LiquidPressStyle())
-                Divider().overlay(StrandPalette.hairline)
-                // The three signals live in the summary the row opens; beside the sentence they truncated both.
-                Button { openSummary = .recovery } label: {
-                    ForgeTileRow(symbol: "moon.zzz.fill", tint: recoveryTint, title: String(localized: "Recovery"),
-                                 subtitle: recoverySummary, showsChevron: true) { EmptyView() }
-                }
-                .buttonStyle(LiquidPressStyle())
+                // No Recovery row (owner 2026-12-05): the morning Charge and its training advice already show how
+                // recovered the wearer is, and the seven nights feed this page's verdict and its overreaching warning.
+                // The row only repeated that sentence, and its sheet showed the latest night beside a count of
+                // nights without saying which was which.
                 // Session load only once there is a session to weigh: a row reading "—" said nothing.
                 if let session = model.session, session.measuredCount > 0 {
                     Divider().overlay(StrandPalette.hairline)
                     Button { openSummary = .session } label: {
-                        ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.metricCyan,
+                        ForgeTileRow(symbol: "person.fill.checkmark", tint: StrandPalette.forgeTrainingAccent,
                                      title: String(localized: "Session load"),
-                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from effort times minutes, last seven days"),
+                                     subtitle: String(localized: "\(Int(session.sevenDayTotal.rounded())) points from how hard and how long you trained, last seven days"),
                                      showsChevron: true) { EmptyView() }
                     }
                     .buttonStyle(LiquidPressStyle())
@@ -683,7 +694,7 @@ struct TrainingLoadView: View {
             HStack(alignment: .top, spacing: NoopMetrics.space2) {
                 Image(systemName: maturitySymbol)
                     .font(StrandFont.caption.weight(.semibold))
-                    .foregroundStyle(StrandPalette.metricCyan)
+                    .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.textSecondary : StrandPalette.metricCyan)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(maturityTitle)
@@ -822,6 +833,8 @@ struct TrainingLoadView: View {
                 .padding(NoopMetrics.screenPadding)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
+            // A sheet starts a new environment: the page's quiet symbols are set again here.
+            .environment(\.forgeQuietSymbols, true)
             .navigationTitle(summaryTitle(detail))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { openSummary = nil } }
@@ -963,14 +976,15 @@ struct TrainingLoadView: View {
 
     private var adaptationCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Adaptation", overline: "Performance evidence")
+            // The sheet's own title already names it; the new design does not repeat it above the card.
+            if NoopVisualStyle.skin != .forge { SectionHeader("Adaptation", overline: "Performance evidence") }
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     adaptationRow(symbol: "figure.strengthtraining.traditional", title: "Strength",
-                                  reading: model.strengthAdaptation)
+                                  lane: .strength, reading: model.strengthAdaptation)
                     Divider().overlay(StrandPalette.hairline)
                     adaptationRow(symbol: "heart.fill", title: "Cardiovascular",
-                                  reading: model.cardiovascularAdaptation)
+                                  lane: .cardio, reading: model.cardiovascularAdaptation)
                     Text("Load describes how much you trained. Adaptation is shown only when performance data supports a direction.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -997,11 +1011,13 @@ struct TrainingLoadView: View {
         }
     }
 
-    private func adaptationRow(symbol: String, title: LocalizedStringKey,
+    private func adaptationRow(symbol: String, title: LocalizedStringKey, lane: TrainingLane,
                                reading: TrainingAdaptationReading?) -> some View {
         let presentation = adaptationPresentation(reading)
         return HStack(spacing: NoopMetrics.space3) {
-            StatusBadge(symbol: symbol, color: presentation.2, size: 30)
+            // The lane's own colour on its symbol in the new design, as on the page that opens this sheet; the
+            // direction keeps its colour on the line beside it.
+            StatusBadge(symbol: symbol, color: NoopVisualStyle.skin == .forge ? lane.color : presentation.2, size: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
                 Label(presentation.1, systemImage: presentation.0)
@@ -1423,7 +1439,7 @@ struct TrainingLoadView: View {
 
     private var recoveryCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Recovery", overline: "Last seven nights")
+            if NoopVisualStyle.skin != .forge { SectionHeader("Recovery", overline: "Last seven nights") }
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                     HStack(spacing: NoopMetrics.space2) {
@@ -1476,8 +1492,9 @@ struct TrainingLoadView: View {
         }
         .padding(.vertical, NoopMetrics.space3)
         .frame(maxWidth: .infinity)
+        // A neutral tile in the new design: the state's colour stays on the symbol, not on the whole tile.
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(color.opacity(read ? 0.13 : 0.05)))
+            .fill(NoopVisualStyle.skin == .forge ? StrandPalette.surfaceInset : color.opacity(read ? 0.13 : 0.05)))
         .accessibilityElement(children: .combine)
     }
 
@@ -1821,9 +1838,11 @@ struct TrainingLoadView: View {
 
     private var sessionCard: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-            SectionHeader("Session load", overline: "Your own rating")
+            if NoopVisualStyle.skin != .forge { SectionHeader("Session load", overline: "Your own rating") }
             laneCard(icon: "person.fill.checkmark", title: "Session load", lane: model.session,
-                     value: sessionText, tint: StrandPalette.metricCyan, coverage: sessionCoverage)
+                     value: sessionText,
+                     tint: NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.metricCyan,
+                     coverage: sessionCoverage)
         }
     }
 
@@ -1987,7 +2006,8 @@ struct TrainingLoadView: View {
     private func laneCard(icon: String, title: LocalizedStringKey, lane: TrainingLoadModel.Lane?,
                           value: @escaping (TrainingLoadModel.Lane?) -> String, tint: Color,
                           coverage: @escaping (TrainingLoadModel.Lane?) -> String) -> some View {
-        NoopCard(tint: tint) {
+        // An untinted card in the new design, the colour left to the symbol (design round 2026-12-05).
+        NoopCard(tint: NoopVisualStyle.skin == .forge ? nil : tint) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 HStack {
                     Image(systemName: icon).foregroundStyle(tint).accessibilityHidden(true)
@@ -1996,7 +2016,7 @@ struct TrainingLoadView: View {
                     if let trend = lane?.trend {
                         Text(signedPercent(trend.percentChange))
                             .font(StrandFont.number(18))
-                            .foregroundStyle(abs(trend.percentChange) < 15
+                            .foregroundStyle(abs(trend.percentChange) < 15 || NoopVisualStyle.skin == .forge
                                              ? StrandPalette.textSecondary : StrandPalette.metricCyan)
                     }
                 }

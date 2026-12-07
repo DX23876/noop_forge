@@ -60,11 +60,12 @@ object AppLanguagePrefs {
         val language = selected(context)
         val locales = localesFor(language)
         Locale.setDefault(locales[0])
-        if (language == AppLanguage.SYSTEM) return context
+        // The scores' translated names ride on the same wrap, so every context that has the language has them too.
+        if (language == AppLanguage.SYSTEM) return ScoreNames.wrap(context)
 
         val configuration = Configuration(context.resources.configuration)
         configuration.setLocales(locales)
-        return context.createConfigurationContext(configuration)
+        return ScoreNames.wrap(context.createConfigurationContext(configuration))
     }
 
     fun set(context: Context, language: AppLanguage) {

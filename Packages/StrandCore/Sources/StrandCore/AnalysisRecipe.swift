@@ -327,6 +327,9 @@ public enum AnalysisRecipe {
     // AI-40 also carries (2026-12-03, DX23876/noop#80): a workout's own Effort asks for five minutes of heart rate
     // instead of ten (`StrainScorer.hasEnoughHeartRate`, `WorkoutHeartRateFill.minimumCoveredMinutes`). A day's
     // Effort and the cardio load keep ten. The rebuild's fill pass scores the short sessions that qualify now.
+    // AI-40 also carries (2026-12-03, fork): the day before a day derived again lost its detected workouts from its
+    // exercise count and Effort, because a kept day brings no detected bouts to the cycle that is counted again.
+    // Such a day is now derived again with it. The full rebuild scores every affected day again.
     // AI-40 also carries (2026-12-03, contributed): a WHOOP 4.0 skin temperature is the decidegree register at
     // v24 @76 (°C = raw/10), not @72 through a per-device anchor (`skinTempCelsius`, `Whoop4SkinTemp`). Samples
     // banked from @72 before the change lie above the new plausible band (200–450) and drop out of every nightly
@@ -339,6 +342,25 @@ public enum AnalysisRecipe {
     // AI-40 rides along because 13.1 has not been released; only testing builds carry it. The rebuild's
     // `.healthspanReset` step clears the AgeLess weeks and the daily pass banks every day with raw strap heart rate
     // again. A testing build that already ran AI-40 rebanks only the days its daily pass covers.
+    // AI-40 also carries (2026-12-05, contributed): the phone's daily steps that calibrate the strap's step count, and
+    // the measured VO₂max AgeLess reads, come from both phone namespaces (`PhoneHealthReads`), so an Android wearer's
+    // Health Connect values count as an iPhone wearer's Apple Health values do. The full rebuild's daily pass reads
+    // them; a Health Connect VO₂max reaches the `vo2max` series with the next Health Connect import.
+    // AI-40 also carries (2026-12-06, fork): four core fixes that change stored derived values. An earlier bed
+    // time adds its time in bed as leading wake in the reclipped stages of an edited night (`SleepWindowReclip`,
+    // on Android its twin with the parity oracle rewritten); a sleep that
+    // began between 6 and 8 stays the open day until its fallback midnight has passed
+    // (`DayCycleResolver.activeWindow`); a reading at a filled workout's end counts in its last minute, so coverage
+    // never exceeds the window (`WorkoutHeartRateFill.coverage`); a strength session's load goes to its local day
+    // with the offset in force at its start (`DailyAnalysis.strengthLoadByDay`). The full rebuild scores every day
+    // again; edited nights it has raw data for are staged again, the others keep the stages stored at the edit.
+    // AI-40 also carries (2026-12-06, DX23876/noop community report on ryanbr/noop#2945): the WHOOP 4.0 v24 @80
+    // is an optical slot-control word, not a breathing waveform, so stored WHOOP `respSample` rows no longer steer
+    // sleep staging (`OuraRespScale.forScoring`). The rebuild restages every 4.0 night without them; 5/MG nights
+    // never had such rows and stay identical.
+    // AI-40 also carries (2026-12-06, fork): the day scan counts a day as unmoved only when every reuse miss it
+    // recorded says it was derived just to bring its workouts (`DailyAnalysis.unmovedDays`), so a day that moved no
+    // longer hands the day before it a stale cycle. The full rebuild derives every day again regardless.
     // AI-40 also carries (2026-12-07, fork, journal plan): the journal reads one answer per behaviour id
     // (`JournalObservations`), so an imported wording in any language counts as the behaviour it names in goals,
     // "What works for you", the body-signal notice and the coach, and a new derived table, `behaviourEffect`,

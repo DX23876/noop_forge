@@ -11,6 +11,9 @@ import StrandAnalytics
 struct AutomationsView: View {
     enum Scope {
         case all, strapActions, notifications
+        /// Single cards another Settings page draws in its own column: cycle awareness on Profile, the nap
+        /// check on Calculations and the rhythm picture in Lab (new design, 2026-12 regrouping).
+        case cycle, naps, rhythm
     }
 
     var scope: Scope = .all
@@ -76,7 +79,17 @@ struct AutomationsView: View {
         }
     }
 
+    @ViewBuilder
     var body: some View {
+        switch scope {
+        case .cycle: if cycleOptInApplies { cycleCard }
+        case .naps: napReviewCard
+        case .rhythm: rhythmCard
+        case .all, .strapActions, .notifications: fullPage
+        }
+    }
+
+    private var fullPage: some View {
         ScreenScaffold(title: screenTitle,
                        // The new design says it in the picture header instead.
                        subtitle: bannerPage == nil ? screenSubtitle : classicOnlySubtitle(screenSubtitle),
@@ -96,16 +109,19 @@ struct AutomationsView: View {
                 doubleTapCard
                 hapticsCard
                 wearCard
+            }
+            // Heart-rate ceiling and stress check-ins are things NOOP tells you, so they sit with the alerts.
+            if scope != .strapActions {
                 coachingCard
             }
             // #766: the strap's silent wake-alarm card used to sit here, which let users conflate it with
             // the wind-down reminder. It's moved to the dedicated Alarms screen (SmartAlarmView) so every
             // wake/wind-down control lives in one place. Automations is just inputs-to-actions now.
             if scope != .strapActions {
-                napReviewCard
+                if scope == .all { napReviewCard }
                 inactivityCard
                 illnessCard
-                healthInsightsCard
+                if scope == .all { healthInsightsCard } else { fertileReminderCard }
                 batteryCard
                 #if os(iOS)
                 syncReminderCard
@@ -122,14 +138,18 @@ struct AutomationsView: View {
         case .strapActions: return "Strap Actions"
         // The page's name in the Settings index, so the row and the page it opens say the same thing.
         case .notifications: return "Alerts and reminders"
+        case .cycle: return "Cycle awareness"
+        case .naps: return "Nap check"
+        case .rhythm: return "Rhythm"
         }
     }
 
     private var screenSubtitle: LocalizedStringKey {
         switch scope {
         case .all: return "Make the strap do things: tap to act, walk away to lock, train by feel."
-        case .strapActions: return "Double-tap, buzzes and heart-rate alerts"
+        case .strapActions: return "Double-tap and buzzes"
         case .notifications: return "Lock Screen, wrist alerts and reminders"
+        case .cycle, .naps, .rhythm: return ""
         }
     }
 
@@ -144,8 +164,8 @@ struct AutomationsView: View {
         Section2(icon: "bell.badge.fill", title: String(localized: "Wrist alerts"),
                  blurb: String(localized: "Let NOOP tap your wrist for the things you turn on below, so you can leave your phone and still feel what matters."),
                  active: wristAlertsMaster) {
-            VStack(spacing: 0) {
-                ToggleRow(label: String(localized: "Enable wrist alerts"),
+            SettingsRowStack {
+                ToggleRow(symbol: "iphone.radiowaves.left.and.right", label: String(localized: "Enable wrist alerts"),
                           help: String(localized: "The master switch for every wrist buzz (inactivity, stress, alerts). Off keeps the strap quiet no matter what else is on."),
                           isOn: $wristAlertsMaster)
             }
@@ -162,20 +182,20 @@ struct AutomationsView: View {
         Section2(icon: "waveform.path", title: String(localized: "Haptics"),
                  blurb: String(localized: "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."),
                  active: breathingHaptic || intervalsHaptic || liveSessionHaptic || workoutHaptic) {
-            VStack(spacing: 0) {
-                ToggleRow(label: String(localized: "Breathing pacer"),
+            SettingsRowStack {
+                ToggleRow(symbol: "wind", label: String(localized: "Breathing pacer"),
                           help: String(localized: "Buzz each inhale and exhale during a breathing or resonance session."),
                           isOn: $breathingHaptic)
                 rowDivider
-                ToggleRow(label: String(localized: "Interval timer"),
+                ToggleRow(symbol: "timer", label: String(localized: "Interval timer"),
                           help: String(localized: "Buzz on each interval change."),
                           isOn: $intervalsHaptic)
                 rowDivider
-                ToggleRow(label: String(localized: "Live Session cues"),
+                ToggleRow(symbol: "waveform", label: String(localized: "Live Session cues"),
                           help: String(localized: "Coaching buzzes during a live workout session."),
                           isOn: $liveSessionHaptic)
                 rowDivider
-                ToggleRow(label: String(localized: "Workout start & end"),
+                ToggleRow(symbol: "figure.run", label: String(localized: "Workout start & end"),
                           help: String(localized: "A buzz confirms a workout starting and saving."),
                           isOn: $workoutHaptic)
             }
@@ -190,12 +210,17 @@ struct AutomationsView: View {
                  active: behavior.doubleTapAction != .none) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("When I double-tap").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    if NoopVisualStyle.skin == .forge {
+                        SettingsRowLabel(icon: SettingsIcon("hand.tap.fill"), title: Text("When I double-tap"))
+                    } else {
+                        Text("When I double-tap").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                    }
                     Spacer()
                     Picker("", selection: $behavior.doubleTapAction) {
                         ForEach(doubleTapOptions) { Text($0.label).tag($0) }
                     }
                     .labelsHidden().fixedSize()
+                    .settingsMenuTint(classic: StrandPalette.accent)
                 }
                 if behavior.doubleTapAction == .runShortcut {
                     shortcutField(String(localized: "Shortcut name"), text: $behavior.doubleTapShortcut)
@@ -253,9 +278,9 @@ struct AutomationsView: View {
         Section2(icon: "figure.walk.motion", title: String(localized: "Wear & presence"),
                  blurb: wearBlurb,
                  active: wearActive) {
-            VStack(spacing: 0) {
+            SettingsRowStack {
                 #if os(macOS)
-                ToggleRow(label: String(localized: "Lock the Mac when I take the strap off"),
+                ToggleRow(symbol: "lock.iphone", label: String(localized: "Lock the Mac when I take the strap off"),
                           help: String(localized: "Fires the moment the strap leaves your wrist."),
                           isOn: $behavior.autoLockOnWristOff)
                 rowDivider
@@ -277,8 +302,8 @@ struct AutomationsView: View {
         Section2(icon: "bolt.heart.fill", title: String(localized: "Haptic coaching"),
                  blurb: String(localized: "Train by feel. The strap buzzes so you don't have to watch a screen."),
                  active: behavior.zoneCoaching || behavior.stressCheckIn) {
-            VStack(spacing: 0) {
-                ToggleRow(label: String(localized: "Heart-rate ceiling"),
+            SettingsRowStack {
+                ToggleRow(symbol: "heart.fill", label: String(localized: "Heart-rate ceiling"),
                           help: String(localized: "Buzz as soon as your smoothed heart rate reaches or exceeds the ceiling, continue at your selected frequency, and confirm when it recovers."),
                           isOn: $behavior.zoneCoaching)
                 if behavior.zoneCoaching {
@@ -374,20 +399,20 @@ struct AutomationsView: View {
                 rowDivider
                 // v5 L3 closed-loop check-in (master + sub toggles). Default OFF, manual-first. The keys
                 // mirror BiofeedbackPrefs, which the central detector (AppModel.evaluateStress) reads.
-                ToggleRow(label: String(localized: "Stress check-ins (haptic)"),
+                ToggleRow(symbol: "brain.head.profile", label: String(localized: "Stress check-ins (haptic)"),
                           help: String(localized: "When a fresh, non-exercise HRV dip is detected while you're still, NOOP offers a one-minute guided breath: a single confirming buzz and a dismissible card. Never an alarm, never a diagnosis."),
                           isOn: $behavior.stressCheckIn)
                 if behavior.stressCheckIn {
                     rowDivider
-                    ToggleRow(label: String(localized: "Auto-nudge"),
+                    ToggleRow(symbol: "hand.tap.fill", label: String(localized: "Auto-nudge"),
                               help: String(localized: "Let the check-in fire on its own. Off keeps it manual: you start a breath from Breathe yourself."),
                               isOn: $behavior.stressAutoNudge)
                     rowDivider
-                    ToggleRow(label: String(localized: "Respect quiet hours"),
+                    ToggleRow(symbol: "moon.fill", label: String(localized: "Respect quiet hours"),
                               help: String(localized: "Suppress auto-nudges overnight (10pm-7am)."),
                               isOn: $behavior.stressQuietHours)
                     rowDivider
-                    ToggleRow(label: String(localized: "Use my resonance pace"),
+                    ToggleRow(symbol: "lungs.fill", label: String(localized: "Use my resonance pace"),
                               help: String(localized: "Breathe at the pace your last \u{201C}find my pace\u{201D} sweep locked in, if you have one. Otherwise a calm 5.5 breaths/min."),
                               isOn: $behavior.stressUseResonancePace)
                 }
@@ -421,8 +446,8 @@ struct AutomationsView: View {
         Section2(icon: "powersleep", title: String(localized: "Nap check"),
                  blurb: String(localized: "After a sync NOOP can look for a daytime nap it might have missed and ask whether to keep it. It never adds one on its own."),
                  active: napDetectionEnabled) {
-            VStack(spacing: 0) {
-                ToggleRow(label: String(localized: "Look for naps after a sync"),
+            SettingsRowStack {
+                ToggleRow(symbol: "bed.double.fill", label: String(localized: "Look for naps after a sync"),
                           help: String(localized: "Off by default. A found nap waits here for your yes or no."),
                           isOn: $napDetectionEnabled)
                     // Detection starts when the switch does: a nap taken between switching on and the next
@@ -510,8 +535,8 @@ struct AutomationsView: View {
         Section2(icon: "timer", title: String(localized: "Inactivity reminder"),
                  blurb: String(localized: "A gentle wrist buzz when you've been sitting too long, a nudge to get up and move. Inferred from the strap's motion on each history sync, so it lags real time by a sync or two."),
                  active: inactivity.enabled) {
-            VStack(spacing: 0) {
-                ToggleRow(label: String(localized: "Enable inactivity reminder"),
+            SettingsRowStack {
+                ToggleRow(symbol: "chair.lounge.fill", label: String(localized: "Enable inactivity reminder"),
                           help: String(localized: "Buzzes after you've been sitting past your threshold."),
                           isOn: $inactivity.enabled)
                 if inactivity.enabled {
@@ -532,7 +557,7 @@ struct AutomationsView: View {
                     stepperRow(label: String(localized: "Buzz strength"), help: String(localized: "How strong the buzz is."),
                                value: $inactivity.buzzLoops, suffix: "×", range: 1...4, step: 1)
                     rowDivider
-                    ToggleRow(label: String(localized: "Only during active hours"),
+                    ToggleRow(symbol: "clock.fill", label: String(localized: "Only during active hours"),
                               help: String(localized: "Only nudge during your active hours."),
                               isOn: $inactivity.activeHoursEnabled)
                     if inactivity.activeHoursEnabled {
@@ -593,7 +618,7 @@ struct AutomationsView: View {
         Section2(icon: "waveform.path.ecg", title: String(localized: "Illness early-warning"),
                  blurb: String(localized: "Watches your resting HR, HRV, skin temperature and respiration against your own 28-day baseline. On-device and approximate: informational only, not a diagnosis."),
                  active: behavior.illnessWatch) {
-            ToggleRow(label: String(localized: "Watch for early-illness signs"),
+            ToggleRow(symbol: "cross.case.fill", label: String(localized: "Watch for early-illness signs"),
                       help: String(localized: "Needs at least 14 days of history. When two or more signals drift together you get a banner on the dashboard and a notification, at most once a day."),
                       isOn: $behavior.illnessWatch)
                 .onChangeCompat(of: behavior.illnessWatch) { _ in
@@ -609,54 +634,94 @@ struct AutomationsView: View {
         Section2(icon: "thermometer.medium", title: String(localized: "Health insights"),
                  blurb: String(localized: "Optional, on-device reads from your nightly signals. Each is off by default: for awareness only, never a diagnosis."),
                  active: cycleAwareness || rhythmEnabled) {
-            VStack(spacing: 0) {
-                // #801: cycle awareness reads the MENSTRUAL temperature shift, so the toggle is only
-                // offered to profiles it applies to (gated the same way as the Health opt-in card,
-                // not shown for male profiles). Keeps the two surfaces consistent: a profile that can't
-                // see the Health card can't enable the feature from here either.
+            SettingsRowStack {
                 if cycleOptInApplies {
-                    // #hide-cycle: the master visibility control — a USER opt-out, never age-based. Turning
-                    // it off hides the cycle-awareness offer on Today + Health AND stops active tracking;
-                    // turning it back on re-offers it. Reversible, so it is never a one-way door.
-                    ToggleRow(label: String(localized: "Show cycle awareness"),
-                              help: String(localized: "Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time."),
-                              isOn: Binding(get: { !cycleHidden },
-                                            set: { show in
-                                                cycleHidden = !show
-                                                if !show {
-                                                    cycleAwareness = false
-                                                    model.cycleAwarenessEnabled = false
-                                                    Task { await model.refreshV5Signals() }
-                                                }
-                                            }))
+                    cycleRows
                     rowDivider
-                    if !cycleHidden {
-                        ToggleRow(label: String(localized: "Cycle awareness"),
-                                  help: String(localized: "Reads a coarse menstrual-cycle phase from your nightly skin temperature, entirely on \(Platform.deviceNounPhrase). Awareness only: not contraception, not a fertility predictor, not a medical service. The card appears in Health."),
-                                  isOn: $cycleAwareness)
-                            .onChangeCompat(of: cycleAwareness) { on in
-                                model.cycleAwarenessEnabled = on
-                                Task { await model.refreshV5Signals() }
-                            }
+                    if !cycleHidden && cycleAwareness {
+                        fertileRows
                         rowDivider
-                        if cycleAwareness {
-                            // The same switches as on the cycle page (same keys), so a reminder can be found
-                            // where every other reminder lives.
-                            ToggleRow(label: String(localized: "Remind me of my fertile days"),
-                                      help: String(localized: "A notification the evening before and on the morning of the first likely fertile day. A rough estimate, not birth control."),
-                                      isOn: Binding(get: { fertileReminder },
-                                                    set: { on in FertileReminder.setEnabled(on) { fertileReminder = $0 == .scheduled } }))
-                            rowDivider
-                            if fertileReminder {
-                                ToggleRow(label: String(localized: "Discreet on the Lock Screen"),
-                                          help: String(localized: "Shows only \"Cycle update\", so nobody reading your Lock Screen learns more."),
-                                          isOn: Binding(get: { fertileDiscreet }, set: { FertileReminder.setDiscreet($0) }))
-                                rowDivider
-                            }
-                        }
                     }
                 }
-                ToggleRow(label: String(localized: "Rhythm visualization (experimental)"),
+                rhythmRows
+            }
+        }
+    }
+
+    private var cycleCard: some View {
+        Section2(icon: "thermometer.medium", title: String(localized: "Cycle awareness"),
+                 blurb: String(localized: "Optional, on-device reads from your nightly signals. Each is off by default: for awareness only, never a diagnosis."),
+                 active: cycleAwareness) {
+            SettingsRowStack { cycleRows }
+        }
+    }
+
+    /// The reminder for the fertile days stays with the other reminders; cycle awareness itself is on Profile.
+    @ViewBuilder
+    private var fertileReminderCard: some View {
+        if cycleOptInApplies && !cycleHidden && cycleAwareness {
+            Section2(icon: "calendar", title: String(localized: "Cycle"),
+                     active: fertileReminder) {
+                SettingsRowStack { fertileRows }
+            }
+        }
+    }
+
+    private var rhythmCard: some View {
+        Section2(icon: "waveform.path", title: String(localized: "Rhythm"), active: rhythmEnabled) {
+            SettingsRowStack { rhythmRows }
+        }
+    }
+
+    // #801: cycle awareness reads the MENSTRUAL temperature shift, so the toggles are only offered to
+    // profiles it applies to (gated the same way as the Health opt-in card).
+    @ViewBuilder
+    private var cycleRows: some View {
+        // #hide-cycle: the master visibility control — a USER opt-out, never age-based. Turning it off hides
+        // the cycle-awareness offer on Today + Health AND stops active tracking; turning it back on
+        // re-offers it. Reversible, so it is never a one-way door.
+        ToggleRow(symbol: "drop.circle.fill", label: String(localized: "Show cycle awareness"),
+                  help: String(localized: "Shows the cycle-awareness card on Today and in Health. Turn off to hide it entirely — a private choice, never based on your age. You can turn it back on here any time."),
+                  isOn: Binding(get: { !cycleHidden },
+                                set: { show in
+                                    cycleHidden = !show
+                                    if !show {
+                                        cycleAwareness = false
+                                        model.cycleAwarenessEnabled = false
+                                        Task { await model.refreshV5Signals() }
+                                    }
+                                }))
+        if !cycleHidden {
+            rowDivider
+            ToggleRow(symbol: "drop.circle.fill", label: String(localized: "Cycle awareness"),
+                      help: String(localized: "Reads a coarse menstrual-cycle phase from your nightly skin temperature, entirely on \(Platform.deviceNounPhrase). Awareness only: not contraception, not a fertility predictor, not a medical service. The card appears in Health."),
+                      isOn: $cycleAwareness)
+                .onChangeCompat(of: cycleAwareness) { on in
+                    model.cycleAwarenessEnabled = on
+                    Task { await model.refreshV5Signals() }
+                }
+        }
+    }
+
+    /// The same switches as on the cycle page (same keys), so a reminder can be found where every other
+    /// reminder lives.
+    @ViewBuilder
+    private var fertileRows: some View {
+        ToggleRow(symbol: "calendar", label: String(localized: "Remind me of my fertile days"),
+                  help: String(localized: "A notification the evening before and on the morning of the first likely fertile day. A rough estimate, not birth control."),
+                  isOn: Binding(get: { fertileReminder },
+                                set: { on in FertileReminder.setEnabled(on) { fertileReminder = $0 == .scheduled } }))
+        if fertileReminder {
+            rowDivider
+            ToggleRow(symbol: "eye.fill", label: String(localized: "Discreet on the Lock Screen"),
+                      help: String(localized: "Shows only \"Cycle update\", so nobody reading your Lock Screen learns more."),
+                      isOn: Binding(get: { fertileDiscreet }, set: { FertileReminder.setDiscreet($0) }))
+        }
+    }
+
+    @ViewBuilder
+    private var rhythmRows: some View {
+                ToggleRow(symbol: "waveform.path.ecg", label: String(localized: "Rhythm visualization (experimental)"),
                           help: String(localized: "An experimental picture of your beat-to-beat heart timing. Not an ECG and not a diagnosis. You'll read and accept an experimental note before it shows anything."),
                           isOn: $rhythmEnabled)
                 if rhythmEnabled {
@@ -671,8 +736,6 @@ struct AutomationsView: View {
                     }
                     .frame(minHeight: 42).padding(.vertical, 4)
                 }
-            }
-        }
     }
 
     // MARK: - Strap battery alerts
@@ -681,14 +744,14 @@ struct AutomationsView: View {
         Section2(icon: "battery.25", title: String(localized: "Battery alerts"),
                  blurb: String(localized: "Get a notification when the strap battery runs low (15%) so you can top it up before tonight, and when it finishes charging."),
                  active: behavior.batteryAlerts) {
-            ToggleRow(label: String(localized: "Notify on low and full battery"),
+            ToggleRow(symbol: "battery.25percent", label: String(localized: "Notify on low and full battery"),
                       help: String(localized: "A reminder to recharge before bed when the strap drops to 15%, and a heads-up when it reaches 100%, each at most once per charge cycle."),
                       isOn: $behavior.batteryAlerts)
                 .onChangeCompat(of: behavior.batteryAlerts) { on in
                     if on { BatteryNotifier.requestAuthorization() }
                 }
             if behavior.batteryAlerts {
-                ToggleRow(label: String(localized: "Predictive runtime warning"),
+                ToggleRow(symbol: "hourglass", label: String(localized: "Predictive runtime warning"),
                           help: String(localized: "An early \"recharge tonight\" heads-up when the strap has about a day of estimated runtime left, at most once per discharge cycle. Turn off to keep only the 15% warning."),
                           isOn: $behavior.batteryPredictiveAlerts)
             }
@@ -704,7 +767,7 @@ struct AutomationsView: View {
         Section2(icon: "arrow.triangle.2.circlepath", title: String(localized: "Sync reminder"),
                  blurb: String(localized: "Swiping NOOP away stops it syncing your strap until you open it again. This shows a silent notification when NOOP hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed."),
                  active: behavior.syncReminder) {
-            ToggleRow(label: String(localized: "Remind me when syncing stops"),
+            ToggleRow(symbol: "arrow.triangle.2.circlepath", label: String(localized: "Remind me when syncing stops"),
                       help: String(localized: "No sound and no screen wake. Every sync moves it 3 hours ahead, so it never shows while NOOP is syncing."),
                       isOn: $behavior.syncReminder)
                 .onChangeCompat(of: behavior.syncReminder) { on in
@@ -721,7 +784,7 @@ struct AutomationsView: View {
         Section2(icon: "flame", title: String(localized: "Strain target"),
                  blurb: String(localized: "A once-a-day nudge when your Effort reaches the low end of today's optimal strain range, worked out from your recovery."),
                  active: behavior.strainTargetNudge) {
-            ToggleRow(label: String(localized: "Notify when optimal strain is reached"),
+            ToggleRow(symbol: "flag.checkered", label: String(localized: "Notify when optimal strain is reached"),
                       help: String(localized: "Posts after your strap syncs and NOOP scores the day — not the exact second you cross it. At most once per day."),
                       isOn: $behavior.strainTargetNudge)
                 .onChangeCompat(of: behavior.strainTargetNudge) { on in
@@ -742,7 +805,7 @@ struct AutomationsView: View {
         Section2(icon: "chart.bar.xaxis", title: String(localized: "Training load alert"),
                  blurb: String(localized: "One notification when your strength or cardio load of the last seven days moves well above your usual — the same band Training Load shows."),
                  active: behavior.trainingLoadAlert) {
-            ToggleRow(label: String(localized: "Notify when a lane is well above usual"),
+            ToggleRow(symbol: "chart.line.uptrend.xyaxis", label: String(localized: "Notify when a lane is well above usual"),
                       help: String(localized: "Once per high phase: it notifies again only after the lane has been back within its usual. It describes load only, never whether the load is good or bad."),
                       isOn: $behavior.trainingLoadAlert)
                 .onChangeCompat(of: behavior.trainingLoadAlert) { on in
@@ -798,10 +861,25 @@ struct AutomationsView: View {
         TextField(placeholder, text: text)
             .textFieldStyle(.roundedBorder)
             .font(StrandFont.body)
-            .frame(maxWidth: 320)
+            .frame(maxWidth: NoopVisualStyle.skin == .forge ? .infinity : 320)
     }
 
+    @ViewBuilder
     private func shortcutFieldRow(_ label: String, help: String, text: Binding<String>) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                SettingsRowLabel(icon: SettingsIcon("square.and.arrow.up.on.square"), title: Text(verbatim: label),
+                                 info: Text(verbatim: help))
+                shortcutField(String(localized: "Shortcut name"), text: text)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.vertical, NoopMetrics.space1)
+        } else {
+            classicShortcutFieldRow(label, help: help, text: text)
+        }
+    }
+
+    private func classicShortcutFieldRow(_ label: String, help: String, text: Binding<String>) -> some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
@@ -814,8 +892,12 @@ struct AutomationsView: View {
         .frame(minHeight: 42).padding(.vertical, 4)
     }
 
+    /// The new design's card draws its own lines between rows.
+    @ViewBuilder
     private var rowDivider: some View {
-        Rectangle().fill(StrandPalette.hairline).frame(height: 1).padding(.vertical, 4)
+        if NoopVisualStyle.skin != .forge {
+            Rectangle().fill(StrandPalette.hairline).frame(height: 1).padding(.vertical, 4)
+        }
     }
 }
 
@@ -843,32 +925,16 @@ private struct Section2<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         if NoopVisualStyle.skin == .forge {
-            // The new design's settings group, as `SettingsSection` draws it: the header above the card,
-            // the switches on the card and the explanation as a footer under it.
+            // The new design's settings group, as `SettingsSection` draws it.
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                HStack(spacing: NoopMetrics.space2) {
-                    Text(title)
-                        .font(StrandFont.footnote.weight(.semibold))
-                        .textCase(.uppercase)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 6) {
+                    SettingsListTitle(title: LocalizedStringKey(title), info: blurb.map { Text($0) })
                     if active {
                         Circle().fill(StrandPalette.chargeColor).frame(width: 6, height: 6)
                             .accessibilityLabel(Text("ON"))
                     }
                 }
-                .padding(.horizontal, NoopMetrics.space4)
-                NoopCard {
-                    VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                        content()
-                    }
-                    .font(SettingsRowFont.value)
-                }
-                if let blurb {
-                    Text(blurb)
-                        .settingsCaption()
-                        .padding(.horizontal, NoopMetrics.space4)
-                }
+                SettingsList { content() }
             }
         } else {
             standardBody
@@ -904,22 +970,31 @@ private struct Section2<Content: View>: View {
 }
 
 private struct ToggleRow: View {
+    var symbol: String = "bell.fill"
     let label: String; let help: String; @Binding var isOn: Bool
     var body: some View {
+        if NoopVisualStyle.skin == .forge {
+            Toggle(isOn: $isOn) {
+                SettingsRowLabel(icon: SettingsIcon(symbol), title: Text(label), info: Text(help))
+            }
+            .toggleStyle(.switch)
+            .tint(StrandPalette.chargeColor)
+        } else {
+            classicBody
+        }
+    }
+
+    private var classicBody: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(NoopVisualStyle.skin == .forge ? SettingsRowFont.value : StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                if NoopVisualStyle.skin == .forge {
-                    Text(help).settingsCaption()
-                } else {
-                    Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                Text(help).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).appleInspiredTint("automations")
                 .accessibilityLabel(label)
         }
-        .frame(minHeight: 42).padding(.vertical, 4)
+        .frame(minHeight: 44).padding(.vertical, 4)
     }
 }

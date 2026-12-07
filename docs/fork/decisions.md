@@ -2845,6 +2845,11 @@ workout leaves its old shared copy alone while workouts are off, because a repla
 The last step slot of a day is held back until a later one confirms it, so a walk in progress is not shared
 as a half value; `StrapStepExport` keeps a witness for it so the slot is not lost either.
 
+Apple Health can be disconnected on its own page. NOOP then reads and writes nothing, nothing already stored is
+deleted and connecting again resumes. iOS lets no app give a permission back, so the choice is a flag of NOOP's
+own and the page names the Settings path for the permission. An Apple Watch ECG is still read when the wearer
+asks for it on the ECG page. Android needs no such button: automatic import and sharing each have a switch.
+
 The Apple Health card in setup appears only when the installed signature really carries the HealthKit
 entitlement. The profile alone did not prove it, so the app also asks HealthKit once and reads the error.
 
@@ -2900,3 +2905,19 @@ magnesium (taken with no link) showed as a tendency to more energy. Owner decisi
 Benjamini–Hochberg corrected p-value passes `JournalEffectEngine.tendencyQ` (0.25), the same family correction as
 "clear" (0.10) but looser. With no link nothing of the 400 is shown; a real link on eight days against thirty-two is
 still shown as a tendency. Analysis migration required: yes, carried by the unshipped AI-40.
+
+## 2026-12-07 — The scores carry WHOOP's names; one switch names them in the app's language
+
+Charge, Effort and Rest are called Recovery, Strain and Sleep in every language by default (owner,
+DX23876/noop#93). Settings › Language offers "Score names in my language" where a translated table exists,
+so far German (Erholung, Belastung, Schlaf). This replaces the 2026-11-19 choice to keep English names
+everywhere: the German words live only behind the switch.
+
+Catalogue keys stay as they were; only values changed, so no source literal moved. The translated variants
+are a second table (`ScoreNames.xcstrings` on Apple, `<name>__native` resources and `<code>-names.l10n`
+core tables on Android), each written with the grammar its word needs. Apple reads it through a main-bundle
+subclass (`ScoreNamesBundle`), which also answers the private lookup `String(localized:)` uses, since that
+call reaches neither public method. Keys shared with workout rest or RPE keep their meaning and are not
+renamed. Languages other than English and German were renamed mechanically and still need a review.
+
+**Analysis migration required: no** — names only; no stored or derived value changes.

@@ -532,8 +532,10 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
         // modern export carries no legacy attributes, so nothing a legacy value set is clobbered.
         let distanceM = attrs["totalDistance"].flatMap { Double($0) }
             .map { Self.distanceMeters($0, unit: attrs["totalDistanceUnit"]) }
+        // Apple exports energy in kcal by default (totalEnergyBurnedUnit "kcal"), in kJ when the
+        // phone is set to kilojoules.
         let energyKcal = attrs["totalEnergyBurned"].flatMap { Double($0) }
-        // Apple exports energy in kcal by default (totalEnergyBurnedUnit "kcal").
+            .map { AppleHealthAggregator.energyKcal($0, unit: attrs["totalEnergyBurnedUnit"]) }
 
         // Defer the append / counts to `finishWorkout()` at `</Workout>`, once any statistics children
         // have folded in. A truncated workout with no end tag is simply dropped (its tail is counted a
@@ -558,7 +560,10 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
         let type = Self.stripPrefix(rawType)
         switch type {
         case "ActiveEnergyBurned":
-            if workout.energyKcal == nil { workout.energyKcal = attrs["sum"].flatMap { Double($0) } }
+            if workout.energyKcal == nil {
+                workout.energyKcal = attrs["sum"].flatMap { Double($0) }
+                    .map { AppleHealthAggregator.energyKcal($0, unit: attrs["unit"]) }
+            }
         case "HeartRate":
             if workout.avgHr == nil { workout.avgHr = attrs["average"].flatMap { Double($0) } }
             if workout.maxHr == nil { workout.maxHr = attrs["maximum"].flatMap { Double($0) } }

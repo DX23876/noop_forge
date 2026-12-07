@@ -87,6 +87,12 @@ final class SettingsSearchCatalogTests: XCTestCase {
         // AgeLess left Lab on 2026-11-28 and is always on, so Lab no longer answers "ageless".
         XCTAssertFalse(SettingsSearchCatalog.section(.lab, matches: "ageless"))
         XCTAssertTrue(SettingsSearchCatalog.section(.coach, matches: "api key"))
+        // Moved in the 2026-12 regrouping: each has to be found where it now lives.
+        XCTAssertTrue(SettingsSearchCatalog.section(.notifications, matches: "heart-rate ceiling"))
+        XCTAssertFalse(SettingsSearchCatalog.section(.strapActions, matches: "heart-rate ceiling"))
+        XCTAssertTrue(SettingsSearchCatalog.section(.profile, matches: "cycle awareness"))
+        XCTAssertTrue(SettingsSearchCatalog.section(.calculation, matches: "nap"))
+        XCTAssertTrue(SettingsSearchCatalog.section(.lab, matches: "rhythm visualization"))
     }
 
     func testAQueryNarrowsRatherThanReturningTheWholeScreen() {

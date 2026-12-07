@@ -27,8 +27,26 @@ struct BodySiteDetailView: View {
 
     private var series: [BodyReading] { model.metrics.series(siteKey) }
 
+    /// Settings › Units: a tape site reads in inches and a weight in pounds under Imperial. Stored values stay
+    /// in the catalog's canonical unit; `scale` turns one into the shown number and back.
+    @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
+    private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
+    private var canonicalUnit: String { MarkerCatalog.definition(for: siteKey)?.canonicalUnit ?? "cm" }
+
     private var unit: String {
-        MarkerCatalog.definition(for: siteKey)?.canonicalUnit ?? "cm"
+        switch canonicalUnit {
+        case "cm": return UnitFormatter.lengthUnit(bodyUnits)
+        case "kg": return UnitFormatter.massUnit(bodyUnits)
+        default: return canonicalUnit
+        }
+    }
+
+    private var scale: Double {
+        switch canonicalUnit {
+        case "cm": return UnitFormatter.lengthValue(1, system: bodyUnits)
+        case "kg": return UnitFormatter.massValue(1, system: bodyUnits)
+        default: return 1
+        }
     }
 
     var body: some View {
@@ -45,7 +63,7 @@ struct BodySiteDetailView: View {
         }
         .navigationTitle(model.label(siteKey))
         .sheet(item: $editing) { editable in
-            ReadingEditSheet(reading: editable.reading, siteKey: siteKey, unit: unit,
+            ReadingEditSheet(reading: editable.reading, siteKey: siteKey, unit: unit, scale: scale,
                              label: model.label(siteKey)) { value, date in
                 await repo.updateBodyMeasurement(id: editable.id, markerKey: siteKey,
                                                  value: value, takenAt: date)
@@ -56,7 +74,7 @@ struct BodySiteDetailView: View {
         // is gone. The dialog names the value and the date so nobody removes the wrong row.
         .confirmationDialog(
             pendingDeletion.map {
-                String(localized: "Delete the \($0.value.formatted(.number.precision(.fractionLength(1)))) \(unit) reading from \(dayText($0.day))?")
+                String(localized: "Delete the \(($0.value * scale).formatted(.number.precision(.fractionLength(1)))) \(unit) reading from \(dayText($0.day))?")
             } ?? "",
             isPresented: Binding(get: { pendingDeletion != nil },
                                  set: { if !$0 { pendingDeletion = nil } }),
@@ -82,7 +100,7 @@ struct BodySiteDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(series.last.map {
-                        "\($0.value.formatted(.number.precision(.fractionLength(1)))) \(unit)"
+                        "\(($0.value * scale).formatted(.number.precision(.fractionLength(1)))) \(unit)"
                     } ?? "—")
                         .font(StrandFont.number(30)).foregroundStyle(StrandPalette.textPrimary)
                     Text(series.last.map { dayText($0.day) } ?? " ")
@@ -94,7 +112,7 @@ struct BodySiteDetailView: View {
                         // Signed, and NOT coloured by direction. Whether a bigger arm or a smaller
                         // waist is the good news depends entirely on the site and on what the wearer
                         // is training for, and the app has no business deciding that for them.
-                        Text("\(change > 0 ? "+" : "")\(change.formatted(.number.precision(.fractionLength(1)))) \(unit)")
+                        Text("\(change > 0 ? "+" : "")\((change * scale).formatted(.number.precision(.fractionLength(1)))) \(unit)")
                             .font(StrandFont.number(20))
                             .foregroundStyle(StrandPalette.textPrimary)
                         Text("over \(series.count) readings")
@@ -152,7 +170,7 @@ struct BodySiteDetailView: View {
                         Spacer()
                         Text(sourceLabel(reading.source))
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                        Text("\(reading.value.formatted(.number.precision(.fractionLength(1)))) \(unit)")
+                        Text("\((reading.value * scale).formatted(.number.precision(.fractionLength(1)))) \(unit)")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                             .frame(width: 76, alignment: .trailing)
                         // Only readings NOOP owns get the controls. An Apple Health row is edited in
@@ -191,13 +209,13 @@ struct BodySiteDetailView: View {
         series.compactMap { reading in
             WeightSeries.date(forDay: reading.day).map {
                 // Segment by SOURCE, so a scan and a tape reading never join into one line.
-                TrendPoint(date: $0, value: reading.value, segment: reading.source)
+                TrendPoint(date: $0, value: reading.value * scale, segment: reading.source)
             }
         }
     }
 
     private var valueRange: ClosedRange<Double> {
-        let values = series.map(\.value)
+        let values = series.map { $0.value * scale }
         guard let low = values.min(), let high = values.max() else { return 0...1 }
         let pad = max((high - low) * 0.2, 0.5)
         return (low - pad)...(high + pad)
@@ -230,6 +248,9 @@ struct ReadingEditSheet: View {
     let reading: BodyReading
     let siteKey: String
     let unit: String
+    /// Shown number per stored unit (inches per centimetre, pounds per kilogram, or 1); the field is typed in
+    /// the shown unit and saved back in the stored one.
+    let scale: Double
     let label: String
     let onSave: (Double, Date) async -> Void
 
@@ -237,14 +258,15 @@ struct ReadingEditSheet: View {
     @State private var text: String
     @State private var date: Date
 
-    init(reading: BodyReading, siteKey: String, unit: String, label: String,
+    init(reading: BodyReading, siteKey: String, unit: String, scale: Double = 1, label: String,
          onSave: @escaping (Double, Date) async -> Void) {
         self.reading = reading
         self.siteKey = siteKey
         self.unit = unit
+        self.scale = scale
         self.label = label
         self.onSave = onSave
-        _text = State(initialValue: reading.value.formatted(.number.precision(.fractionLength(1))))
+        _text = State(initialValue: (reading.value * scale).formatted(.number.precision(.fractionLength(1))))
         _date = State(initialValue: Date(timeIntervalSince1970: TimeInterval(reading.takenAt)))
     }
 
@@ -281,7 +303,7 @@ struct ReadingEditSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         guard let value = parsed else { return }
-                        Task { await onSave(value, date); dismiss() }
+                        Task { await onSave(value / scale, date); dismiss() }
                     }
                     .disabled(parsed == nil)
                 }

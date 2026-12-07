@@ -35,9 +35,9 @@ struct LiftLogView: View {
     /// The session whose detail sheet is open.
     @State private var viewing: SessionDetailTarget?
 
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var unitSystem: UnitSystem {
-        (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system
+        weightUnitSetting.unit.system
     }
 
     var body: some View {

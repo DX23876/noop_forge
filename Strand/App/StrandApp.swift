@@ -5,6 +5,13 @@ import UserNotifications
 @main
 struct StrandApp: App {
     init() {
+        // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
+        ScoreNamesBundle.installIfChosen()
+        #if os(iOS)
+        // The widgets read the switch from the App Group, so they name the scores as the app does.
+        UserDefaults(suiteName: WidgetSnapshot.suiteName)?.set(ScoreNaming.inAppLanguage(), forKey: ScoreNaming.inAppLanguageKey)
+        #endif
+
         // A restore stages the coach's own backup entry and the next launch applies it — here, before
         // any coach store exists whose in-memory state would be written back over it (`CoachBackup`).
         // Idempotent and silent: with nothing staged this does nothing at all.

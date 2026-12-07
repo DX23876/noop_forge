@@ -45,12 +45,18 @@ struct JournalMorningSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                JournalDayCard(model: model, dayOffset: $offset, fixedDay: true,
-                               title: String(localized: "How was yesterday?"),
-                               subtitle: String(localized: "Before you look at today's figures: a few taps on yesterday."))
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .padding(.bottom, 32)
+                VStack(alignment: .leading, spacing: 16) {
+                    #if os(iOS)
+                    // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
+                    ForgeLastNightHeader()
+                    #endif
+                    JournalDayCard(model: model, dayOffset: $offset, fixedDay: true,
+                                   title: String(localized: "How was yesterday?"),
+                                   subtitle: String(localized: "Before you look at today's figures: a few taps on yesterday."))
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
             }
             .background(StrandPalette.surfaceBase.ignoresSafeArea())
             #if os(iOS)

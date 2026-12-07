@@ -101,7 +101,7 @@ struct InsightsHubView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: r.name).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(String(localized: "\(ForgeEffectWording.lag(r.lag)) · \(e.nWith + e.nWithout) days together"))
+                        Text(verbatim: "\(ForgeEffectWording.lag(r.lag)) · \(EffectDayCounts.phrase(with: e.nWith, without: e.nWithout))")
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     }
                     Spacer(minLength: 0)
@@ -127,9 +127,9 @@ struct InsightsHubView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Divider().overlay(StrandPalette.hairline)
                 HStack(spacing: 8) {
-                    Text("With \(outcome.format(e.meanWith)) · n = \(e.nWith)")
+                    Text("With \(outcome.format(e.meanWith))")
                     Text(verbatim: "·")
-                    Text("Without \(outcome.format(e.meanWithout)) · n = \(e.nWithout)")
+                    Text("Without \(outcome.format(e.meanWithout))")
                     Spacer(minLength: 8)
                     ScoreStatePill(Self.scoreState(r.confidence))
                 }
@@ -187,13 +187,13 @@ struct InsightsHubView: View {
                           alignment: .leading, spacing: NoopMetrics.gap) {
                     StatTile(label: "With",
                              value: outcome.format(e.meanWith),
-                             caption: "n = \(e.nWith)",
+                             caption: EffectDayCounts.days(e.nWith),
                              accent: tintColor,
                              delta: deltaText,
                              deltaColor: tintColor)
                     StatTile(label: "Without",
                              value: outcome.format(e.meanWithout),
-                             caption: "n = \(e.nWithout)",
+                             caption: EffectDayCounts.days(e.nWithout),
                              accent: StrandPalette.textPrimary)
                 }
 
@@ -779,5 +779,20 @@ enum BehaviourLook {
         if has("water", "hydrat", "wasser") { return Look(symbol: "drop.fill", accent: "sparkle", tint: .cyan) }
         if has("sleep", "nap", "bed", "schlaf") { return Look(symbol: "moon.zzz.fill", accent: "star.fill", tint: StrandPalette.restColor) }
         return Look(symbol: "book.closed.fill", accent: "pencil", tint: StrandPalette.metricPurple)
+    }
+}
+
+/// How many days stand behind a with/without comparison, in words rather than a statistician's "n = 5": the
+/// days with the habit and the days without it. Shared by every What works card so they say it one way.
+enum EffectDayCounts {
+    /// "5 days with, 37 without".
+    static func phrase(with: Int, without: Int) -> String {
+        with == 1 ? String(localized: "1 day with, \(without) without")
+            : String(localized: "\(with) days with, \(without) without")
+    }
+
+    /// "5 days" for a tile caption that already says with or without.
+    static func days(_ n: Int) -> String {
+        n == 1 ? String(localized: "1 day") : String(localized: "\(n) days")
     }
 }

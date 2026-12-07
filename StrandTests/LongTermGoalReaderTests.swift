@@ -212,6 +212,38 @@ final class LongTermGoalReaderTests: XCTestCase {
         XCTAssertEqual(data.strongestWeekday, 5, "every session fell on a Thursday")
     }
 
+    /// The long-term page counts the series from the same list as the weekly goal it reads: once this
+    /// week is reached it counts on both (they said eleven and ten weeks), and the share names its window.
+    func testConsistencyStreakMatchesTheWeeklyGoalOnceThisWeekIsReached() throws {
+        let weeklyId = UUID()
+        let goal = CoachGoal(kind: .consistency, title: "Train", target: 3,
+                             templateId: GoalTemplateID.trainingWeekly.rawValue,
+                             measure: .init(metric: .weeklyAdherence, adherenceWeeks: 12, adherenceTarget: 0.8,
+                                            weeklyGoalId: weeklyId))
+        var history: [PeriodGoalSnapshot.HistoryEntry] = []
+        for week in 0..<10 {
+            let start: String = PeriodGoalTracker.dayKey(daysAgo(Double((10 - week) * 7)), calendar: calendar)
+            history.append(PeriodGoalSnapshot.HistoryEntry(periodStart: start, target: 3, value: 3,
+                                                           outcome: .achieved))
+        }
+        let weeklyStreak = PeriodGoalPace.streak(PeriodGoalPace.seriesOutcomes(finished: history.map(\.outcome),
+                                                                               current: .achieved)).current
+        let reading = LongTermGoalReader.consistency(goal: goal, spec: goal.measure!, weeklyGoalId: weeklyId,
+                                                     history: history, thisWeek: 4, thisWeekState: .achieved,
+                                                     weeklyTarget: 3, workouts: [], now: now, calendar: calendar)
+        guard case .consistency(let data) = reading else { return XCTFail("expected a consistency reading") }
+        XCTAssertEqual(weeklyStreak, 11)
+        XCTAssertEqual(data.reading.currentStreak, weeklyStreak)
+        XCTAssertEqual(data.judgedWeeks, 11)
+        XCTAssertFalse(data.sinceStart)
+
+        let open = LongTermGoalReader.consistency(goal: goal, spec: goal.measure!, weeklyGoalId: weeklyId,
+                                                  history: history, thisWeek: 1, thisWeekState: .behind,
+                                                  weeklyTarget: 3, workouts: [], now: now, calendar: calendar)
+        guard case .consistency(let running) = open else { return XCTFail("expected a consistency reading") }
+        XCTAssertEqual(running.reading.currentStreak, 10, "a week still running neither adds nor breaks")
+    }
+
     func testFixedEndIsJudgedOnce() {
         let weeklyId = UUID()
         let goal = CoachGoal(kind: .consistency, title: "12 weeks", target: 3, createdAt: daysAgo(100),

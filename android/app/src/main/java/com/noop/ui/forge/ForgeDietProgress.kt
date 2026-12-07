@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.rounded.MonitorWeight
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -48,7 +51,6 @@ import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * Fork (DX23876), Forge parity 2026-11: the way to the goal weight, as iOS's `DietProgressCard`, `DietWayPath` and
@@ -93,12 +95,9 @@ private fun dietProgressArt(context: android.content.Context, p: CoreDietPlan.Pr
     return named(name).takeIf { it != 0 } ?: path
 }
 
+/** A diet weight in the wearer's unit, through the planner's one formatter (`dietWeight`). */
 @Composable
-private fun dietKg(v: Double): String {
-    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
-    val rounded = (com.noop.ui.UnitFormatter.mass(v, units) * 10).roundToInt() / 10.0
-    return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }.format(if (rounded == 0.0) 0.0 else rounded) + " " + com.noop.ui.UnitFormatter.massUnit(units)
-}
+private fun dietKg(v: Double): String = dietWeight(v, com.noop.ui.UnitPrefs.system(LocalContext.current))
 
 @Composable
 private fun dietProgressTitle(p: CoreDietPlan.Progress): String = stringResource(when (p.kind) {
@@ -175,7 +174,8 @@ private fun DietRecompLines(p: CoreDietPlan.Progress, compact: Boolean) {
                                      if (bf < 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp,
                                      stringResource(R.string.forge_dg_points, signed(bf, 1)))
             waist != null -> RecompLine(stringResource(R.string.forge_dg_waist), waist < -0.5,
-                                        if (waist < 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp, "${signed(waist, 1)} cm")
+                                        if (waist < 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp,
+                                        com.noop.ui.UnitPrefs.system(LocalContext.current).let { u -> "${signed(com.noop.ui.UnitFormatter.lengthValue(waist, u), 1)} ${com.noop.ui.UnitFormatter.lengthUnit(u)}" })
             !compact -> RecompLine(stringResource(R.string.forge_dg_body_fat), null, Icons.Rounded.Straighten, stringResource(R.string.forge_dg_measure_fat))
         }
         val strength = p.strengthChangePercent
@@ -223,12 +223,13 @@ internal fun TodayDietGoalCard(onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
         if (progress != null) ForgeDietProgressCard(progress, compact = true, male = male)
         else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 14.dp) {
-            Text(stringResource(R.string.forge_dg_title), style = Forge.type.caption, color = colors.textSecondary)
-            Text(stringResource(when {
+            ForgeTileHeader(stringResource(R.string.forge_dg_title), Icons.Rounded.Flag, colors.charge)
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            ForgeTileEmpty(Icons.Rounded.MonitorWeight, stringResource(when {
                 plan == null -> R.string.forge_dg_no_plan
                 plan.hideNumbers -> R.string.forge_dg_hidden
                 else -> R.string.forge_dg_no_goal
-            }), style = Forge.type.subhead, color = colors.text)
+            }), colors.charge)
         }
     }
 }

@@ -192,6 +192,18 @@ internal fun LanguageUnitsSection(context: Context, change: (() -> Unit) -> Unit
                            }
                        })
         }
+        // The three scores keep WHOOP's English names unless the wearer asks for the app language's words
+        // (`ScoreNames`); offered where the language has them written.
+        if (com.noop.ui.ScoreNames.translatedHere()) {
+            RowDivider()
+            var named by remember { mutableStateOf(com.noop.ui.ScoreNames.inAppLanguage(context)) }
+            ToggleRow(stringResource(R.string.score_names_in_my_language), stringResource(R.string.score_names_in_my_language_detail),
+                      checked = named, onChange = { on ->
+                          named = on
+                          com.noop.ui.ScoreNames.set(context, on)
+                          context.hostingActivity()?.recreate()
+                      })
+        }
         RowDivider()
         val clock = ClockPrefs.preference(context)
         val clockLabel: @Composable (ClockFormatPreference) -> String = {
@@ -338,6 +350,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
                     ForgeColorProfile.Stone -> R.string.forge_ap_stone
                     ForgeColorProfile.Slate -> R.string.forge_ap_slate
                     ForgeColorProfile.Sage -> R.string.forge_ap_sage
+                    ForgeColorProfile.Ember -> R.string.forge_ap_ember
                 }) }
                 MenuPicker(profileLabel(ForgeColorProfile.current), ForgeColorProfile.entries.toList(), label = profileLabel,
                           onSelect = { profile ->
@@ -391,7 +404,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit) {
     }
     // iOS's `chartsCard`: the seven chart colour styles (generated from the Swift palette, `ChartStyleTable`) and the
     // trend chart style. Display only; the data stays the same.
-    SettingsCard(title = stringResource(R.string.forge_ch_title), blurb = stringResource(R.string.forge_ch_blurb)) {
+    SettingsCard(title = stringResource(R.string.forge_ch_cards_title), blurb = stringResource(R.string.forge_ch_blurb)) {
         val styleLabel: @Composable (ChartStyle) -> String = { stringResource(when (it) {
             ChartStyle.SIGNATURE -> R.string.forge_ch_signature
             ChartStyle.TITANIUM -> R.string.forge_ch_titanium

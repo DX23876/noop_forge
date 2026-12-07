@@ -54,10 +54,13 @@ public enum DietProgram {
         let samples = weighIns.filter { $0.day >= plan.startDay }
             .compactMap { w in WeightSeries.date(forDay: w.day).map { (date: $0, value: w.kg, day: w.day) } }
             .sorted { $0.date < $1.date }
+        // The trend drops implausible weigh-ins, so its points are matched back to their days by date, never by
+        // position: pairing by position moved every day after a rejected reading one place early.
+        let dayByDate = Dictionary(samples.map { ($0.date, $0.day) }, uniquingKeysWith: { first, _ in first })
         let smoothed = WeightTrendSummary.smoothedSeries(samples.map { ($0.date, $0.value) })
-        for (point, sample) in zip(smoothed, samples) {
+        for point in smoothed {
             let reached = plan.goal == .lose ? point.value <= goal : point.value >= goal
-            if reached { return sample.day }
+            if reached, let day = dayByDate[point.date] { return day }
         }
         return nil
     }

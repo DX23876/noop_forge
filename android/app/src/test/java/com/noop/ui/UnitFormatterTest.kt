@@ -87,6 +87,29 @@ class UnitFormatterTest {
         assertEquals("164.2 lb", UnitFormatter.massFromKilograms(74.5, UnitSystem.IMPERIAL))
     }
 
+    @Test
+    fun storedVolumeNoteReadsInPoundsUnderImperial() {
+        val note = "Leg Day: Strength · volume load 12,400 kg · 18 sets · 5 exercises"
+        assertEquals("Leg Day: Strength · volume load 27,337 lb · 18 sets · 5 exercises",
+                     UnitFormatter.volumeNoteInUnit(note, UnitSystem.IMPERIAL))
+        assertEquals(note, UnitFormatter.volumeNoteInUnit(note, UnitSystem.METRIC))
+        assertEquals("Strength · 12 sets", UnitFormatter.volumeNoteInUnit("Strength · 12 sets", UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun lengthTextFollowsTheUnitSystem() {
+        assertEquals("84 cm", UnitFormatter.lengthText(84.0, UnitSystem.METRIC))
+        assertEquals("33 in", UnitFormatter.lengthText(83.82, UnitSystem.IMPERIAL, 0))
+        assertEquals(84.0, UnitFormatter.centimetersFromLength(UnitFormatter.lengthValue(84.0, UnitSystem.IMPERIAL), UnitSystem.IMPERIAL), 1e-9)
+    }
+
+    @Test
+    fun massTextFollowsTheUnitSystem() {
+        assertEquals("80 kg", UnitFormatter.massText(80.0, UnitSystem.METRIC))
+        assertEquals("212 lb", UnitFormatter.massText(96.0, UnitSystem.IMPERIAL, 0))
+        assertEquals(80.0, UnitFormatter.massValue(80.0, UnitSystem.METRIC), 0.0)
+    }
+
     // --- Height formatting ---
 
     @Test

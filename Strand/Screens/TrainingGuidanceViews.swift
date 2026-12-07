@@ -17,11 +17,25 @@ struct TrainingAdviceCard: View {
     var showOffers = true
     /// Off where the page already lists today's planned session (the Training tab's plan card).
     var showPlanned = true
+    /// Off where the words of the advice are said in Momentum instead (the Training tab): the card then keeps
+    /// only what can be acted on here, moving a planned session and answering "How was yesterday?".
+    var showAdvice = true
+    /// Off where "How was yesterday?" opens as a sheet from a notification or the inbox instead (the Training tab).
+    var showYesterday = true
+
+    private var hasActions: Bool {
+        guidance.movablePlan != nil || (showYesterday && guidance.askYesterday && guidance.askRating != nil)
+    }
 
     var body: some View {
         let advice = guidance.advice
+        if showAdvice || hasActions { card(advice) }
+    }
+
+    private func card(_ advice: MorningAdviceReading) -> some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+              if showAdvice {
                 Text(TrainingGuidanceText.overline).strandOverline()
                 HStack(spacing: NoopMetrics.space2) {
                     Image(systemName: TrainingGuidanceText.symbol(advice.stance))
@@ -41,11 +55,12 @@ struct TrainingAdviceCard: View {
                     Text(TrainingGuidanceText.ateTooLittle).font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
                 }
+              }
                 let offers = guidance.offers.filter { offer in
                     if case .planned = offer { return showPlanned }
                     return true
                 }
-                if showOffers && !offers.isEmpty {
+                if showAdvice && showOffers && !offers.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(offers.enumerated()), id: \.offset) { _, offer in
                             Label(TrainingGuidanceText.offer(offer), systemImage: TrainingGuidanceText.offerSymbol(offer))
@@ -64,7 +79,7 @@ struct TrainingAdviceCard: View {
                     .font(StrandFont.subhead)
                 }
                 // "How was yesterday?" (Q72): effort and soreness in one card, off in Simple.
-                if guidance.askYesterday, let ask = guidance.askRating { YesterdayCheckCard(ask: ask) }
+                if showYesterday, guidance.askYesterday, let ask = guidance.askRating { YesterdayCheckCard(ask: ask) }
             }
         }
         .accessibilityElement(children: .contain)
@@ -208,6 +223,9 @@ struct TrainingSettingsSheet: View {
                 }
             }
             .navigationTitle(TrainingFlagshipText.trainingSettings)
+            // In the Forge look the sheet sits on the warm canvas like the pages behind it, not on the system grey.
+            .scrollContentBackground(NoopVisualStyle.skin == .forge ? .hidden : .automatic)
+            .background { if NoopVisualStyle.skin == .forge { NoopVisualStyle.canvas.ignoresSafeArea() } }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

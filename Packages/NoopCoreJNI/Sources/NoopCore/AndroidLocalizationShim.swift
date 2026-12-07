@@ -152,6 +152,12 @@ public struct AndroidLocalizedString: ExpressibleByStringInterpolation {
         key = value; plain = value; args = []
     }
 
+    /// A key held in a variable, as Apple's `String.LocalizationValue(_:)` takes one: the stored English name of a
+    /// sport or a muscle group, looked up in the catalogue at run time.
+    public init(_ value: String) {
+        key = value; plain = value; args = []
+    }
+
     public init(stringInterpolation: StringInterpolation) {
         // Without values the key is the literal itself, as Apple keeps it ("80 %" stays "80 %").
         key = stringInterpolation.args.isEmpty ? stringInterpolation.plain : stringInterpolation.key
@@ -167,6 +173,8 @@ public struct AndroidLocalizedString: ExpressibleByStringInterpolation {
 
 #if os(Android)
 extension String {
+    /// Apple spells the type `String.LocalizationValue`; shared files use that name.
+    typealias LocalizationValue = AndroidLocalizedString
     init(localized value: AndroidLocalizedString, comment: StaticString? = nil) { self = value.resolved }
     init(localized value: AndroidLocalizedString, defaultValue: AndroidLocalizedString, comment: StaticString? = nil) {
         self = CoreLocalization.lookup(value.key) != nil ? value.resolved : defaultValue.resolved

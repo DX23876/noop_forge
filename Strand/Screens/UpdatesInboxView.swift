@@ -15,6 +15,7 @@ struct UpdatesInboxView: View {
     @EnvironmentObject var router: NavRouter
     /// Activity-detection suggestions of the last two weeks lead the inbox (decision 2026-10-31).
     @ObservedObject private var activity = ActivitySuggestionCenter.shared
+    @EnvironmentObject private var repo: Repository
     let onClose: () -> Void
 
     private var unread: [UpdateItem] { updateStore.sortedItems.filter { !$0.read } }
@@ -80,13 +81,21 @@ struct UpdatesInboxView: View {
     // MARK: Content
 
     @ViewBuilder private var content: some View {
-        if updateStore.items.isEmpty, activity.inbox.isEmpty {
+        if updateStore.items.isEmpty, activity.inbox.isEmpty, !YesterdayCheckInboxSection.isShown(repo.trainingGuidance) {
             emptyState
                 .task { await activity.reload() }
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                    ActivitySuggestionInboxSection()
+                    VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+                        if YesterdayCheckInboxSection.isShown(repo.trainingGuidance) || !activity.inbox.isEmpty {
+                            Text("WAITING FOR YOU").font(StrandFont.overline)
+                                .tracking(StrandFont.overlineTracking)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
+                        YesterdayCheckInboxSection()
+                        ActivitySuggestionInboxSection()
+                    }
                     if !unread.isEmpty {
                         section("NEW", items: unread)
                     }

@@ -640,6 +640,68 @@ public enum CoreCall {
             let placed = DriverUsualRange.place(value, low: q.low, high: q.high)
             return CoreRead.json(["low": q.low, "high": q.high, "position": placed.position,
                                   "bandLow": placed.band.lowerBound, "bandHigh": placed.band.upperBound])
+        case "trends.changeSummary":
+            // Trends' "What changed" (`CoreTrendsChange`): the measures, their verdicts and order, the lead and
+            // the headline the iPhone shows, from the store, for a span in days.
+            return CoreRead.json(await CoreTrendsChange.summary(
+                reader: reader, span: int("span", 7), today: args["today"] as? String,
+                suppressedSleepWakeDays: Set(args["suppressedWakeDays"] as? [String] ?? [])))
+        case "forge.pulseLevels":
+            // Pulse colours (`HeartRateColorScale`): the level 0 to 5 of each bpm, from the zone edges and rest.
+            return CoreRead.json(CoreForgeDisplay.pulseLevels(
+                bpm: ((args["bpm"] as? [NSNumber]) ?? []).map(\.doubleValue),
+                zoneLowerBpm: ((args["zoneLowerBpm"] as? [NSNumber]) ?? []).map(\.doubleValue),
+                restingHR: (args["restingHR"] as? NSNumber)?.doubleValue))
+        case "forge.daySummary":
+            // "Your day" (`DayHeartSummary`): samples [[ts, bpm]], stress [[startTs, level or null]], one clock.
+            let samples: [(ts: Int, bpm: Double)] = ((args["samples"] as? [[NSNumber]]) ?? []).compactMap {
+                $0.count == 2 ? ($0[0].intValue, $0[1].doubleValue) : nil
+            }
+            let stress: [(startTs: Int, level: Double?)] = ((args["stress"] as? [[Any]]) ?? []).compactMap {
+                guard $0.count == 2, let ts = ($0[0] as? NSNumber)?.intValue else { return nil }
+                return (ts, ($0[1] as? NSNumber)?.doubleValue)
+            }
+            let sleep: ClosedRange<Int>? = {
+                guard let a = (args["sleepStart"] as? NSNumber)?.intValue, let b = (args["sleepEnd"] as? NSNumber)?.intValue,
+                      a <= b else { return nil }
+                return a...b
+            }()
+            return CoreRead.json(CoreForgeDisplay.daySummary(
+                samples: samples, sleep: sleep, restingBpm: (args["restingBpm"] as? NSNumber)?.doubleValue,
+                stress: stress, now: int("now", Int(Date().timeIntervalSince1970))))
+        case "forge.detailTrend":
+            // The metric detail's normal range, 7-day mean and 30-day direction (`MetricDetailTrend`).
+            // Points arrive as [[unix seconds, value], ...], ascending.
+            let points: [(date: Date, value: Double)] = ((args["points"] as? [[NSNumber]]) ?? []).compactMap {
+                $0.count == 2 ? (Date(timeIntervalSince1970: $0[0].doubleValue), $0[1].doubleValue) : nil
+            }
+            let now = (args["now"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) } ?? Date()
+            return CoreRead.json(CoreForgeDisplay.detailTrend(metricKey: string("key"), points: points, now: now))
+        case "forge.smoothStages":
+            // The stage lanes' display smoothing (`StageRunSmoothing`): runs as [[stage, start, end], ...], ascending.
+            let runs: [StageRunSmoothing.Run] = ((args["runs"] as? [[Any]]) ?? []).compactMap { r in
+                guard r.count == 3, let stage = r[0] as? String, let a = (r[1] as? NSNumber)?.doubleValue,
+                      let b = (r[2] as? NSNumber)?.doubleValue else { return nil }
+                return StageRunSmoothing.Run(stage: stage, start: a, end: b)
+            }
+            return CoreRead.json(CoreForgeDisplay.smoothStages(runs, minDuration: (args["minDuration"] as? NSNumber)?.doubleValue ?? 90))
+        case "forge.rangeVerdict":
+            // The detail page's verdict word: the latest reading against the shown window's spread.
+            return CoreRead.json(CoreForgeDisplay.rangeVerdict(
+                latest: (args["latest"] as? NSNumber)?.doubleValue ?? 0,
+                window: ((args["window"] as? [NSNumber]) ?? []).map(\.doubleValue)))
+        case "forge.needGap":
+            // The Sleep head's verdict against the need (`SleepNeedGap`).
+            return CoreRead.json(CoreForgeDisplay.needGap(asleepMin: (args["asleepMin"] as? NSNumber)?.doubleValue ?? 0,
+                                                          needMin: (args["needMin"] as? NSNumber)?.doubleValue ?? 0))
+        case "forge.usualBand":
+            // A nightly vital on its usual band, for the heart page's "Against your usual" rows. A missing night in
+            // the history arrives as null.
+            guard let value = (args["value"] as? NSNumber)?.doubleValue,
+                  let band = CoreForgeDisplay.usualBand(key: string("key"), value: value,
+                      history: ((args["history"] as? [Any]) ?? []).map { ($0 as? NSNumber)?.doubleValue })
+            else { return "null" }
+            return CoreRead.json(band)
         case "metric.detailInsights":
             // A measure's detail page (`MetricDetailInsights`): statistics, change and correlations over the window
             // the page shows. Series arrive as [[day, value], ...].

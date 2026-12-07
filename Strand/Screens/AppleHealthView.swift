@@ -73,6 +73,7 @@ struct AppleHealthView: View {
         }
     }
     /// The night values' switch: while it is off, nothing rebuilds their history in Apple Health either.
+    @State private var confirmDisconnect = false
     @AppStorage(HealthWriteKind.vitals.storageKey) private var writeVitals = HealthWriteKind.vitals.isOnByDefault
     @AppStorage(HealthWriteKind.heartRate.storageKey) private var writeHeartRate = HealthWriteKind.heartRate.isOnByDefault
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
@@ -142,12 +143,15 @@ struct AppleHealthView: View {
         return f
     }()
 
-    private static let asOfFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "d MMM"
-        return f
-    }()
+    /// "5 Dec", or "5 Dec 2025" for a reading from another year, in the app's language. A day-and-month alone made
+    /// a weigh-in from last year read as recent.
+    private static func asOfText(_ date: Date, now: Date = Date()) -> String {
+        let calendar = Calendar.current
+        let style = calendar.isDate(date, equalTo: now, toGranularity: .year)
+            ? Date.FormatStyle.dateTime.day().month(.abbreviated)
+            : Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+        return date.formatted(style.locale(AppLanguage.activeLocale))
+    }
 
     /// Thousands-grouped integer formatter (steps / calories). Static so it isn't reallocated
     /// per tile on every render. (perf plan Q3)
@@ -495,14 +499,28 @@ struct AppleHealthView: View {
                     // can never work and the app can never appear under Settings › Health › Data Access
                     // & Devices. Give the honest path instead of impossible Settings instructions: bring
                     // data in via a file import or the HealthKit-free Shortcuts export.
-                    Text("This install can't connect to Apple Health directly. It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP won't appear under Settings › Health.")
-                        .font(StrandFont.subhead)
+                    // One plain sentence first, then what works instead; the signing details that explain
+                    // it wait behind "Why?" for whoever wants them.
+                    Text("This install can't connect to Apple Health directly.")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Your Health data can still come in: import a Health export .zip in Data Sources, or turn on Shortcuts Export to send your strap data to Health.")
+                        .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("To get your Apple Health data in anyway: import a Health export .zip in Data Sources, or turn on Shortcuts Export to feed your strap data into Health without the entitlement. (A build installed from the App Store or signed with a paid Apple Developer account connects directly.)")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    DisclosureGroup {
+                        Text("It was signed with a profile that doesn't include Apple's Health permission, so there's nothing to enable, and NOOP won't appear under Settings › Health. A build installed from the App Store or signed with a paid Apple Developer account connects directly.")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, NoopMetrics.space1)
+                    } label: {
+                        Text("Why?")
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
+                    .tint(StrandPalette.textSecondary)
 
                 case .unknown, .denied:
                     if !forge {
@@ -665,6 +683,18 @@ struct AppleHealthView: View {
                     Divider().overlay(StrandPalette.hairline)
                     AppleHealthWriteSwitches()
 
+                    Button(role: .destructive) { confirmDisconnect = true } label: {
+                        Label("Disconnect Apple Health", systemImage: "xmark.circle")
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(StrandPalette.statusCritical)
+                    .alert("Disconnect Apple Health?", isPresented: $confirmDisconnect) {
+                        Button("Disconnect", role: .destructive) { health.disconnect() }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("NOOP stops reading and writing at once. What is already in Apple Health and in NOOP stays. You can connect again any time. To take back the permission itself, use Settings › Health › Data Access & Devices › NOOP.")
+                    }
+
                     Divider().overlay(StrandPalette.hairline)
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Diagnostics", systemImage: "waveform.path.ecg.rectangle")
@@ -769,8 +799,8 @@ struct AppleHealthView: View {
             forgeGroup("Heart and vitals", [
                 forgeTile("resting_hr", "Resting HR", unit: "bpm", { "\(Int($0.rounded()))" }),
                 forgeTile("hrv", "HRV", unit: "ms", { "\(Int($0.rounded()))" }),
-                forgeTile("spo2", "Blood oxygen", unit: "%", { String(format: "%.1f", $0) }),
-                forgeTile("vo2max", "VO₂ Max", unit: "ml/kg", { String(format: "%.1f", $0) }),
+                forgeTile("spo2", "Blood oxygen", unit: "%", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
+                forgeTile("vo2max", "VO₂ Max", unit: "ml/kg", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
             ])
             forgeGroup("Activity and energy", [
                 forgeTile("steps", "Steps", { intString($0) }),
@@ -780,12 +810,12 @@ struct AppleHealthView: View {
             ])
             forgeGroup("Body", [
                 forgeTile("weight", "Weight", { massLabel($0) }),
-                forgeTile("body_fat", "Body Fat", unit: "%", { String(format: "%.1f", $0) }),
+                forgeTile("body_fat", "Body Fat", unit: "%", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
                 forgeTile("lean_mass", "Lean Mass", { massLabel($0) }),
             ])
             forgeGroup("Sleep", [
                 forgeTile("asleep_min", "Asleep avg", { durationString($0) }, mean: true),
-                forgeTile("resp_rate", "Respiratory rate", unit: "/min", { String(format: "%.1f", $0) }),
+                forgeTile("resp_rate", "Respiratory rate", unit: "/min", { UnitFormatter.localizedMark(String(format: "%.1f", $0)) }),
             ])
         }
     }
@@ -807,7 +837,7 @@ struct AppleHealthView: View {
             return ForgeReading(label: label, value: format(mean(values) ?? last), unit: unit,
                                 note: String(localized: "avg · \(values.count)d"))
         }
-        let note = rows.last.flatMap { date($0.day) }.map { Self.asOfFormatter.string(from: $0) }
+        let note = rows.last.flatMap { date($0.day) }.map { Self.asOfText($0) }
         return ForgeReading(label: label, value: format(last), unit: unit, note: note)
     }
 
@@ -839,13 +869,13 @@ struct AppleHealthView: View {
                      fmt: { "\(Int($0.rounded()))" })
             statTile(key: "vo2max", label: "VO₂ Max",
                      accent: StrandPalette.accent, unit: "ml/kg",
-                     fmt: { String(format: "%.1f", $0) })
+                     fmt: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) })
             statTile(key: "weight", label: "Weight",
                      accent: StrandPalette.accent,
                      fmt: { massLabel($0) })
             statTile(key: "body_fat", label: "Body Fat",
                      accent: StrandPalette.metricAmber, unit: "%",
-                     fmt: { String(format: "%.1f", $0) })
+                     fmt: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) })
             statTile(key: "lean_mass", label: "Lean Mass",
                      accent: StrandPalette.accent,
                      fmt: { massLabel($0) })
@@ -878,7 +908,7 @@ struct AppleHealthView: View {
             case .latest:
                 let v = values.last ?? 0
                 value = unit.isEmpty ? fmt(v) : "\(fmt(v)) \(unit)"
-                caption = rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfFormatter.string(from: $0))") }
+                caption = rows.last.flatMap { date($0.day) }.map { String(localized: "as of \(Self.asOfText($0))") }
             case .mean:
                 let m = mean(values) ?? 0
                 value = unit.isEmpty ? fmt(m) : "\(fmt(m)) \(unit)"
@@ -954,7 +984,7 @@ struct AppleHealthView: View {
                       fmt: { massLabel($0) })
             chartCard(title: "BMI", key: "bmi",
                       gradient: purpleGradient, fallback: 16...35,
-                      fmt: { String(format: "%.1f", $0) })
+                      fmt: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) })
         }
     }
 
@@ -1056,7 +1086,14 @@ struct AppleHealthView: View {
     // MARK: - Series helpers (sparse-data fallback to ALL)
 
     /// All-history rows for a key (ascending by day).
-    private func raw(_ key: String) -> [(day: String, value: Double)] { series[key] ?? [] }
+    /// A body-composition reading of zero is never a measurement (a scale that wrote an empty lean mass, a body fat
+    /// it could not read), so it would show as "Lean Mass 0.0 kg"; those keys drop it, the others keep their zeros.
+    private static let positiveOnlyKeys: Set<String> = ["weight", "body_fat", "lean_mass", "bmi"]
+
+    private func raw(_ key: String) -> [(day: String, value: Double)] {
+        let rows = series[key] ?? []
+        return Self.positiveOnlyKeys.contains(key) ? rows.filter { $0.value > 0 } : rows
+    }
 
     /// The latest recorded day for a key (anchors its windows).
     private func latestDate(_ key: String) -> Date? {

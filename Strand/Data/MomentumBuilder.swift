@@ -107,6 +107,10 @@ enum MomentumBuilder {
         var cycleDayRange: String?
         /// At most one word about the weekly and monthly goals, built by `GoalMaintenance`.
         var goalCheckIn: MomentumMessage?
+        /// Today's training advice and the short training notes, built from the guidance the screen holds.
+        /// They lived as a card and note lines on the Training tab, which is for acting.
+        var trainingAdvice: MomentumMessage?
+        var trainingNote: MomentumMessage?
     }
 
     // MARK: - Entry point
@@ -125,6 +129,10 @@ enum MomentumBuilder {
         appendProgress(i, into: &out)
         appendCycle(i, into: &out)
         if let goalCheckIn = i.goalCheckIn { out.append(goalCheckIn) }
+        if i.isToday {
+            if let advice = i.trainingAdvice { out.append(advice) }
+            if let note = i.trainingNote { out.append(note) }
+        }
         return out
     }
 
@@ -504,6 +512,32 @@ extension MomentumBuilder {
         /// True when the screen holds today's morning advice (`Repository.trainingGuidance` on Apple, the core's
         /// guidance on Android): training is then the advice's to call (`Inputs.adviceDecides`).
         var adviceDecides = false
+        /// The training guidance the screen holds (`Repository.trainingGuidance`); nil where a surface has none.
+        var trainingGuidance: TrainingGuidanceReader.Snapshot?
+    }
+
+    /// The advice and the notes as Momentum rows. The advice only once it exists (not while the night is
+    /// still missing); the notes (a moment, the way back after a break, the pain check, a week carried or out
+    /// of balance) in one row, the first as its headline and the rest as its detail.
+    static func trainingRows(_ g: TrainingGuidanceReader.Snapshot, dayKey: String) -> (advice: MomentumMessage?, note: MomentumMessage?) {
+        var advice: MomentumMessage?
+        if g.advice.state != .waitingForNight {
+            let tone: MomentumTone = g.advice.stance == .push ? .positive : g.advice.stance == .steady ? .neutral : .caution
+            advice = MomentumMessage(kind: .trainingAdvice, tone: tone,
+                                     headline: TrainingGuidanceText.headline(g.advice),
+                                     detail: TrainingGuidanceText.reason(g.advice))
+        }
+        var lines = TrainingMoments.today(dayKey).map { TrainingFlagshipText.moment($0) }
+        if let line = TrainingFlagshipText.comeback(g.comeback) { lines.append(line) }
+        if g.suggestPainCheck { lines.append(TrainingFlagshipText.painCheck) }
+        if g.carried { lines.append(TrainingGuidanceText.carried) }
+        if g.thisWeek?.target.balanceHint == true { lines.append(TrainingGuidanceText.balanceHint) }
+        var note: MomentumMessage?
+        if let first = lines.first {
+            note = MomentumMessage(kind: .trainingNote, tone: g.suggestPainCheck ? .caution : .neutral,
+                                   headline: first, detail: lines.dropFirst().joined(separator: " "))
+        }
+        return (advice, note)
     }
 
     /// Everything the builder needs, assembled once for either Today screen.
@@ -570,7 +604,7 @@ extension MomentumBuilder {
             }
             if let m = hero.nextMilestone {
                 i.nextMilestone = (goal: hero.goal.title,
-                                   value: "\(Int(m.value.rounded())) \(hero.goal.kind.unit)",
+                                   value: "\(Int(hero.goal.kind.shown(m.value).rounded())) \(hero.goal.kind.shownUnit)",
                                    isWeight: hero.goal.kind == .weight)
             }
             if hero.currentStreak > 0 { i.goalStreak = (weeks: hero.currentStreak, goal: hero.goal.title) }
@@ -579,6 +613,12 @@ extension MomentumBuilder {
         i.openPlannedSessionToday = c.openPlannedSessionToday
         i.strainingDaysInARow = strainingRun(c.allDays)
         i.weekLoadRatio = weekLoadRatio(c.allDays)
+
+        if c.isToday, let g = c.trainingGuidance {
+            let rows = trainingRows(g, dayKey: c.dayKey)
+            i.trainingAdvice = rows.advice
+            i.trainingNote = rows.note
+        }
 
         i.healthAlertCopy = c.healthAlertCopy
         i.strapHoursRemaining = c.strapHoursRemaining

@@ -25,6 +25,7 @@ final class PhoneWorkoutSession: NSObject, SystemWorkoutSession {
     func begin(sport: String, isOutdoor: Bool, start: Date) async -> SystemWorkoutSessionStart {
         guard #available(iOS 26.0, *) else { return .unavailable }
         guard HKHealthStore.isHealthDataAvailable() else { return .unavailable }
+        guard !HealthConnectionPolicy.isDisconnected() else { return .unavailable }
         guard store.authorizationStatus(for: .workoutType()) == .sharingAuthorized else { return .notAuthorized }
         end()
         let configuration = HKWorkoutConfiguration()

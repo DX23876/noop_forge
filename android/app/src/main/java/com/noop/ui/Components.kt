@@ -145,7 +145,7 @@ fun Modifier.frostedCardSurface(
         // Elevation idiom: DARK is flat (the hairline + hue carry the edge). LIGHT raises the white card
         // off the warm-paper canvas with a soft drop shadow — the hairline alone is too faint on paper.
         .then(
-            if (Palette.isLight)
+            if (Palette.isLight && LocalHostedChrome.current == null)
                 Modifier.shadow(elevation = (6f * op).dp, shape = RoundedCornerShape(cornerRadius), clip = false)
             else Modifier
         )
@@ -239,8 +239,10 @@ fun NoopCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
+            // The surface (with its light-mode drop shadow) first, the clip after it: clipping first cut the
+            // shadow to the card and drew it as a grey ring inside the card.
             .frostedCardSurface(tint = tint, cornerRadius = radius)
+            .clip(shape)
             .padding(padding),
     ) {
         content()

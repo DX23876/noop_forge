@@ -181,6 +181,7 @@ struct CoachSettingsView: View {
                         if showsPageBanner { SettingsPageBanner(page: .coach) }
                         coachFeatureBar
                         setupCard
+                        readPreviewCard
                         privacyFootnote
                     }
                     .padding(16)
@@ -212,8 +213,9 @@ struct CoachSettingsView: View {
         #if !os(macOS)
         // Opened as a Settings page in the new design it reads like the other pages: large title, then the
         // page's head. Opened on its own it keeps the compact title of a sheet.
-        .navigationBarTitleDisplayMode(showsPageBanner ? .large : .inline)
+        .navigationBarTitleDisplayMode(.inline)
         #endif
+        .coachRootHead(showsPageBanner)
         .toolbar {
             if !usesHostNavigation {
                 ToolbarItem(placement: .confirmationAction) {
@@ -321,6 +323,55 @@ struct CoachSettingsView: View {
                 coachFeatureBar
                 connectedHeader
 
+                if NoopVisualStyle.skin == .forge {
+                    hubRows
+                    privacyFootnote
+                } else {
+                    hubCards
+                }
+            }
+            .padding(16)
+        }
+        .background(StrandPalette.surfaceBase.ignoresSafeArea())
+    }
+
+    /// The new design's index of the Coach pages: one card of rows, what each holds behind its info symbol.
+    private var hubRows: some View {
+        SettingsList {
+            hubRow("key.fill", .orange, Text("Connection & model"), Text("Provider, API key and which model answers."),
+                   attention: connectionNeedsAttention) { connectionSubpage }
+            hubRow("target", .green, Text("Goal & Journey"), Text("Set a target and see your progress."),
+                   attention: goalNeedsAttention) { goalJourneySubpage }
+            hubRow("bubble.left.and.bubble.right.fill", .blue, Text("Coaching"),
+                   Text("Style, how you open Coach, and daily check-ins."),
+                   attention: coachingNeedsAttention) { coachingSubpage }
+            hubRow("brain", .pink, Text("Memory"), Text("What the coach remembers, and chat summaries."),
+                   attention: memoryNeedsAttention) { memorySubpage }
+            hubRow("lock.shield.fill", .mint, Text("Privacy & data"), Text("What's shared, and the coach's instructions."),
+                   attention: false) { privacySubpage }
+        }
+    }
+
+    private func hubRow<Page: View>(_ symbol: String, _ tint: Color, _ title: Text, _ info: Text,
+                                    attention: Bool, @ViewBuilder page: @escaping () -> Page) -> some View {
+        NavigationLink { page() } label: {
+            HStack(spacing: 8) {
+                SettingsRowLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
+                Spacer(minLength: 8)
+                attentionBadge(attention)
+                Image(systemName: "chevron.right")
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(attention ? "Needs attention" : "")
+    }
+
+    @ViewBuilder
+    private var hubCards: some View {
                 NavigationLink { connectionSubpage } label: {
                     NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
                         HStack(spacing: 10) {
@@ -450,10 +501,6 @@ struct CoachSettingsView: View {
                 .accessibilityElement(children: .combine)
 
                 privacyFootnote
-            }
-            .padding(16)
-        }
-        .background(StrandPalette.surfaceBase.ignoresSafeArea())
     }
 
     /// A small dot on a hub row when something on its subpage needs the user's attention — computed
@@ -496,6 +543,7 @@ struct CoachSettingsView: View {
             disconnectRow
         }
         .navigationTitle("Connection & model")
+        .coachSubpageHead("Connection & model")
         .sheet(item: $modelSearchTarget) { target in
             switch target {
             case .chat:         ModelSearchSheet(models: coach.availableModels, selection: $coach.model)
@@ -731,6 +779,7 @@ struct CoachSettingsView: View {
             CoachGoalJourneyView()
         }
         .navigationTitle("Goal & Journey")
+        .coachSubpageHead("Goal & Journey")
     }
 
     private var coachingSubpage: some View {
@@ -751,6 +800,7 @@ struct CoachSettingsView: View {
             planReminderBar
         }
         .navigationTitle("Coaching")
+        .coachSubpageHead("Coaching")
         .task { await refreshCheckInAuthorization() }
     }
 
@@ -935,6 +985,7 @@ struct CoachSettingsView: View {
             if coach.dataConsent { memoryMaintenanceBar }
         }
         .navigationTitle("Memory")
+        .coachSubpageHead("Memory")
     }
 
     private var semanticMemoryBar: some View {
@@ -1068,6 +1119,7 @@ struct CoachSettingsView: View {
             dataTransparencyNote
         }
         .navigationTitle("Privacy & data")
+        .coachSubpageHead("Privacy & data")
     }
 
     /// Entry into `dataAccessSubpage` — per-purpose tool consent (#coach-tool-consent), one level under
@@ -1117,6 +1169,7 @@ struct CoachSettingsView: View {
             }
         }
         .navigationTitle("Data access")
+        .coachSubpageHead("Data access")
     }
 
     /// Explains the boundary before showing switches. The provider receives only values returned through
@@ -1164,6 +1217,114 @@ struct CoachSettingsView: View {
         }
     }
 
+    // MARK: - What the coach may read (before a key)
+
+    /// The level shown before anything was chosen. An untouched install holds no purposes yet; turning
+    /// sharing on later grants exactly the Essentials set (`ToolConsent.load`), so that is what it shows.
+    private var previewAccessMode: CoachDataAccessMode {
+        coach.toolConsent.enabled.isEmpty ? .essentials : CoachDataAccessMode.current(for: coach.toolConsent.enabled)
+    }
+
+    /// What the chosen level lets through, from `CoachDataAccessMode.purposes`, the same table the
+    /// connected Data access page writes. Expert shows the wearer's own custom set.
+    private var previewGranted: Set<CoachPurpose> {
+        previewAccessMode.purposes ?? coach.toolConsent.enabled
+    }
+
+    /// Visible before a key is entered, so the choice of what may be read comes before the choice of
+    /// provider. Choosing a level here only stores it on this device; nothing is sent, and health data
+    /// still needs the separate sharing switch once connected.
+    private var readPreviewCard: some View {
+        NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("What the coach may read", systemImage: "eye")
+                    .font(SettingsRowFont.value.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+                HStack {
+                    Text("Privacy level")
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    Spacer(minLength: 8)
+                    Picker("Privacy level", selection: previewModeBinding) {
+                        Text("Essentials").tag(CoachDataAccessMode.essentials)
+                        Text("Personal").tag(CoachDataAccessMode.personal)
+                        Text("Deep insights").tag(CoachDataAccessMode.deepInsights)
+                        if previewAccessMode == .expert {
+                            Text("Expert").tag(CoachDataAccessMode.expert)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .settingsMenuTint()
+                }
+                previewList(title: "Goes along when you ask",
+                            items: CoachPurpose.allCases.filter { previewGranted.contains($0) }.map(previewName),
+                            granted: true)
+                previewList(title: "Not at this level",
+                            items: CoachPurpose.allCases.filter { !previewGranted.contains($0) }.map(previewName),
+                            granted: false)
+                previewList(title: "Never goes along",
+                            items: [Text("Raw sensor readings"), Text("Browsing your database")],
+                            granted: false)
+                Text("Opening this page sends nothing. Health data goes along only after you connect and turn on sharing under Privacy & data.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Choosing a preset stores its purposes; it never turns sharing itself on (`dataConsent` stays as is).
+    private var previewModeBinding: Binding<CoachDataAccessMode> {
+        Binding(
+            get: { previewAccessMode },
+            set: { mode in
+                if let purposes = mode.purposes { coach.toolConsent.enabled = purposes }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private func previewList(title: LocalizedStringKey, items: [Text], granted: Bool) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(items.indices, id: \.self) { i in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: granted ? "checkmark" : "minus")
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(granted ? StrandPalette.statusPositive : StrandPalette.textTertiary)
+                            .frame(width: 16)
+                            .accessibilityHidden(true)
+                        items[i]
+                            .font(StrandFont.subhead)
+                            .strikethrough(!granted, color: StrandPalette.textTertiary)
+                            .foregroundStyle(granted ? StrandPalette.textPrimary : StrandPalette.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Each purpose in everyday words, for the list above.
+    private func previewName(_ purpose: CoachPurpose) -> Text {
+        switch purpose {
+        case .coreBiometrics: return Text("Charge, sleep and today's readings")
+        case .longHistory: return Text("Long-term trends, as short summaries")
+        case .workouts: return Text("Workouts and heart rate zones")
+        case .planning: return Text("Training plans and goals")
+        case .stress: return Text("Today's stress level")
+        case .logs: return Text("Journal, caffeine and health records")
+        case .sensitiveLogs: return Text("Sensitive journal entries")
+        case .memory: return Text("Facts you asked it to remember")
+        case .patterns: return Text("Your personal patterns")
+        case .food: return Text("Your food log")
+        }
+    }
+
     private var dataAccessModeBinding: Binding<CoachDataAccessMode> {
         Binding(
             get: { CoachDataAccessMode.current(for: coach.toolConsent.enabled) },
@@ -1194,6 +1355,29 @@ struct CoachSettingsView: View {
     /// Global feature opt-in. It intentionally lives at the top of the settings hub, not under the
     /// appearance-only Today controls, because this governs the whole Coach rather than one entry point.
     private var coachFeatureBar: some View {
+        Group {
+            if NoopVisualStyle.skin == .forge {
+                SettingsList {
+                    SettingsToggleRow(icon: SettingsIcon("sparkles"), title: "Enable AI Coach",
+                                      info: Text(coachFeatureEnabled
+                                                 ? "Coach entry points and optional check-ins are available. Data sharing is still a separate choice."
+                                                 : "Off by default. Turn this on after you choose to use a provider; chats and local data stay saved."),
+                                      isOn: $coachFeatureEnabled)
+                }
+            } else {
+                coachFeatureCard
+            }
+        }
+        .onChangeCompat(of: coachFeatureEnabled) { enabled in
+            Task {
+                if enabled { await coach.prepareSemanticMemory() }
+                else { await coach.unloadSemanticMemory() }
+            }
+        }
+        .accessibilityHint("Turning this off hides Coach from the app and stops Coach check-ins. It does not delete chats or health data.")
+    }
+
+    private var coachFeatureCard: some View {
         NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
             Toggle(isOn: $coachFeatureEnabled) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -1207,14 +1391,7 @@ struct CoachSettingsView: View {
                 }
             }
             .appleInspiredTint("coach")
-            .onChangeCompat(of: coachFeatureEnabled) { enabled in
-                Task {
-                    if enabled { await coach.prepareSemanticMemory() }
-                    else { await coach.unloadSemanticMemory() }
-                }
-            }
         }
-        .accessibilityHint("Turning this off hides Coach from the app and stops Coach check-ins. It does not delete chats or health data.")
     }
 
     /// A `Binding` onto one `CoachPurpose`'s membership in `toolConsent.enabled` — thin projection, no
@@ -1374,7 +1551,7 @@ struct CoachSettingsView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Logging")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                    Text("Reading and logging caffeine, journal entries and Lab Book markers.")
+                    Text("Reading and logging caffeine, journal entries and health record readings.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1982,18 +2159,18 @@ struct CoachSettingsView: View {
                     .foregroundStyle(coach.includeOnDeviceSignals ? StrandPalette.accent : StrandPalette.textTertiary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Also share my patterns & Lab Book")
+                    Text("Also share my patterns & health records")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Text(coach.includeOnDeviceSignals
                          ? "On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings."
-                         : "Off: only your core metrics are shared, not your patterns or Lab Book.")
+                         : "Off: only your core metrics are shared, not your patterns or health records.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
                 Toggle("", isOn: $coach.includeOnDeviceSignals)
                     .labelsHidden().toggleStyle(.switch).appleInspiredTint("coach")
-                    .accessibilityLabel("Also share my patterns and Lab Book with the coach")
+                    .accessibilityLabel("Also share my patterns and health records with the coach")
             }
         }
     }
@@ -3007,5 +3184,27 @@ struct CoachSettingsView: View {
             keyDraft = ""
         }
         coach.connectCustom()
+    }
+}
+
+private extension View {
+    /// The Coach index as a page of the new design's Settings, with the same head as the others.
+    @ViewBuilder
+    func coachRootHead(_ isSettingsPage: Bool) -> some View {
+        if isSettingsPage {
+            environment(\.settingsTint, .purple).settingsHeader("AI Coach")
+        } else {
+            self
+        }
+    }
+
+    /// A Coach page opened from the new design's Settings carries its name beside the back button.
+    @ViewBuilder
+    func coachSubpageHead(_ title: LocalizedStringKey) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            environment(\.settingsTint, .purple).settingsHeader(title)
+        } else {
+            self
+        }
     }
 }

@@ -93,7 +93,10 @@ struct GoalsIntroSheet: View {
             shapeRow(icon: "sum", text: "Collect: 642 of 1,000 km") {
                 PaceTrack(fraction: 0.64, tint: StrandPalette.statusPositive, height: 6)
             }
-            shapeRow(icon: "arrow.down.right", text: "Reach a value: 96 kg, target 80") {
+            // The example weight in the wearer's unit, so Imperial does not read "96 kg" here.
+            let units = UnitPrefs.bodySystem
+            shapeRow(icon: "arrow.down.right",
+                     text: "Reach a value: \(UnitFormatter.massText(96, system: units, maxDigits: 0)), target \(String(Int(UnitFormatter.massValue(80, system: units).rounded())))") {
                 PaceTrack(fraction: 0.2, tint: StrandPalette.statusPositive, height: 6)
             }
             shapeRow(icon: "flag.checkered", text: "Beat your best: 8.4 of 10 km") {
@@ -572,6 +575,32 @@ struct GoalsSettingsView: View {
         return (s.current, s.longest)
     }
 
+    /// A setting's name: with its tile in the new design, as plain text in the classic look.
+    @ViewBuilder
+    private func settingLabel(_ name: Text, _ symbol: String) -> some View {
+        if NoopVisualStyle.skin == .forge {
+            SettingsRowLabel(icon: SettingsIcon(symbol), title: name)
+        } else {
+            name.font(SettingsRowFont.value)
+        }
+    }
+
+    @ViewBuilder
+    private var closingRows: some View {
+        Toggle(isOn: Binding(get: { !inviteDismissed }, set: { inviteDismissed = !$0 })) {
+            settingLabel(Text("Goal invitation on Today"), "sparkles")
+        }
+        #if os(iOS)
+        if #available(iOS 26.1, *) {
+            Toggle(isOn: $weekBar) { settingLabel(Text("Week bar above the tab bar"), "dock.rectangle") }
+        }
+        #endif
+        Button("Show the explainer again") {
+            UserDefaults.standard.set(false, forKey: GoalPrefs.introSeenKey)
+        }
+        .font(SettingsRowFont.value).foregroundStyle(StrandPalette.accent)
+    }
+
     var body: some View {
         ScreenScaffold(title: "Goals", subtitle: classicOnlySubtitle("Number of goals, rest days and step goal"),
                        topBackground: liquidScaffoldSky()) {
@@ -582,10 +611,10 @@ struct GoalsSettingsView: View {
                 SettingsSection(icon: "number", title: "How many goals",
                                 blurb: "Today always shows the three most important. Fewer goals are easier to keep.") {
                     Stepper(value: $longTermLimit, in: GoalPrefs.longTermLimitRange) {
-                        Text("Long-term goals: up to \(longTermLimit)").font(SettingsRowFont.value)
+                        settingLabel(Text("Long-term goals: up to \(longTermLimit)"), "flag.fill")
                     }
                     Stepper(value: $periodLimit, in: GoalPrefs.periodLimitRange) {
-                        Text("Weekly and monthly goals: up to \(periodLimit)").font(SettingsRowFont.value)
+                        settingLabel(Text("Weekly and monthly goals: up to \(periodLimit)"), "calendar")
                     }
                 }
                 SettingsSection(icon: "bed.double.fill", title: "My rest days",
@@ -599,40 +628,43 @@ struct GoalsSettingsView: View {
                 SettingsSection(icon: "figure.walk", title: "Daily step goal",
                                 blurb: "Momentum counts down to it during the day. Not set, it compares your day with your own recent normal.") {
                     Stepper(value: $momentumStepGoal, in: 0...30_000, step: 500) {
-                        Text(momentumStepGoal > 0 ? String(localized: "\(momentumStepGoal) steps") : String(localized: "Not set"))
-                            .font(SettingsRowFont.value)
+                        settingLabel(Text(momentumStepGoal > 0 ? String(localized: "\(momentumStepGoal) steps")
+                                                                : String(localized: "Not set")), "figure.walk")
                     }
                     .accessibilityHint("Momentum counts down to this goal during the day")
                 }
                 SettingsSection(icon: "bell.fill", title: "Notifications",
                                 blurb: "Off by default. At most two goal notifications a day, never after 21:00 or during a workout. Hints and reviews always appear in the app. Quiet hours from the notification settings apply.") {
                     ForEach(GoalEventNotifier.Kind.allCases) { kind in
-                        Toggle(kind.label, isOn: Binding(
+                        Toggle(isOn: Binding(
                             get: { eventNotify[kind] ?? GoalEventNotifier.isOn(kind) },
                             set: { eventNotify[kind] = $0; GoalEventNotifier.setOn(kind, $0)
                                 UserDefaults.standard.set(true, forKey: GoalEventNotifier.consentAskedKey)
-                                if $0 { GoalNotifier.requestAuthorization() } }))
-                            .font(SettingsRowFont.value)
+                                if $0 { GoalNotifier.requestAuthorization() } })) {
+                            settingLabel(Text(verbatim: kind.label), "bell.fill")
+                        }
                     }
                     ForEach(GoalPrefs.NotificationKind.allCases) { kind in
-                        Toggle(kind.label.localizedCatalogValue, isOn: Binding(
+                        Toggle(isOn: Binding(
                             get: { notify[kind] ?? GoalPrefs.notifies(kind) },
                             set: { notify[kind] = $0; GoalPrefs.setNotifies(kind, $0)
-                                if $0 { GoalNotifier.requestAuthorization() } }))
-                            .font(SettingsRowFont.value)
+                                if $0 { GoalNotifier.requestAuthorization() } })) {
+                            settingLabel(Text(verbatim: kind.label.localizedCatalogValue), "calendar.badge.clock")
+                        }
                     }
                 }
                 SettingsSection(icon: "rosette", title: "Motivation",
                                 blurb: "Badges for steps, streaks and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.") {
-                    Toggle("Badges, streaks and records", isOn: Binding(
+                    Toggle(isOn: Binding(
                         get: { motivationOn },
                         set: { motivationOn = $0; UserDefaults.standard.set($0, forKey: GoalPrefs.motivationEnabledKey)
-                            Task { await GoalTrackingStore.shared.refresh(repo: repo) } }))
-                        .font(SettingsRowFont.value)
+                            Task { await GoalTrackingStore.shared.refresh(repo: repo) } })) {
+                        settingLabel(Text("Badges, streaks and records"), "trophy")
+                    }
                     let streak = streak
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Streak").font(SettingsRowFont.value)
+                            settingLabel(Text("Streak"), "flame.fill")
                             Text(streak.longest == 1 ? "Longest: 1 day" : "Longest: \(streak.longest) days")
                                 .settingsCaption()
                         }
@@ -641,19 +673,11 @@ struct GoalsSettingsView: View {
                             .font(SettingsRowFont.value).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
-                NoopCard(padding: 14) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Toggle("Goal invitation on Today", isOn: Binding(get: { !inviteDismissed }, set: { inviteDismissed = !$0 }))
-                            .font(SettingsRowFont.value)
-                        #if os(iOS)
-                        if #available(iOS 26.1, *) {
-                            Toggle("Week bar above the tab bar", isOn: $weekBar).font(SettingsRowFont.value)
-                        }
-                        #endif
-                        Button("Show the explainer again") {
-                            UserDefaults.standard.set(false, forKey: GoalPrefs.introSeenKey)
-                        }
-                        .font(SettingsRowFont.value).foregroundStyle(StrandPalette.accent)
+                if NoopVisualStyle.skin == .forge {
+                    SettingsList { closingRows }
+                } else {
+                    NoopCard(padding: 14) {
+                        VStack(alignment: .leading, spacing: 10) { closingRows }
                     }
                 }
             }

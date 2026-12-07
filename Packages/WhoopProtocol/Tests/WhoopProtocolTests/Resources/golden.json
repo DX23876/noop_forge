@@ -4201,7 +4201,7 @@
 "cat": "resp",
 "value": 3000,
 "raw": "b80b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -4211,6 +4211,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -4273,7 +4282,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 48,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -4517,7 +4527,7 @@
 "cat": "resp",
 "value": 3001,
 "raw": "b90b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -4527,6 +4537,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -4589,7 +4608,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 49,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -4833,7 +4853,7 @@
 "cat": "resp",
 "value": 3002,
 "raw": "ba0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -4843,6 +4863,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -4905,7 +4934,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 50,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -5149,7 +5179,7 @@
 "cat": "resp",
 "value": 3003,
 "raw": "bb0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -5159,6 +5189,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -5221,7 +5260,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 51,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -5465,7 +5505,7 @@
 "cat": "resp",
 "value": 3004,
 "raw": "bc0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -5475,6 +5515,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -5537,7 +5586,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 52,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -5781,7 +5831,7 @@
 "cat": "resp",
 "value": 3005,
 "raw": "bd0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -5791,6 +5841,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -5853,7 +5912,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 53,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -6097,7 +6157,7 @@
 "cat": "resp",
 "value": 3006,
 "raw": "be0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -6107,6 +6167,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -6169,7 +6238,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 54,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -6413,7 +6483,7 @@
 "cat": "resp",
 "value": 3007,
 "raw": "bf0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -6423,6 +6493,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -6485,7 +6564,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 55,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -6729,7 +6809,7 @@
 "cat": "resp",
 "value": 3008,
 "raw": "c00b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -6739,6 +6819,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -6801,7 +6890,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 56,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -7045,7 +7135,7 @@
 "cat": "resp",
 "value": 3009,
 "raw": "c10b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -7055,6 +7145,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -7117,7 +7216,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 57,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -7361,7 +7461,7 @@
 "cat": "resp",
 "value": 3010,
 "raw": "c20b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -7371,6 +7471,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -7433,7 +7542,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 58,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -7677,7 +7787,7 @@
 "cat": "resp",
 "value": 3011,
 "raw": "c30b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -7687,6 +7797,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -7749,7 +7868,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 59,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -7993,7 +8113,7 @@
 "cat": "resp",
 "value": 3012,
 "raw": "c40b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -8003,6 +8123,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -8065,7 +8194,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 60,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -8309,7 +8439,7 @@
 "cat": "resp",
 "value": 3013,
 "raw": "c50b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -8319,6 +8449,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -8381,7 +8520,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 61,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -8625,7 +8765,7 @@
 "cat": "resp",
 "value": 3014,
 "raw": "c60b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -8635,6 +8775,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -8697,7 +8846,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 62,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -8941,7 +9091,7 @@
 "cat": "resp",
 "value": 3015,
 "raw": "c70b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -8951,6 +9101,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -9013,7 +9172,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 63,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -9257,7 +9417,7 @@
 "cat": "resp",
 "value": 3016,
 "raw": "c80b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -9267,6 +9427,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -9329,7 +9498,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 64,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -9573,7 +9743,7 @@
 "cat": "resp",
 "value": 3017,
 "raw": "c90b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -9583,6 +9753,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -9645,7 +9824,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 65,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -9889,7 +10069,7 @@
 "cat": "resp",
 "value": 3018,
 "raw": "ca0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -9899,6 +10079,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -9961,7 +10150,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 66,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -10205,7 +10395,7 @@
 "cat": "resp",
 "value": 3019,
 "raw": "cb0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -10215,6 +10405,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -10277,7 +10476,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 67,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -10521,7 +10721,7 @@
 "cat": "resp",
 "value": 3020,
 "raw": "cc0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -10531,6 +10731,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -10593,7 +10802,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 68,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -10837,7 +11047,7 @@
 "cat": "resp",
 "value": 3021,
 "raw": "cd0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -10847,6 +11057,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -10909,7 +11128,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 69,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -11153,7 +11373,7 @@
 "cat": "resp",
 "value": 3022,
 "raw": "ce0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -11163,6 +11383,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -11225,7 +11454,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 70,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -11469,7 +11699,7 @@
 "cat": "resp",
 "value": 3023,
 "raw": "cf0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -11479,6 +11709,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -11541,7 +11780,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 71,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -11785,7 +12025,7 @@
 "cat": "resp",
 "value": 3024,
 "raw": "d00b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -11795,6 +12035,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -11857,7 +12106,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 72,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -12101,7 +12351,7 @@
 "cat": "resp",
 "value": 3025,
 "raw": "d10b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -12111,6 +12361,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -12173,7 +12432,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 73,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -12417,7 +12677,7 @@
 "cat": "resp",
 "value": 3026,
 "raw": "d20b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -12427,6 +12687,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -12489,7 +12758,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 74,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -12733,7 +13003,7 @@
 "cat": "resp",
 "value": 3027,
 "raw": "d30b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -12743,6 +13013,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -12805,7 +13084,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 75,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -13049,7 +13329,7 @@
 "cat": "resp",
 "value": 3028,
 "raw": "d40b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -13059,6 +13339,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -13121,7 +13410,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 76,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -13365,7 +13655,7 @@
 "cat": "resp",
 "value": 3029,
 "raw": "d50b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -13375,6 +13665,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -13437,7 +13736,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 77,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -13681,7 +13981,7 @@
 "cat": "resp",
 "value": 3030,
 "raw": "d60b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -13691,6 +13991,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -13753,7 +14062,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 78,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -13997,7 +14307,7 @@
 "cat": "resp",
 "value": 3031,
 "raw": "d70b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -14007,6 +14317,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -14069,7 +14388,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 79,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -14313,7 +14633,7 @@
 "cat": "resp",
 "value": 3032,
 "raw": "d80b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -14323,6 +14643,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -14385,7 +14714,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 80,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -14629,7 +14959,7 @@
 "cat": "resp",
 "value": 3033,
 "raw": "d90b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -14639,6 +14969,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -14701,7 +15040,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 81,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -14945,7 +15285,7 @@
 "cat": "resp",
 "value": 3034,
 "raw": "da0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -14955,6 +15295,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -15017,7 +15366,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 82,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -15261,7 +15611,7 @@
 "cat": "resp",
 "value": 3035,
 "raw": "db0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -15271,6 +15621,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -15333,7 +15692,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 83,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -15577,7 +15937,7 @@
 "cat": "resp",
 "value": 3036,
 "raw": "dc0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -15587,6 +15947,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -15649,7 +16018,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 84,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -15893,7 +16263,7 @@
 "cat": "resp",
 "value": 3037,
 "raw": "dd0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -15903,6 +16273,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -15965,7 +16344,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 85,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -16209,7 +16589,7 @@
 "cat": "resp",
 "value": 3038,
 "raw": "de0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -16219,6 +16599,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -16281,7 +16670,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 86,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -16525,7 +16915,7 @@
 "cat": "resp",
 "value": 3039,
 "raw": "df0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -16535,6 +16925,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -16597,7 +16996,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 87,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -16841,7 +17241,7 @@
 "cat": "resp",
 "value": 3040,
 "raw": "e00b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -16851,6 +17251,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -16913,7 +17322,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 88,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -17157,7 +17567,7 @@
 "cat": "resp",
 "value": 3041,
 "raw": "e10b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -17167,6 +17577,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -17229,7 +17648,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 89,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -17473,7 +17893,7 @@
 "cat": "resp",
 "value": 3042,
 "raw": "e20b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -17483,6 +17903,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -17545,7 +17974,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 90,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -17789,7 +18219,7 @@
 "cat": "resp",
 "value": 3043,
 "raw": "e30b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -17799,6 +18229,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -17861,7 +18300,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 91,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -18105,7 +18545,7 @@
 "cat": "resp",
 "value": 3044,
 "raw": "e40b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -18115,6 +18555,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -18177,7 +18626,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 92,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -18421,7 +18871,7 @@
 "cat": "resp",
 "value": 3045,
 "raw": "e50b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -18431,6 +18881,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -18493,7 +18952,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 93,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -18737,7 +19197,7 @@
 "cat": "resp",
 "value": 3046,
 "raw": "e60b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -18747,6 +19207,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -18809,7 +19278,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 94,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -19053,7 +19523,7 @@
 "cat": "resp",
 "value": 3047,
 "raw": "e70b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -19063,6 +19533,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -19125,7 +19604,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 95,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -19369,7 +19849,7 @@
 "cat": "resp",
 "value": 3048,
 "raw": "e80b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -19379,6 +19859,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -19441,7 +19930,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 96,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -19685,7 +20175,7 @@
 "cat": "resp",
 "value": 3049,
 "raw": "e90b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -19695,6 +20185,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -19757,7 +20256,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 97,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -20001,7 +20501,7 @@
 "cat": "resp",
 "value": 3050,
 "raw": "ea0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -20011,6 +20511,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -20073,7 +20582,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 98,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -20317,7 +20827,7 @@
 "cat": "resp",
 "value": 3051,
 "raw": "eb0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -20327,6 +20837,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -20389,7 +20908,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 99,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -20633,7 +21153,7 @@
 "cat": "resp",
 "value": 3052,
 "raw": "ec0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -20643,6 +21163,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -20705,7 +21234,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 100,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -20949,7 +21479,7 @@
 "cat": "resp",
 "value": 3053,
 "raw": "ed0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -20959,6 +21489,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -21021,7 +21560,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 101,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -21265,7 +21805,7 @@
 "cat": "resp",
 "value": 3054,
 "raw": "ee0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -21275,6 +21815,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -21337,7 +21886,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 102,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -21581,7 +22131,7 @@
 "cat": "resp",
 "value": 3055,
 "raw": "ef0b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -21591,6 +22141,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -21653,7 +22212,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 103,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -21897,7 +22457,7 @@
 "cat": "resp",
 "value": 3056,
 "raw": "f00b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -21907,6 +22467,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -21969,7 +22538,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 104,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -22213,7 +22783,7 @@
 "cat": "resp",
 "value": 3057,
 "raw": "f10b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -22223,6 +22793,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -22285,7 +22864,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 105,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -22529,7 +23109,7 @@
 "cat": "resp",
 "value": 3058,
 "raw": "f20b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -22539,6 +23119,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -22601,7 +23190,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 106,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 },
 {
@@ -22845,7 +23435,7 @@
 "cat": "resp",
 "value": 3059,
 "raw": "f30b",
-"note": "raw; resp rate computed server-side"
+"note": "MISNAMED, kept for the stored rows and the shared decoder oracles: optical slot-control word 2 of 3 (see @78), not a breathing signal (#2945). Still banked raw as respSample; since AI-40 it never reaches the sleep stager (OuraRespScale.forScoring)"
 },
 {
 "off": 82,
@@ -22855,6 +23445,15 @@
 "value": 3000,
 "raw": "b80b",
 "note": "was signal_quality: optical slot-control word 3 of 3 (see @78)"
+},
+{
+"off": 86,
+"len": 1,
+"name": "spo2_candidate_86",
+"cat": "spo2",
+"value": 0,
+"raw": "00",
+"note": "CANDIDATE, unvalidated: possibly the strap's own SpO2 %. 77-100 only inside ~30 s measurement windows about every 19 min, 0 elsewhere; three Apple Watch comparisons within 1-2 points (#2945, one WHOOP 4.0 (41.17.6.0)). Banked for instrumentation and a Lab-only tile, never spo2Pct"
 },
 {
 "off": 23,
@@ -22917,7 +23516,8 @@
 "sleep_state_byte": 0,
 "coarse_temp": 0,
 "beat_confidence": 107,
-"motion_intensity": 1.639519203260036e-43
+"motion_intensity": 1.639519203260036e-43,
+"spo2_candidate_86": 0
 }
 }
 ]

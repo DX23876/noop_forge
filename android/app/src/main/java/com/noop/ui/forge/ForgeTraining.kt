@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.foundation.horizontalScroll
@@ -278,18 +279,28 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             }
         }
         if (s == null) return@Column
+        // iOS's page picker (design round 2026-12-02): the tab is for acting; understanding lives on Analysis, the log on History.
+        var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+        if (ForgeDesign.preview) TrainingPagePicker(tab) { tab = it }
+        val showW = !ForgeDesign.preview || tab == 0
+        val showA = ForgeDesign.preview && tab == 1
+        val showH = ForgeDesign.preview && tab == 2
+        // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
+        if (showW && ForgeDesign.preview && !s.hasDraft && activeWorkout == null) {
+            TrainingStartHero(onStart = { showAll = true }, onAdd = { addingWorkout = true },
+                              onLive = { page = TrainingPage.Live }, onIntervals = { page = TrainingPage.Intervals })
+        }
         // The new design opens on the week's workouts, then starting, as iOS's `weekHero` over `startRow`.
-        if (ForgeDesign.preview) TrainingWeekHero(s.week, viewModel)
         // Training Load plan, phase 2: today's advice with its offers (Q5, Q26); "enough?" sits under the week's
         // goals (Q33), as iOS, so the week is told in one section, not three.
         var flagshipKey by remember { mutableIntStateOf(0) }
         val guidance = rememberTrainingGuidance(flagshipKey)
-        guidance?.let { ForgeAdviceCard(it, showPlanned = false) }
+        if (showW) guidance?.let { ForgeAdviceCard(it, showPlanned = false) }
         // Phase 3 (§9.7): the safety notes, the way back after a break, today's moments and the walking and running
         // plans, with "Not feeling well?" always in reach, as iOS's Training tab.
-        ForgeTrainingFlagship(guidance) { flagshipKey++ }
+        if (showW) ForgeTrainingFlagship(guidance) { flagshipKey++ }
         val live = activeWorkout
-        if (s.hasDraft || live != null) {
+        if (!showW) Unit else if (s.hasDraft || live != null) {
             InProgressCard(subtitle = live?.sport?.name, onResume = {
                 if (live != null) showLive = true else page = TrainingPage.Session
             })
@@ -297,12 +308,6 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             // The new design starts from a row of capsules, as iOS's `startRow`: start (the shared start sheet picks
             // the activity), add one that already happened, then live heart rate. The interval timer and breathing
             // are in Tools below (design critique 2026-11-28).
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StartChip(stringResource(R.string.forge_qa_start_workout), Icons.Rounded.PlayArrow) { showAll = true }
-                StartChip(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc), Icons.Rounded.Add) { addingWorkout = true }
-                StartChip(stringResource(R.string.nav_live), Icons.Rounded.Favorite) { page = TrainingPage.Live }
-            }
             // Today's routine from the plan, ready to start, as iOS's `todayPlan`.
             // Only what is still to do: a routine already run today no longer offers its Start.
             val todayIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
@@ -324,12 +329,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                 onSettings = { configuring = it },
                 onAll = { showAll = true })
         }
+        if (showW) {
         // The new design heads the week's goals as iOS's "Your week", with a link to every goal.
         if (ForgeDesign.preview) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                 TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
                     more.push(MoreRoute.Dest(MoreDest.Goals))
                 }
+                TrainingWeekHero(s.week, viewModel)
                 ForgeGoalsContextCard("training")
                 // Under the goals, as the plan decided (Q33): an own weekly goal comes first.
                 guidance?.let { ForgeEnoughCard(it) }
@@ -394,14 +401,16 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             }
         }
 
+        }
+
         // The new design lists every recent activity with its Effort, as iOS's `recentActivities`.
-        if (ForgeDesign.preview) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+        if (showH) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             // As iOS: "All" opens the Workouts page, a session opens itself.
             TrainingSectionHead(stringResource(R.string.forge_tr_recent), stringResource(R.string.forge_tr_all_link)) {
                 page = TrainingPage.Workouts
             }
             TrainingRecentList(workouts, viewModel, onEdit = { row, copy -> recentEditing = row to copy }) { recentOpen = it }
-        } else Section(stringResource(R.string.forge_th_recent), stringResource(R.string.forge_th_logged_in_noop)) {
+        } else if (!ForgeDesign.preview) Section(stringResource(R.string.forge_th_recent), stringResource(R.string.forge_th_logged_in_noop)) {
             ForgeCard(Modifier.fillMaxWidth()) {
                 if (s.sessions.isEmpty()) {
                     Text(stringResource(R.string.forge_th_no_recent), style = Forge.type.subhead,
@@ -418,14 +427,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
 
         // What is used every day comes first, the reflective cards follow (critique 2026-12-01), as iOS orders them:
         // your fitness with the self tests, then what works for you, compact until opened.
-        if (ForgeDesign.preview) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+        if (showA) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             ForgeFitnessProfileCard(flagshipKey, workoutRunning = activeWorkout != null,
                                     onStartWalk = { pendingTest = "sixMinuteWalk"; startWithGps() })
             ForgeWhatWorksCard(flagshipKey)
         }
 
         // The new design's Key metrics after the recent sessions, as iOS orders them.
-        if (ForgeDesign.preview) {
+        if (showA) {
             TrainingKeyMetrics(s.week, viewModel, onWorkouts = { page = TrainingPage.History }, onCardio = { page = TrainingPage.Cardio })
             TrainingAnalysisGroup(onLoad = { page = TrainingPage.Load }, onStrength = { page = TrainingPage.Strength },
                                   onCardio = { page = TrainingPage.Cardio }, onGoals = { more.push(MoreRoute.Dest(MoreDest.Goals)) })
@@ -473,7 +482,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         }
         // The new design ends on iOS's Tools group (`ForgeTrainingView.tools`): the timer and breathing, which the
         // shipped design keeps under More only.
-        if (ForgeDesign.preview) Section(stringResource(R.string.forge_th_tools), overline = null) {
+        if (showW && ForgeDesign.preview) Section(stringResource(R.string.forge_th_tools), overline = null) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                 TrainingPlanRows(onWeekPlan = { page = TrainingPage.WeekPlan },
                                  onLibrary = { page = TrainingPage.PlanLibrary },
@@ -650,6 +659,64 @@ internal fun Section(title: String, overline: String?, trailing: (@Composable ()
             trailing?.invoke()
         }
         content()
+    }
+}
+
+/** iOS's Workouts / Analysis / History picker at the head of the Training tab. */
+@Composable
+private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
+    val colors = Forge.colors
+    val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
+    Row(Modifier.fillMaxWidth().background(colors.heroFill, CircleShape).padding(3.dp)) {
+        names.forEachIndexed { i, res ->
+            val sel = i == selected
+            Box(Modifier.weight(1f).height(36.dp)
+                    .background(if (sel) colors.surfaceTop else Color.Transparent, CircleShape)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
+                contentAlignment = Alignment.Center) {
+                Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
+            }
+        }
+    }
+}
+
+/**
+ * iOS's `startHero` (design round 2026-12-02): one flat training-orange capsule, the tab's one action, and under it a
+ * single quiet chip whose menu holds adding a session that already happened, live heart rate and the interval timer.
+ */
+@Composable
+private fun TrainingStartHero(onStart: () -> Unit, onAdd: () -> Unit, onLive: () -> Unit, onIntervals: () -> Unit) {
+    val dark = Forge.colors.dark
+    val fill = if (dark) Color(0xFFFF7A00) else Color(0xFFF05A00)
+    val ink = if (dark) Color.Black else Color.White
+    var menu by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).background(fill, CircleShape)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onStart)
+                .padding(start = 12.dp, end = 20.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).background(ink.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(R.string.forge_tr_start_training), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold),
+                 color = ink, modifier = Modifier.weight(1f))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = ink.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
+        }
+        Box {
+            StartChip(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc), Icons.Rounded.Add) { menu = true }
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.l10n_workouts_screen_add_workout_a196a2cc)) },
+                    leadingIcon = { Icon(Icons.Rounded.Add, null) }, onClick = { menu = false; onAdd() })
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.nav_live)) },
+                    leadingIcon = { Icon(Icons.Rounded.Favorite, null) }, onClick = { menu = false; onLive() })
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.forge_th_interval_timer)) },
+                    leadingIcon = { Icon(Icons.Rounded.Timer, null) }, onClick = { menu = false; onIntervals() })
+            }
+        }
     }
 }
 

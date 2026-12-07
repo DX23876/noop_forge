@@ -47,6 +47,8 @@ struct ForgeTodayView: View {
     @AppStorage(DashboardMomentum.Keys.lastAt) private var momentumLastAt: Double = 0
     @AppStorage(DashboardMomentum.Keys.snoozed) private var momentumSnoozedRaw = ""
     @AppStorage(DashboardMomentum.Keys.stepGoal) private var momentumStepGoal = 0
+    /// The ranked Momentum feed this page publishes (`DashboardMomentum.publish`); its top row leads the day's card.
+    @ObservedObject private var momentumStore = MomentumStore.shared
 
 
     @State private var snapshot = Snapshot()
@@ -85,6 +87,7 @@ struct ForgeTodayView: View {
     /// Hints put away for the day, as "day|id" lines of today only.
     @AppStorage("forge.today.hintDismissed") private var hintDismissedRaw = ""
     @AppStorage(TodayCardHidden.key) private var todayCardHiddenRaw = ""
+    @AppStorage(MomentumDoneToday.key) private var momentumDoneRaw = ""
     /// The card was swiped away in this visit: the undo line shows for a few seconds.
     @State private var todayCardJustHidden = false
     /// The other candidates under the hint are open.
@@ -101,6 +104,8 @@ struct ForgeTodayView: View {
     /// Entries whose "explain this" or inline answer is being written.
     @State private var asking: Set<String> = []
     @ObservedObject private var goalStore = CoachGoalStore.shared
+    /// The nightly vitals as the Health tab and Today's tiles read them; "a calm day so far" asks it.
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
 
     /// A driver's night placed on the wearer's usual range (`ForgeChargeDetailView.usualRange`).
     struct DriverRange: Equatable {
@@ -120,6 +125,9 @@ struct ForgeTodayView: View {
         var effortStored: Double?
         var effortDay = ""
         var timeline: [ForgeTimeline.Day] = []
+        /// Whether the strap has stored any heart rate today, asked only while today's timeline is empty, so
+        /// its empty line can say why. nil when it was not asked.
+        var todayHasHeartRate: Bool?
         var workouts: [String: WorkoutRow] = [:]
         /// Nights by their wake moment, as the Sleep tab resolves them.
         var nights: [Int: ForgeRecentSleep.Night] = [:]
@@ -151,7 +159,12 @@ struct ForgeTodayView: View {
                         ForgeLargeHeader(title: "Today",
                                          subtitle: Repository.logicalDay(Date()).formatted(
                                              .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale)),
-                                         showsStatus: true, onProfile: onProfile) {
+                                         showsStatus: true,
+                                         onDate: {
+                                             withAnimation(.snappy) { dayOpen = true }
+                                             withAnimation(.smooth) { proxy.scrollTo("forge-today-timeline", anchor: .top) }
+                                         },
+                                         onProfile: onProfile) {
                             // Bell, add, coach, then the profile (owner 2026-11-28).
                             ForgeBellButton()
                             addMenu
@@ -210,7 +223,7 @@ struct ForgeTodayView: View {
                             // replaces the advice card and the hint card that stood here and said the same day
                             // twice. A detected activity waiting for an answer follows with its own room.
                             todayCard
-                            ActivitySuggestionPrompt(compact: true).padding(.top, 10)
+                            ActivitySuggestionPrompt(compact: true)
                             // Today's tip under the day's own cards, not above the rings: on top it pushed the scores
                             // down on every visit until closed (design review 2026-11-28). The tour keeps the top.
                             if let tip, !tourActive {
@@ -218,7 +231,6 @@ struct ForgeTodayView: View {
                                     HelpTips.dismiss(tip)
                                     withAnimation(.snappy) { self.tip = nil }
                                 }, onShow: tip.target.map { target in { router.open(help: target) } })
-                                .padding(.top, 10)
                             }
                         }
                         .padding(.horizontal, 16)
@@ -323,27 +335,13 @@ struct ForgeTodayView: View {
         backToTop += 1
     }
 
-    /// Start and Add entry behind one plus beside the battery, so the rings have the page to themselves.
-    /// Customize Today sits there too, for a page with no tile to hold.
+    /// The plus opens the Add entry sheet at once (owner 2026-12-06). Starting a workout is its first entry; Today's
+    /// tiles are changed by holding one, from the guide or from the tour.
     private var addMenu: some View {
-        Menu {
-            Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onWorkout() }) {
-                if model?.activeWorkout != nil {
-                    Label("Back to workout", systemImage: "figure.run")
-                } else {
-                    Label("Start workout", systemImage: "figure.run")
-                }
-            }
-            Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() }) {
-                Label("Add entry", systemImage: "square.and.pencil")
-            }
-            Divider()
-            Button { startEditingWidgets() } label: { Label("Customize Today", systemImage: "square.grid.2x2") }
-        } label: {
-            ForgeHeaderIcon(symbol: "plus")
+        Button(action: { HelpTour.mark(.logEntry, coachAvailable: CoachFeaturePrefs.isEnabled); onLog() }) {
+            ForgeHeaderIcon(symbol: "plus", prominent: true)
         }
-        .menuOrder(.fixed)
-        .accessibilityLabel(Text("Add"))
+        .accessibilityLabel(Text("Add entry"))
     }
 
     // MARK: - Hero
@@ -494,6 +492,7 @@ struct ForgeTodayView: View {
     /// The day directly on the picture: only what carries text has a surface, each entry its own.
     private var dayList: some View {
         VStack(alignment: .leading, spacing: 14) {
+            Color.clear.frame(height: 0).id("forge-today-timeline")
             if showsTimeline {
                 ForgeSectionTitle(title: "Timeline", action: (label: dayOpen ? "Show less" : "Show all", run: {
                     withAnimation(.snappy) { dayOpen.toggle() }
@@ -511,15 +510,23 @@ struct ForgeTodayView: View {
 
     private var timeline: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if snapshot.loaded && snapshot.timeline.isEmpty {
-                Text("Workouts, nights and notes from the coach appear here as the day goes on.")
-                    .font(ForgeFont.body)
-                    .foregroundStyle(ForgeColor.secondaryOnPicture)
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
-            }
             let todayKey = Repository.logicalDayKey(Date())
             let yesterdayKey = Repository.logicalDayKey(Date().addingTimeInterval(-86_400))
             let hidden = Set(hiddenRaw.split(separator: "\n").map(String.init))
+            // Today with nothing to show is never a blank stretch of page: one line says why, in the words of the
+            // other empty states here. Not while the calm-day line already speaks for the day.
+            let todayDay = snapshot.timeline.first(where: { $0.id == todayKey })
+            let todayEmpty = !(todayDay?.entries.contains(where: { !hidden.contains($0.id) && $0.id != currentHints.first?.id }) ?? false)
+            if snapshot.loaded && todayEmpty && !(todayDay.map(calmSoFar) ?? false) {
+                Text(snapshot.todayHasHeartRate == false
+                     ? String(localized: "No heart rate from the strap yet today. The day fills in here once it syncs.")
+                     : String(localized: "Nothing logged yet today. Workouts, meals and notes from the coach appear here as the day goes on."))
+                    .font(ForgeFont.body)
+                    .foregroundStyle(ForgeColor.secondaryOnPicture)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
             // The day widget: today's latest three blocks; the whole day and the day before once opened.
             let shown = snapshot.timeline.filter {
                 TimelineFeed.isShown(day: $0.id, today: todayKey, yesterday: yesterdayKey) && (dayOpen || $0.id == todayKey)
@@ -1216,10 +1223,15 @@ struct ForgeTodayView: View {
         let guidance = repo.trainingGuidance
         // The suggestion has its own row and the coach speaks under the advice and in the timeline, so neither is
         // listed again among the hints.
+        let feed = MomentumDoneToday.open(momentumStore.messages, raw: momentumDoneRaw, day: Repository.logicalDayKey(Date()))
+        // With the Momentum tile on the board, the tile is Momentum's one place and this card keeps to the advice and
+        // the hints (owner 2026-12-07); without it, the card carries the first message as before.
+        let top = widgetStore.widgets.contains { $0.kind == .momentum } ? nil : feed.first
         let hints = currentHints.filter { hint in
             switch hint.source {
             case .proposal, .coach: return false
-            case .notice, .weighIn: return true
+            case .notice(let notice): return notice.key != top?.kind.rawValue && hint.title != top?.headline
+            case .weighIn: return true
             }
         }
         let proposal = todaysProposal
@@ -1227,7 +1239,7 @@ struct ForgeTodayView: View {
         // advice, suggestion or hint. The Training tab keeps the advice in its own card.
         let fingerprint = TodayCardHidden.fingerprint(
             advice: guidance.map { TrainingGuidanceText.adviceKey($0.advice) },
-            proposal: proposal?.id.uuidString, hints: hints.map(\.id))
+            proposal: proposal?.id.uuidString, hints: hints.map(\.id) + (top.map { [$0.kind.rawValue] } ?? []))
         let hiddenToday = TodayCardHidden.isHidden(raw: todayCardHiddenRaw, day: Repository.logicalDayKey(Date()),
                                                    fingerprint: fingerprint)
         let hide = {
@@ -1236,7 +1248,7 @@ struct ForgeTodayView: View {
                 todayCardJustHidden = true
             }
         }
-        if (guidance != nil || proposal != nil || !hints.isEmpty) && hiddenToday && todayCardJustHidden {
+        if (guidance != nil || proposal != nil || top != nil || !hints.isEmpty) && hiddenToday && todayCardJustHidden {
             // Right after a swipe: one line to take it back, as a removed row offers its undo. It leaves on its own.
             HStack(spacing: 10) {
                 Image(systemName: "eye.slash").foregroundStyle(ForgeColor.secondary)
@@ -1256,21 +1268,29 @@ struct ForgeTodayView: View {
                 withAnimation(.easeOut) { todayCardJustHidden = false }
             }
         }
-        if (guidance != nil || proposal != nil || !hints.isEmpty) && !hiddenToday {
-            let tint = guidance.map { adviceTint($0.advice.stance) } ?? ForgeColor.accent
+        if (guidance != nil || proposal != nil || top != nil || !hints.isEmpty) && !hiddenToday {
+            let tint = top.map { $0.tone == .neutral ? ForgeColor.accent : MomentumTint.color(for: $0.tone) }
+                ?? guidance.map { adviceTint($0.advice.stance) } ?? ForgeColor.accent
             MomentumSwipeToHide(onHide: hide) {
             VStack(alignment: .leading, spacing: 14) {
-                if let guidance { adviceSection(guidance) }
+                if let top { momentumSection(top, waiting: feed.count - 1, target: guidance?.advice.effortTarget) }
+                // The training advice speaks when it decides something (push, easy, rest); a plain "steady" day is
+                // already said by the message above, so it is not repeated there.
+                if let guidance, top == nil || guidance.advice.stance != .steady {
+                    if top != nil { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
+                    adviceSection(guidance)
+                }
                 if let proposal { proposalRow(proposal) }
                 if let guidance { advicePlanRows(guidance) }
                 if !hints.isEmpty {
-                    if guidance != nil || proposal != nil {
+                    if guidance != nil || proposal != nil || top != nil {
                         Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(hints) { hint in todayHintRow(hint) }
                     }
                 }
+                MomentumSwipeHint()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // A wash of the advice's own colour from the top, so the card speaks in the same colours as the rings
@@ -1295,10 +1315,19 @@ struct ForgeTodayView: View {
             TrendsChangeSummary.categoryMark(TrainingGuidanceText.symbol(advice.stance), tint: adviceTint(advice.stance), size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(TrainingGuidanceText.overline).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                Text(TrainingGuidanceText.headline(advice)).font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text(TrainingGuidanceText.headline(advice)).font(.system(.headline, design: .rounded, weight: .medium)).foregroundStyle(ForgeColor.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: 0)
+            // The advice leads to its "why": a tap on it opens the coach, where it can be asked.
+            if CoachFeaturePrefs.isEnabled {
+                Image(systemName: "chevron.right").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
+                    .accessibilityHidden(true)
+            }
         }
+        .contentShape(Rectangle())
+        .onTapGesture { if CoachFeaturePrefs.isEnabled { onCoach() } }
+        .accessibilityAddTraits(CoachFeaturePrefs.isEnabled ? .isButton : [])
         Group {
             if let words {
                 // The coach's explanation opens its note in the chat, where it can be answered.
@@ -1322,44 +1351,90 @@ struct ForgeTodayView: View {
             Text(TrainingGuidanceText.ateTooLittle).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if let week = guidance.thisWeek { weekRow(week, focus: guidance.cardioFocus.focus) }
     }
 
-    /// The running week against the goal's target: active minutes and strength days, each as a short bar, under
-    /// the goal they count for.
-    @Environment(\.forgeAdviceTint) private var adviceWash
-
-    private func weekRow(_ week: EnoughWeek, focus: TrainingFocus) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(TrainingGuidanceText.focus(focus)).font(ForgeFont.caption.weight(.semibold)).foregroundStyle(ForgeColor.secondary)
-            HStack(alignment: .top, spacing: 16) {
-                weekGauge(TrainingGuidanceText.minutesLine(week),
-                          fraction: Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow)),
-                          tint: ForgeColor.effort)
-                weekGauge(TrainingGuidanceText.strengthLine(week),
-                          fraction: Double(week.strengthDays) / Double(max(1, week.target.strengthDaysLow)),
-                          tint: ForgeColor.accent)
+    /// The day's message from Momentum: its headline, then a short paragraph in plain sentences: what the read says,
+    /// what to do about it, and today's Effort range where Charge allows one. A tap opens the Momentum page, which
+    /// keeps every row. The Effort range comes from the morning advice when there is one (`effortTarget`), else from
+    /// Charge's own band, the same pair the Effort page uses, so two places never name two ranges.
+    @ViewBuilder private func momentumSection(_ m: MomentumMessage, waiting: Int, target adviceTarget: ClosedRange<Double>?) -> some View {
+        let range = snapshot.charge.carriedCaption == nil ? (adviceTarget ?? effortTarget) : nil
+        let tint = m.tone == .neutral ? StrandPalette.metricAmber : MomentumTint.color(for: m.tone)
+        HStack(alignment: .center, spacing: 12) {
+            NavigationLink(value: MoreDestination.momentum) {
+                HStack(spacing: 12) {
+                    TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 40)
+                    // The card is Momentum by where it stands, so its title names the subject, as WHOOP's
+                    // names a state; the sentence that says what to do leads the paragraph below.
+                    Text(Self.momentumTopic(m.kind)).font(.system(.headline, design: .rounded, weight: .medium))
+                        .foregroundStyle(ForgeColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            if waiting > 0 {
+                Text(verbatim: String(waiting).prependingPlus).font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .foregroundStyle(tint).padding(.horizontal, 9).frame(minHeight: 26)
+                    .background(Capsule().fill(tint.opacity(ForgeOpacity.wash)))
+            }
+            Button {
+                withAnimation(.snappy) {
+                    momentumDoneRaw = MomentumDoneToday.raw(adding: m.kind, to: momentumDoneRaw, day: Repository.logicalDayKey(Date()))
+                }
+            } label: {
+                Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(tint)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().strokeBorder(tint.opacity(0.55), lineWidth: 1.5))
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .sensoryFeedback(.success, trigger: momentumDoneRaw)
+            .accessibilityLabel(Text("Done"))
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(adviceWash.opacity(0.12)))
-        .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(adviceWash.opacity(0.18), lineWidth: 0.5))
-    }
-
-    private func weekGauge(_ label: String, fraction: Double, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(ForgeColor.separator)
-                    Capsule().fill(tint).frame(width: proxy.size.width * min(1, max(0, fraction)))
+        // What to do leads, set apart; the reasons run on as one paragraph; the Effort range closes the card on a
+        // line of its own, so it reads as the number to take away.
+        VStack(alignment: .leading, spacing: 10) {
+            Text(m.headline).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            let paragraph = [m.detail, m.actionLine].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+            if !paragraph.isEmpty {
+                Text(paragraph).font(.subheadline).foregroundStyle(ForgeColor.secondary).lineSpacing(3)
+            }
+            if let range {
+                let t = ForgeToday.targetText(range, scale: effortScale)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "bolt.fill").font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.effort)
+                        .accessibilityHidden(true)
+                    Text("An Effort of \(t.low) to \(t.high) fits today.")
+                        .font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text)
                 }
             }
-            .frame(height: 6)
-            .accessibilityHidden(true)
-            Text(label).font(ForgeFont.caption).foregroundStyle(ForgeColor.text)
-                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The subject of a Momentum message in one word the app already uses elsewhere.
+    static func momentumTopic(_ kind: MomentumKind) -> String {
+        switch kind {
+        case .statusOverride: return String(localized: "Status")
+        case .calibrating: return String(localized: "Calibrating")
+        case .planDeviation: return String(localized: "Plan")
+        case .weeklyTrainingGoal: return String(localized: "Weekly goal")
+        case .milestone: return String(localized: "Goal")
+        case .weightMilestone: return String(localized: "Weight")
+        case .restDayNeeded: return String(localized: "Rest day")
+        case .recoveryRead: return String(localized: "Recovery")
+        case .trainingSuggestion, .trainingAdvice, .trainingNote: return String(localized: "Training")
+        case .stepGoal, .stepsBelowUsual: return String(localized: "Steps")
+        case .sleepCatchUp, .bedtimeTarget: return String(localized: "Sleep")
+        case .streak: return String(localized: "Streak")
+        case .hrvTrend: return String(localized: "HRV")
+        case .healthAlert: return String(localized: "Alert")
+        case .strapBattery: return String(localized: "Battery")
+        case .cyclePhase: return String(localized: "Cycle")
+        case .goalCheckIn: return String(localized: "Goals")
+        }
     }
 
     /// The coach's suggestion for today, answered right here or changed in the plan.
@@ -1395,8 +1470,8 @@ struct ForgeTodayView: View {
                 }
             }
         }
-        // "How was yesterday?" (Q72): effort and soreness in one card, off in Simple.
-        if guidance.askYesterday, let ask = guidance.askRating { YesterdayCheckCard(ask: ask) }
+        // "How was yesterday?" (Q72) is a sheet, opened from its notification or the inbox row; a card inside this
+        // card repeated the inbox (design round 2026-12-05).
     }
 
     /// One hint of the day, open: its own symbol, its headline, and the answers a notice carries.
@@ -1478,12 +1553,15 @@ struct ForgeTodayView: View {
     }
 
 
-    /// True when today has no notice and every night figure with a range lies inside it.
+    /// True when today has no notice, last night's vitals were measured, and every vital sits in the wearer's
+    /// usual range. Asked of the shared vitals snapshot, the one the Health tab's head counts from, so this line
+    /// and that head cannot disagree about whether the values are within range.
     private func calmSoFar(_ day: ForgeTimeline.Day) -> Bool {
-        guard snapshot.loaded, !day.entries.contains(where: { $0.kind == .notice }), !snapshot.driverRanges.isEmpty else {
+        guard snapshot.loaded, !day.entries.contains(where: { $0.kind == .notice }), let v = vitals.snapshot else {
             return false
         }
-        return snapshot.driverRanges.values.allSatisfy { $0.band.contains($0.position) }
+        let measuredLastNight = ForgeVitalsReadout.Snapshot.bandedKeys.contains { v.recency($0) == .lastNight }
+        return measuredLastNight && VitalReadout.allInsideUsual(v.headline)
     }
 
     /// The coach's emphasis rendered (bold figures), never raw asterisks.
@@ -1570,9 +1648,10 @@ struct ForgeTodayView: View {
                     .accessibilityLabel(Text(ChargeBreakdownFormat.driverAccessibilityLabel(driver)))
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 2)
+        // The warm inset of the surface, not the cool grey of a system fill, which sat on the sand as a stain.
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.raised))
     }
 
     private var hasTodaysProposal: Bool {
@@ -2114,7 +2193,8 @@ struct ForgeTodayView: View {
             displayDay: displayDay, allDays: allDays, hrvBaseline: repo.chargeBaselines?.hrv, restTraits: repo.restTraits,
             dayKey: todayKey, isToday: true,
             steps: DailyStepsReading.resolve(strapSteps: displayDay?.steps, appleSteps: nil, estimatedSteps: nil),
-            stepGoal: momentumStepGoal, live: DashboardMomentum.LiveInput(model: model))
+            stepGoal: momentumStepGoal, live: DashboardMomentum.LiveInput(model: model),
+            trainingGuidance: repo.trainingGuidance)
         let momentum = MomentumResolver.feed(context: momentumContext, snoozedRaw: momentumSnoozedRaw,
                                              lastKind: momentumLastKind, lastAt: momentumLastAt, retrospective: false)
         // The wake of a night that is still being scored, if there is one, with whether an offload is
@@ -2141,6 +2221,19 @@ struct ForgeTodayView: View {
                                  bedtime: momentum.contains { $0.kind == .sleepCatchUp } ? bedtime : nil)
         }
         next.timeline = ForgeTimeline.build(input, now: now, days: Self.timelineDays, dayKey: { Repository.logicalDayKey($0) })
+        // Today's empty line says whether the strap has sent anything yet. Hourly buckets of today only, and only
+        // asked while today has nothing to show.
+        let hiddenIds = Set(hiddenRaw.split(separator: "\n").map(String.init))
+        let todayShows = next.timeline.first(where: { $0.id == todayKey })?.entries.contains(where: { !hiddenIds.contains($0.id) }) ?? false
+        if !todayShows {
+            let start = Calendar.current.startOfDay(for: now)
+            next.todayHasHeartRate = !(await repo.hrBuckets(from: Int(start.timeIntervalSince1970),
+                                                             to: Int(now.timeIntervalSince1970),
+                                                             bucketSeconds: 3_600)).isEmpty
+        }
+        // The vitals snapshot every Forge screen shares, for the calm-day line; already resolved when a vital tile
+        // or the Health tab asked first.
+        await vitals.resolve(repo: repo, now: now)
         next.loaded = true
 
         // The heaviest read last, as on the shipped Today: Effort floors at the stored row, so the live
@@ -2270,7 +2363,13 @@ private struct ForgeHeroChamber: ViewModifier {
             .background {
                 if colorScheme == .light {
                     shape.fill(StrandPalette.surfaceRaised.opacity(reduceTransparency ? 1 : max(0.72, min(1, opacity))))
-                        .shadow(color: .black.opacity(0.08), radius: 14, y: 5)
+                        .overlay {
+                            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.9), .white.opacity(0)],
+                                                              startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)),
+                                               lineWidth: 1)
+                        }
+                        .shadow(color: ForgeColor.shadowTint.opacity(0.10), radius: 3, y: 1)
+                        .shadow(color: ForgeColor.shadowTint.opacity(0.12), radius: 18, y: 8)
                         .opacity(presence)
                 } else {
                     ZStack {
@@ -2358,7 +2457,9 @@ private struct ForgeTipCard: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "lightbulb.fill")
                 .font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(ForgeColor.accent)
+                .foregroundStyle(ForgeColor.onAccent)
+                .frame(width: 30, height: 30)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(ForgeColor.accent))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(topic.title).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
@@ -2388,6 +2489,35 @@ extension EnvironmentValues {
     var forgeAdviceTint: Color {
         get { self[ForgeAdviceTintKey.self] }
         set { self[ForgeAdviceTintKey.self] = newValue }
+    }
+}
+
+private extension String {
+    /// "2" as "+2", for a count that waits.
+    var prependingPlus: String { "+" + self }
+}
+
+/// Momentum messages ticked off today with the check mark: the next one in the feed takes the card. Kept with
+/// the day, so tomorrow starts with the whole feed again; the Momentum page always lists every message.
+enum MomentumDoneToday {
+    static let key = "forge.today.momentumDone"
+
+    private static func kinds(_ raw: String, day: String) -> [String] {
+        let parts = raw.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[0] == day else { return [] }
+        return parts[1].split(separator: ",").map(String.init)
+    }
+
+    static func isDone(_ kind: MomentumKind, raw: String, day: String) -> Bool { kinds(raw, day: day).contains(kind.rawValue) }
+
+    /// The feed without what was ticked off today, in rank order. Today's card shows its first message when the
+    /// Momentum tile is not on the board; with the tile there, the tile holds them all. Both read this one list.
+    static func open(_ messages: [MomentumMessage], raw: String, day: String) -> [MomentumMessage] {
+        messages.filter { !isDone($0.kind, raw: raw, day: day) }
+    }
+
+    static func raw(adding kind: MomentumKind, to raw: String, day: String) -> String {
+        day + "\n" + (kinds(raw, day: day) + [kind.rawValue]).joined(separator: ",")
     }
 }
 

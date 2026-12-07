@@ -301,6 +301,14 @@ public enum PeriodGoalPace {
 
     // MARK: - Series
 
+    /// The outcomes a series is judged on: the finished periods, plus the running one once it is reached.
+    /// A running period that is not reached yet neither extends nor breaks a run, since it can still be
+    /// made. Every readout of a goal's series (its own page, a long-term goal built on it) takes its list
+    /// from here, so two screens cannot count the running week differently.
+    public static func seriesOutcomes(finished: [PeriodOutcome], current: PeriodGoalState) -> [PeriodOutcome] {
+        current == .achieved ? finished + [.achieved] : finished
+    }
+
     /// The current and best run of achieved-or-almost periods, oldest → newest. A protected period or
     /// one without data neither extends nor breaks a run; a missed one ends it.
     public static func streak(_ outcomes: [PeriodOutcome]) -> (current: Int, best: Int) {

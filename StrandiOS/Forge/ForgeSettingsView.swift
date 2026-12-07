@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 
 /// Pushes inside the redesign's Settings sheet that are not a `MoreDestination`.
 enum ForgeSettingsRoute: Hashable {
@@ -12,150 +13,268 @@ enum ForgeSettingsRoute: Hashable {
     /// The grouped Strap page and the Devices and data sources page.
     case strap
     case devicesSources
+    /// How the watch app opens and how workouts run on it; listed only with a paired watch.
+    case appleWatch
 }
 
 /// The redesign's Settings (opened from the profile photo): profile and strap first, then the existing
 /// Settings pages grouped as in the prototype. Every row opens a page that already exists
 /// (`MoreDestination.settingsPage`), so this is a new index, not new settings.
 struct ForgeSettingsView<DeviceRow: View>: View {
+    /// False when pushed from the "You" page: the back button leads there, so no close button beside it.
+    var closes = true
     @ViewBuilder var deviceRow: () -> DeviceRow
 
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var watch: WatchSessionBridge
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.forgeTab) private var tab
+    @AppStorage(CoachFeaturePrefs.enabledKey) private var coachEnabled = false
+    @AppStorage(AppLanguage.storageKey) private var languageRaw = AppLanguage.system.rawValue
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                NavigationLink(value: MoreDestination.settingsPage(.profile)) {
-                    HStack(spacing: 14) {
-                        ProfileAvatarView(imageData: profile.avatarImageData, size: 64, fallbackTint: ForgeColor.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Your profile").font(.system(.title2, weight: .bold)).foregroundStyle(ForgeColor.text)
-                            Text("Body, heart rate and fitness").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        }
-                        Spacer()
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                NavigationLink(value: ForgeRoute.search) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass")
-                        Text("Search settings and screens")
-                        Spacer()
-                    }
-                    .font(.system(.body))
+            VStack(alignment: .leading, spacing: 22) {
+                // What this page is, in one line, so the index reads as a map rather than a list of names.
+                Text("Set up your strap, your plan, how NOOP looks and what happens to your data.")
+                    .font(.system(.subheadline))
                     .foregroundStyle(ForgeColor.secondary)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
-                }
-                .buttonStyle(.plain)
-
-                // Its own card above everything: one tap from the top of Settings, with no heading,
-                // no badge and no count. Someone who does not care never notices it.
-                section(nil) {
-                    NavigationLink(value: MoreDestination.howItWorks) {
-                        ForgeRow(systemImage: "questionmark.circle.fill", tint: ForgeColor.accent,
-                                 title: String(localized: "Quick guide"),
-                                 subtitle: String(localized: "Where things are and how they work"), compact: true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 6)
+                SettingsList {
+                    NavigationLink(value: MoreDestination.settingsPage(.profile)) {
+                        HStack(spacing: SettingsListMetrics.gap) {
+                            ProfileAvatarView(imageData: profile.avatarImageData, size: SettingsListMetrics.tile,
+                                              fallbackTint: ForgeColor.accent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Your profile").font(.system(.body)).foregroundStyle(ForgeColor.text)
+                                Text(SettingsPage.profile.subtitle)
+                                    .font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+                                    .lineLimit(2)
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.system(.footnote, weight: .semibold))
+                                .foregroundStyle(ForgeColor.tertiary)
+                        }
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
                     }
-                    ForgeRowDivider()
-                    // Understanding sits together at the top (design review 2026-11-28): the guide and how the scores
-                    // are made. "Data and help" below keeps what is set (calculations) and what is checked
-                    // (diagnostics), so no two rows promise the same.
-                    NavigationLink(value: ForgeSettingsRoute.scoringGuide) {
-                        ForgeRow(systemImage: "gauge.with.dots.needle.67percent", tint: .green,
-                                 title: String(localized: "How NOOP scores"),
-                                 subtitle: String(localized: "The three scores explained, and your own model"), compact: true)
-                    }
-                    ForgeRowDivider()
-                    pageRow(.roadmap)
+                    .buttonStyle(.plain)
                 }
-                group("You", [.goals])
-                section("Strap and devices") {
+                SettingsList {
                     NavigationLink(value: ForgeSettingsRoute.strap) {
-                        ForgeRow(systemImage: "antenna.radiowaves.left.and.right", tint: .green, title: String(localized: "Strap"),
-                                 subtitle: String(localized: "Connection, recording, battery, double-tap, steps"), compact: true)
+                        ForgeStrapRow()
                     }
-                    ForgeRowDivider()
+                    .buttonStyle(.plain)
+                }
+                // Goals live on the "You" page since 2026-12-05; one home, not two.
+                group("Plan and coach") {
+                    pageRow(.training)
+                    pageRow(.coach, value: coachEnabled ? String(localized: "On") : String(localized: "Off"))
+                }
+                group("Strap and devices") {
+                    pageRow(.strapActions)
                     NavigationLink(value: ForgeSettingsRoute.devicesSources) {
-                        ForgeRow(systemImage: "arrow.triangle.branch", tint: .indigo, title: String(localized: "Devices and data sources"),
-                                 subtitle: String(localized: "Apple Health, imports, other devices"), compact: true)
+                        ForgeHubRowLabel(icon: SettingsIcon("arrow.triangle.branch", tint: .teal),
+                                         title: Text("Devices and data sources"),
+                                         subtitle: Text("Devices, imports and where steps come from"))
+                    }
+                    .buttonStyle(.plain)
+                    if watch.hasPairedWatch {
+                        NavigationLink(value: ForgeSettingsRoute.appleWatch) {
+                            ForgeHubRowLabel(icon: SettingsIcon("applewatch", tint: .orange),
+                                             title: Text("Apple Watch"),
+                                             subtitle: Text("Start page, zones, splits, animations"))
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                section("Alerts") {
-                    NavigationLink(value: MoreDestination.settingsPage(.notifications)) {
-                        ForgeRow(systemImage: "bell.badge.fill", tint: SettingsPage.notifications.forgeTint, title: String(localized: "Alerts and reminders"),
-                                 subtitle: String(localized: "Lock Screen, wrist alerts and reminders"), compact: true)
-                    }
+                group("Look and language") {
+                    pageRow(.appearance, value: profileValue)
+                    pageRow(.todayTrends)
+                    pageRow(.languageUnits, value: languageValue)
                 }
-                group("App", [.appearance, .languageUnits, .todayTrends, .training, .coach, .siri])
-                section("Data and help") {
+                group("Reminders and shortcuts") {
+                    pageRow(.notifications, title: "Alerts and reminders")
+                    pageRow(.siri)
+                }
+                group("Data and calculation") {
                     pageRow(.dataBackup)
-                    ForgeRowDivider()
                     pageRow(.calculations)
-                    ForgeRowDivider()
-                    NavigationLink(value: MoreDestination.settingsPage(.help)) {
-                        ForgeRow(systemImage: SettingsPage.help.icon, tint: SettingsPage.help.forgeTint,
-                                 title: String(localized: "Diagnostics"),
-                                 subtitle: String(localized: "Test centre, error reports and strap logs"), compact: true)
-                    }
                 }
-                section(nil) {
+                group("Help and more") {
+                    pageRow(.help)
+                    pageRow(.roadmap)
                     pageRow(.lab)
-                    ForgeRowDivider()
                     pageRow(.about)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 32)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
-        .background(ForgeColor.canvas.ignoresSafeArea())
-        .navigationTitle(Text("Settings"))
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+        .background(alignment: .top) {
+            // The page takes its area's wash at the top, as the tabs do, so Settings belongs to the app.
+            ZStack(alignment: .top) {
+                ForgeColor.canvas
+                LinearGradient(colors: [ForgeColor.wash(tab), ForgeColor.wash(tab).opacity(0)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 320)
             }
+            .ignoresSafeArea()
+        }
+        .safeAreaInset(edge: .bottom) { searchBar }
+        .settingsHeader("Settings", close: closes ? { dismiss() } : nil)
+    }
+
+    /// The one search, floating over the foot of the index where a thumb reaches it.
+    private var searchBar: some View {
+        NavigationLink(value: ForgeRoute.search) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                Text("Search").lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .font(.system(.body))
+            .foregroundStyle(ForgeColor.secondary)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 54)
+            .modifier(SearchGlass())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+        .padding(.top, NoopMetrics.space5)
+        .padding(.bottom, 4)
+        // The rows fade out under the capsule, so no name shows through it.
+        .background(LinearGradient(stops: [.init(color: ForgeColor.canvas.opacity(0), location: 0),
+                                           .init(color: ForgeColor.canvas.opacity(0.94), location: 0.6)],
+                                   startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false))
+    }
+
+    @AppStorage(NoopVisualStyle.ForgeColorProfile.storageKey) private var profileRaw = NoopVisualStyle.ForgeColorProfile.colorful.rawValue
+
+    private var profileValue: String {
+        switch NoopVisualStyle.ForgeColorProfile.resolve(profileRaw) {
+        case .colorful: return String(localized: "Colorful")
+        case .stone: return String(localized: "Stone")
+        case .slate: return String(localized: "Slate")
+        case .sage: return String(localized: "Sage")
+        case .ember: return String(localized: "Ember")
         }
     }
 
-    private func group(_ title: LocalizedStringKey, _ pages: [SettingsPage]) -> some View {
-        section(title) {
-            ForEach(Array(pages.enumerated()), id: \.element) { index, page in
-                if index > 0 { ForgeRowDivider() }
-                pageRow(page)
-            }
-        }
+    /// The language the wearer picked, in its own name; nothing while the app follows the system.
+    private var languageValue: String? {
+        let language = AppLanguage.resolve(languageRaw)
+        return language == .system ? nil : language.autonym
     }
 
-    private func pageRow(_ page: SettingsPage) -> some View {
+    /// A page's row: its name and, in grey under it, what the page holds (`SettingsPage.subtitle`, the same
+    /// line the Settings search shows, so the two never describe a page differently).
+    private func pageRow(_ page: SettingsPage, title: LocalizedStringKey? = nil, value: String? = nil) -> some View {
         NavigationLink(value: MoreDestination.settingsPage(page)) {
-            ForgeRow(systemImage: page.icon, tint: page.forgeTint,
-                     title: String(localized: page.title), subtitle: String(localized: page.subtitle), compact: true)
+            ForgeHubRowLabel(icon: SettingsIcon(page.icon, tint: page.forgeTint),
+                             title: title.map { Text($0) } ?? Text(page.title),
+                             subtitle: Text(page.subtitle), value: value)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        SettingsListGroup(title: title) { content() }
+    }
+}
+
+private struct SearchGlass: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            content.background(Capsule().fill(.ultraThinMaterial))
+        }
+    }
+}
+
+/// A row of the index: the page's tile and name, and in grey under the name what the page holds. Also used
+/// by the grouped pages (`ForgeSettingsHubs`), so a link row reads the same wherever it sits.
+struct ForgeHubRowLabel: View {
+    let icon: SettingsIcon
+    let title: Text
+    let subtitle: Text
+    var value: String? = nil
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: SettingsListMetrics.gap) {
+                SettingsTile(icon: icon)
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                        .font(.system(.body))
+                        .foregroundStyle(ForgeColor.text)
+                        .multilineTextAlignment(.leading)
+                    subtitle
+                        .font(.system(.subheadline))
+                        .foregroundStyle(ForgeColor.secondary)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            if let value {
+                Text(value).font(.system(.body)).foregroundStyle(ForgeColor.secondary).lineLimit(1)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.tertiary)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: SettingsListMetrics.rowHeight - 16)
+        .contentShape(Rectangle())
+    }
+}
+
+/// The strap's row at the head of the index with its state under the name. Its own view, so the strap's
+/// ticks redraw only this row. The state is the one strap battery status (`StrapBatteryStatusReader`)
+/// the battery page and the strap settings show, so this row cannot claim a level they do not.
+private struct ForgeStrapRow: View {
+    var body: some View {
+        StrapBatteryStatusReader { status, _ in
+            row(status)
         }
     }
 
-    /// An iOS Settings section: a small uppercase header over a grouped card.
-    private func section<Content: View>(_ title: LocalizedStringKey?, @ViewBuilder content: () -> Content) -> some View {
-        let rows = content()
-        return VStack(alignment: .leading, spacing: 6) {
-            if let title {
-                Text(title)
-                    .font(.system(.footnote, weight: .semibold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(ForgeColor.secondary)
-                    .padding(.leading, 16)
-                    .padding(.top, 8)
-                    .accessibilityAddTraits(.isHeader)
+    private func row(_ status: StrapBatteryStatus) -> some View {
+        let fraction = status.strapIsActive ? status.percent.map { CGFloat($0 / 100) } : nil
+        return HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(ForgeColor.fill, lineWidth: 5)
+                if let fraction {
+                    // Full colour for a level from the live link; a level from an earlier link is drawn
+                    // quieter, so the ring never looks like a current reading it is not.
+                    Circle().trim(from: 0, to: fraction)
+                        .stroke(ForgeColor.charge.opacity(status.isLive ? 1 : 0.4),
+                                style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
             }
-            ForgeGroup { rows }
-                .buttonStyle(.plain)
+            .frame(width: 44, height: 44)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Strap").font(.system(.headline)).foregroundStyle(ForgeColor.text)
+                Text(StrapBatteryCopy.summary(status)).font(.system(.subheadline)).foregroundStyle(ForgeColor.secondary)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.system(.footnote, weight: .semibold))
+                .foregroundStyle(ForgeColor.tertiary)
+                .accessibilityHidden(true)
         }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 }
 #endif

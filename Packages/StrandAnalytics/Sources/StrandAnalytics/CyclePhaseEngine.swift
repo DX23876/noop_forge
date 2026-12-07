@@ -241,13 +241,17 @@ public enum CyclePhaseEngine {
         }
 
         // Probabilistic next-period WINDOW: the luteal→follicular temperature drop precedes menses, so a
-        // period is likely roughly one cycle length on from the anchor. Always a RANGE, never a date.
+        // period is likely roughly one cycle on from a logged start. Always a RANGE, never a date.
         var window: NextPeriodWindow? = nil
         if let len = cycleLength {
-            // Next expected onset of menses ≈ anchor + cycle length. Window = ±2 days around it, but only
+            // Next expected onset of menses = cycle day len + 1. A logged anchor is cycle day 1, so that is
+            // len days on. The temperature-only anchor is the shift onset, which the cycle-day band above
+            // places on day len / 2: the period then follows one luteal phase later, not a whole cycle
+            // (adding len there put the window about two weeks late). Window = ±2 days around it, only
             // surfaced once we're within range and on/after the anchor.
-            if let earliest = shiftDay(anchorDay, by: len - 2),
-               let latest = shiftDay(anchorDay, by: len + 2),
+            let daysToNext = anchoredByLog ? len : len + 1 - len / 2
+            if let earliest = shiftDay(anchorDay, by: daysToNext - 2),
+               let latest = shiftDay(anchorDay, by: daysToNext + 2),
                latest >= lastNightDay {
                 window = NextPeriodWindow(earliestDay: max(lastNightDay, earliest), latestDay: latest)
             }

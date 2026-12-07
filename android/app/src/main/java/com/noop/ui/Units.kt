@@ -338,10 +338,53 @@ object UnitFormatter {
     /** Mass unit label only. "kg" / "lb". */
     fun massUnit(system: UnitSystem): String = if (system == UnitSystem.IMPERIAL) "lb" else "kg"
 
+    /** A mass in KILOGRAMS as a number in the wearer's unit (pounds under Imperial), as iOS `massValue`. */
+    fun massValue(kg: Double, system: UnitSystem): Double = if (system == UnitSystem.IMPERIAL) kgToPounds(kg) else kg
+
+    /**
+     * A mass in KILOGRAMS as text in the wearer's unit with at most [maxDigits] decimals ("80.5 kg", "177.5 lb"),
+     * as iOS `massText`: the one source a weight sentence takes its number and unit from.
+     */
+    fun massText(kg: Double, system: UnitSystem, maxDigits: Int = 1): String =
+        java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = maxDigits }
+            .format(massValue(kg, system)) + " " + massUnit(system)
+
     // MARK: Height (stored cm)
 
     /** cm → total inches. */
     fun cmToInches(cm: Double): Double = cm / CENTIMETERS_PER_INCH
+
+    /** A length in CENTIMETRES as a number in the wearer's unit (inches under Imperial), as iOS `lengthValue`. */
+    fun lengthValue(cm: Double, system: UnitSystem): Double = if (system == UnitSystem.IMPERIAL) cmToInches(cm) else cm
+
+    /** The inverse of [lengthValue]: a number typed in the wearer's unit, back to centimetres. */
+    fun centimetersFromLength(value: Double, system: UnitSystem): Double =
+        if (system == UnitSystem.IMPERIAL) value * CENTIMETERS_PER_INCH else value
+
+    /** Length unit label for body circumferences. "cm" / "in". */
+    fun lengthUnit(system: UnitSystem): String = if (system == UnitSystem.IMPERIAL) "in" else "cm"
+
+    /** A body circumference in CENTIMETRES as text in the wearer's unit ("84 cm", "33.1 in"), as iOS `lengthText`. */
+    fun lengthText(cm: Double, system: UnitSystem, maxDigits: Int = 1): String =
+        java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = maxDigits }
+            .format(lengthValue(cm, system)) + " " + lengthUnit(system)
+
+    /**
+     * A stored strength note read in the training unit. The CSV and Hevy importers write the session's volume
+     * into the note as text ("Strength · volume load 12,400 kg · 18 sets"), so under pounds the figure is
+     * converted where the note is shown, which also covers every workout imported before this.
+     */
+    fun volumeNoteInUnit(note: String, units: UnitSystem): String {
+        if (units != UnitSystem.IMPERIAL) return note
+        return Regex("""volume load (\d[\d.,\u00A0\u202F ]*) kg""").replace(note) { m ->
+            val kg = m.groupValues[1].filter { it.isDigit() }.toDoubleOrNull() ?: return@replace m.value
+            "volume load ${java.text.NumberFormat.getIntegerInstance(Locale.US).format(Math.round(kgToPounds(kg)))} lb"
+        }
+    }
+
+    /** A mass typed in the wearer's unit, back to kilograms (the inverse of [massValue]). */
+    fun kilogramsFromMass(value: Double, system: UnitSystem): Double =
+        if (system == UnitSystem.IMPERIAL) value / POUNDS_PER_KILOGRAM else value
 
     /** Decompose a height in CENTIMETRES into whole feet + inches (inches rounded, carried into feet). */
     fun cmToFeetInches(cm: Double): Pair<Int, Int> {

@@ -78,7 +78,7 @@ private struct DevicesContent: View {
     /// The full MG ECG reading sheet (OpenStrap port).
     @State private var ecgReadingPresented = false
     /// The Experimental ECG opt-in. Read here so the menu entry appears only once the user has opted in.
-    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = false
+    @AppStorage(PuffinExperiment.ecgKey) private var ecgEnabled = true
     /// #103 device-config READ probe (Test Centre → Connection) — the device whose dialog is open.
     @State private var deviceConfigProbeTarget: PairedDevice?
     /// After removing the ACTIVE device with other devices still paired, prompt to pick a new active one.
@@ -1462,9 +1462,9 @@ struct DeviceCapabilityProfile {
         if model.contains("5") || model.contains("mg") {
             return DeviceCapabilityProfile(
                 displayModel: "WHOOP 5.0 / MG",
-                captures: String(localized: "Heart rate · HRV · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery"),
+                captures: String(localized: "Heart rate · HRV · Blood oxygen · Skin temp* · Resp rate* · Steps* · Sleep · Strain · Battery"),
                 powers: whoopPowers,
-                footnote: String(localized: "* on-device estimate: skin temp is a nightly ±°C deviation, steps are a raw motion count (#78). No SpO₂ % off the strap; import a WHOOP CSV for a real %."))
+                footnote: String(localized: "* worked out on this iPhone: skin temp is a nightly ±°C deviation, steps are a raw motion count (#78). Blood oxygen is read at night and shown, never used in a score."))
         }
         // WHOOP 4.0 — NOOP's primary band; no steps over BLE.
         if model.contains("4") {

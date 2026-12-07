@@ -1266,7 +1266,10 @@ fun JournalMorningSheet(onDismiss: () -> Unit) {
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.jb_done), color = Palette.accent) }
             }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // Last night's span and the sleep rating from the 13.1 "Last night" sheet: the morning keeps one sheet.
+                com.noop.ui.forge.ForgeLastNightHeader()
                 JournalDayCard(state, dayOffset = 1, onDayOffset = {}, fixedDay = true,
                     title = stringResource(R.string.jb_how_was_yesterday), subtitle = stringResource(R.string.jb_morning_lead))
             }

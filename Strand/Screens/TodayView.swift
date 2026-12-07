@@ -989,11 +989,11 @@ struct TodayView: View {
             return "\(String(localized: "On-device")) · \(method)"
         }
         // #103/queue-11a follow-up: the Explorer's spo2 candidate-fallback rows (see
-        // `spo2CandidateAttributionSource`) must read "strap estimate (unverified)", the SAME copy every
+        // `spo2CandidateAttributionSource`) must read "from the strap", the SAME copy every
         // other candidate-fallback surface uses — never a device name, which would misrepresent an
         // unvalidated estimate as a calibrated reading in this table's Source column.
         if rawSource == spo2CandidateAttributionSource {
-            return String(localized: "strap estimate (unverified)")
+            return PuffinExperiment.spo2CandidateCaption
         }
         if rawSource.hasSuffix("-noop") { return String(localized: "On-device") }
         if rawSource == deviceId || rawSource == Repository.whoopSource { return Self.whoopBrandName }
@@ -2516,6 +2516,7 @@ struct TodayView: View {
     /// this only supplies what is genuinely screen-specific.
     private func momentumContext(d: DailyMetric?) -> MomentumBuilder.Context {
         var c = MomentumBuilder.Context()
+        c.trainingGuidance = repo.trainingGuidance
         c.displayDay = d
         c.lastScoredDay = lastScoredRecoveryDay
         c.allDays = repo.days
@@ -4193,7 +4194,7 @@ struct TodayView: View {
             // #103/queue-11a: SpO₂ candidate fallback. When spo2Pct is nil AND the experimental toggle is
             // ON, surface the device's own nightly candidate mean — WHOOP's `spo2_candidate_82` V18Aux
             // byte, or an Oura ring's ceiling@100 `0x6F` mean (device-conditional, see
-            // IntelligenceEngine) — as a "strap estimate (unverified)" so the tile shows a number instead
+            // IntelligenceEngine) — as a "from the strap" so the tile shows a number instead
             // of "—". Neither candidate is a validated calibration (WHOOP: split cross-device evidence,
             // corr +0.99 on 8 nights but 2 nights moved opposite on the original device; Oura: n=3
             // full-tier same-night comparisons as of 2026-08-22, OURA_PROTOCOL.md §6.5.0), so both ship
@@ -4217,7 +4218,7 @@ struct TodayView: View {
                 ? String(format: "%.0f%%", locale: AppLanguage.activeLocale, candidateTail!)
                 : spo2.value
             let spo2Caption: String = showCandidate
-                ? String(localized: "strap estimate (unverified)")
+                ? PuffinExperiment.spo2CandidateCaption
                 : (spo2.value == "—" && spo2CandidateOn
                    ? String(localized: "toggle ON · no estimate yet")
                    : (spo2.caption ?? ""))
@@ -4886,7 +4887,7 @@ struct TodayView: View {
         // strap" sentinel `exploreSeries` resolves through `computedReadIds`, not a WHOOP-only filter, so
         // this already picks up an Oura ring's own computed id with no further change. Empty when the
         // toggle is OFF (the engine writes nothing) or the owner has no in-band reading. Used as a
-        // fallback for the Blood Oxygen tile when `spo2Pct` is nil, labelled "strap estimate (unverified)".
+        // fallback for the Blood Oxygen tile when `spo2Pct` is nil, labelled "from the strap".
         async let spo2CandidateSpark = sparkValuesExplore("spo2_candidate", source: "my-whoop", window: 14)
         // Added 2026-08-24 (queue 11c follow-up) for the new Skin Temp Key Metrics tile. `exploreSeries`
         // so a BLE-only strap's computed `DailyMetric.skinTempDevC` column backs the trend, same as

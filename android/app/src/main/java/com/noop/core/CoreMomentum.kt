@@ -18,6 +18,8 @@ object CoreMomentum {
         val kind: String, val tone: String, val headline: String, val detail: String, val actionLine: String?,
         val progress: Double?, val progressLabel: String?, val progressChip: String?, val deltaText: String?,
         val actionTitle: String?, val destination: String?,
+        /** The figure a one-line row shows (core `MomentumMessage.compactDelta`), null where the headline says it. */
+        val compactDelta: String? = null,
     )
 
     private const val SNOOZED = "momentum.snoozed"
@@ -108,7 +110,7 @@ object CoreMomentum {
         (0 until a.length()).map { a.getJSONObject(it) }.map { m ->
             Message(m.getString("kind"), m.getString("tone"), m.getString("headline"), m.optString("detail"),
                     m.str("actionLine"), m.dbl("progress"), m.str("progressLabel"), m.str("progressChip"),
-                    m.str("deltaText"), m.str("actionTitle"), m.str("destination"))
+                    m.str("deltaText"), m.str("actionTitle"), m.str("destination"), m.str("compactDelta"))
         }
     }.getOrNull()
 

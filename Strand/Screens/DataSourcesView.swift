@@ -82,6 +82,7 @@ struct DataSourcesView: View {
                         text: Text("Everything stays on \(Platform.deviceNounPhrase). Bring your history in once, then it's yours."))
                     liveCard
                 }
+                switcherNote
                 whoopCard.staggeredAppear(index: 0)
                 appleHealthCard.staggeredAppear(index: 1)
                 xiaomiCard.staggeredAppear(index: 2)
@@ -110,6 +111,30 @@ struct DataSourcesView: View {
         } message: {
             Text("This permanently deletes everything imported from Apple Health: heart rate, HRV, sleep, steps, workouts and more. Your live strap data is untouched. This can't be undone.")
         }
+    }
+
+    /// For someone bringing a history from another app: what happens to the imported values, and where
+    /// NOOP's own scores come from. One card, because it answers the question before any import is chosen.
+    private var switcherNote: some View {
+        NoopCard {
+            HStack(alignment: .top, spacing: NoopMetrics.space3) {
+                Image(systemName: "arrow.left.arrow.right.circle.fill")
+                    .font(.system(.title3))
+                    .foregroundStyle(StrandPalette.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    Text("Coming from another app?")
+                        .font(StrandFont.subhead.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                    Text("Values you import keep that app's name as their source. NOOP works out its own scores from your strap's data.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var whoopCard: some View {

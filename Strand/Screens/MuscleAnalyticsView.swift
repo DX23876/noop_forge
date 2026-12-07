@@ -49,10 +49,26 @@ struct MuscleAnalyticsSurface: View {
     let compact: Bool
     @EnvironmentObject private var repo: Repository
     @StateObject private var model = MuscleAnalyticsModel()
-    @State private var mode = Mode.balance
+    @State private var mode: Mode
+
+    init(history: ResolvedStrengthHistory, compact: Bool, mode: Mode = .balance) {
+        self.history = history
+        self.compact = compact
+        _mode = State(initialValue: mode)
+    }
     @State private var side = BodySide.front
     @State private var selection: Selection?
     @AppStorage("training.bodyFigure") private var figureRaw = BodyGender.male.rawValue
+    @AppStorage("profile.sex") private var profileSex = ""
+    /// The figure follows the profile. Only someone who is non-binary or gave no sex chooses it (owner 2026-12-05).
+    private var figure: BodyGender {
+        switch profileSex {
+        case "male": return .male
+        case "female": return .female
+        default: return BodyGender(rawValue: figureRaw) ?? .male
+        }
+    }
+    private var figureIsChosen: Bool { profileSex != "male" && profileSex != "female" }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -67,7 +83,7 @@ struct MuscleAnalyticsSurface: View {
                 .foregroundStyle(StrandPalette.textSecondary)
 
             MuscleMap.BodyView(
-                gender: BodyGender(rawValue: figureRaw) ?? .male,
+                gender: figure,
                 side: side,
                 style: TrainingMuscleMapAppearance.style)
                 .heatmap(mapIntensities, colorScale: colorScale)
@@ -188,17 +204,19 @@ struct MuscleAnalyticsSurface: View {
             .background(Circle().fill(StrandPalette.surfaceRaised))
             .accessibilityLabel(side == .front ? Text(String(localized: "body.side.back", defaultValue: "Back"))
                                                : Text("Front"))
-            Menu {
-                Button("Male figure") { figureRaw = BodyGender.male.rawValue }
-                Button("Female figure") { figureRaw = BodyGender.female.rawValue }
-            } label: {
-                Image(systemName: "figure.stand")
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+            if figureIsChosen {
+                Menu {
+                    Button("Male figure") { figureRaw = BodyGender.male.rawValue }
+                    Button("Female figure") { figureRaw = BodyGender.female.rawValue }
+                } label: {
+                    Image(systemName: "figure.stand")
+                        .frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .foregroundStyle(tint)
+                .background(Circle().fill(StrandPalette.surfaceRaised))
+                .accessibilityLabel(Text(figure == .female ? "Female figure" : "Male figure"))
             }
-            .foregroundStyle(tint)
-            .background(Circle().fill(StrandPalette.surfaceRaised))
-            .accessibilityLabel(Text(BodyGender(rawValue: figureRaw) == .female ? "Female figure" : "Male figure"))
         }
     }
 

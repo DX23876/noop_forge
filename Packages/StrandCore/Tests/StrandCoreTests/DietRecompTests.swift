@@ -182,6 +182,21 @@ final class DietProgramTests: XCTestCase {
         XCTAssertEqual(half.averageKcal - 2_600, (full.averageKcal - 2_600) / 2, accuracy: 0.5)
     }
 
+    /// A weigh-in the trend rejects (a 0 kg reading) must not shift the day the goal counts as reached.
+    func testARejectedWeighInKeepsTheGoalDayOnItsOwnDate() {
+        let plan = DietPlan(goal: .gain, goalWeightKg: 92, startDay: "2026-10-01", startWeightKg: 90)
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
+        let weights = (0..<40).map { i -> (day: String, kg: Double) in
+            let date = WeightSeries.date(forDay: "2026-10-01")!.addingTimeInterval(Double(i) * 86_400)
+            return (f.string(from: date), 90 + Double(i) * 0.1)
+        }
+        let clean = DietProgram.goalReachedDay(plan: plan, goalWeightKg: 92, weighIns: weights)
+        XCTAssertNotNil(clean)
+        // A broken scale reading on the plan's second day, on a separate entry.
+        let withRejected = [weights[0], (day: weights[1].day, kg: 0.0)] + weights.dropFirst()
+        XCTAssertEqual(DietProgram.goalReachedDay(plan: plan, goalWeightKg: 92, weighIns: Array(withRejected)), clean)
+    }
+
     func testTrainingPlannerDaysLeadAndSetTheWeek() {
         var plan = DietPlan(goal: .lose, startDay: "2026-11-02", startWeightKg: 90)
         plan.trainingWeekdays = [2, 4, 6]   // the chips: Monday, Wednesday, Friday

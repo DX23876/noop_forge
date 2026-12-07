@@ -358,6 +358,7 @@ extension OpenGymPlanImporter {
             return number.doubleValue.isFinite ? number.doubleValue : nil
         case let text as String:
             return Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+                .flatMap { $0.isFinite ? $0 : nil }
         default:
             return nil
         }

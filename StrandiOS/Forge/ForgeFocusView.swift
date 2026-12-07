@@ -94,12 +94,16 @@ struct ForgeFocusView: View {
     @AppStorage(AppModel.cycleAwarenessHiddenKey) private var cycleHidden = false
     @EnvironmentObject private var profile: ProfileStore
     @State private var series: [String: [(day: String, value: Double)]] = [:]
+    @ObservedObject private var vitalTileStore = ForgeVitalTileStore.shared
     @State private var loaded = false
     /// Not read here: it redraws the page when the wearer changes their units.
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @State private var scrolledPast = false
     /// Body and nutrition: each finished day's burn, oldest first, so Energy has a tile beside Weight.
     @State private var energyTotals: [Double] = []
+    /// Heart and vitals: the shared vitals snapshot the Health tab's tiles and head read, drawn here as bands.
+    @ObservedObject private var vitals = ForgeVitalsReadout.shared
+    @EnvironmentObject private var engine: IntelligenceEngine
 
     private struct Tile: Identifiable {
         let metric: MetricDescriptor
@@ -134,9 +138,14 @@ struct ForgeFocusView: View {
         }
     }
 
+    /// On the heart page, a vital the Health tab already shows as a tile is not shown a second time (owner,
+    /// 2026-12-06). It returns here as soon as the wearer takes that tile off the Health tab, so no measure is ever
+    /// out of reach, and the tile picker keeps offering every measure.
     private var tiles: [Tile] {
         var seenKeys = Set<String>()
+        let onHealth = area == .vitals ? vitalTileStore.shownOnHealth : []
         return area.metrics.compactMap { m in
+            if let tile = ForgeVitalTile.forMeasureKey(m.key), onHealth.contains(tile) { return nil }
             guard !seenKeys.contains(m.key), let d = MetricCatalog.metric(key: m.key, source: m.source),
                   let s = series[d.id], !s.isEmpty else { return nil }
             seenKeys.insert(m.key)
@@ -148,6 +157,13 @@ struct ForgeFocusView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 ForgeDetailHeader(overline: nil, title: area.title, scrolledPast: $scrolledPast, picture: PagePicture(symbol: area.symbol, accent: "", tint: area.tint))
+                if area == .vitals {
+                    // Each vital on its own band against the wearer's usual. Not a second copy of the Health tiles:
+                    // the tiles give the figure, the bands show where it sits and how far from the usual.
+                    ForgeVitalBandsSection(snapshot: vitals.snapshot,
+                                           recalculating: ForgeVitalsReadout.isRecalculating(engine))
+                        .padding(.bottom, 6)
+                }
                 let tiles = self.tiles
                 if !tiles.isEmpty || !energyTotals.isEmpty {
                     // Two to a row; an odd last tile takes the whole row instead of standing half-width beside a
@@ -161,7 +177,7 @@ struct ForgeFocusView: View {
                             }
                         }
                     }
-                } else if loaded, !area.metrics.isEmpty {
+                } else if loaded, !area.metrics.isEmpty, !series.values.contains(where: { !$0.isEmpty }) {
                     Text("No measurements here yet. They appear once your strap or your imports provide them.")
                         .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).padding(.horizontal, 4)
                 }
@@ -182,6 +198,10 @@ struct ForgeFocusView: View {
         .background(ForgeBackground(tab: .health))
         .forgeDetailBar(title: area.title, showsTitle: scrolledPast)
         .task(id: repo.refreshSeq) { await load() }
+        .task(id: area == .vitals ? vitals.key(repo: repo, now: Date()) : nil) {
+            guard area == .vitals else { return }
+            await vitals.resolve(repo: repo)
+        }
     }
 
     private func load() async {

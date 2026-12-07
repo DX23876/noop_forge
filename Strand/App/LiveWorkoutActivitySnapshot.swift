@@ -16,25 +16,18 @@ struct StrengthNextSet: Equatable {
 
     static func setToComplete(in draft: WorkoutDraft, sessionId: UUID, setId: UUID,
                               modes: [String: TrainingMeasurementMode]) -> (exercise: Int, set: Int)? {
-        guard draft.state == .active, draft.id == sessionId,
-              let next = NativeWorkoutEngine.nextOpenSet(in: draft) else { return nil }
-        let exercise = draft.exercises[next.exercise]
-        let set = exercise.sets[next.set]
-        guard set.id == setId,
-              NativeWorkoutEngine.hasLoggableValues(set, mode: modes[exercise.exerciseId]) else { return nil }
-        return next
+        NativeWorkoutEngine.setToComplete(in: draft, sessionId: sessionId, setId: setId, modes: modes)
     }
 
     /// What a surface that names one set calls it: "Set 2", "Warm-up", "Drop set" or "Rest-pause". Numbered
     /// as the logger's set column numbers it, so a segment never borrows the next set's number.
     static func label(of setIndex: Int, in sets: [NativeWorkoutSet]) -> String {
-        guard sets.indices.contains(setIndex) else { return String(localized: "Set \(setIndex + 1)") }
-        let set = sets[setIndex]
-        if set.phase == .warmup { return String(localized: "Warm-up") }
-        if set.parentSetId != nil {
-            return set.intensifier == .restPause ? String(localized: "Rest-pause") : String(localized: "Drop set")
+        switch WorkoutSetLabel.of(setIndex, in: sets) {
+        case .warmup: return String(localized: "Warm-up")
+        case .restPause: return String(localized: "Rest-pause")
+        case .dropSet: return String(localized: "Drop set")
+        case .working(let number): return String(localized: "Set \(number)")
         }
-        return String(localized: "Set \(NativeWorkoutEngine.workingSetNumber(of: setIndex, in: sets) ?? 1)")
     }
 
     static func resolve(in draft: WorkoutDraft, titles: [String: String],
@@ -73,10 +66,8 @@ struct StrengthNextSet: Equatable {
 enum StrengthRestAction {
     static func canApply(to draft: WorkoutDraft, sessionId: UUID,
                          expectedEnd: Int, seconds: Int) -> Bool {
-        guard draft.state == .active, draft.id == sessionId,
-              let timer = draft.timer, timer.kind != .timedSet,
-              timer.pausedRemainingSeconds == nil, timer.endsAtTs == expectedEnd else { return false }
-        return seconds == -15 || seconds == 0 || seconds == 15
+        NativeWorkoutEngine.canApplyRestAdjustment(to: draft, sessionId: sessionId,
+                                                   expectedEnd: expectedEnd, seconds: seconds)
     }
 }
 

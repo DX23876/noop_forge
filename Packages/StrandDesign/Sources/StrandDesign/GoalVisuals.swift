@@ -345,12 +345,17 @@ public struct PeriodHistoryBars: View {
     /// Draws the target as a dashed line across the top of a full column.
     public var showsTarget: Bool
     public var selection: Binding<String?>?
+    /// Thin rounded columns with a quiet solid target line and no overflow marks (goal pages, 2026-12-05):
+    /// the full-width blocks read heavy next to the light figures above them.
+    public var slim: Bool
 
-    public init(bars: [Bar], height: CGFloat = 44, showsTarget: Bool = false, selection: Binding<String?>? = nil) {
+    public init(bars: [Bar], height: CGFloat = 44, showsTarget: Bool = false, selection: Binding<String?>? = nil,
+                slim: Bool = false) {
         self.bars = bars
         self.height = height
         self.showsTarget = showsTarget
         self.selection = selection
+        self.slim = slim
     }
 
     public var body: some View {
@@ -359,15 +364,16 @@ public struct PeriodHistoryBars: View {
                 let h = max(3, height * CGFloat(min(1, max(0, bar.fraction))))
                 ZStack(alignment: .top) {
                     if bar.isCurrent {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        RoundedRectangle(cornerRadius: slim ? 5 : 3, style: .continuous)
                             .strokeBorder(bar.tint, lineWidth: 1.5)
                     } else {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(bar.tint)
+                        RoundedRectangle(cornerRadius: slim ? 5 : 3, style: .continuous).fill(bar.tint)
                     }
-                    if bar.fraction > 1.0001 {
+                    if bar.fraction > 1.0001, !slim {
                         Circle().fill(StrandPalette.textPrimary).frame(width: 4, height: 4).offset(y: -7)
                     }
                 }
+                .frame(maxWidth: slim ? 10 : .infinity)
                 .frame(height: h)
                 .frame(maxWidth: .infinity)
                 .opacity(selection?.wrappedValue == nil || selection?.wrappedValue == bar.id ? 1 : 0.45)
@@ -386,7 +392,8 @@ public struct PeriodHistoryBars: View {
                         path.move(to: CGPoint(x: 0, y: 8))
                         path.addLine(to: CGPoint(x: geo.size.width, y: 8))
                     }
-                    .stroke(StrandPalette.textSecondary, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .stroke(slim ? StrandPalette.hairline : StrandPalette.textSecondary,
+                            style: slim ? StrokeStyle(lineWidth: 1) : StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)

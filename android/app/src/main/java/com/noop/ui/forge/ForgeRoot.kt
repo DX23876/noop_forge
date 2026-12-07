@@ -59,7 +59,7 @@ object ForgeUi {
 fun ForgeRoot(viewModel: AppViewModel) {
     val context = LocalContext.current
     remember { ForgeBackground.load(context) }
-    remember { ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
+    // ForgeDesign.load runs in MainActivity before the theme, so the theme's first colours are the stored profile's.
     // A dashboard style this build dropped hands its arrangement to the style it resolves to, once.
     remember { DashboardStylePrefs.migrateRetiredStyle(context) }
     // The workout list Today's timeline, its latest-workout card, the dashboards and Training's count read: the view
@@ -115,6 +115,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
                 coachOpen = false
                 if (tab != ForgeTab.Today) selectForWeight(ForgeTab.Today)
             }
+            ForgeDemoStart.SelectTab()
             when (tab) {
                 // The new design has one Today whatever the dashboard style, as iOS; the classic page jumps to tabs
                 // the new design does not have.
@@ -142,21 +143,23 @@ fun ForgeRoot(viewModel: AppViewModel) {
             }
         }
         }
+        // Debug builds only: the start route a screenshot comparison asks for (`ForgeDemoStart`).
+        ForgeDemoStart.Host(viewModel, onOpenSettings = { settingsOpen = true })
         androidx.compose.animation.AnimatedVisibility(moreOpen && ForgeDesign.preview,
             enter = androidx.compose.animation.slideInHorizontally { it } + androidx.compose.animation.fadeIn(),
             exit = androidx.compose.animation.slideOutHorizontally { it } + androidx.compose.animation.fadeOut()) {
             ForgeMoreOverlay(viewModel, onDismiss = { moreOpen = false })
         }
-        // The profile photo's Settings; its search field opens the one search on the More page, as iOS's does.
+        // The profile photo opens the You page, as on iOS; Settings is its quiet row at the foot.
         if (settingsOpen && ForgeDesign.preview) {
-            ForgeOverlayPage(onDismiss = { settingsOpen = false }) {
-                ForgeSettings(viewModel, onClose = { settingsOpen = false },
-                              onSearch = { settingsOpen = false; ForgeDesign.focusSearch = true; moreOpen = true })
-            }
+            ForgeYouPage(viewModel, onClose = { settingsOpen = false },
+                         onSearch = { settingsOpen = false; ForgeDesign.focusSearch = true; moreOpen = true })
         }
         // In the new design the coach sits in each main page's header and opens as a sheet, as on iOS; the floating
         // button is for the shipped tabs.
         if (coachOpen && openCoach != null) ForgeCoachSheet(viewModel, onDismiss = { coachOpen = false })
         if (!ForgeDesign.preview) ForgeCoachButton(viewModel)
+        // "How was yesterday?" opens as a sheet from the inbox row, as on iOS.
+        ForgeYesterdayCheckHost()
     }
 }

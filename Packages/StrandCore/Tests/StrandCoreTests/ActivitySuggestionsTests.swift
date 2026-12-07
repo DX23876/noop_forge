@@ -125,13 +125,13 @@ final class ActivitySuggestionsTests: XCTestCase {
         XCTAssertNil(other)
     }
 
-    func testTheInboxListsOpenFirstThenTheRestAndTheSheetOffersTheDaysOpenOnes() {
+    func testTheInboxListsOnlyOpenOnesAndTheSheetOffersTheDaysOpenOnes() {
         let rows = [candidate(10_000), candidate(20_000), candidate(30_000, load: 40)]
         let a = S.answer(S.resolve(candidates: [rows[0]], answers: [], workouts: [], settings: .init())[0],
                          .sport, sport: "Strength Training", origin: .today, shownAt: nil, now: 50_000, workout: nil)
         let all = S.resolve(candidates: rows, answers: [a], workouts: [], settings: .init())
-        XCTAssertEqual(S.inbox(all, now: 60_000).map(\.start), [20_000, 10_000],
-                       "an open span below the wearer's level is not asked about, so the inbox leaves it out")
+        XCTAssertEqual(S.inbox(all, now: 60_000).map(\.start), [20_000],
+                       "an open span below the wearer's level is not asked about and an answered one waits for nothing, so the inbox leaves both out")
         XCTAssertEqual(S.forSheet(all, dayStart: 0, dayEnd: 86_400).map(\.start), [20_000, 30_000],
                        "the sheet offers spans below the level too, never answered ones")
     }

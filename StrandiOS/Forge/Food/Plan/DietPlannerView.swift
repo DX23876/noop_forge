@@ -168,7 +168,7 @@ struct DietPlannerView: View {
             header(DietArt.stage(.start), why: String(localized: "Your weight and your burn set every number that follows."))
             title("Where do you start?")
             VStack(alignment: .leading, spacing: 6) {
-                LabeledContent("Today", value: DietText.kg(person.weightKg))
+                LabeledContent("Today", value: DietText.weight(person.weightKg))
                 LabeledContent("Usual burn", value: "\(FoodText.kcal(burn)) kcal")
                 Text("Forge takes these from your weigh-ins and from what your strap measured over the last weeks.")
                     .font(.footnote).foregroundStyle(ForgeColor.secondary)
@@ -182,24 +182,24 @@ struct DietPlannerView: View {
                         choicePill(String(localized: "No goal weight"), on: draft.goalWeightKg == nil) { draft.goalWeightKg = nil }
                         choicePill(String(localized: "Set a goal weight"), on: draft.goalWeightKg != nil) {
                             if draft.goalWeightKg == nil {
-                                draft.goalWeightKg = goalRange.clamp((person.weightKg * (draft.goal == .lose ? 0.9 : 1.05) * 2).rounded() / 2)
+                                draft.goalWeightKg = goalRange.clamp(DietText.snappedGoalKg(person.weightKg * (draft.goal == .lose ? 0.9 : 1.05)))
                             }
                         }
                     }
                     if let goal = draft.goalWeightKg {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(DietText.kg(goal)).font(ForgeFont.rounded(30, .bold)).monospacedDigit()
+                            Text(DietText.weight(goal)).font(ForgeFont.rounded(30, .bold)).monospacedDigit()
                             Spacer()
-                            Text(goal < person.weightKg ? String(localized: "\(DietText.kg(person.weightKg - goal)) less") : String(localized: "\(DietText.kg(goal - person.weightKg)) more"))
+                            Text(goal < person.weightKg ? String(localized: "\(DietText.weight(person.weightKg - goal)) less") : String(localized: "\(DietText.weight(goal - person.weightKg)) more"))
                                 .foregroundStyle(ForgeColor.secondary)
                         }
-                        Slider(value: Binding(get: { goal }, set: { draft.goalWeightKg = ($0 * 2).rounded() / 2 }), in: goalRange)
+                        Slider(value: Binding(get: { goal }, set: { draft.goalWeightKg = goalRange.clamp(DietText.snappedGoalKg($0)) }), in: goalRange)
                             .tint(ForgeColor.food)
                     }
                 }
                 .forgeCard(padding: 12)
                 if result.notes.contains(.goalWeightRaised), let g = result.goalWeightKg {
-                    notice(String(localized: "The lowest healthy weight for your height is about \(DietText.kg(g)). Forge plans to that."))
+                    notice(String(localized: "The lowest healthy weight for your height is about \(DietText.weight(g)). Forge plans to that."))
                 }
             }
         }
@@ -220,7 +220,7 @@ struct DietPlannerView: View {
                     ForEach(paceOptions, id: \.self) { p in
                         let pct = p.percent(for: draft.goal)
                         DietChoiceCard(image: nil, title: DietText.pace(p),
-                                       detail: String(localized: "\(DietText.percent(pct)) of your weight a week, for you about \(DietText.kg(person.weightKg * pct / 100))."),
+                                       detail: String(localized: "\(DietText.percent(pct)) of your weight a week, for you about \(DietText.weight(person.weightKg * pct / 100))."),
                                        selected: abs(draft.pacePercent - pct) < 0.01) { draft.pacePercent = pct }
                     }
                 } else {
@@ -228,7 +228,7 @@ struct DietPlannerView: View {
                         HStack {
                             Text("\(DietText.percent(draft.pacePercent)) a week")
                             Spacer()
-                            Text(DietText.kg(person.weightKg * draft.pacePercent / 100)).foregroundStyle(ForgeColor.secondary)
+                            Text(DietText.weight(person.weightKg * draft.pacePercent / 100)).foregroundStyle(ForgeColor.secondary)
                         }
                         .font(.headline)
                         Slider(value: $draft.pacePercent, in: 0.1...DietPlan.paceLimit(goal: draft.goal, mode: .advanced), step: 0.05)
@@ -373,9 +373,15 @@ struct DietPlannerView: View {
                                                                          set: { draft.fixedKcal = $0 }),
                      range: 1_200...6_000, step: 25, text: { "\(FoodText.kcal($0)) kcal" })
             }
-            dial(String(localized: "Protein per kg"), value: Binding(get: { draft.proteinPerKg ?? DietTargets.proteinPerKg(goal: draft.goal, strength: draft.strength) + draft.form.proteinBonusPerKg },
-                                                                     set: { draft.proteinPerKg = $0 }),
-                 range: 1.2...2.4, step: 0.1, text: { UnitFormatter.localizedMark(String(format: "%.1f", $0)) + " g" })
+            // Stored per kilogram; under Imperial it reads per pound (1.6 g per kg is about 0.73 g per lb).
+            dial(DietText.unitSystem == .imperial ? String(localized: "Protein per lb") : String(localized: "Protein per kg"),
+                 value: Binding(get: { draft.proteinPerKg ?? DietTargets.proteinPerKg(goal: draft.goal, strength: draft.strength) + draft.form.proteinBonusPerKg },
+                                set: { draft.proteinPerKg = $0 }),
+                 range: 1.2...2.4, step: 0.1, text: {
+                     DietText.unitSystem == .imperial
+                         ? UnitFormatter.localizedMark(String(format: "%.2f", $0 / UnitFormatter.poundsPerKilogram)) + " g"
+                         : UnitFormatter.localizedMark(String(format: "%.1f", $0)) + " g"
+                 })
             if draft.form.carbCapG == nil {
                 dial(String(localized: "Carbs of the rest"), value: Binding(get: { draft.carbShareOfRest ?? draft.form.carbShareOfRest },
                                                                             set: { draft.carbShareOfRest = $0 }),

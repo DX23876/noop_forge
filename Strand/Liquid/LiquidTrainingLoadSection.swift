@@ -12,6 +12,9 @@ import StrandAnalytics
 struct LiquidTrainingLoadSection: View {
     @EnvironmentObject var repo: Repository
     let surfaceOpacity: Double
+    /// True draws the card as the iOS Today board's tiles are drawn (owner 2026-12-07): its name inside, with its
+    /// symbol, on the board's card, instead of a heading above it.
+    var forge = false
 
     @State private var payload: Payload?
 
@@ -35,6 +38,28 @@ struct LiquidTrainingLoadSection: View {
     private static let cacheLifetime: TimeInterval = 5 * 60
 
     var body: some View {
+        #if os(iOS)
+        if forge {
+            NavigationLink(value: TabRoute.trainingLoad) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForgeTileHeader(symbol: "chart.bar.fill", title: String(localized: "Training load"),
+                                    tint: ForgeColor.trainingAccent)
+                    cardContent
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .forgeCard(radius: ForgeRadius.card, padding: 16)
+            }
+            .buttonStyle(LiquidPressStyle())
+            .task(id: repo.today?.day) { await load() }
+        } else {
+            classic
+        }
+        #else
+        classic
+        #endif
+    }
+
+    private var classic: some View {
         VStack(spacing: NoopMetrics.space2) {
             HStack(alignment: .firstTextBaseline) {
                 if NoopVisualStyle.skin == .forge {
@@ -62,7 +87,14 @@ struct LiquidTrainingLoadSection: View {
         .task(id: repo.today?.day) { await load() }
     }
 
-    @ViewBuilder private var card: some View {
+    private var card: some View {
+        cardContent
+            .padding(NoopMetrics.space4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(TodayCardSurface(tint: nil, surfaceOpacity: surfaceOpacity))
+    }
+
+    @ViewBuilder private var cardContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let payload, !payload.lanes.isEmpty {
                 ForEach(Array(payload.lanes.enumerated()), id: \.element.id) { index, lane in
@@ -86,9 +118,6 @@ struct LiquidTrainingLoadSection: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 44)
             }
         }
-        .padding(NoopMetrics.space4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(TodayCardSurface(tint: nil, surfaceOpacity: surfaceOpacity))
     }
 
     private func laneRow(_ lane: Payload.LaneRow) -> some View {

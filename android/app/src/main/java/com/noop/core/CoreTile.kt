@@ -142,10 +142,13 @@ object CoreTile {
      * The window is the core's too: how far back a tile reads is part of "where its history comes from",
      * and four measures need a year rather than the usual sixty days (`TileMeasures.windowDays`).
      */
-    fun history(key: String, skinTempPrefer: String? = null, manualVO2: Pair<String, Double>? = null): History {
+    fun history(key: String, skinTempPrefer: String? = null, manualVO2: Pair<String, Double>? = null,
+                /** The first day to read, for a page that shows more than a tile; null takes the tile's own window. */
+                from: String? = null): History {
         if (!SwiftCore.available) return History.none
         val args = JSONObject().put("key", key)
         if (skinTempPrefer != null) args.put("skinTempPrefer", skinTempPrefer)
+        if (from != null) args.put("from", from)
         // VO₂max is the measured value (`MeasuredVO2` in the core); an entered test leads it, so it travels along.
         if (key == "vo2max" || key == "vo2max_est") manualVO2?.let { (day, value) ->
             args.put("manualVO2max", value).put("manualVO2maxDay", day)

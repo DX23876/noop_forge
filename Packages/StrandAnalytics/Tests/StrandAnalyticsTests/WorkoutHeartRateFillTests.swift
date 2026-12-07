@@ -97,4 +97,15 @@ final class WorkoutHeartRateFillTests: XCTestCase {
         XCTAssertEqual(WorkoutHeartRateFill.carriedRestingHR(on: "2026-09-15", in: byDay), 60)   // 14 days
         XCTAssertNil(WorkoutHeartRateFill.carriedRestingHR(on: "2026-09-16", in: byDay))         // 15 days
     }
+
+    /// A reading exactly at the window's end belongs to its last minute: coverage never exceeds what the
+    /// window can hold.
+    func testCoverageNeverExceedsThePossibleMinutes() {
+        let start = 1_000_000
+        let end = start + 600
+        let everyMinute = (0...10).map { HRSample(ts: start + $0 * 60, bpm: 120) }
+        let c = WorkoutHeartRateFill.coverage(everyMinute, start: start, end: end)
+        XCTAssertEqual(c.possible, 10)
+        XCTAssertEqual(c.covered, 10)
+    }
 }

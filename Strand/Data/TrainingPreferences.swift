@@ -110,9 +110,37 @@ enum TrainingPreferences {
         let value = UserDefaults.standard.integer(forKey: restPauseKey)
         return value > 0 ? value : defaultRestPauseSeconds
     }
+    /// The unit lifts are shown in, read where no view is observing. See `resolveWeightUnit`.
     static var weightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: UserDefaults.standard.string(forKey: weightUnitKey) ?? "")
-            ?? .kilograms
+        resolveWeightUnit(storedRaw: UserDefaults.standard.string(forKey: weightUnitKey) ?? "",
+                          systemRaw: UserDefaults.standard.string(forKey: UnitPrefs.systemKey) ?? "")
+    }
+
+    /// The one resolver for the training weight unit. An explicit choice in Settings › Training wins; with
+    /// none, lifts follow the app's unit system, so a wearer who picked Imperial sees pounds without finding
+    /// a second switch. It used to fall back to kilograms whatever the unit system said, which showed
+    /// "0 kg" to an Imperial wearer in the workout header. Android's `strengthUnits()` already followed the
+    /// unit system. The stored weights are kilograms either way, so this only changes what is shown.
+    static func resolveWeightUnit(storedRaw: String, systemRaw: String) -> TrainingWeightUnit {
+        if let explicit = TrainingWeightUnit(rawValue: storedRaw) { return explicit }
+        return UnitSystem(rawValue: systemRaw) == .imperial ? .pounds : .kilograms
+    }
+
+    /// The plates on each side of a barbell for a load, from the plates and bar saved in the plate
+    /// calculator (or the exercise's own bar). Nil when the load is the bar alone, below it, or cannot be
+    /// made exactly with those plates: a line that names the wrong plates is worse than none.
+    static func platesPerSide(totalKg: Double, barKg: Double? = nil) -> [Double]? {
+        let unit = weightUnit
+        let plateKey = unit == .pounds ? imperialPlatePairsKey : platePairsKey
+        let barKey = unit == .pounds ? "training.plateCalculator.barLbKg" : "training.plateCalculator.barKg"
+        let savedBar = UserDefaults.standard.object(forKey: barKey) as? Double
+        let bar = barKg ?? savedBar ?? (unit == .pounds ? 45 / UnitFormatter.poundsPerKilogram : 20)
+        let plates = (UserDefaults.standard.string(forKey: plateKey)
+                      ?? (unit == .pounds ? defaultImperialPlatePairsKg : defaultPlatePairs))
+            .split(separator: ",").compactMap { Double($0) }
+        guard let loading = PlateCalculator.loading(totalKg: totalKg, barKg: bar, availablePairsKg: plates),
+              loading.remainderKg < 0.01, !loading.platesPerSideKg.isEmpty else { return nil }
+        return loading.platesPerSideKg
     }
 
     static func displayWeight(_ kilograms: Double, unit: TrainingWeightUnit? = nil) -> Double {

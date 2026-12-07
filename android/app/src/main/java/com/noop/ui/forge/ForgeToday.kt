@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.noop.ui.forge
 
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -7,8 +8,12 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.systemBars
@@ -272,14 +277,15 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         val photos by androidx.compose.runtime.produceState(false, coachOn) {
             value = coachOn && withContext(Dispatchers.IO) { com.noop.core.CoreCoach.acceptsPhotos() }
         }
-        ForgeLogSheet(coachOn = coachOn, onDismiss = { logOpen = false }, coachPhotos = photos) { choice ->
+        ForgeLogSheet(coachOn = coachOn, onDismiss = { logOpen = false }, coachPhotos = photos, repo = viewModel.repo) { choice ->
             logOpen = false
             when (choice) {
                 ForgeLogChoice.CoachWrite, ForgeLogChoice.CoachSpeak -> selectTab(ForgeTab.Coach)
                 ForgeLogChoice.CoachPhoto -> coachPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
                     androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
-                // Logging is for what already happened; a live session starts from the Training tab.
+                // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
                 ForgeLogChoice.Workout -> addingWorkout = true
+                ForgeLogChoice.StartWorkout -> if (viewModel.activeWorkout.value != null) liveWorkout = true else startWorkout = true
                 ForgeLogChoice.Weight -> more.push(MoreRoute.Dest(MoreDest.Weight))
                 ForgeLogChoice.Status -> settingStatus = true
                 ForgeLogChoice.Journal -> more.push(MoreRoute.Dest(MoreDest.Journal))
@@ -378,7 +384,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 TodaySection.ENERGY -> if (shown == today) TodayEnergy()
                 // The sections ryanbr's Today drew and Forge Today had dropped (E-3f), as `LiquidTodayView` shows them.
                 TodaySection.TRAINING_LOAD -> if (shown == today) TodayTrainingLoadForge { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) }
-                TodaySection.WORKOUTS -> TodayWorkoutsForge(viewModel)
+                TodaySection.WORKOUTS -> TodayWorkoutsForge(viewModel, onOpenAll = { more.push(MoreRoute.Dest(MoreDest.Workouts)) })
                 TodaySection.RECOVERY_VITALS -> TodayRecoveryVitalsForge(viewModel) { more.push(MoreRoute.Dest(MoreDest.Health)) }
                 // Each card opens ITS figure's page, as the classic dashboard does: the shell used to throw
                 // the card's key away and push Health for every one of them (#40). A card the core keeps no
@@ -407,7 +413,12 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
     var drag by remember { mutableStateOf(0f) }
     // iOS's `forgeSurfaceOpacity`: Today's tiles and notes follow their own "Transparency on Today" setting.
     val todaySurface = TodaySurfacePrefs.percent(context) / 100f
+    val scrollState = rememberScrollState()
+    val topScope = rememberCoroutineScope()
+    // The three scores for the bar that stays when the rings have scrolled away (iOS `pinnedBar`).
+    var pinnedScores by remember { mutableStateOf<List<Double?>?>(null) }
     androidx.compose.runtime.CompositionLocalProvider(LocalTodaySurface provides if (ForgeDesign.preview) todaySurface else null) {
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize()
             // Swipe sideways for another day, as on iOS; screen readers get the same as two actions.
@@ -431,21 +442,23 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     },
                 )
             }
-            .verticalScroll(rememberScrollState()).padding(padding)
+            .verticalScroll(scrollState).padding(padding)
             .padding(horizontal = ForgeMetrics.screenPadding),
         verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap),
     ) {
         val style = remember(layoutRevision) { DashboardStylePrefs.style(context) }
+        var timelineRequest by remember { mutableStateOf(0) }
+        val timelineAnchor = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
         if (ForgeDesign.preview) {
             // The new design's Today, as iOS's `ForgeTodayView`: the header, the rings, a detected activity and the
             // morning's suggestion, the widgets, then the day as a time rail. One Today, whatever the dashboard style.
             NewDesignHeader(shown, isToday = shown == today, backfilling = viewModel.live.collectAsState().value.backfilling,
                             onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }, onQuickActions = { logOpen = true },
-                            onWorkout = { if (viewModel.activeWorkout.value != null) liveWorkout = true else startWorkout = true },
-                            workoutRunning = viewModel.activeWorkout.collectAsState().value != null,
-                            onCustomize = { editingWidgets = true }, viewModel = viewModel,
+                            viewModel = viewModel,
                             onBattery = { openMore?.invoke() ?: selectTab(ForgeTab.More) },
-                            unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true })
+                            unreadUpdates = unreadUpdates, onUpdates = { updatesOpen = true },
+                            onDate = if (shown == today) ({ timelineRequest += 1; scope.launch { timelineAnchor.bringIntoView() } }) else null)
             // The running-import banner moved to `ForgePullToRefresh`, which wraps all four tabs a source
             // feeds: it used to hang on Today alone, and the page an import was started from is not the
             // page the wearer waits on.
@@ -514,10 +527,22 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 d.copy(charge = scores?.charge ?: d.charge, rest = scores?.rest ?: d.rest,
                        effort = scores?.effort ?: d.effort)
             }
+            androidx.compose.runtime.SideEffect { pinnedScores = listOf(heroDay.charge, heroDay.effort, heroDay.rest) }
             Hero(heroDay, width, onHold = { editingWidgets = true }, viewModel = viewModel,
                  // The rings keep more room under them than an ordinary section break, as on iOS, so the
                  // chamber reads as the page's head rather than as the first of a list.
                  modifier = Modifier.padding(bottom = ForgeMetrics.heroGap - ForgeMetrics.sectionGap))
+            // Under the rings, only when Charge is carried from an earlier night: whose night it is, as iOS's `dayAnswer`.
+            scores?.chargeCarriedDay?.let { day ->
+                val stamp = runCatching { LocalDate.parse(day).format(DateTimeFormatter.ofPattern(
+                    DateFormat.getBestDateTimePattern(Locale.getDefault(), "dMMM"), Locale.getDefault())) }.getOrDefault(day)
+                // A night older than the freshness cap reads "Latest sleep", never "Last night" (the shared carry rule).
+                val words = if (com.noop.ui.isCarryStale(day)) stringResource(R.string.score_state_title_latest_sleep, stamp)
+                            else stringResource(R.string.forge_last_night) + " · " + stamp
+                Text(stringResource(R.string.trends_charge) + " · " + words,
+                     style = Forge.type.caption, color = Forge.sceneInk.secondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp))
+            }
             if (shown == today) ForgeActivityPrompt()
             // One card for today under the rings, as iOS's `todayCard` (owner 2026-11-28): the advice and why, the week
             // against the goal, the suggestion waiting for an answer and every hint, open.
@@ -536,7 +561,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             val showsTimeline by TodayWidgets.showsTimeline.collectAsState()
             val belowTimeline by TodayWidgets.belowTimeline.collectAsState()
             val timelineFirst = showsTimeline != false && belowTimeline == true && !editingWidgets
-            if (shown == today && timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) })
+            if (shown == today && timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
+                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                                   onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
             ForgeTodayWidgetArea(model, viewModel, width, editing = editingWidgets, onEditing = { editingWidgets = it },
                                  onOpenTrainingLoad = { more.push(MoreRoute.Dest(MoreDest.TrainingLoad)) },
                                  onOpenWeight = { more.push(MoreRoute.Dest(MoreDest.Weight)) },
@@ -549,8 +576,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                                  onOpenTrends = { ForgeDesign.openTrends = true; selectTab(ForgeTab.Health) },
                                  onOpenHydration = { more.push(MoreRoute.Dest(MoreDest.Hydration)) },
                                  onOpenAgeLess = { more.push(MoreRoute.Dest(MoreDest.AgeLess)) },
-                                 onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) })
-            if (shown == today && showsTimeline != false && !timelineFirst) ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) })
+                                 onOpenFood = { more.push(MoreRoute.Dest(MoreDest.Food)) },
+                                 onOpenDest = { more.push(MoreRoute.Dest(it)) })
+            if (shown == today && showsTimeline != false && !timelineFirst) Box(Modifier.bringIntoViewRequester(timelineAnchor)) {
+                ForgeTodayTimeline(viewModel, onSleep = { selectTab(ForgeTab.Sleep) },
+                                   onOpen = { more.push(MoreRoute.Dest(it)) }, openRequest = timelineRequest) }
         } else if (style != "liquid") {
             // The Trends and Overview styles (Settings › Dashboard) draw their own header and blocks.
             val live by viewModel.live.collectAsState()
@@ -587,6 +617,33 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
+    if (ForgeDesign.preview) ForgePinnedScores(pinnedScores, visible = scrollState.value > 900,
+                                               onTop = { topScope.launch { scrollState.animateScrollTo(0) } })
+    }
+    }
+}
+
+/**
+ * The three scores in one glass bar while the rings are scrolled away, as iOS's `pinnedBar`; a tap returns to the top.
+ */
+@Composable
+private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean, onTop: () -> Unit) {
+    if (!visible || scores == null) return
+    val colors = Forge.colors
+    val names = listOf(R.string.trends_charge, R.string.trends_effort, R.string.trends_rest)
+    val tints = listOf(colors.charge, colors.effort, colors.rest)
+    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp)
+            .background(colors.surface.copy(alpha = 0.98f), CircleShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        scores.forEachIndexed { i, v ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(8.dp).background(tints[i], CircleShape))
+                Text(v?.let { it.roundToInt().toString() } ?: "–", style = Forge.type.bodyNumber, color = colors.text)
+                Text(stringResource(names[i]), style = Forge.type.footnote, color = colors.textSecondary)
+            }
+        }
     }
 }
 
@@ -597,9 +654,9 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
  */
 @Composable
 private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Boolean, onProfile: () -> Unit,
-                            onQuickActions: () -> Unit, onWorkout: () -> Unit, workoutRunning: Boolean, onCustomize: () -> Unit,
+                            onQuickActions: () -> Unit,
                             viewModel: AppViewModel, onBattery: () -> Unit, unreadUpdates: Int = 0,
-                            onUpdates: () -> Unit = {}) {
+                            onUpdates: () -> Unit = {}, onDate: (() -> Unit)? = null) {
     val locale = Locale.getDefault()
     val sceneShadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null
     Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
@@ -611,23 +668,24 @@ private fun NewDesignHeader(date: LocalDate, isToday: Boolean, backfilling: Bool
                      style = Forge.type.title2.copy(fontWeight = FontWeight.Bold, shadow = sceneShadow), color = Forge.sceneInk.text,
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // As iOS's `addMenu`: start (or return to) a workout, add an entry, customise Today behind one plus. The
-            // coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
+            // As iOS's `addMenu`: the plus opens the Add entry sheet at once (owner 2026-12-06), whose first entry starts
+            // a workout. The coach sits between the strap and the plus, as iOS's `ForgeCoachButton` (owner, 2026-11-21).
             TodayHeaderButtons(onProfile, onQuickActions, viewModel = viewModel, onBattery = onBattery,
                                coach = { ForgeHeaderCoachButton("today", date.toString()) },
-                               bell = { ForgeHeaderBellButton(unreadUpdates, onUpdates) }) { close ->
-                ForgeMenuItem(stringResource(if (workoutRunning) R.string.forge_log_back_to_workout else R.string.forge_qa_start_workout),
-                              Icons.AutoMirrored.Rounded.DirectionsRun) { close(); onWorkout() }
-                ForgeMenuItem(stringResource(R.string.forge_log_add_entry), Icons.Rounded.EditNote) { close(); onQuickActions() }
-                HorizontalDivider(color = Forge.colors.divider)
-                ForgeMenuItem(stringResource(R.string.forge_lay_customize_today), Icons.Rounded.GridView) { close(); onCustomize() }
-            }
+                               bell = { ForgeHeaderBellButton(unreadUpdates, onUpdates) },
+                               quickLabelRes = R.string.forge_log_add_entry)
         }
         // The date with the wearer's status on its own line under the title row: beside the header's buttons the
         // chip was cut to "Ak" on a phone (design review 2026-11-28).
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
-                 style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
+            // The date leads to the day's timeline (iOS `onDate`), a chevron says so.
+            Row(Modifier.then(if (onDate != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onDate) else Modifier),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, WEEKDAY_DAY_MONTH_SKELETON), locale)),
+                     style = Forge.type.subhead.copy(shadow = sceneShadow), color = Forge.sceneInk.secondary, maxLines = 1)
+                if (onDate != null) Icon(androidx.compose.material.icons.Icons.Rounded.KeyboardArrowDown, contentDescription = null,
+                                         tint = Forge.sceneInk.secondary, modifier = Modifier.size(18.dp))
+            }
             if (isToday) ForgeStatusChip()
         }
         ForgeSyncLine(backfilling)
@@ -898,20 +956,10 @@ internal fun TodayEnergy(compact: TileSize? = null) {
         val restingTint = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
         val activeTint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
         ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_ew_energy), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = Forge.colors.text, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
-            }
+            ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (s.total == null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(32.dp).background(activeTint.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = activeTint, modifier = Modifier.size(16.dp))
-                    }
-                    Spacer(Modifier.width(ForgeMetrics.space3))
-                    Text(stringResource(R.string.forge_ew_nothing), style = Forge.type.caption, color = Forge.colors.textSecondary)
-                }
+                ForgeTileEmpty(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_ew_nothing), activeTint)
             } else {
                 Text(stringResource(R.string.forge_ed_kcal, kcal(s.total)), style = Forge.type.title1, color = Forge.colors.text)
                 Spacer(Modifier.height(ForgeMetrics.space2))
@@ -968,7 +1016,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
 
 /** Today's goals card, read from the shared core; it opens the goals page over the tabs. */
 @Composable
-internal fun TodayGoals() {
+internal fun TodayGoals(forge: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var output by remember { mutableStateOf<CoreGoals.Output?>(null) }
@@ -990,7 +1038,7 @@ internal fun TodayGoals() {
             withContext(Dispatchers.IO) { CoreGoals.toggleAction(action.actionId, action.day) }
             revision++
         }
-    }, onOpenGoal = { openGoal = it })
+    }, onOpenGoal = { openGoal = it }, forge = forge)
     openGoal?.let { start ->
         ForgeOverlayPage(onDismiss = { openGoal = null; revision++ }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeGoalsPage(onBack = { openGoal = null; revision++ }, initialPage = start) }

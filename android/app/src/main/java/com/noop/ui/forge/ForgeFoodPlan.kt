@@ -199,12 +199,28 @@ private fun holdText(hold: String): String = stringResource(when (hold) {
 })
 
 private fun pct(v: Double): String = NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 2 }.format(v) + " %"
-@Composable
-private fun kg(v: Double): String {
-    val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
+/**
+ * A body weight stored in kilograms, in the wearer's unit from Settings › Units, as iOS `DietText.weight`. The diet
+ * pages printed kilograms whatever the unit setting said, so an Imperial wearer was asked for a goal in kg.
+ */
+internal fun dietWeight(kg: Double, system: com.noop.ui.UnitSystem): String {
+    val shown = if (system == com.noop.ui.UnitSystem.IMPERIAL) com.noop.ui.UnitFormatter.kgToPounds(kg) else kg
+    // Rounded first, so a trend of -0.04 reads "0 kg" rather than "-0 kg".
+    val rounded = (shown * 10).roundToInt() / 10.0
     return NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 1 }
-        .format(com.noop.ui.UnitFormatter.mass(v, units)) + " " + com.noop.ui.UnitFormatter.massUnit(units)
+        .format(if (rounded == 0.0) 0.0 else rounded) + " " + com.noop.ui.UnitFormatter.massUnit(system)
 }
+
+/** A goal weight as the planner picks it, kept in kilograms: whole pounds under Imperial, half kilograms otherwise. */
+internal fun dietSnappedGoalKg(kg: Double, system: com.noop.ui.UnitSystem): Double =
+    if (system == com.noop.ui.UnitSystem.IMPERIAL) {
+        com.noop.ui.UnitFormatter.kgToPounds(kg).roundToInt() / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM
+    } else {
+        (kg * 2).roundToInt() / 2.0
+    }
+
+@Composable
+private fun kg(v: Double): String = dietWeight(v, com.noop.ui.UnitPrefs.system(LocalContext.current))
 
 @Composable
 private fun EffortDots(effort: Int) {
@@ -358,6 +374,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
     val blocked = step == 7 && draft.goal == "recomp" && (draft.trainingWeekdays.orEmpty().size < 2) && training.plannedThisWeek.size < 2
     BackHandler { back() }
     val steps = 10
+    val unitSystem = com.noop.ui.UnitPrefs.system(context)
     val r = resolved
     Column(Modifier.fillMaxWidth()) {
         SettingsColumn {
@@ -415,14 +432,14 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Pill(stringResource(R.string.diet_no_goal_weight), draft.goalWeightKg == null, Modifier.weight(1f)) { draft = draft.copy(goalWeightKg = null) }
                                 Pill(stringResource(R.string.diet_set_goal_weight), draft.goalWeightKg != null, Modifier.weight(1f)) {
-                                    if (draft.goalWeightKg == null) draft = draft.copy(goalWeightKg = ((person.weightKg * if (draft.goal == "lose") 0.9 else 1.05) * 2).roundToInt() / 2.0)
+                                    if (draft.goalWeightKg == null) draft = draft.copy(goalWeightKg = dietSnappedGoalKg(person.weightKg * (if (draft.goal == "lose") 0.9 else 1.05), unitSystem))
                                 }
                             }
                             draft.goalWeightKg?.let { g ->
                                 val range = if (draft.goal == "gain") person.weightKg.toFloat()..(person.weightKg * 1.25).toFloat()
                                             else (person.weightKg * 0.6).toFloat()..person.weightKg.toFloat()
                                 Text(kg(g), style = Forge.type.heroNumber, color = colors.text)
-                                Slider(g.toFloat().coerceIn(range), { draft = draft.copy(goalWeightKg = (it * 2).roundToInt() / 2.0) }, valueRange = range,
+                                Slider(g.toFloat().coerceIn(range), { draft = draft.copy(goalWeightKg = dietSnappedGoalKg(it.toDouble(), unitSystem)) }, valueRange = range,
                                        colors = SliderDefaults.colors(thumbColor = colors.food, activeTrackColor = colors.food))
                             }
                         }
@@ -500,8 +517,12 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                         }
                         if (draft.steering == "manual") Dial(stringResource(R.string.diet_dial_kcal), (draft.fixedKcal ?: r?.averageKcal ?: 2000.0), 1200f..6000f,
                             { "${kcalText(it)} kcal" }) { draft = draft.copy(fixedKcal = (it / 25).roundToInt() * 25.0) }
-                        Dial(stringResource(R.string.diet_dial_protein), draft.proteinPerKg ?: ((r?.proteinG ?: 0.0) / maxOf(1.0, person.weightKg)).coerceIn(1.2, 2.4),
-                             1.2f..2.4f, { String.format(Locale.getDefault(), "%.1f g", it) }) { draft = draft.copy(proteinPerKg = (it * 10).roundToInt() / 10.0) }
+                        // Stored per kilogram; under Imperial it reads per pound (1.6 g per kg is about 0.73 g per lb), as on iOS.
+                        val perLb = unitSystem == com.noop.ui.UnitSystem.IMPERIAL
+                        Dial(stringResource(if (perLb) R.string.diet_dial_protein_lb else R.string.diet_dial_protein),
+                             draft.proteinPerKg ?: ((r?.proteinG ?: 0.0) / maxOf(1.0, person.weightKg)).coerceIn(1.2, 2.4), 1.2f..2.4f,
+                             { if (perLb) String.format(Locale.getDefault(), "%.2f g", it / com.noop.ui.UnitFormatter.POUNDS_PER_KILOGRAM)
+                               else String.format(Locale.getDefault(), "%.1f g", it) }) { draft = draft.copy(proteinPerKg = (it * 10).roundToInt() / 10.0) }
                         if (draft.form != "lowCarb" && draft.form != "keto") Dial(stringResource(R.string.diet_dial_carbs), draft.carbShareOfRest ?: 0.55, 0.2f..0.8f,
                             { pct(it * 100) }) { draft = draft.copy(carbShareOfRest = (it * 20).roundToInt() / 20.0) }
                     }

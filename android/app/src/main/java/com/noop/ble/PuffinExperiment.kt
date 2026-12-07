@@ -79,9 +79,10 @@ class PuffinExperiment(
         get() = prefs.getBoolean(KEY_ECG_RAW_DATA, false)
         set(v) = prefs.edit().putBoolean(KEY_ECG_RAW_DATA, v).apply()
 
-    /** Whether the MG ECG probe may send its three session toggles. Twin of Apple's `ecgEnabled`. */
+    /** Whether the MG ECG reading may send its three session toggles. On by default since 2026-12-06,
+     *  like Apple's `ecgEnabled`; still gated on a positively identified MG and started by the wearer. */
     var ecgEnabled: Boolean
-        get() = prefs.getBoolean(KEY_ECG, false)
+        get() = prefs.getBoolean(KEY_ECG, true)
         set(v) = prefs.edit().putBoolean(KEY_ECG, v).apply()
 
     /** Phase-engine compatibility for legacy Kotlin call sites. Shared-core detection uses
@@ -296,7 +297,8 @@ class PuffinExperiment(
      */
     fun resetFiveMGGatedProbes() {
         val editor = prefs.edit()
-        FIVE_MG_GATED_KEYS.forEach { editor.putBoolean(it, false) }
+        // The ECG switch returns to its default (on): it sends nothing unless the strap is an MG.
+        FIVE_MG_GATED_KEYS.forEach { if (it == KEY_ECG) editor.remove(it) else editor.putBoolean(it, false) }
         editor.apply()
     }
 

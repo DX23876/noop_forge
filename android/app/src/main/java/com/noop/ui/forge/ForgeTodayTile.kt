@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.noop.core.CoreTile
 import com.noop.R
 import com.noop.ui.KeyMetric
@@ -60,11 +61,15 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                              */
                             sparkHeightOverride: androidx.compose.ui.unit.Dp? = null) {
     val colors = Forge.colors
+    // iOS `largeFigure`: without its line the figure sits at the foot of the tile, set larger.
+    val figureOnly = LocalNumbersOnly.current && below == null
     val sparkHeight = sparkHeightOverride ?: if (dense) 22.dp else 28.dp
     Box(modifier.heightIn(min = ForgeTokens.NoopMetrics.tileHeight.dp)) {
-        ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = if (dense) 12.dp else 14.dp, vertical = if (dense) 11.dp else 12.dp),
-                   verticalArrangement = Arrangement.spacedBy(if (dense) 5.dp else 6.dp)) {
+        ForgeCard(Modifier.fillMaxWidth().fillMaxHeight(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp, wash = tint) {
+            Column(Modifier.fillMaxWidth().then(if (figureOnly) Modifier.fillMaxHeight() else Modifier)
+                       .padding(horizontal = if (dense) 12.dp else 14.dp, vertical = if (dense) 11.dp else 12.dp),
+                   verticalArrangement = if (figureOnly) Arrangement.spacedBy(if (dense) 5.dp else 6.dp, Alignment.Top)
+                                         else Arrangement.spacedBy(if (dense) 5.dp else 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(if (dense) 26.dp else 30.dp).background(tint.copy(alpha = 0.13f), CircleShape),
                         contentAlignment = Alignment.Center) {
@@ -74,8 +79,10 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                     ShrinkText(label, (if (dense) Forge.type.caption else Forge.type.footnote).copy(fontWeight = FontWeight.SemiBold),
                                colors.textSecondary, minScale = 0.72f, modifier = Modifier.weight(1f))
                 }
+                if (figureOnly) Spacer(Modifier.weight(1f))
                 Row(verticalAlignment = Alignment.Bottom) {
-                    val number = Forge.type.bodyNumber.copy(fontSize = if (dense) Forge.type.title2.fontSize else Forge.type.title1.fontSize,
+                    val number = Forge.type.bodyNumber.copy(fontSize = if (figureOnly) (if (dense) 32.sp else 40.sp)
+                                                                      else if (dense) Forge.type.title2.fontSize else Forge.type.title1.fontSize,
                                                             fontWeight = FontWeight.Medium, color = colors.text)
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
                         // An empty tile keeps the figure's line, so it stays as tall as its neighbours.
@@ -97,6 +104,7 @@ internal fun ForgeTodayTile(icon: ImageVector, tint: Color, label: String, value
                     ShrinkText(line, Forge.type.footnote, colors.textSecondary, 0.7f, Modifier.fillMaxWidth())
                 }
                 if (below != null) below()
+                else if (figureOnly) Unit
                 else if (trend != null && trend.size > 1) KeyTileSpark(trend, tint, sparkHeight)
                 else if (trend != null) Spacer(Modifier.height(sparkHeight))
             }

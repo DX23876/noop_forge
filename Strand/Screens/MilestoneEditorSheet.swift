@@ -11,7 +11,8 @@ import StrandDesign
 /// and rewriting it would make the route a worse record than a plain list.
 struct MilestoneEditorSheet: View {
     let edit: JourneyView.MilestoneEdit
-    let unit: String
+    /// The goal's kind, so a weight waypoint is shown and typed in the wearer's unit and stored in kilograms.
+    let kind: CoachGoal.Kind?
     var onChange: () -> Void
 
     @ObservedObject private var goalStore = CoachGoalStore.shared
@@ -19,11 +20,11 @@ struct MilestoneEditorSheet: View {
     @State private var value: Double
     @State private var expectedDate: Date
 
-    init(edit: JourneyView.MilestoneEdit, unit: String, onChange: @escaping () -> Void) {
+    init(edit: JourneyView.MilestoneEdit, kind: CoachGoal.Kind?, onChange: @escaping () -> Void) {
         self.edit = edit
-        self.unit = unit
+        self.kind = kind
         self.onChange = onChange
-        _value = State(initialValue: edit.milestone.value)
+        _value = State(initialValue: kind?.shown(edit.milestone.value) ?? edit.milestone.value)
         _expectedDate = State(initialValue: edit.milestone.expectedDate)
     }
 
@@ -49,7 +50,7 @@ struct MilestoneEditorSheet: View {
                                 .keyboardType(.decimalPad)
                                 #endif
                                 .frame(maxWidth: 120)
-                            Text(unit).foregroundStyle(StrandPalette.textTertiary)
+                            Text(kind?.shownUnit ?? "").foregroundStyle(StrandPalette.textTertiary)
                         }
                         DatePicker("Expected", selection: $expectedDate, displayedComponents: .date)
                     }
@@ -75,7 +76,8 @@ struct MilestoneEditorSheet: View {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Save") {
                             goalStore.updateMilestone(goalId: edit.goalId, milestoneId: edit.milestone.id,
-                                                      value: value, expectedDate: expectedDate)
+                                                      value: kind?.stored(fromShown: value) ?? value,
+                                                      expectedDate: expectedDate)
                             onChange()
                             dismiss()
                         }

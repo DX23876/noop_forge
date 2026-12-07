@@ -1454,6 +1454,28 @@ class WhoopBleClient(
             stallMs: Long = REALTIME_HR_STALL_MS,
         ): Boolean = wantsRealtime && realtimeArmed && !reArmedSinceHr && hrSilentMs > stallMs
 
+        /**
+         * Whether to send the 5/MG realtime toggle again because a Live screen is open and no heart rate has
+         * come for [LIVE_SCREEN_TOGGLE_SILENCE_MS], counted from the later of the screen's arm, the last
+         * value and the last re-send. Twin of the Swift `LiveHeartRateResubscribe.shouldResendToggle`: the
+         * #1865 rule below waits five minutes and tries once, which leaves an open Live screen empty.
+         */
+        fun shouldResendToggleForScreen(
+            nowMs: Long,
+            screenWants: Boolean,
+            armedAtMs: Long,
+            lastValueAtMs: Long,
+            lastResentAtMs: Long,
+            silenceMs: Long = LIVE_SCREEN_TOGGLE_SILENCE_MS,
+        ): Boolean {
+            if (!screenWants || armedAtMs <= 0L) return false
+            val quietSince = maxOf(armedAtMs, lastValueAtMs, lastResentAtMs)
+            return nowMs - quietSince > silenceMs
+        }
+
+        /** iOS's `toggleSilenceSeconds`: how long an open Live screen waits in silence before asking again. */
+        const val LIVE_SCREEN_TOGGLE_SILENCE_MS = 45_000L
+
         fun shouldReArmRealtimeAfterDrop(droppedCmd: CommandNumber?): Boolean =
             droppedCmd == CommandNumber.TOGGLE_REALTIME_HR
 
@@ -3960,6 +3982,10 @@ class WhoopBleClient(
     /** #1865: one re-arm per stall episode, cleared when live HR resumes. Same shape as
      *  [resubscribedSinceData] — recovering costs one write, repeating it every tick would not. */
     @Volatile private var realtimeReArmedSinceHr = false
+    /** When a Live screen last asked for realtime HR, and when the toggle was last re-sent for it
+     *  ([shouldResendToggleForScreen]). 0 = never. */
+    @Volatile private var screenRealtimeArmedAtMs = 0L
+    @Volatile private var screenToggleResentAtMs = 0L
     /** True once we've re-subscribed during the CURRENT quiet episode, so the keep-alive re-subscribes
      *  at most once between data arrivals instead of flooding descriptor writes every 30s tick (#77).
      *  Reset to false in [onInbound] when fresh data lands. */
@@ -10088,6 +10114,20 @@ class WhoopBleClient(
                     // nothing, and the 0x2A37 profile legitimately lulls at rest (why #1414 widened the bounce
                     // fuse to 10 min), so the threshold sits well past a normal lull. One re-arm per stall
                     // episode, cleared when a sample lands.
+                    val nowMs = System.currentTimeMillis()
+                    if (realtimeArmed && shouldResendToggleForScreen(
+                            nowMs = nowMs,
+                            screenWants = screenWantsRealtime,
+                            armedAtMs = screenRealtimeArmedAtMs,
+                            lastValueAtMs = lastLiveHrAtMs,
+                            lastResentAtMs = screenToggleResentAtMs,
+                        )
+                    ) {
+                        screenToggleResentAtMs = nowMs
+                        log("WHOOP 5/MG: no heart rate ${LIVE_SCREEN_TOGGLE_SILENCE_MS / 1000} s after the realtime " +
+                            "toggle while a live screen waits; sending TOGGLE_REALTIME_HR again")
+                        send(CommandNumber.TOGGLE_REALTIME_HR, byteArrayOf(1))
+                    }
                     val hrSilentMs = System.currentTimeMillis() - lastLiveHrAtMs
                     if (shouldReArmLapsedRealtime(
                             wantsRealtime = wantsRealtime,
@@ -10143,6 +10183,7 @@ class WhoopBleClient(
      */
     fun startRealtime() {
         screenWantsRealtime = true
+        screenRealtimeArmedAtMs = System.currentTimeMillis()
         reconcileRealtime()
     }
 
@@ -12477,6 +12518,7 @@ class WhoopBleClient(
         // above (a caught-up session banks no rows but can still have decoded records), and silent when
         // nothing carried the field — a WHOOP 4.0 never does. Twin of the macOS exitBackfilling hook.
         backfiller.sessionDynAccel.logLine(DYN_ACCEL_STILL_THRESHOLD_G)?.let { log(it) }
+        backfiller.sessionWhoop4Tail.logLine()?.let { log(it) }
 
         // Connection test mode: the offload OUTCOME the readout's lastOffloadResult id binds. Gated
         // zero-cost (the CONNECTION bool is read before any string is built). Diagnostic only - it reads

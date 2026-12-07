@@ -404,7 +404,7 @@ internal fun KeyTileSpark(values: List<Double>, tint: Color, height: androidx.co
         fun at(i: Int, v: Double) = androidx.compose.ui.geometry.Offset(pad + i * step, pad + h - ((v - lo) / span).toFloat() * h)
         val path = Path()
         values.forEachIndexed { i, v -> val p = at(i, v); if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
-        drawPath(path, tint, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawPath(path, tint, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         drawCircle(tint, radius = 2.5.dp.toPx(), center = at(values.lastIndex, values.last()))
     }
 }

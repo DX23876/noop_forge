@@ -7,7 +7,7 @@
 //  Licensed under the MIT License.
 //
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import UIKit
 import SwiftUI
 

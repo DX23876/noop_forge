@@ -111,6 +111,8 @@ private data class MetricSpec(
     val decimals: Int = 0,
     val dailyPick: ((DailyMetric) -> Double?)? = null,
     val seriesKey: String? = null,
+    /** Read through the core as Today's tile reads it ([com.noop.core.CoreTile.history]), from whichever source holds it. */
+    val fromTile: Boolean = false,
     /** Source (deviceId) the [seriesKey] lives under when it is NOT the strap's own , e.g. the
      *  nutrition-csv import or the noop-mood check-in write under dedicated source ids (v2.2.0
      *  parity with the macOS MetricCatalog, whose descriptors carry key+source). */
@@ -252,6 +254,10 @@ private fun statOf(values: List<Double>): Stat {
 object ExploreLaunch {
     @Volatile var pendingKey: String? = null
 
+    /** Set beside [pendingKey] by a Today tile: the name the tile wears. Explore then reads the measure as the tile
+     *  does, so a measure its own source scan cannot see still opens on itself, never on the first measure. */
+    @Volatile var pendingTitle: String? = null
+
     /** A shared catalog key ("resp_rate", "sleep_total_min") as Explore names its built-in measures. */
     fun exploreKey(catalogKey: String): String = when (catalogKey) {
         "resp_rate" -> "resp"
@@ -310,7 +316,10 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     // The full picker: built-ins first, then any extra metricSeries keys not already covered.
     // Known import/check-in keys get their proper titles/units/categories (matching the macOS
     // MetricCatalog); anything else falls back to a prettified key under "Other".
-    val metrics = remember(extraKeys) {
+    val launchedKey = remember { ExploreLaunch.pendingKey?.also { ExploreLaunch.pendingKey = null } }
+    val launchedTitle = remember { ExploreLaunch.pendingTitle?.also { ExploreLaunch.pendingTitle = null } }
+    val massSystem = UnitPrefs.system(LocalContext.current)
+    val metrics = remember(extraKeys, massSystem) {
         val builtInKeys = builtInMetrics.map { it.key }.toSet()
         val extras = extraKeys
             .filter { (k, _) -> k !in builtInKeys }
@@ -329,14 +338,26 @@ fun TrendsExploreScreen(vm: AppViewModel) {
                     seriesSource = src,
                 )
             }
-        builtInMetrics + extras
+        val all = builtInMetrics + extras
+        if (launchedKey == null || launchedTitle == null) all
+        else {
+            val unit = com.noop.core.CoreTile.units[launchedKey].orEmpty()
+            val listed = all.firstOrNull { it.key == launchedKey } ?: knownSeriesMetrics[launchedKey]
+            val spec = MetricSpec(
+                key = launchedKey, title = launchedTitle,
+                unit = if (unit == "kg") UnitFormatter.massUnit(massSystem) else unit,
+                category = listed?.category ?: "Other", accent = listed?.accent ?: Palette.metricCyan,
+                higherIsBetter = listed?.higherIsBetter, decimals = listed?.decimals ?: 1, fromTile = true,
+            )
+            if (all.none { it.key == launchedKey }) all + spec else all.map { if (it.key == launchedKey) spec else it }
+        }
     }
 
     // Effort display scale (#268) , carried on the selected spec so the Effort column's value + unit
     // follow the toggle through every read-out (hero, footer stats, Y-axis). Display-only.
     val effortScale = UnitPrefs.effortScale(LocalContext.current)
 
-    var selectedKey by remember { mutableStateOf(ExploreLaunch.pendingKey?.also { ExploreLaunch.pendingKey = null } ?: builtInMetrics.first().key) }
+    var selectedKey by remember { mutableStateOf(launchedKey ?: builtInMetrics.first().key) }
     var range by remember { mutableStateOf(ExploreRange.Month) }
     val selected = (metrics.firstOrNull { it.key == selectedKey } ?: metrics.first())
         .copy(effortScale = effortScale)
@@ -353,7 +374,17 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     var loadedSeries by remember { mutableStateOf<List<SeriesPoint>>(emptyList()) }
     LaunchedEffect(selected.key, builtInDays) {
         val pick = selected.dailyPick
-        if (pick != null) {
+        if (selected.fromTile) {
+            loadedSeries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    com.noop.core.CoreTile.history(selected.key, from = "1970-01-01").let { h ->
+                        val mass = com.noop.core.CoreTile.units[selected.key] == "kg"
+                        h.days.zip(h.values) { d, v -> SeriesPoint(d, if (mass) UnitFormatter.mass(v, massSystem) else v) }
+                    }
+                }.getOrDefault(emptyList())
+            }
+            seriesKeyLoaded = selected.key
+        } else if (pick != null) {
             loadedSeries = builtInDays.mapNotNull { d ->
                 pick(d)?.takeIf { it.isFinite() }?.let { SeriesPoint(d.day, it) }
             }

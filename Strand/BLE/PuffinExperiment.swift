@@ -68,7 +68,7 @@ enum PuffinExperiment {
     static var ecgRawDataEnabled: Bool { UserDefaults.standard.bool(forKey: ecgRawDataKey) }
 
     /// Opt-in "SpO₂ strap estimate" display (#103, extended to Oura by queue 11a): surfaces a nightly
-    /// candidate SpO₂ mean in the Blood Oxygen tile/card, labelled "strap estimate (unverified)". The
+    /// candidate SpO₂ mean in the Blood Oxygen tile/card, labelled "from the strap". The
     /// transform is device-conditional (`IntelligenceEngine`):
     ///  - **WHOOP 5/MG**: the `spo2_candidate_82` V18Aux byte (70–100 range). An 8-night independent
     ///    validation tracked it at corr +0.99 against the WHOOP app, but two nights on the original #103
@@ -92,6 +92,22 @@ enum PuffinExperiment {
     /// never becomes `spo2Pct` and never feeds a score or a gate. The key is kept so older installs that
     /// stored a choice are simply overruled, not migrated.
     static var spo2CandidateDisplayEnabled: Bool { true }
+
+    /// Lab "Blood oxygen on a WHOOP 4.0 (unconfirmed)": lets the 4.0's `spo2_candidate_86` (#2945) reach the
+    /// Blood Oxygen tile. Default OFF: the byte is read from one community decode with three Apple Watch
+    /// comparisons. Its windows are logged on every offload either way; it is never written to Apple Health
+    /// or Health Connect and never feeds a score. Mirrors the Android `PuffinExperiment.KEY_WHOOP4_SPO2`.
+    static let whoop4Spo2CandidateKey = "noopWhoop4Spo2Candidate"
+
+    static var whoop4Spo2CandidateEnabled: Bool { UserDefaults.standard.bool(forKey: whoop4Spo2CandidateKey) }
+
+    /// The caption beside a shown SpO2 candidate, from ONE place: the 5.0 and MG measure it themselves, a
+    /// 4.0's value is unconfirmed. Every candidate caption reads this.
+    static var spo2CandidateCaption: String {
+        WhoopModel.persisted.deviceFamily == .whoop4
+            ? String(localized: "unconfirmed")
+            : String(localized: "from the strap")
+    }
 
     /// Opt-in "Personal daytime-stress baseline" (#463): score TODAY's intraday stress timeline against a
     /// PERSONAL cross-day rolling baseline (Oura-style `.baselineRelative`) instead of the day's own calm
@@ -295,10 +311,11 @@ enum PuffinExperiment {
 
     static var motionAwareWakeEnabled: Bool { UserDefaults.standard.bool(forKey: motionAwareWakeKey) }
 
-    /// Opt-in "WHOOP MG ECG (experimental)": unlock the gated, user-initiated ECG ("Labrador") probe that
-    /// asks an MG strap to start its ECG subsystem. Default OFF, and OFF is not merely the default — with
-    /// this key false the four ECG opcodes are dropped by the BLEManager allowlist, so no ECG byte can
-    /// reach a strap on a normal install. Additionally gated on a POSITIVELY identified MG
+    /// "WHOOP MG ECG": allow the user-initiated ECG ("Labrador") reading that asks an MG strap to start its
+    /// ECG subsystem. ON by default since 2026-12-06 (owner decision): a reading still needs the wearer to
+    /// confirm the intended-use notice once and to start every reading themself, and the page is titled
+    /// Beta. With the switch off the four ECG opcodes are dropped by the BLEManager allowlist, so no ECG
+    /// byte can reach a strap. Always additionally gated on a POSITIVELY identified MG
     /// (`Whoop5Variant.mg`): a plain 5.0 has no electrodes and a 4.0 has neither the hardware nor the
     /// transport. Every send is still user-initiated and confirmation-gated at the call site.
     ///
@@ -306,7 +323,7 @@ enum PuffinExperiment {
     /// diagnosis — see the probe's report text and DISCLAIMER.md.
     static let ecgKey = "noopWhoop5Ecg"
 
-    static var ecgEnabled: Bool { UserDefaults.standard.bool(forKey: ecgKey) }
+    static var ecgEnabled: Bool { UserDefaults.standard.object(forKey: ecgKey) as? Bool ?? true }
 
     /// Every 5/MG-only probe key, in ONE place — the twin of Kotlin's `FIVE_MG_GATED_KEYS`.
     ///
@@ -332,7 +349,10 @@ enum PuffinExperiment {
     /// The line is "does it SEND something to the strap" — model-agnostic analysis toggles (continuous
     /// HRV, experimental sleep V2, auto-detect workouts) are deliberately left alone. Mirrors the
     /// Android `PuffinExperiment.resetFiveMGGatedProbes`.
+    /// The ECG switch goes back to its default (on) instead of off: it sends nothing unless the strap is a
+    /// positively identified MG, so a family switch cannot make it reach the wrong hardware.
     static func resetFiveMGGatedProbes() {
-        for key in fiveMGGatedKeys { UserDefaults.standard.set(false, forKey: key) }
+        for key in fiveMGGatedKeys where key != ecgKey { UserDefaults.standard.set(false, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: ecgKey)
     }
 }

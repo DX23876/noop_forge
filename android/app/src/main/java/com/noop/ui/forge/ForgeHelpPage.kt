@@ -239,13 +239,21 @@ internal fun ForgeTourAndTip(coachOn: Boolean, revision: Int, onChanged: () -> U
     if (!showTip) return
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.Top) {
-            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            // iOS's `ForgeTipCard`: the bulb on a 30 pt rounded square in the accent, the figure in its on-accent colour.
+            Box(Modifier.size(30.dp).background(colors.accent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                 Text(t.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
                 Text(t.body, style = Forge.type.caption, color = colors.textSecondary)
                 if (t.target.isNotEmpty()) {
-                    Text(labels["showMe"].orEmpty(), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.accent, modifier = Modifier.clickable(role = Role.Button) { ForgeHelpRequest.target = t.target })
+                    Row(Modifier.clickable(role = Role.Button) { ForgeHelpRequest.target = t.target },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = colors.onAccent,
+                             modifier = Modifier.size(14.dp).background(colors.accent, androidx.compose.foundation.shape.CircleShape).padding(2.dp))
+                        Text(labels["showMe"].orEmpty(), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+                    }
                 }
             }
             Icon(Icons.Rounded.Close, contentDescription = labels["hideTip"], tint = colors.textTertiary,

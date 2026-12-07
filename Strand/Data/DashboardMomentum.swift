@@ -61,8 +61,10 @@ enum DashboardMomentum {
                         isToday: Bool,
                         steps: DailyStepsReading?,
                         stepGoal: Int,
-                        live: LiveInput) -> MomentumBuilder.Context {
+                        live: LiveInput,
+                        trainingGuidance: TrainingGuidanceReader.Snapshot? = nil) -> MomentumBuilder.Context {
         var c = MomentumBuilder.Context()
+        c.trainingGuidance = trainingGuidance
         c.displayDay = displayDay
         c.allDays = allDays
         c.hrvBaseline = hrvBaseline

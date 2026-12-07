@@ -112,6 +112,8 @@ data class StreamBatch(
      * a migration. Diag only (excluded from [isEmpty]). Byte-identical twin of Swift `Streams.dynAccel`.
      */
     val dynAccel: DynAccelDiag = DynAccelDiag(),
+    /** #2945 WHOOP 4.0 v24 tail candidates for the strap log. Diag only (excluded from [isEmpty]). */
+    val whoop4Tail: com.noop.protocol.Whoop4TailProbe = com.noop.protocol.Whoop4TailProbe(),
 ) {
     // [v18Aux] counts here, and it is load-bearing rather than cosmetic: `insert` early-returns on
     // `isEmpty`, so a batch carrying ONLY aux rows would silently bank nothing. Swift's `Streams.isEmpty`

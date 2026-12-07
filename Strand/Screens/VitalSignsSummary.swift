@@ -35,6 +35,10 @@ struct BodyVitalReading: Identifiable {
     /// knowing it runs high for you. Pure formatted data (a number and a unit), never a sentence.
     /// Defaulted so existing call sites keep compiling unchanged.
     var secondary: String? = nil
+    /// The newest stored value, formatted with its unit, when it lies past the carry window and `value` is
+    /// therefore nil. Never a headline: a screen may name it beside its date ("Last 55 ms · 28 Nov") so an
+    /// old night is not read as today's, which is why `value` stays nil.
+    var lastKnownText: String? = nil
 
     var id: String { key }
 
@@ -203,7 +207,7 @@ enum BodyVitalSigns {
 
         let respRow = latest(respPoints)
         // #103/queue-11a: fall back to the spo2_candidate mean when no calibrated spo2Pct exists. The
-        // candidate is labelled "strap estimate (unverified)" in the tile caption so it is never read as
+        // candidate is labelled "from the strap" in the tile caption so it is never read as
         // a calibrated blood-oxygen percentage.
         let spo2Row = latest(spo2Points) ?? latest(spo2CandidatePoints)
         let spo2IsCandidate = spo2Row != nil && latest(spo2Points) == nil
@@ -296,7 +300,7 @@ enum BodyVitalSigns {
                 return "\(n) \(SkinTempDisplay.unitSymbol(kind: .deviation, fahrenheit: fahrenheit))"
             }
 
-        return [
+        let rows: [BodyVitalReading] = [
             BodyVitalReading(
                 key: "resp",
                 label: String(localized: "Resp Rate"),
@@ -345,7 +349,7 @@ enum BodyVitalSigns {
                 // where Android resolves the selected day — so the ROW differs across platforms by design
                 // and the parity contract is the relationship between the two tiles, not the row.
                 missingCaption: spo2IsCandidate
-                    ? String(localized: "strap estimate (unverified)")
+                    ? PuffinExperiment.spo2CandidateCaption
                     : (PuffinExperiment.spo2CandidateDisplayEnabled && spo2Row == nil
                        ? String(localized: "toggle ON · no estimate yet")
                        : (spo2rawRow != nil
@@ -433,6 +437,17 @@ enum BodyVitalSigns {
                 secondary: skinSecondary
             ),
         ]
+        // A vital whose newest night lies past the carry window keeps that night's figure aside, so a screen can
+        // name it with its date instead of showing a bare dash. Skin temperature is left out: its stored series
+        // is the deviation, which is not the figure its tile leads with.
+        let storedByKey: [String: [VitalPoint]] = ["resp": respPoints, "spo2": spo2Points, "rhr": rhrPoints,
+                                                   "hrv": hrvPoints]
+        return rows.map { row in
+            guard row.value == nil, let last = storedByKey[row.key]?.last else { return row }
+            var row = row
+            row.lastKnownText = "\(row.format(last.value)) \(row.unit)"
+            return row
+        }
     }
 
     /// The newest day any resolved reading was sourced from — drives the section's "Latest" trailing label.

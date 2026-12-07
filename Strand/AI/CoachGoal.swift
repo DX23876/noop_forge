@@ -139,6 +139,22 @@ struct CoachGoal: Codable, Identifiable, Equatable {
             }
         }
 
+        /// The unit shown to the wearer: pounds for a weight goal under Imperial, otherwise `unit`. The stored
+        /// baseline, target and waypoints stay in `unit`; only what is shown and typed changes.
+        var shownUnit: String {
+            self == .weight ? UnitFormatter.massUnit(UnitPrefs.bodySystem) : unit
+        }
+
+        /// A stored value in the unit shown to the wearer (`shownUnit`).
+        func shown(_ value: Double) -> Double {
+            self == .weight ? UnitFormatter.massValue(value, system: UnitPrefs.bodySystem) : value
+        }
+
+        /// A value the wearer typed in `shownUnit`, back into the stored `unit`.
+        func stored(fromShown value: Double) -> Double {
+            self == .weight ? UnitFormatter.kilograms(fromMass: value, system: UnitPrefs.bodySystem) : value
+        }
+
         /// True when this kind carries a baseline/target pair worth doing arithmetic on — a progress
         /// fraction, a pace trend, a feasibility verdict and the safety gate all hang off this.
         ///
@@ -776,17 +792,21 @@ final class CoachGoalStore: ObservableObject {
             let goal = updated[index]
             var spec = GoalMeasureSpec(metric: template.metric)
             if template == .trainingWeekly {
+                // Only a weekly goal asking the same number of sessions: adopting one with another
+                // target put "Train four times a week" above a page that judged ten.
+                let sessions = max(1, (goal.target ?? 3).rounded())
                 let adoptable = periodStore.openGoals.first {
                     $0.metric == .workouts && $0.period == .week && $0.sportFilter.isEmpty
                         && $0.habitKey == nil && $0.oneOffPeriodStart == nil
                         && ($0.parentGoalId == nil || $0.parentGoalId == goal.id)
+                        && ($0.parentGoalId == goal.id || abs($0.target - sessions) < 0.5)
                 }
                 if let adoptable {
                     if adoptable.parentGoalId != goal.id { periodStore.link(adoptable.id, to: goal.id) }
                     spec.weeklyGoalId = adoptable.id
                 } else {
                     let weekly = PeriodGoal(metric: .workouts, period: .week,
-                                            target: max(1, (goal.target ?? 3).rounded()), parentGoalId: goal.id)
+                                            target: sessions, parentGoalId: goal.id)
                     guard periodStore.canAdd(weekly) == nil else { continue }
                     periodStore.commit(weekly, today: today)
                     spec.weeklyGoalId = weekly.id

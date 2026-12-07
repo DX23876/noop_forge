@@ -119,45 +119,7 @@ internal fun ForgeAdviceCard(guidance: CoreTrainingGuidance.Snapshot, showOffers
             // "How was yesterday?" (Q72), as iOS's `YesterdayCheckCard`: effort and soreness in one card, off in
             // Simple. The effort is the session's own rating; the words and the ratings come from the core.
             val ask = guidance.askRating
-            if (ask != null && guidance.askYesterday) {
-                val context = LocalContext.current
-                val scope = androidx.compose.runtime.rememberCoroutineScope()
-                val texts by androidx.compose.runtime.produceState<com.noop.core.CoreTrainingFlagship.Texts?>(null) {
-                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.noop.core.CoreTrainingFlagship.texts() }
-                }
-                var effort by remember(ask.sessionId) { mutableStateOf<String?>(null) }
-                texts?.let { t ->
-                    Text(t.yesterdayTitle, style = Forge.type.subhead, color = colors.text)
-                    guidance.yesterdayEffortText?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
-                    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        t.efforts.forEach { (key, label, rpe) ->
-                            ForgeCapsuleChip(label, prominent = effort == key) {
-                                effort = key
-                                scope.launch {
-                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                        com.noop.core.CoreTrainingSession.rate(ask.sessionId, rpe, false, dismissedTrainingWorkouts(context))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Text(t.sorenessQuestion, style = Forge.type.footnote, color = colors.textSecondary)
-                    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                        t.soreness.forEach { (key, label) ->
-                            ForgeCapsuleChip(label) {
-                                scope.launch {
-                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                        com.noop.core.CoreTrainingFlagship.answerSoreness(key)
-                                    }
-                                    com.noop.core.CoreShadow.noteDataChanged()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            if (ask != null && guidance.askYesterday) ForgeYesterdayCheckContent(ask, guidance.yesterdayEffortText)
         }
     }
 }

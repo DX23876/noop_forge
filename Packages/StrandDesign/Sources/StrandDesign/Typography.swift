@@ -38,9 +38,9 @@ public enum StrandFont {
     }
 
     /// SF Rounded at an arbitrary fixed size/weight — the house score numeral.
-    /// Without a weight the new design writes it semibold, the classic one bold.
+    /// Without a weight the new design writes large figures regular and small ones medium, the classic one bold.
     public static func rounded(_ size: CGFloat, weight: Font.Weight? = nil) -> Font {
-        roundedSystem(size, weight: weight ?? (NoopVisualStyle.skin == .forge ? .semibold : .bold)).monospacedDigit()
+        roundedSystem(size, weight: weight ?? (NoopVisualStyle.skin == .forge ? (size >= 28 ? .regular : .medium) : .bold)).monospacedDigit()
     }
 
     /// Native rounded title. Scales through the complete Dynamic Type curve.
@@ -49,8 +49,8 @@ public enum StrandFont {
 
     /// The one figure a detail screen exists for. A step above `title1` and monospaced, for the
     /// single number a screen is opened to read — not for headings, which `title1` still owns.
-    /// The new design sets it semibold: the one large figure on the page, large rather than heavy.
-    public static var heroNumber: Font { NoopVisualStyle.skin == .forge ? Font.system(.largeTitle, design: .rounded).weight(.semibold).monospacedDigit() : Font.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit() }
+    /// The new design sets it light: the one large number on the page, large rather than heavy.
+    public static var heroNumber: Font { NoopVisualStyle.skin == .forge ? Font.system(.largeTitle, design: .rounded).weight(.light).monospacedDigit() : Font.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit() }
 
     /// Native rounded secondary title. The new design sets section headings one step down, as Apple's
     /// apps do, so the one large figure in a card is the loudest thing under them.

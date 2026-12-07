@@ -147,7 +147,7 @@ extension AICoachEngine {
                                   at: 0)
                 if summary.volumeLoadKg > 0 {
                     detailRows.insert(.init(label: String(localized: "Volume"),
-                                            value: "\(HevyFormat.groupedKg(summary.volumeLoadKg)) kg"),
+                                            value: TrainingPreferences.formattedVolume(summary.volumeLoadKg)),
                                       at: 1)
                 }
                 if let rpe = summary.meanRpe {

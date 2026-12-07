@@ -470,7 +470,7 @@ entscheidet den Rat nie, außer der einen Sicherheitsregel. Keine Kotlin-Zwillin
 
 Beschlossen in einer Grilling-Sitzung am 2026-11-30 (66 Fragen, hier Q1 bis Q66 dieser Phase, nicht zu
 verwechseln mit §5 und §8). Grundlage waren Recherchen zu Lastmodellen, Kraft- und Laufprogrammen, Fitness-Scores,
-persönlichen Zusammenhängen, Psychologie, Zyklus und Konkurrenz (Aura, WHOOP, Garmin, Apple, Oura, Polar,
+persönlichen Zusammenhängen, Psychologie, Zyklus und Konkurrenz (WHOOP, Garmin, Apple, Oura, Polar,
 Strava, TrainingPeaks, Hevy, Fitbod, RP, Runna, COROS), dazu Bestandsaufnahmen im Code. Zitate stehen in den
 Unterabschnitten nur, wo sie eine Zahl tragen; vor jeder Anzeige in der App wird die Quelle erneut geprüft.
 

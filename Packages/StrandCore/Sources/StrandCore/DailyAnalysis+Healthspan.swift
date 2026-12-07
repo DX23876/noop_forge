@@ -161,8 +161,9 @@ extension DailyAnalysis {
         if !banked.isEmpty { _ = try await store.upsertMetricSeries(banked, deviceId: computedId) }
         let days = try await healthspanDays(store: store, strapId: strapId, computedId: computedId,
                                             from: readFrom, to: newestDay, tzOffset: tzOffset, steps: steps)
-        let appleVO2 = try await store.metricSeries(deviceId: MetricResolver.appleHealthSource, key: "vo2max",
-                                                    from: readFrom, to: newestDay).map { (day: $0.day, value: $0.value) }
+        // The phone's measured VO₂max from either namespace: Apple Health on iOS, Health Connect on Android.
+        let appleVO2 = try await PhoneHealthReads.vo2max(store: store, from: readFrom, to: newestDay)
+            .map { (day: $0.day, value: $0.value) }
         var weekly: [MetricPoint] = []
         var saturday = firstSaturday
         while saturday <= currentSaturday {

@@ -16,6 +16,8 @@ public enum CoreMomentum {
     public struct Message: Encodable {
         public var kind: String, tone: String, headline: String, detail: String, actionLine: String?
         public var progress: Double?, progressLabel: String?, progressChip: String?, deltaText: String?
+        /// `MomentumMessage.compactDelta`: the figure a one-line row shows, nil where the headline already says it.
+        public var compactDelta: String?
         public var actionTitle: String?, destination: String?
     }
 
@@ -44,8 +46,7 @@ public enum CoreMomentum {
         let baselines = ChargeBaselines.resolve(imported: await reader.unionDailyMetrics(from: chargeFrom, to: to),
                                                 own: await reader.unionComputedDailyMetrics(from: chargeFrom, to: to),
                                                 scoredDay: anchor, hrvEpoch: hrvEpoch, recoveryEpoch: recoveryEpoch)
-        let appleSteps = ((try? await reader.store.appleDaily(deviceId: MetricResolver.appleHealthSource,
-                                                              from: todayKey, to: todayKey)) ?? [])
+        let appleSteps = ((try? await PhoneHealthReads.daily(store: reader.store, from: todayKey, to: todayKey)) ?? [])
             .first { $0.day == todayKey }?.steps
 
         var c = MomentumBuilder.Context()
@@ -100,7 +101,7 @@ public enum CoreMomentum {
             return Output(messages: messages.map { m in
                 Message(kind: m.kind.rawValue, tone: m.tone.rawValue, headline: m.headline, detail: m.detail,
                         actionLine: m.actionLine, progress: m.progress?.fraction, progressLabel: m.progress?.label,
-                        progressChip: m.progress?.chipText, deltaText: m.deltaText, actionTitle: m.action?.title,
+                        progressChip: m.progress?.chipText, deltaText: m.deltaText, compactDelta: m.compactDelta, actionTitle: m.action?.title,
                         destination: m.action?.destination.rawValue)
             })
         }

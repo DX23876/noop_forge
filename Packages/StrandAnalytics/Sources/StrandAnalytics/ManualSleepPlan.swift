@@ -43,7 +43,8 @@ public enum ManualSleepPlan {
         let lastHour = (start: Int(now.timeIntervalSince1970) - 3600, end: Int(now.timeIntervalSince1970))
         guard !hasMainSleep,
               let bed = calendar.date(byAdding: .hour, value: -1, to: calendar.startOfDay(for: dayStart)),
-              let morning = calendar.date(byAdding: .hour, value: 7, to: calendar.startOfDay(for: dayStart))
+              // 07:00 on the clock: seven elapsed hours from midnight land an hour off on a clock-change day.
+              let morning = calendar.date(bySettingHour: 7, minute: 0, second: 0, of: calendar.startOfDay(for: dayStart))
         else { return lastHour }
         let wake = min(morning, now)
         guard wake.timeIntervalSince(bed) >= 2 * 3600 else { return lastHour }

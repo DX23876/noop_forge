@@ -248,7 +248,7 @@ private fun Pill(label: String, icon: ImageVector?, tint: Color, prominent: Bool
     }
 }
 
-/** The inbox rows: the last two weeks, open first, answered ones faded with Undo. Nothing while detection is off. */
+/** The inbox rows: the last two weeks' open ones that still wait for an answer. Nothing while detection is off. */
 @Composable
 internal fun ForgeActivityInboxSection() {
     val context = LocalContext.current
@@ -285,8 +285,18 @@ internal fun ForgeActivityInboxSection() {
                     }
                 }
                 when (item.state) {
-                    "open" -> Text(r.label("answer"), style = Forge.type.subhead, color = colors.effort,
-                                   modifier = Modifier.clickable(role = Role.Button) { adjusting = item })
+                    "open" -> {
+                        // One tap clears a span that was no training, without opening the dialog.
+                        Icon(Icons.Rounded.Close, contentDescription = r.label("notTraining"), tint = colors.textSecondary,
+                             modifier = Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button) {
+                                 scope.launch(Dispatchers.IO) {
+                                     CoreActivity.answer(item, "everyday", "inbox")
+                                     ActivitySuggestionState.reload(context)
+                                 }
+                             }.padding(13.dp))
+                        Text(r.label("answer"), style = Forge.type.subhead, color = colors.effort,
+                             modifier = Modifier.clickable(role = Role.Button) { adjusting = item })
+                    }
                     "logged" -> Unit
                     else -> Text(r.label("undo"), style = Forge.type.subhead, color = colors.effort,
                                  modifier = Modifier.clickable(role = Role.Button) {

@@ -22,8 +22,8 @@ struct LiftSessionEditSheet: View {
     @EnvironmentObject var repo: Repository
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
-    private var unitSystem: UnitSystem { (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system }
+    private var weightUnitSetting = TrainingWeightUnitSetting()
+    private var unitSystem: UnitSystem { weightUnitSetting.unit.system }
 
     /// Exercises in the order they were first performed, each with its rows in set order — and the same
     /// as the sheet opened, to tell whether anything changed.

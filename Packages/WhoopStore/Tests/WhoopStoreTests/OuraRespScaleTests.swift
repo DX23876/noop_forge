@@ -55,12 +55,13 @@ final class OuraRespScaleTests: XCTestCase {
 
     /// The instrumentation disposition's hard half: stored, shown, never scored. The stager reads this
     /// stream as a ~1 Hz raw ADC waveform and runs a peak detector over it, which a per-window rate is
-    /// not. A WHOOP's rows pass through untouched, so no existing night changes.
-    func testRingRespirationIsRefusedForScoringAndWhoopIsUntouched() {
+    /// not. Since AI-40 a WHOOP's rows are refused too: the 4.0 `@80` they came from is an optical
+    /// slot-control word, not breathing (#2945).
+    func testRespirationRowsNeverReachTheStager() {
         let rows = [RespSample(ts: 1_000, raw: 14_375, unit: OuraRespScale.unitTag),
                     RespSample(ts: 1_296, raw: 14_500, unit: OuraRespScale.unitTag)]
         XCTAssertTrue(OuraRespScale.forScoring(rows, deviceId: ring).isEmpty)
-        XCTAssertEqual(OuraRespScale.forScoring(rows, deviceId: strap), rows)
+        XCTAssertEqual(OuraRespScale.forScoring(rows, deviceId: strap), [])
         XCTAssertEqual(OuraRespScale.forScoring([], deviceId: ring), [])
     }
 }

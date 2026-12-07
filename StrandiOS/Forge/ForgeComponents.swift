@@ -171,6 +171,8 @@ struct ForgeMetricTile: View {
     var axisLabels: [String]? = nil
     /// Three to a row the tile carries no badge, so it need not keep the room for one.
     var minHeight: CGFloat = 132
+    /// A quiet line under the figure: which night it is from, or the last figure and its night under a dash.
+    var note: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -184,6 +186,10 @@ struct ForgeMetricTile: View {
                 if value != nil {
                     Text(unit).font(.system(.footnote, weight: .medium)).foregroundStyle(ForgeColor.secondary)
                 }
+            }
+            if let note {
+                Text(note).font(.system(.caption)).foregroundStyle(ForgeColor.tertiary)
+                    .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
             }
             if let bars, bars.contains(where: { $0 > 0 }) {
                 let top = max(bars.max() ?? 1, 1)
@@ -219,7 +225,7 @@ struct ForgeMetricTile: View {
             }
             if let badge { ForgeBadge(text: badge.text, tone: badge.tone) }
         }
-        .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: max(0, minHeight - 32), alignment: .topLeading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .accessibilityElement(children: .combine)
     }
@@ -247,17 +253,18 @@ extension ForgeTabHero where Accessory == EmptyView {
         self.init(overline: overline, headline: headline, accessory: { EmptyView() })
     }
 }
-/// Which way a factor moved a score, as the prototype writes it: "↑ raises", "↓ lowers", "– neutral".
+/// What a factor did to a score, said as what it means and not as a direction: a resting heart rate that fell and an
+/// HRV that rose both "help", so an arrow up or down would contradict one of them.
 struct ForgeDirection: View {
     let delta: Int
 
     var body: some View {
         let (icon, word, color): (String, String, Color) = delta > 0
-            ? ("arrow.up", String(localized: "raises"), ForgeColor.chargeInk)
-            : delta < 0 ? ("arrow.down", String(localized: "lowers"), ForgeColor.effortInk)
-                        : ("minus", String(localized: "neutral"), ForgeColor.secondary)
+            ? ("checkmark.circle.fill", String(localized: "helps"), ForgeColor.chargeInk)
+            : delta < 0 ? ("minus.circle.fill", String(localized: "holds back"), ForgeColor.effortInk)
+                        : ("circle", String(localized: "neutral"), ForgeColor.secondary)
         HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(.caption2, weight: .bold))
+            Image(systemName: icon).font(.system(.footnote, weight: .semibold))
             Text(word).font(.system(.footnote, weight: .semibold))
         }
         .foregroundStyle(color)
@@ -309,10 +316,12 @@ struct ForgeStageStrip: View {
     let awake: Double
 
     var body: some View {
-        let parts: [(Double, Color)] = [(deep, StrandPalette.sleepStageColor(.deep)),
-                                        (light, StrandPalette.sleepStageColor(.light)),
-                                        (rem, StrandPalette.sleepStageColor(.rem)),
-                                        (awake, StrandPalette.sleepStageColor(.awake))]
+        // Tones of Rest, deepest darkest, so the strip sits in the sand beside the page instead of a rainbow of
+        // four hues; the awake part is a quiet neutral.
+        let parts: [(Double, Color)] = [(deep, ForgeColor.rest),
+                                        (light, ForgeColor.rest.opacity(0.35)),
+                                        (rem, ForgeColor.rest.opacity(0.65)),
+                                        (awake, ForgeColor.tertiary)]
         let total = max(parts.map(\.0).reduce(0, +), 1)
         GeometryReader { geo in
             HStack(spacing: 2) {

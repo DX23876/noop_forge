@@ -58,6 +58,8 @@ object AndroidDiagnostics {
         add("Charging: ${chargingText(context)}")
         add("Permissions: ${permissionsText(context)}")
         add("Storage: ${runCatching { storageText(context) }.getOrDefault("unreadable")}")
+        // #91: what the cache trim last removed names the writer that fills the cache.
+        com.noop.storage.CacheJanitor.lastTrim(context)?.let { add("Cache trimmed: $it") }
     }
 
     /**

@@ -60,6 +60,13 @@ struct StrandiOSApp: App {
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
 
     init() {
+        // The scores' translated names, when the wearer chose them, before anything reads a string (`ScoreNaming`).
+        ScoreNamesBundle.installIfChosen()
+        #if os(iOS)
+        // The widgets read the switch from the App Group, so they name the scores as the app does.
+        UserDefaults(suiteName: WidgetSnapshot.suiteName)?.set(ScoreNaming.inAppLanguage(), forKey: ScoreNaming.inAppLanguageKey)
+        #endif
+
         // Foods from the German Nutrient Database in the app language, before anything reads the catalogue.
         FoodCatalog.nameLanguage = AppLanguage.activeLocale.language.languageCode?.identifier ?? "de"
 
@@ -327,6 +334,7 @@ struct StrandiOSApp: App {
                 .dashboardPresentationScope(model: model)
                 .environmentObject(model.profile)
                 .environmentObject(model.behavior)
+                .environmentObject(watch)
                 .environmentObject(model.intelligence)
                 .environmentObject(model.coach)
                 .environmentObject(health)
@@ -335,7 +343,7 @@ struct StrandiOSApp: App {
                 // v5 L3: the shared stress check-in nudge surface, so the Breathe screen's passive
                 // card observes the SAME instance the central detector (AppModel.evaluateStress) posts to.
                 .environment(\.stressNudgeCenter, model.stressNudgeCenter)
-                .preferredColorScheme(AppearanceMode.resolve(appearanceRaw).colorScheme)
+                .preferredColorScheme(forgeProfileRaw == NoopVisualStyle.ForgeColorProfile.ember.rawValue ? .light : AppearanceMode.resolve(appearanceRaw).colorScheme)
                 // Match SwiftUI format styles to the localization selected by the app's bundles. Language
                 // changes are process-wide on Apple and are applied after the documented reopen.
                 .environment(\.locale, AppLanguage.activeLocale)
@@ -409,11 +417,15 @@ struct StrandiOSApp: App {
                 // by the .active republish on return.
                 .onReceive(model.repo.$refreshSeq.dropFirst()) { _ in
                     guard scenePhase == .active else { return }
-                    Task { await WidgetSnapshot.publish(from: model) }
-                    // The watch rides the same active-only hook because the bridge now SELF-THROTTLES
-                    // (30-minute spacing + headline-change dedup, both must pass, see WatchSessionBridge),
-                    // so a refresh storm can't burn the ~50/day complication transfer budget.
-                    Task { await watch.pushLatest(from: model) }
+                    // The watch rides the same active-only hook, AFTER the publish: its bundle carries the
+                    // fitness and goal payloads the widget publishers have just stored. The bridge gates
+                    // itself (an unchanged bundle at most every five minutes, complication transfers only
+                    // when a complication's values moved, see WatchSessionBridge), so a refresh storm
+                    // can't burn the ~50/day complication transfer budget.
+                    Task {
+                        await WidgetSnapshot.publish(from: model)
+                        await watch.pushLatest(from: model)
+                    }
                 }
                 // Energy is stored outside the daily caches, so a re-price (a body-data or basal-formula
                 // change, a workout edit) bumps only `energyPresentationRevision` and never `refreshSeq`:
@@ -933,6 +945,10 @@ enum DemoScreens {
             return AnyView(NavigationStack { MetricDetailView(metric: metric) })
         case "compare":  return AnyView(CompareView())
         case "settings": return AnyView(SettingsView())
+        // The new design's Settings overview, Strap page and data sources, which sit in a sheet over Today.
+        case "forgesettings": return AnyView(NavigationStack { ForgeSettingsView { EmptyView() } })
+        case "forgestrap": return AnyView(NavigationStack { ForgeStrapSettingsView { EmptyView() } })
+        case "forgesources": return AnyView(NavigationStack { ForgeDevicesSourcesView() })
         case "project": return AnyView(NavigationStack { ProjectHubView() })
         // Analysis migration required: no. This DEBUG-only route only makes the existing filtered
         // Training settings state directly screenshot-able; it changes no stored data or analysis.

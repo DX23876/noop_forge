@@ -1525,11 +1525,14 @@ public final class DailyAnalysis {
                                    strengthLoad: strengthLoad)
     }
 
-    /// The strength load per local day of each session's start, leaving out days without one.
-    nonisolated static func strengthLoadByDay(_ sessions: [StrengthEffort.Session], tzOffset: Int) -> [String: Double] {
+    /// The strength load per local day of each session's start, leaving out days without one. Each start is
+    /// read with the offset in force at it, as the pass keys its days (`localDay`): the pass's own offset put a
+    /// late-evening session across a clock change on the next day.
+    nonisolated static func strengthLoadByDay(_ sessions: [StrengthEffort.Session],
+                                              offsetAt: (Int) -> Int = DailyAnalysis.deviceOffset(at:)) -> [String: Double] {
         var out: [String: Double] = [:]
         for session in sessions where session.load > 0 {
-            out[AnalyticsEngine.dayString(session.startTs, offsetSec: tzOffset), default: 0] += session.load
+            out[AnalyticsEngine.dayString(session.startTs, offsetSec: offsetAt(session.startTs)), default: 0] += session.load
         }
         return out
     }
@@ -2077,7 +2080,7 @@ public final class DailyAnalysis {
                                         from: nowLocalMidnight - (maxDays + 2) * 86_400,
                                         to: nowLocalMidnight + 2 * 86_400)
             : []
-        let strengthLoadByDay = Self.strengthLoadByDay(strengthSessions, tzOffset: tzOffset)
+        let strengthLoadByDay = Self.strengthLoadByDay(strengthSessions)
         // `weight` and `hrmax` are deliberately NOT in these two lists — both are per DAY, spliced in by
         // `semanticSignature(forDay:)` below. Everything that remains is genuinely pass-global: it holds
         // for every day in the window or for none, which is what makes a single miss on one of these
@@ -2100,6 +2103,7 @@ public final class DailyAnalysis {
             "motionAwareWake=\(settings.motionAwareWake ? 1 : 0)",
             "deepHrv=\(deepHrvWindow ? 1 : 0)",
             "spo2Candidate=\(spo2CandidateDisplayOn ? 1 : 0)",
+            "spo2CandidateW4=\(settings.whoop4Spo2Candidate ? 1 : 0)",
             // One Effort curve since #2438 step 1 (AI-32); the word stays so a future curve can change it.
             "effortMethod=curve2438",
             "hrvEpoch=\(settings.hrvBaselineEpoch)",
@@ -2165,9 +2169,9 @@ public final class DailyAnalysis {
                                                             lastStepAt: Date()))
             }
         }
-        let (scanned, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch):
+        let (scanned, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays):
             ([DayScan], [String], [String], [(day: String, misses: [String])],
-             (day: String, stored: String)?) =
+             (day: String, stored: String)?, Set<String>) =
         await runUnescalated(priority: .background) {
             var out: [DayScan] = []
             // Days reused from their persisted row (fingerprint matched) — carried out so the main-actor
@@ -2180,9 +2184,15 @@ public final class DailyAnalysis {
             // along on one; carried out alongside `out` and replayed through `host.diagnostic` on the main
             // actor below, same as `rhrLine`/the trace arrays. Mirrors the Kotlin `diag` sink.
             var skippedDayLines: [String] = []
+            // Days whose raw heart-rate read FAILED (not: found too little). Nothing was learned about them, so
+            // the stale-row cleanup below must leave their stored rows alone.
+            var unreadDays = Set<String>()
             // D1: per-day reuse-miss reasons, carried out and replayed on the main actor (the sink is
             // main-actor bound), same pattern as `skippedDayLines`. Empty when reuse was not attempted.
             var reuseMissesByDay: [(day: String, misses: [String])] = []
+            // The day after this one is derived again for its own inputs, so this day's cycle is counted again up to
+            // the new onset. Detected workouts are not stored, so a kept day could not bring its own to that count.
+            var newerDayMoved = false
             // The FIRST day that missed on the signature, with the signature it had stored. The day
             // rides along because the signature is no longer wholly pass-global: every field except
             // `weight` holds for the whole window, `weight` is that day's own. Rebuilding the current
@@ -2241,11 +2251,23 @@ public final class DailyAnalysis {
                 // A repair/import caller may know the exact UTC span it changed. Preserve all existing
                 // reconciliation semantics while avoiding raw-stream reads for days whose read window
                 // cannot intersect that span. A missing persisted row still falls through and scans.
+                let bringsWorkouts = newerDayMoved && (persistedRowsByDay[day]?.exerciseCount ?? 0) > 0
+                newerDayMoved = false
+                // One reuse-miss entry per day: the reuse check below may name real misses for this day, and a
+                // second `newerDayMoved` entry would make a day that moved read as one that did not.
+                let missEntriesBefore = reuseMissesByDay.count
+                var keptOnlyForWorkouts = false
+                var insideAffected = false
                 if let affectedUTCInterval,
                    (to < affectedUTCInterval.lowerBound || from >= affectedUTCInterval.upperBound),
                    persistedRowsByDay[day] != nil {
-                    reusedDays.append(day)
-                    continue
+                    if !bringsWorkouts {
+                        reusedDays.append(day)
+                        continue
+                    }
+                    keptOnlyForWorkouts = true
+                } else if affectedUTCInterval != nil {
+                    insideAffected = true
                 }
 
                 // I2: pick the single device that owns this day, and read ITS streams below. With one device
@@ -2294,29 +2316,42 @@ public final class DailyAnalysis {
                                                          scoringVersion: scoringVersion,
                                                          semanticSignature: semanticSignature(day))
                         let misses = stored.reuseMisses(current)
-                        if misses.isEmpty {
+                        if misses.isEmpty, !bringsWorkouts {
                             reusedDays.append(day)
                             continue
                         }
                         if misses.contains(.semanticSignature), firstSemanticMismatch == nil {
                             firstSemanticMismatch = (day: day, stored: stored.semanticSignature ?? "")
                         }
-                        reuseMissesByDay.append((day: day, misses: misses.map(\.rawValue)))
+                        newerDayMoved = !misses.isEmpty
+                        reuseMissesByDay.append((day: day, misses: misses.isEmpty ? [Self.newerDayMovedMiss]
+                                                                                  : misses.map(\.rawValue)))
                     } else {
                         // Not a condition mismatch: there was nothing to compare against. Recorded
                         // separately so it can never be mistaken for a real invalidation.
                         let why = probe == nil ? "noProbe"
                             : (storedFingerprints[day] == nil ? "noStoredFingerprint" : "noPersistedRow")
+                        newerDayMoved = true
                         reuseMissesByDay.append((day: day, misses: [why]))
                     }
+                } else if insideAffected {
+                    // A forced pass derives every day; one inside the changed span moved.
+                    newerDayMoved = true
+                }
+                if keptOnlyForWorkouts, reuseMissesByDay.count == missEntriesBefore {
+                    reuseMissesByDay.append((day: day, misses: [Self.newerDayMovedMiss]))
                 }
 
-                let hr = (try? await store.hrSamples(deviceId: owner, from: from, to: to, limit: Int.max)) ?? []
+                let hrRead = try? await store.hrSamples(deviceId: owner, from: from, to: to, limit: Int.max)
+                if hrRead == nil { unreadDays.insert(day) }
+                let hr = hrRead ?? []
                 guard hr.count >= Self.minHrSamples else {
                     // Need real raw data, not a stray sample. The skipped day gets no DayScan, so its
                     // diagnostic is carried in `skippedDayLines` and replayed through `host.diagnostic`
                     // on the main actor below (upstream #714 fix — a bare `diag()` doesn't exist in Swift).
-                    skippedDayLines.append("sleep day=\(day) SKIPPED hrSamples=\(hr.count) (need ≥\(Self.minHrSamples))")
+                    skippedDayLines.append(hrRead == nil
+                        ? "sleep day=\(day) SKIPPED hr read failed (stored row kept)"
+                        : "sleep day=\(day) SKIPPED hrSamples=\(hr.count) (need ≥\(Self.minHrSamples))")
                     continue
                 }
                 let rr = (try? await store.rrIntervals(
@@ -2825,7 +2860,10 @@ public final class DailyAnalysis {
                 if stepsTraceActive && !daySteps.isEmpty {
                     stepsTrace = StepsEstimateEngine.rawCounterTrace(
                         daySteps: daySteps, dayKey: day, tzOffsetSeconds: dayTzOffset,
-                        ticksPerStep: up.stepTicksPerStep)
+                        ticksPerStep: up.stepTicksPerStep,
+                        excluding: stepExclusionSpans.filter {
+                            $0.lowerBound < dayStart + 2 * 86_400 && dayStart - 86_400 < $0.upperBound
+                        })
                 }
                 // ── RHR floor-vs-mean diagnostic (#691) ────────────────────────────────────────────────
                 // Make the recurring "NOOP's resting HR reads LOWER than my sleeping-HR app" reports
@@ -2877,7 +2915,9 @@ public final class DailyAnalysis {
                         if let cand = AnalyticsEngine.nightlySpo2CeilingMean(res.sleepSessions, spo2: spo2) {
                             spo2CandidateMean = cand.mean
                         }
-                    } else {
+                    } else if skinFamily != .whoop4 || settings.whoop4Spo2Candidate {
+                        // #2945: a WHOOP 4.0 banks its unconfirmed `spo2_candidate_86` in the same slot; it
+                        // reaches the tile only behind its own Lab switch.
                         let auxSamples = (try? await store.v18AuxSamples(
                             deviceId: owner, from: from, to: to, limit: Int.max)) ?? []
                         if !auxSamples.isEmpty {
@@ -2911,7 +2951,7 @@ public final class DailyAnalysis {
                                    primarySessionRHR: primarySessionRHR,
                                    primarySessionRHRCoverage: primarySessionRHRCoverage))
             }
-            return (out, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch)
+            return (out, skippedDayLines, reusedDays, reuseMissesByDay, firstSemanticMismatch, unreadDays)
         }
 
         // #1538: the pass after the day loop was never measured. The cost line above brackets the loop and
@@ -3044,6 +3084,8 @@ public final class DailyAnalysis {
         // because each of them deletes-then-reinserts and a reused day has nothing to re-insert.
         let scannedDays = Set(scanned.map { $0.result.daily.day })
         let reusedDaySet = Set(reusedDays)
+        // A day derived again only to bring its detected workouts did not move, so the day before it keeps its cycle.
+        let unmovedDays = Self.unmovedDays(reused: reusedDaySet, reuseMisses: reuseMissesByDay)
         host.diagnostic("re-score: scanned \(scannedDays.count) day(s), reused \(reusedDays.count) "
             + "unchanged day(s) from their stored scores", domain: nil)
         // The energy model prices buckets by this pass's sleep sessions and workouts, which are written to
@@ -3238,14 +3280,16 @@ public final class DailyAnalysis {
         // user who BOTH has real sessions AND wears the strap doesn't see the same session twice (the
         // per-day merge precedence does not cover the workout table). This covers BOTH directions of
         // the cross-source duplicate (#107): the strap source carries imported WHOOP rows AND manual /
-        // re-labelled rows (both written under `deviceId`), and apple-health carries Health imports ,
-        // a detected bout overlapping ANY of them is skipped below. Port of the Android dedup block.
+        // re-labelled rows (both written under `deviceId`), and the phone namespaces carry Health imports
+        // (apple-health on iOS, health-connect on Android, which the Kotlin dedup block this ports read too),
+        // a detected bout overlapping ANY of them is skipped below.
         // (`computedId` is bound once above, before the off-actor scan loop.)
         let windowStart = now - maxDays * 86_400 - StreamReadCap.lookbackSeconds
-        var realWorkouts = (try? await store.workouts(deviceId: deviceId, from: windowStart,
+        var realWorkouts: [WorkoutRow] = []
+        for namespace in Self.detectorRealWorkoutNamespaces(deviceId: deviceId) {
+            realWorkouts += (try? await store.workouts(deviceId: namespace, from: windowStart,
                                                        to: now, limit: 100_000)) ?? []
-        realWorkouts += (try? await store.workouts(deviceId: "apple-health", from: windowStart,
-                                                    to: now, limit: 100_000)) ?? []
+        }
 
         markPostLoopPhase("baselines")
         // ── Pass 2: re-score ONLY recovery against the now-seeded baseline (cheap, baseline-dependent);
@@ -3313,7 +3357,7 @@ public final class DailyAnalysis {
                     sleeps: night.cachedSleep,
                     workouts: night.workouts,
                     owner: resolvedScoreOwnerByDay[night.daily.day] ?? regActiveId,
-                    reused: reusedDaySet.contains(night.daily.day),
+                    reused: unmovedDays.contains(night.daily.day),
                     effortRestingHR: effortRestingHRByDay[night.daily.day])
             },
             editedRows: editedRows,
@@ -3627,16 +3671,14 @@ public final class DailyAnalysis {
                     let backfilled = WorkoutDetector.backfillWorkout(
                         hit, avgBpm: avgBpm, peakHR: s.peakHR, caloriesKcal: s.caloriesKcal, strain: s.strain)
                     let didBackfill = backfilled != hit
+                    // realWorkouts merges the strap's own `deviceId` with the phone namespaces (see above); the
+                    // Swift WorkoutRow carries no deviceId of its own, so route by its source.
+                    let hitDeviceId = Self.detectorRealWorkoutOwner(source: hit.source, deviceId: deviceId)
                     if didBackfill, hit.energyKcal == nil, backfilled.energyKcal != nil {
-                        let owner = hit.source == "apple-health" ? "apple-health" : deviceId
-                        backfilledEnergyKeys.insert(WorkoutKey(deviceId: owner, startTs: hit.startTs,
+                        backfilledEnergyKeys.insert(WorkoutKey(deviceId: hitDeviceId, startTs: hit.startTs,
                                                                sport: hit.sport))
                     }
                     if didBackfill {
-                        // realWorkouts merges TWO device groups (see above): the strap's own `deviceId`
-                        // (imported WHOOP rows AND manual/re-labelled ones) and "apple-health" — the
-                        // Swift WorkoutRow carries no deviceId of its own, so route by that same split.
-                        let hitDeviceId = hit.source == "apple-health" ? "apple-health" : deviceId
                         backfilledByDevice[hitDeviceId, default: []].append(backfilled)
                     }
                     if workoutsTraceActive {
@@ -3789,17 +3831,27 @@ public final class DailyAnalysis {
             }
             markerSources = sourceIds
         }
-        try? await store.persistComputedScores(
-            dailyMetrics: dailies,
-            metricPoints: restPoints,
-            provenance: Array(provenanceByCell.values),
-            deviceId: computedId,
-            from: oldestDay,
-            to: newestDay,
-            replaceMetricKeys: markerKeys,
-            additionalMetricPoints: markerPoints,
-            replaceMetricSourceIds: markerSources
-        )
+        // A refused write (busy timeout, full disk) must leave this pass owed: the fingerprints and the watermark
+        // below describe stored scores, and advancing them over scores that never landed made the next pass
+        // skip those days.
+        var scoresPersisted = true
+        do {
+            try await store.persistComputedScores(
+                dailyMetrics: dailies,
+                metricPoints: restPoints,
+                provenance: Array(provenanceByCell.values),
+                deviceId: computedId,
+                from: oldestDay,
+                to: newestDay,
+                replaceMetricKeys: markerKeys,
+                additionalMetricPoints: markerPoints,
+                replaceMetricSourceIds: markerSources
+            )
+        } catch {
+            scoresPersisted = false
+            host.diagnostic("re-score: computed scores not stored (\(error)); fingerprints and watermark held",
+                            domain: nil)
+        }
 
         // Now evict only the STALE computed rows in the window , those a prior (e.g. UTC-keyed) run left
         // behind that the current local-keyed run no longer produces. Read the window, diff against the
@@ -3815,7 +3867,8 @@ public final class DailyAnalysis {
         if !dailies.isEmpty {
             let freshKeys = Set(dailies.map { $0.day })
             let existingWindow = (try? await store.dailyMetrics(deviceId: computedId, from: oldestDay, to: newestDay)) ?? []
-            for stale in existingWindow where !freshKeys.contains(stale.day) {
+            // A day whose raw read failed is not stale, only unread: deleting it lost a stored day to one I/O error.
+            for stale in existingWindow where !freshKeys.contains(stale.day) && !unreadDays.contains(stale.day) {
                 _ = try? await store.deleteDailyMetrics(deviceId: computedId, from: stale.day, to: stale.day)
             }
         }
@@ -3886,19 +3939,20 @@ public final class DailyAnalysis {
         // it are re-read against the nights after it (`StressMath.proxyRepairs`), NOOP's own rows only, so the
         // Stress score stops comparing against the baseline the wearer just reset.
         let daysForStress = Array((faGateByDay.values.sorted { $0.day < $1.day }))
-        if !daysForStress.isEmpty {
+        // Both reads decide what is written over or deleted, so a failed one skips the block: read as empty,
+        // the stored stress counted as missing (overwritten) and imported days as NOOP's own (repaired away).
+        if !daysForStress.isEmpty,
+           let storedStress = try? await store.metricSeries(deviceId: MetricResolver.whoopSource, key: "stress",
+                                                             from: oldestDay, to: newestDay),
+           let importedRows = try? await store.dailyMetrics(deviceId: MetricResolver.whoopSource,
+                                                            from: oldestDay, to: newestDay) {
             let stressCut = settings.stressCut
-            let existingStress = Dictionary(
-                ((try? await store.metricSeries(deviceId: MetricResolver.whoopSource, key: "stress",
-                                                 from: oldestDay, to: newestDay)) ?? [])
-                    .map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b })
+            let existingStress = Dictionary(storedStress.map { ($0.day, $0.value) }, uniquingKeysWith: { _, b in b })
             var stressRows = StressMath.proxyRows(days: daysForStress, cut: stressCut)
                 .filter { existingStress[$0.day] == nil }
             var staleStressDays: [String] = []
             if stressCut != .none {
-                let imported = Set(((try? await store.dailyMetrics(deviceId: MetricResolver.whoopSource,
-                                                                   from: oldestDay, to: newestDay)) ?? [])
-                    .map(\.day))
+                let imported = Set(importedRows.map(\.day))
                 let repair = StressMath.proxyRepairs(days: daysForStress, cut: stressCut,
                                                      existing: existingStress, importedDays: imported)
                 let filled = Set(stressRows.map(\.day))
@@ -3984,9 +4038,9 @@ public final class DailyAnalysis {
             // #693: read `appleDaily`, NOT `dailyMetrics`. Apple-Health import writes the phone step count into
             // `appleDaily.steps` (Int?), never into a dailyMetric `steps` row , so the old `dailyMetrics` read
             // was always empty and the calibration never advanced past "Need 3 more days" (Android already reads
-            // appleDaily here, DailyAnalysis.kt:676). `store.appleDaily(deviceId:from:to:)` already exists.
-            let appleRows = (try? await store.appleDaily(deviceId: MetricResolver.appleHealthSource,
-                                                         from: calOldest, to: newestDay)) ?? []
+            // appleDaily here, DailyAnalysis.kt:676). Both phone namespaces: Android files its steps under
+            // `health-connect`, and an Apple-only read left its calibration waiting for days that never came.
+            let appleRows = (try? await PhoneHealthReads.daily(store: store, from: calOldest, to: newestDay)) ?? []
             var refSteps: [String: Double] = [:]
             for r in appleRows { if let s = r.steps, s > 0 { refSteps[r.day] = Double(s) } }
             // Per-day motion volume over the calibration window, read from the owner-resolved strap streams.
@@ -4387,7 +4441,7 @@ public final class DailyAnalysis {
         // Only scanned days: a reused day's fingerprint is already correct (it is what made it reusable),
         // and rewriting it would be a no-op. The nightly skin MEAN is carried alongside because the stored
         // `dailyMetric` row keeps only the deviation — see `DayScanFingerprint.nightlySkinC`.
-        let persistedDays = Set(dailies.map { $0.day })
+        let persistedDays = scoresPersisted ? Set(dailies.map { $0.day }) : []
         let scanFingerprints: [DayScanFingerprint] = scanned.compactMap { scan in
             let day = scan.result.daily.day
             guard persistedDays.contains(day), let probe = scan.inputProbe else { return nil }
@@ -4430,7 +4484,8 @@ public final class DailyAnalysis {
         // #836/#sleep-sync: record the complete raw-analysis fingerprint this run scored against, so a later
         // NON-forced tick can short-circuit while it's unchanged. Written ONLY at the end of a completed run (never on an
         // early guard-return), so an interrupted/failed run can't advance the watermark past unscored data.
-        if !wmKey.isEmpty { host.store(wmKey, forKey: Self.analyzeWatermarkKey) }
+        // A day whose raw read failed is still owed too, so the next tick reads it again.
+        if scoresPersisted, unreadDays.isEmpty, !wmKey.isEmpty { host.store(wmKey, forKey: Self.analyzeWatermarkKey) }
         markPostLoopPhase("tail")
         host.diagnostic(AnalysisPhaseTally.logLine(scope: "postLoop", postLoopPhases), domain: nil)
         for line in await MetricResolver.stepsSourceLines(
@@ -4607,9 +4662,12 @@ public final class DailyAnalysis {
                 rescoredEnergyKeys.append(WorkoutKey(deviceId: deviceId, startTs: row.startTs,
                                                      sport: row.sport))
             }
+            // An average with no peak and no Effort was typed by the wearer (`WorkoutSource.buildManualRow`; a
+            // recording stores the three together) and stays as typed; the trace still fills the rest.
+            let typedAvgHr = row.maxHr == nil && row.strain == nil ? row.avgHr : nil
             updated.append(WorkoutRow(
                 startTs: row.startTs, endTs: row.endTs, sport: row.sport, source: row.source,
-                durationS: row.durationS, energyKcal: energyKcal, avgHr: s.avgHr, maxHr: s.maxHr,
+                durationS: row.durationS, energyKcal: energyKcal, avgHr: typedAvgHr ?? s.avgHr, maxHr: s.maxHr,
                 strain: s.strain, distanceM: row.distanceM, zonesJSON: row.zonesJSON, notes: row.notes,
                 steps: row.steps))
         }
@@ -4979,6 +5037,21 @@ public final class DailyAnalysis {
     public nonisolated static func midnightForDayKey(_ day: String, offsetSec: Int) -> Int? {
         guard let d = dayKeyParser.date(from: day) else { return nil }
         return Int(d.timeIntervalSince1970) - offsetSec
+    }
+
+    /// Why an unmoved day is derived again (see `newerDayMoved` in the scan).
+    nonisolated static let newerDayMovedMiss = "newerDayMoved"
+
+    /// The days whose inputs did not move: every reused day, and a day derived again only to bring its detected
+    /// workouts, which is one whose every reuse-miss entry is `newerDayMovedMiss`. A day with any other miss moved,
+    /// whatever else was recorded for it.
+    nonisolated static func unmovedDays(reused: Set<String>,
+                                        reuseMisses: [(day: String, misses: [String])]) -> Set<String> {
+        var onlyForWorkouts: [String: Bool] = [:]
+        for entry in reuseMisses {
+            onlyForWorkouts[entry.day] = (onlyForWorkouts[entry.day] ?? true) && entry.misses == [newerDayMovedMiss]
+        }
+        return reused.union(onlyForWorkouts.filter(\.value).keys)
     }
 
     /// The OLDEST day key a `maxDays` scan window covers, as the store's `yyyy-MM-dd` text key. The scan

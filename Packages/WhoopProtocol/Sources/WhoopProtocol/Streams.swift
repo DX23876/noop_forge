@@ -335,6 +335,13 @@ public struct GravitySample: Equatable, Codable {
         self.ts = ts; self.x = x; self.y = y; self.z = z; self.unit = unit
         self.dynAccel = dynAccel
     }
+
+    /// A sample only when every axis is a finite number; nil otherwise. A NaN or infinite `dynAccel` is
+    /// dropped on its own, since that column is optional anyway.
+    public static func finite(ts: Int, x: Double, y: Double, z: Double, dynAccel: Double? = nil) -> GravitySample? {
+        guard x.isFinite, y.isFinite, z.isFinite else { return nil }
+        return GravitySample(ts: ts, x: x, y: y, z: z, dynAccel: dynAccel.flatMap { $0.isFinite ? $0 : nil })
+    }
 }
 
 /// WHOOP 5/MG cumulative u16 step / motion counter (step_motion_counter@57). APPROXIMATE — the @57
@@ -721,6 +728,10 @@ public struct Streams: Equatable, Codable {
     /// arrived so the strap log can answer that from real nights before anyone pays for a migration.
     /// Transient like the counters above — not in `CodingKeys`, defaults keep golden fixtures identical.
     public var dynAccel = DynAccelDiag()
+    /// #2945 diagnostic: the WHOOP 4.0 v24 record-tail candidates of this chunk (`beat_confidence@35`,
+    /// `spo2_candidate_86`, `step_counter_92`), summarised for the strap log. Transient like `dynAccel`:
+    /// not in `CodingKeys`, empty for every other layout, so golden fixtures stay identical.
+    public var whoop4Tail = Whoop4TailProbe()
 
     /// #520 diagnostic: distribution of `dynamic_acceleration` over one decoded chunk. Deliberately a
     /// summary, not a stream — at 1 Hz a night is ~30k values and the open question needs a shape, not

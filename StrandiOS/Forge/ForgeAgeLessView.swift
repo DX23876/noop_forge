@@ -18,7 +18,6 @@ struct ForgeAgeLessView: View {
     @EnvironmentObject private var profile: ProfileStore
     @State private var snapshot: HealthspanSnapshot?
     @State private var index: Int?
-    @State private var open: Set<HealthspanDomain> = []
     @State private var scrolledPast = false
 
     var body: some View {
@@ -28,20 +27,26 @@ struct ForgeAgeLessView: View {
                 if let snapshot, !snapshot.weeks.isEmpty {
                     let shown = min(max(index ?? snapshot.weeks.count - 1, 0), snapshot.weeks.count - 1)
                     let week = snapshot.weeks[shown]
+                    ForgeAgeEmber(actual: week.result.chronologicalAge, age: week.result.healthspanAge,
+                                  projected: week.pace.map { HealthspanEngine.projectedAge(currentAge: week.result.healthspanAge, pace: $0) },
+                                  spoken: Self.headlineText(week))
+                    if let pace = week.pace {
+                        ForgeAgingSpeed(pace: pace, projected: week.pace.map { HealthspanEngine.projectedAge(currentAge: week.result.healthspanAge, pace: $0) })
+                    }
                     hero(week, isLatest: shown == snapshot.weeks.count - 1)
-                    narrative(week)
+                    ForgeSectionTitle(title: "What is moving it")
+                    drivers(week, snapshot: snapshot)
                     // The levers card carries its own "Biggest levers" heading.
-                    if !week.levers.isEmpty { HealthspanLeversCard(week: week) }
-                    ForgeSectionTitle(title: "Where the years come from")
-                    domains(week, snapshot: snapshot)
+                    if !week.levers.isEmpty { ForgeAgeLessLevers(week: week) }
                     if snapshot.weeks.count > 1 {
                         ForgeSectionTitle(title: "Over time")
                         overTime(snapshot, shown: shown)
                     }
+                    if let vo2 = week.inputs.vo2max { fitnessQuestion(vo2) }
                     more
                 } else {
                     // No sex in the profile, too few nights, or still loading: the shipped section says which.
-                    HealthspanSection().forgeCard(radius: ForgeRadius.card, padding: 16)
+                    ForgeAgeLessBuilding().frame(maxWidth: .infinity, alignment: .leading).forgeCard(radius: ForgeRadius.card, padding: 16)
                 }
             }
             .padding(.horizontal, 16)
@@ -60,31 +65,18 @@ struct ForgeAgeLessView: View {
 
     private func hero(_ week: HealthspanWeek, isLatest: Bool) -> some View {
         let age = week.result.healthspanAge, actual = week.result.chronologicalAge
-        let projected = week.pace.map { HealthspanEngine.projectedAge(currentAge: age, pace: $0) }
-        let gap = age - actual
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(HealthspanSection.years(age))
-                    .font(ForgeFont.rounded(52, .bold))
-                    .foregroundStyle(gap <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("AgeLess age").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                    Text("actual age \(HealthspanSection.years(actual))").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                }
-            }
-            ForgeAgeLine(actual: actual, age: age, projected: projected)
-                .frame(height: 74)
-            if let pace = week.pace {
-                Text(Self.paceSentence(pace)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                if let projected {
-                    Text("In 6 months: \(HealthspanSection.years(projected)) if the last 30 days continue")
-                        .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                }
-            }
+        let n = HealthspanEngine.narrative(result: week.result, pace: week.pace, levers: week.levers)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("AgeLess age \(HealthspanSection.years(age)) · actual \(HealthspanSection.years(actual))")
+                .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            Text(HealthspanDetailView.title(n.kind)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+            Text(HealthspanDetailView.body(n)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             Text(isLatest ? String(localized: "Based on \(week.coveredDays) of 182 days")
                           : String(localized: "Week of \(Self.weekLabel(week.day)) · based on \(week.coveredDays) of 182 days"))
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .forgeCard(radius: ForgeRadius.card, padding: 16)
         .accessibilityElement(children: .combine)
     }
@@ -104,86 +96,69 @@ struct ForgeAgeLessView: View {
         HealthspanSection.date(day)?.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.activeLocale)) ?? day
     }
 
-    private func narrative(_ week: HealthspanWeek) -> some View {
-        let n = HealthspanEngine.narrative(result: week.result, pace: week.pace, levers: week.levers)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(HealthspanDetailView.title(n.kind)).font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-            Text(HealthspanDetailView.body(n)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .forgeCard(radius: ForgeRadius.card, padding: 16)
+
+    // MARK: What is moving it
+
+    /// The verdict as one sentence; the picture above carries it, this is what a screen reader says.
+    static func headlineText(_ week: HealthspanWeek) -> String {
+        let gap = week.result.healthspanAge - week.result.chronologicalAge
+        let n = HealthspanSection.years(abs(gap))
+        return abs(gap) < 0.5 ? String(localized: "Your body is keeping pace with your birthday.")
+            : gap < 0 ? String(localized: "Your body is running about \(n) years younger than your birthday.")
+            : String(localized: "Your body is running about \(n) years older than your birthday.")
     }
 
-    // MARK: Where the years come from
-
-    private func domains(_ week: HealthspanWeek, snapshot: HealthspanSnapshot) -> some View {
-        let totals = HealthspanDomain.allCases.map { ($0, week.result.years(in: $0)) }
-        let span = max(totals.map { abs($0.1) }.max() ?? 1, 1)
+    /// Every measure with the years it adds or takes off, largest first, each opening its own page.
+    private func drivers(_ week: HealthspanWeek, snapshot: HealthspanSnapshot) -> some View {
+        let rows = week.result.contributions.filter { $0.value != nil }.sorted { abs($0.years) > abs($1.years) }
+        let span = max(rows.map { abs($0.years) }.max() ?? 1, 1)
         return VStack(spacing: 0) {
-            ForEach(Array(totals.enumerated()), id: \.element.0) { i, item in
-                let (d, years) = item
+            ForEach(Array(rows.enumerated()), id: \.element.component) { i, c in
                 if i > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5) }
-                Button {
-                    withAnimation(.snappy) { if open.contains(d) { open.remove(d) } else { open.insert(d) } }
+                NavigationLink {
+                    ForgeAgeLessDriverView(component: c.component, week: week, snapshot: snapshot)
                 } label: {
-                    HStack(spacing: 10) {
-                        // Each area in its own colour and symbol, as Trends gives each measure one.
-                        let look: (String, Color) = d == .sleep ? ("moon.zzz.fill", ForgeColor.rest)
-                            : d == .activity ? ("figure.walk", StrandPalette.metricAmber) : ("heart.fill", StrandPalette.metricRose)
-                        Image(systemName: look.0).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 30, height: 30)
-                            .background(Circle().fill(LinearGradient(colors: [look.1.opacity(0.75), look.1],
-                                                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
-                        Text(HealthspanSection.domainName(d)).font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                            .frame(width: 70, alignment: .leading).lineLimit(1).minimumScaleFactor(0.8)
-                        ForgeYearsBar(years: years, span: span).frame(height: 14)
-                        Text(HealthspanSection.signedYears(years)).font(ForgeFont.figure(15))
-                            .foregroundStyle(years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
-                            .frame(width: 70, alignment: .trailing)
-                        Image(systemName: open.contains(d) ? "chevron.up" : "chevron.down")
-                            .font(.system(.caption, weight: .semibold)).foregroundStyle(ForgeColor.tertiary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(HealthspanSection.componentName(c.component))
+                                .font(.system(.callout, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                            Spacer()
+                            Text(HealthspanSection.signedYears(c.years)).font(ForgeFont.figure(15))
+                                .foregroundStyle(c.years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                            Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
+                                .foregroundStyle(ForgeColor.tertiary)
+                        }
+                        if let v = c.value {
+                            ForgeDriverScale(scale: HealthspanEngine.barScale(c.component, age: week.inputs.age, sex: week.inputs.sex),
+                                             sixMonth: v, now: nil, format: { HealthspanSection.value(c.component, $0) }, compact: true)
+                        } else {
+                            ForgeYearsBar(years: c.years, span: span).frame(height: 14)
+                        }
                     }
                     .padding(.vertical, 12)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(HealthspanSection.domainName(d)))
-                .accessibilityValue(Text(HealthspanSection.signedYears(years)))
-                .accessibilityHint(Text("Shows the measures"))
-                if open.contains(d) { measures(d, week: week, snapshot: snapshot).padding(.bottom, 10) }
             }
-            HStack {
-                Text("younger").foregroundStyle(ForgeColor.chargeInk)
-                Spacer()
-                Text("older").foregroundStyle(ForgeColor.effortInk)
-            }
-            .font(.system(.caption, weight: .medium))
-            .padding(.leading, 98).padding(.trailing, 92).padding(.top, 2)
         }
         .padding(.horizontal, 14).padding(.vertical, 4)
         .forgeCard(radius: ForgeRadius.card, padding: 0)
     }
 
-    private func measures(_ d: HealthspanDomain, week: HealthspanWeek, snapshot: HealthspanSnapshot) -> some View {
-        let recent = week.recentResult
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("▼ 6-month average · ↑↓ last 30 days").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-            ForEach(HealthspanEngine.Component.allCases.filter { $0.domain == d }, id: \.self) { c in
-                let contribution = week.result.contributions.first { $0.component == c }
-                let recentContribution = recent?.contributions.first { $0.component == c }
-                let trend: HealthspanEngine.Trend? = {
-                    guard let w = contribution, let wv = w.value, let r = recentContribution, let rv = r.value else { return nil }
-                    return HealthspanEngine.trend(windowValue: wv, recentValue: rv, windowYears: w.years, recentYears: r.years)
-                }()
-                HealthspanMeasureRow(component: c, value: week.inputs.value(c),
-                                     years: contribution?.value == nil ? nil : contribution?.years,
-                                     scale: HealthspanEngine.barScale(c, age: week.inputs.age, sex: week.inputs.sex),
-                                     trend: trend,
-                                     note: HealthspanSection.note(c, week: week, today: snapshot.today),
-                                     thin: HealthspanSection.isThin(c, week: week, today: snapshot.today))
+    /// The other question next to the age: how fit the body is, which is a measure and not an age.
+    private func fitnessQuestion(_ vo2: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("A different question").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(vo2.formatted(.number.precision(.fractionLength(0)))).font(ForgeFont.rounded(34, .bold))
+                    .foregroundStyle(ForgeColor.text)
+                Text("fitness (VO₂max)").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
+            Text("How much oxygen your body can use is a measure of fitness. It is one of the things that moves your age, not an age of its own.")
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
     // MARK: Over time
@@ -223,6 +198,14 @@ struct ForgeAgeLessView: View {
             }
             .frame(height: 140)
             .accessibilityLabel(Text("AgeLess age over time"))
+            if let first = snapshot.weeks.first, snapshot.weeks.count > 1 {
+                let change = snapshot.weeks[shown].result.healthspanAge - first.result.healthspanAge
+                Text("\(HealthspanSection.signedYears(change)) since \(Self.weekLabel(first.day))")
+                    .font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(change <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                    .padding(.horizontal, 10).frame(minHeight: 28)
+                    .background(Capsule().fill((change <= 0 ? ForgeColor.charge : ForgeColor.effort).opacity(ForgeOpacity.wash)))
+            }
             Text("Dashed: your actual age. Tap or drag to show another week.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
@@ -237,6 +220,13 @@ struct ForgeAgeLessView: View {
                              subtitle: String(localized: "Your rhythm age from movement over the day"))
                 }
                 .buttonStyle(.plain)
+                if let snapshot {
+                    NavigationLink { ForgeAgeLessMethodView(snapshot: snapshot) } label: {
+                        ForgeRow(systemImage: "checklist", tint: ForgeColor.charge, title: String(localized: "How this is figured"),
+                                 subtitle: String(localized: "What it reads, and what it is not"))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             Text("Beta. Not a medical value.").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary).padding(.horizontal, 4)
         }
@@ -249,6 +239,8 @@ struct ForgeAgeLine: View {
     let actual: Double
     let age: Double
     let projected: Double?
+    /// Names the gap above the dots; off where a headline already says it.
+    var namesGap = true
 
     var body: some View {
         let points = [actual, age] + (projected.map { [$0] } ?? [])
@@ -272,12 +264,14 @@ struct ForgeAgeLine: View {
                     .frame(width: 20, height: 20).offset(x: x(actual) - 10, y: mid - 10)
                 Circle().fill(tint).overlay(Circle().strokeBorder(ForgeColor.card, lineWidth: 3))
                     .frame(width: 24, height: 24).offset(x: x(age) - 12, y: mid - 12)
-                Text(younger ? String(localized: "\(HealthspanSection.years(actual - age)) years younger")
-                             : String(localized: "\(HealthspanSection.years(age - actual)) years older"))
-                    .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(younger ? ForgeColor.chargeInk : ForgeColor.effortInk)
-                    .fixedSize()
-                    .position(x: min(max((x(actual) + x(age)) / 2, 60), w - 60), y: 6)
+                if namesGap {
+                    Text(younger ? String(localized: "\(HealthspanSection.years(actual - age)) years younger")
+                                 : String(localized: "\(HealthspanSection.years(age - actual)) years older"))
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(younger ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                        .fixedSize()
+                        .position(x: min(max((x(actual) + x(age)) / 2, 60), w - 60), y: 6)
+                }
                 Text("actual").font(.system(.caption2)).foregroundStyle(ForgeColor.secondary).fixedSize()
                     .position(x: x(actual), y: mid + 24)
                 if let projected {
@@ -346,6 +340,65 @@ struct ForgeAgeLessSummary: View {
             .forgeCard(radius: ForgeRadius.card, padding: 16)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// The next steps that would take the most years off, in Forge's colours: each with what it is now and where it
+/// would go, and the goal that sets it (or the one already running).
+struct ForgeAgeLessLevers: View {
+    let week: HealthspanWeek
+    @ObservedObject private var goals = CoachGoalStore.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("What would move it").font(.system(.subheadline, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+                .padding(.bottom, 6)
+            ForEach(Array(week.levers.enumerated()), id: \.element.component) { i, lever in
+                if i > 0 { Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.vertical, 8) }
+                HStack(alignment: .top, spacing: 12) {
+                    Text(verbatim: "\(i + 1)").font(.system(.subheadline, weight: .bold)).foregroundStyle(ForgeColor.chargeInk)
+                        .frame(width: 28, height: 28).background(Circle().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(HealthspanSection.componentName(lever.component)).font(.system(.callout, weight: .semibold))
+                            .foregroundStyle(ForgeColor.text)
+                        Text(verbatim: "\(HealthspanSection.value(lever.component, lever.currentValue)) → \(HealthspanSection.value(lever.component, lever.newValue))")
+                            .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)
+                        ForgeAgeLessGoalButton(lever: lever)
+                    }
+                    Spacer(minLength: 8)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(HealthspanSection.signedNumber(lever.years)).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.chargeInk)
+                        Text("years").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+}
+
+/// The goal that sets a lever's target, or the one already running for it.
+struct ForgeAgeLessGoalButton: View {
+    let lever: HealthspanEngine.Lever
+    @ObservedObject private var goals = CoachGoalStore.shared
+
+    var body: some View {
+        if let running = AgeLessGoalLink.runningGoal(for: lever.component, in: goals.goals) {
+            NavigationLink { LongTermGoalPage(goalId: running.id) } label: {
+                Label("Goal running", systemImage: "chevron.right").labelStyle(.titleAndIcon)
+                    .font(.system(.footnote, weight: .semibold)).foregroundStyle(ForgeColor.secondary)
+            }
+            .buttonStyle(.plain)
+        } else if let prefill = AgeLessGoalLink.prefill(for: lever) {
+            NavigationLink { LongTermGoalSetupView(prefill: prefill) } label: {
+                Label("Set as goal", systemImage: "target").font(.system(.footnote, weight: .semibold))
+                    .foregroundStyle(ForgeColor.chargeInk).padding(.horizontal, 10).frame(minHeight: 30)
+                    .background(Capsule().fill(ForgeColor.charge.opacity(ForgeOpacity.wash)))
+            }
+            .buttonStyle(.plain)
+        }
     }
 }
 #endif

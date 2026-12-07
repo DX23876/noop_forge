@@ -71,7 +71,7 @@ private fun ForgeColor.pick(dark: Boolean) = Color(if (dark) this.dark else this
  * neutral greys and white cards, the default), and the calm Stone, Slate and Sage. Same key and values as iOS.
  */
 enum class ForgeColorProfile(val raw: String) {
-    Colorful("colorful"), Stone("stone"), Slate("slate"), Sage("sage");
+    Colorful("colorful"), Stone("stone"), Slate("slate"), Sage("sage"), Ember("ember");
 
     internal class Chrome(val canvas: ForgeColor, val surface: ForgeColor, val surfaceTop: ForgeColor, val inset: ForgeColor,
                           val border: ForgeColor, val divider: ForgeColor, val accent: ForgeColor?,
@@ -89,6 +89,10 @@ enum class ForgeColorProfile(val raw: String) {
         Sage -> Chrome(ForgeColor(0xFFEFF2EC, 0xFF0B100D), ForgeColor(0xFFFFFFFF, 0xFF151B17), ForgeColor(0xFFFFFFFF, 0xFF181F1A),
                        ForgeColor(0xFFE4E9E0, 0xFF1F2721), ForgeColor(0xFFA0AB99, 0xFF4E5A52), ForgeColor(0xFFA0AB99, 0xFF4E5A52),
                        ForgeColor(0xFF4A6B52, 0xFF9CC7A8), ForgeColor(0xFFFFFFFF, 0xFF0D2214))
+        // Warm beige in Light, a glowing-coal brown in Dark, amber-orange accent; as iOS's `.ember` (2026-12-05).
+        Ember -> Chrome(ForgeColor(0xFFF1E6D3, 0xFF120E0A), ForgeColor(0xFFFBF4E8, 0xFF1D1712), ForgeColor(0xFFFBF4E8, 0xFF211A14),
+                        ForgeColor(0xFFF1E4CF, 0xFF2A2119), ForgeColor(0xFFA8957C, 0xFF5A4A3A), ForgeColor(0xFFA8957C, 0xFF5A4A3A),
+                        ForgeColor(0xFFB8501A, 0xFFF0924A), ForgeColor(0xFFFFFFFF, 0xFF2A1405))
     }
 
     companion object {
@@ -342,7 +346,9 @@ object Forge {
  * Forge Settings), the system's when that is System, as on iOS.
  */
 @Composable
-fun forgeDark(): Boolean = when (AppearancePrefs.mode) {
+fun forgeDark(): Boolean = if (ForgeDesign.preview && ForgeColorProfile.current == ForgeColorProfile.Ember) false
+else when (AppearancePrefs.mode) {
+    // Ember is a light look only, as on iOS (`StrandiOSApp` forces the light scheme for it).
     AppearanceMode.LIGHT -> false
     AppearanceMode.DARK -> true
     AppearanceMode.SYSTEM -> isSystemInDarkTheme()

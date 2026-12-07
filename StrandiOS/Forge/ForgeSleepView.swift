@@ -21,7 +21,6 @@ struct ForgeSleepView: View {
     @Environment(\.sleepPresentationStore) private var sceneSleepStore
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     private var sleepStore: SleepPresentationStore { sceneSleepStore ?? repo.sleepPresentation }
-    @AppStorage(SleepChartStyle.storageKey) private var chartStyleRaw = SleepChartStyle.classic.rawValue
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
 
     @State private var presentation: SleepPresentation?
@@ -33,8 +32,9 @@ struct ForgeSleepView: View {
     @State private var pendingEdit: Int?
     @State private var shownNight: Night?
     @State private var restByDay: [String: Double] = [:]
-    @State private var historyRange: HistoryRange = .week
+    @State private var historyRange: HistoryRange = .month
     @State private var loaded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum HistoryRange: String, CaseIterable, Identifiable {
         case week, month, year
@@ -61,10 +61,25 @@ struct ForgeSleepView: View {
                         ForgeSearchButton()
                     }.id("forge-sleep-top")
                     VStack(alignment: .leading, spacing: 14) {
-                        // While last night is not in yet: syncing, being worked out, a failed sync, no sync yet,
-                        // or no night found, decided by the shared `SleepFreshness` as on Android and the
-                        // classic page. Held until the page has read its nights, so it never flashes.
-                        if loaded {
+                        // The page as one story (owner, 2026-11-28): last night, the night in detail, tonight, the
+                        // weeks. The coach is the header's button; a second one under the tiles said the same.
+                        // It leads with the night in words (time asleep against the need, Rest beside it). While
+                        // last night is not in yet (syncing, being worked out, a failed sync, no sync yet, or no
+                        // night found, decided by the shared `SleepFreshness` as on Android and the classic page)
+                        // the head says so on its first line and keeps the night it has.
+                        if let model, let night {
+                            nightNavigator(night)
+                            ForgeSleepHead(night: night, overline: headOverline(night),
+                                           rest: restValue(model), gap: ForgeNightNeed.gap(night, repo: repo),
+                                           typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
+                                           latestWakeTs: model.night.session.endTs, showsStatus: loaded)
+                            // The week right under the night, then the night itself in lanes with its pulse.
+                            if let wakeKey {
+                                ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: need)
+                            }
+                            if night.stages.total > 0 { ForgeStageLanes(night: night) }
+                        } else if loaded {
+                            // Held until the page has read its nights, so it never flashes.
                             SleepFreshnessNote(latestWakeTs: model?.night.session.endTs) { words in
                                 HStack(alignment: .top, spacing: 12) {
                                     Image(systemName: words.symbol).font(.headline).foregroundStyle(ForgeColor.accent)
@@ -81,13 +96,6 @@ struct ForgeSleepView: View {
                                 .forgeCard()
                                 .accessibilityElement(children: .combine)
                             }
-                        }
-                        // The page as one story (owner, 2026-11-28): last night, the night in detail, tonight, the
-                        // weeks. The coach is the header's button; a second one under the tiles said the same.
-                        if let model, let night {
-                            nightNavigator(night)
-                            summaryTiles(model, night: night)
-                        } else if loaded {
                             ForgeTabHero(overline: String(localized: "Last night"),
                                          headline: String(localized: "No night recorded yet"))
                             // A night the strap missed entirely is exactly when someone needs this, and
@@ -104,6 +112,10 @@ struct ForgeSleepView: View {
                         }
                         tonight
                         history
+                        // Upkeep sits at the foot behind one quiet link, only while there is something to look after.
+                        if !repo.dismissedSleepManagementWindows().isEmpty {
+                            ForgeSleepPeriodsLink(appModel: appModel)
+                        }
                     }
                     .padding(.horizontal, 16)
                 }
@@ -189,38 +201,29 @@ struct ForgeSleepView: View {
         .foregroundStyle(ForgeColor.text)
     }
 
-    // MARK: Summary
+    // MARK: Head
 
-    /// The last seven days' weekday initials, Monday-first order kept from the dates themselves.
-    private func weekdayLabels(_ count: Int) -> [String] {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
-        return (0..<count).reversed().compactMap { cal.date(byAdding: .day, value: -$0, to: today) }
-            .map { $0.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)) }
+    /// Rest for the night on screen: its stored score, else the model's latest for last night.
+    private func restValue(_ m: SleepModel) -> Double? {
+        wakeKey.flatMap { restByDay[$0] } ?? (nightOffset == 0 ? m.performance.latest : nil)
     }
 
-    private func summaryTiles(_ m: SleepModel, night: Night) -> some View {
-        let rest = wakeKey.flatMap { restByDay[$0] } ?? (nightOffset == 0 ? m.performance.latest : nil)
-        let asleepWeek = repo.days.suffix(7).map { ($0.totalSleepMin ?? 0) / 60 }
-        return HStack(spacing: 10) {
-            NavigationLink(value: ForgeRoute.rest(rest)) {
-                ForgeMetricTile(label: DomainTheme.rest.productName,
-                                value: rest.map { "\(Int($0.rounded()))" }, unit: "%",
-                                trend: Array(m.performance.series.suffix(7)), tint: ForgeColor.rest,
-                                badge: rest.map { r in
-                                    (ForgeToday.restWord(r), r >= 80 ? ForgeBadge.Tone.good : r >= 60 ? .neutral : .attention)
-                                },
-                                axisLabels: weekdayLabels(7))
-            }
-            NavigationLink(value: TabRoute.metric("sleep_total_min")) {
-                ForgeMetricTile(label: String(localized: "Sleep duration"),
-                                value: ForgeTodayView.hoursMinutes(night.stages.asleep), unit: String(localized: "h"),
-                                trend: asleepWeek.count > 1 ? asleepWeek : nil, tint: ForgeColor.rest,
-                                badge: (String(localized: "Need \(ForgeTodayView.hoursMinutes(need)) h"), .attention),
-                                axisLabels: weekdayLabels(7))
-            }
-        }
-        .buttonStyle(LiquidPressStyle())
+    /// Which night the head's figures belong to, so a night shown while the newest one is still being
+    /// worked out is named rather than passed off as last night.
+    private func headOverline(_ night: Night) -> String {
+        Repository.isLastNight(endTs: night.session.endTs, now: Date())
+            ? String(localized: "Asleep last night")
+            : String(localized: "Asleep, \(nightDays(night))")
+    }
+
+    /// The night's figures through `NightSummaryFacts`, the resolver the old screen's "Stage breakdown" header
+    /// reads; the head and the night card both take theirs from here.
+    private func summaryFacts(_ night: Night) -> NightSummaryFacts.Facts {
+        NightSummaryFacts.read(
+            night: NightSummaryFacts.Night(inBedMin: night.timeInBed, asleepMin: night.stages.asleep,
+                                           deepMin: night.stages.deep, remMin: night.stages.rem,
+                                           storedEfficiency: night.session.efficiency),
+            days: repo.days)
     }
 
     // MARK: Tonight
@@ -276,11 +279,6 @@ struct ForgeSleepView: View {
     // MARK: Night
 
     private func nightCard(_ night: Night) -> some View {
-        // The prototype draws the stages as lanes; "Classic" (per-stage rows) maps to that here, any other
-        // style the person chose keeps its own look.
-        let chosen = SleepChartStyle.resolve(chartStyleRaw)
-        let filled = chosen == .classic ? false : chosen.isFilled
-        let palette = chosen == .classic ? SleepStagePalette.noop : chosen.stagePalette
         let edited = night.editGroup.contains(where: \.userEdited)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
@@ -304,14 +302,9 @@ struct ForgeSleepView: View {
                 .accessibilityLabel(Text("Edit sleep times"))
             }
             if night.stages.total > 0 {
-                // The breakdown below reads the night in full, so the chart opens nothing else.
-                VStack(alignment: .leading, spacing: 10) {
-                        nightFigures(night)
-                        Hypnogram(intervals: night.intervals, height: 170, showsStageAxis: true, showsHover: false,
-                                  nightStart: night.onsetDate, showsTimeAxis: true, filled: filled, stagePalette: palette)
-                            .padding(10)
-                            .background(ForgeCardSurface(radius: ForgeRadius.inner))
-                }
+                // The stages themselves are drawn once, in the lanes above (`ForgeStageLanes`); this card keeps the
+                // night's figures.
+                nightFigures(night)
             } else {
                 Text("No sleep stages for this night.")
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -320,8 +313,8 @@ struct ForgeSleepView: View {
         .forgeCard(radius: ForgeRadius.card, padding: 16)
     }
 
-    /// Time in bed, efficiency, and the night in hours: how long asleep and how much of it restorative,
-    /// each against the wearer's usual.
+    /// Time in bed, efficiency, and how much of the night was restorative against the wearer's usual. Time
+    /// asleep and its usual lead the page in the head (`ForgeSleepHead`), from the same facts.
     ///
     /// The page had the last two only as percentage rings, and the hours only in the Highlights carousel
     /// and only when a stage was ten minutes off the usual. A tester asked for them back (2026-11-19):
@@ -330,11 +323,7 @@ struct ForgeSleepView: View {
     /// the old screen's "Stage breakdown" header reads, so the two cards cannot state different hours
     /// for one night.
     @ViewBuilder private func nightFigures(_ night: Night) -> some View {
-        let facts = NightSummaryFacts.read(
-            night: NightSummaryFacts.Night(inBedMin: night.timeInBed, asleepMin: night.stages.asleep,
-                                           deepMin: night.stages.deep, remMin: night.stages.rem,
-                                           storedEfficiency: night.session.efficiency),
-            days: repo.days)
+        let facts = summaryFacts(night)
         // An Oura night's stages are the ring's own classification, not NOOP's approximation, and the
         // old screen says so in its own words; a night without the stager's segments gets neither line.
         let caption = (night.realSegments?.count ?? 0) >= 2
@@ -348,8 +337,6 @@ struct ForgeSleepView: View {
                 .font(ForgeFont.caption)
                 .foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .top, spacing: 16) {
-                figure(String(localized: "Time asleep"), minutes: facts.asleepMin,
-                       typical: facts.typicalAsleepMin, tint: ForgeColor.text)
                 figure(String(localized: "Restorative sleep"), minutes: facts.restorativeMin,
                        typical: facts.typicalRestorativeMin,
                        tint: StrandPalette.sleepStageColor(.rem))
@@ -462,6 +449,16 @@ struct ForgeSleepView: View {
         let key = wakeKey ?? ""
         let recent = Array(repo.days.filter { $0.day <= key }.suffix(14))
         func series(_ f: (DailyMetric) -> Double?) -> [Double?] { recent.map(f) }
+        // The same phrase the alert banner and the Health tiles use: the reader's unit and the decimals of the
+        // app's language ("+0,1 °C"), where a bare `%+.1f` printed "+0.1" in every language.
+        let skinTemp: (number: String, unit: String)? = row?.skinTempDevC.map { value in
+            let defaults = UserDefaults.standard
+            let system = UnitSystem(rawValue: defaults.string(forKey: UnitPrefs.systemKey) ?? "") ?? .metric
+            let unit = UnitPrefs.resolveTemperature(system: system, override: defaults.string(forKey: UnitPrefs.temperatureKey) ?? "")
+            let phrase = UnitFormatter.skinTempSignalPhrase(value, fahrenheit: unit == .fahrenheit, locale: AppLanguage.activeLocale)
+            let parts = phrase.split(separator: " ", maxSplits: 1).map(String.init)
+            return (parts.first ?? phrase, parts.count > 1 ? parts[1] : "")
+        }
         var facts: [NightSignal] = [
             NightSignal(label: String(localized: "Wake-ups"), value: row?.disturbances.map(String.init), unit: "",
                         symbol: "eye.fill", series: series { $0.disturbances.map(Double.init) }),
@@ -469,8 +466,8 @@ struct ForgeSleepView: View {
                         symbol: "heart.fill", series: series { $0.restingHr.map(Double.init) }),
             NightSignal(label: String(localized: "HRV"), value: row?.avgHrv.map { "\(Int($0.rounded()))" }, unit: "ms",
                         symbol: "waveform.path.ecg", series: series { $0.avgHrv }),
-            NightSignal(label: String(localized: "Skin temperature"), value: row?.skinTempDevC.map { String(format: "%+.1f", $0) },
-                        unit: "°C", symbol: "thermometer.medium", series: series { $0.skinTempDevC }),
+            NightSignal(label: String(localized: "Skin temperature"), value: skinTemp?.number,
+                        unit: skinTemp?.unit ?? "°C", symbol: "thermometer.medium", series: series { $0.skinTempDevC }),
         ]
         if (night?.stages.total ?? 0) <= 0 {
             facts.insert(NightSignal(label: String(localized: "Breaths/min"), value: row?.respRateBpm.map { UnitFormatter.localizedMark(String(format: "%.1f", $0)) },
@@ -507,6 +504,18 @@ struct ForgeSleepView: View {
                         BarMark(x: .value("Night", p.0, unit: .day), y: .value("Hours", p.1))
                             .foregroundStyle(ForgeColor.rest.opacity(index == points.count - 1 ? 1 : 0.55))
                             .cornerRadius(historyRange == .year ? 1 : 5)
+                            // A week is seven bars, so each says its hours (the reference apps do too), inside the
+                            // bar's top so the dotted need line never crosses a figure; a month or a year is too
+                            // dense to label.
+                            .annotation(position: .overlay, alignment: .top, spacing: 6) {
+                                if historyRange == .week {
+                                    let isLast = index == points.count - 1
+                                    Text(UnitFormatter.localizedMark(String(format: "%.1f", p.1)))
+                                        .font(.system(.caption2, weight: isLast ? .bold : .semibold))
+                                        .foregroundStyle(isLast ? Color.white : ForgeColor.text.opacity(0.85))
+                                        .padding(.top, 6)
+                                }
+                            }
                     }
                     RuleMark(y: .value("Need", need / 60))
                         .foregroundStyle(ForgeColor.restInk)
@@ -544,8 +553,8 @@ struct ForgeSleepView: View {
                                               actualWakeHour: SleepView.localClockHour(night.session.endTs), bare: true)
                 if clock.drawsDial { clock.forgeCard(radius: ForgeRadius.card, padding: 16) }
             }
+            ForgeBedtimeRegularityCard()
             GoalsContextCard(context: .sleep)
-            DeletedSleepNightsSection()
         }
     }
 
@@ -572,9 +581,23 @@ struct ForgeSleepView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForgeSectionTitle(title: "Tonight")
             tonightCard
-            if let model {
-                SleepDebtLedgerCard(model: model, bare: true)
-                    .forgeCard(radius: ForgeRadius.card, padding: 16)
+            if let model, let presentation {
+                // The balance opens its own page: the running estimate over a chosen span and what it says.
+                NavigationLink {
+                    ForgeSleepDebtView(groups: presentation.groups, habitualMidsleepSec: presentation.habitualMidsleepSec)
+                } label: {
+                    SleepDebtLedgerCard(model: model, bare: true)
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "chevron.right")
+                                .font(.system(.footnote, weight: .semibold))
+                                .foregroundStyle(ForgeColor.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                        .forgeCard(radius: ForgeRadius.card, padding: 16)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(LiquidPressStyle())
+                .accessibilityHint(Text("Opens your sleep debt over time"))
             }
             ForgeGroup {
                 NavigationLink(value: MoreDestination.alarms) {

@@ -76,8 +76,8 @@ struct DietProgressCard: View {
     private var detail: String {
         switch progress {
         case .way(let w):
-            if w.stage == .goal { return String(localized: "Your trend is at \(DietText.kg(w.trendKg)). Forge now plans for holding it.") }
-            return String(localized: "\(DietText.kg(w.doneKg)) done, \(DietText.kg(w.leftKg)) to go.")
+            if w.stage == .goal { return String(localized: "Your trend is at \(DietText.weight(w.trendKg)). Forge now plans for holding it.") }
+            return String(localized: "\(DietText.weight(w.doneKg)) done, \(DietText.weight(w.leftKg)) to go.")
         case .recomp(let r):
             if r.working { return String(localized: "Fat is going down and strength up, at about the same weight.") }
             if !r.weightSteady { return String(localized: "Your weight has moved more than planned; Forge adjusts the calories.") }
@@ -85,10 +85,10 @@ struct DietProgressCard: View {
         case .hold(let h):
             if h.inRange {
                 return h.weeksInRange >= 1
-                    ? String(localized: "Within \(DietText.kg(DietProgress.holdBandKg)) of \(DietText.kg(h.startKg)) for \(h.weeksInRange) weeks.")
-                    : String(localized: "Within \(DietText.kg(DietProgress.holdBandKg)) of \(DietText.kg(h.startKg)).")
+                    ? String(localized: "Within \(DietText.weight(DietProgress.holdBandKg)) of \(DietText.weight(h.startKg)) for \(h.weeksInRange) weeks.")
+                    : String(localized: "Within \(DietText.weight(DietProgress.holdBandKg)) of \(DietText.weight(h.startKg)).")
             }
-            return String(localized: "Your trend is at \(DietText.kg(h.trendKg)), \(DietText.kg(abs(h.trendKg - h.startKg))) from where you started.")
+            return String(localized: "Your trend is at \(DietText.weight(h.trendKg)), \(DietText.weight(abs(h.trendKg - h.startKg))) from where you started.")
         }
     }
 }
@@ -102,13 +102,13 @@ struct DietRecompLines: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             line(String(localized: "Weight"), ok: recomp.weightSteady, symbol: recomp.weightSteady ? "equal.circle.fill" : "exclamationmark.circle.fill",
-                 value: String(localized: "\(DietText.kg(recomp.trendKg)), started at \(DietText.kg(recomp.startKg))"))
+                 value: String(localized: "\(DietText.weight(recomp.trendKg)), started at \(DietText.weight(recomp.startKg))"))
             if let bf = recomp.bodyFatChange {
                 line(String(localized: "Body fat"), ok: bf < -0.3, symbol: bf < 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
                      value: String(localized: "\(signed(bf, decimals: 1)) percentage points"))
             } else if let waist = recomp.waistChangeCm {
                 line(String(localized: "Waist"), ok: waist < -0.5, symbol: waist < 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
-                     value: "\(signed(waist, decimals: 1)) cm")
+                     value: "\(signed(UnitFormatter.lengthValue(waist, system: DietText.unitSystem), decimals: 1)) \(UnitFormatter.lengthUnit(DietText.unitSystem))")
             } else if !compact {
                 line(String(localized: "Body fat"), ok: nil, symbol: "ruler",
                      value: String(localized: "Measure body fat or your waist on the Body page now and then."))

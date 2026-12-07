@@ -433,10 +433,17 @@ struct RootTabView: View {
             guard shellScenePhase == .active, quickAction == nil, !showMorningJournal else { return }
             if await JournalMorning.due(repo: model.repo) { showMorningJournal = true }
         }
-        // The redesign's "All features": the More index with its own stack, opened from the profile button.
+        // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
+        // button; its stack is the old More stack, so every deep link into Settings still lands.
         .sheet(isPresented: $showAllFeatures) {
             NavigationStack(path: $tabPaths[4]) {
-                ForgeSettingsView { MoreDeviceRow(model: model) }
+                ForgeYouView()
+                    .navigationDestination(for: ForgeYouRoute.self) { route in
+                        switch route {
+                        case .settings: ForgeSettingsView(closes: false) { MoreDeviceRow(model: model) }
+                        case .badges: GoalBadgesView()
+                        }
+                    }
                     .navigationDestination(for: MoreDestination.self) { route in
                         route.destination
                             .background(StrandPalette.surfaceBase.ignoresSafeArea())
@@ -456,6 +463,8 @@ struct RootTabView: View {
                             ForgeStrapSettingsView { MoreDeviceRow(model: model) }
                         case .devicesSources:
                             ForgeDevicesSourcesView()
+                        case .appleWatch:
+                            ForgeWatchSettingsView()
                         }
                     }
                     // The Settings search and its results open the redesign's pages and the shared screens.
@@ -467,6 +476,8 @@ struct RootTabView: View {
         }
         // Activity detection: a notification tap or "Other kind…" opens the logging sheet from any tab.
         .activitySuggestionSheetHost(repo)
+        .yesterdayCheckSheetHost()
+        // "Last night": the morning journal sheet, once per night on the first open after waking.
         // Live Sessions: a full-screen cover (the guardian owns the display mid-session), presented from
         // the quick-action menu or a coach deep-link. Same helper the macOS Today row uses.
         .liveSessionCover(isPresented: $showLiveSession)
@@ -1055,8 +1066,11 @@ struct RootTabView: View {
                 Task {
                     await coach.sendPhoto(png, question: String(localized: "Here is a photo I want to log, such as a meal or a workout screen. Say what you see and what I could log from it. Mark any estimate as an estimate and do not log anything yourself."))
                 }
-            // Logging is for what already happened; a live session starts from the Training tab.
+            // "Add workout" is for one that already happened; "Start workout" starts a live one, or returns to it.
             case .workout: withAnimation(Self.sheetEase) { quickAction = .addWorkout }
+            case .startWorkout:
+                if model.activeWorkout != nil { session.present() }
+                else { withAnimation(Self.sheetEase) { quickAction = .workout } }
             case .status: withAnimation(Self.sheetEase) { quickAction = .activityStatus }
             case .journal: withAnimation(Self.sheetEase) { quickAction = .journal }
             case .breathe: withAnimation(Self.sheetEase) { quickAction = .breathe }

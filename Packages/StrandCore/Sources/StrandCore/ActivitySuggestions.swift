@@ -147,14 +147,12 @@ public enum ActivitySuggestions {
             .sorted { $0.start > $1.start }
     }
 
-    /// The inbox rows: the last `listDays` days, open first (newest first), then answered and logged ones.
+    /// The inbox rows: only what still waits for an answer, newest first. Answered, auto-saved and logged spans
+    /// stay out: they listed two weeks of "Walk detected · Saved as walk" under "Waiting for you" with no way to
+    /// clear them (owner 2026-12-07). A saved walk is undone where it lives, in the workouts.
     public static func inbox(_ all: [Suggestion], now: Int) -> [Suggestion] {
-        let recent = all.filter { $0.end > now - listDays * 86_400 && $0.isSettled(now: now) }
-        // Open ones only while they are worth asking: above the wearer's level and from the last few days.
-        let open = recent.filter { isAskable($0, now: now) }
+        all.filter { $0.end > now - listDays * 86_400 && $0.isSettled(now: now) && isAskable($0, now: now) }
             .sorted { $0.start > $1.start }
-        let rest = recent.filter { $0.state != .open }.sorted { $0.start > $1.start }
-        return open + rest
     }
 
     /// The logging sheet's chips for a day: every open suggestion of that day, below the level too, so a
@@ -262,13 +260,11 @@ public enum ActivitySuggestions {
     /// larger of the two for an hour rather than their sum: a phone and a watch writing the same hour are
     /// the same steps twice (#589). The core owns the rule, each platform only fills the table.
     static func phoneStepHours(store: WhoopStore, from: Int, to: Int) async -> [Int: Int] {
-        var out: [Int: Int] = [:]
-        for id in [MetricResolver.appleHealthSource, MetricResolver.healthConnectSource] {
-            for row in (try? await store.appleStepHours(deviceId: id, fromTs: from, toTs: to)) ?? [] {
-                out[row.ts] = max(out[row.ts] ?? 0, row.steps)
-            }
+        var perSource: [[(ts: Int, steps: Int)]] = []
+        for id in PhoneHealthReads.sources {
+            perSource.append((try? await store.appleStepHours(deviceId: id, fromTs: from, toTs: to)) ?? [])
         }
-        return out
+        return Dictionary(uniqueKeysWithValues: PhoneHealthReads.mergedHours(perSource).map { ($0.ts, $0.steps) })
     }
 
     /// The stored row of a computed candidate.

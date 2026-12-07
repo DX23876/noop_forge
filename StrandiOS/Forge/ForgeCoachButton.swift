@@ -18,7 +18,7 @@ struct ForgeCoachButton: View {
                 openCoach(CoachEntryPage(kind: page, day: day, suggestions: Self.suggestions(for: page)))
             }) {
                 // The one control in the header's row that leads, on the accent (owner 2026-11-28).
-                ForgeHeaderIcon(symbol: "sparkles", prominent: true)
+                ForgeHeaderIcon(symbol: "sparkles")
                     .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().padding(4) }
             }
             .buttonStyle(.plain)

@@ -52,7 +52,7 @@ enum TrendChartStyle: String, CaseIterable, Identifiable {
     case bar
     var id: String { rawValue }
     /// Segmented-control label.
-    var label: String { self == .bar ? "Bars" : "Line" }
+    var label: String { self == .bar ? String(localized: "Bars") : String(localized: "Line") }
 }
 
 /// Which sleep window the nightly HRV is measured over (#141). NOOP historically averages RMSSD across the
@@ -86,6 +86,12 @@ enum UnitPrefs {
     static let systemKey = "units.system"
     /// Exercise distance + pace. Empty/unset follows `systemKey`, preserving the pre-#1913 behaviour.
     static let distanceSystemKey = "units.distance"
+
+    /// The body-measurement system as stored, for code that is not a view observing `systemKey` (formatters,
+    /// static text). Metric when unset, as everywhere else.
+    static var bodySystem: UnitSystem {
+        UnitSystem(rawValue: UserDefaults.standard.string(forKey: systemKey) ?? "") ?? .metric
+    }
     /// Temperature override. Empty string = "follow body measurements" (the default).
     static let temperatureKey = "units.temperature"
 
@@ -299,6 +305,49 @@ enum UnitFormatter {
         let text = abs(shown).formatted(.number.precision(.fractionLength(decimals)).locale(AppLanguage.activeLocale))
         let sign = shown < 0 ? "−" : (signed ? "+" : "")
         return "\(sign)\(text) \(massUnit(system))"
+    }
+
+    /// A mass given in KILOGRAMS as a number in the wearer's unit: pounds under Imperial, else unchanged.
+    /// For charts, sliders and text fields that hold the shown number rather than the stored one.
+    static func massValue(_ kg: Double, system: UnitSystem) -> Double {
+        system == .imperial ? kgToPounds(kg) : kg
+    }
+
+    /// The inverse of `massValue`: a number typed or picked in the wearer's unit, back to kilograms for storage.
+    static func kilograms(fromMass value: Double, system: UnitSystem) -> Double {
+        system == .imperial ? value / poundsPerKilogram : value
+    }
+
+    /// A mass given in KILOGRAMS as text in the wearer's unit with at most `maxDigits` decimals: "80.5 kg",
+    /// "177.5 lb". The one place a body weight sentence gets its number and unit from, so a sentence never
+    /// carries a hard-coded "kg" beside a number that may be in pounds.
+    static func massText(_ kg: Double, system: UnitSystem, maxDigits: Int = 1) -> String {
+        massValue(kg, system: system).formatted(.number.precision(.fractionLength(0...maxDigits)))
+            + " " + massUnit(system)
+    }
+
+    // MARK: Length (stored cm): body circumferences
+
+    /// A length given in CENTIMETRES as a number in the wearer's unit: inches under Imperial, else unchanged.
+    static func lengthValue(_ cm: Double, system: UnitSystem) -> Double {
+        system == .imperial ? cmToInches(cm) : cm
+    }
+
+    /// The inverse of `lengthValue`: a number typed or picked in the wearer's unit, back to centimetres.
+    static func centimeters(fromLength value: Double, system: UnitSystem) -> Double {
+        system == .imperial ? value * centimetersPerInch : value
+    }
+
+    /// Length unit label only, for body circumferences. "cm" / "in".
+    static func lengthUnit(_ system: UnitSystem) -> String {
+        system == .imperial ? "in" : "cm"
+    }
+
+    /// A length given in CENTIMETRES as text in the wearer's unit with at most `maxDigits` decimals: "84 cm",
+    /// "33.1 in". The circumference twin of `massText`.
+    static func lengthText(_ cm: Double, system: UnitSystem, maxDigits: Int = 1) -> String {
+        lengthValue(cm, system: system).formatted(.number.precision(.fractionLength(0...maxDigits)))
+            + " " + lengthUnit(system)
     }
 
     // MARK: Height (stored cm)

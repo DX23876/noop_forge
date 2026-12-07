@@ -128,7 +128,8 @@ final class HealthKitBridge: ObservableObject {
     /// Whether any write type is shared. Each status read is a synchronous round trip to healthd, so
     /// the reads run off the main actor: this is called on every foreground and background transition.
     func hasWriteAuthorization() async -> Bool {
-        guard Self.hasHealthKitEntitlement, HKHealthStore.isHealthDataAvailable() else { return false }
+        guard Self.hasHealthKitEntitlement, HKHealthStore.isHealthDataAvailable(),
+              !HealthConnectionPolicy.isDisconnected() else { return false }
         let store = self.store, types = writeTypes
         return await Task.detached(priority: .userInitiated) {
             types.contains { store.authorizationStatus(for: $0) == .sharingAuthorized }
@@ -400,6 +401,7 @@ final class HealthKitBridge: ObservableObject {
             guard HealthConnectionPolicy.requestConnects(everyWriteUndecided: await writeStatuses().everyUndecided)
             else { auth = .unknown; return }
             askedForUndecidedTypes = true
+            HealthConnectionPolicy.setDisconnected(false)
             auth = .authorized
             // Record the current read and share sets — see `requestNewAuthorizationTypesIfNeeded`.
             persistAuthorizationTypeSignature(rewindHistory: true)
@@ -471,7 +473,8 @@ final class HealthKitBridge: ObservableObject {
         guard auth == .unknown else { return }
         if HealthConnectionPolicy.resumes(
             anyWriteGranted: granted, everyWriteUndecided: everyUndecided,
-            askedBefore: UserDefaults.standard.string(forKey: Self.readTypeSignatureKey) != nil) {
+            askedBefore: UserDefaults.standard.string(forKey: Self.readTypeSignatureKey) != nil,
+            disconnected: HealthConnectionPolicy.isDisconnected()) {
             auth = .authorized
             // A returning user who already granted access should get the live stream re-armed for this
             // process. enableLiveDelivery is idempotent (HealthKit dedups observers + background
@@ -515,6 +518,28 @@ final class HealthKitBridge: ObservableObject {
             }
         }
     }
+
+    /// Stop reading from and writing to Apple Health until the wearer connects again. Nothing is deleted on either
+    /// side, and the permission itself stays: only iOS Settings can take that back.
+    func disconnect() {
+        HealthConnectionPolicy.setDisconnected(true)
+        auth = .unknown
+        for query in observerQueries.values { store.stop(query) }
+        observerQueries = [:]
+        store.disableAllBackgroundDelivery { _, _ in }
+        cancelFullHistoryImport()
+        cancelHrvSdnnRepair()
+        importHistoryRepairTask?.cancel()
+        (syncOwedAfterUnlock, writeBackOwedAfterUnlock) = (false, false)
+        observerWakesOwedAfterUnlock = [:]
+        writeBackPending = false
+        writeBackFollowsFailedRead = false
+        lastError = nil
+        lastSync = nil
+    }
+
+    /// A pass already running when the wearer disconnects stops at its next step, like a cancelled one.
+    private var passStopped: Bool { Task.isCancelled || auth != .authorized }
 
     // MARK: - Live delivery (continuous ingestion)
 
@@ -955,7 +980,7 @@ final class HealthKitBridge: ObservableObject {
         }
         note(vo2MaxRead, "vo2Max")
         progress(0.40)
-        guard !Task.isCancelled else { return refuse(.cancelled) }
+        guard !passStopped else { return refuse(.cancelled) }
 
         // Body composition — READ-ONLY import under the apple-health source (#20). Weight, lean mass
         // and BMI are point-in-time readings, so take the latest-of-day; body-fat reads fine as a
@@ -987,7 +1012,7 @@ final class HealthKitBridge: ObservableObject {
         }
         note(waistRead, "waistCircumference")
         progress(0.60)
-        guard !Task.isCancelled else { return refuse(.cancelled) }
+        guard !passStopped else { return refuse(.cancelled) }
 
         // Keep Apple Watch calibration evidence in a separate five-minute store. It is never projected
         // into dailyMetric, so importing it cannot change the WHOOP number by itself. Replacing the
@@ -1027,7 +1052,7 @@ final class HealthKitBridge: ObservableObject {
         }
         note(sleepRead, "sleepAnalysis")
         progress(0.75)
-        guard !Task.isCancelled else { return refuse(.cancelled) }
+        guard !passStopped else { return refuse(.cancelled) }
 
         // #2561 follow-up: hold the whole write back if ANY aggregate read failed. Every upsert below
         // assigns `column = excluded.column`, so writing now would replace each failed metric's stored
@@ -1105,7 +1130,7 @@ final class HealthKitBridge: ObservableObject {
         }
         let workoutRows = workoutImport.rows
         progress(0.85)
-        guard !Task.isCancelled else { return refuse(.cancelled) }
+        guard !passStopped else { return refuse(.cancelled) }
 
         // Persist all the apple-health rows AND write back, advancing lastSync only when the WHOLE
         // round-trip succeeds. The three read-side upserts used to be swallowed by `try?`, so a failed
@@ -1235,7 +1260,7 @@ final class HealthKitBridge: ObservableObject {
             // the rows are written; a failed fill leaves them as Health sent them until the next pass.
             _ = try? await repo.fillAppleWorkoutHeartRate(from: Int(start.timeIntervalSince1970),
                                                           to: Int(end.timeIntervalSince1970))
-            if !repairingHistory { lastSync = Date() }
+            if !repairingHistory, auth == .authorized { lastSync = Date() }
             if importingFullHistory { lastFullHistoryImport = lastSync }
             // Record the window alongside the time: an observer wake may only stand down for a sync that
             // actually covered ITS days (see `observerCoalesceWindow`). Set on the success path only.
@@ -1485,7 +1510,7 @@ final class HealthKitBridge: ObservableObject {
         // A kind switched off is skipped whole, so what it still owes stays pending until it is switched on again.
         func attempt(_ id: String, _ kind: HealthWriteKind?, types: [HKObjectType],
                      onlyWhatChanged: Bool = false, _ op: () async throws -> Int) async {
-            guard kind?.isOn() ?? true else { return }
+            guard auth == .authorized, kind?.isOn() ?? true else { return }
             let authorized = types.filter { store.authorizationStatus(for: $0) == .sharingAuthorized }.count
             // `onlyWhatChanged`: a writer that counts changes answers 0 while its data is already in Health;
             // the others count everything they hold, so their 0 means there is none.
@@ -1734,7 +1759,7 @@ final class HealthKitBridge: ObservableObject {
     private static let pendingProfileWeightsKey = "health.pendingProfileWeights.v1"
 
     private func flushPendingProfileWeights() async throws -> Int {
-        guard HealthWriteKind.weight.isOn(), let type = HKQuantityType.quantityType(forIdentifier: .bodyMass),
+        guard !HealthConnectionPolicy.isDisconnected(), HealthWriteKind.weight.isOn(), let type = HKQuantityType.quantityType(forIdentifier: .bodyMass),
               store.authorizationStatus(for: type) == .sharingAuthorized else { return 0 }
         let pending = UserDefaults.standard.dictionary(forKey: Self.pendingProfileWeightsKey) as? [String: Double] ?? [:]
         for (day, kg) in pending.sorted(by: { $0.key < $1.key }) {
@@ -1784,7 +1809,7 @@ final class HealthKitBridge: ObservableObject {
     /// on the share authorisation, so neither alone is enough.
     func writeWaist(cm: Double, day: String = HealthKitBridge.dayString(Date())) async throws {
         guard cm > 20, cm < 250,
-              UserDefaults.standard.bool(forKey: Self.waistWriteEnabledKey),
+              UserDefaults.standard.bool(forKey: Self.waistWriteEnabledKey), !HealthConnectionPolicy.isDisconnected(),
               let type = HKQuantityType.quantityType(forIdentifier: .waistCircumference),
               store.authorizationStatus(for: type) == .sharingAuthorized,
               let date = HealthKitBridge.date(from: day) else { return }
@@ -2529,7 +2554,7 @@ final class HealthKitBridge: ObservableObject {
             var written = 0
             var skipped = 0
             var completed = false
-            while !Task.isCancelled {
+            while !passStopped {
                 let end = UserDefaults.standard.integer(forKey: Self.hrvRepairEndKey)
                 guard let chunk = HealthWriteback.backwardMigrationChunk(
                     endTs: end, floorTs: floor, chunkDays: Self.hrvRepairChunkDays) else { break }
@@ -3726,7 +3751,7 @@ final class HealthKitBridge: ObservableObject {
             ?? Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970) - 30 * 86_400
         var batches = 0
         var freed = false
-        while batches < maxBatches, !syncing, !Task.isCancelled {
+        while batches < maxBatches, !syncing, !passStopped {
             // By START, like the regular window (`strictStartDate`): a workout belongs to the pass that
             // holds its start, so one spanning the boundary is read exactly once.
             let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -3915,7 +3940,7 @@ final class HealthKitBridge: ObservableObject {
         var cursor = defaults.object(forKey: Self.elevationBackfillCursorKey) as? Int
             ?? Int(Date().timeIntervalSince1970) + 86_400
         var batches = 0
-        while batches < maxBatches, !syncing, !Task.isCancelled {
+        while batches < maxBatches, !syncing, !passStopped {
             let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
                 NSPredicate(format: "%K < %@", HKPredicateKeyPathStartDate,
                             Date(timeIntervalSince1970: TimeInterval(cursor)) as NSDate),

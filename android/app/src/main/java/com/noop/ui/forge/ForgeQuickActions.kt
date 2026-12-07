@@ -62,10 +62,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.platform.LocalContext
 import com.noop.R
 import com.noop.ui.AppViewModel
-import com.noop.ui.ProfileAvatar
 import com.noop.ui.batteryTone
 import kotlin.math.roundToInt
 
@@ -86,31 +86,36 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
                                 viewModel: AppViewModel? = null, onBattery: (() -> Unit)? = null,
                                 coach: (@Composable () -> Unit)? = null,
                                 bell: (@Composable () -> Unit)? = null,
-                                menu: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null) {
+                                quickLabelRes: Int = R.string.forge_qa_quick_actions) {
     val colors = Forge.colors
     val profileLabel = stringResource(R.string.forge_qa_profile_settings)
-    val quickLabel = stringResource(if (menu != null) R.string.forge_log_add else R.string.forge_qa_quick_actions)
-    var menuOpen by remember { mutableStateOf(false) }
+    val quickLabel = stringResource(quickLabelRes)
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
         if (viewModel != null && onBattery != null) TodayHeaderBattery(viewModel, onBattery)
         // Bell, add, coach, then the profile, as iOS's header orders them (owner 2026-11-28).
         bell?.invoke()
-        Box {
-            Box(Modifier.size(HEADER_BUTTON).background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape)
-                    .clickable(role = Role.Button) { if (menu != null) menuOpen = true else onQuickActions() }
-                    .semantics { contentDescription = quickLabel },
-                contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
-            }
-            if (menu != null) {
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.background(colors.surfaceTop)) {
-                    menu { menuOpen = false }
-                }
-            }
+        Box(Modifier.size(HEADER_BUTTON).background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape)
+                .clickable(role = Role.Button, onClick = onQuickActions)
+                .semantics { contentDescription = quickLabel },
+            contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
         }
         coach?.invoke()
-        ProfileAvatar(size = HEADER_BUTTON, contentDescription = profileLabel,
-                      modifier = Modifier.clickable(role = Role.Button, onClick = onProfile))
+        // A gear rather than the wearer's picture (owner 2026-12-06), as iOS's header: the page it opens holds the
+        // settings, and a gear is where people look for them.
+        HeaderGearButton(profileLabel, onProfile)
+    }
+}
+
+/** The header's door to the You page and its settings: a gear in the glass circle every header control uses. */
+@Composable
+internal fun HeaderGearButton(label: String, onClick: () -> Unit) {
+    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center) {
+        HeaderCircle {
+            Icon(Icons.Rounded.Settings, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(18.dp))
+        }
     }
 }
 

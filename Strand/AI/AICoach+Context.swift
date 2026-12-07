@@ -1,5 +1,8 @@
 import Foundation
 import StrandCore
+#if canImport(StrandDesign)
+import StrandDesign
+#endif
 #if canImport(Combine)
 import Combine
 #endif
@@ -38,6 +41,22 @@ extension AICoachEngine {
     /// the strongest available lever on prose, and it belongs in the context rather than in
     /// `defaultSystemPrompt` because that prompt is user-editable — an instruction there would miss every
     /// wearer who has customised it.
+    /// The weight-unit twin of `effortAxisNote`: every weight in the context is in kilograms, and a coach that
+    /// quotes "you are down 1.2 kg" to someone who reads pounds everywhere else in the app is the same wrong
+    /// readout as a hard-coded "kg" on a screen. Emitted only when a pound unit is in use, so a metric
+    /// install's context stays byte-identical.
+    nonisolated static func weightUnitNote(body: UnitSystem, training: TrainingWeightUnit) -> String? {
+        let bodyPounds = body == .imperial, liftPounds = training == .pounds
+        guard bodyPounds || liftPounds else { return nil }
+        let what = bodyPounds && liftPounds ? "body weight and lifting loads"
+            : bodyPounds ? "body weight (lifting loads stay in kilograms)" : "lifting loads (body weight stays in kilograms)"
+        let tape = bodyPounds
+            ? " Body circumferences below are in centimetres; quote those in inches (1 in = 2.54 cm)." : ""
+        return "WEIGHT UNITS — this user's app shows \(what) in pounds. Every weight below is in kilograms and "
+            + "any weight you pass to a tool stays in kilograms. When you quote one of those weights back "
+            + "to them, convert it (1 kg = 2.205 lb) and write lb." + tape
+    }
+
     nonisolated static func effortAxisNote(scale: EffortScale) -> String? {
         guard scale == .whoop else { return nil }
         let max = UnitFormatter.effortScaleMax(scale)
@@ -49,6 +68,22 @@ extension AICoachEngine {
             + "\(UnitFormatter.effortScaleFactor), one decimal, and name the axis. An effort of 63 is "
             + "written \"\(example)\" to them. Never show them a raw 0–100 effort figure; that number "
             + "does not exist on the axis they read."
+    }
+
+    /// The names the app shows for the three scores, so the coach says what the screen says (`ScoreNaming`):
+    /// WHOOP's English names by default, the app language's words when the wearer chose them.
+    nonisolated static func scoreNamesNote() -> String {
+        #if !canImport(StrandDesign)
+        // No StrandDesign here (Android, and the core package built on its own): the catalogue keys resolve through the core table, which already holds the
+        // English names or, with the switch on, the names table (`CoreShadow.localizationFile`).
+        let (charge, effort, rest) = (String(localized: "Charge"), String(localized: "Effort"), String(localized: "Rest"))
+        #else
+        let (charge, effort, rest) = (DomainTheme.charge.productName, DomainTheme.effort.productName,
+                                      DomainTheme.rest.productName)
+        #endif
+        return "SCORE NAMES — in this app the three daily scores are called \"\(charge)\" "
+            + "(the charge figures below), \"\(effort)\" (effort) and "
+            + "\"\(rest)\" (rest). Use exactly these names when you talk to the user."
     }
 
     func buildContext(includeGoals: Bool = true) -> String {
@@ -64,6 +99,9 @@ extension AICoachEngine {
                             "\(Int(profile.heightCm.rounded())) cm",
                             "HRmax \(profile.hrMax) bpm"]
         lines.append("Profile: " + profileParts.joined(separator: ", "))
+        if let note = Self.weightUnitNote(body: UnitPrefs.bodySystem, training: TrainingPreferences.weightUnit) {
+            lines.append(note)
+        }
         // The goal as a REAL goal: weeks remaining, required change, phase, and the safety verdict —
         // not the bare sentence the old free-text field could only offer.
         if includeGoals, let goalsBlock = goalsBlock(profile: profile) { lines.append(goalsBlock) }
@@ -83,6 +121,7 @@ extension AICoachEngine {
             lines.append("")
             lines.append(axisNote)
         }
+        lines.append(Self.scoreNamesNote())
         lines.append("")
         lines.append("Recent days (newest first) — charge(0-100), effort(0-100), rest/sleep(h), "
                      + "deep/REM/light(h), eff(%), HRV(ms), RHR(bpm). A dash means NOT MEASURED, not zero:")
@@ -134,6 +173,9 @@ extension AICoachEngine {
         let profile = repo.coachProfile()
         lines.append("Profile: age \(profile.age), \(profile.sex), \(Int(profile.weightKg.rounded())) kg, "
                      + "\(Int(profile.heightCm.rounded())) cm, HRmax \(profile.hrMax) bpm")
+        if let note = Self.weightUnitNote(body: UnitPrefs.bodySystem, training: TrainingPreferences.weightUnit) {
+            lines.append(note)
+        }
         guard !days.isEmpty else {
             lines.append("No wearable data is available yet. Do not invent a trend or a recovery score.")
             return lines.joined(separator: "\n")
@@ -141,6 +183,7 @@ extension AICoachEngine {
         if let axisNote = Self.effortAxisNote(scale: UnitPrefs.currentEffortScale()) {
             lines.append(axisNote)
         }
+        lines.append(Self.scoreNamesNote())
         if let latest = days.last {
             lines.append("Latest recorded day: " + dayLine(latest))
         }

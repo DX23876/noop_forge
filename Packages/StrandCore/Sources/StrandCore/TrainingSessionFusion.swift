@@ -38,6 +38,14 @@ public struct TrainingSessionFusionResult: Sendable {
     public let ambiguous: [[TrainingSessionComponent]]
     public let generatedLinks: [TrainingSessionLinkRow]
 
+    /// The workouts a goal counts: one row per fused session, newest first. Goals read these rather than
+    /// the raw cross-source list, so a goal counts exactly the sessions Training shows: a pair the wearer
+    /// merged once, a pair kept separate twice, a pair still waiting for the decision (`ambiguous`) twice.
+    /// No second collapse runs on top, since it would overrule a "keep separate" answer.
+    public var countableRows: [WorkoutRow] {
+        sessions.map(\.row).sorted { $0.startTs > $1.startTs }
+    }
+
     public init(sessions: [UnifiedTrainingSession], ambiguous: [[TrainingSessionComponent]],
                 generatedLinks: [TrainingSessionLinkRow]) {
         self.sessions = sessions; self.ambiguous = ambiguous; self.generatedLinks = generatedLinks

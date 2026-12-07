@@ -36,8 +36,9 @@ public enum HealthConnectRows {
                 }
                 if !keys.isEmpty { changed[name] = keys }
             }
-            // The day analysis reuses days whose inputs did not change; this says they did.
-            if !changed.isEmpty { try WhoopStore.markHostWrite(db) }
+            // No raw sample moved, so no day is derived again for it (as Apple's import): the next pass only must not
+            // be skipped, and a day's own signature (its workouts, its weight) still invalidates it.
+            if !changed.isEmpty { try WhoopStore.bumpSensorWriteSeq(db) }
             return changed
         }
     }

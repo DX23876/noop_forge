@@ -15,6 +15,9 @@ public enum SleepStageTotals {
         }
     }
 
+    /// The longest a stage total can honestly run: two days. Anything longer in stored stages is a broken import.
+    public static let maxStageMinutes = 2 * 1_440
+
     /// Stage minutes for one session's `stagesJSON`, or nil if it decodes to nothing usable. The on-device
     /// stager calls awake "wake"; the importer "awake" — both map to `awake`.
     public static func minutes(fromStagesJSON json: String?) -> Minutes? {
@@ -25,8 +28,11 @@ public enum SleepStageTotals {
             for seg in arr {
                 guard let s = (seg["start"] as? NSNumber)?.intValue,
                       let e = (seg["end"] as? NSNumber)?.intValue, e > s,
+                      // A broken import: a span that overflows or outlasts any night is not a stage.
+                      case let (span, overflow) = e.subtractingReportingOverflow(s), !overflow,
+                      span <= maxStageMinutes * 60,
                       let name = seg["stage"] as? String else { continue }
-                let mins = Double(e - s) / 60.0
+                let mins = Double(span) / 60.0
                 switch name {
                 case "wake", "awake": m.awake += mins
                 case "light": m.light += mins
@@ -38,7 +44,12 @@ public enum SleepStageTotals {
             return m.inBed > 0 ? m : nil
         }
         if let dict = obj as? [String: Any] {                  // minute dict (imported)
-            func v(_ k: String) -> Double { (dict[k] as? NSNumber)?.doubleValue ?? 0 }
+            // A value no night can hold (negative, non-finite, beyond `maxStageMinutes`) counts as absent: the
+            // callers turn minutes into whole seconds with `Int(_:)`, which traps on it.
+            func v(_ k: String) -> Double {
+                let x = (dict[k] as? NSNumber)?.doubleValue ?? 0
+                return x.isFinite && x >= 0 && x <= Double(maxStageMinutes) ? x : 0
+            }
             let m = Minutes(awake: v("awake"), light: v("light"), deep: v("deep"), rem: v("rem"))
             return m.inBed > 0 ? m : nil
         }

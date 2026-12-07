@@ -1,4 +1,5 @@
 import XCTest
+import GRDB
 import StrandAnalytics
 @testable import StrandCore
 import WhoopProtocol
@@ -371,6 +372,79 @@ final class DailyAnalysisSmokeTests: XCTestCase {
                              "the night is staged from heart rate instead of being lost")
     }
 
+    /// A pass whose scores the store refused must not advance the watermark: the next idle tick would then
+    /// skip the days that have no stored scores. The refusal is real, the same file opened read-only.
+    func testARefusedScoreWriteLeavesTheWatermarkWhereItWas() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("refused-pass-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("s.sqlite").path
+        let writable = try await WhoopStore(path: path)
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: Date()))!
+        let start = Int(yesterday.timeIntervalSince1970)
+        let hr = stride(from: start - 10 * 3_600, to: start + 16 * 3_600, by: 60).map {
+            HRSample(ts: $0, bpm: $0 >= start - 3_600 && $0 < start + 7 * 3_600 ? 50 : 70)
+        }
+        try await writable.insert(Streams(hr: hr, gravity: hr.map { GravitySample(ts: $0.ts, x: 0, y: 0, z: 1) }),
+                                  deviceId: "my-whoop")
+        let refusing = try WhoopStore.readOnly(path: path)
+        let services = StoreServices(reader: StoreReader(store: refusing, activeDeviceId: "my-whoop",
+                                                         registeredWhoopIds: []))
+        let host = Host()
+        let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: host,
+                                   messages: { "\($0)" })
+        await engine.analyzeRecent(maxDays: 2, force: true, allowDayReuse: false)
+
+        XCTAssertFalse(engine.results.isEmpty, "the night was scored, only its write was refused")
+        XCTAssertNil(host.strings[DailyAnalysis.analyzeWatermarkKey],
+                     "a refused write must leave the pass owed: \(host.lines)")
+    }
+
+    /// A day whose raw read failed was not looked at, so its stored scores stay: the stale-row cleanup used to
+    /// read "not produced this pass" as "no longer exists" and deleted it. Two nights are scored, then the
+    /// raw read breaks while the earlier night is reused and the later one has new data to re-read.
+    func testAFailedRawReadLeavesTheStoredDayAlone() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("unread-day-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("s.sqlite").path
+        let store = try await WhoopStore(path: path)
+        let today = Calendar.current.startOfDay(for: Date())
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
+        let start = Int(yesterday.timeIntervalSince1970)
+        // Two nights of heart rate with motion, the second ending this morning.
+        let hr = stride(from: start - 34 * 3_600, to: start + 32 * 3_600, by: 60).map { ts -> HRSample in
+            let local = (ts - start + 48 * 3_600) % 86_400
+            return HRSample(ts: ts, bpm: local >= 23 * 3_600 || local < 7 * 3_600 ? 50 : 70)
+        }
+        try await store.insert(Streams(hr: hr, gravity: hr.map { GravitySample(ts: $0.ts, x: 0, y: 0, z: 1) }),
+                               deviceId: "my-whoop")
+        let services = StoreServices(reader: StoreReader(store: store, activeDeviceId: "my-whoop",
+                                                         registeredWhoopIds: []))
+        let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: Host(),
+                                   messages: { "\($0)" })
+        await engine.analyzeRecent(maxDays: 3, force: true, allowDayReuse: false)
+        let day = StoreReader.localDayKey(yesterday)
+        let todayKey = StoreReader.localDayKey(today)
+        let before = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: day, to: todayKey).map(\.day)
+        XCTAssertTrue(before.contains(day) && before.contains(todayKey), "both days scored first: \(before)")
+
+        // New data for today only, then the raw read breaks.
+        try await store.insert(Streams(hr: [HRSample(ts: Int(Date().timeIntervalSince1970) - 60, bpm: 72)]),
+                               deviceId: "my-whoop")
+        let raw = try DatabaseQueue(path: path)
+        try await raw.write { try $0.execute(sql: "ALTER TABLE ppgHrSample RENAME TO ppgHrSampleBroken") }
+        let host = Host()
+        let second = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: host,
+                                   messages: { "\($0)" })
+        await second.analyzeRecent(maxDays: 3, force: true, allowDayReuse: true)
+
+        XCTAssertTrue(host.lines.contains { $0.contains("reused 1 ") || $0.contains("reused 2 ") }, "\(host.lines)")
+        let after = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: day, to: todayKey).map(\.day)
+        XCTAssertTrue(after.contains(todayKey), "a day whose raw could not be read keeps its stored row: \(host.lines)")
+        XCTAssertNil(host.strings[DailyAnalysis.analyzeWatermarkKey], "the unread day stays owed")
+    }
+
     /// The gate still holds where it should: an ordinary night WITH motion goes the motion way, and the
     /// heart-rate fallback is not offered a night the detector can stage itself.
     func testANightWithItsOwnMotionDoesNotReachTheFallback() async throws {
@@ -437,6 +511,29 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         WorkoutRow(startTs: start, endTs: end, sport: sport, source: source, durationS: Double(end - start),
                    energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil,
                    notes: nil, steps: nil)
+    }
+
+    /// A manual workout's heart rate the wearer typed stays as typed when the strap's own trace later fills its
+    /// Effort: the rescore took the typed average for its own (AGENT_RULES: never replace a supplied value).
+    func testATypedAverageHeartRateSurvivesTheRescore() async throws {
+        let store = try await WhoopStore.inMemory()
+        let (start, _) = try await seedYesterday(store, walk: false, lowHour: false)
+        let from = start + 15 * 3_600, to = from + 30 * 60
+        try await store.insert(Streams(hr: (from ... to).map { HRSample(ts: $0, bpm: 120) }), deviceId: "my-whoop")
+        let typed = WorkoutRow(startTs: from, endTs: to, sport: "Running", source: "manual", durationS: 1_800,
+                               energyKcal: nil, avgHr: 150, maxHr: nil, strain: nil, distanceM: nil,
+                               zonesJSON: nil, notes: nil, steps: nil)
+        _ = try await store.upsertWorkouts([typed], deviceId: "my-whoop")
+        let services = StoreServices(reader: StoreReader(store: store, activeDeviceId: "my-whoop",
+                                                         registeredWhoopIds: []))
+        let engine = DailyAnalysis(services: services, profile: Profile(), deviceId: "my-whoop", host: Host(),
+                                   messages: { "\($0)" })
+        await engine.analyzeRecent(maxDays: 2, force: true, allowDayReuse: false)
+
+        let rows = try await store.workouts(deviceId: "my-whoop", from: from - 1, to: to + 1, limit: 10)
+        let row = try XCTUnwrap(rows.first { $0.startTs == from })
+        XCTAssertNotNil(row.strain, "the strap's trace still fills the Effort")
+        XCTAssertEqual(row.avgHr, 150, "the typed average stays")
     }
 
     /// The stored day and `LiveEffort` read one resolver, the union the Workouts list shows: an activity file,

@@ -17,24 +17,27 @@ struct DietForecastChart: View {
     }
 
     private var shown: [DietForecast.Week] { Array(forecast.weeks.prefix(weeks + 1)) }
+    /// Plotted in the unit the labels show, so the axis lands on round pounds under Imperial rather than on round
+    /// kilograms printed as "176.4 lb". The forecast itself stays in kilograms.
+    private var perKg: Double { DietText.unitSystem == .imperial ? UnitFormatter.poundsPerKilogram : 1 }
 
     var body: some View {
         Chart {
             ForEach(shown, id: \.week) { w in
-                AreaMark(x: .value("Week", w.week), yStart: .value("Low", w.lowKg * massFactor), yEnd: .value("High", w.highKg * massFactor))
+                AreaMark(x: .value("Week", w.week), yStart: .value("Low", w.lowKg * perKg), yEnd: .value("High", w.highKg * perKg))
                     .foregroundStyle(ForgeColor.food.opacity(ForgeOpacity.band))
                     .interpolationMethod(.monotone)
-                LineMark(x: .value("Week", w.week), y: .value("Weight", w.midKg * massFactor))
+                LineMark(x: .value("Week", w.week), y: .value("Weight", w.midKg * perKg))
                     .foregroundStyle(ForgeColor.food)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .interpolationMethod(.monotone)
             }
             if let goalKg {
-                RuleMark(y: .value("Goal", goalKg * massFactor))
+                RuleMark(y: .value("Goal", goalKg * perKg))
                     .foregroundStyle(ForgeColor.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .annotation(position: .top, alignment: .leading) {
-                        Text("Goal \(DietText.kg(goalKg))").font(.caption2).foregroundStyle(ForgeColor.secondary)
+                        Text("Goal \(DietText.weight(goalKg))").font(.caption2).foregroundStyle(ForgeColor.secondary)
                     }
             }
         }
@@ -48,7 +51,7 @@ struct DietForecastChart: View {
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine().foregroundStyle(ForgeColor.fill)
-                AxisValueLabel { if let shown = value.as(Double.self) { Text(DietText.kg(shown / massFactor)) } }
+                AxisValueLabel { if let plotted = value.as(Double.self) { Text(DietText.weight(plotted / perKg)) } }
             }
         }
         .frame(height: 200)
@@ -57,18 +60,17 @@ struct DietForecastChart: View {
     }
 
     /// The axis counts in the wearer's own unit, so its steps are round there too.
-    private var massFactor: Double { UnitPrefs.currentSystem() == .imperial ? UnitFormatter.kgToPounds(1) : 1 }
 
     private var yDomain: ClosedRange<Double> {
-        let values = shown.flatMap { [$0.lowKg, $0.highKg] } + (goalKg.map { [$0] } ?? [])
+        let values = (shown.flatMap { [$0.lowKg, $0.highKg] } + (goalKg.map { [$0] } ?? [])).map { $0 * perKg }
         let low = (values.min() ?? 0), high = (values.max() ?? 1)
-        let pad = max(1, (high - low) * 0.1)
-        return ((low - pad) * massFactor)...((high + pad) * massFactor)
+        let pad = max(perKg, (high - low) * 0.1)
+        return (low - pad)...(high + pad)
     }
 
     private var summary: String {
         guard let last = shown.last else { return "" }
-        return String(localized: "In \(last.week) weeks about \(DietText.kg(last.midKg)), between \(DietText.kg(last.lowKg)) and \(DietText.kg(last.highKg)).")
+        return String(localized: "In \(last.week) weeks about \(DietText.weight(last.midKg)), between \(DietText.weight(last.lowKg)) and \(DietText.weight(last.highKg)).")
     }
 }
 

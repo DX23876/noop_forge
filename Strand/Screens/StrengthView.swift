@@ -54,10 +54,10 @@ import StrandCore
 
 struct StrengthView: View {
     @EnvironmentObject var repo: Repository
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
 
     var trainingWeightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     /// Everything this screen shows and the work that derives it. See `StrengthModel` for why it is

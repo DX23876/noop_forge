@@ -201,6 +201,8 @@ public final class Backfiller {
     /// the session boundary. Session-scoped rather than per-chunk because a chunk is an arbitrary slice of
     /// an offload — a still-fraction only means something over a whole night's worth of records.
     public private(set) var sessionDynAccel = Streams.DynAccelDiag()
+    /// #2945: the WHOOP 4.0 record-tail probe for this session, logged once at the session boundary.
+    public private(set) var sessionWhoop4Tail = Whoop4TailProbe()
 
     /// The trim cursor of the LAST chunk this Backfiller acked (durably persisted + confirmed to the
     /// strap). Survives across sessions on the same connection so the auto-continue gate (#364) can ask
@@ -372,6 +374,7 @@ public final class Backfiller {
         sessionDroppedImplausible = 0
         sessionUnhandledPacketTypes = [:]   // #891: a second offload must re-log its first sighting
         sessionDynAccel = Streams.DynAccelDiag()
+        sessionWhoop4Tail = Whoop4TailProbe()
         loggedLayoutVersions.removeAll(keepingCapacity: true)
         spo2Dumped = 0
         spo2DumpedByVersion = [:]
@@ -621,11 +624,7 @@ public final class Backfiller {
         // A restore replaced the database under this process. Whatever the insert below would report, the rows
         // cannot reach the restored store, so acking would let the strap trim history nobody kept. Hold the ack
         // like a persist failure; the relaunched process is offered the same chunks again.
-        if storeReplaced() {
-            if !persistStalled {
-                log?("Backfill: the database was replaced by a restore — NOT acking trim=\(trim); quit and reopen NOOP so the strap re-sends this history.")
-            }
-            persistStalled = true
+        if holdForReplacedStore(trim: trim) {
             chunk.removeAll(keepingCapacity: true)
             return
         }
@@ -798,6 +797,7 @@ public final class Backfiller {
             // session boundary by BLEManager, never per chunk. Merge logic lives in WhoopProtocol so it is
             // covered by swift-packages CI — this app-target file is not.
             sessionDynAccel.merge(decoded.dynAccel)
+            sessionWhoop4Tail.merge(decoded.whoop4Tail)
             // #547: surface a bad-clock strap. extractHistoricalStreams DROPPED any record whose own unix
             // timestamp was implausible (far-past / bogus-2027 / future-dated) before it could pollute the
             // DB. Log it (once it's accrued at least one this session, on the first chunk that sees it) so
@@ -1042,8 +1042,22 @@ public final class Backfiller {
         // The cursor write is the last await. `strap_trim` is written and never read back, so a stale one is
         // harmless, but the ack and `lastAckedTrim` must not follow it.
         if outlived(token, trim: trim, stored: !frames.isEmpty) { return }
+        // Asked again here: a restore can swap the file while this END was still writing, and then its rows went
+        // into the removed file whatever the writes reported.
+        if holdForReplacedStore(trim: trim) { return }
         ackTrim(trim, endData)
         lastAckedTrim = trim   // #364: record the advanced cursor for the auto-continue spin-detector
+    }
+
+    /// True when a restore replaced the database under this process: the ack is held, like a persist failure, for
+    /// this END and every later one, and the relaunched process is offered the same chunks again. Said once.
+    private func holdForReplacedStore(trim: UInt32) -> Bool {
+        guard storeReplaced() else { return false }
+        if !persistStalled {
+            log?("Backfill: the database was replaced by a restore — NOT acking trim=\(trim); quit and reopen NOOP so the strap re-sends this history.")
+        }
+        persistStalled = true
+        return true
     }
 
     /// True when the session `token` was read in has ended, with the one line that says so (always-on: rare, and

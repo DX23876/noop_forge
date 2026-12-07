@@ -50,9 +50,9 @@ struct LiftSessionView: View {
     private enum UnfinishedChoice: Hashable { case complete, discard }
     private enum ProgramChoice: Hashable { case update, keep }
 
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
     private var unitSystem: UnitSystem {
-        (TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms).system
+        weightUnitSetting.unit.system
     }
 
     @FocusState private var focused: FocusTarget?
@@ -105,7 +105,7 @@ struct LiftSessionView: View {
         .onChange(of: focused) { now in
             draft = draft.filter { $0.key == now }
         }
-        .onChange(of: weightUnitRaw) { _ in
+        .onChange(of: weightUnitSetting.unit) { _ in
             // Draft text is expressed in the old display unit. Drop it and redraw from the canonical
             // kilogram value so a mid-session switch cannot reinterpret 100 lb as 100 kg.
             focused = nil

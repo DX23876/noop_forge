@@ -68,19 +68,24 @@ struct BackupSyncView: View {
 
     // MARK: - New design
 
-    /// Where it goes, what happens by itself, what can be done by hand. Restore stands apart, last.
+    /// The state first (when the last backup ran, whether backups run by themselves), then where they go,
+    /// the two ways a backup is made, and restore apart, last. The new design's cards draw the line
+    /// between their rows themselves, so nothing here adds a `Divider`: one would become a row of its own.
     private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
+            forgeStateCard
             SettingsSubGroup(title: "Backup folder") {
                 Text(folderLabel ?? String(localized: "No folder chosen yet."))
                     .foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Divider().overlay(StrandPalette.hairline)
                 NoopButton(folderLabel == nil ? "Choose folder" : "Change folder", kind: .secondary, fullWidth: true) {
                     chooseFolder()
                 }
                 .disabled(busy)
                 #if os(iOS)
+                if placement == .deviceOnly {
+                    BackupDeviceOnlyNotice(busy: busy, onMove: moveToICloud, onSaveCopy: saveCopy)
+                }
                 if !FolderBackup.useInternalFolder {
                     Button("Use NOOP's own folder (browse in Files)") { useNoopFolder() }
                         .font(SettingsRowFont.value.weight(.semibold))
@@ -99,35 +104,36 @@ struct BackupSyncView: View {
                 }
             }
             SettingsSubGroup(
-                title: "Automatic",
-                footer: Text(lastMs > 0 ? "Last backup: \(relativeTime(lastMs))" : "No backup yet.")
+                title: "Two ways to back up",
+                note: Text("Each backup is one file with everything NOOP holds: strap history, sleeps, workouts, journal and settings.")
             ) {
-                SettingsSubToggle(title: "Daily auto-backup", isOn: $auto)
-                    .disabled(folderLabel == nil)
-                    .onChangeCompat(of: auto) { on in FolderBackup.autoEnabled = on }
-                Divider().overlay(StrandPalette.hairline)
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+                    SettingsSubToggle(title: "Daily auto-backup", isOn: $auto)
+                        .disabled(folderLabel == nil)
+                        .onChangeCompat(of: auto) { on in FolderBackup.autoEnabled = on }
+                    Text("About once a day, when you open NOOP. Older backups beyond the number below are removed, oldest first.")
+                        .settingsCaption()
+                }
                 HStack {
                     Text("Keep last snapshots").foregroundStyle(StrandPalette.textPrimary)
                     Spacer()
                     Picker("Keep last snapshots", selection: $keep) {
-                        ForEach(FolderBackup.keepOptions, id: \.self) { n in Text("\(n)").tag(n) }
+                        ForEach(FolderBackup.keepOptions, id: \.self) { n in Text(verbatim: "\(n)").tag(n) }
                     }
                     .labelsHidden().pickerStyle(.menu)
                     .onChangeCompat(of: keep) { n in FolderBackup.keepCount = n }
                 }
                 .frame(minHeight: 44)
-                if auto, folderLabel != nil, lastMs > 0,
-                   BackupSync.isBackupStale(lastBackupMs: lastMs, nowMs: Int(Date().timeIntervalSince1970 * 1000.0)) {
-                    Divider().overlay(StrandPalette.hairline)
-                    Text("Auto-backup hasn't run in a few days. Check the backup folder is still available — a moved or disconnected cloud folder stops backups silently.")
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    Text("A backup right away, for example before you change phones or try something new.")
                         .settingsCaption()
-                        .foregroundStyle(StrandPalette.statusWarningForeground)
+                    NoopButton(busy ? "Working…" : "Back up now", systemImage: "icloud.and.arrow.up", kind: .primary, fullWidth: true) {
+                        backupNow()
+                    }
+                    .disabled(folderLabel == nil || busy)
                 }
+                .padding(.vertical, NoopMetrics.space1)
             }
-            NoopButton(busy ? "Working…" : "Back up now", systemImage: "icloud.and.arrow.up", kind: .primary, fullWidth: true) {
-                backupNow()
-            }
-            .disabled(folderLabel == nil || busy)
             SettingsSubGroup(
                 footer: Text("Replace this device's data with one of the backups in your folder. This overwrites current data, so back up first if you're unsure.")
             ) {
@@ -135,6 +141,61 @@ struct BackupSyncView: View {
                     .disabled(folderLabel == nil || busy)
             }
         }
+    }
+
+    /// The page's one readout of the backup state: when the last one ran (date and time, or none yet),
+    /// whether backups run by themselves, and a warning when they should have but have not.
+    private var forgeStateCard: some View {
+        let stale = auto && folderLabel != nil && lastMs > 0
+            && BackupSync.isBackupStale(lastBackupMs: lastMs, nowMs: Int(Date().timeIntervalSince1970 * 1000.0))
+        return SettingsList {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(alignment: .center, spacing: SettingsListMetrics.gap) {
+                    SettingsTile(icon: SettingsIcon(lastMs > 0 ? "checkmark.shield.fill" : "externaldrive.fill"), size: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Last backup")
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                        Text(lastMs > 0 ? absoluteTime(lastMs) : String(localized: "None yet"))
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .monospacedDigit()
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+                Label {
+                    Text(autoStateLine).settingsCaption()
+                } icon: {
+                    Image(systemName: auto && folderLabel != nil ? "clock.arrow.circlepath" : "pause.circle")
+                        .foregroundStyle(auto && folderLabel != nil ? StrandPalette.statusPositive : StrandPalette.textTertiary)
+                        .accessibilityHidden(true)
+                }
+                if stale {
+                    Label {
+                        Text("Auto-backup hasn't run in a few days. Check the backup folder is still available — a moved or disconnected cloud folder stops backups silently.")
+                            .settingsCaption()
+                            .foregroundStyle(StrandPalette.statusWarningForeground)
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(StrandPalette.statusWarningForeground)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .padding(.vertical, NoopMetrics.space2)
+        }
+    }
+
+    private var autoStateLine: String {
+        // The switch below can be on before a folder exists; the line then says what it is waiting for,
+        // so the head and the switch never read as two different answers.
+        if folderLabel == nil {
+            return auto ? String(localized: "Daily backups start once you choose a folder.")
+                        : String(localized: "Automatic backups are off until you choose a folder.")
+        }
+        return auto ? String(localized: "Automatic backups are on, about once a day.")
+                    : String(localized: "Automatic backups are off.")
     }
 
     // MARK: - Cards

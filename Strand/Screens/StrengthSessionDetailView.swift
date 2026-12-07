@@ -48,10 +48,10 @@ struct StrengthSessionDetailView: View {
     /// estimate the workout detail and the list show, so the three cannot disagree.
     @State private var energy: WorkoutEnergyEstimate.Resolved?
     @StateObject private var profile = ProfileStore()
-    @AppStorage(TrainingPreferences.weightUnitKey) private var weightUnitRaw = TrainingWeightUnit.kilograms.rawValue
+    private var weightUnitSetting = TrainingWeightUnitSetting()
 
     private var trainingWeightUnit: TrainingWeightUnit {
-        TrainingWeightUnit(rawValue: weightUnitRaw) ?? .kilograms
+        weightUnitSetting.unit
     }
 
     /// True when pushed onto an existing stack (the new design's Workouts page): no stack of its own and

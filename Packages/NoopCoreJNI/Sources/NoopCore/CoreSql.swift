@@ -9,7 +9,10 @@ import WhoopStore
 ///
 /// Values cross as JSON: integers, doubles, text, null, and blobs as `{"b64": …}`.
 enum CoreSql {
-    struct Statement { let sql: String; let arguments: StatementArguments }
+    struct Statement {
+        let sql: String, values: [DatabaseValue]
+        var arguments: StatementArguments { StatementArguments(values) }
+    }
 
     /// Most rows one answer may carry, and the size it may reach while being built.
     ///
@@ -70,21 +73,30 @@ enum CoreSql {
     /// Runs every statement in one write transaction; `{"changes": [...], "rowids": [...]}` per statement, or an
     /// error, in which case nothing was written.
     static func exec(_ args: [String: Any]) async -> String {
-        guard let writer = ShadowSession.storeAndPath?.0.registryWriter else { return #"{"error":"noStore"}"# }
+        guard let store = ShadowSession.storeAndPath?.0 else { return #"{"error":"noStore"}"# }
+        return await exec(args, in: store.registryWriter)
+    }
+
+    static func exec(_ args: [String: Any], in writer: any DatabaseWriter) async -> String {
         let raw = args["statements"] as? [[String: Any]] ?? []
         let statements = raw.compactMap(statement)
         guard !statements.isEmpty, statements.count == raw.count else { return #"{"error":"invalid"}"# }
         do {
             let result = try await writer.write { db -> [String: Any] in
                 var changes: [Int] = [], rowids: [Int64] = []
+                // The day analysis reuses days whose inputs did not change; a host write must say which did.
+                var tracker = try HostWriteTracker(db, statements: statements.map(\.sql))
                 for statement in statements {
                     try db.execute(sql: statement.sql, arguments: statement.arguments)
                     changes.append(db.changesCount)
-                    // Room's insert answer: the new row's id, or -1 when the conflict clause kept the old row.
-                    rowids.append(db.changesCount > 0 ? db.lastInsertedRowID : -1)
+                    tracker.note(sql: statement.sql, arguments: statement.values, changes: db.changesCount)
+                    // Room's insert answer: the new row's id, or -1 when the conflict clause kept the old row. An
+                    // UPDATE or DELETE inserts no row, and `lastInsertedRowID` would still name an earlier insert's.
+                    let verb = statement.sql.drop { $0.isWhitespace }.prefix(7).uppercased()
+                    let inserts = verb.hasPrefix("INSERT") || verb.hasPrefix("REPLACE")
+                    rowids.append(inserts && db.changesCount > 0 ? db.lastInsertedRowID : -1)
                 }
-                // The day analysis reuses days whose inputs did not change; a host write must say they did.
-                if changes.contains(where: { $0 > 0 }) { try WhoopStore.markHostWrite(db) }
+                try tracker.finish(db)
                 return ["changes": changes, "rowids": rowids]
             }
             return encode(result)
@@ -111,7 +123,7 @@ enum CoreSql {
     static func statement(_ args: [String: Any]) -> Statement? {
         guard let sql = args["sql"] as? String, !sql.isEmpty else { return nil }
         let values = (args["args"] as? [Any] ?? []).map(databaseValue)
-        return Statement(sql: sql, arguments: StatementArguments(values))
+        return Statement(sql: sql, values: values)
     }
 
     static func databaseValue(_ value: Any) -> DatabaseValue {
@@ -119,6 +131,13 @@ enum CoreSql {
         case is NSNull: return .null
         case let b as Bool: return (b ? 1 : 0).databaseValue
         case let n as NSNumber:
+            // A number that arrived as an integer stays one at any size: through a Double an id or a nanosecond
+            // timestamp above 2^53 would lose its low digits.
+            let type = String(cString: n.objCType)
+            if "cCsSiIlLqQ".contains(type), type.count == 1 {
+                if type == "Q" || type == "L", n.uint64Value > UInt64(Int64.max) { return n.doubleValue.databaseValue }
+                return n.int64Value.databaseValue
+            }
             // A whole number crosses as an integer: a REAL column stores it as a real all the same (its affinity
             // converts), and an INTEGER column must not receive 3.0.
             let d = n.doubleValue

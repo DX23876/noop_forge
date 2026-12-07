@@ -337,7 +337,7 @@ class HomeLocalizationTest(unittest.TestCase):
         expected = {
             "pl": {
                 "l10n_today_screen_no_cardio_load_yet_effort_builds_e952006c":
-                    "Nie ma jeszcze obciążenia kardio. Wysiłek zwiększa się, gdy tętno osiągnie strefę wysiłku (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.",
+                    "Nie ma jeszcze obciążenia kardio. Strain zwiększa się, gdy tętno osiągnie strefę wysiłku (około 50% rezerwy tętna). Spokojny dzień szczerze odczytuje się w pobliżu zera.",
             },
             "zh": {
                 "l10n_today_screen_edit_key_metrics_f95e61a4": "编辑关键指标",
@@ -345,7 +345,8 @@ class HomeLocalizationTest(unittest.TestCase):
                     "你的手环已有 %1$d 天没有记录到新的夜间数据。请检查它是否已连接并正在保存数据。",
             },
             "pt-rPT": {"l10n_today_screen_synthesis_876bc749": "SÍNTESE"},
-            "es": {"l10n_today_screen_unitformatter_effortdisplay_strain_effortscale_effort_53dbd951": "%1$s Esfuerzo"},
+            # The score keeps its English name in every language (owner, 2026-12-07); only the translated-name variant differs.
+            "es": {"l10n_today_screen_unitformatter_effortdisplay_strain_effortscale_effort_53dbd951": "%1$s Strain"},
         }
         mismatches = {}
         for directory, locale_values in expected.items():
@@ -535,15 +536,14 @@ class HomeLocalizationTest(unittest.TestCase):
         self.assertNotIn("Erholungqualität", joined)
         self.assertNotIn("Erholung- und Live-Herzfrequenz", joined)
         for key, expected in {
-            # The owner named these on 2026-11-19: all three keep their English names. Each German word
-            # for them is already the translation of a general concept in this same app - "Energie" is
-            # the calorie feature ("Energy", "Energy today", "aktive Energie"), "Erholung" renders
-            # "recovery" in 202 strings and "Belastung" renders "load" or "strain" in 187 - so a score
-            # sharing one of those names would read as that concept wherever the two met.
-            "Charge": "Charge",
-            "Effort": "Effort",
-            "Rest": "Rest",
-            "How Rest is calculated": "So wird Rest berechnet",
+            # The owner named these on 2026-11-19 to keep English names, and on 2026-12-07 chose WHOOP's: Recovery,
+            # Strain and Sleep in every language. Each German word for them is already the translation of a general
+            # concept in this same app ("Erholung" renders "recovery" in some 200 strings, "Belastung" renders "load"),
+            # so the German words live only in the opt-in `ScoreNames` table, never in the default catalogue.
+            "Charge": "Recovery",
+            "Effort": "Strain",
+            "Rest": "Sleep",
+            "How Rest is calculated": "So wird Sleep berechnet",
         }.items():
             self.assertEqual(expected, strings[key]["localizations"]["de"]["stringUnit"]["value"])
 

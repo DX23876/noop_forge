@@ -263,6 +263,14 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             viewModel.setEffortStrengthBonus(it)
         }
     }
+    // Lab "Blood oxygen on a WHOOP 4.0" (#2945), as on iOS: the 4.0's candidate, marked unconfirmed, never exported.
+    var whoop4Spo2 by remember { mutableStateOf(com.noop.ui.NoopPrefs.whoop4Spo2Candidate(context)) }
+    SettingsCard(title = null, blurb = stringResource(R.string.forge_lab_whoop4_spo2_detail)) {
+        ToggleRow(stringResource(R.string.forge_lab_whoop4_spo2), null, whoop4Spo2) {
+            whoop4Spo2 = it
+            viewModel.setWhoop4Spo2Candidate(it)
+        }
+    }
     // Lab "Sleep stages (test)", as on iOS: which recipe stages a night. The flip restages the whole history; the
     // recorded streams and corrected bed and wake times stay.
     var sleepRecipe by remember { mutableStateOf(com.noop.ble.PuffinExperiment.from(context).sleepStagingRecipe) }

@@ -39,6 +39,18 @@ enum ForgeVitalTile: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// The tile that carries a focus page's measure key, for the vitals the Health tab can show (`ForgeFocusView`).
+    static func forMeasureKey(_ key: String) -> ForgeVitalTile? {
+        switch key {
+        case "hrv": return .hrv
+        case "rhr": return .rhr
+        case "spo2": return .spo2
+        case "resp_rate": return .resp
+        case "skin_temp": return .skin
+        default: return nil
+        }
+    }
+
     var symbol: String {
         switch self {
         case .hrv: return "waveform.path.ecg"
@@ -71,6 +83,12 @@ final class ForgeVitalTileStore: ObservableObject {
         if let raw = UserDefaults.standard.stringArray(forKey: Self.key) {
             chosen = raw.compactMap(ForgeVitalTile.init(rawValue:))
         }
+    }
+
+    /// The tiles the Health tab shows right now. Before the wearer edits them they follow the night's readings;
+    /// the nightly vitals stand in for that list here, since a vital without a reading shows nowhere anyway.
+    var shownOnHealth: Set<ForgeVitalTile> {
+        Set(tiles(default: [.hrv, .rhr, .spo2, .resp, .skin]))
     }
 
     func tiles(default fallback: [ForgeVitalTile]) -> [ForgeVitalTile] {

@@ -154,6 +154,9 @@ struct SleepGoalNightLine: View {
 /// written silently, and the coach still plans no nutrition — this is the wearer's own number.
 struct WeightGoalRateHint: View {
     let currentRate: Double
+    /// The rate follow Settings › Units; observed so a switch redraws it.
+    @AppStorage(UnitPrefs.systemKey) private var bodyUnitsRaw = UnitSystem.metric.rawValue
+    private var bodyUnits: UnitSystem { UnitSystem(rawValue: bodyUnitsRaw) ?? .metric }
     let apply: (Double) -> Void
     @ObservedObject private var goals = CoachGoalStore.shared
     @ObservedObject private var tracking = GoalTrackingStore.shared

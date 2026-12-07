@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,10 +20,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +43,14 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.ChevronLeft
@@ -67,6 +74,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.Dp
 import com.noop.R
 import com.noop.core.CoreRead
+import com.noop.core.CoreTrendsChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -147,29 +155,68 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
             // Opened as a page (from Health) it heads itself with a back arrow, as every page does; as a tab, plainly.
             if (onBack != null) PageTitle(stringResource(R.string.nav_trends), onBack)
             else Text(stringResource(R.string.nav_trends), style = Forge.type.title1, color = Forge.sceneInk.text)
-            Text(stringResource(R.string.forge_trends_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+            Text(range.days?.let { pluralStringResource(R.plurals.forge_tr_last_days, it, it) } ?: stringResource(R.string.forge_tr_all_history),
+                 style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         }
         val all = series ?: return@Column
         if (all.values.all { it.isEmpty() }) {
             Text(stringResource(R.string.forge_not_enough_days), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
-        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         RangeBar(range, all[CoreRead.Metric.Charge].orEmpty(), today) { rangeName = it.name }
+        ChangeSummaryCard(range)
         // Each card falls back to the next wider window that holds a reading (`HostedTrendData.resolve`).
         fun window(m: CoreRead.Metric) = resolveWindow(all[m].orEmpty(), range, today).first
         val subtitle = range.days?.let { stringResource(R.string.forge_tr_trailing_days, it) }
             ?: stringResource(R.string.forge_tr_all_history)
         val tall = width != ForgeWidth.Compact
-        RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
-                  colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
-        SectionHeader(stringResource(R.string.forge_tr_daily_signals))
-        RangeCard(stringResource(R.string.forge_tr_hrv), subtitle, stringResource(R.string.forge_unit_ms),
-                  window(CoreRead.Metric.Hrv), range, today, colors.accent, higherIsBetter = true, tall = tall)
-        RangeCard(stringResource(R.string.forge_tr_rhr), subtitle, stringResource(R.string.forge_unit_bpm),
-                  window(CoreRead.Metric.RestingHr), range, today, colors.heart, higherIsBetter = false, tall = tall)
-        RangeCard(stringResource(R.string.forge_effort), subtitle, "", window(CoreRead.Metric.Effort), range, today,
-                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat)
+        // iOS `scoreCard`: one chart with Charge, Effort and Rest as tabs.
+        var scoreName by rememberSaveable { mutableStateOf("Charge") }
+        Row(Modifier.fillMaxWidth().background(colors.heroFill, RoundedCornerShape(percent = 50)).padding(3.dp)) {
+            listOf("Charge" to R.string.forge_charge, "Effort" to R.string.forge_effort, "Rest" to R.string.forge_rest).forEach { (n, res) ->
+                val sel = n == scoreName
+                Box(Modifier.weight(1f).height(36.dp)
+                        .background(if (sel) colors.surfaceTop else Color.Transparent, RoundedCornerShape(percent = 50))
+                        .clickable(role = Role.Tab) { scoreName = n },
+                    contentAlignment = Alignment.Center) {
+                    Text(stringResource(res), style = Forge.type.subhead, color = if (sel) colors.text else colors.textSecondary, maxLines = 1)
+                }
+            }
+        }
+        when (scoreName) {
+            "Effort" -> RangeCard(stringResource(R.string.forge_effort), subtitle, "", window(CoreRead.Metric.Effort), range, today,
+                                  colors.effort, higherIsBetter = null, tall = tall, format = effortFormat)
+            "Rest" -> RangeCard(stringResource(R.string.forge_rest), subtitle, "", window(CoreRead.Metric.Rest), range, today,
+                                colors.rest, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+            else -> RangeCard(stringResource(R.string.forge_charge), subtitle, "", window(CoreRead.Metric.Charge), range, today,
+                              colors.charge, higherIsBetter = true, tall = tall, fixedRange = 0.0..100.0)
+        }
+        // iOS `heartSignals`: heart rate variability and resting heart rate side by side, each with its range average,
+        // the move against the window before and its line.
+        SectionHeader(stringResource(R.string.forge_mcat_heart))
+        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            listOf(
+                Triple(CoreRead.Metric.Hrv, R.string.today_card_hrv to R.string.forge_unit_ms, colors.accent),
+                Triple(CoreRead.Metric.RestingHr, R.string.forge_tr_rhr to R.string.forge_unit_bpm, colors.heart),
+            ).forEach { (metric, names, tint) ->
+                val pts = window(metric)
+                val mean = pts.map { it.value }.average().takeIf { pts.isNotEmpty() }
+                val change = TrendStats.of(all[metric].orEmpty(), range.days ?: 30, today).change
+                MetricTile(
+                    icon = if (metric == CoreRead.Metric.Hrv) Icons.Rounded.MonitorHeart else Icons.Rounded.Favorite,
+                    tint = tint, label = stringResource(names.first), value = mean?.roundToInt()?.toString(),
+                    unit = stringResource(names.second), noData = stringResource(R.string.forge_no_data),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    delta = change?.let { (if (it > 0) "+" else "") + "$it %" },
+                    below = if (pts.size >= 2) {
+                        { com.noop.ui.Sparkline(pts.map { it.value }, Modifier.padding(top = ForgeMetrics.space2), tint) }
+                    } else null,
+                )
+            }
+        }
+        // iOS `weekSection`: the week in review sits below the range charts.
+        WeekReview(all, today, weekOffset, onStep = { weekOffset = it })
         LargeRow(Icons.Rounded.BarChart, ForgeTokens.Color.systemOrange.resolve(),
                  stringResource(R.string.forge_tr_training_history), stringResource(R.string.forge_tr_training_history_sub)) {
             history = true
@@ -177,9 +224,7 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
         // `TrendsView.yearStrip`: at least a year of Charge, all of it on ALL.
         YearCalendarCard(all[CoreRead.Metric.Charge].orEmpty(), range, today)
         // `exportReportRow`: ryanbr's Android report export (range picker and PDF), in the Forge colours.
-        val forgeColors = Forge.colors
-        val tokens = remember(forgeColors) { hostedTokens(forgeColors) }
-        com.noop.ui.HostedPalette(tokens, forgeColors.dark) { com.noop.ui.TrendsReportExportSection(viewModel) }
+        ForgeExportReportCard(viewModel)
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     if (history) {
@@ -414,7 +459,11 @@ private fun RangeCard(title: String, subtitle: String, unit: String, points: Lis
                 Text(subtitle, style = Forge.type.subhead, color = colors.textSecondary)
             }
             if (points.isNotEmpty()) {
-                Text(withUnit(format(points.map { it.value }.average()), unit), style = Forge.type.title2, color = colors.text)
+                // The figure is the window's average, as iOS says in words beside it.
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(withUnit(format(points.map { it.value }.average()), unit), style = Forge.type.title2, color = colors.text)
+                    Text(stringResource(R.string.forge_hr_avg), style = Forge.type.caption, color = colors.textSecondary)
+                }
             }
         }
         if (points.size < 2) {
@@ -613,6 +662,16 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
         WindowPicker(days) { days = it }
         val stats = TrendStats.of(points.orEmpty(), days, LocalDate.now())
         TrendCard(titleRes, unit, stats, days, tint, higherIsBetter, tall = true, hours = hours)
+        // The verdict in a word, as iOS's metric detail says it: where the latest value sits against the person's own
+        // spread over the shown window (needs a week of readings).
+        stats.current.lastOrNull()?.let { latest ->
+            rangeVerdict(latest.value, stats.current.map { it.value })?.let { (word, inRange) ->
+                val colors = Forge.colors
+                Text(stringResource(word), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text,
+                     modifier = Modifier.background((if (inRange) colors.charge else colors.effort).copy(alpha = 0.28f), CircleShape)
+                         .padding(horizontal = 12.dp, vertical = 5.dp))
+            }
+        }
         // "Ask coach" (`TodayView`'s card context): what the page shows, as the line the coach reads.
         val title = stringResource(titleRes)
         val latest = stats.current.lastOrNull()
@@ -624,6 +683,23 @@ internal fun ForgeMetricTrendPage(metric: CoreRead.Metric, titleRes: Int, unit: 
                 Text(stringResource(R.string.forge_ask_coach), style = Forge.type.headline, color = tint)
             }
         }
+    }
+}
+
+/**
+ * Where the latest reading sits against the person's own spread over the shown window, as iOS's
+ * `MetricDetailView.rangeVerdict`: inside one standard deviation of the mean is "in your range". Needs a week of
+ * readings and some spread. Returns the word's string resource and whether it is inside.
+ */
+internal fun rangeVerdict(latest: Double, window: List<Double>): Pair<Int, Boolean>? {
+    if (window.size < 7) return null
+    val mean = window.average()
+    val sd = kotlin.math.sqrt(window.sumOf { (it - mean) * (it - mean) } / (window.size - 1))
+    if (sd <= 0.0) return null
+    return when {
+        latest > mean + sd -> R.string.forge_range_above to false
+        latest < mean - sd -> R.string.forge_range_below to false
+        else -> R.string.forge_h_badge_in_range to true
     }
 }
 
@@ -710,6 +786,121 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
                 Brush.horizontalGradient(colors.recoveryStops.map { it.second }), RoundedCornerShape(percent = 50)))
             Spacer(Modifier.width(ForgeMetrics.space2))
             Text(stringResource(R.string.forge_tr_peaked), style = Forge.type.footnote, color = colors.textTertiary)
+        }
+    }
+}
+
+/**
+ * The measure names for the shared summary's keys, from strings the app already carries. They match the iPhone's
+ * catalog titles except in letter case and in one wording, "Time asleep" for the iPhone's "Asleep Time".
+ */
+private fun changeTitleRes(key: String): Int? = when (key) {
+    "recovery" -> R.string.forge_charge
+    "hrv" -> R.string.forge_tr_hrv
+    "rhr" -> R.string.forge_tr_rhr
+    "sleep_total_min" -> R.string.forge_sl_time_asleep
+    "sleep_consistency" -> R.string.forge_ageless_c_sleepConsistency
+    "resp_rate" -> R.string.today_driver_respiratory
+    "stress" -> R.string.forge_mc_day_stress
+    "steps" -> R.string.forge_steps
+    "strain" -> R.string.forge_effort
+    "weight" -> R.string.forge_body_weight
+    else -> null
+}
+
+/**
+ * iOS `TrendsChangeSummary` headline card: every key daily measure against the span before it, the headline and
+ * the better, worse and steady tally. The rows, their verdicts, the measure the headline names and the headline's
+ * kind all come from the shared core (`CoreTrendsChange`), so this card and the iPhone's cannot disagree; only the
+ * words are chosen here.
+ */
+@Composable
+private fun ChangeSummaryCard(range: TrendRange) {
+    // iOS `ForgeTrendsView.span`: all history has no span before it, so it compares the last year with the one before.
+    val days = (range.days ?: 365).coerceAtMost(365)
+    val colors = Forge.colors
+    val context = LocalContext.current
+    val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
+    var summary by remember { mutableStateOf<CoreTrendsChange.Summary?>(null) }
+    LaunchedEffect(days, revision) {
+        // Opening waits for a session the screen may still be starting, so the first read is not refused.
+        summary = withContext(Dispatchers.IO) { CoreRead.open(context); CoreTrendsChange.summary(days) }
+    }
+    val loaded = summary ?: return
+    val rows = loaded.rows
+    if (rows.isEmpty()) return
+    val leadTitle = loaded.lead?.let { changeTitleRes(it.key) }?.let { stringResource(it) }
+    val (title, detail) = when {
+        loaded.headline == CoreTrendsChange.Headline.Strong && leadTitle != null ->
+            stringResource(R.string.forge_tr_strong) to stringResource(R.string.forge_tr_improved_most, leadTitle)
+        loaded.headline == CoreTrendsChange.Headline.Tougher && leadTitle != null ->
+            stringResource(R.string.forge_tr_tougher) to stringResource(R.string.forge_tr_needs_attention, leadTitle)
+        loaded.headline == CoreTrendsChange.Headline.Mixed && leadTitle != null ->
+            stringResource(R.string.forge_tr_mixed) to stringResource(R.string.forge_tr_moved_most, leadTitle)
+        else -> stringResource(R.string.forge_tr_steady_title) to stringResource(R.string.forge_tr_no_change)
+    }
+    val better = loaded.better
+    val worse = loaded.worse
+    val steady = loaded.steady
+    val good = colors.charge
+    val bad = colors.effort
+    val quiet = colors.textTertiary
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.forge_tr_changed).uppercase(), style = Forge.type.overline, color = colors.textSecondary)
+        Text(pluralStringResource(R.plurals.forge_tr_compared, days, days), style = Forge.type.footnote, color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        Text(title, style = Forge.type.title2, color = colors.text)
+        Text(detail, style = Forge.type.subhead, color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Row(Modifier.fillMaxWidth().height(8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            listOf(better to good, worse to bad, steady to quiet.copy(alpha = 0.4f)).filter { it.first > 0 }.forEach { (n, c) ->
+                Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(c, RoundedCornerShape(percent = 50)))
+            }
+        }
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            listOf(Triple(better, R.string.forge_tr_better, good), Triple(worse, R.string.forge_tr_worse, bad),
+                   Triple(steady, R.string.forge_tr_steady_word, quiet)).forEach { (n, word, c) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(c, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text(listOf(n.toString(), stringResource(word)).joinToString(" "), style = Forge.type.footnote, color = colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+
+/** The PDF report export in the Forge card: a short blurb, the range, and one accent capsule (iOS `exportReportRow`). */
+@Composable
+private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
+    val context = LocalContext.current
+    val colors = Forge.colors
+    val days by vm.recentDays.collectAsStateWithLifecycle()
+    var range by rememberSaveable { mutableStateOf(com.noop.ui.ReportRange.Days90) }
+    var stressByDay by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
+    LaunchedEffect(Unit) {
+        val rows = runCatching { vm.repo.metricSeries("my-whoop", "stress", "0000-01-01", "9999-12-31") }.getOrDefault(emptyList())
+        stressByDay = rows.associate { it.day to it.value }
+    }
+    val ranges = com.noop.ui.ReportRange.entries.toList()
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.l10n_trends_report_trends_report_pdf_481e8a5f), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
+        Spacer(Modifier.height(ForgeMetrics.space1))
+        Text(stringResource(R.string.l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889), style = Forge.type.subhead, color = colors.textSecondary)
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        ForgeSegmented(ranges.map { it.label }, ranges.indexOf(range), Modifier.fillMaxWidth()) { range = ranges[it] }
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accent, CircleShape)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                    com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
+                }, contentAlignment = Alignment.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(Icons.Rounded.IosShare, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.l10n_trends_report_export_pdf_3dd7d56a), style = Forge.type.headline, color = Color.White)
+            }
         }
     }
 }

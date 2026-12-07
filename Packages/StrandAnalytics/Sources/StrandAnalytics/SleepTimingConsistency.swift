@@ -32,7 +32,8 @@ public enum SleepTimingConsistency {
             let windowEnd = wakeAt - k * 86_400
             let windowStart = windowEnd - 86_400
             var m = [Bool](repeating: false, count: minutesPerDay)
-            for s in sleeps where s.end > windowStart && s.start < windowEnd {
+            // `s.end > s.start`: an inverted interval from a broken import ran the minute range backwards.
+            for s in sleeps where s.end > s.start && s.end > windowStart && s.start < windowEnd {
                 let a = max(s.start, windowStart) - windowStart
                 let b = min(s.end, windowEnd) - windowStart
                 for i in (a / 60)..<min(minutesPerDay, b / 60) { m[i] = true }

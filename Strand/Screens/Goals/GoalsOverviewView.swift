@@ -46,7 +46,10 @@ struct GoalsOverviewScreen: View {
                        }) {
             GoalsOverviewView()
         }
-        .pagePicture("target", accent: "flag.fill", tint: .green)
+        // The board's rings are the page's picture in the new design; a second round badge beside the
+        // title competed with them.
+        .environment(\.pagePicture, NoopVisualStyle.skin == .forge ? nil
+                     : PagePicture(symbol: "target", accent: "flag.fill", tint: .green))
         .goalsRouteDestinations()
         .sheet(isPresented: $showIntro) { GoalsIntroSheet() }
         .onAppear {
@@ -161,6 +164,8 @@ struct GoalsOverviewView: View {
                 CoachSetupDraftsCard(proposals: drafts.pending) { sheet = .draft($0) }
             }
             switch filter {
+            case .all where NoopVisualStyle.skin == .forge:
+                forgeBoard
             case .all:
                 todayHero
                 MissedGoalsBlock(inCard: true)
@@ -216,10 +221,108 @@ struct GoalsOverviewView: View {
 
     private func refresh() { Task { await tracking.refresh(repo: repo) } }
 
+    // MARK: - Forge board (design round 2026-12-05)
+
+    /// The "All" page as a board: the week's rings as the one lit centrepiece, today's rings, the goals as
+    /// quiet tiles, the long-term goals as photographs. Adding lives in the header's plus; a section only
+    /// offers it while it is empty. Every block keeps its route to the detail it opened before.
+    @ViewBuilder
+    private var forgeBoard: some View {
+        let weekly = attentionFirst(snapshots(.week))
+        let monthly = attentionFirst(snapshots(.month))
+        let weekLeft = daysLeft(.week, weekly)
+        if !weekly.isEmpty {
+            GoalsWeekHero(snapshots: weekly, daysLeft: weekLeft)
+                .padding(.bottom, NoopMetrics.space4)
+        }
+        if !tracking.todayActions.isEmpty {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                BoardSectionHead<GoalsRoute>(title: String(localized: "Today"))
+                DailyGoalRingStrip(occurrences: tracking.todayActions, onToggleManual: toggleDaily)
+                GoalNotifyOffer(occurrences: tracking.todayActions)
+            }
+        } else {
+            todayHero
+        }
+        MissedGoalsBlock(inCard: true)
+        chainQuestions
+        linkOffers
+        if !crowdHintShown, snapshots(.week).count > GoalPrefs.crowdThreshold { crowdHint }
+        boardSection(.week, weekly, left: weekLeft)
+        boardSection(.month, monthly, left: daysLeft(.month, monthly))
+        boardLongTerm
+        if let motivation = tracking.motivation {
+            AchievementsCard(motivation: motivation)
+        }
+        reviewSection
+        if !paused.isEmpty { pausedSection }
+    }
+
     private func toggleDaily(_ occurrence: GoalActionOccurrence) {
         actions.toggleManual(occurrence.action.id, day: occurrence.day)
         StrandHaptic.selection.play()
-        refresh()
+        Task { await tracking.refresh(repo: repo) }
+    }
+
+    private func daysLeft(_ period: PeriodGoal.Period, _ items: [PeriodGoalSnapshot]) -> Int {
+        (items.first?.periodDays
+            ?? PeriodGoalTracker.periodDays(period, containing: today, calendar: TrainingPreferences.weekCalendar))
+            .filter { $0 >= today }.count
+    }
+
+    private func boardSection(_ period: PeriodGoal.Period, _ items: [PeriodGoalSnapshot], left: Int) -> some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            BoardSectionHead(title: period == .week ? String(localized: "This week") : String(localized: "This month"),
+                             detail: items.isEmpty ? nil
+                                 : (left == 1 ? String(localized: "ends today") : String(localized: "\(left) days left")),
+                             route: items.isEmpty ? nil : GoalsRoute.list(period))
+            if items.isEmpty {
+                NavigationLink(value: GoalsRoute.setup(period)) {
+                    addRow(period == .week ? String(localized: "Add a weekly goal") : String(localized: "Add a monthly goal"))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, NoopMetrics.space1)
+            } else {
+                GoalPeriodTileGrid(snapshots: Array(items.prefix(6)), route: { GoalsRoute.detail($0.id) },
+                                   menu: { periodMenu($0) })
+            }
+        }
+        .padding(.top, NoopMetrics.space3)
+    }
+
+    @ViewBuilder
+    private var boardLongTerm: some View {
+        let ordered = longTermOrdered()
+        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            BoardSectionHead(title: String(localized: "Long-term"),
+                             route: ordered.count > 2 ? GoalsRoute.longTerm : nil)
+            if ordered.isEmpty {
+                NavigationLink { LongTermGoalSetupView(onDone: refresh) } label: {
+                    addRow(String(localized: "Add a long-term goal"))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, NoopMetrics.space1)
+            }
+            ForEach(ordered.prefix(2)) { snapshot in
+                Group {
+                    if let content = LongTermGoalContent(snapshot) {
+                        NavigationLink(value: GoalsRoute.longTermDetail(snapshot.id)) {
+                            GoalPhotoCard(photo: GoalPhoto.name(for: snapshot.goal), title: content.title,
+                                          value: content.heroValue, caption: content.heroCaption,
+                                          stateWord: content.style.wordText, stateColor: content.style.tone.color,
+                                          fraction: content.stats.first { $0.fraction != nil }?.fraction)
+                        }
+                    } else {
+                        NoopCard(padding: 12) {
+                            Button { sheet = .journey(snapshot.id) } label: { legacyLongTermRow(snapshot) }
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .contextMenu { longTermMenu(snapshot) }
+            }
+        }
+        .padding(.top, NoopMetrics.space3)
     }
 
     // MARK: - Today's daily goals

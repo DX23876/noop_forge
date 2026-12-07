@@ -354,7 +354,7 @@ let vo2MaxAttributionPrefix = "vo2max-estimator:"
 /// #103/queue-11a follow-up: a display-source token for a `spo2` reading that came from the
 /// `spo2_candidate` fallback (WHOOP `spo2_candidate_82` or Oura ceiling@100 `0x6F`, device-conditional)
 /// rather than a calibrated `spo2Pct` import. Every OTHER surface that shows this fallback (Today's Key
-/// Metrics tile, `VitalSignsSummary`, `LiquidTodayView`) already labels it "strap estimate (unverified)"
+/// Metrics tile, `VitalSignsSummary`, `LiquidTodayView`) already labels it "from the strap"
 /// — this Explorer/"Your Cards" drill-down had no candidate fallback at all until now (found 2026-08-24:
 /// an Oura-only or WHOOP-4.0-only install with the toggle ON saw nothing here past the last calibrated
 /// import, even though the Key Metrics tile right next to it showed a real number). Same
@@ -971,6 +971,9 @@ private struct ForgeMetricRow: View {
     let isEmpty: Bool
     @EnvironmentObject private var repo: Repository
     @State private var latest: (day: String, value: Double)?
+    /// How much data stands behind the measure over the last `basisWeeks` weeks (`DataBasis`), read with the
+    /// latest value in the same small window read.
+    @State private var basis: DataBasis?
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     @AppStorage(UnitPrefs.effortScaleKey) private var effortScaleRaw = EffortScale.hundred.rawValue
@@ -994,10 +997,31 @@ private struct ForgeMetricRow: View {
         return (String(text.dropLast(unit.count)).trimmingCharacters(in: .whitespaces), unit)
     }
 
+    /// The basis window: thirteen weeks, a quarter, long enough that "measured in 11 of 13 weeks" says how
+    /// regularly the measure is taken, short enough that a row on screen reads little.
+    private static let basisWeeks = 13
+    /// The latest value is still taken from this shorter window, as before, so an old reading is not shown as
+    /// the measure's current figure.
+    private static let latestWindowDays = 60
+
     private var subtitle: String {
         let origin = sources.joined(separator: ", ")
-        guard let day = latest?.day, let date = Self.dayParser.date(from: day) else { return origin }
-        return "\(origin) · \(date.formatted(.dateTime.day().month(.abbreviated)))"
+        var head = origin
+        if let day = latest?.day, let date = Self.dayParser.date(from: day) {
+            head = "\(origin) · \(date.formatted(.dateTime.day().month(.abbreviated)))"
+        }
+        guard let line = basisLine else { return head }
+        return [head, line].joined(separator: String(Character.lineFeed))
+    }
+
+    /// The quiet data-basis line, nil until read and for a measure with nothing stored at all (its trailing
+    /// text says so).
+    private var basisLine: String? {
+        guard let basis, !isEmpty else { return nil }
+        if basis.phrase == .nothingYet {
+            return String(localized: "Nothing in the last \(Self.basisWeeks) weeks")
+        }
+        return DataBasisWording.line(basis, key: metric.key)
     }
 
     private var tint: Color {
@@ -1017,13 +1041,20 @@ private struct ForgeMetricRow: View {
             if let figure {
                 ForgeRowFigure(value: figure.value, unit: figure.unit)
             } else if isEmpty {
-                Text("No data").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                Text(verbatim: DataBasisWording.line(.empty, key: metric.key))
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
         }
         .padding(.vertical, NoopMetrics.space1)
         .task(id: "\(metric.id)|\(repo.refreshSeq)") {
-            // A short window is enough for "latest", and it keeps the row's read small.
-            latest = await repo.exploreSeries(key: metric.key, source: metric.source, days: 60).last
+            // A short window is enough for "latest" and the basis, and it keeps the row's read small.
+            let now = Date()
+            let windowDays = Self.basisWeeks * 7
+            let rows = await repo.exploreSeries(key: metric.key, source: metric.source, days: windowDays)
+            let latestCutoff = Repository.localDayKey(now.addingTimeInterval(-Double(Self.latestWindowDays) * 86_400))
+            latest = rows.last.flatMap { $0.day >= latestCutoff ? $0 : nil }
+            basis = DataBasis.count(dayKeys: rows.map(\.day), today: Repository.localDayKey(now),
+                                    windowDays: windowDays, firstWeekday: TrainingPreferences.firstWeekday)
         }
     }
 }
@@ -1335,6 +1366,43 @@ struct MetricDetailView: View {
         guard let cfg else { return nil }
         let state = Baselines.foldHistory(series.map { $0.value }, cfg: cfg)
         return state.trusted ? state.baseline : nil
+    }
+
+    /// The wearer's normal range for the area behind the line: the same metrics, fold and trust gate as
+    /// `personalBaseline`, widened to the band the vitals grid judges against (`MetricDetailTrend`).
+    private var normalBand: ClosedRange<Double>? {
+        let cfg: MetricCfg?
+        switch metric.key {
+        case "hrv": cfg = Baselines.hrvCfg
+        case "rhr": cfg = Baselines.restingHRCfg
+        default: cfg = nil
+        }
+        guard let cfg else { return nil }
+        return MetricDetailTrend.normalRange(history: series.map { $0.value }, cfg: cfg)
+    }
+
+    /// The full history as dates, for the mean line and the direction sentence.
+    private var datedSeries: [(date: Date, value: Double)] {
+        series.compactMap { row in parseDay(row.day).map { (date: $0, value: row.value) } }
+    }
+
+    /// The 7-day mean as a second line, folded over the whole history and then cut to the plotted window,
+    /// so its first point already has a week behind it. None for steps, whose bars are already totals.
+    private func meanOverlay(_ windowed: [(day: String, value: Double)]) -> [TrendPoint] {
+        guard !isStepsDetail, let first = windowed.first.flatMap({ parseDay($0.day) }) else { return [] }
+        return MetricDetailTrend.rollingMean(datedSeries)
+            .filter { $0.date >= first }
+            .map { TrendPoint(date: $0.date, value: $0.value, segment: "mean") }
+    }
+
+    /// One sentence on which way the last 30 days went. Describes readings that exist; never a forecast.
+    private var directionSentence: String? {
+        switch MetricDetailTrend.direction(datedSeries, now: Date()) {
+        case .rose?: return String(localized: "\(metric.title) went up over the last 30 days.")
+        case .fell?: return String(localized: "\(metric.title) went down over the last 30 days.")
+        case .steady?: return String(localized: "\(metric.title) held steady over the last 30 days.")
+        case nil: return nil
+        }
     }
 
     /// Padded value range so the line never sits flush against an axis.
@@ -1709,6 +1777,18 @@ struct MetricDetailView: View {
         recomputeCorrelations()
     }
 
+    /// Where the latest reading sits against the person's own spread over the shown window: inside one
+    /// standard deviation of the mean is "in your range". Needs a week of readings and some spread.
+    static func rangeVerdict(latest: Double, window: [Double]) -> (text: String, inRange: Bool)? {
+        // The rule itself is the core's (`MetricDetailTrend.rangeVerdict`), shared with Android.
+        switch MetricDetailTrend.rangeVerdict(latest: latest, window: window) {
+        case .above: return (String(localized: "Above your range"), false)
+        case .below: return (String(localized: "Below your range"), false)
+        case .inRange: return (String(localized: "In your range"), true)
+        case nil: return nil
+        }
+    }
+
     // MARK: Scenic hero
 
     /// The detail's opening hero: the metric's latest value as either the signature liquid
@@ -1788,6 +1868,16 @@ struct MetricDetailView: View {
                                 .lineLimit(1).minimumScaleFactor(0.5)
                         }
                         Text(asOf).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                        // The verdict in a word, as the Health tab's tiles say it: where the latest value sits
+                        // against the person's own spread over the shown window (needs a week of readings).
+                        if let value, let verdict = Self.rangeVerdict(latest: value, window: windowed.map(\.value)) {
+                            Text(verdict.text)
+                                .font(.system(.footnote, weight: .semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .padding(.horizontal, 12).padding(.vertical, 5)
+                                .background(Capsule().fill((verdict.inRange ? StrandPalette.statusPositive : StrandPalette.statusWarning).opacity(0.28)))
+                                .padding(.top, 8)
+                        }
                     }
                     .padding(.top, 6)
                     .accessibilityElement(children: .ignore)
@@ -1850,15 +1940,18 @@ struct MetricDetailView: View {
                     }
                 }
 
-                // The "N readings · range" caption (auto-widen flagged when it happens).
-                Text(rangeCaption(effectiveRange: effectiveRange,
-                                  windowed: windowed,
-                                  windowFellBack: windowFellBack))
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(windowFellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
-                    .accessibilityLabel(rangeCaption(effectiveRange: effectiveRange,
-                                                     windowed: windowed,
-                                                     windowFellBack: windowFellBack))
+                // The "N readings · range" caption (auto-widen flagged when it happens). Under Forge the chart
+                // card below says the same line, so it stays only when the window had to widen.
+                if NoopVisualStyle.skin != .forge || windowFellBack {
+                    Text(rangeCaption(effectiveRange: effectiveRange,
+                                      windowed: windowed,
+                                      windowFellBack: windowFellBack))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(windowFellBack ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
+                        .accessibilityLabel(rangeCaption(effectiveRange: effectiveRange,
+                                                         windowed: windowed,
+                                                         windowFellBack: windowFellBack))
+                }
                 // The subtle reason the dimmed chips exist (#943); shown only while some are locked.
                 // Byte-identical wording to the Android HealthScreen's unlock hint.
                 if hasLockedRanges {
@@ -1977,7 +2070,8 @@ struct MetricDetailView: View {
         // hours says nothing. Only when the WHOLE plotted range is past the hour, because a tick below it
         // would read "0h 45m" and an axis that mixes the two spellings is worse than one that keeps to
         // minutes. Same rule as the rest of the screen, so no third spelling can appear.
-        let plotted = valueRange(windowed.map(\.value))
+        let band = normalBand
+        let plotted = valueRange(windowed.map(\.value) + (band.map { [$0.lowerBound, $0.upperBound] } ?? []))
         let axisInHours = metric.unit == "min" && plotted.lowerBound >= 60
         return ChartCard(
             // The new design already states the title and the latest value once, above the chart.
@@ -1999,6 +2093,7 @@ struct MetricDetailView: View {
                 showsBars: MetricDetailSteps.showsBars(metricKey: metric.key,
                                                        preferredStyleRaw: trendChartStyleRaw),
                 baselineValue: personalBaseline,
+                normalBand: band,
                 height: NoopMetrics.chartHeight,
                 valueFormat: { value in
                     isStepsDetail
@@ -2015,6 +2110,7 @@ struct MetricDetailView: View {
                 // announces itself as the generic "Trend", which on a screen that is ENTIRELY about one
                 // metric is the one word that carries no information.
                 accessibilityLabel: stepsAccessibility ?? String(localized: "\(metric.title) trend"),
+                overlayPoints: meanOverlay(windowed),
                 yAxisLabel: axisInHours ? { vitalReadingDurationText($0) } : nil,
                 yAxisStep: isStepsDetail ? 5000 : nil,
                 showsBarValues: isStepsDetail && (effectiveRange == .week || effectiveRange == .twoWeeks),
@@ -2033,6 +2129,15 @@ struct MetricDetailView: View {
             // the chart. Android places it directly under the plot because its card has no such frame -
             // feature parity, not pixel parity.
             VStack(alignment: .leading, spacing: 8) {
+                if let directionSentence {
+                    Text(directionSentence)
+                        .font(StrandFont.body)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if band != nil || !isStepsDetail {
+                    MetricDetailLegend(showsBand: band != nil, showsMean: !isStepsDetail)
+                }
                 if metric.key == "vo2max_est",
                    vo2MaxTrendHasBreak(days: windowed.map(\.day), sourceByDay: sourceByDay) {
                     Text("The line breaks where the estimation method changed or was not recorded.")
@@ -2067,12 +2172,17 @@ struct MetricDetailView: View {
         let hasDelta = cmp.current.n > 0 && cmp.previous.n > 0
         let deltaText: String? = hasDelta ? signed(cmp.delta) : nil
         let deltaColor: Color = {
-            guard hasDelta, cmp.direction != 0, let better = metric.higherIsBetter else {
+            // Under one percent is noise: it stays grey instead of reading as a verdict.
+            guard hasDelta, cmp.direction != 0, abs(cmp.pctChange ?? 100) >= 1, let better = metric.higherIsBetter else {
                 return StrandPalette.textTertiary
             }
             return ((cmp.direction > 0) == better)
                 ? StrandPalette.statusPositive : StrandPalette.statusCritical
         }()
+        // The sign is a real minus and the decimal follows the app language ("−0,2%", not "-0.2%").
+        let deltaPercent: String? = cmp.pctChange.map { pct in
+            (pct >= 0 ? "+" : "−") + abs(pct).formatted(.number.precision(.fractionLength(1)).locale(AppLanguage.activeLocale)) + "%"
+        }
         let deltaCaption = hasDelta ? String(localized: "vs prev \(effectiveRange.name)")
             : (effectiveRange == .all ? String(localized: "all history") : String(localized: "no prior \(effectiveRange.name)"))
 
@@ -2101,7 +2211,7 @@ struct MetricDetailView: View {
                 // cannot carry both, and the shared one put a German verb ("Ändern") under a figure.
                 StatTile(label: LocalizedStringKey("metric.stat.change"), value: deltaText ?? "—",
                          caption: deltaCaption, accent: StrandPalette.textPrimary,
-                         delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
+                         delta: deltaPercent,
                          deltaColor: deltaColor)
                 StatTile(label: "Latest", value: latestPoint.map { fmt($0.value) } ?? "—",
                          caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
@@ -2129,7 +2239,7 @@ struct MetricDetailView: View {
                      caption: latestCaption(windowed: windowed, effectiveRange: effectiveRange), accent: accent)
             StatTile(label: LocalizedStringKey("metric.stat.change"), value: deltaText ?? "—",
                      caption: deltaCaption, accent: StrandPalette.textPrimary,
-                     delta: cmp.pctChange.map { "\($0 >= 0 ? "+" : "")\(String(format: "%.1f", $0))%" },
+                     delta: deltaPercent,
                      deltaColor: deltaColor)
         }
         #endif
@@ -2567,3 +2677,36 @@ private let exploreIndexInCategory: [String: Int] = {
     }
     return index
 }()
+
+private extension Character {
+    /// The break between the origin line and the data-basis line of a measure's subtitle.
+    static let lineFeed = Character(Unicode.Scalar(10))
+}
+
+/// The key under the detail chart: what the area and the dashed line are, in words.
+private struct MetricDetailLegend: View {
+    let showsBand: Bool
+    let showsMean: Bool
+
+    var body: some View {
+        HStack(spacing: 16) {
+            if showsBand {
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 3).fill(StrandPalette.statusPositive.opacity(0.25))
+                        .frame(width: 16, height: 10)
+                    Text("Your normal range")
+                }
+            }
+            if showsMean {
+                HStack(spacing: 6) {
+                    Rectangle().fill(StrandPalette.textSecondary).frame(width: 16, height: 1.5)
+                    Text("7-day average")
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .font(StrandFont.footnote)
+        .foregroundStyle(StrandPalette.textTertiary)
+        .accessibilityElement(children: .combine)
+    }
+}

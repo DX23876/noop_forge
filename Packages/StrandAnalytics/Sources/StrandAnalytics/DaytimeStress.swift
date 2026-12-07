@@ -380,8 +380,7 @@ public enum DaytimeStress {
             // Fold all three axes into one quant so two different gravity streams cannot share a key
             // (same hr/rr with different motion must NOT reuse a cached result).
             gravity: StreamFingerprint.of(gravity, ts: { $0.ts }, quant: {
-                Int(($0.x * 128).rounded()) &+ Int(($0.y * 128).rounded()) &* 257
-                    &+ Int(($0.z * 128).rounded()) &* 66_049
+                gravityQuant($0.x) &+ gravityQuant($0.y) &* 257 &+ gravityQuant($0.z) &* 66_049
             }),
             // The flag is part of the KEY, not just the call. Without it a screen read (false)
             // would seed the cache with a hourly-only result and the next widget read (true) would be
@@ -391,6 +390,13 @@ public enum DaytimeStress {
             analyzeUncached(hr: hr, rr: rr, gravity: gravity, tzOffsetSeconds: tzOffsetSeconds,
                             mode: mode, includeTimeline: includeTimeline)
         }
+    }
+
+    /// One gravity axis for the cache key. `Int(_:)` traps on a non-finite or out-of-range value, and one broken
+    /// record must not crash the Stress screen, so those get a sentinel no real reading (±a few g) reaches.
+    static func gravityQuant(_ v: Double) -> Int {
+        guard v.isFinite, abs(v) < 1e6 else { return Int(Int32.min) }
+        return Int((v * 128).rounded())
     }
 
     private struct StressKey: Hashable {

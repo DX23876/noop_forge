@@ -370,6 +370,9 @@ object NoopPrefs {
      *  device), so it ships behind a default-off toggle per the derived-biosignal rule (CLAUDE.md).
      *  Mirrors iOS `PuffinExperiment.spo2CandidateDisplayKey`. */
     const val KEY_SPO2_CANDIDATE_DISPLAY = "noop.spo2CandidateDisplay"
+    /** The Lab switch that shows the WHOOP 4.0's unconfirmed blood oxygen candidate (#2945). Mirrors iOS
+     *  `PuffinExperiment.whoop4Spo2CandidateKey`. Default off. */
+    const val KEY_WHOOP4_SPO2_CANDIDATE = "noop.whoop4Spo2Candidate"
 
     /** "Personal daytime-stress baseline" (#463). When ON, the intraday stress timeline scores TODAY
      *  against a PERSONAL cross-day rolling baseline (Oura-style `.baselineRelative`) instead of the
@@ -670,10 +673,18 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_CONTINUOUS_HRV_OVERNIGHT, enabled).apply()
     }
 
-    /** #103: whether the SpO₂ candidate @82 strap estimate is surfaced in the Blood Oxygen tile.
-     *  Default false — the @82 candidate has split cross-device evidence and ships behind a toggle. */
+    /** #103: whether the strap's own nightly blood oxygen is surfaced in the Blood Oxygen tile. Default on, as
+     *  iOS (`PuffinExperiment.spo2CandidateDisplayEnabled`): on a 5.0/MG it is the strap's real saturation. A
+     *  WHOOP 4.0's candidate needs its own Lab switch as well ([whoop4Spo2Candidate]). */
     fun spo2CandidateDisplay(context: Context): Boolean =
-        of(context).getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, false)
+        of(context).getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, true)
+
+    fun whoop4Spo2Candidate(context: Context): Boolean =
+        of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, false)
+
+    fun setWhoop4Spo2Candidate(context: Context, enabled: Boolean) {
+        of(context).edit().putBoolean(KEY_WHOOP4_SPO2_CANDIDATE, enabled).apply()
+    }
 
     /**
      * [spo2CandidateDisplay] as a flow that re-emits when the user changes it.
@@ -701,7 +712,7 @@ object NoopPrefs {
             // `key` is @Nullable on modern SDKs — it arrives null when the whole file is cleared, which
             // reads as "everything changed". The null check is required to compile, not just defensive.
             if (key == null || key == KEY_SPO2_CANDIDATE_DISPLAY) {
-                trySend(changed.getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, false))
+                trySend(changed.getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, true))
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -710,7 +721,7 @@ object NoopPrefs {
         // would serve a stale value indefinitely, which is the failure this whole function exists to
         // remove. In this order the same interleaving costs at most a duplicate emit, and
         // `distinctUntilChanged` drops it.
-        trySend(prefs.getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, false))
+        trySend(prefs.getBoolean(KEY_SPO2_CANDIDATE_DISPLAY, true))
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
@@ -1854,6 +1865,11 @@ fun NoopRoot() {
     // Existing, onboarded user: render the app, and if they've updated since last launch
     // (stored version behind current), show "What's New" once over the top.
     if (com.noop.ui.forge.ForgeUi.enabled(context, null)) {
+        // The look is read BEFORE the theme computes its colours: ForgeRoot used to load it from inside the theme, after
+        // the theme had already drawn with the default profile, and a state write behind a read in the same pass did
+        // not repaint, so the tabs stayed Colorful (white, blue) until something else recomposed the theme while
+        // pages opened later came up in the stored profile (Ember).
+        remember { com.noop.ui.forge.ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
         com.noop.ui.forge.ForgeTheme { com.noop.ui.forge.ForgeRoot(appViewModel) }
     } else {
         AppRoot(viewModel = appViewModel)

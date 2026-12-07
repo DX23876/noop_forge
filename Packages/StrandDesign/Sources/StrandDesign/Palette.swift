@@ -175,13 +175,13 @@ public enum StrandPalette {
     /// A symbol or number on a bright system colour (mint, yellow, cyan), where white does not reach 3:1.
     public static let inkOnBright = Color(light: "#16181D", dark: "#16181D")
 
-    // MARK: Training's data teal — the colour the redesign lights worked muscles, a plan's training days
+    // MARK: Training's data graphite (was teal until 2026-12-05) — the colour the redesign lights worked muscles, a plan's training days
     // and a session's figure in. It lives here because Android draws the same figure from the generated
     // token (`Tools/design_tokens.py`): a copy of the hex on either side is two colours that can drift.
-    public static let trainingData = Color(light: "#0E8AA3", dark: "#40C8E0")
+    public static let trainingData = Color(light: "#3A3A3F", dark: "#C7C7CC")
     /// The Training tab's content colour (its main buttons, its tab mark), here so a screen shared with macOS can
     /// use it too; `ForgeColor.trainingAccent` on iOS is the same pair. With its text colour.
-    public static let forgeTrainingAccent = Color(light: "#248A3D", dark: "#30D158")
+    public static let forgeTrainingAccent = Color(light: "#F05A00", dark: "#FF7A00")
     public static let forgeOnTrainingAccent = Color(light: "#FFFFFF", dark: "#000000")
 
     // MARK: Glow — neutral Apple-blue bloom behind heroes / charts. Mint remains an optional user accent,
@@ -426,6 +426,15 @@ public enum StrandPalette {
         }
     }
 
+    /// Five data colours as one chart style would paint them, for the pictures of the Settings choice. Reads
+    /// each colour under that style and puts the chosen style straight back.
+    public static func swatch(for style: ChartStyle) -> [Color] {
+        let chosen = chartStyle
+        chartStyle = style
+        defer { chartStyle = chosen }
+        return [recoveryStops.first?.color ?? sleepDeep, zone2, sleepLight, sleepREM, recoveryStops.last?.color ?? sleepDeep]
+    }
+
     /// The signature recovery gradient (bronze → champagne, or Classic red→green).
     public static var recoveryGradient: Gradient { Gradient(stops: recoveryStops) }
 
@@ -557,6 +566,45 @@ public enum StrandPalette {
 
     /// HR zones indexed 1...5; index 0 mirrors zone1 for convenience.
     public static var hrZones: [Color] { [zone1, zone1, zone2, zone3, zone4, zone5] }
+
+    // MARK: Pulse curve scale — one cool-to-warm scale for every heart-rate curve, fixed across chart styles
+    // so a pulse reads the same everywhere: blue at the resting pulse, then teal, green, yellow, orange and red
+    // at the lower edge of zones 1 to 5. The bpm of each step comes from `HeartRateColorScale` (StrandAnalytics).
+
+    /// Level 0, the resting pulse: blue.
+    public static let pulse0 = Color(light: "#3F74D8", dark: "#6E9BF5")
+    /// Level 1, zone 1: teal.
+    public static let pulse1 = Color(light: "#2A9DAA", dark: "#4CC9D6")
+    /// Level 2, zone 2: green.
+    public static let pulse2 = Color(light: "#3A9F60", dark: "#5CD48A")
+    /// Level 3, zone 3: yellow.
+    public static let pulse3 = Color(light: "#C99A1E", dark: "#F2C94C")
+    /// Level 4, zone 4: orange.
+    public static let pulse4 = Color(light: "#D9702A", dark: "#FF9A4D")
+    /// Level 5, zone 5: red.
+    public static let pulse5 = Color(light: "#CF3434", dark: "#FF5A5A")
+
+    /// The six steps, index = level 0 (rest) ... 5 (zone 5).
+    public static var pulseLevels: [Color] { [pulse0, pulse1, pulse2, pulse3, pulse4, pulse5] }
+
+    /// The colour at a fractional level (0...5) on the pulse scale.
+    public static func pulseColor(level: Double) -> Color {
+        let steps = pulseLevels
+        let top = Double(steps.count - 1)
+        let stops = steps.enumerated().map { Gradient.Stop(color: $0.element, location: Double($0.offset) / top) }
+        return sample(stops: stops, at: min(max(level, 0), top) / top)
+    }
+
+    /// A bottom-to-top gradient for a curve spanning `lo...hi` bpm, coloured by `level(bpm)` (0...5).
+    /// Sampled in even bpm steps so the colour changes where the wearer's zones change, not at fixed tenths.
+    public static func pulseGradient(lo: Double, hi: Double, level: (Double) -> Double) -> Gradient {
+        guard hi > lo else { return Gradient(colors: [pulseColor(level: level(lo))]) }
+        let n = 16
+        return Gradient(stops: (0...n).map { i in
+            let t = Double(i) / Double(n)
+            return Gradient.Stop(color: pulseColor(level: level(lo + t * (hi - lo))), location: t)
+        })
+    }
 
     // MARK: Status — Titanium gold/amber/orange, Classic green/amber/red, or Apple Health's own
     // systemGreen/systemYellow/systemRed.
@@ -971,19 +1019,20 @@ public enum StrandPalette {
         }
     }
 
-    /// Strength lane identity: electric teal in every style.
+    /// Strength lane identity: electric teal in every style; graphite in the new design (2026-12-05), which sits beside
+    /// the Training tab's orange and cardio's pink and stays readable in both appearances.
     public static var strengthDeep: Color {
-        if forgeCardio { return Color(light: "#08667A", dark: "#1B9DB8") }
+        if forgeCardio { return Color(light: "#2C2C30", dark: "#AEAEB2") }
         let hex = LaneColorTable.style(chartStyle).strengthDeep
         return Color(light: hex.light, dark: hex.dark)
     }
     public static var strengthColor: Color {
-        if forgeCardio { return Color(light: "#0E8AA3", dark: "#40C8E0") }
+        if forgeCardio { return Color(light: "#3A3A3F", dark: "#C7C7CC") }
         let hex = LaneColorTable.style(chartStyle).strengthColor
         return Color(light: hex.light, dark: hex.dark)
     }
     public static var strengthBright: Color {
-        if forgeCardio { return Color(light: "#2BB3CF", dark: "#7ADDF0") }
+        if forgeCardio { return Color(light: "#636366", dark: "#E5E5EA") }
         let hex = LaneColorTable.style(chartStyle).strengthBright
         return Color(light: hex.light, dark: hex.dark)
     }

@@ -86,7 +86,9 @@ extension PeriodGoalSnapshot {
 
 /// The identity colour of a metric (its icon), from the same Apple-inspired table as the long-term kinds.
 func goalIdentityColor(_ metric: PeriodMetric, appleColors: Bool) -> Color {
-    appleColors ? CoachIconColors.color(for: metric.colorKey) : StrandPalette.accent
+    // Workouts take the Training area's own orange in the new design, so the goal and the page around it match.
+    if NoopVisualStyle.skin == .forge, metric == .workouts { return StrandPalette.forgeTrainingAccent }
+    return appleColors ? CoachIconColors.color(for: metric.colorKey) : StrandPalette.accent
 }
 
 extension GoalStatusStyle {

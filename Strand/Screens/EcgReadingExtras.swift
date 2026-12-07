@@ -163,7 +163,7 @@ struct EcgComparisonView: View {
                     .padding(.horizontal, 16)
                     .background(StrandPalette.surfaceRaised)
                     .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
-                    Text("Both beats are drawn on the same scale. Heart rate and RMSSD change from moment to moment. The other rows should be close when both readings are good.")
+                    Text("Both beats are drawn on the same scale. Heart rate and how much the beats vary change from moment to moment. The other rows should be close when both readings are good.")
                         .font(StrandFont.caption)
                         .foregroundStyle(StrandPalette.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

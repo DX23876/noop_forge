@@ -128,7 +128,12 @@ extension View {
             case .coach: CoachView()
             case .goals: GoalsOverviewScreen()
             case .periodGoal(let id): PeriodGoalDetailView(goalId: id)
-            case .trends: TrendsView()
+            case .trends:
+                #if os(iOS)
+                if NoopVisualStyle.skin == .forge { ForgeTrendsView() } else { TrendsView() }
+                #else
+                TrendsView()
+                #endif
             }
         }
     }

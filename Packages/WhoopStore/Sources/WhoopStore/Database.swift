@@ -2376,11 +2376,39 @@ extension WhoopStore {
                 )
                 """)
         }
+        // A recorded workout's evidence follows its workout when the workout's key changes. v75 gave the foreign
+        // key ON DELETE CASCADE but no ON UPDATE action, so moving a recorded workout onto another strap id (the
+        // registry merge, the serial adoption, the one-WHOOP fold) failed the foreign-key check, which
+        // `UPDATE OR IGNORE` does not catch, and every later attempt threw again. The fold moves one table per
+        // transaction, so only a cascade on the key itself can keep parent and child together everywhere.
+        // `workoutRecording` is a leaf table (nothing references it), so it is rebuilt and copied as v90 did with
+        // `trainingSchedule`. Every row survives. Analysis migration required: no.
+        migrator.registerMigration("v99-workout-recording-follows-key") { db in
+            try db.execute(sql: """
+                CREATE TABLE workoutRecording_new (
+                    deviceId TEXT NOT NULL,
+                    startTs INTEGER NOT NULL,
+                    sport TEXT NOT NULL,
+                    payloadJSON TEXT NOT NULL,
+                    PRIMARY KEY (deviceId, startTs, sport),
+                    FOREIGN KEY (deviceId, startTs, sport)
+                        REFERENCES workout(deviceId, startTs, sport) ON DELETE CASCADE ON UPDATE CASCADE
+                )
+                """)
+            try db.execute(sql: """
+                INSERT INTO workoutRecording_new (deviceId, startTs, sport, payloadJSON)
+                SELECT deviceId, startTs, sport, payloadJSON FROM workoutRecording
+                """)
+            try db.execute(sql: "DROP TABLE workoutRecording")
+            try db.execute(sql: "ALTER TABLE workoutRecording_new RENAME TO workoutRecording")
+        }
         // Journal round two (decisions 2026-12-07): one behaviour merged into another keeps its rows and points at
         // the survivor, so "Separate" undoes the merge without rewriting anything. Wearer input, one nullable
         // column, nothing existing touched. Analysis migration required: no of its own; the merge changes what
         // the next daily effects pass reads, which rides on AI-40.
-        migrator.registerMigration("v99-journal-merge") { db in
+        migrator.registerMigration("v100-journal-merge") { db in
+            // Built as v99 on the journal branch before main took v99: a store that ran it already has the column.
+            guard try !db.columns(in: "journalBehaviour").contains(where: { $0.name == "mergedInto" }) else { return }
             try db.execute(sql: "ALTER TABLE journalBehaviour ADD COLUMN mergedInto TEXT")
         }
         return migrator

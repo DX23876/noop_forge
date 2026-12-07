@@ -780,9 +780,9 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
                 p.rows.forEachIndexed { i, r ->
                     if (i > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
                     val (icon, tint) = when (r.dimension) {
-                        "endurance" -> Icons.Rounded.Favorite to colors.effort
-                        "strength" -> Icons.Rounded.FitnessCenter to green
-                        "movement" -> Icons.Rounded.DirectionsWalk to ForgeTokens.StrandPalette.trainingData.resolve()
+                        "endurance" -> Icons.Rounded.Favorite to TrainingLane.Cardio.color
+                        "strength" -> Icons.Rounded.FitnessCenter to TrainingLane.Strength.color
+                        "movement" -> Icons.Rounded.DirectionsWalk to green
                         else -> Icons.Rounded.Straighten to colors.textSecondary
                     }
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
