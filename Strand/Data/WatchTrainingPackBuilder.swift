@@ -31,10 +31,10 @@ enum WatchTrainingPackBuilder {
 
     /// The sports the watch's picker lists until the wearer changes the list, by NOOP's sport label
     /// (`KnownWorkoutType`).
-    static let defaultSports: [KnownWorkoutType] = [
+    nonisolated static let defaultSports: [KnownWorkoutType] = [
         .running, .walking, .hiking, .cycling, .treadmillRun, .indoorCycle, .rowMachine, .elliptical, .hiit, .yoga,
     ]
-    static var defaultSportIds: [String] { defaultSports.map(\.rawValue) }
+    nonisolated static var defaultSportIds: [String] { defaultSports.map(\.rawValue) }
 
     /// Every sport the watch can record and the wearer can add to its list: all named sports except the
     /// strength ones, which run in the strength logger with sets and reps.

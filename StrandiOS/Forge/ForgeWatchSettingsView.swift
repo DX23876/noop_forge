@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandDesign
+import StrandCore
 import StrandWatchLink
 
 /// Settings › Apple Watch: how the watch app opens and how a workout behaves on the wrist. Listed only
@@ -133,7 +134,9 @@ struct ForgeWatchSettingsView: View {
 
     private func section<Content: View>(_ title: LocalizedStringKey, footer: LocalizedStringKey,
                                         @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // Built here, so the group's escaping closure holds the rows rather than the non-escaping builder.
+        let rows = content()
+        return VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.system(.footnote, weight: .semibold))
                 .textCase(.uppercase)
@@ -141,7 +144,7 @@ struct ForgeWatchSettingsView: View {
                 .padding(.leading, 16)
                 .padding(.top, 8)
                 .accessibilityAddTraits(.isHeader)
-            ForgeGroup { content() }
+            ForgeGroup { rows }
             Text(footer)
                 .settingsCaption()
                 .padding(.horizontal, 16)
