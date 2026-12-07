@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -226,12 +229,14 @@ internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
     val o = output ?: return
     val newDesign = ForgeDesign.preview
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            // The new design heads it as iOS's section: the title in sentence case, bold.
-            if (newDesign) Text(stringResource(R.string.forge_tl_title), style = Forge.type.headline.copy(fontWeight = FontWeight.Bold),
-                                color = Forge.sceneInk.text, modifier = Modifier.weight(1f))
-            else Text(stringResource(R.string.forge_tl_title).uppercase(), style = Forge.type.overline,
-                      color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
+        val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+        // The new design heads it as the other Today tiles (iOS `ForgeTileHeader`): its mark in the training colour,
+        // the name, the chevron that opens the page.
+        if (newDesign) Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenAll).padding(horizontal = 4.dp)) {
+            ForgeTileHeader(stringResource(R.string.forge_tl_title), Icons.Rounded.BarChart, accent)
+        } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.forge_tl_title).uppercase(), style = Forge.type.overline,
+                 color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.forge_momentum_all), style = Forge.type.caption, color = Forge.colors.accent,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAll))
         }
@@ -239,7 +244,7 @@ internal fun TodayTrainingLoadForge(onOpenAll: () -> Unit) {
         // left out; with neither, one quiet sentence says what fills the card.
         if (newDesign && o.strength.possibleCount == 0 && o.cardio.possibleCount == 0) {
             ForgeCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.forge_tl_empty_today), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                ForgeTileEmpty(Icons.Rounded.BarChart, stringResource(R.string.forge_tl_empty_today), accent)
             }
         } else HeroLanes(o)
     }
@@ -289,14 +294,11 @@ private fun LatestWorkoutCard(workouts: List<com.noop.data.WorkoutRow>, onOpen: 
     val row = workouts.filter { it.endTs >= now - 60 * 86_400 }.maxByOrNull { it.endTs }
     val effortFormat = rememberEffortFormat()
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(row) }) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_lw_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.text, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
-        }
+        ForgeTileHeader(stringResource(R.string.forge_lw_title), Icons.Rounded.FitnessCenter, ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
         Spacer(Modifier.height(ForgeMetrics.space3))
         if (row == null) {
-            Text(stringResource(R.string.forge_lw_none), style = Forge.type.caption, color = colors.textSecondary)
+            ForgeTileEmpty(Icons.Rounded.FitnessCenter, stringResource(R.string.forge_lw_none),
+                           ForgeTokens.StrandPalette.forgeTrainingAccent.resolve())
         } else {
             val zone = java.time.ZoneId.systemDefault()
             val start = java.time.Instant.ofEpochSecond(row.startTs).atZone(zone)

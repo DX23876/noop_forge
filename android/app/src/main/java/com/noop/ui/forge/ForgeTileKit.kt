@@ -1,0 +1,226 @@
+package com.noop.ui.forge
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+// Fork (DX23876), owner 2026-12-07: the parts every Today widget is built from, as iOS's `ForgeTileKit`. One head, one
+// empty state, and graphics that glow the way the rings above them do. Each part carries no data rule of its own.
+
+/** How strongly a mark glows: the rings' light at night, a soft lift by day (iOS `ForgeGlow`). */
+internal object ForgeGlow {
+    fun alpha(dark: Boolean): Float = if (dark) 0.55f else 0.22f
+}
+
+/** A widget's head, as iOS's `ForgeTileHeader`: its symbol in its colour, its name, an optional short figure and the
+ *  chevron that says the card opens its page. */
+@Composable
+internal fun ForgeTileHeader(title: String, icon: ImageVector?, tint: Color, trailing: String? = null, chevron: Boolean = true) {
+    val colors = Forge.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(ForgeMetrics.space2))
+        }
+        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1,
+             modifier = Modifier.weight(1f))
+        trailing?.let {
+            Text(it, style = Forge.type.caption.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary, maxLines = 1)
+        }
+        if (chevron) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
+    }
+}
+
+/** A ring drawn as the head rings are, as iOS's `ForgeGlowRing`: a quiet track, the share in the widget's colour with a
+ *  soft glow under it, round ends. Anything placed inside sits at its centre. */
+@Composable
+internal fun ForgeGlowRing(fraction: Double, tint: Color, size: Dp, lineWidth: Dp = 5.dp,
+                           center: @Composable BoxScope.() -> Unit = {}) {
+    val dark = Forge.colors.dark
+    val share = fraction.coerceIn(0.0, 1.0).toFloat()
+    Box(Modifier.size(size).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = lineWidth.toPx()
+            val inset = w / 2 + w // room for the glow
+            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
+            val topLeft = Offset(inset, inset)
+            drawArc(tint.copy(alpha = 0.16f), 0f, 360f, false, topLeft, arcSize, style = Stroke(w))
+            if (share > 0f) {
+                // The glow: the same arc wider and faint under the line.
+                drawArc(tint.copy(alpha = ForgeGlow.alpha(dark) * 0.45f), -90f, 360f * share, false, topLeft, arcSize,
+                        style = Stroke(w * 2.6f, cap = StrokeCap.Round))
+                drawArc(Brush.sweepGradient(listOf(tint.copy(alpha = 0.65f), tint)), -90f, 360f * share, false, topLeft,
+                        arcSize, style = Stroke(w, cap = StrokeCap.Round))
+            }
+        }
+        center()
+    }
+}
+
+/** A share as a bar, as iOS's `ForgeGlowBar`: a quiet track, the filled part brightening to its end, which glows. */
+@Composable
+internal fun ForgeGlowBar(fraction: Double, tint: Color, height: Dp = 6.dp) {
+    val dark = Forge.colors.dark
+    val share = fraction.coerceIn(0.0, 1.0).toFloat()
+    Box(Modifier.fillMaxWidth().height(height + 6.dp).clearAndSetSemantics { }, contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(height).background(tint.copy(alpha = 0.14f), CircleShape))
+        if (share > 0f) {
+            Box(Modifier.fillMaxWidth(share).height(height)
+                    .drawBehind {
+                        drawRoundRect(tint.copy(alpha = ForgeGlow.alpha(dark) * 0.5f), topLeft = Offset(-2f, -3f),
+                                      size = Size(this.size.width + 4f, this.size.height + 6f),
+                                      cornerRadius = androidx.compose.ui.geometry.CornerRadius(this.size.height))
+                    }
+                    .background(Brush.horizontalGradient(listOf(tint.copy(alpha = 0.55f), tint)), CircleShape))
+        }
+    }
+}
+
+/** One day of a week strip (iOS `ForgeWeekDay`). */
+internal data class ForgeWeekDay(val key: String, val letter: String, val state: State, val isToday: Boolean) {
+    enum class State { Done, Planned, Open }
+}
+
+/** A week as seven short columns, as iOS's `ForgeWeekStrip`: done glows in the colour, planned is ringed in it. */
+@Composable
+internal fun ForgeWeekStrip(days: List<ForgeWeekDay>, tint: Color) {
+    val colors = Forge.colors
+    val shape = RoundedCornerShape(6.dp)
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        days.forEach { day ->
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+                   verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val pill = Modifier.fillMaxWidth().height(22.dp)
+                when (day.state) {
+                    ForgeWeekDay.State.Done -> Box(pill
+                        .drawBehind {
+                            drawRoundRect(tint.copy(alpha = ForgeGlow.alpha(colors.dark) * 0.5f), topLeft = Offset(-3f, -3f),
+                                          size = Size(size.width + 6f, size.height + 6f),
+                                          cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()))
+                        }
+                        .background(Brush.verticalGradient(listOf(tint, tint.copy(alpha = 0.7f))), shape))
+                    ForgeWeekDay.State.Planned -> Box(pill.background(tint.copy(alpha = 0.10f), shape)
+                        .drawBehind {
+                            drawRoundRect(tint, cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()),
+                                          style = Stroke(1.5.dp.toPx(),
+                                                         pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))))
+                        })
+                    ForgeWeekDay.State.Open -> Box(pill.background(colors.textSecondary.copy(alpha = 0.10f), shape))
+                }
+                Text(day.letter, style = Forge.type.caption.copy(fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal),
+                     color = if (day.isToday) colors.text else colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** What an empty widget says, as iOS's `ForgeTileEmpty`: its symbol on a soft disc of its colour and one line. */
+@Composable
+internal fun ForgeTileEmpty(icon: ImageVector, text: String, tint: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(36.dp).background(tint.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(ForgeMetrics.space3))
+        Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.weight(1f))
+    }
+}
+
+/** A small coloured word for a state, as iOS's `ForgeStateChip`: its colour washed behind it. */
+@Composable
+internal fun ForgeStateChip(text: String, tint: Color, icon: ImageVector? = null) {
+    Row(Modifier.background(tint.copy(alpha = 0.16f), CircleShape).padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(12.dp))
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(text, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint, maxLines = 1)
+    }
+}
+
+/** A rounded square in a colour with a white symbol, the one mark style of the page (iOS `categoryMark`). */
+@Composable
+internal fun ForgeCategoryMark(icon: ImageVector, tint: Color, size: Dp = 36.dp) {
+    Box(Modifier.size(size).background(tint, RoundedCornerShape(size * 0.28f)), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.5f))
+    }
+}
+
+/** A goal on Today in the new design, as iOS's `ForgeGoalRingRow`: a small glowing ring filled as far as the goal has
+ *  come with its symbol inside; beside it the name, the state as a chip, the figure and what is left. */
+@Composable
+internal fun ForgeGoalRingRow(icon: ImageVector, tint: Color, title: String, state: String, stateTint: Color, value: String,
+                              caption: String, fraction: Double?, modifier: Modifier = Modifier) {
+    val colors = Forge.colors
+    Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ForgeGlowRing(fraction ?: 0.0, tint, 52.dp) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(ForgeMetrics.space4))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1,
+                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(4.dp))
+                ForgeStateChip(state, stateTint)
+            }
+            Row(verticalAlignment = Alignment.Bottom) {
+                if (value.isNotEmpty()) {
+                    Text(value, style = Forge.type.bodyNumber.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(caption, style = Forge.type.caption, color = colors.textSecondary, maxLines = 2,
+                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** Today's daily goals head in the new design (iOS `ForgeDailyGoalsHead`): "Today", how many are done, a glowing bar. */
+@Composable
+internal fun ForgeDailyGoalsHead(title: String, count: String, done: Int, total: Int, tint: Color, modifier: Modifier = Modifier) {
+    val colors = Forge.colors
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            Spacer(Modifier.width(8.dp))
+            Text(count, style = Forge.type.caption, color = colors.textSecondary, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
+        }
+        ForgeGlowBar(if (total > 0) done.toDouble() / total else 0.0, tint)
+    }
+}

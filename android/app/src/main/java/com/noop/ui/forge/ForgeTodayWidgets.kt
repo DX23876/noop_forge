@@ -723,7 +723,7 @@ internal fun ForgeTodayWidgetArea(model: TodayModel?, viewModel: AppViewModel, w
                                                                      wide = w.size == TodayWidget.Size.Wide,
                                                                      onOpenSleep = onOpenSleep, onOpenMeasure = openMeasure) { open = it }
                             TodayWidget.Kind.TrainingLoad -> TodayTrainingLoadForge(onOpenTrainingLoad)
-                            TodayWidget.Kind.Goals -> TodayGoals()
+                            TodayWidget.Kind.Goals -> TodayGoals(forge = true)
                             TodayWidget.Kind.Energy -> TodayEnergy(w.compactSize)
                             TodayWidget.Kind.Nutrition -> TodayNutrition(w.compactSize, onOpenFood)
                             TodayWidget.Kind.LiveHeart ->

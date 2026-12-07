@@ -1050,7 +1050,6 @@ struct ForgeMomentumWidget: View {
     @ObservedObject private var store = MomentumStore.shared
     @AppStorage(MomentumResolver.tileHiddenKey) private var tileHiddenRaw = ""
     @AppStorage(MomentumDoneToday.key) private var doneRaw = ""
-    @State private var fanned = false
     @Environment(\.colorScheme) private var scheme
 
     /// Momentum's own colour: the amber of its marks, so the stack reads as Momentum at a glance.
@@ -1076,15 +1075,15 @@ struct ForgeMomentumWidget: View {
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16, wash: Self.identity)
         .animation(.snappy, value: rows.map(\.kind))
-        .animation(.snappy, value: fanned)
     }
 
-    /// The first message whole and the others under it: peeking edges while folded, compact rows once fanned out.
+    /// The open messages as cards lying on each other (owner 2026-12-07: not a list that folds out): the first one
+    /// whole, the edges of the next ones under it. Swiping the top card away or ticking it brings the next one up.
     @ViewBuilder private func stack(first: MomentumMessage, rest: [MomentumMessage]) -> some View {
-        let peeks = fanned ? 0 : min(rest.count, 2)
+        let peeks = min(rest.count, 2)
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .top) {
-                // The edges of the next messages, each a little narrower and lower, as cards lying on each other.
+                // The edges of the next messages, each a little narrower and lower.
                 ForEach(Array(rest.prefix(peeks).enumerated().reversed()), id: \.element.kind) { index, _ in
                     let depth = CGFloat(index + 1)
                     RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous)
@@ -1105,80 +1104,48 @@ struct ForgeMomentumWidget: View {
                                         removal: .move(edge: .leading).combined(with: .opacity)))
             }
             .padding(.bottom, 10 * CGFloat(peeks))
-            .contentShape(Rectangle())
-            .onTapGesture { if !rest.isEmpty { fanned.toggle() } }
-
-            if fanned {
-                VStack(spacing: 0) {
-                    ForEach(rest, id: \.kind) { m in
-                        Rectangle().fill(ForgeColor.separator).frame(height: 0.5).padding(.leading, 44)
-                        MomentumSwipeToHide(onHide: {
-                            withAnimation(.snappy) { tileHiddenRaw = MomentumResolver.snoozing(m.kind, into: tileHiddenRaw) }
-                        }) {
-                            compactRow(m)
-                        }
-                    }
-                }
-                .padding(.top, 8)
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-            if !rest.isEmpty {
-                Button { fanned.toggle() } label: {
-                    HStack(spacing: 4) {
-                        Text(fanned ? String(localized: "Fold away") : String(localized: "\(rest.count) more"))
-                        Image(systemName: "chevron.down").rotationEffect(.degrees(fanned ? 180 : 0))
-                    }
-                    .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(ForgeColor.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 28)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
-            }
-            MomentumSwipeHint().padding(.top, 4)
+            MomentumSwipeHint().padding(.top, 8)
         }
     }
 
     /// The message on top: its mark and subject, the headline, the reason, and the check that puts it away for today.
     private func frontCard(_ m: MomentumMessage) -> some View {
         let tint = Self.tint(m)
-        return NavigationLink(value: MoreDestination.momentum) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
-                    TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 36)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: ForgeTodayView.momentumTopic(m.kind))
-                            .font(.system(.caption, weight: .semibold)).foregroundStyle(tint)
-                        Text(m.headline)
-                            .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Room for the check, which sits over this corner as its own control.
-                    Color.clear.frame(width: 36, height: 36)
-                }
-                if !m.detail.isEmpty {
-                    Text(m.detail)
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                        .lineLimit(3).multilineTextAlignment(.leading)
+        // Not a link: as one, it took the swipe and opened the page instead of putting the card away (simulator,
+        // 2026-12-07). The tile's head opens the Momentum page.
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: ForgeTodayView.momentumTopic(m.kind))
+                        .font(.system(.caption, weight: .semibold)).foregroundStyle(tint)
+                    Text(m.headline)
+                        .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if let delta = m.compactDelta {
-                    ForgeStateChip(text: delta, tint: tint)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Room for the check, which sits over this corner as its own control.
+                Color.clear.frame(width: 36, height: 36)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous).fill(ForgeColor.raised))
-            .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [tint.opacity(0.45), ForgeColor.hairline], startPoint: .top, endPoint: .bottom),
-                              lineWidth: 1))
-            .shadow(color: ForgeColor.shadowTint.opacity(scheme == .dark ? 0.35 : 0.10), radius: 8, y: 4)
-            .contentShape(Rectangle())
+            if !m.detail.isEmpty {
+                Text(m.detail)
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .lineLimit(3).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let delta = m.compactDelta {
+                ForgeStateChip(text: delta, tint: tint)
+            }
         }
-        .buttonStyle(.plain)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous).fill(ForgeColor.raised))
+        .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner + 2, style: .continuous)
+            .strokeBorder(LinearGradient(colors: [tint.opacity(0.45), ForgeColor.hairline], startPoint: .top, endPoint: .bottom),
+                          lineWidth: 1))
+        .shadow(color: ForgeColor.shadowTint.opacity(scheme == .dark ? 0.35 : 0.10), radius: 8, y: 4)
+        .contentShape(Rectangle())
         .overlay(alignment: .topTrailing) {
             Button {
                 withAnimation(.snappy) {
@@ -1195,24 +1162,6 @@ struct ForgeMomentumWidget: View {
             .accessibilityLabel(Text("Done"))
             .padding(6)
         }
-    }
-
-    /// A fanned-out message: its mark, its headline in full, its figure where the headline lacks it.
-    private func compactRow(_ m: MomentumMessage) -> some View {
-        let tint = Self.tint(m)
-        return HStack(alignment: .center, spacing: 12) {
-            TrendsChangeSummary.categoryMark(MomentumSymbol.name(for: m.kind), tint: tint, size: 32)
-            Text(m.headline)
-                .font(.system(.subheadline, weight: .medium)).foregroundStyle(ForgeColor.text)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let delta = m.compactDelta {
-                Text(delta).font(.system(.footnote, design: .rounded, weight: .semibold)).monospacedDigit().foregroundStyle(tint)
-            }
-        }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
     }
 
     /// Momentum's own colour for a message without a verdict; a neutral grey made the symbol look switched off.

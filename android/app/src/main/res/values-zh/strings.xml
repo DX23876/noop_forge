@@ -5214,8 +5214,10 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">今天没有突出的事项。</string>
     <string name="forge_mw_all_seen">今天的都看过了。Momentum 页面会保留它们。</string>
-    <string name="forge_mw_on_card">今天的消息在顶部的卡片里。</string>
-    <string name="forge_momentum_more">另有 %1$d 条</string>
+    <string name="forge_mw_open">%1$d 条待看</string>
+    <string name="forge_wp_of7">%1$d/7</string>
+    <string name="forge_nx_none">未来几天没有安排训练。</string>
+    <string name="forge_ch_wait">天数还不够。两周后这里会显示变化。</string>
     <string name="forge_health_what_works">什么有效</string>
     <string name="forge_health_what_works_sub">什么对你有益，什么对你有害</string>
     <string name="forge_lw_title">最近一次训练</string>
@@ -5246,7 +5248,6 @@
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_w_changes">有何变化</string>
     <string name="forge_w_changes_sub">宽 · 一句话对比本周与上周</string>
-    <string name="forge_ch_few">天数还不够</string>
     <string name="forge_ch_strong">状态很好</string>
     <string name="forge_ch_strong_d">%1$s 进步最大。</string>
     <string name="forge_ch_tough">状态稍差</string>

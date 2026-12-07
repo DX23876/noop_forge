@@ -5174,8 +5174,10 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Сегодня ничего примечательного.</string>
     <string name="forge_mw_all_seen">На сегодня всё просмотрено. Страница Momentum их хранит.</string>
-    <string name="forge_mw_on_card">Сообщение на сегодня в карточке вверху.</string>
-    <string name="forge_momentum_more">Ещё %1$d</string>
+    <string name="forge_mw_open">%1$d к просмотру</string>
+    <string name="forge_wp_of7">%1$d из 7</string>
+    <string name="forge_nx_none">На ближайшие дни тренировок не запланировано.</string>
+    <string name="forge_ch_wait">Пока мало дней. Через две недели здесь появится, что изменилось.</string>
     <string name="forge_health_what_works">Что работает</string>
     <string name="forge_health_what_works_sub">Что помогает, что вредит</string>
     <string name="forge_lw_title">Последняя тренировка</string>
@@ -5206,7 +5208,6 @@
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_w_changes">Что изменилось</string>
     <string name="forge_w_changes_sub">Широкий · эта неделя против прошлой, одним словом</string>
-    <string name="forge_ch_few">Пока недостаточно дней</string>
     <string name="forge_ch_strong">Сильный период</string>
     <string name="forge_ch_strong_d">%1$s улучшилось больше всего.</string>
     <string name="forge_ch_tough">Более тяжёлый период</string>

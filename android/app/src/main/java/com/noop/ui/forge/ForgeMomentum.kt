@@ -36,6 +36,14 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -141,49 +149,39 @@ internal fun ForgeTodayMomentum(viewModel: com.noop.ui.AppViewModel) {
     var tileHidden by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(state.messages) { tileHidden = withContext(Dispatchers.IO) { CoreMomentum.tileHidden(context) } }
     if (ForgeDesign.preview) {
-        // The new design's card, as iOS's ForgeMomentumWidget: the name with its arrow, the first message beside the
-        // bolt in Momentum's amber, its progress drawn when it is a goal, or one quiet line when nothing stands out.
-        val tint = ForgeTokens.StrandPalette.metricAmber.resolve()
-        ForgeCard(Modifier.fillMaxWidth().clickable { page = "momentum" }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_mw_title), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = Forge.colors.text, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
+        // The new design's tile, as iOS's ForgeMomentumWidget (owner 2026-12-07): Momentum drawn as what it is, the
+        // app's messages and not a measure, in its own amber. The open messages lie as a stack of cards: the first one
+        // whole with its check mark, the next ones peeking out under it; a tap fans them out. With this tile on the
+        // board the card under the rings leaves Momentum to it, so every message has one place.
+        val amber = ForgeTokens.StrandPalette.metricAmber.resolve()
+        val day = com.noop.ui.logicalDayNow().toString()
+        val doneRaw by MomentumDoneToday.state(context)
+        val open = MomentumDoneToday.open(state.messages.orEmpty(), doneRaw, day)
+        val rows = open.filter { it.kind !in tileHidden }
+        ForgeCard(Modifier.fillMaxWidth(), wash = amber) {
+            Box(Modifier.fillMaxWidth().clickable { page = "momentum" }) {
+                ForgeTileHeader(stringResource(R.string.forge_mw_title), Icons.Rounded.AutoAwesome, amber,
+                                trailing = if (rows.size > 1) stringResource(R.string.forge_mw_open, rows.size) else null)
             }
             Spacer(Modifier.height(ForgeMetrics.space3))
-            // The card at the top of Today shows the first open message with its check mark; the tile lists the rest
-            // (owner 2026-12-06, iOS `ForgeMomentumWidget`), so no message is shown twice.
-            val doneRaw by MomentumDoneToday.state(context)
-            val open = MomentumDoneToday.open(state.messages.orEmpty(), doneRaw, com.noop.ui.logicalDayNow().toString())
-            val rest = open.drop(1)
-            val rows = rest.filter { it.kind !in tileHidden }
-            if (top == null) {
+            val first = rows.firstOrNull()
+            if (first == null) {
                 // "Nothing stands out" only for a feed that was read; not yet read or not readable says so.
                 val line = when {
                     !state.loaded -> R.string.forge_momentum_loading
                     state.messages == null -> R.string.forge_momentum_unavailable
+                    state.messages.isNotEmpty() -> R.string.forge_mw_all_seen
                     else -> R.string.forge_mw_none
                 }
-                Text(stringResource(line), style = Forge.type.caption, color = Forge.colors.textSecondary)
-            } else if (rows.isEmpty()) {
-                // Every other row put away from the tile today, or the one message already on the card.
-                val line = if (rest.isEmpty() && open.isNotEmpty()) R.string.forge_mw_on_card else R.string.forge_mw_all_seen
-                Text(stringResource(line), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                ForgeTileEmpty(if (state.messages.isNullOrEmpty()) Icons.Rounded.AutoAwesome else Icons.Rounded.CheckCircle,
+                               stringResource(line), amber)
             } else {
-                // Every other row with its own symbol and its headline in full, divided by hairlines; a row swiped to
-                // the left leaves the tile for today, the page keeps it.
-                Column {
-                    rows.forEachIndexed { index, m ->
-                        if (index > 0) Box(Modifier.padding(start = 44.dp).fillMaxWidth().height(ForgeMetrics.hairline)
-                                               .background(Forge.colors.divider))
-                        MomentumTileRow(m, tint, onHide = {
-                            tileHidden = tileHidden + m.kind
-                            scope.launch { withContext(Dispatchers.IO) { CoreMomentum.hideOnTile(context, m.kind) } }
-                        })
-                    }
-                    Spacer(Modifier.height(ForgeMetrics.space2))
-                    MomentumSwipeHint()
+                fun hide(kind: String) {
+                    tileHidden = tileHidden + kind
+                    scope.launch { withContext(Dispatchers.IO) { CoreMomentum.hideOnTile(context, kind) } }
                 }
+                MomentumStack(first, rows.drop(1), amber,
+                              onDone = { MomentumDoneToday.add(context, first.kind, day) }, onHide = ::hide)
             }
         }
     } else if (top != null) {
@@ -264,44 +262,82 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
     }
 }
 
-/** One row of Today's Momentum tile: the kind's symbol on its tone, the headline, the figure beside it. Swiped to the left
- *  it leaves the tile for today. */
+/** The open messages as cards lying on each other (iOS `ForgeMomentumWidget.stack`, owner 2026-12-07: not a list that
+ *  folds out): the first one whole, the edges of the next ones under it. Swiping the top card away or ticking it brings
+ *  the next one up. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun MomentumTileRow(m: CoreMomentum.Message, amber: androidx.compose.ui.graphics.Color, onHide: () -> Unit) {
+private fun MomentumStack(first: CoreMomentum.Message, rest: List<CoreMomentum.Message>, amber: androidx.compose.ui.graphics.Color,
+                         onDone: () -> Unit, onHide: (String) -> Unit) {
     val colors = Forge.colors
     val context = LocalContext.current
+    val peeks = minOf(rest.size, 2)
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.animateContentSize()) {
+        Box(Modifier.fillMaxWidth().padding(bottom = 10.dp * peeks)) {
+            // The edges of the next messages, each a little narrower and lower, as cards lying on each other.
+            for (depth in peeks downTo 1) {
+                Box(Modifier.matchParentSize().padding(horizontal = 14.dp * depth).offset(y = 10.dp * depth)
+                        .background(colors.surfaceTop.copy(alpha = if (colors.dark) 0.9f - 0.25f * depth else 1f - 0.2f * depth), shape)
+                        .border(1.dp, amber.copy(alpha = 0.30f - 0.08f * depth), shape))
+            }
+            androidx.compose.runtime.key(first.kind) {
+                val swipe = androidx.compose.material3.rememberSwipeToDismissBoxState(
+                    confirmValueChange = { value ->
+                        if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) {
+                            MomentumSwipeHintState.markSeen(context)
+                            onHide(first.kind)
+                        }
+                        value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
+                    },
+                )
+                androidx.compose.material3.SwipeToDismissBox(state = swipe, enableDismissFromStartToEnd = false, backgroundContent = {}) {
+                    // Not a link, as on iOS: the tile's head opens the Momentum page.
+                    MomentumFrontCard(first, amber, onDone = onDone)
+                }
+            }
+        }
+        Spacer(Modifier.height(ForgeMetrics.space2))
+        MomentumSwipeHint()
+    }
+}
+
+/** The message on top: its mark and subject, the headline, the reason, the figure where the headline lacks it, and the
+ *  check that puts it away for today. */
+@Composable
+private fun MomentumFrontCard(m: CoreMomentum.Message, amber: androidx.compose.ui.graphics.Color, onDone: () -> Unit,
+                              modifier: Modifier = Modifier) {
+    val colors = Forge.colors
     val tint = when (m.tone) {
         "positive" -> colors.charge
         "caution" -> colors.effort
         "critical" -> colors.heart
         else -> amber
     }
-    androidx.compose.runtime.key(m.kind) {
-        val state = androidx.compose.material3.rememberSwipeToDismissBoxState(
-            confirmValueChange = { value ->
-                if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) {
-                    MomentumSwipeHintState.markSeen(context)
-                    onHide()
-                }
-                value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart
-            },
-        )
-        androidx.compose.material3.SwipeToDismissBox(state = state, enableDismissFromStartToEnd = false, backgroundContent = {}) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                Box(Modifier.size(32.dp).background(tint, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
-                    Icon(momentumIcon(m.kind), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
-                }
-                Spacer(Modifier.width(ForgeMetrics.space3))
-                // The headline in full; the figure only where the headline does not already say it (core `compactDelta`).
-                Text(m.headline, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text,
-                     modifier = Modifier.weight(1f))
-                m.compactDelta?.let {
-                    Spacer(Modifier.width(ForgeMetrics.space2))
-                    Text(it, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint)
+    val shape = RoundedCornerShape(12.dp)
+    Column(modifier.fillMaxWidth()
+               .background(colors.surfaceTop, shape)
+               .border(1.dp, Brush.verticalGradient(listOf(amber.copy(alpha = 0.45f), colors.divider)), shape)
+               .padding(16.dp),
+           verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ForgeCategoryMark(momentumIcon(m.kind), tint, 36.dp)
+            Spacer(Modifier.width(ForgeMetrics.space3))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(topicRes(m.kind)), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = tint)
+                Text(m.headline, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+            }
+            val done = stringResource(R.string.forge_mt_done)
+            Box(Modifier.size(44.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = done, onClick = onDone),
+                contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).border(1.5.dp, tint.copy(alpha = 0.55f), CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Check, contentDescription = done, tint = tint, modifier = Modifier.size(18.dp))
                 }
             }
         }
+        if (m.detail.isNotEmpty()) Text(m.detail, style = Forge.type.caption, color = colors.textSecondary, maxLines = 3,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        m.compactDelta?.let { ForgeStateChip(it, tint) }
     }
 }
 

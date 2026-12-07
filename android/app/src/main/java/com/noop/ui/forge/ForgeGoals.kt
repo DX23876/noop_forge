@@ -857,10 +857,11 @@ private fun slotValue(slot: String, value: Double): String = when (slot) {
  */
 @Composable
 fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle: (CoreGoals.Action) -> Unit,
-                        onOpenGoal: ((String) -> Unit)? = null) {
+                        onOpenGoal: ((String) -> Unit)? = null, forge: Boolean = false) {
     output ?: return
     val spot = output.spotlight
     if (spot.rows.isEmpty() && output.today.isEmpty() && spot.weekTotal + spot.monthTotal == 0) return
+    if (forge) { ForgeBoardGoalsCard(output, onOpen, onToggle, onOpenGoal); return }
     val colors = Forge.colors
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         SectionHeader(stringResource(R.string.forge_goals_more_title))
@@ -913,6 +914,71 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
                          modifier = Modifier.size(16.dp))
                 }
             }
+        }
+    }
+}
+
+/**
+ * The goals tile of the new Today board (owner 2026-12-07), as iOS's `GoalsTodaySection(forge: true)`: its head inside
+ * the card, each goal as a small glowing ring in the goal's colour with its state as a chip, today's daily goals under a
+ * glowing count. The goal's own shape stays on its page; Today shows how far, at a glance.
+ */
+@Composable
+private fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, onToggle: (CoreGoals.Action) -> Unit,
+                                onOpenGoal: ((String) -> Unit)?) {
+    val spot = output.spotlight
+    val colors = Forge.colors
+    @Composable fun divider() = Box(Modifier.padding(start = 68.dp).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
+            ForgeTileHeader(stringResource(R.string.forge_goals_more_title), Icons.Rounded.TrackChanges, colors.accent)
+        }
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        spot.rows.forEachIndexed { i, row ->
+            if (i > 0) divider()
+            if (row.kind == "period") {
+                output.period.firstOrNull { it.id == row.id }?.let { g ->
+                    ForgeGoalRingRow(metricIcon(g.metric), metricColor(g.metric), shortName(g), stateWord(g.state),
+                                     stateColor(g.state), progressText(g), remainingLine(g),
+                                     if (g.state == "achieved") 1.0 else g.fraction,
+                                     Modifier.clickable(role = Role.Button) { onOpenGoal?.invoke("detail:${g.id}") ?: onOpen() })
+                }
+            } else {
+                output.longTerm.firstOrNull { it.id == row.id }?.let { g ->
+                    val tint = if (g.statusText != null) toneColor(g.statusTone) else healthColor(g.health)
+                    ForgeGoalRingRow(Icons.Rounded.TrackChanges, tint, g.title, g.statusText ?: healthWord(g.health), tint,
+                                     g.progress?.let { "${(it * 100).roundToInt()} %" } ?: "",
+                                     g.targetDate?.let { stringResource(R.string.forge_goals_by_date, longDate(it)) } ?: g.nextAction,
+                                     g.progress,
+                                     Modifier.clickable(role = Role.Button) { onOpenGoal?.invoke("lt:${g.id}") ?: onOpen() })
+                }
+            }
+        }
+        if (output.today.isNotEmpty()) {
+            if (spot.rows.isNotEmpty()) {
+                divider()
+                Spacer(Modifier.height(ForgeMetrics.space2))
+            }
+            ForgeDailyGoalsHead(stringResource(R.string.forge_goals_today),
+                                stringResource(R.string.forge_goals_done_count, spot.dailyDone, spot.dailyTotal),
+                                spot.dailyDone, spot.dailyTotal, colors.charge,
+                                Modifier.clickable(role = Role.Button, onClick = onOpen))
+            val order = spot.rings + spot.checks
+            output.today.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }.forEach { action ->
+                DailyRow(action) { onToggle(action) }
+            }
+        }
+        val parts = buildList {
+            if (spot.weekTotal > 0) add(stringResource(R.string.forge_goals_week_on_course, spot.weekOnCourse, spot.weekTotal))
+            if (spot.monthTotal > 0) {
+                val month = LocalDate.now().month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
+                add(stringResource(R.string.forge_goals_month_on_course, month, spot.monthOnCourse, spot.monthTotal))
+            }
+        }
+        if (parts.isNotEmpty()) {
+            Spacer(Modifier.height(ForgeMetrics.space2))
+            Text(parts.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary,
+                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 4.dp))
         }
     }
 }

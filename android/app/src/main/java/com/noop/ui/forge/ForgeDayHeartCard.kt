@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.MonitorHeart
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
@@ -165,8 +166,7 @@ internal fun DayHeartWideCard(viewModel: AppViewModel, onOpenStress: () -> Unit 
                     }
                 } else {
                     // When the curve comes, in one line under the title, as iOS (design critique 2026-11-28).
-                    Text(stringResource(R.string.forge_day_heart_empty), style = Forge.type.caption,
-                         color = colors.textSecondary, modifier = Modifier.fillMaxWidth())
+                    ForgeTileEmpty(Icons.Rounded.MonitorHeart, stringResource(R.string.forge_day_heart_empty), colors.heart)
                 }
             }
             if (summary != null && (summary.stressNow != null || summary.highStressMinutes > 0)) {

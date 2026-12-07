@@ -5270,8 +5270,10 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Heute sticht nichts heraus.</string>
     <string name="forge_mw_all_seen">Für heute alles gesehen. Die Momentum-Seite behält alle.</string>
-    <string name="forge_mw_on_card">Die Nachricht für heute steht oben in der Karte.</string>
-    <string name="forge_momentum_more">%1$d weitere</string>
+    <string name="forge_mw_open">%1$d offen</string>
+    <string name="forge_wp_of7">%1$d von 7</string>
+    <string name="forge_nx_none">Für die nächsten Tage ist keine Routine geplant.</string>
+    <string name="forge_ch_wait">Noch zu wenige Tage. Nach zwei Wochen zeigt sich hier, was sich bewegt hat.</string>
     <string name="forge_health_what_works">Was wirkt</string>
     <string name="forge_health_what_works_sub">Was dir hilft, was dir schadet</string>
     <string name="forge_lw_title">Letztes Workout</string>
@@ -5302,7 +5304,6 @@
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_w_changes">Was sich geändert hat</string>
     <string name="forge_w_changes_sub">Breit · diese Woche gegen letzte, in einem Wort</string>
-    <string name="forge_ch_few">Noch nicht genug Tage</string>
     <string name="forge_ch_strong">Starke Phase</string>
     <string name="forge_ch_strong_d">%1$s hat sich am stärksten verbessert.</string>
     <string name="forge_ch_tough">Anstrengendere Phase</string>

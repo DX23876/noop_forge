@@ -5317,8 +5317,10 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Nothing stands out today.</string>
     <string name="forge_mw_all_seen">All seen for today. The Momentum page keeps them.</string>
-    <string name="forge_mw_on_card">Today\'s message is in the card at the top.</string>
-    <string name="forge_momentum_more">%1$d more</string>
+    <string name="forge_mw_open">%1$d open</string>
+    <string name="forge_wp_of7">%1$d of 7</string>
+    <string name="forge_nx_none">No routine planned for the coming days.</string>
+    <string name="forge_ch_wait">Not enough days yet. After two weeks this shows what moved.</string>
     <string name="forge_health_what_works">What works</string>
     <string name="forge_health_what_works_sub">What helps you, what hurts you</string>
     <string name="forge_lw_title">Latest workout</string>
@@ -5349,7 +5351,6 @@
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_w_changes">What changed</string>
     <string name="forge_w_changes_sub">Wide · this week against last, in a word</string>
-    <string name="forge_ch_few">Not enough days yet</string>
     <string name="forge_ch_strong">Strong stretch</string>
     <string name="forge_ch_strong_d">%1$s improved the most.</string>
     <string name="forge_ch_tough">Tougher stretch</string>

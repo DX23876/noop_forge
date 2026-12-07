@@ -292,7 +292,9 @@ internal fun ForgeTodayCard(viewModel: AppViewModel, day: String, onCharge: () -
     val feed = momentumFeed(0, live)
     val doneRaw by MomentumDoneToday.state(context)
     val pending = MomentumDoneToday.open(feed.messages.orEmpty(), doneRaw, day)
-    val top = pending.firstOrNull()
+    // With a Momentum tile on the new board the tile carries the messages, so they are not said a second time here.
+    val momentumOnBoard = ForgeDesign.preview && TodayWidgets.load(context).any { it.kind == TodayWidget.Kind.Momentum }
+    val top = if (momentumOnBoard) null else pending.firstOrNull()
     // The message above is not said again below it as a hint.
     // Nor under another key: a notice that says what the message says (the week's missing sessions) is the same fact twice.
     val shownHints = hints.filterNot { h ->
@@ -456,7 +458,7 @@ internal object MomentumDoneToday {
     }
 }
 
-private fun topicRes(kind: String): Int = when (kind) {
+internal fun topicRes(kind: String): Int = when (kind) {
     "statusOverride" -> R.string.forge_mt_status
     "calibrating" -> R.string.forge_mt_calibrating
     "planDeviation" -> R.string.forge_mt_plan

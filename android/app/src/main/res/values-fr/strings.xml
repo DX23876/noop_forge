@@ -5257,8 +5257,10 @@
     <string name="forge_mw_title">Momentum</string>
     <string name="forge_mw_none">Rien de marquant aujourd\'hui.</string>
     <string name="forge_mw_all_seen">Tout est vu pour aujourd\'hui. La page Momentum les garde.</string>
-    <string name="forge_mw_on_card">Le message du jour est dans la carte en haut.</string>
-    <string name="forge_momentum_more">%1$d de plus</string>
+    <string name="forge_mw_open">%1$d à voir</string>
+    <string name="forge_wp_of7">%1$d sur 7</string>
+    <string name="forge_nx_none">Aucune routine prévue pour les prochains jours.</string>
+    <string name="forge_ch_wait">Pas encore assez de jours. Après deux semaines, ce qui a bougé apparaît ici.</string>
     <string name="forge_health_what_works">Ce qui marche</string>
     <string name="forge_health_what_works_sub">Ce qui t\'aide, ce qui te nuit</string>
     <string name="forge_lw_title">Dernier entraînement</string>
@@ -5289,7 +5291,6 @@
     <string name="forge_pair_words">%1$s %2$s</string>
     <string name="forge_w_changes">Ce qui a changé</string>
     <string name="forge_w_changes_sub">Large · cette semaine face à la précédente, en un mot</string>
-    <string name="forge_ch_few">Pas encore assez de jours</string>
     <string name="forge_ch_strong">Belle période</string>
     <string name="forge_ch_strong_d">%1$s s\'est le plus amélioré.</string>
     <string name="forge_ch_tough">Période plus difficile</string>

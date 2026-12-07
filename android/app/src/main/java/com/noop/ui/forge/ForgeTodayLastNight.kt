@@ -70,15 +70,11 @@ internal fun TodayLastNightForge(onOpen: () -> Unit, compact: TileSize? = null) 
         return
     }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.forge_w_last_night), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.text, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
-        }
+        ForgeTileHeader(stringResource(R.string.forge_w_last_night), Icons.Rounded.Bedtime, colors.rest)
         Spacer(Modifier.height(ForgeMetrics.space3))
         val n = night
         if (n == null || asleep <= 0) {
-            Text(stringResource(R.string.forge_ln_none), style = Forge.type.caption, color = colors.textSecondary)
+            ForgeTileEmpty(Icons.Rounded.Bedtime, stringResource(R.string.forge_ln_none), colors.rest)
         } else {
             val figure = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
             val unit = Forge.type.footnote.copy(fontWeight = FontWeight.Medium)

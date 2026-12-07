@@ -956,20 +956,10 @@ internal fun TodayEnergy(compact: TileSize? = null) {
         val restingTint = ForgeTokens.StrandPalette.forgeEnergyResting.resolve()
         val activeTint = ForgeTokens.StrandPalette.forgeEnergyActive.resolve()
         ForgeCard(Modifier.fillMaxWidth().clickable { open = true }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_ew_energy), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = Forge.colors.text, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
-            }
+            ForgeTileHeader(stringResource(R.string.forge_ew_energy), Icons.Rounded.LocalFireDepartment, activeTint)
             Spacer(Modifier.height(ForgeMetrics.space3))
             if (s.total == null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(32.dp).background(activeTint.copy(alpha = 0.15f), CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = activeTint, modifier = Modifier.size(16.dp))
-                    }
-                    Spacer(Modifier.width(ForgeMetrics.space3))
-                    Text(stringResource(R.string.forge_ew_nothing), style = Forge.type.caption, color = Forge.colors.textSecondary)
-                }
+                ForgeTileEmpty(Icons.Rounded.LocalFireDepartment, stringResource(R.string.forge_ew_nothing), activeTint)
             } else {
                 Text(stringResource(R.string.forge_ed_kcal, kcal(s.total)), style = Forge.type.title1, color = Forge.colors.text)
                 Spacer(Modifier.height(ForgeMetrics.space2))
@@ -1026,7 +1016,7 @@ internal fun TodayEnergy(compact: TileSize? = null) {
 
 /** Today's goals card, read from the shared core; it opens the goals page over the tabs. */
 @Composable
-internal fun TodayGoals() {
+internal fun TodayGoals(forge: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var output by remember { mutableStateOf<CoreGoals.Output?>(null) }
@@ -1048,7 +1038,7 @@ internal fun TodayGoals() {
             withContext(Dispatchers.IO) { CoreGoals.toggleAction(action.actionId, action.day) }
             revision++
         }
-    }, onOpenGoal = { openGoal = it })
+    }, onOpenGoal = { openGoal = it }, forge = forge)
     openGoal?.let { start ->
         ForgeOverlayPage(onDismiss = { openGoal = null; revision++ }) {
             ForgeSceneBackdrop(ForgeBackdrop.Sky) { ForgeGoalsPage(onBack = { openGoal = null; revision++ }, initialPage = start) }

@@ -21,10 +21,13 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Battery5Bar
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -38,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -61,14 +65,12 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** The card head the new design's wide widgets share, as iOS's `ForgeWidgetCard`: the title and a chevron. */
+/** The card head the new design's wide widgets share, as iOS's `ForgeWidgetCard`: the widget's symbol in its colour,
+ *  the title, an optional short figure and a chevron (`ForgeTileHeader`). */
 @Composable
-internal fun WidgetHead(title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
-             modifier = Modifier.weight(1f))
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
-    }
+internal fun WidgetHead(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+                        tint: Color = Forge.colors.accent, trailing: String? = null) {
+    ForgeTileHeader(title, icon, tint, trailing)
     Spacer(Modifier.height(ForgeMetrics.space3))
 }
 
@@ -105,7 +107,7 @@ internal fun TodayTonightForge(viewModel: AppViewModel, onOpen: () -> Unit, comp
         return
     }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        WidgetHead(stringResource(R.string.forge_w_tonight))
+        WidgetHead(stringResource(R.string.forge_w_tonight), Icons.Rounded.Bedtime, colors.rest)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(bed.format(clock), style = Forge.type.title1.copy(fontSize = 28.sp, fontWeight = FontWeight.SemiBold),
                  color = colors.text)
@@ -172,21 +174,18 @@ internal fun TodayWeekPlanForge(viewModel: AppViewModel, onOpen: () -> Unit) {
         }
     }
     val a11y = stringResource(R.string.forge_wp_a11y, done.size)
+    val locale = java.util.Locale.getDefault()
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        WidgetHead(stringResource(R.string.forge_w_week_plan))
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = a11y }) {
-            days.forEach { day ->
-                val isDone = day in done
-                val ringed = isDone || day in planned
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                       verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(20.dp)
-                            .background(if (isDone) colors.effort else Color.Transparent, CircleShape)
-                            .border(1.5.dp, if (ringed) colors.effort else colors.textSecondary.copy(alpha = 0.3f), CircleShape))
-                    Text(day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()),
-                         style = Forge.type.caption, color = colors.textSecondary)
-                }
-            }
+        WidgetHead(stringResource(R.string.forge_w_week_plan), Icons.Rounded.CalendarMonth, colors.effort,
+                   trailing = stringResource(R.string.forge_wp_of7, done.size))
+        Box(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = a11y }) {
+            ForgeWeekStrip(days.map { day ->
+                ForgeWeekDay(day.toString(), day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                             when { day in done -> ForgeWeekDay.State.Done
+                                    day in planned -> ForgeWeekDay.State.Planned
+                                    else -> ForgeWeekDay.State.Open },
+                             isToday = day == today)
+            }, colors.effort)
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
         Text(stringResource(R.string.forge_wp_days, done.size), style = Forge.type.caption, color = colors.textSecondary)
@@ -271,22 +270,21 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
         }
         stringResource(R.string.forge_nx_next_up, dayText)
     } ?: stringResource(R.string.forge_w_next)
+    val trainingAccent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    val onTrainingAccent = ForgeTokens.StrandPalette.forgeOnTrainingAccent.resolve()
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpenTraining)) {
-        WidgetHead(title)
+        WidgetHead(title, Icons.Rounded.FitnessCenter, trainingAccent)
         val routine = next?.routine
         if (next != null && routine != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).background(colors.accent.copy(alpha = 0.18f), RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.FitnessCenter, contentDescription = null, tint = colors.accent, modifier = Modifier.size(20.dp))
-                }
+                ForgeCategoryMark(Icons.Rounded.FitnessCenter, trainingAccent, 40.dp)
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(routine.title, style = Forge.type.headline, color = colors.text, maxLines = 1)
                     Text(androidx.compose.ui.res.pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseCount, routine.exerciseCount),
                          style = Forge.type.caption, color = colors.textSecondary)
                 }
                 if (next.day == today) {
-                    Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(colors.accent, CircleShape)
+                    Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(trainingAccent, CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                                 scope.launch {
                                     withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id)) }
@@ -294,9 +292,9 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                                 }
                             }.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = onTrainingAccent, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.forge_nx_start), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                             color = colors.onAccent, modifier = Modifier.padding(start = 4.dp))
+                             color = onTrainingAccent, modifier = Modifier.padding(start = 4.dp))
                     }
                 }
             }
@@ -314,23 +312,24 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                 }
             }
         } else if (loaded != null) {
-            Text(stringResource(R.string.forge_nx_plan), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = colors.accent)
-        }
-        if (week.isNotEmpty()) {
+            ForgeTileEmpty(Icons.Rounded.CalendarMonth, stringResource(R.string.forge_nx_none), trainingAccent)
             Spacer(Modifier.height(ForgeMetrics.space3))
-            Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-                week.forEach { entry ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
-                           verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(Modifier.size(10.dp).background(
-                            if (entry.routine == null) colors.textSecondary.copy(alpha = 0.18f) else colors.accent, CircleShape))
-                        Text(entry.day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),
-                             style = Forge.type.caption.copy(fontWeight = if (entry.day == today) FontWeight.Bold else FontWeight.Normal),
-                             color = colors.textSecondary)
-                    }
-                }
+            Row(Modifier.heightIn(min = 40.dp).background(trainingAccent, CircleShape).clickable(onClick = onOpenTraining)
+                    .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Add, contentDescription = null, tint = onTrainingAccent, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.forge_nx_plan), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = onTrainingAccent, modifier = Modifier.padding(start = 6.dp))
             }
+        }
+        // The coming seven days, ringed where a routine is planned; without any planned day seven empty columns say
+        // nothing the line above does not.
+        if (week.any { it.routine != null }) {
+            Spacer(Modifier.height(ForgeMetrics.space3))
+            ForgeWeekStrip(week.map { entry ->
+                ForgeWeekDay(entry.day.toString(), entry.day.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, locale),
+                             if (entry.routine == null) ForgeWeekDay.State.Open else ForgeWeekDay.State.Planned,
+                             isToday = entry.day == today)
+            }, trainingAccent)
         }
     }
 }
@@ -350,9 +349,9 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
     LaunchedEffect(days) { withContext(Dispatchers.IO) { hub.load(viewModel, days) } }
     val top = remember(state) { hub.rankFor(state, com.noop.ui.InsightsOutcome.Recovery).take(3) }
     ForgeCard(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        WidgetHead(stringResource(R.string.forge_w_what_works))
+        WidgetHead(stringResource(R.string.forge_w_what_works), Icons.Rounded.TravelExplore, colors.charge)
         if (top.isEmpty()) {
-            if (state.loaded) Text(stringResource(R.string.forge_ww_empty), style = Forge.type.caption, color = colors.textSecondary)
+            if (state.loaded) ForgeTileEmpty(Icons.Rounded.EditNote, stringResource(R.string.forge_ww_empty), colors.charge)
         } else {
             val widest = top.maxOf { kotlin.math.abs(it.effect.pctChange ?: 0.0) }.coerceAtLeast(1.0)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -377,6 +376,12 @@ internal fun TodayWhatWorksForge(viewModel: AppViewModel, onOpen: () -> Unit) {
                             val width = maxOf(4.dp, half * (kotlin.math.abs(pct) / widest).toFloat())
                             Box(Modifier.padding(start = half).width(1.dp).height(6.dp).background(colors.textSecondary.copy(alpha = 0.4f)))
                             Box(Modifier.padding(start = if (pct >= 0) half else half - width).width(width).height(6.dp)
+                                    .drawBehind {
+                                        drawRoundRect(tint.copy(alpha = ForgeGlow.alpha(colors.dark) * 0.5f),
+                                                      topLeft = androidx.compose.ui.geometry.Offset(-2f, -3f),
+                                                      size = androidx.compose.ui.geometry.Size(size.width + 4f, size.height + 6f),
+                                                      cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height))
+                                    }
                                     .background(tint, CircleShape))
                         }
                     }
