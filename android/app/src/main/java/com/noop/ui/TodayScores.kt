@@ -18,11 +18,29 @@ object TodayScores {
     /** The rings for [shown], given that day's core row [day] (null when the store has none). */
     fun resolve(context: Context, shown: LocalDate, day: CoreRead.Day?, isToday: Boolean): Scores {
         val from = shown.minusDays(14).toString(); val to = shown.toString()
-        val carried = if (day?.charge == null) CoreRead.series(CoreRead.Metric.Charge, from, to).lastOrNull() else null
+        // A Charge scored before a recalibration belongs to the old baseline: while the new one builds up, Today and the
+        // widgets show none rather than the old figure (#94), as iOS's `CarriedRecovery.lastScored` does while calibrating.
+        val floor = recalibrationFloor(NoopPrefs.of(context).getLong(com.noop.analytics.Baselines.hrvBaselineEpochKey, 0L),
+                                       NoopPrefs.of(context).getLong(com.noop.analytics.Baselines.recoveryBaselineEpochKey, 0L))
+        val carried = if (day?.charge == null) CoreRead.series(CoreRead.Metric.Charge, from, to)
+            .lastOrNull { floor == null || it.day >= floor } else null
         val charge = day?.charge ?: carried?.value
         val rest = day?.rest ?: CoreRead.series(CoreRead.Metric.Rest, from, to).lastOrNull()?.value
         val effort = (if (isToday) com.noop.core.CoreLiveEffort.today(context, day?.effort) else null) ?: day?.effort
         return Scores(charge, effort, rest, chargeCarriedDay = carried?.day?.takeIf { it != shown.toString() })
+    }
+
+    /**
+     * The first day a carried Charge may come from after a recalibration, or null when the wearer never recalibrated:
+     * the later of the two epochs, as the first night `Baselines.firstNightAfterRecalibration` (StrandAnalytics) names
+     * for it (the UTC day after the epoch, or the epoch's own day when it falls on midnight). Pure.
+     */
+    internal fun recalibrationFloor(hrvEpochSeconds: Long, recoveryEpochSeconds: Long): String? {
+        val epoch = maxOf(hrvEpochSeconds, recoveryEpochSeconds)
+        if (epoch <= 0L) return null
+        val dayStart = Math.floorDiv(epoch, 86_400L) * 86_400L
+        val first = if (dayStart == epoch) dayStart else dayStart + 86_400L
+        return LocalDate.ofEpochDay(first / 86_400L).toString()
     }
 
     @Volatile private var cached: Pair<String, Scores>? = null
