@@ -86,7 +86,20 @@ object CorePlans {
         val activeStrength get() = plans.firstOrNull { it.isActive && it.kind == "strength" }
     }
 
-    data class PreviewRoutine(val title: String, val minutes: Int, val lines: List<String>)
+    data class PreviewRoutine(val title: String, val minutes: Int, val lines: List<String>,
+                              val entries: List<PreviewEntry> = emptyList(), val shownTitle: String = title)
+
+    /** One exercise card on the board: why it is there and the slot a swap pins (`PlanReason`, `PlanPin`). */
+    data class PreviewEntry(val exerciseId: String, val name: String, val sets: String, val reason: String?,
+                            val pattern: String?, val occurrence: Int?,
+                            val primary: List<String> = emptyList(), val secondary: List<String> = emptyList())
+
+    /** An exercise the wearer chose on the board, kept through every rebuild (`PlanPin`). */
+    data class Pin(val pattern: String, val occurrence: Int, val exerciseId: String)
+
+    /** The guided way (`PlanIntake`): the cards still to ask, when the plan shows, the prefill and the levers. */
+    data class Intake(val cards: List<String>, val planVisibleAfter: Int, val daysPerWeek: Int, val minutes: Int,
+                      val experience: String, val levers: List<String>, val regions: Map<String, String>)
 
     /** A plan the builder produced that nobody has saved yet. */
     data class Preview(val title: String, val routines: List<PreviewRoutine>, val review: Review,
@@ -181,7 +194,9 @@ object CorePlans {
     fun build(daysPerWeek: Int, equipment: List<String>, experience: String, emphasis: String,
               minutes: Int, weightStepKg: Double, blockWeeks: Int? = null, title: String? = null,
               save: Boolean = false, activate: Boolean = false, goal: String? = null, dueDay: String? = null,
-              important: Boolean = false, cue: String? = null, place: String? = null): Preview? {
+              important: Boolean = false, cue: String? = null, place: String? = null,
+              focus: List<String> = emptyList(), spare: List<String> = emptyList(),
+              pins: List<Pin> = emptyList(), equipmentProfiles: String? = null): Preview? {
         val args = JSONObject()
             .put("daysPerWeek", daysPerWeek).put("equipment", JSONArray(equipment))
             .put("experience", experience).put("emphasis", emphasis)
@@ -193,6 +208,12 @@ object CorePlans {
         dueDay?.let { args.put("dueDay", it) }
         cue?.let { args.put("cue", it) }
         place?.let { args.put("place", it) }
+        args.put("focus", JSONArray(focus)).put("spare", JSONArray(spare))
+        // With the saved profiles the core turns a picked place into its equipment (`PlanIntake.equipment`).
+        if (place != null && equipmentProfiles != null) args.put("usePlace", true).put("profiles", equipmentProfiles)
+        args.put("pins", JSONArray(pins.map {
+            JSONObject().put("pattern", it.pattern).put("occurrence", it.occurrence).put("exerciseId", it.exerciseId)
+        }))
         return call("plans.build", args)?.let { json ->
             runCatching {
                 val o = JSONObject(json)
@@ -200,7 +221,15 @@ object CorePlans {
                 Preview(o.optString("title"),
                         o.optJSONArray("routines").objects().map {
                             PreviewRoutine(it.optString("title"), it.optInt("minutes"),
-                                           it.optJSONArray("lines").strings())
+                                           it.optJSONArray("lines").strings(),
+                                           it.optJSONArray("entries").objects().map { e ->
+                                               PreviewEntry(e.optString("exerciseId"), e.optString("name"),
+                                                            e.optString("sets"), e.optStringOrNull("reason"),
+                                                            e.optStringOrNull("pattern"), e.optIntOrNull("occurrence"),
+                                                            e.optJSONArray("primary").strings(),
+                                                            e.optJSONArray("secondary").strings())
+                                           },
+                                           it.optString("shownTitle").ifEmpty { it.optString("title") })
                         },
                         parseReview(o.getJSONObject("review")),
                         o.optJSONArray("volumeRange")?.takeIf { it.length() == 2 }?.let { it.getInt(0)..it.getInt(1) },
@@ -208,6 +237,56 @@ object CorePlans {
             }.getOrNull()
         }
     }
+
+    /** The guided way's and the board's words, from the catalogue the iPhone reads (`plans.boardTexts`). */
+    fun boardTexts(): Map<String, String> =
+        call("plans.boardTexts")?.let { json ->
+            runCatching { JSONObject(json).let { o -> o.keys().asSequence().associateWith { o.optString(it) } } }.getOrNull()
+        }.orEmpty()
+
+    /** The guided way from what the store knows plus Android's own settings (`plans.intake`). */
+    fun intake(equipmentKnown: Boolean, healthAnswered: Boolean, hasEatingPlan: Boolean, detailed: Boolean,
+               muscleIds: List<String>): Intake? =
+        call("plans.intake", JSONObject().put("day", today()).put("equipmentKnown", equipmentKnown)
+            .put("healthAnswered", healthAnswered).put("hasEatingPlan", hasEatingPlan).put("detailed", detailed)
+            .put("muscleIds", JSONArray(muscleIds)))?.let { json ->
+            runCatching {
+                val o = JSONObject(json)
+                val regions = o.optJSONObject("regions")
+                Intake(o.optJSONArray("cards").strings(), o.optInt("planVisibleAfter"), o.optInt("daysPerWeek", 3),
+                       o.optInt("minutes", 60), o.optString("experience", "beginner"), o.optJSONArray("levers").strings(),
+                       regions?.keys()?.asSequence()?.associateWith { regions.optString(it) }.orEmpty())
+            }.getOrNull()
+        }
+
+    /** The eating plan after the planner's eating card, to store under `food.plan`; null without a weight. */
+    fun eatingGoal(goal: String, currentPlan: String?, weightKg: Double?): String? =
+        call("plans.eatingGoal", JSONObject().put("goal", goal).put("day", today())
+            .apply { currentPlan?.let { put("plan", it) }; weightKg?.let { put("weightKg", it) } })?.let { json ->
+            runCatching { JSONObject(json).optString("plan").ifEmpty { null } }.getOrNull()
+        }
+
+    /** Other exercises for the same movement, by the logger's swap rule: (id, name). */
+    fun swapOptions(exerciseId: String, equipment: List<String>): List<Pair<String, String>> =
+        call("plans.swapOptions", JSONObject().put("exerciseId", exerciseId).put("equipment", JSONArray(equipment)))
+            ?.let { json ->
+                runCatching {
+                    val a = JSONArray(json)
+                    (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.let { it.optString(0) to it.optString(1) } }
+                }.getOrNull()
+            }.orEmpty()
+
+    /** The week strip of the guided way: ISO weekday (Monday 1) and the session's shown name, per training day. */
+    fun weekShape(days: Int, emphasis: String): List<Pair<Int, String>> =
+        call("plans.weekShape", JSONObject().put("days", days).put("emphasis", emphasis))
+            ?.let { json ->
+                runCatching {
+                    val a = JSONArray(json)
+                    (0 until a.length()).mapNotNull { i ->
+                        a.optJSONArray(i)?.let { (it.optString(0).toIntOrNull() ?: return@let null) to it.optString(1) }
+                    }
+                }.getOrNull()
+            }.orEmpty()
 
     /** Writes one of the ready-made plans, resting, and returns its id. */
     fun useTemplate(id: String, weightStepKg: Double): String? =

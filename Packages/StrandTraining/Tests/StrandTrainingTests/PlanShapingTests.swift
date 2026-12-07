@@ -132,6 +132,21 @@ final class PlanShapingTests: XCTestCase {
         XCTAssertEqual(short.reasons.values.filter { $0 == .focus(.back) }.count, 2)
     }
 
+    /// A focus extra on a lean equipment list never repeats the session's own main lift.
+    func testNoSessionHoldsTheSameExerciseTwice() {
+        for equipment in [Set<String>(), ["bodyweight", "dumbbell", "band"], ["bodyweight", "pull-up-bar"]] {
+            for days in 2...6 {
+                var request = PlanRequest(daysPerWeek: days, equipment: equipment, minutesPerSession: 120)
+                request.focus = [.chest, .back, .shoulders, .arms, .core, .legs]
+                request.spare = [.knee]
+                for routine in draft(request).routines {
+                    let ids = routine.exercises.map(\.exerciseId)
+                    XCTAssertEqual(ids.count, Set(ids).count, "\(days) days, \(equipment): \(ids)")
+                }
+            }
+        }
+    }
+
     // MARK: Path
 
     func testAKnownWearerSeesThePlanAtOnceAndFewerCards() {

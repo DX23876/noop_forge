@@ -22,11 +22,14 @@ struct TrainingPlanBuilderView: View {
     @State private var step = 0
     @State private var saving = false
 
+    private static let top = "plan-builder-top"
     private var cards: [PlanIntake.Card] { state.path.cards }
     private var onBoard: Bool { step >= cards.count }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
+            Color.clear.frame(height: 0).id(Self.top)
             VStack(alignment: .leading, spacing: NoopMetrics.space6) {
                 if onBoard {
                     board
@@ -41,6 +44,9 @@ struct TrainingPlanBuilderView: View {
                 }
             }
             .padding(.vertical, NoopMetrics.space4)
+        }
+        // Each card starts at its top, not where the last one was left.
+        .onChangeCompat(of: step) { _ in proxy.scrollTo(Self.top, anchor: .top) }
         }
         .forgeScreenBackground()
         .safeAreaInset(edge: .bottom) { if !onBoard { footer } }
@@ -82,9 +88,10 @@ struct TrainingPlanBuilderView: View {
         VStack(spacing: NoopMetrics.space3) {
             // The plan grows beside the cards once there is enough to build it from.
             if step >= state.path.planVisibleAfter, let draft = state.draft, !draft.routines.isEmpty {
+                // Words only: the week card above already draws the days, so a second strip here would repeat it.
                 HStack(spacing: NoopMetrics.space3) {
-                    TrainingWeekStrip(days: Set(draft.program.schedule.keys), height: TrainingWeekStrip.compact)
-                        .frame(maxWidth: 160)
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .foregroundStyle(TrainingMuscleMapAppearance.accent)
                     Text(PlanBoardText.planSoFar(days: draft.routines.count, exercises: state.exerciseCount))
                         .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
                         .contentTransition(.numericText())
@@ -94,13 +101,19 @@ struct TrainingPlanBuilderView: View {
             }
             HStack(spacing: NoopMetrics.space3) {
                 if step > 0 {
-                    Button(PlanBoardText.backButton) { go(step - 1) }
-                        .buttonStyle(.bordered).controlSize(.large)
+                    Button { go(step - 1) } label: {
+                        Text(PlanBoardText.backButton).padding(.horizontal, NoopMetrics.space2)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
+                    .tint(StrandPalette.textSecondary)
                 }
-                Button(step == cards.count - 1 ? PlanBoardText.showPlan : PlanBoardText.next) { go(step + 1) }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .tint(TrainingMuscleMapAppearance.accent)
-                    .frame(maxWidth: .infinity)
+                // The whole width is the button, so a thumb anywhere on it moves on.
+                Button { go(step + 1) } label: {
+                    Text(step == cards.count - 1 ? PlanBoardText.showPlan : PlanBoardText.next)
+                        .font(StrandFont.headline).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large)
+                .tint(TrainingMuscleMapAppearance.accent)
             }
         }
         .padding(.horizontal, NoopMetrics.space5)

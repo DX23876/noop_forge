@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Release
 
@@ -47,6 +47,18 @@ Last updated: 2026-12-07
 - Not merged on purpose: `feature/training-load-instruments` (colours rejected). Worktrees `core-fix-a`, `-b`,
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
+
+## Strength planner (`feature/strength-planner`, local, not pushed)
+
+- "Build a plan" is a guided card flow (goal, week, place, body, health, eating) that grows a live week
+  board: levers rebuild the plan, a swap pins an exercise, sore spots get gentler exercises, wanted regions get
+  more work. Logic in `StrandTraining` (`PlanIntake`, `PlanDraft`, `PlanRequest.focus/spare`), Android through
+  `plans.intake`, `plans.build`, `plans.swapOptions`, `plans.weekShape`, `plans.boardTexts`.
+- 2026-12-08: photographed on iOS (demo seed) and Android (emulator, empty store, German) side by side; the
+  difference list (week strip, equal tiles, compact yes/no, weekday heads, muscle pictures, lever icons,
+  plural line, figure turns to the back) fixed in one pass. Screens in the untracked `artifacts/planner-shots/`.
+- Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
+- Analysis migration required: no.
 
 ## Checked and not checked
 

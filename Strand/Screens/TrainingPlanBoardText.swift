@@ -58,6 +58,12 @@ enum PlanBoardText {
         }
     }
 
+    /// The place as a tile or chip label: the sentence words ("im Studio") with a capital first letter.
+    static func placeTitle(_ place: PlanIntent.Place) -> String {
+        let words = PlanIntentText.place(place)
+        return words.prefix(1).uppercased(with: .current) + words.dropFirst()
+    }
+
     static func placeCaption(_ place: PlanIntent.Place) -> String {
         switch place {
         case .gym: return String(localized: "Everything a gym has")
@@ -66,8 +72,9 @@ enum PlanBoardText {
         }
     }
 
-    static func daysAWeek(_ n: Int) -> String { String(localized: "\(n) days a week") }
-    static func minutesEach(_ n: Int) -> String { String(localized: "About \(n) minutes each") }
+    // A plain key on purpose: Android's core reads no plural variations from the catalogue.
+    static func daysAWeek(_ n: Int) -> String { String(localized: "\(n) training days a week") }
+    static func minutesEach(_ n: Int) -> String { String(localized: "About \(n) min each") }
     static func minutes(_ n: Int) -> String { String(localized: "\(n) min") }
 
     static var growPrompt: String { String(localized: "What should grow?") }
@@ -76,12 +83,13 @@ enum PlanBoardText {
         String(localized: "The plan then uses gentler exercises there. Pain that stays or gets worse should be looked at.")
     }
     static var front: String { String(localized: "Front") }
-    static var back: String { String(localized: "Back") }
+    // Own keys: plain "Back" is the navigation action and translates to "Zurück".
+    static var back: String { String(localized: "body.side.back", defaultValue: "Back") }
 
     static func region(_ r: TrainingBodyRegion) -> String {
         switch r {
         case .chest: return String(localized: "Chest")
-        case .back: return String(localized: "Back")
+        case .back: return String(localized: "body.region.back", defaultValue: "Back")
         case .shoulders: return String(localized: "Shoulders")
         case .arms: return String(localized: "Arms")
         case .core: return String(localized: "Core")
@@ -128,6 +136,26 @@ enum PlanBoardText {
         String(localized: "Add your weight first, then the eating goal can be set.")
     }
 
+    /// A session's name as the plan builder writes it ("Full body A", "Upper B", "Push"), in the wearer's language.
+    /// The letter stays; a name the builder does not write (one the wearer typed) is shown as it is.
+    static func session(_ title: String) -> String {
+        var base = title, letter = ""
+        if let last = title.split(separator: " ").last, last.count == 1, title.count > 2 {
+            base = String(title.dropLast(2)); letter = " " + last
+        }
+        let shown: String
+        switch base {
+        case "Full body": shown = String(localized: "Full body")
+        case "Upper": shown = String(localized: "Upper body")
+        case "Lower": shown = String(localized: "Lower body")
+        case "Push": shown = String(localized: "session.push", defaultValue: "Push")
+        case "Pull": shown = String(localized: "session.pull", defaultValue: "Pull")
+        case "Legs": shown = String(localized: "Legs")
+        default: return title
+        }
+        return shown + letter
+    }
+
     // MARK: Flow
 
     static var next: String { String(localized: "Next") }
@@ -148,28 +176,20 @@ enum PlanBoardText {
 
     // MARK: Board
 
-    static func leverValue(_ lever: PlanIntake.Lever, _ s: PlanBuilderState) -> String {
-        switch lever {
-        case .days: return daysAWeek(s.daysPerWeek)
-        case .minutes: return minutes(s.minutes)
-        case .goal: return PlanIntentText.goal(s.goal)
-        case .place: return s.place.map(PlanIntentText.place) ?? String(localized: "My equipment")
-        case .body:
-            let n = s.focus.count + s.spare.count
-            return n == 0 ? String(localized: "Body") : String(localized: "Body, \(n) marked")
-        case .experience:
-            switch s.experience {
-            case .beginner: return String(localized: "New to this")
-            case .intermediate: return String(localized: "A while")
-            case .advanced: return String(localized: "Years")
-            }
-        case .emphasis: return emphasis(s.emphasis)
-        case .block: return s.blockWeeks.map { String(localized: "\($0) weeks") } ?? String(localized: "No end")
-        case .weightStep: return weightStep(s.weightStepKg)
-        case .ifThen: return s.cue.map(PlanIntentText.cue) ?? String(localized: "When")
-        case .date: return s.dueDate.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? String(localized: "No date")
+    static var myEquipment: String { String(localized: "My equipment") }
+    static var bodyLever: String { String(localized: "Body") }
+    static func bodyMarked(_ n: Int) -> String { String(localized: "Body, \(n) marked") }
+    static func experience(_ e: TrainingExperience) -> String {
+        switch e {
+        case .beginner: return String(localized: "New to this")
+        case .intermediate: return String(localized: "A while")
+        case .advanced: return String(localized: "Years")
         }
     }
+    static func weeks(_ n: Int) -> String { String(localized: "\(n) weeks") }
+    static var noEnd: String { String(localized: "No end") }
+    static var whenLever: String { String(localized: "When") }
+    static var noDate: String { String(localized: "No date") }
 
     static func leverTitle(_ lever: PlanIntake.Lever) -> String {
         switch lever {
@@ -220,8 +240,8 @@ enum PlanBoardText {
 
     static func reason(_ r: PlanReason) -> String {
         switch r {
-        case .focus(let region): return String(localized: "For your \(region(region).lowercased())")
-        case .spares(let spot): return String(localized: "Easy on the \(spot(spot).lowercased())")
+        case .focus(let r): return String(localized: "More for: \(PlanBoardText.region(r))")
+        case .spares(let s): return String(localized: "Easy on: \(PlanBoardText.spot(s))")
         case .chosen: return String(localized: "Your choice")
         }
     }

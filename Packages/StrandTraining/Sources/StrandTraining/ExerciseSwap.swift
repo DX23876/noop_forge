@@ -69,6 +69,11 @@ public enum ExerciseSwap {
             guard hasGear else { return nil }
             return (other, (samePattern ? 100 : 0) + shared * 10 + (other.mode == exercise.mode ? 1 : 0))
         }
-        return scored.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.title < $1.0.title }.prefix(limit).map(\.0)
+        // Two catalogues can hold the same exercise under two ids: a name already offered, or the exercise's own
+        // name, is offered once at most, since two rows saying the same thing are no choice.
+        var names: Set<String> = [exercise.title.lowercased()]
+        return scored.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.title < $1.0.title }
+            .filter { names.insert($0.0.title.lowercased()).inserted }
+            .prefix(limit).map(\.0)
     }
 }

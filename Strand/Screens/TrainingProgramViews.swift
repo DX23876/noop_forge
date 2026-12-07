@@ -841,7 +841,7 @@ struct PlanReviewCard: View {
     static func regionName(_ region: TrainingBodyRegion) -> String {
         switch region {
         case .chest: String(localized: "Chest")
-        case .back: String(localized: "Back")
+        case .back: TrainingDisplayNames.region(.back)
         case .shoulders: String(localized: "Shoulders")
         case .arms: String(localized: "Arms")
         case .core: String(localized: "Core")

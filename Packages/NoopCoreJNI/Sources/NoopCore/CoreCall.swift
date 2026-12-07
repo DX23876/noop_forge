@@ -1058,6 +1058,22 @@ public enum CoreCall {
                   let raw = plan.encoded()
             else { return "null" }
             return CoreRead.json(["plan": raw])
+        case "plans.swapOptions":
+            // The board's swap: other exercises for the same movement, by the logger's own rule (`ExerciseSwap`).
+            let library = (try? await store.trainingExercises()) ?? []
+            guard let current = library.first(where: { $0.id == string("exerciseId") }) else { return "[]" }
+            let equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
+            return CoreRead.json(ExerciseSwap.suggestions(for: current, library: library, equipment: equipment,
+                                                          limit: 8).map { [$0.id, $0.title] })
+        case "plans.weekShape":
+            // The guided way's week strip: which weekdays train and what each session is called, in the wearer's
+            // language, before any plan exists (`PlanBuilder.weekShape`).
+            let days = max(1, min(7, (args["days"] as? NSNumber)?.intValue ?? 3))
+            let emphasis = TrainingEmphasis(rawValue: string("emphasis")) ?? .balanced
+            return CoreRead.json(PlanBuilder.weekShape(daysPerWeek: days, emphasis: emphasis)
+                .map { ["\($0.weekday.rawValue)", PlanBoardText.session($0.title)] })
+        case "plans.boardTexts":
+            return CoreRead.json(CorePlanBoardTexts.all())
         case "plans.intake":
             return CoreRead.json(await CorePlans.intake(store: store, reader: reader, args: args, today: string("day")))
         case "plans.build":

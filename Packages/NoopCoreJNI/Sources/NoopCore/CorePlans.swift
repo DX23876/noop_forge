@@ -150,6 +150,8 @@ public enum CorePlans {
 
     public struct PreviewRoutine: Encodable {
         public var title: String
+        /// The title in the wearer's language, for the board (`PlanBoardText.session`).
+        public var shownTitle: String = ""
         public var minutes: Int
         public var lines: [String]
         /// The board's cards, one per exercise (strength planner): what it is, why it is there and the slot a swap
@@ -165,6 +167,9 @@ public enum CorePlans {
         public var reason: String?
         public var pattern: String?
         public var occurrence: Int?
+        /// The muscles the exercise works, for the card's picture as on the iPhone.
+        public var primary: [String] = []
+        public var secondary: [String] = []
     }
 
     /// `plans.intake`: the guided path (`PlanIntake`) from what the store and Android's settings already know.
@@ -175,6 +180,9 @@ public enum CorePlans {
         public var minutes: Int
         public var experience: String
         public var levers: [String]
+        /// The region each muscle id Android asked about belongs to (`TrainingBodyRegion.forMuscle`), so the body
+        /// card lights and toggles whole regions by the core's own rule.
+        public var regions: [String: String]
     }
 
     public static func intake(store: WhoopStore, reader: StoreReader, args: [String: Any], today: String) async -> Intake {
@@ -192,7 +200,10 @@ public enum CorePlans {
         return Intake(cards: path.cards.map(\.rawValue), planVisibleAfter: path.planVisibleAfter,
                       daysPerWeek: path.prefill.daysPerWeek, minutes: path.prefill.minutes,
                       experience: path.prefill.experience.rawValue,
-                      levers: PlanIntake.levers(detailed: args["detailed"] as? Bool ?? false).map(\.rawValue))
+                      levers: PlanIntake.levers(detailed: args["detailed"] as? Bool ?? false).map(\.rawValue),
+                      regions: Dictionary((args["muscleIds"] as? [String] ?? []).map {
+                          ($0, TrainingBodyRegion.forMuscle($0).rawValue)
+                      }, uniquingKeysWith: { a, _ in a }))
     }
 
     /// The wire form of a `PlanReason`, the same words the iPhone's chips switch on.
@@ -483,6 +494,11 @@ public enum CorePlans {
         if let weeks = (args["blockWeeks"] as? NSNumber)?.intValue, weeks > 0 {
             request.block = TrainingProgramBlock(weeks: weeks)
         }
+        // A place picked on the planner's card brings its own equipment, by the same rule the iPhone uses.
+        if args["usePlace"] as? Bool == true, let place = PlanIntent.Place(rawValue: args["place"] as? String ?? "") {
+            request.equipment = PlanIntake.equipment(for: place,
+                                                     profiles: EquipmentProfiles.decode(args["profiles"] as? String))
+        }
         request.focus = (args["focus"] as? [String] ?? []).compactMap(TrainingBodyRegion.init(rawValue:))
         request.spare = Set((args["spare"] as? [String] ?? []).compactMap(BodySpot.init(rawValue:)))
         request.pins = (args["pins"] as? [[String: Any]] ?? []).compactMap { pin in
@@ -525,7 +541,8 @@ public enum CorePlans {
         return Preview(
             title: program.title,
             routines: routines.map { routine in
-                PreviewRoutine(title: routine.title, minutes: SessionEstimate.minutes(routine),
+                PreviewRoutine(title: routine.title, shownTitle: PlanBoardText.session(routine.title),
+                               minutes: SessionEstimate.minutes(routine),
                                lines: routine.exercises.map { entry in
                                    let name = byId[entry.exerciseId]?.title ?? entry.exerciseId
                                    let work = entry.sets.filter { $0.phase == .work }
@@ -552,7 +569,9 @@ public enum CorePlans {
                                    return PreviewEntry(exerciseId: entry.exerciseId,
                                                        name: byId[entry.exerciseId]?.title ?? entry.exerciseId,
                                                        sets: sets, reason: reasonKey(draft?.reasons[entry.id]),
-                                                       pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence)
+                                                       pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence,
+                                                       primary: byId[entry.exerciseId]?.primaryMuscleId.map { [$0] } ?? [],
+                                                       secondary: byId[entry.exerciseId]?.secondaryMuscleIds ?? [])
                                })
             },
             review: encode(review))
@@ -827,5 +846,66 @@ extension CorePlans {
             failuresBeforeDeload: (args["failuresBeforeDeload"] as? NSNumber)?.intValue ?? current.failuresBeforeDeload,
             deloadFactor: current.deloadFactor, bodyweightMaxSets: current.bodyweightMaxSets,
             targetEffort: current.targetEffort)
+    }
+}
+
+/// `plans.boardTexts`: the guided way's and the board's words for Android, from the one catalogue the iPhone reads
+/// (`PlanBoardText`), so a translation is written once. A text with numbers carries 9001 and 9002 where Android
+/// puts its own (`%lld` never groups digits, so the markers survive every language).
+enum CorePlanBoardTexts {
+    static func all() -> [String: String] {
+        var t: [String: String] = [:]
+        for card in PlanIntake.Card.allCases {
+            t["card.\(card.rawValue).title"] = PlanBoardText.title(card)
+            t["card.\(card.rawValue).line"] = PlanBoardText.line(card)
+        }
+        for place in PlanIntent.Place.allCases {
+            t["place.\(place.rawValue)"] = PlanBoardText.placeTitle(place)
+            t["place.\(place.rawValue).caption"] = PlanBoardText.placeCaption(place)
+        }
+        for goal in PlanIntent.Goal.allCases { t["goal.\(goal.rawValue)"] = PlanIntentText.goal(goal) }
+        for cue in PlanIntent.Cue.allCases { t["cue.\(cue.rawValue)"] = PlanIntentText.cue(cue) }
+        for region in TrainingBodyRegion.allCases { t["region.\(region.rawValue)"] = PlanBoardText.region(region) }
+        for spot in BodySpot.allCases {
+            t["spot.\(spot.rawValue)"] = PlanBoardText.spot(spot)
+            t["reason.spares.\(spot.rawValue)"] = PlanBoardText.reason(.spares(spot))
+        }
+        for region in TrainingBodyRegion.allCases { t["reason.focus.\(region.rawValue)"] = PlanBoardText.reason(.focus(region)) }
+        t["reason.chosen"] = PlanBoardText.reason(.chosen)
+        for goal in PlanIntake.EatingGoal.allCases { t["eating.\(goal.rawValue)"] = PlanBoardText.eating(goal) }
+        for e in TrainingExperience.allCases { t["experience.\(e.rawValue)"] = PlanBoardText.experience(e) }
+        for e in TrainingEmphasis.allCases { t["emphasis.\(e.rawValue)"] = PlanBoardText.emphasis(e) }
+        for lever in PlanIntake.Lever.allCases { t["lever.\(lever.rawValue).title"] = PlanBoardText.leverTitle(lever) }
+        // A plural in the catalogue: one ready line per choice, since a template number would pick the wrong form.
+        for n in 1...7 { t["days_a_week.\(n)"] = PlanBoardText.daysAWeek(n) }
+        t["minutes_each"] = PlanBoardText.minutesEach(9001)
+        t["minutes"] = PlanBoardText.minutes(9001)
+        t["plan_so_far"] = PlanBoardText.planSoFar(days: 9001, exercises: 9002)
+        t["body_marked"] = PlanBoardText.bodyMarked(9001)
+        t["weeks"] = PlanBoardText.weeks(9001)
+        for (key, value) in [
+            ("grow_prompt", PlanBoardText.growPrompt), ("hurt_prompt", PlanBoardText.hurtPrompt),
+            ("hurt_note", PlanBoardText.hurtNote), ("front", PlanBoardText.front), ("back", PlanBoardText.back),
+            ("not_now", PlanBoardText.notNow), ("eating_note", PlanBoardText.eatingNote),
+            ("next", PlanBoardText.next), ("show_plan", PlanBoardText.showPlan), ("back_button", PlanBoardText.backButton),
+            ("board_title", PlanBoardText.boardTitle), ("save_and_start", PlanBoardText.saveAndStart),
+            ("save_only", PlanBoardText.saveOnly), ("save_note", PlanBoardText.saveNote), ("no_plan", PlanBoardText.noPlan),
+            ("my_equipment", PlanBoardText.myEquipment), ("body_lever", PlanBoardText.bodyLever),
+            ("no_end", PlanBoardText.noEnd), ("when_lever", PlanBoardText.whenLever), ("no_date", PlanBoardText.noDate),
+            ("swap_title", PlanBoardText.swapTitle), ("keep_note", PlanBoardText.keepNote),
+            ("other_exercises", PlanBoardText.otherExercises),
+            ("known_condition", TrainingFlagshipText.knownCondition),
+            ("known_condition_caption", TrainingFlagshipText.knownConditionCaption),
+            ("pulse_question", TrainingFlagshipText.pulseQuestionTitle), ("pulse_caption", TrainingFlagshipText.pulseCaption),
+            ("yes", TrainingFlagshipText.yes), ("no", TrainingFlagshipText.no), ("done", TrainingFlagshipText.markDone),
+            ("if_then_note", PlanIntentText.ifThenNote), ("not_yet", String(localized: "Not yet")),
+            ("lean_note", String(localized: "A lean adds to the plan rather than taking anything out.")),
+            ("run_for_weeks", String(localized: "Run for a set number of weeks")),
+            ("weeks_last_lighter", String(localized: "\(9001) weeks, the last one lighter")),
+            ("by_date", String(localized: "By a date")), ("date_matters", String(localized: "The date matters to me")),
+            ("urgency_note", String(localized: "A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.")),
+            ("build_title", String(localized: "Build a plan")),
+        ] { t[key] = value }
+        return t
     }
 }

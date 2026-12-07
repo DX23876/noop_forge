@@ -322,8 +322,10 @@ public enum PlanBuilder {
                 guard let exercise = pinned
                       ?? candidates(for: slot.pattern, slot: slot, from: library,
                                     equipment: request.equipment, used: used, gentle: spot != nil).first
+                      // Repeating another day's exercise is fine; repeating one in the same session is not.
                       ?? candidates(for: slot.pattern, slot: slot, from: library,
-                                    equipment: request.equipment, used: [], gentle: spot != nil).first
+                                    equipment: request.equipment, used: Set(entries.map(\.exerciseId)),
+                                    gentle: spot != nil).first
                       // A main lift with no gentler implement at hand keeps its usual one: dropping it would
                       // be a different plan. Its chip then says nothing, since nothing about it is gentler.
                       ?? (slot.isCompound && spot != nil
