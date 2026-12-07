@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 3,
+    "reported": 4,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "German workout start sheet: untranslated section headings and malformed sport labels"
     }
   ],
-  "generated": "2026-12-07T11:48:46Z",
+  "generated": "2026-12-07T11:51:48Z",
   "issues": [
+    {
+      "n": 94,
+      "opened": "2026-12-07",
+      "status": "reported",
+      "title": "Android 2×2 widget can show a stale Recovery score after recalibration"
+    },
     {
       "n": 93,
       "opened": "2026-12-07",
