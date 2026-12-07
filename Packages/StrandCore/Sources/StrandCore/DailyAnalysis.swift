@@ -980,6 +980,7 @@ public final class DailyAnalysis {
                                      registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
                                          $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
                                      })
+            await JournalSources.run(reader: reader, days: days, now: now)
             await JournalEffectsPass.run(reader: reader, now: now, force: true)
         case .publish:
             await repo.refresh(days: 120)
@@ -4363,6 +4364,7 @@ public final class DailyAnalysis {
                                      registeredWhoopIds: ((try? registry.all()) ?? []).compactMap {
                                          $0.brand.caseInsensitiveCompare("WHOOP") == .orderedSame ? $0.id : nil
                                      })
+            await JournalSources.run(reader: reader)
             await JournalEffectsPass.run(reader: reader)
         }
         markPostLoopPhase("journal-effects")

@@ -199,6 +199,11 @@ public final class CaffeineLogStore: ObservableObject {
     /// intake appears in the card immediately because both go through this instance.
     public static let shared = CaffeineLogStore()
 
+    /// A hand-logged intake added or removed, for the journal (journal plan 2026-12-07): the app mirrors it into
+    /// the journal's events under the intake's id, so caffeine counts once wherever it was logged.
+    public enum Change { case added(CaffeineIntake), removed([UUID]) }
+    public static var journalSink: ((Change) -> Void)?
+
     /// Logged intakes, newest first. Persisted as JSON under one UserDefaults key.
     @Published public private(set) var intakes: [CaffeineIntake] { didSet { save() } }
 
@@ -228,7 +233,9 @@ public final class CaffeineLogStore: ObservableObject {
             guard let mg, mg.isFinite, mg > 0 else { return nil }
             return min(mg, 2000)   // a sane upper clamp (no single drink is ~2000 mg)
         }()
-        intakes = ([CaffeineIntake(at: date, mg: cleanMg)] + intakes).sorted { $0.at > $1.at }
+        let intake = CaffeineIntake(at: date, mg: cleanMg)
+        intakes = ([intake] + intakes).sorted { $0.at > $1.at }
+        Self.journalSink?(.added(intake))
     }
 
     /// Replace every IMPORTED intake with `imported`, leaving hand-logged ones untouched (#949).
@@ -255,6 +262,7 @@ public final class CaffeineLogStore: ObservableObject {
     public func remove(_ id: UUID) {
         guard let hit = intakes.first(where: { $0.id == id }), !hit.isImported else { return }
         intakes = intakes.filter { $0.id != id }
+        Self.journalSink?(.removed([id]))
     }
 
     /// Clear every HAND-LOGGED intake.
@@ -263,6 +271,7 @@ public final class CaffeineLogStore: ObservableObject {
     /// only last until the next sync re-read the window, so the list would silently repopulate and the
     /// button would look broken.
     public func clearAll() {
+        Self.journalSink?(.removed(intakes.filter { !$0.isImported }.map(\.id)))
         intakes = intakes.filter { $0.isImported }
     }
 

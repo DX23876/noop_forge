@@ -147,7 +147,7 @@ public enum FoodNutrientReport {
         let days = Set(entries.map(\.day))
         let loggedDays = max(1, days.count)
         let energy = entries.reduce(0) { $0 + ($1.totals["energy_kcal"] ?? 0) }
-        let shown = FoodNutrient.allCases.filter { ![.energyKcal, .waterG, .alcoholG, .dhaG].contains($0) }
+        let shown = FoodNutrient.allCases.filter { ![.energyKcal, .waterG, .alcoholG, .dhaG, .caffeineMg].contains($0) }
         let rows: [Row] = shown.map { nutrient in
             var total = 0.0, today = 0.0, knownEnergy = 0.0, estimated = 0.0, modelled = 0.0
             var byFood: [String: Double] = [:]

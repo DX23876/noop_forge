@@ -15,6 +15,7 @@ enum CoreJournal {
     struct AdoptWire: Decodable { var catalog: [LegacyItemWire]; var caffeine: [LegacyCaffeineWire] }
     struct StackWire: Decodable { var stack: JournalStack }
     struct OwnWire: Decodable { var own: JournalBook.OwnEntry }
+    struct HealthWire: Decodable { var samples: [JournalSources.HealthSample]? }
 
     static func run(_ op: String, args: [String: Any], json: String, reader: StoreReader) async -> String {
         let store = reader.store
@@ -110,6 +111,14 @@ enum CoreJournal {
             return CoreRead.json(await JournalBook.hints(reader: reader, page: await page(), today: today).map(wire))
         case "journal.week":
             return CoreRead.json(await JournalBook.week(reader: reader, to: string("to") ?? today))
+        case "journal.health":
+            // Health Connect samples for a range of journal days; a missing list is a failed read and deletes nothing.
+            guard let from = string("from"), let to = string("to"),
+                  let wire = try? JSONDecoder().decode(HealthWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalSources.storeHealth(reader: reader, samples: wire.samples,
+                                                     source: JournalEvent.Source.healthConnect, from: from, to: to)
+            }
         case "journal.adopt":
             guard let wire = try? JSONDecoder().decode(AdoptWire.self, from: Data(json.utf8)) else { return #"{"error":"args"}"# }
             let catalog = wire.catalog.map {

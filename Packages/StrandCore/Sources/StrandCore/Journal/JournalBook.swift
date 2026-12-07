@@ -281,6 +281,27 @@ public enum JournalBook {
                                                        scale: nil, origin: .new, now: now)])
     }
 
+    /// An intake logged outside the journal page (the caffeine card, the coach's tool), under a stable id so a
+    /// removal there removes it here. The day follows the journal's turn of the day.
+    public static func logIntake(store: WhoopStore, key: String, id: String, at: Date, amount: Double?, unit: String?,
+                                 now: Date = Date()) async throws {
+        let ts = Int(at.timeIntervalSince1970)
+        let stamp = Int(now.timeIntervalSince1970)
+        try await store.upsertJournalEvents([
+            JournalEvent(id: intakeEventId(key), behaviourId: id,
+                         day: JournalObservations.day(forTimestamp: ts, mainSleepOnset: nil), ts: ts, amount: amount,
+                         unit: unit, answer: true, source: JournalEvent.Source.manual, externalId: key,
+                         prefillOrigin: .new, createdTs: stamp, updatedTs: stamp),
+        ])
+    }
+
+    /// Removes intakes logged with `logIntake`.
+    public static func removeIntakes(store: WhoopStore, keys: [String]) async throws {
+        try await store.deleteJournalEvents(ids: keys.map(intakeEventId))
+    }
+
+    static func intakeEventId(_ key: String) -> String { "intake:" + key }
+
     /// Removes one entered event.
     public static func remove(store: WhoopStore, eventIds: [String]) async throws {
         try await store.deleteJournalEvents(ids: eventIds)

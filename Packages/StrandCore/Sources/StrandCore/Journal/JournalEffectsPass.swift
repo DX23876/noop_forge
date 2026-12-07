@@ -134,22 +134,9 @@ public enum JournalEffectsPass {
 
     // MARK: - Reads
 
-    /// The onset of each night's main sleep, keyed by the day the evening belongs to (the day before the wake
-    /// day): the longest block that ends on each wake day.
+    /// The onset of each night's main sleep, keyed by the day the evening belongs to.
     static func sleepOnsets(reader: StoreReader, from: String, now: Date) async -> [String: Int] {
-        let start = Int((StoreReader.localDay(fromKey: from) ?? now).timeIntervalSince1970)
-        let sessions = await reader.allSleepSessions(from: start, to: Int(now.timeIntervalSince1970) + 86_400)
-        var longest: [String: CachedSleepSession] = [:]
-        for s in sessions {
-            let wake = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(s.endTs)))
-            if let kept = longest[wake], kept.endTs - kept.effectiveStartTs >= s.endTs - s.effectiveStartTs { continue }
-            longest[wake] = s
-        }
-        var out: [String: Int] = [:]
-        for (wake, s) in longest {
-            out[WeeklyDigestEngine.addDays(wake, -1)] = s.effectiveStartTs
-        }
-        return out
+        await JournalSources.nights(reader: reader, from: from, now: now).onsets
     }
 
     /// Behaviours the wearer always records through a source, from the day the setting changed.

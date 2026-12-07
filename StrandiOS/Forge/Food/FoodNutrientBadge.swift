@@ -93,6 +93,7 @@ struct FoodNutrientBadge: View {
         case .pantothenicMg: .letters("B5")
         case .vitaminB6Mg: .letters("B6")
         case .biotinUg: .letters("B7")
+        case .caffeineMg: .symbol("cup.and.saucer.fill")
         case .folateUg: .letters("B9")
         case .vitaminB12Ug: .letters("B12")
         case .vitaminCMg: .letters("C")
