@@ -5032,5 +5032,11 @@
   "What went together": "Что совпадало",
   "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld записи не менялись 30 дней, поэтому разница пока не видна.",
   "%lld entries went together with your days.": "%lld записи совпадали с вашими днями.",
-  "%lld more days, then a first look.": "Ещё %lld дня, потом первая тенденция."
+  "%lld more days, then a first look.": "Ещё %lld дня, потом первая тенденция.",
+  "Another time": "Ещё раз",
+  "No amount": "Без количества",
+  "Remove this one": "Удалить эту",
+  "Amount and time": "Количество и время",
+  "When and how long": "Когда и как долго",
+  "What time": "Время"
 }

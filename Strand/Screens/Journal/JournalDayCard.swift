@@ -23,7 +23,7 @@ struct JournalDayCard: View {
     /// One short line under the title, in place of the date.
     var subtitle: String?
 
-    @State private var editing: JournalBook.Row?
+    @State private var editing: JournalEditTarget?
     @State private var showCatalog = false
     @State private var showTidyUp = false
     @State private var editingStack: JournalStack?
@@ -53,8 +53,8 @@ struct JournalDayCard: View {
         .task(id: LoadKey(offset: dayOffset, anchor: dayAnchor, seq: repo.refreshSeq)) {
             await model.load(repo: repo, day: JournalBookModel.day(offset: dayOffset))
         }
-        .sheet(item: $editing) { row in
-            JournalEntryEditor(model: model, row: row)
+        .sheet(item: $editing) { target in
+            JournalEntryEditor(model: model, row: target.row, focus: target.focus)
                 .environmentObject(repo)
         }
         .sheet(isPresented: $showCatalog) { JournalCatalogSheet(model: model).environmentObject(repo) }
@@ -286,11 +286,12 @@ struct JournalDayCard: View {
     private func tiles(_ rows: [JournalBook.Row], tint: Color, page: JournalBook.DayPage) -> some View {
         VStack(spacing: 8) {
             ForEach(rows) { row in
-                JournalEntryRow(row: row, entry: model.entries[row.id], tint: tint, canEdit: page.canEdit,
+                JournalEntryRow(row: row, entry: model.entries[row.id], intakes: model.intakes[row.id] ?? [], tint: tint,
+                                canEdit: page.canEdit,
                                 confirm: { tap(row) },
                                 answer: { yes in answer(row, yes: yes) },
                                 clear: { Task { await model.clear(row.id) } },
-                                open: { editing = row })
+                                open: { focus in editing = JournalEditTarget(row: row, focus: focus) })
             }
         }
     }
@@ -496,24 +497,121 @@ struct JournalProgressRing: View {
 struct JournalEntryRow: View {
     let row: JournalBook.Row
     let entry: JournalBook.Entry?
+    /// The day's intakes of this entry, one chip each under a yes.
+    var intakes: [JournalBook.Intake] = []
     let tint: Color
     let canEdit: Bool
     /// Confirms a suggestion as it stands.
     let confirm: () -> Void
     let answer: (Bool) -> Void
     let clear: () -> Void
-    let open: () -> Void
+    /// Opens the entry's sheet on the entry, on one intake or on a new one.
+    let open: (JournalEditTarget.Focus) -> Void
     @Environment(\.journalStyle) private var style
 
     private var isYes: Bool { row.state == "answered" && row.answer == true }
     private var isNo: Bool { row.state == "answered" && row.answer == false }
     private var isSuggested: Bool { row.state == "suggested" }
     private var hasDetails: Bool { !(entry?.captures.isEmpty ?? true) }
+    /// Amount, time or minutes to say about each yes.
+    private var takesDetails: Bool {
+        let c = entry?.captures ?? []
+        return c.contains("amount") || c.contains("time") || c.contains("duration")
+    }
+    /// A yes with something to say about when and how much: the row unfolds into one chip per intake.
+    private var showsIntakes: Bool { isYes && takesDetails && canEdit && !intakes.isEmpty }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: style.cardRadius - 4, style: .continuous)
+        VStack(alignment: .leading, spacing: 10) {
+            mainLine
+            if showsIntakes { intakeChips.transition(.opacity.combined(with: .move(edge: .top))) }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .frame(minHeight: 64)
+        .background {
+            ZStack {
+                shape.fill(style.card)
+                shape.fill(LinearGradient(colors: [tint.opacity(isYes ? 0.20 : 0.08), .clear],
+                                          startPoint: .leading, endPoint: .trailing))
+            }
+        }
+        .overlay { shape.strokeBorder(isYes ? tint.opacity(0.45) : style.edge, lineWidth: 1) }
+        .animation(.easeInOut(duration: 0.18), value: row.state)
+        .animation(.easeInOut(duration: 0.18), value: row.answer)
+        .animation(.easeInOut(duration: 0.2), value: intakes)
+        .contextMenu {
+            if canEdit {
+                Button { answer(true) } label: { Label("Yes", systemImage: "checkmark") }
+                Button { answer(false) } label: { Label("No", systemImage: "xmark") }
+                if row.state != "open" { Button(role: .destructive, action: clear) { Label("Clear", systemImage: "arrow.uturn.backward") } }
+            }
+            Button { open(.entry) } label: { Label("Details", systemImage: "ellipsis.circle") }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: [entry?.name ?? row.id, stateWord, detail].compactMap { $0 }.joined(separator: ", ")))
+    }
+
+    /// One chip per intake (time, amount, minutes), tapping one changes it; a plain yes asks for its details;
+    /// the plus adds another intake.
+    private var intakeChips: some View {
+        JournalFlowLayout(spacing: 6) {
+            ForEach(intakes) { intake in
+                let figures = JournalEntryEditor.figures(intake, entry: entry)
+                let time = intake.minuteOfDay.map(JournalFormat.time)
+                let plain = figures == nil && time == nil
+                Button { if intake.editable { open(.intake(intake.id)) } } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: plain ? "plus" : (time != nil ? "clock" : "circle.fill"))
+                            .font(.system(size: plain || time != nil ? 11 : 5, weight: .bold))
+                        Text(verbatim: plain ? Self.askFor(entry) : [time, figures].compactMap { $0 }.joined(separator: " · "))
+                            .font(StrandFont.footnote.weight(.semibold).monospacedDigit())
+                    }
+                    .foregroundStyle(plain ? StrandPalette.textSecondary : tint)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 30)
+                    .background {
+                        let capsule = Capsule()
+                        if plain {
+                            capsule.strokeBorder(StrandPalette.textTertiary.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        } else {
+                            capsule.fill(tint.opacity(0.16))
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            if intakes.contains(where: { $0.amount != nil || $0.minuteOfDay != nil || $0.durationMinutes != nil }) {
+                Button { open(.new) } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(tint)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(tint.opacity(0.16)))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Add another"))
+            }
+        }
+        .padding(.leading, 52)
+        .padding(.bottom, 2)
+    }
+
+    /// What a plain yes is still missing, in the entry's own terms.
+    static func askFor(_ entry: JournalBook.Entry?) -> String {
+        let c = entry?.captures ?? []
+        if c.contains("amount") { return String(localized: "Amount and time") }
+        if c.contains("duration") { return String(localized: "When and how long") }
+        return String(localized: "What time")
+    }
+
+    private var mainLine: some View {
         HStack(spacing: 12) {
-            Button(action: open) {
+            Button { open(.entry) } label: {
                 HStack(spacing: 12) {
                     icon
                     VStack(alignment: .leading, spacing: 2) {
@@ -552,30 +650,6 @@ struct JournalEntryRow: View {
             }
             .disabled(!canEdit)
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
-        .frame(minHeight: 64)
-        .background {
-            ZStack {
-                shape.fill(style.card)
-                shape.fill(LinearGradient(colors: [tint.opacity(isYes ? 0.20 : 0.08), .clear],
-                                          startPoint: .leading, endPoint: .trailing))
-            }
-        }
-        .overlay { shape.strokeBorder(isYes ? tint.opacity(0.45) : style.edge, lineWidth: 1) }
-        .animation(.easeInOut(duration: 0.18), value: row.state)
-        .animation(.easeInOut(duration: 0.18), value: row.answer)
-        .contextMenu {
-            if canEdit {
-                Button { answer(true) } label: { Label("Yes", systemImage: "checkmark") }
-                Button { answer(false) } label: { Label("No", systemImage: "xmark") }
-                if row.state != "open" { Button(role: .destructive, action: clear) { Label("Clear", systemImage: "arrow.uturn.backward") } }
-            }
-            Button(action: open) { Label("Details", systemImage: "ellipsis.circle") }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: [entry?.name ?? row.id, stateWord, detail].compactMap { $0 }.joined(separator: ", ")))
     }
 
     private var switchState: JournalAnswerSwitch.Choice {
@@ -608,6 +682,8 @@ struct JournalEntryRow: View {
         if row.askStillTrue { return String(localized: "Still true?") }
         if isNo { return nil }
         var parts: [String] = []
+        // The chips under a yes carry its amounts and times; the line does not say them a second time.
+        if showsIntakes { return nil }
         if let amount = row.amount, row.answer != false {
             parts.append(JournalFormat.amount(amount, entry: entry, fallbackUnit: row.unit))
         }

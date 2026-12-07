@@ -93,6 +93,43 @@ final class JournalBookTests: XCTestCase {
         XCTAssertTrue(caffeine.allSatisfy(\.answer))
     }
 
+    func testIntakesAreListedChangedAndRemovedOneByOne() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await JournalBook.answer(store: store, day: today, id: "magnesium", answer: true)
+        var list = try await JournalBook.intakes(store: store, day: today)["magnesium"] ?? []
+        XCTAssertEqual(list.count, 1)
+        XCTAssertNil(list[0].amount, "a plain yes is one intake without details")
+
+        // The plain yes gets its details in place, then a second intake joins it.
+        try await JournalBook.updateIntake(store: store, id: list[0].id, amount: 300, unit: "mg", minuteOfDay: 21 * 60,
+                                           durationMinutes: nil)
+        try await JournalBook.add(store: store, day: today, id: "magnesium", amount: 200, unit: "mg", minuteOfDay: 8 * 60)
+        list = try await JournalBook.intakes(store: store, day: today)["magnesium"] ?? []
+        XCTAssertEqual(list.map(\.amount), [200, 300], "in the order of the day")
+        XCTAssertEqual(list.map(\.minuteOfDay), [8 * 60, 21 * 60])
+        var page = await JournalBook.dayPage(reader: reader(store), day: today, today: today, languageTag: "en")
+        var row = page.groups.flatMap(\.rows).first { $0.id == "magnesium" }
+        XCTAssertEqual(row?.count, 2)
+        XCTAssertEqual(row?.amount, 500)
+
+        // A sauna keeps its start and its minutes.
+        try await JournalBook.answer(store: store, day: today, id: "sauna", answer: true, minuteOfDay: 18 * 60,
+                                     durationMinutes: 20)
+        let sauna = try await JournalBook.intakes(store: store, day: today)["sauna"]?.first
+        XCTAssertEqual(sauna?.minuteOfDay, 18 * 60)
+        XCTAssertEqual(sauna?.durationMinutes, 20)
+
+        // Removing one leaves the other; removing the last opens the day again.
+        try await JournalBook.removeIntake(store: store, id: list[0].id)
+        page = await JournalBook.dayPage(reader: reader(store), day: today, today: today, languageTag: "en")
+        row = page.groups.flatMap(\.rows).first { $0.id == "magnesium" }
+        XCTAssertEqual(row?.count, 1)
+        XCTAssertEqual(row?.amount, 300)
+        try await JournalBook.removeIntake(store: store, id: list[1].id)
+        page = await JournalBook.dayPage(reader: reader(store), day: today, today: today, languageTag: "en")
+        XCTAssertNotEqual(page.groups.flatMap(\.rows).first { $0.id == "magnesium" }?.state, "answered")
+    }
+
     func testOwnEntryReusesACatalogueNameAndOtherwiseCreatesOne() async throws {
         let store = try await WhoopStore.inMemory()
         let reused = try await JournalBook.create(

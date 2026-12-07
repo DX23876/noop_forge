@@ -5210,5 +5210,11 @@
   "What went together": "哪些情況同時出現",
   "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld 個項目 30 天沒有變化，所以暫時看不出差別。",
   "%lld entries went together with your days.": "有 %lld 個項目和你的日子同時出現。",
-  "%lld more days, then a first look.": "再過 %lld 天，就能看到初步趨勢。"
+  "%lld more days, then a first look.": "再過 %lld 天，就能看到初步趨勢。",
+  "Another time": "再來一次",
+  "No amount": "未填數量",
+  "Remove this one": "刪除這一筆",
+  "Amount and time": "數量和時間",
+  "When and how long": "何時、多久",
+  "What time": "時間"
 }

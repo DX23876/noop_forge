@@ -156,7 +156,7 @@ internal fun JournalEntryEditor(state: JournalBookState, row: CoreJournal.Row, o
                             if (entry?.presets?.isNotEmpty() == true) {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     entry.presets.forEach { preset ->
-                                        Text(listOf(preset.name, JournalFormat.amount(preset.amount, entry.unitName)).joinToString(" · "),
+                                        Text(listOf(preset.name, JournalFormat.amount(preset.amount, entry.unitName)).filter { it.isNotBlank() }.joinToString(" · "),
                                             style = NoopType.footnote, color = Palette.textPrimary,
                                             modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.surfaceInset)
                                                 .clickable { amount = amountText(preset.amount) }

@@ -5055,5 +5055,11 @@
   "What went together": "Qué coincidió",
   "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld entradas no han cambiado en 30 días, así que aún no pueden mostrar ninguna diferencia.",
   "%lld entries went together with your days.": "%lld entradas coincidieron con tus días.",
-  "%lld more days, then a first look.": "%lld días más y verás una primera tendencia."
+  "%lld more days, then a first look.": "%lld días más y verás una primera tendencia.",
+  "Another time": "Otra vez",
+  "No amount": "Sin cantidad",
+  "Remove this one": "Quitar esta",
+  "Amount and time": "Cantidad y hora",
+  "When and how long": "Cuándo y cuánto tiempo",
+  "What time": "Hora"
 }

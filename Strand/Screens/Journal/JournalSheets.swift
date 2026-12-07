@@ -99,38 +99,63 @@ enum JournalEffectText {
 
 // MARK: - Entry editor
 
-/// One entry for the shown day: yes or no, amount, time and minutes, more intakes, and below it the entry's
-/// last eight weeks and what it went with.
+/// What the entry sheet opens on: the entry as a whole (from its name), one intake of it, or a new one.
+struct JournalEditTarget: Identifiable {
+    enum Focus: Equatable { case entry, intake(String), new }
+    let row: JournalBook.Row
+    var focus: Focus = .entry
+    var id: String {
+        switch focus {
+        case .entry: return row.id
+        case .intake(let i): return row.id + "/" + i
+        case .new: return row.id + "/new"
+        }
+    }
+}
+
+/// One entry for the shown day: yes or no, and each intake with its amount, time and minutes (a magnesium in the
+/// morning and another at night are two), and below it the entry's last eight weeks and what it went with.
 struct JournalEntryEditor: View {
     @ObservedObject var model: JournalBookModel
     let row: JournalBook.Row
+    var focus: JournalEditTarget.Focus = .entry
 
     @State private var yes = true
     @State private var amountText = ""
     @State private var hasTime = false
     @State private var time = Date()
     @State private var minutes = 0.0
+    /// The intake the form below the list changes; nil while none is picked.
+    @State private var selected: JournalEditTarget.Focus?
     @State private var history: [JournalObservation] = []
     @Environment(\.dismiss) private var dismiss
 
     private var entry: JournalBook.Entry? { model.entries[row.id] }
     private var captures: [String] { entry?.captures ?? [] }
+    private var intakes: [JournalBook.Intake] { model.intakes[row.id] ?? [] }
+    private var capturesDetails: Bool { captures.contains("amount") || captures.contains("time") || captures.contains("duration") }
+    /// A yes that is already there: the sheet lists its intakes instead of asking yes or no again.
+    private var hasIntakes: Bool { row.state == "answered" && row.answer == true && !intakes.isEmpty && capturesDetails }
+    private var isToday: Bool { model.day == JournalBookModel.today }
 
     var body: some View {
         JournalSheetFrame(title: entry?.name ?? row.id, showsTitle: false) {
             header
-            if model.page?.canEdit == true && !(entry?.isFeeling ?? false) { form }
+            if model.page?.canEdit == true && !(entry?.isFeeling ?? false) {
+                if hasIntakes { intakeList } else { form }
+            }
             historySection
             effectSection
         }
         .task {
             yes = row.answer ?? true
-            amountText = row.amount.map { $0 == $0.rounded() ? String(Int($0)) : String($0) } ?? ""
-            if let m = row.minuteOfDay {
-                hasTime = true
-                time = Calendar.current.date(bySettingHour: (m % 1440) / 60, minute: m % 60, second: 0, of: Date()) ?? Date()
+            if focus != .entry {
+                pick(focus)
+            } else if hasIntakes, intakes.count == 1 {
+                pick(.intake(intakes[0].id))
+            } else {
+                fill(amount: row.amount, minute: row.minuteOfDay, duration: row.durationMinutes)
             }
-            minutes = row.durationMinutes ?? 0
             history = await model.history(row.id)
         }
     }
@@ -139,6 +164,34 @@ struct JournalEntryEditor: View {
     private var minuteOfDay: Int? { hasTime ? JournalBookModel.minuteNow(time) : nil }
 
     private var tint: Color { JournalTint.category(entry?.category ?? "") }
+
+    private func fill(amount: Double?, minute: Int?, duration: Double?) {
+        amountText = amount.map(Self.text) ?? ""
+        if let m = minute {
+            hasTime = true
+            time = Calendar.current.date(bySettingHour: ((m % 1440) + 1440) % 1440 / 60, minute: m % 60, second: 0, of: Date()) ?? Date()
+        } else {
+            // A new time defaults to now on today's page; an earlier day has no "now" to offer.
+            hasTime = isToday
+            time = Date()
+        }
+        minutes = duration ?? 0
+    }
+
+    /// Puts one intake (or a new one, with the last amount) into the form.
+    private func pick(_ target: JournalEditTarget.Focus) {
+        selected = target
+        switch target {
+        case .intake(let id):
+            let i = intakes.first { $0.id == id }
+            fill(amount: i?.amount, minute: i?.minuteOfDay, duration: i?.durationMinutes)
+        case .new:
+            let last = intakes.last { $0.amount != nil }
+            fill(amount: last?.amount, minute: nil, duration: intakes.last?.durationMinutes)
+        case .entry:
+            break
+        }
+    }
 
     /// The entry's symbol and name large, so the sheet says what it is about before anything else.
     private var header: some View {
@@ -161,23 +214,95 @@ struct JournalEntryEditor: View {
         .padding(.bottom, 4)
     }
 
-    private var form: some View {
+    // MARK: Intakes
+
+    /// Each intake of the day as a line to tap, one more to add, and the picked one's amount, time and minutes.
+    private var intakeList: some View {
         VStack(alignment: .leading, spacing: 24) {
-            HStack(spacing: 8) {
-                answerTile(true)
-                answerTile(false)
+            VStack(alignment: .leading, spacing: 10) {
+                JournalOverline(text: String(localized: "This day"))
+                VStack(spacing: 0) {
+                    ForEach(Array(intakes.enumerated()), id: \.element.id) { index, intake in
+                        if index > 0 { Divider().overlay(StrandPalette.hairline).padding(.leading, 16) }
+                        intakeLine(intake)
+                    }
+                    Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { pick(.new) }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(tint)
+                            Text(captures.contains("duration") ? "Another time" : "Add another")
+                                .font(StrandFont.body.weight(.medium))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                            Spacer()
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 52)
+                        .background(selected == .new ? tint.opacity(0.14) : .clear)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(StrandPalette.surfaceInset))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            if yes {
-                if captures.contains("amount") { amountBlock }
-                if captures.contains("time") || captures.contains("amount") { timeBlock }
-                if captures.contains("duration") { durationBlock }
+            if let selected, selected != .entry { intakeForm(selected) }
+        }
+    }
+
+    private func intakeLine(_ intake: JournalBook.Intake) -> some View {
+        let on = selected == .intake(intake.id)
+        return Button {
+            guard intake.editable else { return }
+            withAnimation(.easeInOut(duration: 0.2)) { pick(.intake(intake.id)) }
+        } label: {
+            HStack(spacing: 12) {
+                Text(verbatim: intake.minuteOfDay.map(JournalFormat.time) ?? String(localized: "No time"))
+                    .font(StrandFont.body.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(intake.minuteOfDay == nil ? StrandPalette.textTertiary : StrandPalette.textPrimary)
+                    .frame(minWidth: 64, alignment: .leading)
+                Text(verbatim: Self.figures(intake, entry: entry) ?? (captures.contains("amount") ? String(localized: "No amount") : ""))
+                    .font(StrandFont.body)
+                    .foregroundStyle(Self.figures(intake, entry: entry) == nil ? StrandPalette.textTertiary : StrandPalette.textSecondary)
+                Spacer()
+                if intake.editable {
+                    Image(systemName: "chevron.right")
+                        .font(.system(.caption, weight: .bold))
+                        .foregroundStyle(StrandPalette.textTertiary)
+                } else {
+                    Text("from your data").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                }
             }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
+            .background(on ? tint.opacity(0.14) : .clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// An intake's amount and minutes in one short line; nil when it has neither.
+    static func figures(_ intake: JournalBook.Intake, entry: JournalBook.Entry?) -> String? {
+        var parts: [String] = []
+        if let a = intake.amount { parts.append(JournalFormat.amount(a, entry: entry, fallbackUnit: intake.unit)) }
+        if let d = intake.durationMinutes, d > 0 { parts.append(JournalFormat.minutes(d)) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private func intakeForm(_ target: JournalEditTarget.Focus) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            detailBlocks
             VStack(spacing: 8) {
                 Button {
                     Task {
-                        await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
-                                           minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
-                                           origin: row.state == "suggested" ? .edited : .new)
+                        let duration = minutes > 0 ? minutes : nil
+                        switch target {
+                        case .intake(let id):
+                            await model.updateIntake(id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
+                        default:
+                            await model.addIntake(row.id, amount: amount, unit: entry?.unit, minute: minuteOfDay, duration: duration)
+                        }
                         dismiss()
                     }
                 } label: {
@@ -188,23 +313,54 @@ struct JournalEntryEditor: View {
                         .foregroundStyle(StrandPalette.forgeOnAccent)
                 }
                 .buttonStyle(.plain)
-                if yes && captures.contains("amount") && row.state == "answered" {
-                    Button {
+                if case .intake(let id) = target {
+                    Button(role: .destructive) {
                         Task {
-                            await model.addIntake(row.id, amount: amount, unit: entry?.unit,
-                                                  minute: minuteOfDay ?? (model.day == JournalBookModel.today
-                                                                          ? JournalBookModel.minuteNow() : nil))
-                            dismiss()
+                            await model.removeIntake(id)
+                            if intakes.isEmpty { dismiss() } else { selected = nil }
                         }
                     } label: {
-                        Label("Add another", systemImage: "plus")
+                        Text(intakes.count > 1 ? "Remove this one" : "Remove")
                             .font(StrandFont.subhead.weight(.medium))
-                            .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.plain)
+                    .foregroundStyle(StrandPalette.metricRose)
                 }
             }
+        }
+    }
+
+    @ViewBuilder private var detailBlocks: some View {
+        if captures.contains("amount") { amountBlock }
+        if captures.contains("time") || captures.contains("amount") || captures.contains("duration") { timeBlock }
+        if captures.contains("duration") { durationBlock }
+    }
+
+    // MARK: First answer
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            HStack(spacing: 8) {
+                answerTile(true)
+                answerTile(false)
+            }
+            if yes { detailBlocks }
+            Button {
+                Task {
+                    await model.answer(row.id, yes: yes, amount: yes ? amount : nil, unit: entry?.unit,
+                                       minute: yes ? minuteOfDay : nil, duration: yes && minutes > 0 ? minutes : nil,
+                                       origin: row.state == "suggested" ? .edited : .new)
+                    dismiss()
+                }
+            } label: {
+                Text("Save")
+                    .font(StrandFont.headline)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Capsule().fill(StrandPalette.accent))
+                    .foregroundStyle(StrandPalette.forgeOnAccent)
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -269,13 +425,16 @@ struct JournalEntryEditor: View {
                         Button {
                             withAnimation(.easeInOut(duration: 0.15)) { amountText = Self.text(preset.amount) }
                         } label: {
+                            // A plain dose (200 mg) has no name of its own: the amount is the whole label.
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: preset.name)
-                                    .font(StrandFont.subhead.weight(.semibold))
-                                    .foregroundStyle(StrandPalette.textPrimary)
+                                if !preset.name.isEmpty {
+                                    Text(verbatim: preset.name)
+                                        .font(StrandFont.subhead.weight(.semibold))
+                                        .foregroundStyle(StrandPalette.textPrimary)
+                                }
                                 Text(verbatim: JournalFormat.amount(preset.amount, entry: entry))
-                                    .font(StrandFont.footnote)
-                                    .foregroundStyle(StrandPalette.textSecondary)
+                                    .font(preset.name.isEmpty ? StrandFont.subhead.weight(.semibold) : StrandFont.footnote)
+                                    .foregroundStyle(preset.name.isEmpty ? StrandPalette.textPrimary : StrandPalette.textSecondary)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 10)
                             .frame(minHeight: 52)

@@ -5149,5 +5149,11 @@
   "What went together": "Cosa è andato insieme",
   "%lld entries have not changed for 30 days, so no difference can show for them yet.": "%lld voci non sono cambiate da 30 giorni, quindi non possono ancora mostrare differenze.",
   "%lld entries went together with your days.": "%lld voci sono andate insieme ai tuoi giorni.",
-  "%lld more days, then a first look.": "Ancora %lld giorni, poi una prima tendenza."
+  "%lld more days, then a first look.": "Ancora %lld giorni, poi una prima tendenza.",
+  "Another time": "Un'altra volta",
+  "No amount": "Senza quantità",
+  "Remove this one": "Rimuovi questa",
+  "Amount and time": "Quantità e ora",
+  "When and how long": "Quando e per quanto",
+  "What time": "Ora"
 }

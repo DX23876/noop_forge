@@ -13,6 +13,8 @@ final class JournalBookModel: ObservableObject {
     static let daysBack = 3
 
     @Published private(set) var page: JournalBook.DayPage?
+    /// Each yes of the shown day one by one, so two magnesiums at two times stay two.
+    @Published private(set) var intakes: [String: [JournalBook.Intake]] = [:]
     @Published private(set) var stacks: [JournalStack] = []
     @Published private(set) var hints: [JournalInsights.Hint] = []
     @Published private(set) var progress: [JournalInsights.Progress] = []
@@ -43,6 +45,7 @@ final class JournalBookModel: ObservableObject {
         let today = Self.today
         let page = await JournalBook.dayPage(reader: reader, day: day, today: today, languageTag: JournalLanguage.tag)
         self.page = page
+        intakes = (try? await JournalBook.intakes(store: store, day: day)) ?? [:]
         stacks = (try? await store.journalStacks()) ?? []
         hints = await JournalBook.hints(reader: reader, page: page, today: today)
         let all = (try? await store.behaviourEffects(window: "all")) ?? []
@@ -81,9 +84,19 @@ final class JournalBookModel: ObservableObject {
     }
 
     /// Another intake on the same day, at `minute` (now when today).
-    func addIntake(_ id: String, amount: Double?, unit: String?, minute: Int?) async {
+    func addIntake(_ id: String, amount: Double?, unit: String?, minute: Int?, duration: Double? = nil) async {
         let day = day
-        await write { try await JournalBook.add(store: $0, day: day, id: id, amount: amount, unit: unit, minuteOfDay: minute) }
+        await write { try await JournalBook.add(store: $0, day: day, id: id, amount: amount, unit: unit, minuteOfDay: minute,
+                                                durationMinutes: duration) }
+    }
+
+    func updateIntake(_ id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?) async {
+        await write { try await JournalBook.updateIntake(store: $0, id: id, amount: amount, unit: unit, minuteOfDay: minute,
+                                                         durationMinutes: duration) }
+    }
+
+    func removeIntake(_ id: String) async {
+        await write { try await JournalBook.removeIntake(store: $0, id: id) }
     }
 
     func clear(_ id: String) async {

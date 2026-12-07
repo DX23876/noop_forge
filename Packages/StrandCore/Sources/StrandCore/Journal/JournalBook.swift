@@ -73,7 +73,7 @@ public enum JournalBook {
                 kind: def.kind.rawValue, captures: captureNames(def.captures), unit: def.unit?.rawValue,
                 unitName: def.unit.map { JournalBehaviourNames.unitName($0, languageTag: languageTag) },
                 presets: def.presets.map {
-                    Preset(id: $0.id, amount: $0.amount, name: JournalBehaviourNames.presetName($0.id, languageTag: languageTag) ?? $0.id)
+                    Preset(id: $0.id, amount: $0.amount, name: JournalBehaviourNames.presetName($0.id, languageTag: languageTag) ?? "")
                 },
                 section: s?.section ?? def.section.rawValue, askWhen: s?.askWhen ?? JournalAskWhen.morning.rawValue,
                 symbol: def.symbol,
@@ -343,6 +343,60 @@ public enum JournalBook {
                          unit: unit, answer: true, source: JournalEvent.Source.manual, externalId: key,
                          prefillOrigin: .new, createdTs: stamp, updatedTs: stamp),
         ])
+    }
+
+    /// One yes of one behaviour on one day: a magnesium at 8:10 and another at 21:30 are two.
+    public struct Intake: Codable, Equatable, Sendable, Identifiable {
+        public let id: String
+        public let behaviourId: String
+        public let amount: Double?
+        public let unit: String?
+        /// Minutes after the day's midnight; past 1440 for after midnight before sleep.
+        public let minuteOfDay: Int?
+        public let durationMinutes: Double?
+        /// Only the wearer's own intakes can be changed here; a measured one (Apple Health) is shown as it is.
+        public let editable: Bool
+        public let source: String
+    }
+
+    /// Every yes of every behaviour on `day`, in the order of the day (untimed ones first, then by time).
+    public static func intakes(store: WhoopStore, day: String) async throws -> [String: [Intake]] {
+        let midnight = StoreReader.localDay(fromKey: day).map { Int($0.timeIntervalSince1970) }
+        let events = try await store.journalEvents(from: day, to: day).filter { $0.answer && $0.scale == nil }
+        var out: [String: [Intake]] = [:]
+        for e in events.sorted(by: { ($0.ts ?? Int.min, $0.createdTs) < ($1.ts ?? Int.min, $1.createdTs) }) {
+            var duration: Double?
+            if let ts = e.ts, let end = e.endTs, end > ts { duration = Double(end - ts) / 60 }
+            out[e.behaviourId, default: []].append(
+                Intake(id: e.id, behaviourId: e.behaviourId, amount: e.amount, unit: e.unit,
+                       minuteOfDay: minute(e.ts, midnight), durationMinutes: duration,
+                       editable: e.source == JournalEvent.Source.manual, source: e.source))
+        }
+        return out
+    }
+
+    /// Changes one of the wearer's own intakes in place; its day and behaviour stay.
+    public static func updateIntake(store: WhoopStore, id: String, amount: Double?, unit: String?, minuteOfDay: Int?,
+                                    durationMinutes: Double?, now: Date = Date()) async throws {
+        guard let old = try await store.journalEvents(ids: [id]).first, old.source == JournalEvent.Source.manual else { return }
+        let fresh = makeEvent(day: old.day, id: old.behaviourId, answer: true, amount: amount, unit: unit,
+                              minuteOfDay: minuteOfDay, durationMinutes: durationMinutes, scale: nil,
+                              origin: old.prefillOrigin == .new || old.prefillOrigin == nil ? .new : .edited,
+                              now: now, note: old.note)
+        var event = old
+        event.ts = fresh.ts
+        event.endTs = fresh.endTs
+        event.amount = amount
+        event.unit = unit
+        event.prefillOrigin = fresh.prefillOrigin
+        event.updatedTs = fresh.updatedTs
+        try await store.upsertJournalEvents([event])
+    }
+
+    /// Removes one of the wearer's own intakes. With the last one gone the behaviour is open again for the day.
+    public static func removeIntake(store: WhoopStore, id: String) async throws {
+        guard let old = try await store.journalEvents(ids: [id]).first, old.source == JournalEvent.Source.manual else { return }
+        try await store.deleteJournalEvents(ids: [id])
     }
 
     /// Removes intakes logged with `logIntake`.
