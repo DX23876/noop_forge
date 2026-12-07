@@ -1,4 +1,5 @@
 import Foundation
+import WhoopStore
 
 // MARK: - Caffeine window (#526) — log an intake + a rough on-device "still active" estimate
 //
@@ -207,6 +208,30 @@ public final class CaffeineLogStore: ObservableObject {
     /// Logged intakes, newest first. Persisted as JSON under one UserDefaults key.
     @Published public private(set) var intakes: [CaffeineIntake] { didSet { save() } }
 
+    /// Caffeine entered on the journal page rather than here or in Apple Health, read from the journal's events
+    /// (journal plan 2026-12-07). Not stored here: the journal owns them, so they are shown but not removed here.
+    @Published public private(set) var journalIntakes: [CaffeineIntake] = []
+
+    /// Every intake the estimate counts, newest first.
+    public var allIntakes: [CaffeineIntake] { (intakes + journalIntakes).sorted { $0.at > $1.at } }
+
+    /// Takes the journal's own caffeine intakes as read from its events.
+    public func setJournalIntakes(_ items: [CaffeineIntake]) {
+        if items != journalIntakes { journalIntakes = items }
+    }
+
+    /// The journal's caffeine events that this store does not already hold: timed, by the wearer, and not the
+    /// mirror of an intake logged here (`caffeine-log:`). Apple Health's arrive through `replaceImported`.
+    nonisolated public static func journalOnly(_ events: [JournalEvent], since: Date) -> [CaffeineIntake] {
+        events.compactMap { e -> CaffeineIntake? in
+            guard e.behaviourId == "caffeine", e.answer, let ts = e.ts, e.source == JournalEvent.Source.manual,
+                  !(e.externalId ?? "").hasPrefix("caffeine-log:") else { return nil }
+            let at = Date(timeIntervalSince1970: TimeInterval(ts))
+            guard at >= since else { return nil }
+            return CaffeineIntake(at: at, mg: e.amount, externalId: "journal:" + e.id)
+        }
+    }
+
     private let d: UserDefaults
     private let now: () -> Date
     private static let key = "caffeine.intakes"
@@ -278,7 +303,7 @@ public final class CaffeineLogStore: ObservableObject {
     /// The current "still active" estimate, computed from the logged intakes at `now()`.
     public func estimate(halfLifeHours: Double = CaffeineDecay.defaultHalfLifeHours)
         -> CaffeineActiveEstimate {
-        CaffeineActiveEstimate.compute(intakes: intakes, now: now(), halfLifeHours: halfLifeHours)
+        CaffeineActiveEstimate.compute(intakes: allIntakes, now: now(), halfLifeHours: halfLifeHours)
     }
 
     private func save() {

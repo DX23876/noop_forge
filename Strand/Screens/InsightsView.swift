@@ -247,7 +247,7 @@ struct InsightsView: View {
             // Caffeine window (#526), log an intake + a rough on-device "still active" hint.
             // Self-contained (owns its own UserDefaults-backed store); sits in the same
             // "log today" block. Opt-in: shows nothing until the user logs an intake.
-            CaffeineLogCard()
+            CaffeineLogCard(journalRevision: journal.revision)
                 .padding(.bottom, sectionGap)
             if !loaded {
                 ComingSoon.loading("Reading your journal and outcomes…", title: "Reading your journal")
@@ -410,13 +410,6 @@ struct InsightsView: View {
         }
 
         // Journal → behaviours map (only "yes" answers count as the behaviour occurring).
-        // journalEntries() is the imported ∪ native union (native wins per day+question). A numeric
-        // log writes answeredYes=true too (#322), so a numeric item lands in the with/without split
-        // here unchanged, on top of the numeric series read below.
-        // One pass over the journal, not two: `journalEntries()` reads the imported rows and the native
-        // rows and merges them, and `importedJournalEntries()` (needed below for the catalog's exact
-        // question strings) then re-read the imported half a second time. Merging here with the same
-        // `mergeJournal` the repository uses keeps one merge rule while halving the read.
         // One answer per behaviour and day, keyed by its id in every language and wording (journal plan
         // 2026-12-07). There is no imported half to keep apart any more: the core folds both.
         let imported: [JournalEntry] = []
