@@ -8643,7 +8643,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="jb_from_your_data">de tus datos</string>
     <string name="jb_from_the_times">de las horas</string>
     <string name="jb_confirm_all">Confirmar todo</string>
-    <string name="jb_rest_no">Resto: no</string>
+    <string name="jb_rest_no">Todo lo demás: no</string>
     <string name="jb_days_further_back">Los días más antiguos se quedan como están.</string>
     <string name="jb_answered_of">%1$d de %2$d respondidas</string>
     <string name="jb_minutes_short">%1$d min</string>
@@ -8756,5 +8756,99 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <plurals name="jb_answers_count">
         <item quantity="one">%1$d respuesta</item>
         <item quantity="other">%1$d respuestas</item>
+    </plurals>
+    <string name="jb_all_answered">Todo respondido</string>
+    <string name="jb_another_time">Otra vez</string>
+    <string name="jb_ask_about_it">Preguntar por ello</string>
+    <string name="jb_ask_amount_time">Cantidad y hora</string>
+    <string name="jb_ask_what_time">Hora</string>
+    <string name="jb_ask_when_how_long">Cuándo y cuánto tiempo</string>
+    <string name="jb_asked_as">Preguntado como</string>
+    <string name="jb_assign_to_one">Asignar a una sola entrada</string>
+    <string name="jb_cancel">Cancelar</string>
+    <string name="jb_clear">Borrar</string>
+    <string name="jb_counts_as">Cuenta como %1$s</string>
+    <string name="jb_counts_here">%1$s cuenta aquí</string>
+    <string name="jb_deselect">Quitar selección</string>
+    <string name="jb_details">Detalles</string>
+    <string name="jb_duration">Duración</string>
+    <string name="jb_fills_in">Tras unos días de respuestas, esto se llena.</string>
+    <string name="jb_in_place_of">En lugar de %1$s</string>
+    <string name="jb_keep_named">Mantener %1$s</string>
+    <string name="jb_less">Menos</string>
+    <string name="jb_make_one_new">Crear una entrada nueva</string>
+    <string name="jb_merge_message">La otra se archiva y sus respuestas cuentan aquí. Separar lo deshace en cualquier momento.</string>
+    <string name="jb_merge_with">Combinar con otra entrada</string>
+    <string name="jb_merged">Combinadas</string>
+    <string name="jb_mode_least">Lo que se te pregunta, primero lo que menos dice. No ha cambiado o mostró la menor diferencia.</string>
+    <string name="jb_mode_new">Nuevo en el catálogo. Detrás de cada una hay un estudio o un cuestionario de sueño. Activa lo que encaje con tus días.</string>
+    <string name="jb_more">Más</string>
+    <string name="jb_no_amount">Sin cantidad</string>
+    <string name="jb_no_thanks">No, gracias</string>
+    <string name="jb_no_time">Sin tiempo</string>
+    <string name="jb_not_now">Ahora no</string>
+    <string name="jb_origin_adopted">Del diario anterior</string>
+    <string name="jb_origin_coach">Ordenada con el coach</string>
+    <string name="jb_origin_name">Mismo nombre</string>
+    <string name="jb_origin_table">Texto conocido</string>
+    <string name="jb_origin_user">Ordenada por ti</string>
+    <string name="jb_question_wordings">Textos de las preguntas</string>
+    <string name="jb_release">Liberar</string>
+    <string name="jb_release_title">¿Liberar esta pregunta?</string>
+    <string name="jb_remove">Eliminar</string>
+    <string name="jb_remove_this_one">Quitar esta</string>
+    <string name="jb_separate">Separar</string>
+    <string name="jb_show_everything">Mostrar todo</string>
+    <string name="jb_show_least">Mostrar lo que menos dice</string>
+    <string name="jb_show_them">Mostrarlas</string>
+    <string name="jb_suggest_by_coach">Elegidas por el coach a partir de tus objetivos, tu chat y las mañanas que nada explica.</string>
+    <string name="jb_suggest_computed">Entradas con buena evidencia, porque varias mañanas flojas aún no tienen explicación.</string>
+    <string name="jb_suggested">Sugerido</string>
+    <string name="jb_swap">Cambiar</string>
+    <string name="jb_this_day">Este día</string>
+    <string name="jb_via">vía %1$s</string>
+    <string name="jb_what_went_together">Qué coincidió</string>
+    <string name="jb_which_stays">¿Cuál se queda?</string>
+    <string name="jb_wordings_lead">Cada pregunta de una importación o del diario anterior y la entrada para la que cuentan sus respuestas. Libera una para ordenarla de nuevo.</string>
+    <string name="jb_worth_adding">Vale la pena añadir</string>
+    <plurals name="jb_entries_count">
+        <item quantity="one">%1$d entrada</item>
+        <item quantity="other">%1$d entradas</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="one">%1$d entrada coincidió con tus días.</item>
+        <item quantity="other">%1$d entradas coincidieron con tus días.</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="one">El catálogo tiene %1$d entrada nueva con una fuente detrás.</item>
+        <item quantity="other">El catálogo tiene %1$d entradas nuevas, cada una con una fuente detrás.</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="one">%1$d entrada no ha cambiado en 30 días, así que aún no puede mostrar ninguna diferencia.</item>
+        <item quantity="other">%1$d entradas no han cambiado en 30 días, así que aún no pueden mostrar ninguna diferencia.</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="one">%1$d pregunta importada aún no encaja en ninguna entrada. Ordénala una vez y todas las respuestas la siguen.</item>
+        <item quantity="other">%1$d preguntas importadas aún no encajan en ninguna entrada. Ordénalas una vez y todas las respuestas las siguen.</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="one">%1$d día más y verás una primera tendencia.</item>
+        <item quantity="other">%1$d días más y verás una primera tendencia.</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="one">Su %1$d respuesta deja de contar aquí y espera en Ordenar hasta que la ordenes de nuevo. No se borra nada.</item>
+        <item quantity="other">Sus %1$d respuestas dejan de contar aquí y esperan en Ordenar hasta que la ordenes de nuevo. No se borra nada.</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="one">Su %1$d respuesta deja de contar allí y espera en Ordenar hasta que la ordenes de nuevo. No se borra nada.</item>
+        <item quantity="other">Sus %1$d respuestas dejan de contar allí y esperan en Ordenar hasta que la ordenes de nuevo. No se borra nada.</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="one">Seleccionadas: %1$d</item>
+        <item quantity="other">Seleccionadas: %1$d</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="one">Qué preguntar · %1$d idea</item>
+        <item quantity="other">Qué preguntar · %1$d ideas</item>
     </plurals>
 </resources>

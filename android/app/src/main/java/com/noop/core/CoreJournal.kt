@@ -19,6 +19,7 @@ object CoreJournal {
         val section: String, val askWhen: String, val symbol: String, val name: String, val isFeeling: Boolean,
         val steps: List<Step>, val active: Boolean, val archived: Boolean, val coachPrivate: Boolean,
         val autoMissingIsNo: Boolean, val autoSources: List<String>, val derived: Boolean, val sortIndex: Int,
+        val mergedInto: String? = null,
     ) {
         val mostlySame get() = section == "mostlySame"
     }
@@ -38,6 +39,21 @@ object CoreJournal {
     data class Stack(val id: String, val name: String, val items: List<StackItem>, val sortIndex: Int, val updatedTs: Long)
     data class Hint(val kind: String, val behaviourId: String?, val count: Int?)
     data class Unsorted(val wording: String, val answers: Int, val lastDay: String)
+    /** One intake of a day (a magnesium in the morning and another at night are two). */
+    data class Intake(val id: String, val behaviourId: String, val amount: Double?, val unit: String?,
+                      val minuteOfDay: Int?, val durationMinutes: Double?, val editable: Boolean)
+    /** One wording an entry was asked as: who sorted it there, how often it was answered. */
+    data class AskedAs(val wording: String, val origin: String, val answers: Int, val lastDay: String, val mergedFrom: String?)
+    /** An entry worth adding (`JournalSuggestions.Suggestion`): from the coach with its sentence, or computed. */
+    data class AddSuggestion(val behaviourId: String, val swapFor: String?, val reason: String?, val byCoach: Boolean) {
+        fun json(): JSONObject = JSONObject().put("behaviourId", behaviourId).put("swapFor", swapFor ?: JSONObject.NULL)
+            .put("reason", reason ?: JSONObject.NULL).put("byCoach", byCoach)
+        companion object {
+            fun from(o: JSONObject) = AddSuggestion(o.optString("behaviourId"),
+                o.optString("swapFor").takeIf { !o.isNull("swapFor") && it.isNotEmpty() },
+                o.optString("reason").takeIf { !o.isNull("reason") && it.isNotEmpty() }, o.optBoolean("byCoach"))
+        }
+    }
     data class Effect(
         val behaviourId: String, val outcome: String, val kind: String, val window: String, val lag: Int,
         val nWith: Int, val nWithout: Int, val delta: Double?, val adjustedDelta: Double?, val cohensD: Double?,
@@ -95,7 +111,7 @@ object CoreJournal {
         o.optString("section"), o.optString("askWhen"), o.optString("symbol"), o.optString("name"), o.optBoolean("isFeeling"),
         o.optJSONArray("steps").objects().map { Step(it.optInt("value"), it.optString("emoji"), it.optString("word")) },
         o.optBoolean("active"), o.optBoolean("archived"), o.optBoolean("coachPrivate"), o.optBoolean("autoMissingIsNo"),
-        o.optJSONArray("autoSources").strings(), o.optBoolean("derived"), o.optInt("sortIndex"),
+        o.optJSONArray("autoSources").strings(), o.optBoolean("derived"), o.optInt("sortIndex"), o.text("mergedInto"),
     )
     private fun row(o: JSONObject) = Row(
         o.optString("id"), o.optString("state"), o.flag("answer"), o.number("amount"), o.text("unit"), o.int("minuteOfDay"),
@@ -172,6 +188,34 @@ object CoreJournal {
             o.optJSONArray("totals").objects().map { WeekTotal(it.optString("behaviourId"), it.optInt("days"), it.number("amount"), it.text("unit")) },
             o.optJSONObject("highlight")?.let(::effect))
     }
+
+    /** The day's intakes by entry id. */
+    fun intakes(context: Context, day: String): Map<String, List<Intake>> {
+        val o = obj("journal.intakes", base(context, day)) ?: return emptyMap()
+        return o.keys().asSequence().associateWith { key ->
+            o.optJSONArray(key).objects().map {
+                Intake(it.optString("id"), it.optString("behaviourId"), it.number("amount"), it.text("unit"),
+                    it.int("minuteOfDay"), it.number("durationMinutes"), it.optBoolean("editable", true))
+            }
+        }
+    }
+
+    /** Every entry's wordings, by entry id (after merges), most answered first. */
+    fun askedAs(context: Context): Map<String, List<AskedAs>> {
+        val o = obj("journal.askedAs", base(context)) ?: return emptyMap()
+        return o.keys().asSequence().associateWith { key ->
+            o.optJSONArray(key).objects().map {
+                AskedAs(it.optString("wording"), it.optString("origin"), it.optInt("answers"), it.optString("lastDay"),
+                    it.text("mergedFrom"))
+            }
+        }
+    }
+
+    /** The asked entries that tell least, first (the "over 15 questions" hint's list). */
+    fun leastDifference(context: Context, day: String): List<String> = arr("journal.leastDifference", base(context, day)).strings()
+
+    /** The entries the larger catalogue added, for "New in the catalogue". */
+    fun newInCatalogue(context: Context): List<String> = arr("journal.newInCatalogue", base(context)).strings()
 
     fun history(context: Context, id: String): List<Day> = arr("journal.history", base(context).put("id", id)).objects().map {
         Day(it.optString("day"), it.flag("answer"), it.number("amount"), it.int("scale"))
@@ -274,10 +318,20 @@ object CoreJournal {
             duration?.let { put("duration", it) }; scale?.let { put("scale", it) }
         })
 
-    fun addIntake(context: Context, day: String, id: String, amount: Double?, unit: String?, minute: Int?): Boolean =
+    fun addIntake(context: Context, day: String, id: String, amount: Double?, unit: String?, minute: Int?,
+                  duration: Double? = null): Boolean =
         ok("journal.add", base(context, day).put("id", id).apply {
             amount?.let { put("amount", it) }; unit?.let { put("unit", it) }; minute?.let { put("minute", it) }
+            duration?.let { put("duration", it) }
         })
+
+    fun updateIntake(context: Context, id: String, amount: Double?, unit: String?, minute: Int?, duration: Double?): Boolean =
+        ok("journal.updateIntake", base(context).put("id", id).apply {
+            amount?.let { put("amount", it) }; unit?.let { put("unit", it) }; minute?.let { put("minute", it) }
+            duration?.let { put("duration", it) }
+        })
+
+    fun removeIntake(context: Context, id: String): Boolean = ok("journal.removeIntake", base(context).put("id", id))
 
     /** Clears an answer of the day: every event of the wearer's for that entry. */
     fun clear(context: Context, day: String, id: String): Boolean {
@@ -309,6 +363,40 @@ object CoreJournal {
         ok("journal.decide", base(context).put("wording", wording).apply {
             behaviourId?.let { put("behaviourId", it) }; qualifier?.let { put("qualifier", it) }
         })
+
+    /** The tidy-up's batch: several wordings left out (no [behaviourId]) or put under one entry. */
+    fun decideMany(context: Context, wordings: List<String>, behaviourId: String?, qualifier: String? = null) =
+        ok("journal.decideMany", base(context).put("wordings", JSONArray(wordings)).apply {
+            behaviourId?.let { put("behaviourId", it) }; qualifier?.let { put("qualifier", it) }
+        })
+
+    /** One new own entry for several wordings at once; their answers count there. */
+    fun createFrom(context: Context, own: OwnEntry, wordings: List<String>): String? =
+        obj("journal.createFrom", base(context).put("own", ownJson(own)).put("wordings", JSONArray(wordings)))?.text("id")
+
+    /** Sends a wording back to Tidy up; its answers stay stored. */
+    fun release(context: Context, wording: String) = ok("journal.release", base(context).put("wording", wording))
+
+    /** [id] is archived and counts as [into]; [split] undoes it. */
+    fun merge(context: Context, id: String, into: String) = ok("journal.merge", base(context).put("id", id).put("into", into))
+    fun split(context: Context, id: String) = ok("journal.split", base(context).put("id", id))
+
+    fun catalogueSeen(context: Context) = ok("journal.catalogueSeen", base(context))
+
+    // MARK: - Add suggestions
+
+    fun suggestDue(context: Context): Boolean = obj("journal.suggestDue", base(context))?.optBoolean("due") == true
+    fun suggestComputed(context: Context): List<AddSuggestion> =
+        arr("journal.suggestComputed", base(context)).objects().map(AddSuggestion::from)
+    fun suggestMarkSet(context: Context) = ok("journal.suggestMarkSet", base(context))
+    fun suggestAccept(context: Context, s: AddSuggestion) = ok("journal.suggestAccept", base(context).put("suggestion", s.json()))
+    fun suggestDecline(context: Context, id: String) = ok("journal.suggestDecline", base(context).put("id", id))
+
+    /** This week's suggestions from the coach's cheap model; null when there was no reply (nothing is stored then). */
+    suspend fun coachSuggest(context: Context): List<AddSuggestion>? {
+        if (!coachReady(context)) return null
+        return obj("coach.journalSuggest", base(context))?.optJSONArray("suggestions").objects().map(AddSuggestion::from)
+    }
 
     // MARK: - Coach (the shared coach makes the call: `journalCleanupSuggestions`, `journalAssistantEntry`)
 

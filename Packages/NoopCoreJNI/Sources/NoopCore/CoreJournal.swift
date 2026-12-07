@@ -84,6 +84,18 @@ enum CoreJournal {
             return await done { try await JournalBook.removeIntakes(store: store, keys: args["keys"] as? [String] ?? []) }
         case "journal.remove":
             return await done { try await JournalBook.remove(store: store, eventIds: args["ids"] as? [String] ?? []) }
+        case "journal.intakes":
+            // The shown day's yeses one by one, so two intakes at two times stay two rows.
+            return CoreRead.json((try? await JournalBook.intakes(store: store, day: day)) ?? [:])
+        case "journal.updateIntake":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done {
+                try await JournalBook.updateIntake(store: store, id: id, amount: double("amount"), unit: string("unit"),
+                                                   minuteOfDay: int("minute"), durationMinutes: double("duration"))
+            }
+        case "journal.removeIntake":
+            guard let id = string("id") else { return #"{"error":"args"}"# }
+            return await done { try await JournalBook.removeIntake(store: store, id: id) }
         case "journal.events":
             return CoreRead.json((try? await store.journalEvents(from: string("from") ?? day, to: string("to") ?? day,
                                                                 behaviourId: string("id"))) ?? [])
@@ -196,6 +208,9 @@ enum CoreJournal {
             return await done { try await JournalBook.split(store: store, id) }
         case "journal.catalogueSeen":
             return await done { try await JournalBook.catalogueSeen(store: store) }
+        case "journal.newInCatalogue":
+            // The entries the larger catalogue added, for the "New in the catalogue" list (as `newInGeneration2`).
+            return CoreRead.json(JournalBehaviourCatalog.newInGeneration2)
         case "journal.leastDifference":
             return CoreRead.json(await JournalBook.leastDifferenceFirst(reader: reader, page: await page()))
         case "journal.suggestDue":

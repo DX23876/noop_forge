@@ -359,7 +359,15 @@ struct JournalDayCard: View {
                     // A felt scale (sleep quality, soreness, tiredness) answers with its five steps in its category.
                     scaleRow(row, canEdit: page.canEdit)
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous).fill(style.fill))
+                        .background {
+                            // The same ground as the entry rows beside it: the card with its category's faint wash.
+                            let shape = RoundedRectangle(cornerRadius: style.tileRadius, style: .continuous)
+                            ZStack {
+                                shape.fill(style.card)
+                                shape.fill(LinearGradient(colors: [tint.opacity(0.08), .clear],
+                                                          startPoint: .leading, endPoint: .trailing))
+                            }
+                        }
                 } else {
                 JournalEntryRow(row: row, entry: model.entries[row.id], intakes: model.intakes[row.id] ?? [], tint: tint,
                                 canEdit: page.canEdit,

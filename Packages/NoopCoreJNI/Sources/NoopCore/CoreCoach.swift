@@ -142,6 +142,24 @@ enum CoreCoach {
             let wordings = args["wordings"] as? [String] ?? []
             guard let suggestions = await coach.journalCleanupSuggestions(for: wordings) else { return #"{"error":"none"}"# }
             return CoreRead.json(["suggestions": suggestions])
+        case "coach.journalSuggest":
+            // This week's add suggestions from the cheap model, built exactly as the iPhone's journal page builds
+            // them: the wearer's own chat lines of the last 30 days (only to find named sensitive entries) and the
+            // active goals' titles. No reply is an error and nothing is stored, so the next opening tries again.
+            let lang = args["lang"] as? String ?? "en"
+            let today = args["today"] as? String ?? StoreReader.localDayKey(Date())
+            let since = Date().addingTimeInterval(-30 * 86_400)
+            let chat = Array(coach.conversations.flatMap(\.messages)
+                .filter { $0.role == .user && $0.date >= since }.suffix(200).map(\.text))
+            let goals = CoachGoalStore.shared.goals.filter { $0.status == .active }.map(\.title)
+            let mentioned = JournalSuggestions.mentioned(in: chat)
+            let context = await JournalSuggestions.context(reader: reader, today: today, languageTag: lang, mentioned: mentioned)
+            let names = mentioned.sorted().compactMap { JournalBehaviourNames.name($0, languageTag: "en") }
+            let user = JournalSuggestions.prompt(context: context, goals: goals, chatMentions: names, languageTag: lang)
+            guard let reply = await coach.cheapComplete(system: JournalSuggestions.system, user: user) else {
+                return #"{"error":"none"}"#
+            }
+            return CoreRead.json(["suggestions": JournalSuggestions.parse(reply, context: context)])
         case "coach.journalAssistant":
             // An own entry from one sentence (`journalAssistantEntry`), or the catalogue entry it already is.
             switch await coach.journalAssistantEntry(for: args["sentence"] as? String ?? "") {

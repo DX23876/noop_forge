@@ -62,6 +62,7 @@ struct JournalAnswerSwitch: View {
     let tint: Color
     let pick: (Choice) -> Void
     @Environment(\.journalStyle) private var style
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         HStack(spacing: 0) {
@@ -69,7 +70,9 @@ struct JournalAnswerSwitch: View {
             segment(.yes, symbol: "checkmark", label: String(localized: "Yes"))
         }
         .padding(2)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.22)))
+        // A dark well on dark cards; on a light card a faint ink well instead of a grey slab.
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(colorScheme == .dark ? Color.black.opacity(0.22) : StrandPalette.textPrimary.opacity(0.06)))
         .accessibilityElement(children: .contain)
         .accessibilityActions {
             if state != .open && !suggested {

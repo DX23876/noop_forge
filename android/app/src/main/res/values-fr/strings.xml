@@ -8640,7 +8640,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="jb_from_your_data">d’après tes données</string>
     <string name="jb_from_the_times">d’après les heures</string>
     <string name="jb_confirm_all">Tout confirmer</string>
-    <string name="jb_rest_no">Le reste : non</string>
+    <string name="jb_rest_no">Tout le reste : non</string>
     <string name="jb_days_further_back">Les jours plus anciens restent tels quels.</string>
     <string name="jb_answered_of">%1$d sur %2$d répondues</string>
     <string name="jb_minutes_short">%1$d min</string>
@@ -8753,5 +8753,99 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <plurals name="jb_answers_count">
         <item quantity="one">%1$d réponse</item>
         <item quantity="other">%1$d réponses</item>
+    </plurals>
+    <string name="jb_all_answered">Tout est répondu</string>
+    <string name="jb_another_time">Encore une fois</string>
+    <string name="jb_ask_about_it">Le demander</string>
+    <string name="jb_ask_amount_time">Quantité et heure</string>
+    <string name="jb_ask_what_time">Heure</string>
+    <string name="jb_ask_when_how_long">Quand et combien de temps</string>
+    <string name="jb_asked_as">Demandé comme</string>
+    <string name="jb_assign_to_one">Associer à une seule entrée</string>
+    <string name="jb_cancel">Annuler</string>
+    <string name="jb_clear">Effacer</string>
+    <string name="jb_counts_as">Compte comme %1$s</string>
+    <string name="jb_counts_here">%1$s compte ici</string>
+    <string name="jb_deselect">Désélectionner</string>
+    <string name="jb_details">Détails</string>
+    <string name="jb_duration">Durée</string>
+    <string name="jb_fills_in">Après quelques jours de réponses, cela se remplit.</string>
+    <string name="jb_in_place_of">À la place de %1$s</string>
+    <string name="jb_keep_named">Garder %1$s</string>
+    <string name="jb_less">Moins</string>
+    <string name="jb_make_one_new">En faire une nouvelle entrée</string>
+    <string name="jb_merge_message">L’autre est archivée et ses réponses comptent ici. Séparer annule cela à tout moment.</string>
+    <string name="jb_merge_with">Fusionner avec une autre entrée</string>
+    <string name="jb_merged">Fusionnées</string>
+    <string name="jb_mode_least">Ce qu’on te demande, en commençant par ce qui en dit le moins. Cela n’a pas changé ou a montré la plus petite différence.</string>
+    <string name="jb_mode_new">Nouveau dans le catalogue. Chacune repose sur une étude ou un questionnaire du sommeil. Active ce qui correspond à tes journées.</string>
+    <string name="jb_more">Plus</string>
+    <string name="jb_no_amount">Sans quantité</string>
+    <string name="jb_no_thanks">Non merci</string>
+    <string name="jb_no_time">Pas le temps</string>
+    <string name="jb_not_now">Pas maintenant</string>
+    <string name="jb_origin_adopted">De l’ancien journal</string>
+    <string name="jb_origin_coach">Classée avec le coach</string>
+    <string name="jb_origin_name">Même nom</string>
+    <string name="jb_origin_table">Formulation connue</string>
+    <string name="jb_origin_user">Classée par toi</string>
+    <string name="jb_question_wordings">Formulations des questions</string>
+    <string name="jb_release">Détacher</string>
+    <string name="jb_release_title">Détacher cette question ?</string>
+    <string name="jb_remove">Supprimer</string>
+    <string name="jb_remove_this_one">Retirer celle-ci</string>
+    <string name="jb_separate">Séparer</string>
+    <string name="jb_show_everything">Tout afficher</string>
+    <string name="jb_show_least">Montrer ce qui en dit le moins</string>
+    <string name="jb_show_them">Les afficher</string>
+    <string name="jb_suggest_by_coach">Choisies par le coach d’après tes objectifs, ton chat et les matins que rien n’explique.</string>
+    <string name="jb_suggest_computed">Des entrées bien étayées, car plusieurs matins faibles n’ont pas encore d’explication.</string>
+    <string name="jb_suggested">Suggéré</string>
+    <string name="jb_swap">Échanger</string>
+    <string name="jb_this_day">Ce jour</string>
+    <string name="jb_via">via %1$s</string>
+    <string name="jb_what_went_together">Ce qui allait ensemble</string>
+    <string name="jb_which_stays">Laquelle reste ?</string>
+    <string name="jb_wordings_lead">Chaque question d’un import ou de l’ancien journal, et l’entrée pour laquelle ses réponses comptent. Détache-en une pour la reclasser.</string>
+    <string name="jb_worth_adding">À ajouter</string>
+    <plurals name="jb_entries_count">
+        <item quantity="one">%1$d entrée</item>
+        <item quantity="other">%1$d entrées</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="one">%1$d entrée allait avec tes journées.</item>
+        <item quantity="other">%1$d entrées allaient avec tes journées.</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="one">Le catalogue compte %1$d nouvelle entrée, appuyée sur une source.</item>
+        <item quantity="other">Le catalogue compte %1$d nouvelles entrées, chacune appuyée sur une source.</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="one">%1$d entrée n’a pas changé depuis 30 jours, aucune différence ne peut donc encore apparaître.</item>
+        <item quantity="other">%1$d entrées n’ont pas changé depuis 30 jours, aucune différence ne peut donc encore apparaître.</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="one">%1$d question importée ne correspond encore à aucune entrée. Classe-la une fois et toutes les réponses suivent.</item>
+        <item quantity="other">%1$d questions importées ne correspondent encore à aucune entrée. Classe-les une fois et toutes les réponses suivent.</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="one">Encore %1$d jour, puis une première tendance.</item>
+        <item quantity="other">Encore %1$d jours, puis une première tendance.</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="one">Sa %1$d réponse ne compte plus ici et attend dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
+        <item quantity="other">Ses %1$d réponses ne comptent plus ici et attendent dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="one">Sa %1$d réponse ne compte plus là et attend dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
+        <item quantity="other">Ses %1$d réponses ne comptent plus là et attendent dans Ranger jusqu’à ce que tu la reclasses. Rien n’est supprimé.</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="one">Sélection : %1$d</item>
+        <item quantity="other">Sélection : %1$d</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="one">Quoi demander · %1$d idée</item>
+        <item quantity="other">Quoi demander · %1$d idées</item>
     </plurals>
 </resources>
