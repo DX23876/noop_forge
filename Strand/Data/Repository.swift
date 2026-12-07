@@ -3122,6 +3122,12 @@ final class Repository: ObservableObject {
     }
 
     /// The journal's entries as the wearer has them, named in the app's language.
+    /// What a habit goal can count: the journal's active entries, not a feeling and not derived, by name.
+    func journalHabitChoices() async -> [JournalBook.Entry] {
+        await journalBookEntries().filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
     func journalBookEntries() async -> [JournalBook.Entry] {
         guard let store = await ensureStore() else { return [] }
         return await JournalBook.entries(reader: storeReader(store), today: Self.localDayKey(Date()),

@@ -109,6 +109,34 @@ public enum JournalInsights {
         return Calendar(identifier: .gregorian).dateComponents([.day], from: x, to: y).day ?? 0
     }
 
+    // MARK: - Per-unit cards
+
+    /// The step one unit of an amount stands for in the effects: caffeine per 100 mg, everything else per unit as logged.
+    public static func amountStep(_ key: String) -> Double { key == "caffeine" ? 100 : 1 }
+
+    /// A stored per-unit row as the dose card's reading: alcohol per drink, caffeine per 100 mg. The curve is the
+    /// stored slope over 0 to `DoseResponseEngine.maxCurveDose` steps; while the wearer's days weigh less than the
+    /// prior the card says it is mostly typical.
+    public static func doseResponse(_ row: BehaviourEffectRow, outcomeName: String) -> DoseResponse? {
+        guard row.kind == "amount", let slope = row.adjustedDelta ?? row.delta else { return nil }
+        let behaviour: DosedBehavior
+        switch row.behaviourId {
+        case "alcohol": behaviour = .alcohol
+        case "caffeine": behaviour = .caffeine
+        default: return nil
+        }
+        let prior = behaviour == .alcohol && row.outcome == "recovery"
+            ? DoseResponsePriors.prior(for: .alcohol, outcome: "Charge")?.slopePerUnit ?? 0 : 0
+        let weight = Double(row.nWith) / (Double(row.nWith) + JournalEffectEngine.priorWeightDays)
+        let priorDominated = weight < 0.5 && prior != 0
+        let contradicts = !priorDominated && prior != 0 && slope != 0 && (slope > 0) != (prior > 0)
+        let confidence: ScoreConfidence = row.stage == "clear" ? .solid : row.stage == "tendency" ? .building : .calibrating
+        let curve = (0...DoseResponseEngine.maxCurveDose).map { DoseCurvePoint(dose: $0, outcomeDelta: Double($0) * slope) }
+        return DoseResponse(behavior: behaviour, outcome: outcomeName, perUnit: slope, userSlope: nil, priorSlope: prior,
+                            weight: weight, nUser: row.nWith, priorDominated: priorDominated, contradictsPrior: contradicts,
+                            confidence: confidence, curve: curve)
+    }
+
     // MARK: - Coach
 
     /// English outcome names for the coach.

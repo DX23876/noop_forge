@@ -59,6 +59,7 @@ public enum JournalBook {
     /// wearer has no setting for it yet (the plan's start: what was answered in the last 90 days is asked).
     public static func entries(settings: [JournalBehaviourSetting], recentlyAnswered: Set<String>,
                                languageTag: String) -> [Entry] {
+        JournalAnswers.rememberOwnNames(settings)
         let byId = Dictionary(settings.map { ($0.id, $0) }, uniquingKeysWith: { _, b in b })
         var out: [Entry] = []
         for (index, def) in JournalBehaviourCatalog.all.enumerated() {
@@ -103,7 +104,31 @@ public enum JournalBook {
                 coachPrivate: s.coachPrivate ?? category.isCoachPrivateByDefault, autoMissingIsNo: s.autoMissingIsNo,
                 autoSources: [], derived: false, sortIndex: s.sortIndex ?? 10_000))
         }
+        rememberHabits(out)
         return out
+    }
+
+    /// The keys a habit goal can count as of the latest entries build: active, not a feeling, not derived.
+    public static var latestHabits: [String] {
+        habitsLock.lock(); defer { habitsLock.unlock() }
+        return habitsValue
+    }
+    static func rememberHabits(_ entries: [Entry]) {
+        let ids = entries.filter { $0.active && !$0.archived && !$0.isFeeling && !$0.derived }.map(\.id)
+        habitsLock.lock(); habitsValue = ids; habitsLock.unlock()
+    }
+    private static let habitsLock = NSLock()
+    nonisolated(unsafe) private static var habitsValue: [String] = []
+
+    /// The habit key a coach's or a goal's text names: an id, a catalogue name in any language, an own entry's
+    /// name or an old question text. Nil when it names nothing the journal has.
+    public static func habitKey(named text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = JournalAnswers.stableKey(trimmed)
+        if JournalBehaviourCatalog.behaviour(key) != nil || JournalAnswers.ownNames[key] != nil { return key }
+        if let id = JournalBehaviourNames.id(forName: trimmed) { return id }
+        let folded = JournalBehaviourNames.fold(trimmed)
+        return JournalAnswers.ownNames.first { JournalBehaviourNames.fold($0.value.nameOverride ?? "") == folded }?.key
     }
 
     /// The entries as the wearer has them now.

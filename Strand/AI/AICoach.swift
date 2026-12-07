@@ -2223,20 +2223,17 @@ final class AICoachEngine: ObservableObject {
         return "Logged \(amount) caffeine at \(time). It appears in the app's Caffeine card, where the user can correct or remove it."
     }
 
-    /// `log_journal`: persist a yes/no or numeric behaviour for a day via the repository's journal
-    /// store (SQLite), and register the behaviour in the catalog so it appears in the Journal UI
-    /// (`addCustom` de-duplicates, so an existing question is untouched).
+    /// `log_journal`: persist a yes/no or numeric behaviour for a day through the journal (`JournalBook`): a
+    /// catalogue name in any language lands on its entry, any other name becomes an own entry.
     func logJournalTool(behavior: String, answeredYes: Bool?, value: Double?, day rawDay: String?) async -> String {
         let name = behavior.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return "No behaviour name given — nothing was logged." }
         let day = Self.normalizedDay(rawDay)
         if let value, value.isFinite {
-            JournalCatalogStore().addCustom(name, kind: .numeric(unitLabel: nil))
             await repo.saveJournalNumeric(day: day, question: name, value: value)
             return "Logged \(name) = \(value) for \(day) in the user's journal."
         }
         let yes = answeredYes ?? true
-        JournalCatalogStore().addCustom(name, kind: .bool)
         await repo.saveJournalAnswer(day: day, question: name, answeredYes: yes)
         return "Logged \(name): \(yes ? "yes" : "no") for \(day) in the user's journal."
     }

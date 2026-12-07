@@ -82,6 +82,33 @@ public enum JournalAnswers {
         return key
     }
 
+    /// A stored goal question as the key it stands for, resolved with the latest decisions (an old question text
+    /// becomes its behaviour id), so a picker shows an existing goal's habit selected.
+    public static func stableKey(_ stored: String) -> String {
+        key(forStored: stored, resolver: JournalWordingResolver.latest)
+    }
+
+    /// The name a stored goal question shows in `languageTag`: a behaviour id, a feeling end, an own entry
+    /// (named from the wearer's settings of the latest entries build) or an old question text, resolved first.
+    public static func label(forStored stored: String, languageTag: String) -> String {
+        let key = key(forStored: stored, resolver: JournalWordingResolver.latest)
+        let name = displayName(key, languageTag: languageTag, settings: ownNames)
+        return name == key && key != stored ? stored : name
+    }
+
+    /// The wearer's own settings as of the latest entries build (`JournalBook.entries`), for `label(forStored:)`.
+    static var ownNames: [String: JournalBehaviourSetting] {
+        ownNamesLock.lock(); defer { ownNamesLock.unlock() }
+        return ownNamesValue
+    }
+    static func rememberOwnNames(_ settings: [JournalBehaviourSetting]) {
+        let named = Dictionary(settings.filter { $0.nameOverride?.isEmpty == false }.map { ($0.id, $0) },
+                               uniquingKeysWith: { _, b in b })
+        ownNamesLock.lock(); ownNamesValue = named; ownNamesLock.unlock()
+    }
+    private static let ownNamesLock = NSLock()
+    nonisolated(unsafe) private static var ownNamesValue: [String: JournalBehaviourSetting] = [:]
+
     /// Reads and folds both stores for `from` through `to`.
     public static func read(reader: StoreReader, from: String, to: String) async -> [JournalEntry] {
         entries(await JournalObservations.read(reader: reader, from: from, to: to))

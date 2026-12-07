@@ -906,7 +906,7 @@ struct ForgeTodayView: View {
 
     private func log(_ cause: JournalCause) {
         Task {
-            await repo.saveJournalAnswer(day: Repository.logicalDayKey(Date()), question: cause.question,
+            await repo.saveJournalAnswer(day: Repository.logicalDayKey(Date()), question: cause.behaviourKey,
                                          answeredYes: true, notes: cause.key)
             // "Unwell" and the status "Sick" are the same statement about the same day. Keeping them apart
             // let the wearer answer the warning while the app went on proposing training, so the chip sets

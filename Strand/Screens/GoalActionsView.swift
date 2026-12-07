@@ -74,6 +74,7 @@ struct GoalActionEditorView: View {
     let onSave: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var repo: Repository
     @ObservedObject private var store = GoalActionStore.shared
     @ObservedObject private var goals = CoachGoalStore.shared
 
@@ -110,7 +111,8 @@ struct GoalActionEditorView: View {
     @State private var fromJournal = false
     @State private var journalQuestion = ""
     @State private var journalWantsYes = true
-    @StateObject private var journal = JournalCatalogStore()
+    /// The journal's entries a goal action can tick from: active, not a feeling, not derived.
+    @State private var habits: [JournalBook.Entry] = []
 
     var body: some View {
         NavigationStack {
@@ -148,10 +150,9 @@ struct GoalActionEditorView: View {
                     } else if kind == .manual {
                         Toggle("Tick off from the journal", isOn: $fromJournal)
                         if fromJournal {
-                            let items = journal.items.filter { !$0.hidden }
                             Picker("Journal entry", selection: $journalQuestion) {
                                 Text("Choose").tag("")
-                                ForEach(items) { item in Text(item.displayName ?? item.canonical).tag(item.canonical) }
+                                ForEach(habits) { item in Text(verbatim: item.name).tag(item.id) }
                             }
                             Picker("Goal", selection: $journalWantsYes) {
                                 Text("Do it").tag(true)
@@ -237,6 +238,7 @@ struct GoalActionEditorView: View {
                 }
             }
             .onAppear(perform: load)
+            .task { habits = await repo.journalHabitChoices() }
         }
     }
 
@@ -269,7 +271,7 @@ struct GoalActionEditorView: View {
         case .steps(let minimum): kind = .steps; steps = minimum
         case .manual: kind = .manual
         case .journal(let question, let wantsYes):
-            kind = .manual; fromJournal = true; journalQuestion = question; journalWantsYes = wantsYes
+            kind = .manual; fromJournal = true; journalQuestion = JournalAnswers.stableKey(question); journalWantsYes = wantsYes
         case .sleep(let hours): kind = .sleep; sleepHours = hours
         case .activeCalories(let minimum): kind = .calories; activeKcal = minimum
         case .workout(let sports, let minutes):

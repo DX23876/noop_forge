@@ -185,9 +185,6 @@ enum GoalFormat {
 /// Journal keys are canonical strings; their display name may have been renamed in the catalog.
 enum JournalLabel {
     static func display(_ canonical: String) -> String {
-        guard let data = UserDefaults.standard.data(forKey: JournalCatalogBackupKeys.items),
-              let items = try? JSONDecoder().decode([JournalCatalogItem].self, from: data),
-              let item = items.first(where: { $0.canonical == canonical }) else { return canonical }
-        return item.displayName ?? item.canonical
+        JournalAnswers.label(forStored: canonical, languageTag: Repository.journalLanguageTag)
     }
 }

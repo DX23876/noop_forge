@@ -185,8 +185,8 @@ struct GuidedPeriodGoalSetup: View {
     @ObservedObject private var store = PeriodGoalStore.shared
     @ObservedObject private var tracking = GoalTrackingStore.shared
     @ObservedObject private var longTerm = CoachGoalStore.shared
-    @StateObject private var journal = JournalCatalogStore()
-    @State private var importedQuestions: [String] = []
+    /// The journal's entries a habit goal can count: active, not a feeling, not derived.
+    @State private var habits: [JournalBook.Entry] = []
 
     private enum Step: Int, CaseIterable { case period, metric, amount, fineTune, preview }
     @State private var step: Step = .period
@@ -215,7 +215,7 @@ struct GuidedPeriodGoalSetup: View {
         }
         .navigationDestination(isPresented: $showLongTerm) { LongTermGoalSetupView(onDone: onDone, dismissesItself: false) }
         .onAppear(perform: configure)
-        .task { importedQuestions = Array(Set(await repo.importedJournalEntries().map(\.question))).sorted() }
+        .task { habits = await repo.journalHabitChoices() }
     }
 
     private func configure() {
@@ -356,16 +356,14 @@ struct GuidedPeriodGoalSetup: View {
         NoopCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Which habit?").strandOverline()
-                // The journal's own list, starter questions included: `items` holds only edited ones.
-                let items = journal.resolvedItems(imported: importedQuestions)
-                if items.isEmpty {
+                if habits.isEmpty {
                     Text("Your journal has no habits yet. Add one in Journal first.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                 }
-                Picker("Habit", selection: Binding(get: { draft.habitKey ?? "" },
+                Picker("Habit", selection: Binding(get: { draft.habitKey.map(JournalAnswers.stableKey) ?? "" },
                                                    set: { draft.habitKey = $0.isEmpty ? nil : $0 })) {
                     Text("Choose").tag("")
-                    ForEach(items) { item in Text(item.displayName ?? item.canonical).tag(item.canonical) }
+                    ForEach(habits) { item in Text(verbatim: item.name).tag(item.id) }
                 }
                 Picker("Goal", selection: $draft.habitWantsYes) {
                     Text("Do it").tag(true)

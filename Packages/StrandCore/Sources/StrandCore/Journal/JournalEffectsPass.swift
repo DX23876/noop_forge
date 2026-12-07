@@ -103,7 +103,7 @@ public enum JournalEffectsPass {
         for entry in JournalAnswers.entries(observations) {
             input.answers[entry.question, default: [:]][entry.day] = entry.answeredYes
             if entry.answeredYes, let amount = entry.numericValue, amount > 0 {
-                input.amounts[entry.question, default: [:]][entry.day] = amount
+                input.amounts[entry.question, default: [:]][entry.day] = amount / JournalInsights.amountStep(entry.question)
             }
         }
         for key in input.answers.keys {

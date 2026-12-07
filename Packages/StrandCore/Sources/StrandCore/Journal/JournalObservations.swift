@@ -124,6 +124,8 @@ public struct JournalWordingResolver: Sendable {
         if let target = JournalWordingTable.target(for: wording) {
             return .behaviour(target.behaviourId, target.qualifier)
         }
+        // A wording that is a catalogue name in any language ("Sauna", NOOP's own export) is that entry.
+        if let id = JournalBehaviourNames.id(forName: wording) { return .behaviour(id, nil) }
         return .unknown
     }
 }
