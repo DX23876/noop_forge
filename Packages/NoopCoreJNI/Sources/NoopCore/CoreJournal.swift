@@ -218,7 +218,6 @@ enum CoreJournal {
                                     context: context, goals: args["goals"] as? [String] ?? [],
                                     chatMentions: (args["messages"] as? [String] ?? []).isEmpty ? []
                                         : mentioned.sorted().compactMap { JournalBehaviourNames.name($0, languageTag: "en") },
-                                    foodLog: args["foodLog"] as? [String] ?? [], workouts: args["workouts"] as? [String] ?? [],
                                     languageTag: lang)])
         case "journal.suggestParse":
             guard let reply = string("reply") else { return #"{"error":"args"}"# }

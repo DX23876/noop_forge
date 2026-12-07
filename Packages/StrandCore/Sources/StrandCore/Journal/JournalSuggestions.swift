@@ -210,6 +210,22 @@ public enum JournalSuggestions {
         public var dailyQuestionCount: Int
         public var asked: [String]
         public var leastDifference: [String]
+        /// What the food log and the workouts recorded in the window, as short English lines.
+        public var foodLog: [String] = []
+        public var workouts: [String] = []
+    }
+
+    /// The food log's and the workouts' yes days per entry in the window ("Late meal: 6 of 30 days"), most
+    /// frequent first, so the coach can name a reason without seeing a single day or meal.
+    public static func sourceSummary(_ observations: [JournalObservation], days: Int) -> (foodLog: [String], workouts: [String]) {
+        func lines(_ source: String) -> [String] {
+            var counts: [String: Int] = [:]
+            for o in observations where o.answer == true && o.sources.contains(source) { counts[o.behaviourId, default: 0] += 1 }
+            return counts.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map { id, n in
+                "\(JournalBehaviourNames.name(id, languageTag: "en") ?? id): \(n) of \(days) days"
+            }
+        }
+        return (lines(JournalEvent.Source.foodLog), lines(JournalEvent.Source.workouts))
     }
 
     /// Reads the context for `today`. `mentioned` are entry ids the wearer brought up in the chat (the app finds
@@ -231,10 +247,12 @@ public enum JournalSuggestions {
         let unexplained = unexplainedMornings(outcome: outcome, observations: observations, effects: effects,
                                               from: from, to: today)
         let questions = page.groups.flatMap(\.rows).count
+        let summary = sourceSummary(observations.filter { $0.day >= from }, days: lookbackDays)
         return Context(candidates: candidates(settings: settings, asked: Set(asked), mentioned: mentioned),
                        unexplained: unexplained, dailyQuestionCount: questions, asked: asked,
                        leastDifference: JournalInsights.leastDifferenceFirst(page.groups.flatMap(\.rows).map(\.id),
-                                                                             rows: effects))
+                                                                             rows: effects),
+                       foodLog: summary.foodLog, workouts: summary.workouts)
     }
 
     // MARK: - Coach
@@ -260,10 +278,9 @@ public enum JournalSuggestions {
     - Write nothing when no candidate has a concrete reason.
     """
 
-    /// The user message. `goals`, `chatMentions`, `foodLog` and `workouts` are short lines the app writes; only
-    /// names and summaries, never answers or dates.
-    public static func prompt(context: Context, goals: [String], chatMentions: [String], foodLog: [String],
-                              workouts: [String], languageTag: String) -> String {
+    /// The user message. `goals` and `chatMentions` are short lines the app writes (goal titles, the names of the
+    /// entries the wearer mentioned); the food log and workouts come as counts. Never answers or dates.
+    public static func prompt(context: Context, goals: [String], chatMentions: [String], languageTag: String) -> String {
         var lines = ["App language: \(languageTag)",
                      "Weak mornings nothing tracked explains (last \(lookbackDays) days): \(context.unexplained.count)",
                      "Swaps needed: \(context.dailyQuestionCount > JournalInsights.manyQuestionsAbove ? "yes" : "no")",
@@ -288,8 +305,8 @@ public enum JournalSuggestions {
         }
         section("Goals", goals)
         section("Said in the chat", chatMentions)
-        section("Food log", foodLog)
-        section("Workouts", workouts)
+        section("Food log", context.foodLog)
+        section("Workouts", context.workouts)
         return lines.joined(separator: "\n")
     }
 

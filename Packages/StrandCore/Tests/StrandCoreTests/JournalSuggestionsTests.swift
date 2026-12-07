@@ -98,12 +98,22 @@ final class JournalSuggestionsTests: XCTestCase {
         few.dailyQuestionCount = 8
         XCTAssertEqual(JournalSuggestions.parse("SWAP glycine alcohol | why", context: few).first?.swapFor, nil)
         XCTAssertTrue(JournalSuggestions.parse("", context: few).isEmpty)
-        let prompt = JournalSuggestions.prompt(context: context, goals: ["Sleep 8 hours"], chatMentions: [],
-                                               foodLog: [], workouts: ["Evening strength twice a week"],
+        var withSources = context
+        withSources.workouts = ["Strength training: 8 of 30 days"]
+        let prompt = JournalSuggestions.prompt(context: withSources, goals: ["Sleep 8 hours"], chatMentions: [],
                                                languageTag: "de")
         XCTAssertTrue(prompt.contains("Swaps needed: yes"))
         XCTAssertTrue(prompt.contains("glycine | "))
-        XCTAssertTrue(prompt.contains("- Evening strength twice a week"))
+        XCTAssertTrue(prompt.contains("- Strength training: 8 of 30 days"))
+        let summary = JournalSuggestions.sourceSummary([
+            JournalObservation(day: "2026-12-01", behaviourId: "late_meal", answer: true, sources: ["food-log"], provenance: .measured),
+            JournalObservation(day: "2026-12-02", behaviourId: "late_meal", answer: true, sources: ["food-log"], provenance: .measured),
+            JournalObservation(day: "2026-12-02", behaviourId: "sauna", answer: true, sources: ["workouts"], provenance: .measured),
+            JournalObservation(day: "2026-12-03", behaviourId: "sauna", answer: false, sources: ["workouts"], provenance: .measured),
+        ], days: 30)
+        XCTAssertEqual(summary.foodLog.count, 1)
+        XCTAssertTrue(summary.foodLog[0].hasSuffix(": 2 of 30 days"))
+        XCTAssertEqual(summary.workouts, ["Sauna: 1 of 30 days"])
     }
 
     func testTheWeeklyGateAndAcceptingOrDeclining() async throws {
