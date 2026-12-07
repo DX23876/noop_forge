@@ -1205,6 +1205,10 @@ public enum CoreCall {
         case "training.hybridWeek":
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
+        case "phone.use":
+            // An unlock (`unlocked` true) or screen-off the Android connection service saw.
+            try? await store.recordPhoneUse(ts: int("ts", 0), unlocked: (args["unlocked"] as? NSNumber)?.boolValue ?? false)
+            return "{}"
         case "training.equipment":
             return CoreRead.json(CoreEquipment.read(usual: args["usual"] as? [String] ?? [],
                                                     profiles: args["profiles"] as? String, today: string("day")))

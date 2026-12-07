@@ -200,6 +200,8 @@ struct StrandiOSApp: App {
             await HevyAutoImportRunner.runIfDue(repo: model.repo)
         })
         HevyAutoImportBackgroundScheduler.schedule()
+        // Phone unlocks and locks, read by the sleep detector as wake.
+        PhoneUseRecorder.shared.start(repo: model.repo)
         let bridge = HealthKitBridge(
             repo: model.repo,
             appleDeviceId: model.appleDeviceId,

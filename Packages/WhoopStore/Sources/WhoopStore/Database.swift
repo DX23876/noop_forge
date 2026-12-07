@@ -2411,6 +2411,21 @@ extension WhoopStore {
             guard try !db.columns(in: "journalBehaviour").contains(where: { $0.name == "mergedInto" }) else { return }
             try db.execute(sql: "ALTER TABLE journalBehaviour ADD COLUMN mergedInto TEXT")
         }
+
+        // Built as v100 on its own branch while the journal branch took v100 too: both names stay, so a store
+        // that already ran either one is not asked to run it again.
+        // The phone's unlocks and locks (fork, 2026-12-07): a wearer using the phone is awake, which the strap
+        // cannot tell from lying still. Phone-side input of no strap, one new table, nothing existing touched.
+        // Analysis migration required: yes, carried by AI-40 (the sleep detector reads it as wake).
+        migrator.registerMigration("v100-phone-use-event") { db in
+            try db.execute(sql: """
+                CREATE TABLE phoneUseEvent (
+                  ts INTEGER NOT NULL,
+                  unlocked INTEGER NOT NULL,
+                  PRIMARY KEY (ts, unlocked)
+                )
+                """)
+        }
         return migrator
     }
 }
