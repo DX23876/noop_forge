@@ -57,7 +57,12 @@ Last updated: 2026-12-08
 - 2026-12-08: photographed on iOS (demo seed) and Android (emulator, empty store, German) side by side; the
   difference list (week strip, equal tiles, compact yes/no, weekday heads, muscle pictures, lever icons,
   plural line, figure turns to the back) fixed in one pass. Screens in the untracked `artifacts/planner-shots/`.
+- 2026-12-08: `Tools/local-tests.sh` was red on six StrandTests that main had left behind (score rename,
+  SpO2 caption, inbox only waiting spans, Momentum symbol). 1e7962c52 catches them up and fixes two real
+  readouts: the readiness word said "Sleep" (own key `readiness.rest` now, Android string too) and training
+  advice shared the running symbol with training suggestions.
 - Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
+- Checked: every other `String(localized: "Rest")` names the sleep score, where "Sleep" is meant.
 - Analysis migration required: no.
 
 ## Checked and not checked
