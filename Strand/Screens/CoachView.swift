@@ -1089,6 +1089,7 @@ struct CoachView: View {
     private func evidenceDetail(_ tool: CoachTool) -> some View {
         switch tool {
         case .dataCatalog:             Text("Which locally stored metrics and sources are available")
+        case .dataOverview:            Text("Which of your data the coach can see, and what it remembers")
         case .biometricSummary:        Text("Recovery, HRV, resting HR and sleep")
         case .recentWorkouts:          Text("Your last few sessions and their strain")
         case .strengthHistory:         Text("Your exercises, sets, weights, reps and strength trends")
@@ -1148,6 +1149,7 @@ struct CoachView: View {
         case .semanticMemory:      Text("Semantic memory (on device)")
         case .keywordMemory:       Text("Keyword memory fallback")
         case .longTermHistory:     Text("Long-term trend")
+        case .dataOverview:        Text("What the coach knows")
         }
     }
 

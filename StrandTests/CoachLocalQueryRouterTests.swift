@@ -1,4 +1,5 @@
 import XCTest
+import WhoopStore
 @testable import Strand
 
 @MainActor
@@ -123,5 +124,42 @@ final class CoachLocalQueryRouterTests: XCTestCase {
         )
         XCTAssertTrue(ordinary.contains(.myLogs))
         XCTAssertFalse(ordinary.contains(.sensitiveLogs))
+    }
+
+    // MARK: - get_data_overview
+
+    /// "What do you know about me?" opens the overview in the smallest preset, while the metric catalog stays
+    /// with the long-history grant and an ordinary or topic question opens neither.
+    func testWhatDoYouKnowAboutMeOpensTheOverviewInEssentials() {
+        let engine = AICoachEngine(repo: Repository(deviceId: "test-overview-policy-\(UUID().uuidString)"))
+        engine.toolConsent = ToolConsent(enabled: CoachDataAccessMode.essentials.purposes!)
+
+        let asked = engine.coachTools(for: "What do you know about me?")
+        XCTAssertTrue(asked.contains(.dataOverview))
+        XCTAssertFalse(asked.contains(.dataCatalog), "the catalog still needs the long-history grant")
+        XCTAssertTrue(engine.coachTools(for: "Was weißt du über mich?").contains(.dataOverview))
+        XCTAssertFalse(engine.coachTools(for: "Should I run today?").contains(.dataOverview))
+        XCTAssertFalse(engine.coachTools(for: "What do you know about HRV?").contains(.dataOverview))
+        XCTAssertEqual(CoachTool.dataOverview.purpose, .coreBiometrics)
+    }
+
+    /// The overview names a purpose that is off without counting anything in it, and carries memory text only
+    /// with the memory grant.
+    func testOverviewNamesWithheldPurposesAndKeepsMemoryBehindItsGrant() async throws {
+        let store = try await WhoopStore.inMemory()
+        let repo = Repository(deviceId: "test-overview-run-\(UUID().uuidString)")
+        repo.setStoreForTesting(store)
+        let engine = AICoachEngine(repo: repo)
+        engine.dataConsent = true
+        engine.toolConsent = ToolConsent(enabled: [.coreBiometrics])
+
+        let result = await engine.runCoachTool(CoachTool.dataOverview.rawValue, input: [:])
+        XCTAssertTrue(result.hasPrefix("WHAT I KNOW ABOUT THE USER"))
+        XCTAssertTrue(result.contains("  • Sleep: nothing stored yet"))
+        XCTAssertTrue(result.contains("NOT SHARED WITH ME"))
+        XCTAssertTrue(result.contains("  • Facts you asked it to remember"))
+        XCTAssertTrue(result.contains("  • Your food log"))
+        XCTAssertFalse(result.contains("MY SAVED MEMORY"))
+        XCTAssertFalse(result.contains("Food log:"), "a purpose that is off is named, never counted")
     }
 }

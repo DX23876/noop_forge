@@ -10,7 +10,7 @@ you need. This page is for when you want to know *why*, or you're about to touch
 ## Contents
 
 - [Why a fork, not a contribution upstream?](#why-a-fork-not-a-contribution-upstream)
-- [The coach's 40 tools](#the-coachs-40-tools)
+- [The coach's 41 tools](#the-coachs-41-tools)
 - [Token cost and prompt caching](#token-cost-and-prompt-caching)
 - [Under the hood: the architecture](#under-the-hood-the-architecture)
 - [Quickstart: the signing fine print](#quickstart-the-signing-fine-print)
@@ -60,7 +60,7 @@ coach engine. It needs to iterate quickly, for one person. So rather than push u
   one coach file ever needed a manual merge. The additive-files design is *why* that was painless; see
   [Relationship to upstream today](#relationship-to-upstream-today) for where things stand now.
 
-## The coach's 40 tools
+## The coach's 41 tools
 
 The README covers the idea (the coach fetches its own data instead of being handed a fixed
 summary). `get_readiness`, `get_charge_drivers` and `get_training_load` read from the **exact same
@@ -78,7 +78,7 @@ already see there.
 | 📅 Long range | `get_range_report`, `get_metric_history`, `get_data_catalog` |
 | 🔍 Patterns | `get_personal_patterns` |
 | 📓 Logs | `get_my_logs`, `get_sensitive_logs` |
-| 🧠 Memory | `remember_fact`, `update_fact`, `forget_fact`, `search_past_conversations` |
+| 🧠 Memory | `remember_fact`, `update_fact`, `forget_fact`, `search_past_conversations`, `get_data_overview` (what it can see and remembers) |
 | 📝 Propose | `propose_plan`, `propose_goal_setup`, `propose_diet_change` |
 | 🏋️ Hevy | `find_hevy_exercises`, `get_hevy_routines`, `propose_hevy_routine`, `propose_hevy_workout` |
 | ☕ Log for you | `log_caffeine`, `log_journal`, `log_lab_marker`, `log_weight` |
