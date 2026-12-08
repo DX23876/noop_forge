@@ -71,6 +71,14 @@ class HrFingerprintTest {
                 "ppgHrSample", "respSample", "gravitySample", "sleepStateSample",
                 "event", "spo2Sample", "skinTempSample", "stepSample",
             ).forEach { table -> sql.execute("CREATE TABLE $table(value INTEGER)") }
+            // The core keeps each stream's frontier with an insert trigger (`CompactSampleLayout`).
+            listOf("rrInterval", "gravitySample").forEach { table ->
+                sql.execute("INSERT INTO rawStreamCounter(tableName, inserted) VALUES ('$table', 0)")
+                sql.execute(
+                    "CREATE TRIGGER rawStreamCounter_$table AFTER INSERT ON $table BEGIN " +
+                        "UPDATE rawStreamCounter SET inserted = inserted + 1 WHERE tableName = '$table'; END",
+                )
+            }
         }
     }
 

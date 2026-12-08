@@ -47,11 +47,13 @@ public struct WhoopRowFold {
     }
 
     /// Every table with a `deviceId` column, read from the schema rather than a list, so a table added by
-    /// a later migration (or one present in a build from another branch) is never left behind.
+    /// a later migration (or one present in a build from another branch) is never left behind. The push's
+    /// bucket log is bookkeeping, not data: the move trigger on each stream raises the canonical device's
+    /// buckets as its rows arrive, and the source's leftover buckets point at no rows.
     static func deviceTables(in db: Database) throws -> [String] {
         let tables = try String.fetchAll(db, sql: """
             SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
-            AND name NOT IN ('pairedDevice', 'device', 'grdb_migrations')
+            AND name NOT IN ('pairedDevice', 'device', 'grdb_migrations', '\(CompactSampleLayout.bucketTable)')
             """)
         return try tables.filter { table in
             try db.columns(in: table).contains { $0.name == "deviceId" }

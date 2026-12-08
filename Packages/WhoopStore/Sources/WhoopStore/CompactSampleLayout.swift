@@ -12,10 +12,13 @@ import GRDB
 /// exactly as before (same key, same conflict target) and a range read over `(deviceId, ts)` is one
 /// B-tree walk instead of an index walk plus a table lookup per row.
 ///
-/// Only the tables listed here are converted. `hrSample`, `rrInterval`, `gravitySample`,
-/// `skinTempSample`, `respSample`, `spo2Sample`, `event` and `battery` stay rowid tables on purpose:
-/// Android's self-hosted push (#1314) pages them by `rowid` and sends that rowid to the receiver as its
-/// cursor, and a `WITHOUT ROWID` table has no rowid. Converting them is a push protocol change first.
+/// Part one (v100 to v103) converted the four streams no reader addressed by rowid. Part two (v104 to
+/// v111) converts the eight the self-hosted push (#1314) used to page by `rowid`: `spo2Sample`,
+/// `respSample`, `battery`, `event`, `hrSample`, `skinTempSample`, `gravitySample` and `rrInterval`. Their
+/// key starts `(deviceId, ts)` but may be wider (`rrInterval` adds `rrMs, seq`, `event` adds `kind`); the
+/// layout keeps whatever key the table has. The push now pages them through `RawPushCursor`, which needs
+/// no rowid: `rawStreamBucket` (below) records which 4096-second stretch of which stream received rows
+/// since the push last looked.
 ///
 /// What a rowid used to answer for the converted tables — "were rows inserted since I last looked"
 /// (`analysisFingerprint`) and "about how many rows" (`storageRowEstimates`) — is answered by
@@ -29,13 +32,32 @@ import GRDB
 enum CompactSampleLayout {
     /// The converted tables, in the order their migrations run: smallest first, so the pages each one
     /// frees are there for the next one to reuse and the file grows by as little as possible.
-    static let tables = ["ppgHrSample", "v18AuxSample", "sleepStateSample", "stepSample"]
+    static let tables = ["ppgHrSample", "v18AuxSample", "sleepStateSample", "stepSample",
+                         "spo2Sample", "respSample", "battery", "event",
+                         "hrSample", "skinTempSample", "gravitySample", "rrInterval"]
+
+    /// The streams the self-hosted push pages (`RawPushCursor`), which keep a bucket log beside the counter.
+    static let pushedTables: Set<String> = ["spo2Sample", "respSample", "battery", "event",
+                                            "hrSample", "skinTempSample", "gravitySample", "rrInterval"]
 
     /// The insert counter table. Its own `WITHOUT ROWID` so it is one tiny B-tree.
     static let counterTable = "rawStreamCounter"
 
     /// Name of the counting trigger on `table`.
     static func triggerName(_ table: String) -> String { "\(counterTable)_\(table)" }
+
+    /// The insert log of the pushed streams: one row per `(tableName, deviceId, bucket)`, where `bucket` is
+    /// `ts >> bucketShift` (4096-second stretches, floor division also for a negative clock), holding
+    /// `seq`, the counter value of the latest row inserted into (or moved into) that stretch. The counter
+    /// continues the old rowid numbering, so "rows inserted after rowid R" becomes "buckets with seq > R".
+    /// About 2,000 rows a year per stream on a per-second strap: a few hundred kilobytes, against the
+    /// hundreds of megabytes the rowid and its autoindex took.
+    static let bucketTable = "rawStreamBucket"
+    static let bucketShift = 12
+
+    /// Name of the trigger that raises the bucket of a row moved to another device or timestamp (the
+    /// one-WHOOP fold moves rows by `UPDATE`, which fires no insert trigger).
+    static func moveTriggerName(_ table: String) -> String { "\(bucketTable)_\(table)_moved" }
 
     /// SQL for the monotonic insert frontier of `table`: the counter for a converted table, the highest
     /// rowid for any other. The one place both `analysisFingerprint` and the storage estimates read it.
@@ -91,12 +113,75 @@ enum CompactSampleLayout {
             try db.execute(sql: "INSERT INTO \(counterTable) (tableName, inserted) VALUES (?, ?)",
                            arguments: [table, frontier])
         }
+        let pushed = pushedTables.contains(table)
+        if pushed {
+            try installBucketLog(db)
+            if !seeded { try seedBuckets(db, table: table) }
+        }
+        // A pushed stream's trigger also raises the bucket the row landed in, with the counter value it
+        // just reached. One trigger with both statements, so their order is fixed.
+        let raiseBucket = pushed ? """
+              INSERT INTO \(bucketTable) (tableName, deviceId, bucket, seq)
+              VALUES ('\(table)', NEW.deviceId, NEW.ts >> \(bucketShift),
+                      (SELECT inserted FROM \(counterTable) WHERE tableName = '\(table)'))
+              ON CONFLICT (tableName, deviceId, bucket) DO UPDATE SET seq = excluded.seq;
+            """ : ""
         try db.execute(sql: """
             CREATE TRIGGER IF NOT EXISTS \(triggerName(table)) AFTER INSERT ON \(table)
             BEGIN
               UPDATE \(counterTable) SET inserted = inserted + 1 WHERE tableName = '\(table)';
+            \(raiseBucket)
             END
             """)
+        if pushed {
+            // A moved row counts as a change (the counter moves, so the fingerprint does too, as the fold
+            // marks the analysis changed anyway) and raises its new bucket, so the push sends it under its
+            // new device instead of leaving it behind a bucket it has already passed.
+            try db.execute(sql: """
+                CREATE TRIGGER IF NOT EXISTS \(moveTriggerName(table)) AFTER UPDATE OF deviceId, ts ON \(table)
+                BEGIN
+                  UPDATE \(counterTable) SET inserted = inserted + 1 WHERE tableName = '\(table)';
+                \(raiseBucket)
+                END
+                """)
+        }
+    }
+
+    static func installBucketLog(_ db: Database) throws {
+        try db.execute(sql: """
+            CREATE TABLE IF NOT EXISTS \(bucketTable) (
+              tableName TEXT NOT NULL,
+              deviceId TEXT NOT NULL,
+              bucket INTEGER NOT NULL,
+              seq INTEGER NOT NULL,
+              PRIMARY KEY (tableName, deviceId, bucket)
+            ) WITHOUT ROWID
+            """)
+    }
+
+    /// Fills the bucket log of `table` from the rows already stored: each bucket gets the highest rowid
+    /// in it, the insert position the push's rowid cursor compared against. Walks one bucket at a time
+    /// through the `(deviceId, ts)` key, a covering range per bucket (the key index carries the rowid),
+    /// instead of a GROUP BY that would sort every row of a ten-million-row stream in a temporary B-tree.
+    /// A table already without rowid (only possible on a store converted by hand) gets the counter.
+    static func seedBuckets(_ db: Database, table: String) throws {
+        let position = try isWithoutRowid(db, table: table)
+            ? "(SELECT inserted FROM \(counterTable) WHERE tableName = '\(table)')"
+            : "MAX(rowid)"
+        let devices = try String.fetchAll(db, sql: "SELECT DISTINCT deviceId FROM \(table)")
+        for device in devices {
+            var next = try Int64.fetchOne(db, sql: "SELECT MIN(ts) FROM \(table) WHERE deviceId = ?", arguments: [device])
+            while let ts = next {
+                let bucket = ts >> Int64(bucketShift)
+                let end = (bucket + 1) << Int64(bucketShift)
+                try db.execute(sql: """
+                    INSERT INTO \(bucketTable) (tableName, deviceId, bucket, seq)
+                    SELECT ?, ?, ?, \(position) FROM \(table) WHERE deviceId = ? AND ts >= ? AND ts < ?
+                    """, arguments: [table, device, bucket, device, bucket << Int64(bucketShift), end])
+                next = try Int64.fetchOne(db, sql: "SELECT MIN(ts) FROM \(table) WHERE deviceId = ? AND ts >= ?",
+                                          arguments: [device, end])
+            }
+        }
     }
 
     /// Bytes the conversion of `table` may need beyond the file as it is: the new copy in the WAL until the
@@ -128,7 +213,7 @@ enum CompactSampleLayout {
 
     /// Converts every listed table still in the old layout, one transaction each, when there is room. Run
     /// after the migrator on each open (`StoreOpenGate`): it finishes what a migration deferred for want of
-    /// space. On a store that is already compact it reads four `sqlite_master` rows and writes nothing.
+    /// space. On a store that is already compact it reads one `sqlite_master` row per table and writes nothing.
     /// Returns the tables it converted.
     @discardableResult
     static func compactRemaining(_ writer: some DatabaseWriter,
@@ -154,10 +239,11 @@ enum CompactSampleLayout {
     /// Copies `table` into a `WITHOUT ROWID` twin with the same columns (names, declared types, NOT NULL,
     /// defaults, read from the live schema so a column added by any migration comes along) and the same
     /// PRIMARY KEY, then swaps it in. Rows are copied in key order, which packs the new B-tree's pages.
-    /// A table whose key is not `(deviceId, ts)` is left alone: the layout is only proven for that shape.
+    /// A table whose key does not start `(deviceId, ts)` is left alone: the layout is only proven for that
+    /// shape (the fold and the push page through it by those two columns).
     static func rebuildWithoutRowid(_ db: Database, table: String) throws {
         let key = try db.primaryKey(table).columns
-        guard key == ["deviceId", "ts"] else { return }
+        guard key.count >= 2, Array(key.prefix(2)) == ["deviceId", "ts"] else { return }
         let columns = try Row.fetchAll(db, sql: "SELECT name, type, \"notnull\" AS required, dflt_value AS dflt FROM pragma_table_info(?) ORDER BY cid",
                                        arguments: [table])
         guard !columns.isEmpty else { return }
@@ -170,6 +256,7 @@ enum CompactSampleLayout {
             return definition
         }
         let names = columns.map { "\"\($0["name"] as String)\"" }.joined(separator: ", ")
+        let keyList = key.map { "\"\($0)\"" }.joined(separator: ", ")
         // Explicit indexes and triggers die with the old table; keep their DDL to recreate them.
         let dependents = try String.fetchAll(db, sql: """
             SELECT sql FROM sqlite_master
@@ -179,9 +266,9 @@ enum CompactSampleLayout {
         let staging = "\(table)_compact"
         try db.execute(sql: "DROP TABLE IF EXISTS \(staging)")
         try db.execute(sql: """
-            CREATE TABLE \(staging) (\(definitions.joined(separator: ", ")), PRIMARY KEY ("deviceId", "ts")) WITHOUT ROWID
+            CREATE TABLE \(staging) (\(definitions.joined(separator: ", ")), PRIMARY KEY (\(keyList))) WITHOUT ROWID
             """)
-        try db.execute(sql: "INSERT INTO \(staging) (\(names)) SELECT \(names) FROM \(table) ORDER BY \"deviceId\", \"ts\"")
+        try db.execute(sql: "INSERT INTO \(staging) (\(names)) SELECT \(names) FROM \(table) ORDER BY \(keyList)")
         try db.execute(sql: "DROP TABLE \(table)")
         try db.execute(sql: "ALTER TABLE \(staging) RENAME TO \(table)")
         for sql in dependents { try db.execute(sql: sql) }
