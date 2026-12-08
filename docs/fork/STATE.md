@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Release
 
@@ -47,6 +47,17 @@ Last updated: 2026-12-07
 - Not merged on purpose: `feature/training-load-instruments` (colours rejected). Worktrees `core-fix-a`, `-b`,
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
+
+## Stress v2 (proposal, not part of 13.1)
+
+- [`STRESS_PLAN.md`](STRESS_PLAN.md) (German): findings on today's stress (day-relative default reads 57 % of
+  waking hours high, motion gate misses slow walking, eleven double readouts, Android dashboards show Effort as
+  Stress), the evidence, a 5-minute core scorer with recovery states, the page design and packages P0 to P4.
+  Mockup: [`design/mockup-stress.html`](design/mockup-stress.html).
+- [`Tools/StressBench`](../../Tools/StressBench/README.md) measures today's scorer and the candidate on two PhysioNet
+  datasets (data git-ignored, `fetch.sh`). Nothing in the app or the core changed.
+- Branch `claude/practical-allen-32lq19`. Waits on the owner's decisions D1 to D7 (plan §8); P0 needs none of
+  them and no recipe bump.
 
 ## Checked and not checked
 
