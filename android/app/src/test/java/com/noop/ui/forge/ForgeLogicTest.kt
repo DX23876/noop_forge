@@ -2,12 +2,10 @@ package com.noop.ui.forge
 
 import com.noop.core.CoreRead
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
 
 class ForgeLogicTest {
     @Test fun theSceneSlotsMatchTheSwiftTable() {
@@ -44,21 +42,6 @@ class ForgeLogicTest {
     @Test fun aNightWithoutStagesIsAsleepThroughout() {
         val s = SleepSummary.of(CoreRead.Night(0, 3600, null, null, null, false, emptyList()))
         assertEquals(60, s.asleepMin)
-    }
-
-    @Test fun aTrendComparesTheWindowWithTheOneBefore() {
-        val today = LocalDate.parse("2026-10-14")
-        val points = (0 until 14).map { CoreRead.Point(today.minusDays(it.toLong()).toString(), if (it < 7) 60.0 else 50.0) }
-        val t = TrendStats.of(points, 7, today)
-        assertEquals(7, t.current.size)
-        assertEquals(60.0, t.average!!, 0.0)
-        assertEquals(50.0, t.previousAverage!!, 0.0)
-        assertEquals(20, t.change)
-    }
-
-    @Test fun aTrendWithoutAnEarlierWindowHasNoChange() {
-        val today = LocalDate.parse("2026-10-14")
-        assertNull(TrendStats.of(listOf(CoreRead.Point("2026-10-14", 5.0)), 7, today).change)
     }
 
     @Test fun theSleepWordBandsSplitWhereTheSwiftOnesDo() {

@@ -124,20 +124,26 @@ public enum WhatChanged {
     /// One measure's move over `span` days against the span before, or nil when either half is too thin.
     public static func row(_ measure: Measure, series: [(day: String, value: Double)], span: Int,
                            today: String) -> Row? {
-        guard span > 0, let cutKey = dayKey(today, minus: span),
-              let startKey = dayKey(today, minus: 2 * span) else { return nil }
-        // Through `TrendWindow`, so this verdict and the chip beside the measure's own chart cannot answer
-        // the same question differently. It owns the split and the coverage rule.
-        guard let moved = TrendWindow.change(of: series.map { (key: $0.day, value: $0.value) },
-                                             after: startKey, cut: cutKey,
-                                             minimumReadings: TrendWindow.minimumReadings(forSpan: span)),
-              let change = moved.relative
+        guard let moved = change(series: series, span: span, today: today), let share = moved.relative,
+              let cutKey = dayKey(today, minus: span), let startKey = dayKey(today, minus: 2 * span)
         else { return nil }
         let ordered = series.filter { $0.day > startKey }.sorted { $0.day < $1.day }
         let split = ordered.firstIndex { $0.day > cutKey } ?? ordered.count
         return Row(key: measure.key, source: measure.source, values: ordered.map(\.value), split: split,
-                   beforeMean: moved.beforeMean, nowMean: moved.nowMean, change: change,
-                   verdict: verdict(change: change, higherIsBetter: measure.higherIsBetter))
+                   beforeMean: moved.beforeMean, nowMean: moved.nowMean, change: share,
+                   verdict: verdict(change: share, higherIsBetter: measure.higherIsBetter))
+    }
+
+    /// A measure over the `span` days ending on `today` against the `span` days before them, or nil when either is
+    /// too thin. The summary's rows read it, and so does every other place that says how a measure moved over a span
+    /// (Android's trend tiles through the core), so none of them can split or gate the days differently.
+    public static func change(series: [(day: String, value: Double)], span: Int, today: String) -> TrendWindowChange? {
+        guard span > 0, let cutKey = dayKey(today, minus: span),
+              let startKey = dayKey(today, minus: 2 * span) else { return nil }
+        // Through `TrendWindow`, so this verdict and the chip beside the measure's own chart cannot answer
+        // the same question differently. It owns the split and the coverage rule.
+        return TrendWindow.change(of: series.map { (key: $0.day, value: $0.value) }, after: startKey, cut: cutKey,
+                                  minimumReadings: TrendWindow.minimumReadings(forSpan: span))
     }
 
     /// Steady inside the deadband, otherwise better or worse by the measure's good direction.
