@@ -5514,5 +5514,8 @@
   "Only when asked": "Только по запросу",
   "Commander persona, short replies, only important nudges": "Командир, короткие ответы, только важные напоминания",
   "Friend persona, longer explanations, celebrates small wins too": "Друг, подробные объяснения, отмечает и маленькие успехи",
-  "Guardian persona, never messages first": "Хранитель, никогда не пишет первым"
+  "Guardian persona, never messages first": "Хранитель, никогда не пишет первым",
+  "Your plan, %lld waiting": "Твой план, ждёт: %lld",
+  "More, something is waiting for your decision": "Ещё, кое-что ждёт твоего решения",
+  "Add a photo or open a shortcut": "Добавить фото или открыть быструю команду"
 }

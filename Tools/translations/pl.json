@@ -6754,5 +6754,8 @@
   "Only when asked": "Tylko na pytanie",
   "Commander persona, short replies, only important nudges": "Dowódca, krótkie odpowiedzi, tylko ważne przypomnienia",
   "Friend persona, longer explanations, celebrates small wins too": "Przyjaciel, dłuższe wyjaśnienia, świętuje też małe sukcesy",
-  "Guardian persona, never messages first": "Opiekun, nigdy nie pisze pierwszy"
+  "Guardian persona, never messages first": "Opiekun, nigdy nie pisze pierwszy",
+  "Your plan, %lld waiting": "Twój plan, oczekuje: %lld",
+  "More, something is waiting for your decision": "Więcej, coś czeka na twoją decyzję",
+  "Add a photo or open a shortcut": "Dodaj zdjęcie lub otwórz skrót"
 }

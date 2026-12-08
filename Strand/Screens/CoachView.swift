@@ -23,6 +23,9 @@ struct CoachView: View {
     /// Injected at the app root (`StrandApp`/`StrandiOSApp`) — resolves from the environment wherever
     /// this view is actually presented, since Coach is always reached from within that root's hierarchy.
     @EnvironmentObject var navRouter: NavRouter
+    /// Set when the chat is presented over a page: the header then leads with a round close button
+    /// instead of a navigation bar above it.
+    var onClose: (() -> Void)? = nil
 
     /// Draft text in the composer (the question being typed).
     @State private var draft: String = ""
@@ -78,7 +81,7 @@ struct CoachView: View {
     /// The coach's avatar diameter beside its bubbles and in the typing indicator (#R-bigger-avatar) — one
     /// named constant instead of a magic number repeated at every call site, since the gutter spacer
     /// (`assistantGutter`) and the evidence/actionRow indent below a reply both have to match it exactly.
-    private static let assistantAvatarSize: CGFloat = 40
+    private static let assistantAvatarSize: CGFloat = 26
     /// The coach's avatar diameter in the chat header. Conversation-scale, beside the title: the previous
     /// 64pt centred portrait cost roughly 90pt of transcript before the first message could show.
     private static let headerAvatarSize: CGFloat = 34
@@ -496,103 +499,85 @@ struct CoachView: View {
         }
     }
 
-    /// One compact glass row instead of a button bar stacked over a 64pt centred avatar. The old header
-    /// spent ~90pt of a phone screen before the first message; the coach still has a face here, just at
-    /// conversation scale. Five icons plus a title don't fit a 375pt row, so only the two LIVE controls
-    /// (the plan book with its pending dot, and New chat) stay inline — history, goal and settings move
-    /// into the overflow menu, which is where iOS users look for them anyway.
+    /// The header as a modern chat shows it: no box around it. The small portrait and title sit on the
+    /// backdrop, and two round glass buttons carry the live controls: a new chat and everything else. The
+    /// plan book, search, history, goal and settings live in the menu; the menu wears the dot when the
+    /// plan book or a goal draft waits for an answer. Presented over a page, a round close button leads.
     private var header: some View {
         HStack(spacing: 10) {
+            if let onClose {
+                headerCircle("xmark", label: Text("Close")) { onClose() }
+            }
             Button { activeSheet = .settings } label: {
-                CoachAvatarView(size: Self.headerAvatarSize)
-                    // Presence while a reply is being written: the avatar breathes instead of the header
-                    // growing a "Thinking…" line that shifts the whole transcript down. Reduce Motion holds
-                    // it still — this is self-starting, repeating movement.
-                    .scaleEffect(breathing && !motion.poseStill(reduceMotion) ? 1.06 : 1)
-                    .animation(motion.poseStill(reduceMotion) ? nil
-                               : .easeInOut(duration: 1.1).repeatForever(autoreverses: true),
-                               value: breathing)
+                HStack(spacing: 9) {
+                    CoachAvatarView(size: Self.headerAvatarSize)
+                        // Presence while a reply is being written: the avatar breathes. Reduce Motion
+                        // holds it still, since this is self-starting, repeating movement.
+                        .scaleEffect(breathing && !motion.poseStill(reduceMotion) ? 1.06 : 1)
+                        .animation(motion.poseStill(reduceMotion) ? nil
+                                   : .easeInOut(duration: 1.1).repeatForever(autoreverses: true),
+                                   value: breathing)
+                        .opacity(headerShowsPortrait ? 1 : 0)
+                        .frame(width: headerShowsPortrait ? Self.headerAvatarSize : 0)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(headerTitle)
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        // Under an untitled chat the title already is the coach's name; say what they
+                        // are instead of repeating it. "Thinking…" swaps in, the height never changes.
+                        Text(coach.sending ? String(localized: "Thinking…")
+                             : isPrivateChat ? String(localized: "Private chat")
+                             : headerTitle == identityStore.identity.name ? String(localized: "Your coach")
+                             : identityStore.identity.name)
+                            .font(StrandFont.caption)
+                            .foregroundStyle(coach.sending ? StrandPalette.accent : StrandPalette.textTertiary)
+                            .lineLimit(1)
+                            .contentTransition(.opacity)
+                    }
+                    .opacity(headerShowsPortrait ? 1 : 0)
+                }
+                .animation(.easeOut(duration: 0.2), value: headerShowsPortrait)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Coach settings")
-            .opacity(headerShowsPortrait ? 1 : 0)
-            .animation(.easeOut(duration: 0.2), value: headerShowsPortrait)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(headerTitle)
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                // Fixed-height subtitle slot: "Thinking…" swaps in for the persona line rather than
-                // appearing, so the header never changes height mid-reply.
-                // Under an untitled chat the title already is the coach's name; say what they are instead
-                // of repeating it.
-                Text(coach.sending ? String(localized: "Thinking…")
-                     : isPrivateChat ? String(localized: "Private chat")
-                     : headerTitle == identityStore.identity.name ? String(localized: "Your coach")
-                     : identityStore.identity.name)
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(coach.sending ? StrandPalette.accent : StrandPalette.textTertiary)
-                    .lineLimit(1)
-                    .contentTransition(.opacity)
-            }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(coach.activeConversation?.title.isEmpty == false
                                  ? Self.shownTitle(coach.activeConversation!.title)
                                  : String(localized: "\(identityStore.identity.name), your coach"))
+            .accessibilityHint(Text("Coach settings"))
 
-            // The plan book. The dot means something is waiting for YOUR answer — the coach can propose,
-            // but only you can turn a suggestion into a plan.
-            Button { activeSheet = .plan } label: {
-                Image(systemName: "calendar")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(planStore.pending.isEmpty
-                                     ? StrandPalette.textSecondary : StrandPalette.accent)
-                    .overlay(alignment: .topTrailing) {
-                        if !planStore.pending.isEmpty {
-                            Circle().fill(StrandPalette.accent)
-                                .frame(width: 6, height: 6)
-                                .offset(x: 3, y: -2)
-                        }
-                    }
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(planStore.pending.isEmpty
-                                ? "Your plan"
-                                : "Your plan, \(planStore.pending.count) waiting for your decision")
-
-            Button { coach.newConversation() } label: {
-                Image(systemName: "square.and.pencil")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(appleHealthColors
-                                     ? CoachIconColors.color(for: "chat.header.newChat")
-                                     : StrandPalette.textSecondary)
-            }
-            .buttonStyle(.plain)
-            .disabled(coach.sending || coach.messages.isEmpty)
-            .accessibilityLabel("New chat")
-
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) {
-                    searching.toggle()
-                    if !searching { searchText = "" }
-                }
-            } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(searching ? StrandPalette.accent : StrandPalette.textSecondary)
-            }
-            .buttonStyle(.plain)
-            .disabled(coach.messages.isEmpty)
-            .accessibilityLabel("Search in this chat")
+            headerCircle("square.and.pencil", label: Text("New chat")) { coach.newConversation() }
+                .disabled(coach.sending || coach.messages.isEmpty)
+                .opacity(coach.sending || coach.messages.isEmpty ? 0.45 : 1)
 
             Menu {
                 chatMenuSection
-                if !goalSetupStore.pending.isEmpty {
-                    Button { activeSheet = .goalSetup } label: {
-                        Label("Review goal & routines", systemImage: "target")
+                Section {
+                    // The plan book. The dot on the menu means something is waiting for YOUR answer: the
+                    // coach can propose, but only you can turn a suggestion into a plan.
+                    Button { activeSheet = .plan } label: {
+                        if planStore.pending.isEmpty {
+                            Label("Your plan", systemImage: "calendar")
+                        } else {
+                            Label("Your plan, \(planStore.pending.count) waiting", systemImage: "calendar.badge.exclamationmark")
+                        }
+                    }
+                    if !goalSetupStore.pending.isEmpty {
+                        Button { activeSheet = .goalSetup } label: {
+                            Label("Review goal & routines", systemImage: "target")
+                        }
+                    }
+                    if !coach.messages.isEmpty {
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                searching.toggle()
+                                if !searching { searchText = "" }
+                            }
+                        } label: {
+                            Label("Search in this chat", systemImage: "magnifyingglass")
+                        }
                     }
                 }
                 Button { activeSheet = .history } label: {
@@ -605,37 +590,42 @@ struct CoachView: View {
                     Label("Coach settings", systemImage: "gearshape")
                 }
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(!goalSetupStore.pending.isEmpty
-                                     ? StrandPalette.accent
-                                     : (appleHealthColors
-                                        ? CoachIconColors.color(for: "chat.header.menu")
-                                        : StrandPalette.textSecondary))
+                headerCircleLabel("ellipsis")
                     .overlay(alignment: .topTrailing) {
-                        if !goalSetupStore.pending.isEmpty {
+                        if !planStore.pending.isEmpty || !goalSetupStore.pending.isEmpty {
                             Circle().fill(StrandPalette.accent)
-                                .frame(width: 6, height: 6)
-                                .offset(x: 3, y: -2)
+                                .frame(width: 8, height: 8)
+                                .offset(x: -2, y: 2)
                         }
                     }
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .accessibilityLabel(goalSetupStore.pending.isEmpty
-                                ? "More"
-                                : "More, \(goalSetupStore.pending.count) goal draft waiting for review")
+            .accessibilityLabel(planStore.pending.isEmpty && goalSetupStore.pending.isEmpty
+                                ? "More" : "More, something is waiting for your decision")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .liquidGlass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
-        .padding(.horizontal, 12)
-        .padding(.top, 6)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 16)
+        // Presented as a sheet, the grabber sits above the header; leave it room.
+        .padding(.top, onClose == nil ? 6 : 16)
+        .padding(.bottom, 4)
         // Drive the breathing avatar off the send state, once per state change (not per token).
         .onChangeCompat(of: coach.sending) { sending in breathing = sending }
+    }
+
+    /// A round glass button in the header.
+    private func headerCircle(_ symbol: String, label: Text, action: @escaping () -> Void) -> some View {
+        Button(action: action) { headerCircleLabel(symbol) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+
+    private func headerCircleLabel(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundStyle(StrandPalette.textPrimary)
+            .frame(width: 40, height: 40)
+            .liquidGlass(in: Circle(), interactive: true)
+            .contentShape(Circle())
     }
 
     // MARK: - Chat body (connected)
@@ -738,8 +728,7 @@ struct CoachView: View {
                             .font(StrandFont.headline)
                             .foregroundStyle(StrandPalette.textPrimary)
                             .frame(width: 40, height: 40)
-                            .liquidGlass(in: Circle())
-                            .overlay(Circle().strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                            .liquidGlass(in: Circle(), interactive: true)
                     }
                     .buttonStyle(.plain)
                     .padding(.trailing, 18)
@@ -811,9 +800,10 @@ struct CoachView: View {
         if NoopVisualStyle.skin == .forge && !isPrivateChat {
             Button { activeSheet = .history } label: {
                 Label("Earlier conversations", systemImage: "clock.arrow.circlepath")
-                    .font(StrandFont.subhead.weight(.semibold))
+                    .font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
             .padding(.bottom, 6)
         }
@@ -821,27 +811,26 @@ struct CoachView: View {
 
     /// Give a new chat a topic before the first question; tapping the chosen one again clears it.
     private var topicChips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(CoachChatTopic.allCases) { topic in
-                    let chosen = coach.activeConversation?.topic == topic
-                    Button { coach.setTopic(chosen ? nil : topic) } label: {
-                        Label(LocalizedStringKey(topic.label), systemImage: topic.symbol)
-                            .font(StrandFont.footnote.weight(.semibold))
-                            .foregroundStyle(chosen ? StrandPalette.goldDeepText : StrandPalette.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(chosen ? AnyShapeStyle(StrandPalette.accent)
-                                               : AnyShapeStyle(StrandPalette.surfaceInset),
-                                        in: Capsule(style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
+        FlowLayout(spacing: 8) {
+            ForEach(CoachChatTopic.allCases) { topic in
+                let chosen = coach.activeConversation?.topic == topic
+                Button { coach.setTopic(chosen ? nil : topic) } label: {
+                    Label(LocalizedStringKey(topic.label), systemImage: topic.symbol)
+                        .font(StrandFont.footnote.weight(.semibold))
+                        .foregroundStyle(chosen ? StrandPalette.goldDeepText : StrandPalette.textSecondary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .padding(.vertical, 1)
+                        .background(chosen ? AnyShapeStyle(StrandPalette.accent)
+                                           : AnyShapeStyle(.clear),
+                                    in: Capsule(style: .continuous))
+                        .liquidGlass(in: Capsule(style: .continuous))
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
             }
-            .padding(.horizontal, 2)
         }
-        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity)
     }
 
     /// The question under the portrait of an empty chat, by time of day.
@@ -921,14 +910,20 @@ struct CoachView: View {
         return (cur == .assistant && prev == .assistant) ? Self.continuationGap : Self.groupGap
     }
 
-    /// The leading avatar (or an equal-width empty gutter for continuation turns), so coach bubbles line up
-    /// under one avatar the way a messenger thread does (#R10). Sized to sit beside the bubble's first line.
+    /// The small portrait and the coach's name over the first reply of a run, the way a modern assistant
+    /// chat marks who speaks. The reply itself then takes the full width instead of losing a gutter to a
+    /// portrait beside every line.
     @ViewBuilder
-    private func assistantGutter(groupStart: Bool) -> some View {
+    private func assistantByline(groupStart: Bool) -> some View {
         if groupStart {
-            CoachAvatarView(size: Self.assistantAvatarSize)
-        } else {
-            Color.clear.frame(width: Self.assistantAvatarSize, height: 1)
+            HStack(spacing: 8) {
+                CoachAvatarView(size: Self.assistantAvatarSize)
+                Text(identityStore.identity.name)
+                    .font(StrandFont.subhead.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textPrimary)
+            }
+            .padding(.bottom, 6)
+            .accessibilityHidden(true)
         }
     }
 
@@ -957,10 +952,10 @@ struct CoachView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    // A calm tint rather than a slab of accent: the question is half of the turn, not the
-                    // loudest thing on the screen. The tail-side corner still says who spoke.
-                    .background(StrandPalette.accent.opacity(0.14), in: CoachBubbleShape(side: .user))
-                    .overlay(CoachBubbleShape(side: .user).stroke(StrandPalette.accent.opacity(0.18), lineWidth: 1))
+                    // A calm, even tint with no rim and no tail: the side it sits on already says who
+                    // spoke, and the question is half of the turn, not the loudest thing on the screen.
+                    .background(StrandPalette.accent.opacity(0.16),
+                                in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     if let quote = Self.quotedPassage(in: message.text) {
                         Label(quote, systemImage: "text.quote")
                             .font(StrandFont.caption)
@@ -997,36 +992,30 @@ struct CoachView: View {
             // other assistant message renders its Markdown reply. An empty assistant message with no chart
             // is a stale chart host from before persistence — skip it rather than show a blank bubble.
             if let chart = coach.chartsByMessage[message.id] {
-                HStack(alignment: .top, spacing: 8) {
-                    assistantGutter(groupStart: groupStart)
+                VStack(alignment: .leading, spacing: 0) {
+                    assistantByline(groupStart: groupStart)
                     CoachChartBubble(artifact: chart)
-                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else if let card = coach.cardsByMessage[message.id] {
                 // A card hosts on its own empty assistant message, exactly like a chart, so it sits
                 // UNDER the reply it belongs to rather than interrupting it. Held to the reading width
                 // so a card and the paragraph above it share one left edge.
-                HStack(alignment: .top, spacing: 8) {
-                    assistantGutter(groupStart: groupStart)
+                VStack(alignment: .leading, spacing: 0) {
+                    assistantByline(groupStart: groupStart)
                     CoachCardBubble(artifact: card)
                         .frame(maxWidth: Self.readingWidth, alignment: .leading)
-                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else if !message.text.isEmpty {
                 // The coach's "Show me" marker (`HelpCatalog`) never shows as text; it becomes a button below.
                 let shown = HelpCatalog.split(message.text)
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .top, spacing: 10) {
-                        assistantGutter(groupStart: groupStart)
-                        VStack(alignment: .leading, spacing: 2) {
-                        // The coach's name opens a run of replies, beside the portrait, the way a
-                        // conversation with a person reads.
-                        if groupStart {
-                            Text(identityStore.identity.name)
-                                .font(StrandFont.footnote.weight(.semibold))
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .padding(.top, 2)
-                        }
+                    HStack(alignment: .top, spacing: 0) {
+                        VStack(alignment: .leading, spacing: 0) {
+                        // The coach's portrait and name open a run of replies, the way a conversation
+                        // with a person reads.
+                        assistantByline(groupStart: groupStart)
                         Group {
                             // While the reply is still arriving it renders as plain `Text` so the
                             // word-by-word settle can run (a TextRenderer can't attach to MarkdownUI).
@@ -1088,7 +1077,7 @@ struct CoachView: View {
                                 .font(StrandFont.footnote.weight(.semibold))
                         }
                         .buttonStyle(.bordered)
-                        .padding(.leading, Self.assistantAvatarSize + 10)
+                        .tint(StrandPalette.accent)
                         .accessibilityHint(Text(topic.title))
                     }
                     #endif
@@ -1098,12 +1087,9 @@ struct CoachView: View {
                     // user can't remember asking. Above the bubble, because it frames what follows.
                     if message.origin.isCoachInitiated {
                         coachInitiatedLabel(message.origin)
-                            .padding(.leading, Self.assistantAvatarSize + 10)
                     }
 
-                    // The evidence chain and action controls sit UNDER the bubble, so they carry the same
-                    // leading gutter (avatar width + spacing) the bubble does — they line up with the coach's
-                    // text, not with the avatar (#R10).
+                    // The evidence chain and action controls sit UNDER the reply, on its left edge.
                     VStack(alignment: .leading, spacing: 4) {
                         evidenceChain(for: message)
                         memoryReceipt(for: message)
@@ -1124,7 +1110,6 @@ struct CoachView: View {
                             actionRow
                         }
                     }
-                    .padding(.leading, Self.assistantAvatarSize + 10)
                 }
             }
         }
@@ -1449,15 +1434,8 @@ struct CoachView: View {
                     actionChip(icon: "figure.strengthtraining.traditional",
                                action: { activeSheet = .hevyWorkout }) { Text("Review workout") }
                 }
-                // Each title is a literal `Text(...)` at its own call site (not a `String` routed through
-                // `actionChip`'s parameter) — the same scanner-visibility reason as `evidenceLabel` above.
-                actionChip(icon: "wind", action: { navRouter.openBreathe() }) { Text("Breathe") }
-                // Hidden when the user turned Live Sessions off (Settings/Today's own toggle) — the chip
-                // would otherwise look tappable for a feature it can't actually open (#P3).
-                if liveSessionsBeta {
-                    actionChip(icon: "waveform.path.ecg", action: { navRouter.openLiveSession() }) { Text("Live Session") }
-                }
-                actionChip(icon: "calendar.badge.plus", action: { activeSheet = .plan }) { Text("Schedule a session") }
+                // Breathe, a live session and scheduling moved into the composer's plus menu: three
+                // chips under every last reply made the chat read like a toolbar.
             }
         }
         .scrollIndicators(.hidden)
@@ -1472,12 +1450,11 @@ struct CoachView: View {
                 Image(systemName: icon).accessibilityHidden(true)
                 label()
             }
-            .font(StrandFont.caption)
-            .foregroundStyle(StrandPalette.textSecondary)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
-            .background(StrandPalette.surfaceInset, in: Capsule(style: .continuous))
-            .overlay(Capsule(style: .continuous).noopRestingRim())
+            .font(StrandFont.footnote.weight(.semibold))
+            .foregroundStyle(StrandPalette.accent)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(StrandPalette.accent.opacity(0.14), in: Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -1599,12 +1576,12 @@ struct CoachView: View {
             ForEach(prompts, id: \.self) { prompt in
                 Button { send(prompt) } label: {
                     Text(prompt)
-                        .font(StrandFont.captionNumber)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .padding(.horizontal, 13)
-                        .padding(.vertical, 8)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
                         .liquidGlass(in: Capsule(style: .continuous))
-                        .overlay(Capsule(style: .continuous).noopRestingRim())
                 }
                 .buttonStyle(LiquidPressStyle())
                 .disabled(coach.sending)
@@ -1625,26 +1602,43 @@ struct CoachView: View {
     /// The plus in the composer: a photo from the library or the camera, offered only where the chosen
     /// provider reads pictures. Nowhere else, since a control that silently drops the photo is worse
     /// than none.
-    @ViewBuilder
+    /// It also holds the shortcuts that used to sit as chips under every last reply: breathe, a live
+    /// session and scheduling a session.
     private var composerLeadingAccessory: some View {
-        if coach.acceptsChatPhotos {
-            Menu {
-                Button { showPhotoLibrary = true } label: { Label("Photo library", systemImage: "photo.on.rectangle") }
-                #if os(iOS)
-                Button { showCamera = true } label: { Label("Take a photo", systemImage: "camera") }
-                #endif
-            } label: {
-                Image(systemName: "plus")
-                    .font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .frame(width: 34, height: 34)
-                    .background(StrandPalette.surfaceInset, in: Circle())
+        Menu {
+            if coach.acceptsChatPhotos {
+                Section {
+                    Button { showPhotoLibrary = true } label: { Label("Photo library", systemImage: "photo.on.rectangle") }
+                        .disabled(coach.sending)
+                    #if os(iOS)
+                    Button { showCamera = true } label: { Label("Take a photo", systemImage: "camera") }
+                        .disabled(coach.sending)
+                    #endif
+                }
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .disabled(coach.sending)
-            .accessibilityLabel("Add a photo")
+            Section {
+                // Each title is a literal `Text(...)` so the string scanner sees it.
+                Button { navRouter.openBreathe() } label: { Label { Text("Breathe") } icon: { Image(systemName: "wind") } }
+                // Hidden when Live Sessions are off: the entry would open a feature that is not there (#P3).
+                if liveSessionsBeta {
+                    Button { navRouter.openLiveSession() } label: {
+                        Label { Text("Live Session") } icon: { Image(systemName: "waveform.path.ecg") }
+                    }
+                }
+                Button { activeSheet = .plan } label: {
+                    Label { Text("Schedule a session") } icon: { Image(systemName: "calendar.badge.plus") }
+                }
+            }
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+                .frame(width: 36, height: 36)
+                .contentShape(Circle())
         }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .accessibilityLabel(coach.acceptsChatPhotos ? "Add a photo or open a shortcut" : "Shortcuts")
     }
 
     /// Why voice input could not start (permission, locale, microphone). The mic button cannot explain
@@ -1777,10 +1771,8 @@ struct CoachView: View {
             .padding(.vertical, 6)
             // One floating pill: the field, the plus, the microphone and Send share it, instead of a field
             // with its own frame inside a second frame.
+            // No rim: the glass is the edge, the way the system's own fields float now.
             .liquidGlass(in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: composerFocused)
         }
         .frame(maxWidth: Self.transcriptWidth)
         .frame(maxWidth: .infinity, alignment: .center)
@@ -1839,8 +1831,17 @@ struct CoachView: View {
             .onChangeCompat(of: draft) { storedDraft = $0 }
         #if os(iOS)
         if showsMic { micButton }
-        #endif
+        // With nothing typed, the microphone takes the send button's place, as in every messenger; a
+        // disabled send button beside it said nothing.
+        if !(showsMic && sendIsIdle) { sendOrStopButton }
+        #else
         sendOrStopButton
+        #endif
+    }
+
+    /// Nothing to send and nothing to stop.
+    private var sendIsIdle: Bool {
+        !coach.sending && Self.isBlank(draft) && pendingPhoto == nil
     }
 
     /// Send, Stop or Queue: with an empty field during a reply it stops the reply; with a question typed
@@ -1943,17 +1944,13 @@ struct CoachView: View {
         return cur.timeIntervalSince(prev) > 30 * 60
     }
 
-    /// A small glass pill rather than bare centred text, so a break in the conversation reads as a marker
-    /// on the thread instead of as a stray line of copy.
+    /// A quiet centred time, as modern messengers mark a break in the conversation.
     private func timeSeparator(_ date: Date) -> some View {
         Text(date.formatted(.relative(presentation: .named)))
-            .font(StrandFont.footnote)
+            .font(StrandFont.caption.weight(.medium))
             .foregroundStyle(StrandPalette.textTertiary)
-            .padding(.horizontal, 11)
-            .padding(.vertical, 5)
-            .liquidGlass(in: Capsule(style: .continuous))
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
     }
 
     private func isLastAssistant(_ message: ChatMessage) -> Bool {
@@ -2055,17 +2052,22 @@ extension View {
     /// height, so the page the question is about stays in sight.
     @ViewBuilder func coachCover(isPresented: Binding<Bool>, coach: AICoachEngine, halfSheet: Bool = false) -> some View {
         let content = NavigationStack {
-            CoachView()
+            CoachView(onClose: Self.coachCloseButtonInHeader ? { isPresented.wrappedValue = false } : nil)
                 .environmentObject(coach)
                 // Opening the chat IS having seen it — that's what clears the badge. Doing it here
                 // rather than per-entry-point means every route (Today card, floating button, More tab,
                 // notification deep link) clears it identically.
                 .onAppear { coach.markCoachMessagesSeen() }
+                #if os(iOS)
+                // The chat's own header carries the close button; a bar above it stacked two rows.
+                .toolbar(.hidden, for: .navigationBar)
+                #else
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Close") { isPresented.wrappedValue = false }
                     }
                 }
+                #endif
         }
         // A header's page frames only the questions asked while the chat it opened is up. What arrived while the
         // chat was open (a brief written as it opened) has been seen, so the unread dot does not outlive it.
@@ -2083,6 +2085,17 @@ extension View {
         }
         #else
         self.sheet(isPresented: isPresented, onDismiss: closed) { content }
+        #endif
+    }
+}
+
+extension View {
+    /// On iOS the presented chat closes from a round button in its own header; macOS keeps its toolbar.
+    static var coachCloseButtonInHeader: Bool {
+        #if os(iOS)
+        true
+        #else
+        false
         #endif
     }
 }

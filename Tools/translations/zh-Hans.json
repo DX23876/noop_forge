@@ -5638,5 +5638,8 @@
   "Only when asked": "仅在询问时",
   "Commander persona, short replies, only important nudges": "指挥官，简短回复，只发重要提醒",
   "Friend persona, longer explanations, celebrates small wins too": "朋友，解释更详细，也会庆祝小进步",
-  "Guardian persona, never messages first": "守护者，从不主动发消息"
+  "Guardian persona, never messages first": "守护者，从不主动发消息",
+  "Your plan, %lld waiting": "你的计划，%lld 项待定",
+  "More, something is waiting for your decision": "更多，有事项等你决定",
+  "Add a photo or open a shortcut": "添加照片或打开快捷指令"
 }
