@@ -30,6 +30,11 @@ public enum TrainingWeekStart: String, Codable, CaseIterable, Sendable {
 
     /// As a `Calendar.firstWeekday` number: 1 Sunday, 2 Monday.
     public var firstWeekday: Int { self == .sunday ? 1 : 2 }
+
+    /// The seven weekdays in the order this week start shows them (N2): the planner board's columns, the week strip.
+    public var weekdays: [TrainingWeekday] {
+        self == .sunday ? [.sunday] + TrainingWeekday.allCases.filter { $0 != .sunday } : TrainingWeekday.allCases
+    }
 }
 
 public struct TrainingDayOverride: Identifiable, Codable, Equatable, Sendable {

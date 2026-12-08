@@ -1097,6 +1097,15 @@ public enum CoreCall {
             return ok(await CorePlans.answerTestWeek(
                 store: store, id: string("id"), take: args["take"] as? [String] ?? [], today: string("day"),
                 weightStepKg: (args["weightStepKg"] as? NSNumber)?.doubleValue ?? 2.5))
+        case "plans.lastTimes":
+            return CoreRead.json(await CorePlans.lastTimes(reader: reader,
+                                                           exerciseIds: args["exerciseIds"] as? [String] ?? [],
+                                                           dismissedWorkouts: args["dismissed"] as? [String] ?? []))
+        case "plans.skipDay":
+            return ok(await CorePlans.skipDay(store: store, day: string("plannedDay"), routineId: string("routineId"),
+                                              reason: args["reason"] as? String, undo: args["undo"] as? Bool == true,
+                                              weekStart: TrainingWeekStart(firstWeekday: (args["firstWeekday"] as? NSNumber)?.intValue ?? 2),
+                                              today: string("day")))
         case "plans.reopen":
             guard let reopened = await CorePlans.reopen(
                 store: store, id: string("id"),

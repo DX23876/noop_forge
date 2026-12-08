@@ -272,6 +272,50 @@ public enum CorePlans {
         return (try? await store.replaceTrainingPlan(program, routines: routines)) != nil
     }
 
+    /// `plans.lastTimes`: the board's "last time" for each exercise asked about (L4), read once per board rather
+    /// than on every lever: exercise id to the top working set of its newest performance.
+    public struct LastTime: Encodable {
+        public var weightKg: Double?
+        public var reps: Int?
+        public var durationS: Int?
+    }
+
+    public static func lastTimes(reader: StoreReader, exerciseIds: [String], dismissedWorkouts: [String],
+                                 now: Int = Int(Date().timeIntervalSince1970)) async -> [String: LastTime] {
+        guard !exerciseIds.isEmpty, let exercises = try? await reader.store.trainingExercises() else { return [:] }
+        let from = now - TrainingHistoryWindow.allDays * 86_400
+        async let native = StrengthHistoryReader.pagedNativeWorkouts(store: reader.store, from: from, to: now + 86_400)
+        let history = await StrengthHistoryReader.read(store: reader.store, days: TrainingHistoryWindow.allDays,
+                                                       now: now) {
+            await TrainingSessionResolver.read(reader: reader, from: from, to: now + 86_400,
+                                               dismissedDetectedSpans: dismissedWorkouts)
+        }
+        let performance = await TrainingPerformanceHistory(native: native, resolved: history, exercises: exercises)
+        var out: [String: LastTime] = [:]
+        for id in Set(exerciseIds) {
+            guard let set = performance.lastTime(for: id) else { continue }
+            out[id] = LastTime(weightKg: set.weightKg, reps: set.completedReps, durationS: set.durationS)
+        }
+        return out
+    }
+
+    /// `plans.skipDay`: a plan's session on a day will not happen or did not, with an optional reason (L6), stored
+    /// as the mark `PlannedWeek.skipMark` lays over the derived day. `reason` empty keeps no reason; `undo` removes
+    /// the mark.
+    public static func skipDay(store: WhoopStore, day: String, routineId: String, reason: String?, undo: Bool,
+                               weekStart: TrainingWeekStart, today: String) async -> Bool {
+        guard let id = UUID(uuidString: routineId) else { return false }
+        let itemId = PlannedWeek.routineItemId(day: day, routineId: id)
+        if undo { return (try? await store.deletePlannedDays(ids: [itemId])) != nil }
+        guard let plan = try? await store.trainingPlan(weekStartsOn: weekStart) else { return false }
+        let week = PlannedWeek.resolve(containing: day, weekStart: weekStart, plan: plan, entries: [], today: today)
+        guard let item = week.days.first(where: { $0.day == day })?.items.first(where: { $0.id == itemId })
+        else { return false }
+        let mark = PlannedWeek.skipMark(item, reason: reason.flatMap(PlanSkipReason.init(rawValue:)),
+                                        now: Int(Date().timeIntervalSince1970))
+        return (try? await store.upsertPlannedDays([mark])) != nil
+    }
+
     public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
         guard let uuid = UUID(uuidString: id),
               let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return nil }
@@ -312,6 +356,8 @@ public enum CorePlans {
         /// The muscles the exercise works, for the card's picture as on the iPhone.
         public var primary: [String] = []
         public var secondary: [String] = []
+        /// The weight the plan itself carries for the first working set, when it carries one (L4).
+        public var targetKg: Double? = nil
     }
 
     /// `plans.intake`: the guided path (`PlanIntake`) from what the store and Android's settings already know.
@@ -818,7 +864,8 @@ public enum CorePlans {
                                                        sets: sets, reason: reasonKey(draft?.reasons[entry.id]),
                                                        pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence,
                                                        primary: byId[entry.exerciseId]?.primaryMuscleId.map { [$0] } ?? [],
-                                                       secondary: byId[entry.exerciseId]?.secondaryMuscleIds ?? [])
+                                                       secondary: byId[entry.exerciseId]?.secondaryMuscleIds ?? [],
+                                                       targetKg: work.first?.targetWeightKg)
                                })
             },
             review: encode(review))

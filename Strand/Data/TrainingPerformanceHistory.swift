@@ -95,6 +95,15 @@ struct TrainingPerformanceHistory: Sendable {
         entries(for: exerciseId).last
     }
 
+    /// The planner board's "last time" (L4): the top working set of the newest performance, heaviest first, then
+    /// most reps. Nil when the exercise was never done. The same line on both platforms.
+    func lastTime(for exerciseId: String) -> PerformedSet? {
+        latest(for: exerciseId)?.workingSets.filter { !$0.isSegment }.max { a, b in
+            let (wa, wb) = (a.weightKg ?? 0, b.weightKg ?? 0)
+            return wa != wb ? wa < wb : (a.completedReps ?? a.durationS ?? 0) < (b.completedReps ?? b.durationS ?? 0)
+        }
+    }
+
     /// What this exercise has produced so far. The estimate uses the same Epley formula and RIR
     /// correction as the Strength screen, and only for weight-and-repetition work.
     struct Records: Equatable, Sendable {
