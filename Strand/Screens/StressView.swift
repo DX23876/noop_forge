@@ -29,8 +29,9 @@ func stressActivityMaskedHoursCaption(_ count: Int) -> String? {
 //
 //        zRHR = (todayRHR − meanRHR) / sdRHR        // positive when RHR is UP
 //        zHRV = (meanHRV − todayHRV) / sdHRV        // positive when HRV is DOWN
-//        raw  = zRHR + zHRV                          // combined autonomic load
+//        raw  = (zRHR + zHRV) / sqrt(2 + 2ρ)        // combined load; ρ = their window correlation
 //        stress = 3 / (1 + e^(−raw))                // 0 calm · 1.5 baseline · 3 high
+//      (`StressMath.level`, the one daily formula the stored series uses too)
 //
 // Bands:  0–1 LOW · 1–2 MEDIUM · 2–3 HIGH.
 //
@@ -1146,9 +1147,7 @@ struct StressModel {
         // against its own recent past rather than itself, minus the nights a recalibration dropped.
         let reference = StressMath.reference(before: idx, in: days, cut: cut)
         let meanRHR = reference.meanRHR
-        let sdRHR   = reference.sdRHR
         let meanHRV = reference.meanHRV
-        let sdHRV   = reference.sdHRV
 
         let rhrT = today.restingHr.map(Double.init)
         let hrvT = today.avgHrv
@@ -1158,11 +1157,7 @@ struct StressModel {
         let storedToday = storedByDay[today.day]
         guard storedToday != nil || derivedAvailable else { return nil }
 
-        let derivedToday: Double? = derivedAvailable
-            ? StressMath.squash(StressMath.rawScore(
-                rhrToday: rhrT, meanRHR: meanRHR, sdRHR: sdRHR,
-                hrvToday: hrvT, meanHRV: meanHRV, sdHRV: sdHRV))
-            : nil
+        let derivedToday: Double? = StressMath.level(rhrToday: rhrT, hrvToday: hrvT, reference: reference)
 
         let s = storedToday ?? derivedToday ?? 1.5
         self.usingStored = storedToday != nil
@@ -1189,14 +1184,9 @@ struct StressModel {
                 pts.append(TrendPoint(date: date, value: v))
                 continue
             }
-            let dRHR = d.restingHr.map(Double.init)
-            let dHRV = d.avgHrv
-            guard (dRHR != nil && meanRHR != nil) || (dHRV != nil && meanHRV != nil) else { continue }
-            let r = StressMath.rawScore(
-                rhrToday: dRHR, meanRHR: meanRHR, sdRHR: sdRHR,
-                hrvToday: dHRV, meanHRV: meanHRV, sdHRV: sdHRV
-            )
-            pts.append(TrendPoint(date: date, value: StressMath.squash(r)))
+            guard let v = StressMath.level(rhrToday: d.restingHr.map(Double.init), hrvToday: d.avgHrv,
+                                           reference: reference) else { continue }
+            pts.append(TrendPoint(date: date, value: v))
         }
         self.fullTrend = pts
 

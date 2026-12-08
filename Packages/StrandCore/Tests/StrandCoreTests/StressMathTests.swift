@@ -1,5 +1,5 @@
 import XCTest
-import StrandCore
+@testable import StrandCore
 import WhoopStore
 
 /// Pins `StressMath.proxyRows(days:)` (#R-stress-chart) — the daily 0-3 stress-proxy
@@ -55,10 +55,65 @@ final class StressMathTests: XCTestCase {
         let sdHRV = StressMath.std(hrvBase, mean: meanHRV)
         let expectedRaw = StressMath.rawScore(rhrToday: 62, meanRHR: meanRHR, sdRHR: sdRHR,
                                               hrvToday: 50, meanHRV: meanHRV, sdHRV: sdHRV)
-        let expected = StressMath.squash(expectedRaw)
+        // Five paired nights are under `minPairNights`, so the two terms are taken as independent and
+        // the sum is divided by sqrt 2.
+        let expected = StressMath.squash(expectedRaw / 2.0.squareRoot())
 
         XCTAssertEqual(today.value, expected, accuracy: 0.0001)
         XCTAssertGreaterThan(today.value, 1.5, "an RHR-up/HRV-down day should read more stressed than baseline")
+    }
+
+    /// Thirty nights where resting HR and HRV move together (ρ near 1), then probe days.
+    private func coupledWindow() -> [DailyMetric] {
+        (1...30).map { i in
+            let wobble = Double((i * 7) % 11) - 5                       // -5 … 5
+            return day(String(format: "2026-03-%02d", i), restingHr: 50 + Int(wobble),
+                       avgHrv: 70 - wobble * 2 + Double(i % 2))
+        }
+    }
+
+    func testCoupledSignalsAreNotCountedTwice() throws {
+        let window = coupledWindow()
+        let reference = StressMath.reference(before: window.count, in: window + [day("2026-04-01")], cut: .none)
+        XCTAssertGreaterThan(reference.pairScale, 1.9, "strongly coupled nights → scale near 2")
+        XCTAssertLessThanOrEqual(reference.pairScale, 2.0)
+        // The same RHR-up / HRV-down shift reads lower than the plain double-counting sum would.
+        let plain = StressMath.squash(StressMath.rawScore(
+            rhrToday: 55, meanRHR: reference.meanRHR, sdRHR: reference.sdRHR,
+            hrvToday: 60, meanHRV: reference.meanHRV, sdHRV: reference.sdHRV))
+        let level = try XCTUnwrap(StressMath.level(rhrToday: 55, hrvToday: 60, reference: reference))
+        XCTAssertLessThan(level, plain)
+        XCTAssertGreaterThan(level, 1.5)
+    }
+
+    func testOneSignalAloneIsNotDivided() throws {
+        let window = coupledWindow()
+        let reference = StressMath.reference(before: window.count, in: window + [day("2026-04-01")], cut: .none)
+        let onlyRHR = try XCTUnwrap(StressMath.level(rhrToday: 55, hrvToday: nil, reference: reference))
+        XCTAssertEqual(onlyRHR, StressMath.squash((55 - reference.meanRHR!) / reference.sdRHR), accuracy: 1e-12)
+    }
+
+    func testThePairScaleKeepsTheOrderOfDays() {
+        // Tracks a varying input: probe days further from the baseline still read higher, and the
+        // order of a whole stored series is the order the plain sum gave.
+        var days = coupledWindow()
+        for (i, (rhr, hrv)) in [(48, 78.0), (50, 70.0), (53, 64.0), (56, 58.0), (60, 50.0)].enumerated() {
+            days.append(day(String(format: "2026-04-%02d", i + 1), restingHr: rhr, avgHrv: hrv))
+        }
+        let rows = StressMath.proxyRows(days: days, cut: .none)
+        let probes = rows.filter { $0.day.hasPrefix("2026-04") }.map(\.value)
+        XCTAssertEqual(probes.count, 5)
+        for i in 1..<probes.count { XCTAssertGreaterThan(probes[i], probes[i - 1]) }
+        XCTAssertLessThan(probes[0], 1.0)
+        XCTAssertGreaterThan(probes[4], 2.0)
+    }
+
+    func testPairCorrelationNeedsEnoughNightsAndIsClamped() {
+        XCTAssertEqual(StressMath.pairCorrelation([(1, 1), (2, 2), (3, 3)]), 0, "too few nights")
+        let opposed = (0..<10).map { (Double($0), -Double($0)) }
+        XCTAssertEqual(StressMath.pairCorrelation(opposed), 0, "a negative estimate is clamped to 0")
+        let together = (0..<10).map { (Double($0), Double($0) * 2) }
+        XCTAssertEqual(StressMath.pairCorrelation(together), 1, accuracy: 1e-12)
     }
 
     func testEveryRowStaysWithinTheZeroToThreeRange() {
