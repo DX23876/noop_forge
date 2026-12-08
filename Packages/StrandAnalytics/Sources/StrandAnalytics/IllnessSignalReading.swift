@@ -7,7 +7,8 @@ import WhoopStore
 //
 // Each signal is z-scored illness-ward against the personal baseline folded over the nights before the last three
 // (`Baselines`), smoothed over two nights but counted only while the newest night clears the same bar (#2533). The
-// skin temperature is a stored deviation, z-scored against a 0.3 °C personal spread. `IllnessSignalEngine` decides.
+// skin temperature is a stored deviation, z-scored against a 0.3 °C personal spread; an absolute °C in that column
+// (`skinDeviation`) is no deviation and is left out. `IllnessSignalEngine` decides.
 //
 // Cycle context (Q70). In the second half of a cycle temperature and resting heart rate rise for reasons that have
 // nothing to do with an infection. When the wearer's OWN rise is known from two or three earlier cycles, it is taken
@@ -94,6 +95,14 @@ public enum IllnessSignalReading {
 
     // MARK: - Prepare
 
+    /// The night's skin-temperature deviation, nil when `skinTempDevC` holds an absolute wrist °C instead: that
+    /// column is bimodal (Apple imports may write the absolute there, `DailyMetric.skinTempC`'s doc) and
+    /// `VitalBands.isAbsoluteSkinTemp` separates the two by magnitude. Read as a deviation, 33 °C would be z ≈ 110.
+    static func skinDeviation(_ day: DailyMetric) -> Double? {
+        guard let value = day.skinTempDevC, !VitalBands.isAbsoluteSkinTemp(value) else { return nil }
+        return value
+    }
+
     /// The nights the baseline is folded over: about 28 ending three days before the newest.
     static func baselineNights(_ days: [DailyMetric]) -> [DailyMetric] { Array(days.suffix(31).dropLast(3)) }
 
@@ -122,7 +131,7 @@ public enum IllnessSignalReading {
         let hrv = signal({ $0.avgHrv }, cfgKey: "hrv", illnessUp: false)
         let resp = signal({ $0.respRateBpm }, cfgKey: "resp", illnessUp: true)
         var skin: (reading: IllnessSignalEngine.SignalReading, trusted: Bool)?
-        if let recentSkin = rm({ $0.skinTempDevC }), let latestSkin = latest.skinTempDevC {
+        if let recentSkin = rm(skinDeviation), let latestSkin = skinDeviation(latest) {
             let z = (min(recentSkin, latestSkin) - skinTempOffset) / skinTempSpread
             skin = (IllnessSignalEngine.SignalReading(zIllnessward: z), true)
         }
@@ -138,7 +147,7 @@ public enum IllnessSignalReading {
         if let r = latest.avgHrv, let b = mean(base.compactMap { $0.avgHrv }), b > 0, r < b {
             deltas.hrvDownPercent = Int(((1 - r / b) * 100).rounded())
         }
-        if let r = latest.skinTempDevC, r > 0 { deltas.skinTempUp = r }
+        if let r = skinDeviation(latest), r > 0 { deltas.skinTempUp = r }
         if let r = latest.respRateBpm, let b = mean(base.compactMap { $0.respRateBpm }), r > b { deltas.respirationUp = true }
 
         return Prepared(
@@ -251,7 +260,7 @@ public enum IllnessSignalReading {
             let follicular = byDay.values.filter { $0.day >= follicularFrom && $0.day < follicularTo }
             let luteal = byDay.values.filter { $0.day >= lutealFrom && $0.day < next }
             func mean(_ xs: [Double]) -> Double? { xs.count >= 3 ? xs.reduce(0, +) / Double(xs.count) : nil }
-            guard let tL = mean(luteal.compactMap(\.skinTempDevC)), let tF = mean(follicular.compactMap(\.skinTempDevC)),
+            guard let tL = mean(luteal.compactMap(skinDeviation)), let tF = mean(follicular.compactMap(skinDeviation)),
                   let rL = mean(luteal.compactMap { $0.restingHr.map(Double.init) }),
                   let rF = mean(follicular.compactMap { $0.restingHr.map(Double.init) }) else { continue }
             temps.append(tL - tF)

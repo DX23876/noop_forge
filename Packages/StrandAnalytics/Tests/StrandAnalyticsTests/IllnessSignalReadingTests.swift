@@ -147,4 +147,69 @@ final class IllnessSignalReadingTests: XCTestCase {
         XCTAssertFalse(days.contains("2026-02-10"))
         XCTAssertEqual(days.filter { $0 >= "2026-03-01" }.sorted(), ["2026-03-14", "2026-03-15", "2026-03-16"])
     }
+
+    // MARK: - Absolute skin temperature (hardening, 2026-12-08)
+
+    /// `skinTempDevC` is bimodal: Apple imports may write an ABSOLUTE wrist °C there (`DailyMetric.skinTempC`'s
+    /// doc), and `VitalBands.isAbsoluteSkinTemp` separates the two by magnitude. Read as a deviation, 33.4 °C
+    /// would be z ≈ 110 and fire the temperature signal on every such night.
+    private func withSkin(_ days: [DailyMetric], last values: [Double?]) -> [DailyMetric] {
+        var out = days
+        for (k, v) in values.enumerated() {
+            let i = out.count - values.count + k
+            let d = out[i]
+            out[i] = DailyMetric(day: d.day, totalSleepMin: d.totalSleepMin, efficiency: d.efficiency, deepMin: d.deepMin,
+                                 remMin: d.remMin, lightMin: d.lightMin, disturbances: d.disturbances,
+                                 restingHr: d.restingHr, avgHrv: d.avgHrv, recovery: d.recovery, strain: d.strain,
+                                 exerciseCount: d.exerciseCount, skinTempDevC: v, respRateBpm: d.respRateBpm)
+        }
+        return out
+    }
+
+    func testAnAbsoluteSkinTemperatureIsNotReadAsADeviation() {
+        let days = withSkin(history(rise: 0, tempUp: 0), last: [33.4, 33.6])
+        let prepared = IllnessSignalReading.prepare(days)
+        XCTAssertNotNil(prepared)
+        XCTAssertNil(prepared?.inputs.skinTemp, "an absolute °C is no deviation; the signal stays absent")
+        XCTAssertNil(prepared?.distanceFeatures.skinTemp)
+        XCTAssertNil(prepared?.deltas.skinTempUp)
+        let out = IllnessSignalReading.evaluate(days, context: .init())
+        XCTAssertEqual(out?.result.level, .quiet)
+    }
+
+    func testAnAbsoluteNewestNightLeavesNoDeviationToRead() {
+        // The newest night is what the signal must clear; an absolute there leaves nothing to read, and the
+        // deviation the night before does not stand in for it.
+        let prepared = IllnessSignalReading.prepare(withSkin(history(rise: 0, tempUp: 0), last: [0.9, 33.6]))
+        XCTAssertNil(prepared?.inputs.skinTemp)
+        XCTAssertNil(prepared?.deltas.skinTempUp)
+    }
+
+    func testAnAbsoluteNightBeforeDoesNotDiluteTheNewestDeviation() {
+        let prepared = IllnessSignalReading.prepare(withSkin(history(rise: 0, tempUp: 0), last: [33.4, 0.9]))
+        XCTAssertEqual(prepared?.inputs.skinTemp?.zIllnessward ?? 0, 0.9 / 0.3, accuracy: 1e-9)
+        XCTAssertEqual(prepared?.deltas.skinTempUp ?? 0, 0.9, accuracy: 1e-9)
+    }
+
+    func testADeviationStillCounts() {
+        let prepared = IllnessSignalReading.prepare(history(rise: 0, tempUp: 0.9))
+        XCTAssertEqual(prepared?.inputs.skinTemp?.zIllnessward ?? 0, 0.9 / 0.3, accuracy: 1e-9)
+        XCTAssertEqual(prepared?.deltas.skinTempUp ?? 0, 0.9, accuracy: 1e-9)
+    }
+
+    func testTheOwnRiseIsLearnedFromDeviationsOnly() {
+        // The same three cycles as above, with one absolute night in each luteal half: the rise stays 0.4 °C.
+        var days: [DailyMetric] = []
+        var cycles: [CycleTrainingPattern.Cycle] = []
+        for c in 0..<4 {
+            let start = CyclePhaseEngine.shiftDay("2026-01-01", by: c * 28)!
+            cycles.append(.init(start: start, shift: CyclePhaseEngine.shiftDay(start, by: 14), periodDays: 5))
+            for d in 0..<28 {
+                let luteal = d >= 16
+                days.append(day(c * 28 + d, rhr: luteal ? 58 : 55, hrv: 60, temp: d == 20 ? 33.5 : (luteal ? 0.4 : 0)))
+            }
+        }
+        let o = IllnessSignalReading.lutealOffset(days: days, cycles: cycles)
+        XCTAssertEqual(o?.skinTempC ?? 0, 0.4, accuracy: 0.001)
+    }
 }
