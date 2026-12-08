@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(FoundationNetworking)
+import FoundationNetworking   // URLRequest and HTTPURLResponse off Apple platforms
+#endif
 @testable import StrandCore
 
 /// The two writes the Roadmap page can make. The properties under test are the promises the page makes

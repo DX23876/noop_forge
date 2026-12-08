@@ -119,8 +119,24 @@ own toolchain list in [Android](#android).
 
 ### Swift package tests on Linux
 
-Install Swift 6 or newer plus a C compiler, `curl`, and `unzip`. GRDB uses SQLite's snapshot API,
-which distribution builds commonly omit, so build a private snapshot-enabled library:
+Install Swift 6 or newer (CI uses the 6.4.1 toolchain `android.yml` builds the Android core with) plus a C
+compiler, `curl`, and `unzip`, then run every package test that runs on Linux with one command:
+
+```bash
+Tools/core-linux.sh                  # every package with a test target
+Tools/core-linux.sh WhoopStore       # or only the packages named
+```
+
+The same script is the `core-linux.yml` workflow, which runs on Ubuntu for every pull request and push to
+`main` that changes a package, the app sources and tests linked into `NoopCoreJNI`, or a file outside
+`Packages/` the package tests read (the workflow lists them). It runs `swift test` in each package, prints
+per package how many tests ran, failed and were skipped, and fails on a build failure, a failed test, or a
+package that ran no test at all. A package that cannot run on Linux is excluded only by name, with its
+reason, in the script's `EXCLUDED` list; any other package, a new one included, runs.
+
+GRDB uses SQLite's snapshot API, which distribution builds commonly omit. The script builds a private
+snapshot-enabled library once into `~/.cache/noop-core-linux` (`NOOP_CORE_LINUX_CACHE` moves it;
+`NOOP_SQLITE_SNAPSHOT_DIR` points at an existing build and skips it). By hand, that build is:
 
 ```bash
 SQLITE_SNAPSHOT_DIR="$(mktemp -d)"
@@ -135,25 +151,38 @@ LD_LIBRARY_PATH="$SQLITE_SNAPSHOT_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
   swift test -Xcc -I"$SQLITE_SNAPSHOT_DIR" -Xlinker -L"$SQLITE_SNAPSHOT_DIR"
 ```
 
-This currently runs 1,523 platform-neutral package tests with one intentional skip. It does not run
-iOS simulator/UI tests or Darwin's Compression-backed raw outbox. The existing package CI remains
-macOS-only.
+Status on 2026-12-08 (x86-64, Swift 6.4.1), from `Tools/core-linux.sh`:
 
-The same two flags work for the other GRDB-linked packages — swap the `cd` and repeat:
+| Package | Result | Tests run | Failed | Skipped |
+|---|---|---:|---:|---:|
+| NoopCoreJNI | passed | 557 | 0 | 1 |
+| NoopLocalAccess | passed | 15 | 0 | 0 |
+| OuraProtocol | passed | 267 | 0 | 0 |
+| PolarProtocol | passed | 25 | 0 | 0 |
+| SemanticMemory | passed | 18 | 0 | 0 |
+| StrandAnalytics | passed | 3715 | 0 | 0 |
+| StrandCore | passed | 807 | 0 | 2 |
+| StrandImport | passed | 438 | 0 | 1 |
+| StrandTraining | passed | 275 | 0 | 0 |
+| StrandUtterance | passed | 54 | 0 | 0 |
+| StrandWatchLink | passed | 38 | 0 | 0 |
+| WhoopProtocol | passed | 932 | 0 | 1 |
+| WhoopStore | passed | 1010 | 0 | 0 |
+| StrandDesign | not on Linux | | | |
+| MuscleMap | not on Linux | | | |
 
-| Package | Linux status |
-|---|---|
-| `StrandAnalytics` | builds + tests (1,523, one skip) |
-| `WhoopStore` | builds + tests (439) |
-| `StrandImport` | builds + tests (249, one skip) |
-| `NoopLocalAccess` | builds + tests (9) |
-| `StrandDesign` | macOS only (SwiftUI) |
+`StrandDesign` needs SwiftUI, Charts and UIKit/AppKit, and `MuscleMap` (vendored) is SwiftUI views; neither
+exists off Apple platforms.
+
+`NoopCoreJNI` is the Android core: on Linux it compiles the same `String(localized:)` stand-in as on Android
+(`AndroidLocalizationShim.swift`), which yields the English source unless a test loads a language table. Four of
+the five skips are tests that run only against a real data set named by an environment variable
+(`NOOP_REALDATA_DB`, `NOOP_ENERGY_REAL_DB`, `XIAOMI_REAL_DB`, `WHOOP_R20_CORPUS`); the fifth checks iOS file
+data protection.
 
 The Compression-backed raw outbox is Darwin-only, so the tests that drive it (`RawOutboxTests`,
 `PruneTests`, and the raw half of `ReadTests.testStorageStats`) compile out off Darwin. Everything they
-cover still runs in the macOS CI job.
-
-Because none of this runs in CI, treat a green Linux run as a convenience rather than a guarantee.
+cover still runs in the macOS run. Linux does not run iOS simulator or UI tests, nor the app targets.
 
 ---
 

@@ -18,9 +18,20 @@ final class EcgAnalysisTests: XCTestCase {
         var waves: [Wave] { [p, q, r, s, t] }
     }
 
-    /// A strip at 100 Hz: beats at the given R times, small deterministic noise, optional gap and sign.
+    // The generators are static so other test classes can use them: Linux XCTest has no `init()` to make an
+    // instance of this class with. The instance spellings below keep this class's own calls short.
     func strip(seconds: Double = 30, rTimesMs: [Double], beat: Beat = Beat(), noise: Double = 12,
                sign: Double = 1, gap: Range<Int>? = nil) -> [Int16?] {
+        Self.strip(seconds: seconds, rTimesMs: rTimesMs, beat: beat, noise: noise, sign: sign, gap: gap)
+    }
+
+    func regular(rrMs: Double, seconds: Double = 30) -> [Double] {
+        Self.regular(rrMs: rrMs, seconds: seconds)
+    }
+
+    /// A strip at 100 Hz: beats at the given R times, small deterministic noise, optional gap and sign.
+    static func strip(seconds: Double = 30, rTimesMs: [Double], beat: Beat = Beat(), noise: Double = 12,
+                      sign: Double = 1, gap: Range<Int>? = nil) -> [Int16?] {
         let count = Int(seconds * 100)
         var seed: UInt64 = 0x2545F4914F6CDD1D
         func random() -> Double {
@@ -42,7 +53,7 @@ final class EcgAnalysisTests: XCTestCase {
         }
     }
 
-    func regular(rrMs: Double, seconds: Double = 30) -> [Double] {
+    static func regular(rrMs: Double, seconds: Double = 30) -> [Double] {
         Array(stride(from: 400.0, to: seconds * 1000 - 600, by: rrMs))
     }
 
@@ -291,7 +302,7 @@ final class EcgResampleTests: XCTestCase {
 
     func testAResampledReferenceStripMeasuresLikeANativeOne() throws {
         let rate = 512.0
-        let native = EcgAnalysisTests().strip(rTimesMs: EcgAnalysisTests().regular(rrMs: 800))
+        let native = EcgAnalysisTests.strip(rTimesMs: EcgAnalysisTests.regular(rrMs: 800))
         let fine = (0..<Int(30 * rate)).map { k -> Double in
             let tMs = Double(k) / rate * 1000
             let i = min(Int(tMs / 10), native.count - 2)

@@ -1,4 +1,7 @@
 import XCTest
+#if canImport(FoundationNetworking)
+import FoundationNetworking   // URLRequest and HTTPURLResponse off Apple platforms
+#endif
 @testable import StrandCore
 
 /// Donating raw motion. The cases here are the promises the explainer page makes, one test each: nothing

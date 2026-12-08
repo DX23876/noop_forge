@@ -208,8 +208,10 @@ val buildSwiftCore by tasks.registering(Exec::class) {
                 forkSwiftCoreLibs.get().asFile.path)
 }
 // The Apple String Catalog split per language for the text the shared core writes itself (`CoreLocalization`):
-// `core-l10n/<language>.l10n`, JSON `{"source key": "translation"}`, only the reviewed translations. Android picks the
-// file of the wearer's language at start (`CoreShadow.installResources`).
+// `core-l10n/<language>.l10n`, JSON `{"source key": "translation"}`, only the reviewed translations. A text that varies
+// by number (`variations.plural`) carries its forms by CLDR plural category instead, `{"source key": {"one": "…",
+// "other": "…"}}`, and the core picks one by the language's plural rule (`CorePluralRules`). Android picks the file of
+// the wearer's language at start (`CoreShadow.installResources`).
 val forkCoreLocalization = layout.buildDirectory.dir("generated/core-l10n")
 val buildCoreLocalization by tasks.registering {
     description = "Splits the Apple String Catalogs per language for the shared Swift core on Android."
@@ -225,17 +227,37 @@ val buildCoreLocalization by tasks.registering {
         // gets the strings whose catalogue value differs from the key.
         val languages = mapOf("en" to "en", "de" to "de", "fr" to "fr", "es" to "es", "pt-PT" to "pt", "pl" to "pl",
                               "it" to "it", "ru" to "ru", "zh-Hans" to "zh")
-        val tables = languages.values.associateWith { sortedMapOf<String, String>() }
+        // A value is a translation (String) or a plural's forms (a map from category to translation).
+        val tables = languages.values.associateWith { sortedMapOf<String, Any>() }
+        // A reviewed value: neither empty nor still `new`.
+        @Suppress("UNCHECKED_CAST")
+        fun reviewed(unit: Any?): String? {
+            val fields = unit as? Map<String, Any?> ?: return null
+            val value = fields["value"] as? String ?: return null
+            return if (fields["state"] == "new" || value.isEmpty()) null else value
+        }
+        // The reviewed forms of a localization's `variations.plural`, by category. None without an `other` form,
+        // which the core reads for any category the catalogue left out (Polish "many" where only one/other exist).
+        @Suppress("UNCHECKED_CAST")
+        fun pluralForms(localization: Map<String, Any?>): Map<String, String>? {
+            val plural = (localization["variations"] as? Map<String, Any?>)?.get("plural") as? Map<String, Any?>
+                ?: return null
+            val forms = sortedMapOf<String, String>()
+            for ((category, form) in plural) {
+                reviewed((form as? Map<String, Any?>)?.get("stringUnit"))?.let { forms[category] = it }
+            }
+            return if ("other" in forms) forms else null
+        }
         @Suppress("UNCHECKED_CAST")
         for (catalog in catalogs) {
             val strings = (groovy.json.JsonSlurper().parse(catalog) as Map<String, Any?>)["strings"] as Map<String, Any?>
             for ((key, entry) in strings) {
                 val localizations = (entry as? Map<String, Any?>)?.get("localizations") as? Map<String, Any?> ?: continue
                 for ((apple, file) in languages) {
-                    val unit = (localizations[apple] as? Map<String, Any?>)?.get("stringUnit") as? Map<String, Any?> ?: continue
-                    val value = unit["value"] as? String ?: continue
-                    if (unit["state"] == "new" || value.isEmpty()) continue
-                    if (file == "en" && value == key) continue
+                    val localization = localizations[apple] as? Map<String, Any?> ?: continue
+                    val value: Any = reviewed(localization["stringUnit"]) ?: pluralForms(localization) ?: continue
+                    // English needs only what reads otherwise than its key, plural forms included.
+                    if (file == "en" && (value == key || (value as? Map<*, *>)?.values?.all { it == key } == true)) continue
                     tables.getValue(file).putIfAbsent(key, value)
                 }
             }
@@ -247,13 +269,16 @@ val buildCoreLocalization by tasks.registering {
         @Suppress("UNCHECKED_CAST")
         val named = (groovy.json.JsonSlurper().parse(scoreNames) as Map<String, Any?>)["strings"] as Map<String, Any?>
         for ((apple, file) in languages) {
+            @Suppress("UNCHECKED_CAST")
             val overrides = named.mapNotNull { (key, entry) ->
-                val unit = (((entry as? Map<String, Any?>)?.get("localizations") as? Map<String, Any?>)?.get(apple)
-                    as? Map<String, Any?>)?.get("stringUnit") as? Map<String, Any?>
-                (unit?.get("value") as? String)?.let { key to it }
+                val localization = (((entry as? Map<String, Any?>)?.get("localizations") as? Map<String, Any?>)?.get(apple)
+                    as? Map<String, Any?>) ?: return@mapNotNull null
+                val unit = localization["stringUnit"] as? Map<String, Any?>
+                val value: Any? = (unit?.get("value") as? String) ?: pluralForms(localization)
+                value?.let { key to it }
             }
             if (overrides.isEmpty()) continue
-            val merged = sortedMapOf<String, String>().apply { putAll(tables.getValue(file)); putAll(overrides.toMap()) }
+            val merged = sortedMapOf<String, Any>().apply { putAll(tables.getValue(file)); putAll(overrides.toMap()) }
             dir.resolve("$file-names.l10n").writeText(json.toJson(merged))
         }
     }

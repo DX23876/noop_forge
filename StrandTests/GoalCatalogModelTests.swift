@@ -12,10 +12,12 @@ final class GoalCatalogModelTests: XCTestCase {
 
     private var suites: [String] = []
 
-    override func tearDown() {
+    // The async form: Linux XCTest, where the core's copy of this file runs, refuses a synchronous override in a
+    // main-actor class; Apple's takes either.
+    override func tearDown() async throws {
         for name in suites { UserDefaults(suiteName: name)?.removePersistentDomain(forName: name) }
         suites = []
-        super.tearDown()
+        try await super.tearDown()
     }
 
     private func defaults(_ name: String = #function) -> UserDefaults {

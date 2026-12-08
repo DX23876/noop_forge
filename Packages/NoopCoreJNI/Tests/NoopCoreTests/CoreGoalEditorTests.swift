@@ -8,15 +8,16 @@ import XCTest
 final class CoreGoalEditorTests: XCTestCase {
     private var saved: CoachGoalStore!
 
-    override func setUp() {
-        super.setUp()
+    // The async forms: Linux XCTest refuses a synchronous override in a main-actor class, Apple's takes either.
+    override func setUp() async throws {
+        try await super.setUp()
         saved = CoachGoalStore.shared
         CoachGoalStore.shared = CoachGoalStore(defaults: UserDefaults(suiteName: "goal-editor-\(UUID().uuidString)")!)
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         CoachGoalStore.shared = saved
-        super.tearDown()
+        try await super.tearDown()
     }
 
     private func pastDue() -> CoachGoal {

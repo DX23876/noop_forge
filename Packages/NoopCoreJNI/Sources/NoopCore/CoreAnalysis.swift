@@ -522,7 +522,13 @@ extension CoreAnalysis {
     /// pass; nil if the kernel refuses the read.
     static func processCPUSeconds() -> Double? {
         var usage = rusage()
+        #if os(Linux)
+        // glibc declares `RUSAGE_SELF` in an enum and `getrusage` over its raw integer; Bionic and Darwin pass
+        // the constant itself. Linux runs only the core's tests (`Tools/core-linux.sh`).
+        guard getrusage(__rusage_who_t(RUSAGE_SELF.rawValue), &usage) == 0 else { return nil }
+        #else
         guard getrusage(RUSAGE_SELF, &usage) == 0 else { return nil }
+        #endif
         func seconds(_ t: timeval) -> Double { Double(t.tv_sec) + Double(t.tv_usec) / 1_000_000 }
         return seconds(usage.ru_utime) + seconds(usage.ru_stime)
     }
