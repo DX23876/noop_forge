@@ -132,4 +132,29 @@ final class CoachGrantsAndHostTests: XCTestCase {
         XCTAssertEqual(ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)).map(\.exerciseId),
                        ["back_squat"])
     }
+
+    // MARK: - Host settings survive a fresh-data turn
+
+    func testHostSettingsFromConfigureSurviveAFreshDataTurn() async throws {
+        defer { CoreCoach.resetForTesting() }
+        CoreCoach.resetForTesting()
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+
+        _ = await CoreCoach.run("coach.configure", args: ["stressPersonalBaseline": true, "sex": "female",
+                                                          "hydrationEnabled": true], reader: reader)
+        // Kotlin sends a turn with only its text; an empty one starts nothing but reads the days again first.
+        _ = await CoreCoach.run("coach.send", args: ["text": ""], reader: reader)
+        var held = try XCTUnwrap(CoreCoach.engineSettingsForTesting)
+        XCTAssertTrue(held.stressPersonalBaseline, "the wearer's stress lens is kept across the reload")
+        XCTAssertEqual(held.profileSex, "female")
+        XCTAssertTrue(held.hydrationEnabled)
+
+        // A later configure that switches the lens off wins at the next fresh turn.
+        _ = await CoreCoach.run("coach.configure", args: ["stressPersonalBaseline": false], reader: reader)
+        _ = await CoreCoach.run("coach.send", args: ["text": ""], reader: reader)
+        held = try XCTUnwrap(CoreCoach.engineSettingsForTesting)
+        XCTAssertFalse(held.stressPersonalBaseline)
+        XCTAssertEqual(held.profileSex, "female", "a configure that does not name a setting keeps it")
+    }
 }
