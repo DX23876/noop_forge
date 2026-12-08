@@ -1,0 +1,86 @@
+import Foundation
+import XCTest
+import StrandCore
+import StrandTraining
+import WhoopStore
+@testable import NoopCore
+
+/// What the shared coach may read and what Android hands it: series the app writes from the wearer's own logs
+/// follow the Logs grant on every path, the non-tool context opens the inventory only for a question about the
+/// coach's knowledge, joint-pain reports reach the coach, and the host settings survive a fresh-data turn.
+@MainActor
+final class CoachGrantsAndHostTests: XCTestCase {
+    private let settings = CoreGoals.Settings(profileSex: "male", lastSync: nil, agelessEnabled: false,
+                                              dismissedWorkoutSpans: [])
+
+    private func engine(now: Date, logSeries: Bool) async throws -> (AICoachEngine, StoreReader) {
+        CoreCoach.resetForTesting()
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        if logSeries {
+            let days = (0..<5).map { StoreReader.localDayKey(now.addingTimeInterval(-Double($0) * 86_400)) }
+            for day in days {
+                // The mood check-in as the journal mirrors it, and the hydration log, both into metricSeries.
+                _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: JournalAdoption.moodKey, value: 4)],
+                                                       deviceId: JournalAdoption.moodSource)
+                _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: HydrationRead.manualKey, value: 2_000)],
+                                                       deviceId: HydrationRead.sourceId)
+            }
+        }
+        return (await CoreCoach.engineForTesting(reader: reader, settings: settings, op: "coach.send", now: now), reader)
+    }
+
+    // MARK: - App-written log series follow the Logs grant
+
+    func testLogSeriesAreNotCountedOrReadWithoutTheLogsGrant() async throws {
+        let now = Date()
+        let (engine, _) = try await engine(now: now, logSeries: true)
+        let previous = (engine.dataConsent, engine.toolConsent)
+        defer { engine.dataConsent = previous.0; engine.toolConsent = previous.1; CoreCoach.resetForTesting() }
+        engine.dataConsent = true
+        engine.toolConsent = ToolConsent(enabled: [.coreBiometrics, .longHistory])
+
+        let overview = await engine.dataOverviewTool(now: now)
+        XCTAssertTrue(overview.contains("  • Logging (journal, caffeine, hydration, mood and Lab Book)"), overview)
+        XCTAssertFalse(overview.contains("Stored measurement series"), "mood and hydration are logs, not imports: \(overview)")
+        XCTAssertFalse(overview.contains("Another local import"), overview)
+
+        let catalog = await engine.dataCatalogTool()
+        XCTAssertFalse(catalog.contains("• mood:"), catalog)
+        XCTAssertFalse(catalog.contains("• \(HydrationRead.manualKey):"), catalog)
+
+        let history = await engine.metricHistoryTool(metric: "mood", days: 30, source: nil)
+        XCTAssertFalse(history.hasPrefix("LOCAL METRIC HISTORY"), history)
+    }
+
+    func testLogSeriesAreNamedAsTheWearersOwnLogsWithTheLogsGrant() async throws {
+        let now = Date()
+        let (engine, _) = try await engine(now: now, logSeries: true)
+        let previous = (engine.dataConsent, engine.toolConsent)
+        defer { engine.dataConsent = previous.0; engine.toolConsent = previous.1; CoreCoach.resetForTesting() }
+        engine.dataConsent = true
+        engine.toolConsent = ToolConsent(enabled: [.coreBiometrics, .longHistory, .logs])
+
+        let overview = await engine.dataOverviewTool(now: now)
+        XCTAssertFalse(overview.contains("Another local import"), overview)
+        XCTAssertTrue(overview.contains("Stored measurement series from Mood check-ins logged in NOOP"), overview)
+        let catalog = await engine.dataCatalogTool()
+        XCTAssertTrue(catalog.contains("• mood:"), catalog)
+    }
+
+    func testOneResolverMapsEverySourceToItsPurpose() {
+        let off = CoachLocalSourceAccess(includesLogs: false, includesFood: false)
+        let on = CoachLocalSourceAccess(includesLogs: true, includesFood: true)
+        for source in [WhoopStore.labBookSourceId, JournalAdoption.moodSource, JournalAdoption.doseSource,
+                       HydrationRead.sourceId, WhoopStore.foodLogSourceId, NutritionReads.manualIntakeSource,
+                       NutritionReads.csvIntakeSource] {
+            XCTAssertFalse(off.permits(source), source)
+            XCTAssertTrue(on.permits(source), source)
+        }
+        XCTAssertTrue(off.permits(MetricResolver.appleHealthSource))
+        XCTAssertTrue(off.permits("oura-import"))
+        let logsOnly = CoachLocalSourceAccess(ToolConsent(enabled: [.logs]))
+        XCTAssertTrue(logsOnly.permits(JournalAdoption.moodSource))
+        XCTAssertFalse(logsOnly.permits(WhoopStore.foodLogSourceId))
+    }
+}

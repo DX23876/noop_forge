@@ -2726,8 +2726,8 @@ final class AICoachEngine: ObservableObject {
     /// `get_data_catalog`: metadata-only local discovery. This is the router's first step when it needs
     /// to know whether a long-running or imported metric exists, before asking for a compact analysis.
     func dataCatalogTool(query: String? = nil) async -> String {
-        let includesLabBook = toolConsent.allows(.myLogs)
-        let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(), includesLabBook: includesLabBook)
+        let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(),
+                                                              access: CoachLocalSourceAccess(toolConsent))
         var areas: [CoachDataCatalog.Area] = []
         if toolConsent.allows(.recentWorkouts) {
             // `reconcileHrCap: 0` because this reads a COUNT and shows no Avg/Max HR. The default cap
@@ -2775,7 +2775,8 @@ final class AICoachEngine: ObservableObject {
     func metricHistoryTool(metric rawMetric: String, days: Int, source requestedSource: String?) async -> String {
         let metric = Self.normalizedHistoryMetric(rawMetric)
         guard !metric.isEmpty else { return "Choose a metric to analyse, for example weight or hrv." }
-        let includesLabBook = toolConsent.allows(.myLogs)
+        let access = CoachLocalSourceAccess(toolConsent)
+        let includesLabBook = access.includesLogs
         let sourceRequest = requestedSource?.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if ["lab-book", "lab book"].contains(sourceRequest), !includesLabBook {
             return "The user hasn't shared their Lab Book, so this history isn't available."
@@ -2795,8 +2796,7 @@ final class AICoachEngine: ObservableObject {
             // day-by-day timeline locally instead: Apple Health may cover the years before a strap was
             // paired, while WHOOP owns newer days. `resolvedSeries` applies the metric-specific source
             // precedence and records the winner on every day, so neither source is silently ignored.
-            let timeline = await automaticMetricTimeline(metric: metric, days: window,
-                                                         includesLabBook: includesLabBook)
+            let timeline = await automaticMetricTimeline(metric: metric, days: window, access: access)
             if timeline.points.count >= 2 {
                 let source = CoachMetricHistory.sourceSummary(from: timeline.points,
                                                                label: Self.historySourceLabel)
@@ -2816,7 +2816,7 @@ final class AICoachEngine: ObservableObject {
         let discovered = await repo.metricSources(key: metric)
         let allCandidates = (candidates + discovered).reduce(into: [String]()) { result, source in
             if !result.contains(source) { result.append(source) }
-        }.filter { CoachLocalSourceAccess.permits($0, includesLabBook: includesLabBook) }
+        }.filter { access.permits($0) }
         let cutoff = Calendar.current.date(byAdding: .day, value: -(window - 1), to: Date()) ?? Date()
         let cutoffDay = StoreReader.localDayKey(cutoff)
 
@@ -2848,7 +2848,7 @@ final class AICoachEngine: ObservableObject {
     /// The repository fills uncovered days from compatible sources and keeps the winning source on every
     /// point. A second resolution supplies the complementary source for metrics where Health is primary.
     private func automaticMetricTimeline(metric: String, days: Int,
-                                         includesLabBook: Bool) async -> MetricSeriesResolution {
+                                         access: CoachLocalSourceAccess) async -> MetricSeriesResolution {
         let healthPrimary: Set<String> = [
             "weight", "body_fat", "lean_mass", "bmi", "steps", "active_kcal", "basal_kcal", "vo2max"
         ]
@@ -2863,7 +2863,7 @@ final class AICoachEngine: ObservableObject {
         var byDay = Dictionary(first.points.map { ($0.day, $0) }, uniquingKeysWith: { existing, _ in existing })
         let second = await repo.resolvedSeries(key: metric, source: secondary, days: days)
         for point in second.points where byDay[point.day] == nil {
-            guard CoachLocalSourceAccess.permits(point.source, includesLabBook: includesLabBook) else { continue }
+            guard access.permits(point.source) else { continue }
             byDay[point.day] = point
         }
         let points = byDay.values.sorted { $0.day < $1.day }
@@ -2886,7 +2886,7 @@ final class AICoachEngine: ObservableObject {
             metric = knownMetric
         } else {
             let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(),
-                                                                  includesLabBook: toolConsent.allows(.myLogs))
+                                                                  access: CoachLocalSourceAccess(toolConsent))
             metric = CoachDataCatalog.bestMatchingKey(entries: entries, query: question)
         }
         guard let metric else { return "" }

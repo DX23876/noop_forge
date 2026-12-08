@@ -104,11 +104,11 @@ extension AICoachEngine {
         Set(ids.map(CoachLocalSourceLabel.label)).sorted()
     }
 
-    /// The imported metric series per generic source (Apple Health, Health Connect, other wearables, Lab Book with
-    /// the Logs grant), merged per source so a source with forty keys is one line rather than forty. Their coverage
+    /// The imported metric series per generic source (Apple Health, Health Connect, other wearables; Lab Book and the
+    /// other series the app writes from the wearer's logs only with the Logs grant, `CoachLocalSourceAccess`), merged per source so a source with forty keys is one line rather than forty. Their coverage
     /// rides the overview's own grant; reading their values stays with the long-history tools.
     private func importedSeriesAreas(_ catalog: [MetricCatalogEntry]) -> [CoachDataInventory.Area] {
-        let entries = CoachDataCatalog.entriesVisibleToCoach(catalog, includesLabBook: toolConsent.allows(.myLogs))
+        let entries = CoachDataCatalog.entriesVisibleToCoach(catalog, access: CoachLocalSourceAccess(toolConsent))
         var bySource: [String: [MetricCatalogEntry]] = [:]
         for entry in entries { bySource[CoachLocalSourceLabel.label(entry.source), default: []].append(entry) }
         let readWith = [CoachTool.dataCatalog, .metricHistory, .plotMetric]
