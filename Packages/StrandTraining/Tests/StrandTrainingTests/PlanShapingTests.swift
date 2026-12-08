@@ -101,7 +101,7 @@ final class PlanShapingTests: XCTestCase {
     /// The chip that says a spot is spared is only on exercises that are actually gentler.
     func testNoSparingChipOnABarbell() {
         var request = PlanRequest(daysPerWeek: 3, equipment: ["barbell", "squat-rack", "bench"])
-        request.spare = [.lowerBack]
+        request.spare = [.back]
         let board = draft(request)
         let byId = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for routine in board.routines {

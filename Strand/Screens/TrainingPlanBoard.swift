@@ -27,7 +27,7 @@ final class PlanBuilderState: ObservableObject {
     @Published var place: PlanIntent.Place? { didSet { rebuild() } }
     // The body
     @Published var focus: [TrainingBodyRegion] = [] { didSet { rebuild() } }
-    @Published var spare: Set<BodySpot> = [] { didSet { rebuild() } }
+    @Published var spare: Set<BodyCare.Part> = [] { didSet { rebuild() } }
     @Published var pins: [PlanPin] = [] { didSet { rebuild() } }
     // Health and eating, written only when the plan is saved
     @Published var knownCondition: Bool?
@@ -97,7 +97,7 @@ final class PlanBuilderState: ObservableObject {
         if let i = focus.firstIndex(of: region) { focus.remove(at: i) } else { focus.append(region) }
     }
 
-    func toggle(_ spot: BodySpot) {
+    func toggle(_ spot: BodyCare.Part) {
         if spare.contains(spot) { spare.remove(spot) } else { spare.insert(spot) }
     }
 
@@ -506,7 +506,7 @@ struct PlanBodyChoices: View {
             }
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 PlanSectionTitle(text: PlanBoardText.hurtPrompt, symbol: "bandage", tint: PlanTint.hurt)
-                PlanFlowChips(items: BodySpot.allCases, title: { PlanBoardText.spot($0) },
+                PlanFlowChips(items: BodyCare.Part.allCases, title: { PlanBoardText.part($0) },
                           chosen: { state.spare.contains($0) }, tint: PlanTint.hurt, action: { state.toggle($0) })
                 Text(PlanBoardText.hurtNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -714,7 +714,7 @@ struct PlanBoardView: View {
                             ForEach(state.focus, id: \.self) { r in
                                 pill(PlanBoardText.reason(.focus(r)), symbol: "arrow.up.forward", tint: PlanTint.accent)
                             }
-                            ForEach(BodySpot.allCases.filter { state.spare.contains($0) }, id: \.self) { s in
+                            ForEach(BodyCare.Part.allCases.filter { state.spare.contains($0) }, id: \.self) { s in
                                 pill(PlanBoardText.reason(.spares(s)), symbol: "bandage", tint: PlanTint.hurt)
                             }
                         }

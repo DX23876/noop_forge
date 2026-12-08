@@ -98,17 +98,8 @@ enum PlanBoardText {
         }
     }
 
-    static func spot(_ s: BodySpot) -> String {
-        switch s {
-        case .shoulder: return String(localized: "Shoulder")
-        case .elbow: return String(localized: "Elbow")
-        case .wrist: return String(localized: "Wrist")
-        case .lowerBack: return String(localized: "Lower back")
-        case .hip: return String(localized: "Hip")
-        case .knee: return String(localized: "Knee")
-        case .ankle: return String(localized: "Ankle")
-        }
-    }
+    /// A body part the plan spares, in the words the sparing setting uses (`BodyCare`, one list for every planner).
+    static func part(_ p: BodyCare.Part) -> String { TrainingFlagshipText.part(p) }
 
     static func eating(_ g: PlanIntake.EatingGoal) -> String {
         switch g {
@@ -242,7 +233,7 @@ enum PlanBoardText {
     static func reason(_ r: PlanReason) -> String {
         switch r {
         case .focus(let r): return String(localized: "More for: \(PlanBoardText.region(r))")
-        case .spares(let s): return String(localized: "Easy on: \(PlanBoardText.spot(s))")
+        case .spares(let p): return String(localized: "Easy on: \(PlanBoardText.part(p))")
         case .chosen: return String(localized: "Your choice")
         }
     }
@@ -264,6 +255,30 @@ enum PlanBoardText {
         }
         if let seconds = first.targetDurationS { return String(localized: "\(work.count) × \(seconds) s") }
         return String(localized: "\(work.count) sets")
+    }
+
+    // MARK: Safety (Q67)
+
+    static func note(_ n: PlanNote) -> String {
+        switch n {
+        case .stopped:
+            return String(localized: "You reported warning signs. Please see a doctor before training; the plan waits until you mark them cleared.")
+        case .holdingWeights:
+            return String(localized: "The weights stay where they are for now. Check with your doctor or midwife before training harder.")
+        case .noMaxStrength:
+            return String(localized: "No very heavy sets: every set has at least six repetitions.")
+        case .clearance:
+            return String(localized: "With your health answer, a quick check with a doctor before you start is a good idea.")
+        }
+    }
+
+    static func symbol(_ n: PlanNote) -> String {
+        switch n {
+        case .stopped: return "exclamationmark.triangle.fill"
+        case .holdingWeights: return "pause.circle.fill"
+        case .noMaxStrength: return "gauge.with.dots.needle.33percent"
+        case .clearance: return "stethoscope"
+        }
     }
 
     static var swapTitle: String { String(localized: "Swap exercise") }

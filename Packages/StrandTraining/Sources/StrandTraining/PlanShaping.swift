@@ -12,33 +12,34 @@ import Foundation
 /// safety layer, never through this.
 ///
 /// Analysis migration required: no. It shapes a plan the wearer has not saved yet; nothing derived is stored.
-public enum BodySpot: String, Codable, CaseIterable, Sendable {
-    case shoulder, elbow, wrist, lowerBack, hip, knee, ankle
+extension BodyCare.Part {
 
-    /// Accessory patterns that load the spot directly and are left out while it hurts. A main movement is never
+    /// Accessory patterns that load the part directly and are left out while it is spared. A main movement is never
     /// dropped for it, only made gentler (`gentle`).
     public var avoided: Set<TrainingMovementPattern> {
         switch self {
         case .shoulder: return [.verticalPush, .shoulderIsolation]
         case .elbow: return [.elbowExtension, .elbowFlexion]
         case .wrist: return [.carry]
-        case .lowerBack: return [.trunkExtension, .carry]
+        case .back: return [.trunkExtension, .carry]
         case .hip: return [.lunge]
         case .knee: return [.lunge, .kneeExtension]
         case .ankle: return [.calfRaise, .lunge]
+        case .neck: return [.carry, .shoulderIsolation]
         }
     }
 
-    /// Patterns that are kept but filled with a guided or lighter implement while the spot hurts.
+    /// Patterns that are kept but filled with a guided or lighter implement while the part is spared.
     public var gentle: Set<TrainingMovementPattern> {
         switch self {
         case .shoulder: return [.horizontalPush, .verticalPush, .verticalPull]
         case .elbow: return [.horizontalPush, .verticalPush, .horizontalPull, .verticalPull]
         case .wrist: return [.horizontalPush, .verticalPush, .elbowFlexion, .elbowExtension]
-        case .lowerBack: return [.hinge, .squat, .horizontalPull]
+        case .back: return [.hinge, .squat, .horizontalPull]
         case .hip: return [.squat, .hinge, .lunge]
         case .knee: return [.squat, .lunge, .hinge]
         case .ankle: return [.squat, .lunge]
+        case .neck: return [.verticalPush, .verticalPull, .hinge]
         }
     }
 }
@@ -67,8 +68,8 @@ public struct PlanPin: Codable, Equatable, Hashable, Sendable {
 public enum PlanReason: Codable, Equatable, Hashable, Sendable {
     /// Extra work for a region the wearer asked for.
     case focus(TrainingBodyRegion)
-    /// A gentler implement because this spot hurts.
-    case spares(BodySpot)
+    /// A gentler implement because this part is spared (`BodyCare`).
+    case spares(BodyCare.Part)
     /// The wearer chose it.
     case chosen
 }
@@ -80,6 +81,8 @@ public struct PlanDraft: Equatable, Sendable {
     public let reasons: [UUID: PlanReason]
     /// The pattern and count each entry fills, so a swap on the board can be written back as a `PlanPin`.
     public let slots: [UUID: PlanPinSlot]
+    /// What the board says above the plan because of the safety layer (`PlanLimits`).
+    public var notes: [PlanNote] = []
 }
 
 /// The pattern and the count of a board entry.

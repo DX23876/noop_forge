@@ -37,6 +37,16 @@ public enum TrainingProgramCatalog {
             self.origin = origin
             self.make = make
         }
+
+        /// Whether the programme asks for maximal-strength work: any working set below six repetitions (5×5,
+        /// Greyskull). Read from what it builds, so a new programme is judged by the same rule without a list.
+        public var isMaxStrength: Bool {
+            make(0, 2.5).routines.contains { routine in
+                routine.exercises.contains { entry in
+                    entry.sets.contains { $0.phase == .work && ($0.repsMin ?? .max) < PlanLimits.minimumReps }
+                }
+            }
+        }
     }
 
     /// Every template, in the order the list shows them: the wearer's own shapes first, then the

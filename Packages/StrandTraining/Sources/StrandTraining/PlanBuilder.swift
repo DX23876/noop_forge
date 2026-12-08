@@ -36,8 +36,11 @@ public struct PlanRequest: Equatable, Sendable {
     public var intent: PlanIntent?
     /// Regions the wearer wants stronger or bigger: each gets one more accessory in the sessions that train it.
     public var focus: [TrainingBodyRegion] = []
-    /// Spots that hurt: their accessories are left out and nearby main movements are made gentler (`BodySpot`).
-    public var spare: Set<BodySpot> = []
+    /// Parts the wearer spares (`BodyCare`, the same marks every planner reads): their accessories are left out and
+    /// nearby main movements are made gentler.
+    public var spare: Set<BodyCare.Part> = []
+    /// What the safety layer holds back (Q67), mapped from `TrainingSafety.Constraints` by the caller.
+    public var limits = PlanLimits()
     /// Exercises the wearer chose on the board, kept through every rebuild while they still fit.
     public var pins: [PlanPin] = []
 
@@ -56,6 +59,42 @@ public struct PlanRequest: Equatable, Sendable {
         self.title = title
         self.block = block
     }
+}
+
+/// What the safety layer (Q67, `TrainingSafety` in StrandAnalytics, which this package does not import) holds back
+/// when a plan is built. The caller maps the constraints once (`PlanSafety` in StrandCore); the builder only reads
+/// these flags.
+public struct PlanLimits: Equatable, Sendable {
+    /// Warning signs are open: no plan is built, the doctor note shows instead.
+    public var stop: Bool
+    /// No weight increases while this lasts (pregnancy, postpartum). The plan is built as usual; the sessions hold
+    /// the weight at run time through `TrainingProgressionEngine.limited`, so the plan steps up again by itself once
+    /// the state ends.
+    public var holdWeights: Bool
+    /// No maximal-strength work (under 18, pregnancy, postpartum): no set below `minimumReps` repetitions.
+    public var noMaxStrength: Bool
+    /// Suggest a doctor's clearance before starting (a known condition, after the birth). A note, never a block.
+    public var clearance: Bool
+
+    /// The fewest repetitions a working set may ask for while maximal-strength work is held back.
+    public static let minimumReps = 6
+
+    public init(stop: Bool = false, holdWeights: Bool = false, noMaxStrength: Bool = false, clearance: Bool = false) {
+        self.stop = stop; self.holdWeights = holdWeights; self.noMaxStrength = noMaxStrength
+        self.clearance = clearance
+    }
+}
+
+/// A line the board shows above the plan because of what the plan was built under.
+public enum PlanNote: String, Codable, Equatable, Sendable {
+    /// No plan: warning signs are open and want a doctor first.
+    case stopped
+    /// The weights hold while the safety layer says so.
+    case holdingWeights
+    /// No sets below six repetitions.
+    case noMaxStrength
+    /// A doctor's clearance is worth having before starting.
+    case clearance
 }
 
 /// Builds a whole plan from a handful of answers: its routines, their exercises, sets, repetitions,
@@ -187,6 +226,13 @@ public enum PlanBuilder {
     /// lean higher. Beginners get fewer sets, since the first weeks add strength without needing
     /// volume and a shorter session is one that actually happens.
     static func prescription(_ slot: Slot, request: PlanRequest) -> (sets: Int, low: Int, high: Int) {
+        let shape = usualPrescription(slot, request: request)
+        guard request.limits.noMaxStrength, shape.low < PlanLimits.minimumReps else { return shape }
+        let low = PlanLimits.minimumReps
+        return (shape.sets, low, max(shape.high, low + 2))
+    }
+
+    private static func usualPrescription(_ slot: Slot, request: PlanRequest) -> (sets: Int, low: Int, high: Int) {
         switch (slot.isCompound, request.experience, request.emphasis) {
         case (true, .beginner, .strength):      return (3, 4, 6)
         case (true, .beginner, _):              return (3, 6, 8)
@@ -281,6 +327,12 @@ public enum PlanBuilder {
     /// The plan with the reason each exercise is there and the slot it fills, which the board needs for its chips
     /// and to keep a swap through the next rebuild. The same plan `build` returns.
     public static func draft(_ request: PlanRequest, exercises: [TrainingExercise], now: Int) -> PlanDraft {
+        let notes = notes(request.limits)
+        if request.limits.stop {
+            let program = TrainingProgram(title: request.title ?? defaultTitle(request), kind: .strength,
+                                          isActive: false, origin: .builder, createdAt: now, updatedAt: now)
+            return PlanDraft(program: program, routines: [], reasons: [:], slots: [:], notes: notes)
+        }
         let library: [(TrainingExercise, ExerciseAnatomy)] = exercises.compactMap { exercise in
             guard let anatomy = TrainingMuscleProjection.anatomy(for: exercise) else { return nil }
             return (exercise, anatomy)
@@ -362,7 +414,17 @@ public enum PlanBuilder {
         let kept = Set(routines.flatMap { $0.exercises.map(\.id) })
         return PlanDraft(program: program, routines: routines,
                          reasons: reasons.filter { kept.contains($0.key) },
-                         slots: slotsById.filter { kept.contains($0.key) })
+                         slots: slotsById.filter { kept.contains($0.key) }, notes: notes)
+    }
+
+    /// The board's lines for what the plan was built under, most important first.
+    static func notes(_ limits: PlanLimits) -> [PlanNote] {
+        if limits.stop { return [.stopped] }
+        var notes: [PlanNote] = []
+        if limits.clearance { notes.append(.clearance) }
+        if limits.holdWeights { notes.append(.holdingWeights) }
+        if limits.noMaxStrength { notes.append(.noMaxStrength) }
+        return notes
     }
 
     /// A session's slots in the order the builder fills them: main lifts, then the focus accessories, then the

@@ -146,6 +146,8 @@ public enum CorePlans {
         /// naming it, when the builder knows the experience.
         public var volumeRange: [Int]? = nil
         public var volumeNote: String? = nil
+        /// The safety layer's lines above the plan (`PlanNote` raw values); "stopped" comes with no routines.
+        public var notes: [String] = []
     }
 
     public struct PreviewRoutine: Encodable {
@@ -500,7 +502,9 @@ public enum CorePlans {
                                                      profiles: EquipmentProfiles.decode(args["profiles"] as? String))
         }
         request.focus = (args["focus"] as? [String] ?? []).compactMap(TrainingBodyRegion.init(rawValue:))
-        request.spare = Set((args["spare"] as? [String] ?? []).compactMap(BodySpot.init(rawValue:)))
+        request.spare = Set((args["spare"] as? [String] ?? []).compactMap(BodyCare.Part.init(rawValue:)))
+        request.limits = PlanSafety.limits(settingsJSON: args["safety"] as? String,
+                                           age: (args["age"] as? NSNumber)?.intValue)
         request.pins = (args["pins"] as? [[String: Any]] ?? []).compactMap { pin in
             guard let pattern = (pin["pattern"] as? String).flatMap(TrainingMovementPattern.init(rawValue:)),
                   let exerciseId = pin["exerciseId"] as? String else { return nil }
@@ -509,6 +513,12 @@ public enum CorePlans {
         }
         let now = Int(Date().timeIntervalSince1970)
         let built = PlanBuilder.draft(request, exercises: exercises, now: now)
+        if built.notes.contains(.stopped) {
+            var stopped = preview(built.program, routines: [], exercises: exercises,
+                                  askedMinutes: request.minutesPerSession, store: store, draft: built)
+            stopped.notes = built.notes.map(\.rawValue)
+            return stopped
+        }
         guard !built.routines.isEmpty else { return nil }
         if args["save"] as? Bool == true {
             _ = await write(built.program, routines: built.routines, store: store,
@@ -518,6 +528,7 @@ public enum CorePlans {
                             askedMinutes: request.minutesPerSession, store: store, draft: built)
         let range = VolumeTargets.range(request.experience)
         shown.volumeRange = [range.lowerBound, range.upperBound]
+        shown.notes = built.notes.map(\.rawValue)
         shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
         return shown
     }
@@ -866,9 +877,12 @@ enum CorePlanBoardTexts {
         for goal in PlanIntent.Goal.allCases { t["goal.\(goal.rawValue)"] = PlanIntentText.goal(goal) }
         for cue in PlanIntent.Cue.allCases { t["cue.\(cue.rawValue)"] = PlanIntentText.cue(cue) }
         for region in TrainingBodyRegion.allCases { t["region.\(region.rawValue)"] = PlanBoardText.region(region) }
-        for spot in BodySpot.allCases {
-            t["spot.\(spot.rawValue)"] = PlanBoardText.spot(spot)
-            t["reason.spares.\(spot.rawValue)"] = PlanBoardText.reason(.spares(spot))
+        for part in BodyCare.Part.allCases {
+            t["part.\(part.rawValue)"] = PlanBoardText.part(part)
+            t["reason.spares.\(part.rawValue)"] = PlanBoardText.reason(.spares(part))
+        }
+        for note in [PlanNote.stopped, .holdingWeights, .noMaxStrength, .clearance] {
+            t["note.\(note.rawValue)"] = PlanBoardText.note(note)
         }
         for region in TrainingBodyRegion.allCases { t["reason.focus.\(region.rawValue)"] = PlanBoardText.reason(.focus(region)) }
         t["reason.chosen"] = PlanBoardText.reason(.chosen)
