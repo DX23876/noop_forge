@@ -61,6 +61,17 @@ public enum BackupArchive {
         return .intact
     }
 
+    /// The size of the database a `.noopbak` holds, decompressed, read from its central directory; nil when the
+    /// file does not open as an archive or holds no database entry. This is the figure a restore counts against
+    /// `maxSQLiteBytes`, and since the copy inside a backup is compacted it can be well under the live store's
+    /// file, so an export that warns about the ceiling reads it here rather than from the store.
+    public static func databaseBytes(inBackupAt url: URL) -> Int64? {
+        guard let archive = try? Archive(url: url, accessMode: .read, pathEncoding: nil),
+              let entry = archive.first(where: { ($0.path as NSString).lastPathComponent == entryName })
+        else { return nil }
+        return Int64(clamping: entry.uncompressedSize)
+    }
+
     /// The manifest field that carries the SHA-256 of the database entry, as 64 lowercase hex digits. It is
     /// computed from the snapshot that passed `quick_check`, so a file whose database still hashes to it
     /// holds exactly that checked database. Readers that do not know the field skip it, which keeps a
@@ -153,10 +164,11 @@ public enum BackupArchive {
     /// stayed open let a WAL checkpoint rewrite pages under the reader, so the ZIP came out complete — the
     /// container check happily passed — around a database that failed `quick_check` at restore. Two daily
     /// backups were lost that way before anyone noticed, because nothing looked at the database INSIDE the
-    /// archive. A snapshot is taken first (`LiveDatabaseCopy`, SQLite's own backup API, which writers do not
-    /// disturb), that snapshot is checked, and the snapshot is what is archived. The copy needs free space of
-    /// about the size of the store; when there is not enough it fails here rather than writing a backup that
-    /// will not restore.
+    /// archive. A snapshot is taken first (`LiveDatabaseCopy`: `VACUUM INTO` on a read-only connection, one read
+    /// transaction that writers do not disturb), that snapshot is checked, and the snapshot is what is archived
+    /// and fingerprinted. The snapshot is compacted, so the free pages of the live file stay behind; it needs
+    /// free space of about the size of the data in the store, and when there is not enough it fails here
+    /// rather than writing a backup that will not restore.
     public static func writeVerified(dbURL: URL, to dest: URL, settingsJSON: Data?, manifestJSON: Data,
                                      extraJSON: [String: Data] = [:],
                                      scratchRoot: URL) throws {

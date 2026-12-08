@@ -13,6 +13,7 @@ enum CoreBackupChecks {
         case "backup.checks.verify": return verify(args)
         case "backup.checks.noteRun": return noteRun(args)
         case "backup.checks.failing": return CoreRead.json(["failing": BackupChecks.isFailing()])
+        case "backup.databaseBytes": return databaseBytes(args)
         case "backup.texts": return CoreRead.json(texts(args))
         default: return nil
         }
@@ -53,6 +54,14 @@ enum CoreBackupChecks {
         let target = file(args)
         BackupChecks.record(BackupArchive.verifyContents(at: URL(fileURLWithPath: path)), for: target, nowMs: nowMs(args))
         return CoreRead.json(["state": BackupChecks.state(of: target).rawValue])
+    }
+
+    /// The size of the database the archive at `path` holds (`BackupArchive.databaseBytes`): the figure the restore
+    /// ceiling is checked against, which the export's warning reads too. `{}` when the file is no archive.
+    private static func databaseBytes(_ args: [String: Any]) -> String {
+        guard let path = args["path"] as? String, path.hasPrefix("/") else { return #"{"error":"invalid"}"# }
+        guard let bytes = BackupArchive.databaseBytes(inBackupAt: URL(fileURLWithPath: path)) else { return "{}" }
+        return CoreRead.json(["bytes": bytes])
     }
 
     /// `outcome`: `succeeded`, `writeFailed` or `folderUnavailable`. Answers whether the bell should speak now.

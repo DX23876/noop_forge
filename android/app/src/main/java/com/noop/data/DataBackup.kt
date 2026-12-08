@@ -49,8 +49,11 @@ object DataBackup {
             throw IOException(exportFailure((result as? CoreBackup.Result.Failed)?.why ?: result.toString()))
         }
         val bytes = runCatching { resolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull() ?: 0L
-        val store = File(appContext.filesDir, "core/noop-core.sqlite").length()
-        return ExportOutcome(bytes, store > MAX_BACKUP_SQLITE_BYTES, MAX_BACKUP_SQLITE_BYTES)
+        // The restore counts the database inside the archive, which is compacted; the store file is only the
+        // fallback when the core could not say.
+        val database = CoreBackup.lastExportDatabaseBytes
+            ?: File(appContext.filesDir, "core/noop-core.sqlite").length()
+        return ExportOutcome(bytes, database > MAX_BACKUP_SQLITE_BYTES, MAX_BACKUP_SQLITE_BYTES)
     }
 
     /**

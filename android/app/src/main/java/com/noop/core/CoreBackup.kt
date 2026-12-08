@@ -6,6 +6,7 @@ import com.noop.data.BackupSettingsBridge
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import org.json.JSONObject
 
 /**
  * Fork (DX23876), Android plan E-3e: `.noopbak` export and import of the core's store, through the same Swift
@@ -33,7 +34,17 @@ object CoreBackup {
 
     private fun scratch(context: Context) = File(context.cacheDir, "core-backup").apply { mkdirs() }
 
+    /**
+     * The size of the database inside the archive the last [export] wrote, or null: the figure a restore counts
+     * against its ceiling (`BackupArchive.databaseBytes`). The copy in a backup is compacted, so this can be well
+     * under the store file, and the export's "restoring will ask you to confirm" note reads it from here.
+     */
+    @Volatile
+    var lastExportDatabaseBytes: Long? = null
+        private set
+
     fun export(context: Context, out: OutputStream): Result {
+        lastExportDatabaseBytes = null
         if (!SwiftCore.available) return Result.Failed("noCore")
         CoreRead.open(context)
         if (!CoreUserInputs.ensure(context)) return Result.Failed("inputMigration")
@@ -42,9 +53,18 @@ object CoreBackup {
         val settings = runCatching { BackupSettingsBridge.snapshotJson(context) }.getOrNull()
         val result = parse(SwiftCore.exportBackup(staged.path, dir.path, BuildConfig.VERSION_NAME,
                                                   BuildConfig.VERSION_CODE.toString(), settings))
-        if (result == Result.Done) staged.inputStream().use { it.copyTo(out) }
+        if (result == Result.Done) {
+            lastExportDatabaseBytes = databaseBytes(staged)
+            staged.inputStream().use { it.copyTo(out) }
+        }
         staged.delete()
         return result
+    }
+
+    private fun databaseBytes(archive: File): Long? {
+        val json = SwiftCore.call("backup.databaseBytes", JSONObject().put("path", archive.path).toString())
+            ?: return null
+        return runCatching { JSONObject(json).getLong("bytes") }.getOrNull()
     }
 
     fun import(context: Context, input: InputStream, allowOversize: Boolean = false): Result {
