@@ -786960,6 +786960,122 @@
           }
         }
       }
+    },
+    "Sleep debt is growing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schlafschuld wächst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La deuda de sueño está creciendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dette de sommeil augmente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il debito di sonno sta crescendo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dług snu rośnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dívida de sono está a aumentar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недосып растёт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠债在增加"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠債在增加"
+          }
+        }
+      }
+    },
+    "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie ist Nacht für Nacht gewachsen und liegt jetzt bei etwa %@. Geh heute Abend etwas früher ins Bett, dann wird sie kleiner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha crecido noche tras noche y ahora es de unas %@. Acostarte un poco antes esta noche ayuda a reducirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle a augmenté nuit après nuit et atteint maintenant environ %@. Vous coucher un peu plus tôt ce soir aide à la réduire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È cresciuto notte dopo notte e ora è di circa %@. Andare a letto un po' prima stasera aiuta a ridurlo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rósł noc po nocy i wynosi teraz około %@. Pójście dziś wieczorem trochę wcześniej spać pomoże go zmniejszyć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentou noite após noite e está agora em cerca de %@. Deitares-te um pouco mais cedo esta noite ajuda a reduzi-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Он рос ночь за ночью и теперь составляет около %@. Если лечь сегодня немного раньше, он уменьшится."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它一晚接一晚地增加，现在约为 %@。今晚早点上床有助于减少它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它一晚接一晚地增加，現在約為 %@。今晚早點上床有助於減少它。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

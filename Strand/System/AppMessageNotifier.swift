@@ -8,15 +8,18 @@ import StrandAnalytics
 /// `notify.decide`.
 enum AppMessageNotifier {
     /// Raises `kind` under `id` (default: one per kind and day). Only a message new to the list may notify: a check
-    /// that repeats the same finding refreshes the page and stays quiet.
+    /// that repeats the same finding refreshes the page and stays quiet. `mayNotify` false keeps it on the page only;
+    /// `notBefore` holds the notification until then (the budget is asked for that time), and `onNotified` runs once
+    /// it is sent or scheduled.
     static func raise(_ kind: AppMessageKind, words: AppMessageText.Words, numbers: [String: Double] = [:],
-                      id: String? = nil, now: Date = Date()) {
+                      id: String? = nil, now: Date = Date(), mayNotify: Bool = true, notBefore: Date? = nil,
+                      onNotified: (@MainActor () -> Void)? = nil) {
         let id = id ?? AppMessageInbox.dayID(kind, now: Int(now.timeIntervalSince1970))
         Task { @MainActor in
             let isNew = UpdateStore.shared.postMessage(kind, id: id, title: words.title, body: words.body,
                                                        numbers: numbers, now: now)
-            guard isNew else { return }
-            notify(kind, words: words, id: id, now: now)
+            guard isNew, mayNotify else { return }
+            if notify(kind, words: words, id: id, now: now, notBefore: notBefore) { onNotified?() }
         }
     }
 
@@ -29,17 +32,21 @@ enum AppMessageNotifier {
         center.removeDeliveredNotifications(withIdentifiers: [kind.rawValue])
     }
 
-    private static func notify(_ kind: AppMessageKind, words: AppMessageText.Words, id: String, now: Date) {
-        guard let budgetKind = kind.priority.notificationKind else { return }
-        let decision = TrainingNotificationGate.decide(budgetKind, id: id, at: now)
+    /// Whether it went out or was scheduled.
+    @discardableResult
+    private static func notify(_ kind: AppMessageKind, words: AppMessageText.Words, id: String, now: Date,
+                               notBefore: Date? = nil) -> Bool {
+        guard let budgetKind = kind.priority.notificationKind else { return false }
+        let at = max(now, notBefore ?? now)
+        let decision = TrainingNotificationGate.decide(budgetKind, id: id, at: at)
         let fireAt: Date?
         switch decision {
-        case .send: fireAt = nil
+        case .send: fireAt = at > now ? at : nil
         case .hold(let until): fireAt = Date(timeIntervalSince1970: TimeInterval(until))
-        case .drop: return
+        case .drop: return false
         }
         TrainingNotificationGate.recordSent(budgetKind, id: id,
-                                            at: Date(timeIntervalSince1970: TimeInterval(decision.countsAt(Int(now.timeIntervalSince1970)))))
+                                            at: Date(timeIntervalSince1970: TimeInterval(decision.countsAt(Int(at.timeIntervalSince1970)))))
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized else { return }
@@ -59,5 +66,6 @@ enum AppMessageNotifier {
             }
             center.add(UNNotificationRequest(identifier: kind.rawValue, content: content, trigger: trigger))
         }
+        return true
     }
 }

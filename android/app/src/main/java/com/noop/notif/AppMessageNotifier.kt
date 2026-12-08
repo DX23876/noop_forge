@@ -26,31 +26,43 @@ object AppMessageNotifier {
 
     /**
      * Posts [kind] with [numbers] under [id] (default: one per kind and day) to the page and, when it is new and the
-     * budget allows, as notification [notifId]. Returns false when the core could not answer.
+     * budget allows, as notification [notifId]. [mayNotify] false keeps it on the page only; [notBeforeSeconds] holds
+     * the notification until then (the budget is asked for that time), and [onNotified] runs once it is sent or
+     * scheduled. Returns false when the core could not answer.
      */
     fun raise(context: Context, kind: String, numbers: Map<String, Number>, notifId: Int, id: String? = null,
-              title: String? = null, body: String? = null): Boolean {
+              title: String? = null, body: String? = null, mayNotify: Boolean = true,
+              notBeforeSeconds: Long? = null, onNotified: (() -> Unit)? = null): Boolean {
         // A title and body only for a kind whose words the core cannot make from figures (the illness heads-up).
         val posted = UpdateStore.from(context).postMessage(kind, numbers, id, title, body) ?: return false
         // Only a message new to the list may notify: a check that repeats the same finding refreshes the page.
-        if (!posted.isNew) return true
+        if (!posted.isNew || !mayNotify) return true
         val budgetKind = posted.notifyKind ?: return true
-        val decision = CoreRhythm.decide(context, budgetKind, posted.id)
         val now = System.currentTimeMillis()
-        when {
-            decision == null || decision.sends -> deliver(context, kind, posted.title, posted.body, notifId)
-            decision.holds && decision.until != null -> {
-                val delay = (decision.until * 1000 - now).coerceAtLeast(60_000L)
-                val request = OneTimeWorkRequestBuilder<HeldMessageWorker>()
-                    .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-                    .setInputData(workDataOf("kind" to kind, "title" to posted.title, "body" to posted.body,
-                                             "notifId" to notifId))
-                    .addTag(HELD_TAG)
-                    .build()
-                WorkManager.getInstance(context.applicationContext)
-                    .enqueueUniqueWork("$HELD_TAG-$kind", ExistingWorkPolicy.REPLACE, request)
-            }
+        val at = maxOf(now / 1000, notBeforeSeconds ?: 0L)
+        val decision = CoreRhythm.decide(context, budgetKind, posted.id, atSeconds = at)
+        // When it goes out (epoch seconds): now when the core could not answer, at the asked time when it may be sent,
+        // the morning when it is held; nothing when it is dropped.
+        val sendAt = when {
+            decision == null -> 0L
+            decision.sends -> at
+            decision.holds && decision.until != null -> decision.until
+            else -> null
+        } ?: return true
+        if (sendAt * 1000 <= now) {
+            deliver(context, kind, posted.title, posted.body, notifId)
+        } else {
+            // Held for the morning or waiting for the evening: a one-off worker posts it then.
+            val request = OneTimeWorkRequestBuilder<HeldMessageWorker>()
+                .setInitialDelay((sendAt * 1000 - now).coerceAtLeast(60_000L), TimeUnit.MILLISECONDS)
+                .setInputData(workDataOf("kind" to kind, "title" to posted.title, "body" to posted.body,
+                                         "notifId" to notifId))
+                .addTag(HELD_TAG)
+                .build()
+            WorkManager.getInstance(context.applicationContext)
+                .enqueueUniqueWork("$HELD_TAG-$kind", ExistingWorkPolicy.REPLACE, request)
         }
+        onNotified?.invoke()
         return true
     }
 
@@ -117,6 +129,7 @@ object MissingNightNotifier {
 
     fun check(context: Context) {
         if (com.noop.BuildConfig.TIER == "demo") return
+        SleepDebtNotifier.check(context)
         runCatching {
             val (answered, finding) = CoreRhythm.nightCheck(context)
             if (!answered) return
@@ -169,5 +182,31 @@ class HeldMessageWorker(context: Context, params: WorkerParameters) : Worker(con
         AppMessageNotifier.deliver(applicationContext, kind, inputData.getString("title") ?: "",
                                    inputData.getString("body") ?: "", inputData.getInt("notifId", 4299))
         return Result.success()
+    }
+}
+
+/**
+ * Growing sleep debt (messages page plan B3), asked with the missing-night check: one message per run of growing
+ * nights, a notification at most once a week and held for the evening, the message withdrawn once the run ends. Twin
+ * of `AppModel.checkSleepDebt`.
+ */
+object SleepDebtNotifier {
+    /** The same key the iPhone keeps it under (`SleepDebtRule.lastPushKey`). */
+    const val KEY_LAST_PUSH = "messages.sleepDebtLastPush"
+    private const val NOTIF_ID = 4218
+
+    fun check(context: Context) {
+        runCatching {
+            val prefs = com.noop.ui.NoopPrefs.of(context)
+            val (answered, finding) = CoreRhythm.sleepDebtCheck(context, prefs.getString(KEY_LAST_PUSH, null))
+            if (!answered) return
+            if (finding == null) {
+                AppMessageNotifier.withdraw(context, "sleep-debt", NOTIF_ID)
+                return
+            }
+            AppMessageNotifier.raise(context, finding.kind, finding.numbers, NOTIF_ID, finding.id,
+                                     mayNotify = finding.mayNotify, notBeforeSeconds = finding.notBefore,
+                                     onNotified = { prefs.edit().putString(KEY_LAST_PUSH, finding.day).apply() })
+        }
     }
 }

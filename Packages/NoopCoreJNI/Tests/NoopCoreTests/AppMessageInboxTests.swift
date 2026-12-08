@@ -1,4 +1,5 @@
 import XCTest
+import StrandAnalytics
 @testable import NoopCore
 
 /// Pins the app's one message list (`AppMessages.swift`) and its core ops.
@@ -45,6 +46,18 @@ final class AppMessageInboxTests: XCTestCase {
         // The heads-up may notify outside the day's three; its words come with it, not from figures.
         XCTAssertEqual(AppMessageKind.illness.priority.notificationKind, .urgentMessage)
         XCTAssertNil(AppMessageText.words(.illness, numbers: [:]))
+    }
+
+    func testGrowingSleepDebtIsOneMessagePerRunWithItsFigures() {
+        let finding = SleepDebtRule.Finding(debtMin: 104.6, nights: 3, runStart: "2026-12-06", lastDay: "2026-12-08")
+        let m = AppMessageText.message(for: finding)
+        XCTAssertEqual(m.kind, .sleepDebt)
+        XCTAssertEqual(m.id, "sleep-debt:2026-12-06")
+        XCTAssertEqual(m.numbers, ["nights": 3, "debtMin": 105])
+        XCTAssertEqual(m.kind.destination, "sleep")
+        XCTAssertEqual(m.kind.priority.notificationKind, .appMessage)
+        let words = AppMessageText.words(m.kind, numbers: m.numbers)
+        XCTAssertTrue(words?.body.contains("1:45") == true)
     }
 
     func testAPutAwayMessageStaysAwayWhenItRepeats() {

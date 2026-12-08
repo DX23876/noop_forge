@@ -5434,5 +5434,7 @@
   "Resting heart rate is up": "Пульс в покое повышен",
   "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "Выше обычного в %lld из последних 4 ночей, примерно на %lld уд./мин. Так бывает из-за стресса, алкоголя, поздней еды или тяжёлой тренировки; спокойный день поможет.",
   "Skin temperature is up": "Температура кожи повышена",
-  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "Выше обычного последние 2 ночи. Так бывает из-за тёплой комнаты, алкоголя или тяжёлого дня; спокойный день поможет."
+  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "Выше обычного последние 2 ночи. Так бывает из-за тёплой комнаты, алкоголя или тяжёлого дня; спокойный день поможет.",
+  "Sleep debt is growing": "Недосып растёт",
+  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "Он рос ночь за ночью и теперь составляет около %@. Если лечь сегодня немного раньше, он уменьшится."
 }

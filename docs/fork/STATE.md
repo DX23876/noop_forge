@@ -65,7 +65,10 @@ Last updated: 2026-12-08
   temperature above it on the last 2, one at a time with a shared 7-day pause, silent while the illness heads-up
   is raised, in the second half of a known cycle and without a trusted baseline; only while the illness watch is
   on. The illness heads-up itself now goes through the list as an urgent message (own channel and "not a
-  diagnosis" note kept). Not yet: inactivity and goals notifiers, topic switches, swipe to put away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
+  diagnosis" note kept). B3 is built too (`SleepDebtRule`, `SleepDebtRead`, op `messages.sleepDebtCheck`):
+  the Sleep tab's own debt estimate grown on 3 nights in a row, by 30 min or more, to 1:30 h or more, the newest
+  night today or yesterday; one message per run, leading to the Sleep tab, withdrawn when the run ends; a
+  notification at most once a week, held for 20:00. Asked with the missing-night check. Not yet: inactivity and goals notifiers, topic switches, swipe to put away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
 
 ## Checked and not checked
 

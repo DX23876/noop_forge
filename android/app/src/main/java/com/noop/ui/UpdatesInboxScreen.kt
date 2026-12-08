@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryFull
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Storage
@@ -486,6 +487,7 @@ private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = 
     message.kind == "night-missing" -> Icons.Outlined.Bedtime
     message.kind == "not-worn" -> Icons.Outlined.Watch
     message.kind == "resting-hr-up" -> Icons.Outlined.MonitorHeart
+    message.kind == "sleep-debt" -> Icons.Outlined.Hotel
     else -> topicIcon(message)
 }
 

@@ -48,6 +48,25 @@ enum CoreRhythm {
             }
             let m = AppMessageText.message(for: finding, now: at)
             return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers))
+        case "messages.sleepDebtCheck":
+            // Whether sleep debt is growing (`SleepDebtRead`, messages page plan B3), as the message to raise (`kind`
+            // null when it is not), whether this one may notify (a week after `lastPushDay`), the evening it waits for
+            // and the day Kotlin records once it went out.
+            struct Wire: Encodable {
+                let kind: String?; let id: String?; let numbers: [String: Double]
+                let mayNotify: Bool; let notBefore: Int; let day: String
+            }
+            let at = Date(timeIntervalSince1970: TimeInterval(now()))
+            let day = StoreReader.localDayKey(at)
+            let evening = Int(Calendar.current.startOfDay(for: at).timeIntervalSince1970) + SleepDebtRule.eveningMinute * 60
+            guard let finding = await SleepDebtRead.check(reader: reader, now: at) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:], mayNotify: false, notBefore: evening, day: day))
+            }
+            let m = AppMessageText.message(for: finding)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers,
+                                      mayNotify: SleepDebtRule.mayNotify(today: day,
+                                                                         lastNotifiedDay: args["lastPushDay"] as? String),
+                                      notBefore: evening, day: day))
         case "notify.quiet":
             // The quiet hours in force (`enabled` false while they are off) and the times a reader that borrows
             // the night uses whether or not they are on.

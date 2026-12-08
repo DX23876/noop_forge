@@ -8,7 +8,7 @@ import WhoopStore
 /// credited, over the same 120 days of daily rows the iPhone's cache holds (edited nights applied). Every line the
 /// card shows arrives worded.
 enum CoreSleepDebt {
-    static let windowDays = 120
+    static let windowDays = SleepDebtRead.windowDays
 
     struct Output: Encodable {
         var nightCount: Int
@@ -28,35 +28,8 @@ enum CoreSleepDebt {
     }
 
     static func read(reader: StoreReader, now: Date = Date()) async -> Output {
-        let offsetSec = TimeZone.current.secondsFromGMT()
-        let nowTs = Int(now.timeIntervalSince1970)
-        let from = StoreReader.localDayKey(now.addingTimeInterval(-Double(windowDays) * 86_400))
-        let to = StoreReader.localDayKey(now.addingTimeInterval(86_400))
-        let sessions = await reader.allSleepSessions(from: nowTs - (windowDays + 1) * 86_400, to: nowTs + 86_400)
-        let days = StoreReader.applyingEditedSleepSessions(sessions, to: StoreReader.mergeDaily(
-            imported: await reader.unionDailyMetrics(from: from, to: to),
-            computed: await reader.unionComputedDailyMetrics(from: from, to: to),
-            userEditedDays: StoreReader.userEditedDays(sessions)))
-        let habitual = await reader.habitualMidsleepSec(from: nowTs - 4000 * 86_400, to: nowTs + 86_400, offsetSec: offsetSec)
-        // `SleepModel.napSleepMinutesByDay`: asleep minutes outside each day's main-night group.
-        var naps: [String: Double] = [:]
-        for blocks in SleepNight.days(sessions) {
-            guard let endTs = blocks.first?.endTs else { continue }
-            let main = Set(SleepNight.mainGroup(blocks, offsetSec: offsetSec, habitualMidsleepSec: habitual).map(\.startTs))
-            naps[StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(endTs)))] = blocks
-                .filter { !main.contains($0.startTs) }
-                .reduce(0) { $0 + SleepNight.asleepMinutes($1.stagesJSON, effectiveStartTs: $1.effectiveStartTs) }
-        }
-        // The newest night's stored need (AI-34), the one its Rest was scored with and the iPhone's Sleep
-        // screen measures the ledger against (`SleepModel.currentNeedMin`).
-        let traits = await reader.restTraits(from: from, to: to)
-        let needMin = (days.map(\.day).max().map { traits.inputs(forDay: $0) }
-            ?? AnalyticsEngine.Rest.Inputs.coldStart).needHours * 60.0
-        let ledger = SleepDebt.ledger(
-            series: days.map { (day: $0.day, totalSleepMin: SleepDebt.creditedSleepMin(mainSleepMin: $0.totalSleepMin,
-                                                                                       napSleepMin: naps[$0.day] ?? 0)) },
-            needHours: needMin / 60.0)
-        return output(ledger)
+        let i = await SleepDebtRead.inputs(reader: reader, now: now)
+        return output(SleepDebt.ledger(series: i.series, needHours: i.needHours))
     }
 
     /// `SleepDebtLedgerCard`'s wording and colour.

@@ -2683,6 +2683,7 @@ final class AppModel: ObservableObject {
     func checkMissingNight() async {
         if CommandLine.arguments.contains("--demo-data") || CommandLine.arguments.contains("--demo-seed") { return }
         guard let store = await repo.storeHandle() else { return }
+        await checkSleepDebt(reader: repo.storeReader(store))
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
         guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
@@ -2697,6 +2698,28 @@ final class AppModel: ObservableObject {
         AppMessageNotifier.withdraw(m.kind == .nightMissing ? .notWorn : .nightMissing)
         guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
         AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+    }
+
+    /// Raises "sleep debt is growing" on the page (`SleepDebtRead`, messages page plan B3), from the same wakes as
+    /// `checkMissingNight`. A notification at most once a week, held for the evening; the message goes once the run
+    /// of growing nights ends. Kotlin twin: `SleepDebtNotifier` asking `messages.sleepDebtCheck`.
+    @MainActor
+    private func checkSleepDebt(reader: StoreReader) async {
+        let now = Date()
+        guard let finding = await SleepDebtRead.check(reader: reader, now: now) else {
+            AppMessageNotifier.withdraw(.sleepDebt)
+            return
+        }
+        let m = AppMessageText.message(for: finding)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        let defaults = UserDefaults.standard
+        let today = StoreReader.localDayKey(now)
+        let evening = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(SleepDebtRule.eveningMinute * 60))
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
+                                 mayNotify: SleepDebtRule.mayNotify(today: today,
+                                                                    lastNotifiedDay: defaults.string(forKey: SleepDebtRule.lastPushKey)),
+                                 notBefore: evening,
+                                 onNotified: { UserDefaults.standard.set(today, forKey: SleepDebtRule.lastPushKey) })
     }
 
     func applySmartAlarm() {

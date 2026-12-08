@@ -181,6 +181,27 @@ object CoreRhythm {
         return true to NightFinding(o.optString("kind"), o.optString("id"), numbers)
     }
 
+    /** Growing sleep debt to raise (`messages.sleepDebtCheck`, messages page plan B3). */
+    data class SleepDebtFinding(val kind: String, val id: String, val numbers: Map<String, Double>,
+                                val mayNotify: Boolean, val notBefore: Long, val day: String)
+
+    /**
+     * Whether sleep debt is growing, as the core reads it from the store with the Sleep tab's own estimate: whether
+     * the core answered, and the message to raise (null when it is not growing). [lastPushDay] is the day of the
+     * last notification, which the core keeps a week from the next.
+     */
+    fun sleepDebtCheck(context: Context, lastPushDay: String?): Pair<Boolean, SleepDebtFinding?> {
+        CoreRead.open(context)
+        val a = args(context)
+        if (lastPushDay != null) a.put("lastPushDay", lastPushDay)
+        val o = call("messages.sleepDebtCheck", a) ?: return false to null
+        if (o.isNull("kind")) return true to null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return true to SleepDebtFinding(o.optString("kind"), o.optString("id"), numbers, o.optBoolean("mayNotify"),
+                                        o.optLong("notBefore"), o.optString("day"))
+    }
+
     /** The food reminders' minutes of the day from the sleep window: (morning, evening, evening allowed). */
     fun foodReminderTimes(context: Context): Triple<Int, Int, Boolean>? {
         CoreRead.open(context)

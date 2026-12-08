@@ -53,11 +53,13 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case notWorn = "not-worn"
     case restingHRUp = "resting-hr-up"
     case skinTempUp = "skin-temp-up"
+    case sleepDebt = "sleep-debt"
 
     var priority: AppMessagePriority {
         switch self {
         case .batteryCritical, .batteryBedtime, .nightMissing, .illness: return .urgent
-        case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .notWorn, .restingHRUp, .skinTempUp:
+        case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .notWorn, .restingHRUp, .skinTempUp,
+             .sleepDebt:
             return .important
         case .goalAchieved, .goalReview: return .progress
         case .batteryFull, .inactivity, .smartAlarm: return .info
@@ -69,7 +71,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
              .notWorn: return "strap"
-        case .nightMissing: return "sleep"
+        case .nightMissing, .sleepDebt: return "sleep"
         case .illness, .restingHRUp, .skinTempUp: return "body"
         case .inactivity: return "activity"
         case .smartAlarm: return "sleep"
@@ -84,7 +86,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale, .notWorn: return 3 * day
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
-        case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp: return 2 * day
+        case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt: return 2 * day
         case .backupDeviceOnly: return 7 * day
         }
     }
@@ -95,6 +97,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
              .nightMissing, .notWorn: return "devices"
         case .backupDeviceOnly: return "backupSync"
+        case .sleepDebt: return "sleep"
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp: return nil
         }
     }
@@ -105,6 +108,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .nightMissing: return "moon.zzz"
         case .notWorn: return "applewatch.slash"
         case .restingHRUp: return "heart.text.square"
+        case .sleepDebt: return "bed.double"
         default: break
         }
         switch topic {
@@ -286,6 +290,7 @@ enum AppMessageText {
         case .notWorn: return notWorn(nights: int("nights"))
         case .restingHRUp: return restingHRUp(nights: int("nights"), bpm: int("bpm"))
         case .skinTempUp: return skinTempUp()
+        case .sleepDebt: return sleepDebt(debtLabel: clock(numbers["debtMin"] ?? 0))
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly: return nil
         }
     }
@@ -335,6 +340,25 @@ enum AppMessageText {
         case .skinTempUp:
             return (.skinTempUp, AppMessageInbox.dayID(.skinTempUp, now: now), [:])
         }
+    }
+
+    /// Sleep debt has grown on several nights in a row (`SleepDebtRule`).
+    static func sleepDebt(debtLabel: String) -> Words {
+        Words(title: String(localized: "Sleep debt is growing"),
+              body: String(localized: "It has grown night after night and is now about \(debtLabel). Going to bed a little earlier tonight helps it shrink."))
+    }
+
+    /// A length the way the Sleep tab writes it: "1:45 h".
+    static func clock(_ minutes: Double) -> String {
+        let m = max(0, Int(minutes.rounded()))
+        let clock = "\(m / 60):\(String(format: "%02d", m % 60))"
+        return String(localized: "\(clock) h")
+    }
+
+    /// Growing sleep debt as a message: one per run of growing nights, updated in place while the run goes on.
+    static func message(for finding: SleepDebtRule.Finding) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        (.sleepDebt, "\(AppMessageKind.sleepDebt.rawValue):\(finding.runStart)",
+         ["nights": Double(finding.nights), "debtMin": finding.debtMin.rounded()])
     }
 
     /// Charged full; for the list only.

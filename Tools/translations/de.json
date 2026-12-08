@@ -5458,5 +5458,7 @@
   "Resting heart rate is up": "Ruhepuls erhöht",
   "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "In %lld der letzten 4 Nächte über deinem üblichen Wert, um etwa %lld Schläge/Min. Stress, Alkohol, spätes Essen oder hartes Training können das bewirken. Ein ruhigerer Tag hilft.",
   "Skin temperature is up": "Hauttemperatur erhöht",
-  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "In den letzten 2 Nächten über deinem üblichen Wert. Ein warmes Zimmer, Alkohol oder ein harter Tag können das bewirken. Ein ruhigerer Tag hilft."
+  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "In den letzten 2 Nächten über deinem üblichen Wert. Ein warmes Zimmer, Alkohol oder ein harter Tag können das bewirken. Ein ruhigerer Tag hilft.",
+  "Sleep debt is growing": "Die Schlafschuld wächst",
+  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "Sie ist Nacht für Nacht gewachsen und liegt jetzt bei etwa %@. Geh heute Abend etwas früher ins Bett, dann wird sie kleiner."
 }
