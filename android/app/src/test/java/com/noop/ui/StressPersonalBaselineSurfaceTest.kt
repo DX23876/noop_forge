@@ -56,8 +56,8 @@ class StressPersonalBaselineSurfaceTest {
     @Test
     fun `android widget callers read the wearers lens`() {
         // 2026-12 stress audit: the widget stayed day-relative while the screen used the personal lens, two
-        // readouts of one hour that could disagree. The lens fold is memoised per day, so this costs a
-        // background tick at most one fold a day.
+        // readouts of one hour that could disagree. The lens fold is memoised per day and persisted across
+        // processes (StressLensCache.PrefsDisk), so a background tick pays at most one fold a day.
         val widgetCallers = listOf(
             "android/app/src/main/java/com/noop/ui/AppViewModel.kt",
             "android/app/src/main/java/com/noop/ble/WhoopConnectionService.kt",

@@ -38,8 +38,8 @@ enum StressDayCurve {
     /// ONE SLOT PER LENS, not one slot carrying the lens.
     ///
     /// The lens became part of the memo's identity so an unchanged heart-rate fingerprint could not
-    /// replay one surface's curve into the other. With a single slot that is correct and useless: the
-    /// background publishers ask with the default lens and Today asks with the selected one, so when the
+    /// replay one surface's curve into the other. With a single slot that is correct and useless: when
+    /// two callers ask with different lenses (the background publishers once asked with the default), the
     /// toggle is on each call evicts the other's entry and every call misses whatever the fingerprint
     /// says. Today re-asks on a timer, so the trailing-history read the fingerprint gate exists to avoid
     /// was being paid on essentially every tick. Keyed by lens, each surface keeps its own gate.
