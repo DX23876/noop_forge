@@ -65,9 +65,20 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 - Stress (`feature/opt-stress`, rides on AI-40): hourly stress as additional heart rate, daily score divided by
   its correlated spread, one lens for screen, widget and coach. Not validated (no reference).
 - Code-health report `docs/fork/code-health/2026-12-08.md`; item 1 fixed (`Tools/local_tests_scope.py`).
-- Running at this checkpoint: backups via `VACUUM INTO`, Android workout journal plus the daily stress fallback
-  through the core, Watch entries acknowledged only after the write, AgeLess latest-week read.
-- Not verified: no app target, watch target or Android compile of any of it yet; nothing on a device.
+- Afternoon, test-driven: backups copy the store with `VACUUM INTO` (about 21 % smaller); Android's live
+  workout on the core journal and its daily stress through `stress.daily` (iPhone `StressModel` reads the same
+  `StressMath.daily`); watch entries acked only after they are stored (`WatchWriteIntake`); AgeLess reads its
+  newest week where only that is shown (`ageless.latest` on Android too); one core sequence logs a food cart
+  (`FoodCartLog`, owner decisions in `decisions.md`); Forge Today reads each kind once per load; Android Trends
+  reads `TrendWindow` through `trends.window.*`; `Tools/core_op_names.py` guards every op Kotlin calls; the
+  illness signal ignores an absolute skin temperature.
+- Checked 2026-12-08 15:00 on the merged tree: NOOPiOS Debug build for the simulator succeeded (local Xcode, not
+  the pinned one); Android `compileFullDebugKotlin testFullDebugUnitTest` BUILD SUCCESSFUL; Tools tests and the
+  op-name guard green. Not checked: StrandTests, the macOS build, anything on a device, the full real store.
+- Not merged on purpose: `feature/opt-dbsize2` (the other eight raw tables WITHOUT ROWID plus a new push cursor;
+  about 2.5 GB instead of 3.7 GB after a VACUUM). Its Kotlin push code is uncompiled and duplicates core logic;
+  proposed for the next version, owner to decide.
+- Open owner questions: Android heart tiles "Steady" like iOS; the 10 s crash-loss window of a live workout.
 
 ## Strength planner (merged into `feature/ui-night-polish` 2026-12-08, not pushed)
 
