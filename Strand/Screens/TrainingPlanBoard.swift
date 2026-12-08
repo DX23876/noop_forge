@@ -113,23 +113,105 @@ final class PlanBuilderState: ObservableObject {
 
 // MARK: - The guided way
 
-/// One card of the guided way, full width, with its picture, one line and big choices.
+/// The colours of the guided way. Each card has its own, so the way reads as a row of distinct steps; each goal,
+/// place and eating goal has its own too, so a choice is recognised by colour before it is read. The one action
+/// colour (Next, Save) stays the training accent.
+enum PlanTint {
+    static var accent: Color { TrainingMuscleMapAppearance.accent }
+
+    static func card(_ card: PlanIntake.Card) -> Color {
+        switch card {
+        case .goal: return accent
+        case .week: return StrandPalette.metricCyan
+        case .place: return StrandPalette.chargeColor
+        case .body: return StrandPalette.metricPurple
+        case .health: return StrandPalette.metricRose
+        case .nutrition: return StrandPalette.metricAmber
+        }
+    }
+
+    static func goal(_ goal: PlanIntent.Goal) -> Color {
+        switch goal {
+        case .stronger: return accent
+        case .muscle: return StrandPalette.metricRose
+        case .healthy: return StrandPalette.chargeColor
+        case .sport: return StrandPalette.metricCyan
+        case .everyday: return StrandPalette.metricAmber
+        }
+    }
+
+    static func place(_ place: PlanIntent.Place) -> Color {
+        switch place {
+        case .gym: return accent
+        case .home: return StrandPalette.metricAmber
+        case .outside: return StrandPalette.chargeColor
+        }
+    }
+
+    static func eating(_ goal: PlanIntake.EatingGoal) -> Color {
+        switch goal {
+        case .lose: return StrandPalette.metricCyan
+        case .maintain: return StrandPalette.chargeColor
+        case .gain: return StrandPalette.metricAmber
+        case .recomp: return StrandPalette.metricPurple
+        }
+    }
+
+    /// A sore spot is marked in the warning colour, apart from the muscles that should grow.
+    static var hurt: Color { StrandPalette.statusCritical }
+}
+
+/// A symbol in a lit orb: a soft glow of the card's colour behind a filled circle. The Forge scene in small.
+struct PlanOrb: View {
+    let symbol: String
+    let tint: Color
+    var size: CGFloat = 64
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [tint.opacity(0.45), tint.opacity(0)], center: .center,
+                                     startRadius: size * 0.3, endRadius: size * 0.9))
+                .frame(width: size * 1.8, height: size * 1.8)
+            Circle()
+                .fill(LinearGradient(colors: [tint, tint.opacity(0.72)], startPoint: .topLeading,
+                                     endPoint: .bottomTrailing))
+                .frame(width: size, height: size)
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.42, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One card of the guided way, full width: a lit picture, which step it is, one question in big type, one line,
+/// then big choices in the card's colour.
 struct PlanIntakeCard: View {
     let card: PlanIntake.Card
+    var index = 0
+    var count = 1
     @ObservedObject var state: PlanBuilderState
+
+    private var tint: Color { PlanTint.card(card) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space6) {
-            HStack(alignment: .center, spacing: NoopMetrics.space4) {
-                CoachPicture(main: PlanBoardText.symbol(card), accentA: "sparkle", accentB: "circle.fill",
-                             tint: TrainingMuscleMapAppearance.accent)
-                    .frame(width: CoachPictureSize.medium, height: CoachPictureSize.medium)
-                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space3) {
+                    PlanOrb(symbol: PlanBoardText.symbol(card), tint: tint, size: 44)
+                    Text(PlanBoardText.stepOf(index + 1, count).uppercased())
+                        .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+                        .foregroundStyle(tint)
+                }
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text(PlanBoardText.title(card))
-                        .font(.system(.title2, design: .rounded).weight(.semibold))
+                        .font(.system(.largeTitle, design: .rounded).weight(.bold))
                         .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(PlanBoardText.line(card))
-                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                        .font(StrandFont.body).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -140,20 +222,22 @@ struct PlanIntakeCard: View {
     @ViewBuilder private var content: some View {
         switch card {
         case .goal: PlanGoalChoices(state: state)
-        case .week: PlanWeekChoices(state: state)
+        case .week: PlanWeekChoices(state: state, tint: tint)
         case .place: PlanPlaceChoices(state: state)
-        case .body: PlanBodyChoices(state: state)
-        case .health: PlanHealthChoices(state: state)
+        case .body: PlanBodyChoices(state: state, tint: tint)
+        case .health: PlanHealthChoices(state: state, tint: tint)
         case .nutrition: PlanEatingChoices(state: state)
         }
     }
 }
 
-/// A big choice tile: symbol, word, chosen or not. The one shape every card uses for picking.
+/// A big choice tile in its own colour: the symbol in a small orb, the word below, a check when chosen. Chosen,
+/// the tile fills with a wash of its colour. The one shape every card uses for picking.
 struct PlanChoiceTile: View {
     let symbol: String
     let title: String
     var caption: String? = nil
+    var tint: Color = PlanTint.accent
     /// One line, icon beside the words: for yes and no and other short answers that need no big tile.
     var compact = false
     let chosen: Bool
@@ -163,48 +247,135 @@ struct PlanChoiceTile: View {
         Button(action: action) {
             Group {
                 if compact {
+                    // No check here: the tile is small, and its fill already says it is chosen.
                     HStack(spacing: NoopMetrics.space3) {
-                        icon
+                        icon(size: 32)
                         label
                         Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
                 } else {
                     VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                        icon
+                        HStack(alignment: .top) {
+                            icon(size: 44)
+                            Spacer(minLength: 0)
+                            check
+                        }
                         Spacer(minLength: NoopMetrics.space4)
                         label
                     }
-                    .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(NoopMetrics.space4)
-            .background(chosen ? TrainingMuscleMapAppearance.accent : StrandPalette.surfaceRaised,
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(background)
+            .scaleEffect(chosen ? 1 : 0.985)
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: chosen)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(chosen ? .isSelected : [])
         .sensoryFeedbackCompat(chosen)
     }
 
-    private var icon: some View {
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 20, style: .continuous) }
+
+    @ViewBuilder private var background: some View {
+        if chosen {
+            shape.fill(LinearGradient(colors: [tint.opacity(0.42), tint.opacity(0.16)],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+        } else {
+            shape.fill(StrandPalette.surfaceRaised)
+        }
+    }
+
+    private func icon(size: CGFloat) -> some View {
         Image(systemName: symbol)
-            .font(.system(size: compact ? 17 : 22, weight: .semibold))
-            .foregroundStyle(chosen ? .white : TrainingMuscleMapAppearance.accent)
+            .font(.system(size: size * 0.45, weight: .semibold))
+            .foregroundStyle(chosen ? .white : tint)
+            .frame(width: size, height: size)
+            .background(Circle().fill(chosen ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(tint.opacity(0.16))))
+    }
+
+    @ViewBuilder private var check: some View {
+        Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(chosen ? tint : StrandPalette.textTertiary.opacity(0.5))
+            .accessibilityHidden(true)
     }
 
     private var label: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Text(title)
-                .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(chosen ? .white : StrandPalette.textPrimary)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(StrandPalette.textPrimary)
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             if let caption {
                 Text(caption).font(StrandFont.caption)
-                    .foregroundStyle(chosen ? .white.opacity(0.85) : StrandPalette.textSecondary)
+                    .foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+}
+
+/// A row of values on one capsule track, the chosen one under a pill that slides to it.
+struct PlanTrack<Value: Hashable>: View {
+    let values: [Value]
+    @Binding var selection: Value
+    var tint: Color = PlanTint.accent
+    var large = false
+    let title: (Value) -> String
+    @Namespace private var pill
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(values, id: \.self) { value in
+                let on = value == selection
+                Button {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { selection = value }
+                } label: {
+                    Text(verbatim: title(value))
+                        .font(large ? .system(.title2, design: .rounded).weight(.bold).monospacedDigit()
+                                    : .system(.subheadline, design: .rounded).weight(.semibold).monospacedDigit())
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(on ? .white : StrandPalette.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: large ? 56 : 40)
+                        .background {
+                            if on {
+                                Capsule().fill(tint.gradient).matchedGeometryEffect(id: "pill", in: pill)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(NoopMetrics.space1)
+        .background(StrandPalette.surfaceRaised, in: Capsule())
+        .sensoryFeedbackCompat(selection.hashValue)
+    }
+}
+
+/// A small heading over a group of choices, in the card's colour.
+private struct PlanSectionTitle: View {
+    let text: String
+    var symbol: String? = nil
+    var tint: Color = PlanTint.accent
+
+    var body: some View {
+        HStack(spacing: NoopMetrics.space2) {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
+            }
+            Text(text)
+                .font(.system(.title3, design: .rounded).weight(.semibold))
+                .foregroundStyle(StrandPalette.textPrimary)
+                .contentTransition(.numericText())
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -218,7 +389,7 @@ struct PlanGoalChoices: View {
         LazyVGrid(columns: twoColumns, spacing: NoopMetrics.space3) {
             ForEach(PlanIntent.Goal.allCases, id: \.self) { goal in
                 PlanChoiceTile(symbol: PlanBoardText.symbol(goal), title: PlanIntentText.goal(goal),
-                               chosen: state.goal == goal) { state.goal = goal }
+                               tint: PlanTint.goal(goal), chosen: state.goal == goal) { state.goal = goal }
             }
         }
     }
@@ -226,49 +397,22 @@ struct PlanGoalChoices: View {
 
 struct PlanWeekChoices: View {
     @ObservedObject var state: PlanBuilderState
+    var tint: Color = PlanTint.accent
     private static let minuteSteps = [20, 30, 45, 60, 75, 90, 120]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(PlanBoardText.daysAWeek(state.daysPerWeek))
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    .contentTransition(.numericText())
-                HStack(spacing: NoopMetrics.space2) {
-                    ForEach(2...6, id: \.self) { n in
-                        Button { state.daysPerWeek = n } label: {
-                            Text("\(n)")
-                                .font(.system(.title3, design: .rounded).weight(.semibold))
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .foregroundStyle(state.daysPerWeek == n ? .white : StrandPalette.textPrimary)
-                                .background(state.daysPerWeek == n ? TrainingMuscleMapAppearance.accent
-                                                                    : StrandPalette.surfaceRaised,
-                                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                PlanSectionTitle(text: PlanBoardText.daysAWeek(state.daysPerWeek), symbol: "calendar", tint: tint)
+                PlanTrack(values: Array(2...6), selection: $state.daysPerWeek, tint: tint, large: true) { String($0) }
                 let shape = PlanBuilder.weekShape(daysPerWeek: state.daysPerWeek, emphasis: state.emphasis)
-                TrainingWeekStrip(days: Set(shape.map(\.weekday)), titles: shape.map { PlanBoardText.session($0.title) })
+                TrainingWeekStrip(days: Set(shape.map(\.weekday)), titles: shape.map { PlanBoardText.session($0.title) },
+                                  tint: tint, filled: true)
+                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: state.daysPerWeek)
             }
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(PlanBoardText.minutesEach(state.minutes))
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                    .contentTransition(.numericText())
-                HStack(spacing: NoopMetrics.space1) {
-                    ForEach(Self.minuteSteps, id: \.self) { m in
-                        Button { state.minutes = m } label: {
-                            Text("\(m)")
-                                .font(StrandFont.subhead.weight(.semibold).monospacedDigit())
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .foregroundStyle(state.minutes == m ? .white : StrandPalette.textPrimary)
-                                .background(state.minutes == m ? TrainingMuscleMapAppearance.accent
-                                                               : StrandPalette.surfaceRaised, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                PlanSectionTitle(text: PlanBoardText.minutesEach(state.minutes), symbol: "clock", tint: tint)
+                PlanTrack(values: Self.minuteSteps, selection: $state.minutes, tint: tint) { String($0) }
             }
         }
     }
@@ -280,7 +424,7 @@ struct PlanPlaceChoices: View {
         VStack(spacing: NoopMetrics.space3) {
             ForEach(PlanIntent.Place.allCases, id: \.self) { place in
                 PlanChoiceTile(symbol: PlanBoardText.symbol(place), title: PlanBoardText.placeTitle(place),
-                               caption: PlanBoardText.placeCaption(place),
+                               caption: PlanBoardText.placeCaption(place), tint: PlanTint.place(place),
                                chosen: state.place == place) { state.place = place }
             }
         }
@@ -290,6 +434,7 @@ struct PlanPlaceChoices: View {
 /// The body card: tap the muscles that should grow, then any spot that hurts. A map, not a list of conditions.
 struct PlanBodyChoices: View {
     @ObservedObject var state: PlanBuilderState
+    var tint: Color = PlanTint.accent
     @State private var side: BodySide = .front
 
     /// The side of the figure a region is seen from; nil where both sides show it.
@@ -315,33 +460,42 @@ struct PlanBodyChoices: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space5) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                HStack {
-                    Text(PlanBoardText.growPrompt).font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Spacer()
-                    Picker("", selection: $side) {
-                        Text(PlanBoardText.front).tag(BodySide.front)
-                        Text(PlanBoardText.back).tag(BodySide.back)
-                    }
-                    .pickerStyle(.segmented).frame(width: 150)
+        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                PlanSectionTitle(text: PlanBoardText.growPrompt, symbol: "arrow.up.forward", tint: tint)
+                ZStack {
+                    Ellipse()
+                        .fill(RadialGradient(colors: [tint.opacity(0.22), tint.opacity(0)], center: .center,
+                                             startRadius: 10, endRadius: 170))
+                        .frame(height: 300)
+                        .frame(maxWidth: .infinity)
+                    MuscleMap.BodyView(gender: figure, side: side, style: TrainingMuscleMapAppearance.style)
+                        .heatmap(TrainingMuscleMapAppearance.intensities(lit),
+                                 colorScale: HeatmapColorScale(colors: [StrandPalette.hairline, tint.opacity(0.6), tint],
+                                                               interpolation: .easeInOut))
+                        .showSubGroups()
+                        .onMuscleSelected { muscle, _ in
+                            guard let id = TrainingMuscleMapAppearance.ids(for: muscle).first else { return }
+                            let region = TrainingBodyRegion.forMuscle(id)
+                            guard region != .other else { return }
+                            state.toggle(region)
+                        }
+                        .frame(height: 300)
+                        .frame(maxWidth: .infinity)
+                        .id(side)
+                        .transition(.asymmetric(insertion: .scale(scale: 0.92).combined(with: .opacity),
+                                                removal: .opacity))
+                        .accessibilityHidden(true)
                 }
-                MuscleMap.BodyView(gender: figure, side: side, style: TrainingMuscleMapAppearance.style)
-                    .heatmap(TrainingMuscleMapAppearance.intensities(lit), colorScale: TrainingMuscleMapAppearance.scale)
-                    .showSubGroups()
-                    .onMuscleSelected { muscle, _ in
-                        guard let id = TrainingMuscleMapAppearance.ids(for: muscle).first else { return }
-                        let region = TrainingBodyRegion.forMuscle(id)
-                        guard region != .other else { return }
-                        state.toggle(region)
+                .overlay(alignment: .bottomTrailing) {
+                    PlanTrack(values: [BodySide.front, .back], selection: $side, tint: tint) {
+                        $0 == .front ? PlanBoardText.front : PlanBoardText.back
                     }
-                    .frame(height: 260)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityHidden(true)
+                    .frame(width: 148)
+                }
                 // The same choice as words, for VoiceOver and for anyone who would rather tap a name.
                 PlanFlowChips(items: TrainingBodyRegion.allCases.filter { $0 != .other },
-                          title: { PlanBoardText.region($0) }, chosen: { state.focus.contains($0) },
+                          title: { PlanBoardText.region($0) }, chosen: { state.focus.contains($0) }, tint: tint,
                           action: { r in
                               // Turn the figure to where the chosen region shows: the back from behind.
                               if !state.focus.contains(r), let shown = Self.side(showing: r), shown != side {
@@ -351,11 +505,11 @@ struct PlanBodyChoices: View {
                           })
             }
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                Text(PlanBoardText.hurtPrompt).font(StrandFont.headline)
-                    .foregroundStyle(StrandPalette.textPrimary)
+                PlanSectionTitle(text: PlanBoardText.hurtPrompt, symbol: "bandage", tint: PlanTint.hurt)
                 PlanFlowChips(items: BodySpot.allCases, title: { PlanBoardText.spot($0) },
-                          chosen: { state.spare.contains($0) }, action: { state.toggle($0) })
+                          chosen: { state.spare.contains($0) }, tint: PlanTint.hurt, action: { state.toggle($0) })
                 Text(PlanBoardText.hurtNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -364,27 +518,30 @@ struct PlanBodyChoices: View {
 /// The safety layer's own questions, asked once (Q67, Q68). Nothing new is collected here.
 struct PlanHealthChoices: View {
     @ObservedObject var state: PlanBuilderState
+    var tint: Color = PlanTint.accent
     var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             question(TrainingFlagshipText.knownCondition, caption: TrainingFlagshipText.knownConditionCaption,
-                     value: $state.knownCondition)
+                     symbol: "heart.text.square", value: $state.knownCondition)
             question(TrainingFlagshipText.pulseQuestionTitle, caption: TrainingFlagshipText.pulseCaption,
-                     value: $state.pulseMedication)
+                     symbol: "pills", value: $state.pulseMedication)
         }
     }
 
-    private func question(_ title: String, caption: String, value: Binding<Bool?>) -> some View {
+    private func question(_ title: String, caption: String, symbol: String, value: Binding<Bool?>) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
+            PlanSectionTitle(text: title, symbol: symbol, tint: tint)
             HStack(spacing: NoopMetrics.space3) {
-                PlanChoiceTile(symbol: "checkmark", title: TrainingFlagshipText.yes, compact: true,
+                PlanChoiceTile(symbol: "checkmark", title: TrainingFlagshipText.yes, tint: tint, compact: true,
                                chosen: value.wrappedValue == true) { value.wrappedValue = true }
-                PlanChoiceTile(symbol: "xmark", title: TrainingFlagshipText.no, compact: true,
+                PlanChoiceTile(symbol: "xmark", title: TrainingFlagshipText.no, tint: tint, compact: true,
                                chosen: value.wrappedValue == false) { value.wrappedValue = false }
             }
             Text(caption).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(NoopMetrics.space4)
+        .background(StrandPalette.surfaceRaised.opacity(0.5), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -395,33 +552,43 @@ struct PlanEatingChoices: View {
             LazyVGrid(columns: twoColumns, spacing: NoopMetrics.space3) {
                 ForEach(PlanIntake.EatingGoal.allCases, id: \.self) { goal in
                     PlanChoiceTile(symbol: PlanBoardText.symbol(goal), title: PlanBoardText.eating(goal),
-                                   chosen: state.eating == goal) { state.eating = goal }
+                                   tint: PlanTint.eating(goal), chosen: state.eating == goal) { state.eating = goal }
                 }
             }
-            PlanChoiceTile(symbol: "fork.knife", title: PlanBoardText.notNow, compact: true,
-                           chosen: state.eating == nil) { state.eating = nil }
+            PlanChoiceTile(symbol: "fork.knife", title: PlanBoardText.notNow, tint: StrandPalette.textSecondary,
+                           compact: true, chosen: state.eating == nil) { state.eating = nil }
             Text(PlanBoardText.eatingNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
 
-/// Chips that wrap onto as many lines as they need.
+/// Chips that wrap onto as many lines as they need, filled with their colour when chosen.
 struct PlanFlowChips<Item: Hashable>: View {
     let items: [Item]
     let title: (Item) -> String
     let chosen: (Item) -> Bool
+    var tint: Color = PlanTint.accent
     let action: (Item) -> Void
 
     var body: some View {
         PlanFlowLayout(spacing: NoopMetrics.space2) {
             ForEach(items, id: \.self) { item in
                 let on = chosen(item)
-                Button { action(item) } label: {
-                    Text(title(item))
-                        .font(StrandFont.subhead.weight(.medium))
-                        .padding(.horizontal, NoopMetrics.space3).frame(minHeight: 36)
-                        .foregroundStyle(on ? .white : StrandPalette.textPrimary)
-                        .background(on ? TrainingMuscleMapAppearance.accent : StrandPalette.surfaceRaised, in: Capsule())
+                Button {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { action(item) }
+                } label: {
+                    HStack(spacing: NoopMetrics.space1) {
+                        if on {
+                            Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                        Text(title(item)).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    }
+                    .padding(.horizontal, NoopMetrics.space4).frame(minHeight: 40)
+                    .foregroundStyle(on ? .white : StrandPalette.textPrimary)
+                    .background(Capsule().fill(on ? AnyShapeStyle(tint.gradient)
+                                                  : AnyShapeStyle(StrandPalette.surfaceRaised)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -459,7 +626,7 @@ struct PlanFlowLayout: Layout {
 }
 
 private extension View {
-    @ViewBuilder func sensoryFeedbackCompat(_ trigger: Bool) -> some View {
+    @ViewBuilder func sensoryFeedbackCompat<T: Equatable>(_ trigger: T) -> some View {
         if #available(iOS 17.0, macOS 14.0, *) {
             sensoryFeedback(.selection, trigger: trigger)
         } else {
@@ -488,12 +655,13 @@ struct PlanBoardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space5) {
+            if let draft = state.draft, !draft.routines.isEmpty { hero(draft) }
             levers
             if let draft = state.draft, !draft.routines.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: NoopMetrics.space3) {
-                        ForEach(orderedDays(draft), id: \.routine.id) { day in
-                            column(day.weekday, day.routine, draft: draft)
+                        ForEach(Array(orderedDays(draft).enumerated()), id: \.element.routine.id) { i, day in
+                            column(day.weekday, day.routine, draft: draft, index: i)
                         }
                     }
                     .padding(.horizontal, NoopMetrics.space4)
@@ -522,6 +690,65 @@ struct PlanBoardView: View {
         }
     }
 
+    /// The whole week at a glance: every muscle the plan trains, lit on one figure, above the days it falls on.
+    private func hero(_ draft: PlanDraft) -> some View {
+        let week = draft.routines.reduce(into: [String: Double]()) { sum, routine in
+            for (id, v) in TrainingMuscleProjection.routine(routine, exercises: model.exerciseById) {
+                sum[id, default: 0] += v
+            }
+        }
+        let tint = PlanTint.goal(state.goal)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+            HStack(alignment: .center, spacing: NoopMetrics.space4) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                    // The days are the strip below and the lever above; the head names what the plan is for.
+                    Text(PlanBoardText.boardTitle.uppercased())
+                        .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+                        .foregroundStyle(tint)
+                    Text(PlanIntentText.goal(state.goal))
+                        .font(.system(.title2, design: .rounded).weight(.bold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !state.focus.isEmpty || !state.spare.isEmpty {
+                        PlanFlowLayout(spacing: NoopMetrics.space1) {
+                            ForEach(state.focus, id: \.self) { r in
+                                pill(PlanBoardText.reason(.focus(r)), symbol: "arrow.up.forward", tint: PlanTint.accent)
+                            }
+                            ForEach(BodySpot.allCases.filter { state.spare.contains($0) }, id: \.self) { s in
+                                pill(PlanBoardText.reason(.spares(s)), symbol: "bandage", tint: PlanTint.hurt)
+                            }
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                ZStack {
+                    Ellipse()
+                        .fill(RadialGradient(colors: [tint.opacity(0.3), tint.opacity(0)], center: .center,
+                                             startRadius: 4, endRadius: 80))
+                        .frame(width: 160, height: 150)
+                    TrainingMusclePicture(values: week, showsBack: true, height: 132)
+                }
+                .frame(width: 120, height: 132)
+            }
+            TrainingWeekStrip(days: Set(draft.program.schedule.keys), height: TrainingWeekStrip.compact,
+                              tint: tint, filled: true)
+        }
+        .padding(NoopMetrics.space5)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(LinearGradient(colors: [tint.opacity(0.22), StrandPalette.surfaceRaised.opacity(0.7)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .padding(.horizontal, NoopMetrics.space4)
+    }
+
+    private func pill(_ text: String, symbol: String, tint: Color) -> some View {
+        Label(text, systemImage: symbol)
+            .font(StrandFont.caption.weight(.semibold))
+            .foregroundStyle(tint)
+            .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
+            .background(tint.opacity(0.16), in: Capsule())
+    }
+
     /// The levers as chips, each showing its current answer. Simple shows the five everyone needs, Detailed every
     /// question the old builder asked.
     private var levers: some View {
@@ -529,12 +756,23 @@ struct PlanBoardView: View {
             HStack(spacing: NoopMetrics.space2) {
                 ForEach(PlanIntake.levers(detailed: detailed), id: \.self) { lever in
                     Button { self.lever = lever } label: {
-                        Label(PlanBoardView.leverValue(lever, state), systemImage: PlanBoardText.symbol(lever))
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .padding(.horizontal, NoopMetrics.space3).frame(minHeight: 36)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .background(StrandPalette.surfaceRaised, in: Capsule())
-                            .contentTransition(.numericText())
+                        HStack(spacing: NoopMetrics.space2) {
+                            Image(systemName: PlanBoardText.symbol(lever))
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(PlanTint.accent)
+                                .frame(width: 26, height: 26)
+                                .background(PlanTint.accent.opacity(0.16), in: Circle())
+                            Text(PlanBoardView.leverValue(lever, state))
+                                .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .contentTransition(.numericText())
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
+                        .padding(.leading, NoopMetrics.space1).padding(.trailing, NoopMetrics.space3)
+                        .frame(minHeight: 36)
+                        .background(StrandPalette.surfaceRaised, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -552,60 +790,86 @@ struct PlanBoardView: View {
         }
     }
 
-    private func column(_ day: TrainingWeekday, _ routine: TrainingRoutine, draft: PlanDraft) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: NoopMetrics.spaceHalf) {
+    /// A day's colour, turning from the goal's colour through its neighbours so the days tell apart at a glance.
+    private func dayTint(_ index: Int) -> Color {
+        [PlanTint.goal(state.goal), StrandPalette.metricCyan, StrandPalette.metricRose, StrandPalette.chargeColor,
+         StrandPalette.metricAmber, StrandPalette.metricPurple][index % 6]
+    }
+
+    private func column(_ day: TrainingWeekday, _ routine: TrainingRoutine, draft: PlanDraft, index: Int) -> some View {
+        let tint = dayTint(index)
+        return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
+            HStack(alignment: .center, spacing: NoopMetrics.space3) {
+                VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(TrainingFlagshipText.weekdayName(day).uppercased())
-                        .font(StrandFont.caption.weight(.semibold)).tracking(1.2)
-                        .foregroundStyle(TrainingMuscleMapAppearance.accent)
-                    Text(PlanBoardText.session(routine.title)).font(StrandFont.headline)
+                        .font(StrandFont.caption.weight(.bold)).tracking(1.2)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
+                        .background(Capsule().fill(tint.gradient))
+                    Text(PlanBoardText.session(routine.title))
+                        .font(.system(.title3, design: .rounded).weight(.bold))
                         .foregroundStyle(StrandPalette.textPrimary)
-                    Text(PlanBoardText.minutes(SessionEstimate.minutes(routine)))
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    Label(PlanBoardText.minutes(SessionEstimate.minutes(routine)), systemImage: "clock")
+                        .font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
                 }
                 Spacer(minLength: NoopMetrics.space2)
                 TrainingMusclePicture(values: TrainingMuscleProjection.routine(routine, exercises: model.exerciseById),
                                       showsBack: true, height: CoachPictureSize.small)
             }
+            .padding(.bottom, NoopMetrics.space1)
             ForEach(routine.exercises) { entry in
-                exerciseCard(entry, reason: draft.reasons[entry.id])
+                exerciseCard(entry, reason: draft.reasons[entry.id], tint: tint)
                     .transition(.asymmetric(insertion: .scale(scale: 0.9).combined(with: .opacity),
                                             removal: .opacity))
             }
         }
         .padding(NoopMetrics.space4)
-        .frame(width: 290, alignment: .topLeading)
-        .background(StrandPalette.surfaceRaised.opacity(0.6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .frame(width: 316, alignment: .topLeading)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(LinearGradient(colors: [tint.opacity(0.18), StrandPalette.surfaceRaised.opacity(0.55)],
+                                     startPoint: .top, endPoint: .init(x: 0.5, y: 0.35))))
     }
 
-    private func exerciseCard(_ entry: RoutineExercise, reason: PlanReason?) -> some View {
+    private func exerciseCard(_ entry: RoutineExercise, reason: PlanReason?, tint: Color) -> some View {
         Button { swapping = SwapRequest(entry: entry) } label: {
             HStack(spacing: NoopMetrics.space3) {
                 if let exercise = model.exerciseById[entry.exerciseId] {
-                    TrainingExercisePicture(exercise: exercise)
+                    TrainingExercisePicture(exercise: exercise, outlined: false)
                 }
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(model.exerciseById[entry.exerciseId]?.title ?? entry.exerciseId)
-                        .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
                         .lineLimit(2).multilineTextAlignment(.leading)
                     Text(PlanBoardText.sets(entry))
-                        .font(StrandFont.caption.monospacedDigit()).foregroundStyle(StrandPalette.textSecondary)
+                        .font(StrandFont.caption.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(tint)
                     if let reason {
-                        Label(PlanBoardText.reason(reason), systemImage: PlanBoardText.symbol(reason))
-                            .font(StrandFont.caption.weight(.semibold))
-                            .foregroundStyle(TrainingMuscleMapAppearance.accent)
+                        pill(PlanBoardText.reason(reason), symbol: PlanBoardText.symbol(reason),
+                             tint: reasonTint(reason))
                     }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: 28, height: 28)
+                    .background(StrandPalette.surfaceRaised, in: Circle())
             }
             .padding(NoopMetrics.space3)
-            .background(StrandPalette.surfaceRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(StrandPalette.surfaceBase.opacity(0.55), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityHint(PlanBoardText.swapHint)
+    }
+
+    private func reasonTint(_ reason: PlanReason) -> Color {
+        switch reason {
+        case .focus: return PlanTint.accent
+        case .spares: return PlanTint.hurt
+        case .chosen: return StrandPalette.metricCyan
+        }
     }
 }
 

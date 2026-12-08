@@ -35,7 +35,7 @@ struct TrainingPlanBuilderView: View {
                     board
                 } else {
                     progress
-                    PlanIntakeCard(card: cards[step], state: state)
+                    PlanIntakeCard(card: cards[step], index: step, count: cards.count, state: state)
                         .padding(.horizontal, NoopMetrics.space5)
                         .id(cards[step])
                         .transition(reduceMotion ? .opacity : .asymmetric(
@@ -70,18 +70,21 @@ struct TrainingPlanBuilderView: View {
 
     // MARK: The way
 
-    /// A short bar per card, so the way is visibly short.
+    /// A short bar per card in that card's colour, so the way is visibly short and each step its own.
     private var progress: some View {
         HStack(spacing: NoopMetrics.space1) {
             ForEach(cards.indices, id: \.self) { i in
                 Capsule()
-                    .fill(i <= step ? TrainingMuscleMapAppearance.accent : StrandPalette.surfaceRaised)
-                    .frame(height: 4)
+                    .fill(i <= step ? AnyShapeStyle(PlanTint.card(cards[i]).gradient)
+                                    : AnyShapeStyle(StrandPalette.surfaceRaised))
+                    .frame(height: i == step ? 6 : 4)
             }
         }
+        .frame(height: 6)
         .padding(.horizontal, NoopMetrics.space5)
+        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: step)
         .accessibilityElement()
-        .accessibilityLabel(Text("\(step + 1) / \(cards.count)"))
+        .accessibilityLabel(Text(PlanBoardText.stepOf(step + 1, cards.count)))
     }
 
     private var footer: some View {
@@ -89,36 +92,61 @@ struct TrainingPlanBuilderView: View {
             // The plan grows beside the cards once there is enough to build it from.
             if step >= state.path.planVisibleAfter, let draft = state.draft, !draft.routines.isEmpty {
                 // Words only: the week card above already draws the days, so a second strip here would repeat it.
-                HStack(spacing: NoopMetrics.space3) {
+                HStack(spacing: NoopMetrics.space2) {
                     Image(systemName: "square.stack.3d.up.fill")
-                        .foregroundStyle(TrainingMuscleMapAppearance.accent)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(PlanTint.accent.gradient))
                     Text(PlanBoardText.planSoFar(days: draft.routines.count, exercises: state.exerciseCount))
-                        .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
                         .contentTransition(.numericText())
-                    Spacer(minLength: 0)
                 }
+                .padding(.leading, NoopMetrics.space1).padding(.trailing, NoopMetrics.space4)
+                .padding(.vertical, NoopMetrics.space1)
+                .background(StrandPalette.surfaceRaised, in: Capsule())
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             HStack(spacing: NoopMetrics.space3) {
                 if step > 0 {
                     Button { go(step - 1) } label: {
-                        Text(PlanBoardText.backButton).padding(.horizontal, NoopMetrics.space2)
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(width: 56, height: 56)
+                            .background(StrandPalette.surfaceRaised, in: Circle())
                     }
-                    .buttonStyle(.bordered).controlSize(.large)
-                    .tint(StrandPalette.textSecondary)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(PlanBoardText.backButton))
                 }
                 // The whole width is the button, so a thumb anywhere on it moves on.
                 Button { go(step + 1) } label: {
-                    Text(step == cards.count - 1 ? PlanBoardText.showPlan : PlanBoardText.next)
-                        .font(StrandFont.headline).frame(maxWidth: .infinity)
+                    HStack(spacing: NoopMetrics.space2) {
+                        Text(step == cards.count - 1 ? PlanBoardText.showPlan : PlanBoardText.next)
+                        Image(systemName: step == cards.count - 1 ? "sparkles" : "arrow.right")
+                    }
+                    .font(.system(.headline, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Capsule().fill(PlanTint.accent.gradient))
+                    .shadow(color: PlanTint.accent.opacity(0.35), radius: 12, y: 4)
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-                .tint(TrainingMuscleMapAppearance.accent)
+                .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, NoopMetrics.space5)
-        .padding(.vertical, NoopMetrics.space3)
-        .background(.bar)
+        .padding(.top, NoopMetrics.space3)
+        .padding(.bottom, NoopMetrics.space2)
+        .background(alignment: .top) {
+            // A soft fade instead of a hard bar, so the card scrolls away under the buttons.
+            Rectangle().fill(.regularMaterial)
+                .mask(LinearGradient(colors: [.clear, .black, .black], startPoint: .top,
+                                     endPoint: .init(x: 0.5, y: 0.3)))
+                .padding(.top, -NoopMetrics.space6)
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private func go(_ next: Int) {

@@ -881,6 +881,7 @@ enum CorePlanBoardTexts {
         t["minutes_each"] = PlanBoardText.minutesEach(9001)
         t["minutes"] = PlanBoardText.minutes(9001)
         t["plan_so_far"] = PlanBoardText.planSoFar(days: 9001, exercises: 9002)
+        t["step_of"] = PlanBoardText.stepOf(9001, 9002)
         t["body_marked"] = PlanBoardText.bodyMarked(9001)
         t["weeks"] = PlanBoardText.weeks(9001)
         for (key, value) in [

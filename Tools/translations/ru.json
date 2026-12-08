@@ -5458,5 +5458,6 @@
   "Shows other exercises for this movement": "Показывает другие упражнения на это движение",
   "Tap it to keep it, even when you change the plan.": "Коснитесь, чтобы оставить его, даже если план изменится.",
   "Same movement": "То же движение",
-  "readiness.rest": "Отдохните"
+  "readiness.rest": "Отдохните",
+  "Step %lld of %lld": "Шаг %lld из %lld"
 }

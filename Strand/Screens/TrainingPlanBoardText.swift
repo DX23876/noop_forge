@@ -158,6 +158,7 @@ enum PlanBoardText {
 
     // MARK: Flow
 
+    static func stepOf(_ n: Int, _ count: Int) -> String { String(localized: "Step \(n) of \(count)") }
     static var next: String { String(localized: "Next") }
     static var showPlan: String { String(localized: "Show my plan") }
     static var backButton: String { String(localized: "Back") }

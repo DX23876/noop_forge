@@ -61,6 +61,11 @@ Last updated: 2026-12-08
   SpO2 caption, inbox only waiting spans, Momentum symbol). 1e7962c52 catches them up and fixes two real
   readouts: the readiness word said "Sleep" (own key `readiness.rest` now, Android string too) and training
   advice shared the running symbol with training suggestions.
+- 2026-12-08: design round on both platforms. Every card, goal, place and eating goal has its own colour; a
+  glowing symbol beside "Step n of m", large rounded titles, tiles with a check, sliding tracks for days, minutes and
+  the figure's side, a round back button and a coloured Next capsule. The board opens with a plan card (goal,
+  what it leans towards or spares, the week's muscles front and back, the training days); day columns and reason
+  pills are coloured. Photographed on iOS (demo seed) and Android (emulator, German), `artifacts/planner-shots/*-v2-*`.
 - Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
 - Checked: every other `String(localized: "Rest")` names the sleep score, where "Sleep" is meant.
 - Analysis migration required: no.

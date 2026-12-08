@@ -5482,5 +5482,6 @@
   "Shows other exercises for this movement": "Affiche d’autres exercices pour ce mouvement",
   "Tap it to keep it, even when you change the plan.": "Touchez-le pour le garder, même si vous modifiez le plan.",
   "Same movement": "Même mouvement",
-  "readiness.rest": "Reposez-vous"
+  "readiness.rest": "Reposez-vous",
+  "Step %lld of %lld": "Étape %lld sur %lld"
 }

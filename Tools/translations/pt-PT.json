@@ -5480,5 +5480,6 @@
   "Shows other exercises for this movement": "Mostra outros exercícios para este movimento",
   "Tap it to keep it, even when you change the plan.": "Toque para o manter, mesmo quando mudar o plano.",
   "Same movement": "Mesmo movimento",
-  "readiness.rest": "Descansa"
+  "readiness.rest": "Descansa",
+  "Step %lld of %lld": "Passo %lld de %lld"
 }

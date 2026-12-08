@@ -1,6 +1,27 @@
 package com.noop.ui.forge
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -207,10 +228,14 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
             PageTitle(if (onBoard) tx("board_title") else tx("build_title"), onBack)
             if (path == null) return@Column
             if (!onBoard) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                    cards.indices.forEach { i ->
-                        Box(Modifier.weight(1f).height(4.dp)
-                                .background(if (i <= step) accent else Forge.colors.surface, CircleShape))
+                // One segment per card in that card's own colour; the current one a little taller.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    cards.forEachIndexed { i, c ->
+                        val tint = planCardTint(c)
+                        Box(Modifier.weight(1f).height(if (i == step) 6.dp else 4.dp).clip(CircleShape)
+                                .background(if (i <= step) Brush.horizontalGradient(listOf(tint, lerp(tint, Color.White, 0.2f)))
+                                            else SolidColor(Forge.colors.surface)))
                     }
                 }
                 AnimatedContent(targetState = step, label = "card",
@@ -219,14 +244,15 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                                         (slideOutHorizontally { -it / 3 } + fadeOut())
                                 }) { s ->
                     val card = cards.getOrNull(s) ?: return@AnimatedContent
-                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
-                        CardHead(card, tx("card.$card.title"), tx("card.$card.line"), accent)
-                        CardContent(card, answers, t, path, accent) { answers = it }
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space6)) {
+                        CardHead(card, fmt("step_of", s + 1, cards.size), tx("card.$card.title"), tx("card.$card.line"))
+                        CardContent(card, answers, t, path, planCardTint(card)) { answers = it }
                     }
                 }
             } else {
-                Levers(path.levers, answers, t, accent) { lever = it }
                 val shown = preview
+                if (shown != null && shown.routines.isNotEmpty()) BoardHero(answers, t, shown)
+                Levers(path.levers, answers, t, accent) { lever = it }
                 // The weekday each session falls on, as the iPhone's column heads show it.
                 var weekdays by remember { mutableStateOf<List<Int>>(emptyList()) }
                 LaunchedEffect(shown?.routines?.size, answers.emphasis) {
@@ -240,7 +266,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                         shown.routines.forEachIndexed { i, routine ->
-                            DayColumn(routine, weekdays.getOrNull(i), fmt("minutes", routine.minutes), t, accent) { swapping = it }
+                            DayColumn(routine, weekdays.getOrNull(i), fmt("minutes", routine.minutes), t, dayTint(i)) { swapping = it }
                         }
                     }
                     PlanReviewCard(shown.review, emptyMap(), shown.volumeRange, shown.volumeNote)
@@ -252,22 +278,37 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
         }
         if (path != null && !onBoard) {
             val shown = preview
-            Column(Modifier.fillMaxWidth().background(Forge.colors.surface).navigationBarsPadding()
-                       .padding(horizontal = ForgeMetrics.space5, vertical = ForgeMetrics.space3),
+            val canvas = Forge.colors.canvas
+            Column(Modifier.fillMaxWidth()
+                       .background(Brush.verticalGradient(listOf(canvas.copy(alpha = 0.6f), canvas)))
+                       .navigationBarsPadding()
+                       .padding(horizontal = ForgeMetrics.space5).padding(top = ForgeMetrics.space3, bottom = ForgeMetrics.space3),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 AnimatedVisibility(step >= path.planVisibleAfter && shown != null && shown.routines.isNotEmpty()) {
                     val count = shown?.routines?.sumOf { it.entries.size } ?: 0
-                    Row(verticalAlignment = Alignment.CenterVertically,
+                    Row(Modifier.background(Forge.colors.surface, CircleShape).padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        Icon(Icons.Rounded.Layers, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
-                        Text(fmt("plan_so_far", shown?.routines?.size ?: 0, count), style = Forge.type.subhead,
+                        Box(Modifier.size(30.dp).background(Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.18f), accent)), CircleShape),
+                            contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Layers, contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
+                        }
+                        Text(fmt("plan_so_far", shown?.routines?.size ?: 0, count), style = Forge.type.subhead.copy(fontFamily = roundedFamily),
                              fontWeight = FontWeight.SemiBold, color = Forge.colors.text)
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                    if (step > 0) BoardButton(tx("back_button"), filled = false, accent, Modifier) { step-- }
-                    BoardButton(if (step == cards.size - 1) tx("show_plan") else tx("next"), filled = true, accent,
-                                Modifier.weight(1f)) { step++ }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    if (step > 0) {
+                        val back = tx("back_button")
+                        Box(Modifier.size(56.dp).clip(CircleShape).background(Forge.colors.surface).clickable { step-- }
+                                .semantics { contentDescription = back; role = Role.Button },
+                            contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = Forge.colors.text, modifier = Modifier.size(28.dp))
+                        }
+                    }
+                    val last = step == cards.size - 1
+                    NextButton(if (last) tx("show_plan") else tx("next"),
+                               if (last) Icons.Rounded.AutoAwesome else Icons.Rounded.ArrowForward, accent, Modifier.weight(1f)) { step++ }
                 }
             }
         }
@@ -319,6 +360,60 @@ private val SPOTS = listOf("shoulder", "elbow", "wrist", "lowerBack", "hip", "kn
 private val EATING = listOf("lose", "maintain", "gain", "recomp")
 private val MINUTE_STEPS = listOf(20, 30, 45, 60, 75, 90, 120)
 
+// MARK: Colours, the iPhone's `PlanTint`: each card, goal, place and eating goal has its own colour.
+
+@Composable
+private fun planCardTint(card: String): Color = when (card) {
+    "goal" -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    "week" -> ForgeTokens.StrandPalette.metricCyan.resolve()
+    "place" -> ForgeTokens.StrandPalette.chargeColor.resolve()
+    "body" -> ForgeTokens.StrandPalette.metricPurple.resolve()
+    "health" -> ForgeTokens.StrandPalette.metricRose.resolve()
+    else -> ForgeTokens.StrandPalette.metricAmber.resolve()
+}
+
+@Composable
+private fun goalTint(goal: String): Color = when (goal) {
+    "stronger" -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    "muscle" -> ForgeTokens.StrandPalette.metricRose.resolve()
+    "healthy" -> ForgeTokens.StrandPalette.chargeColor.resolve()
+    "sport" -> ForgeTokens.StrandPalette.metricCyan.resolve()
+    else -> ForgeTokens.StrandPalette.metricAmber.resolve()
+}
+
+@Composable
+private fun placeTint(place: String): Color = when (place) {
+    "gym" -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    "home" -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    else -> ForgeTokens.StrandPalette.chargeColor.resolve()
+}
+
+@Composable
+private fun eatingTint(goal: String): Color = when (goal) {
+    "lose" -> ForgeTokens.StrandPalette.metricCyan.resolve()
+    "maintain" -> ForgeTokens.StrandPalette.chargeColor.resolve()
+    "gain" -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    else -> ForgeTokens.StrandPalette.metricPurple.resolve()
+}
+
+@Composable
+private fun hurtTint(): Color = ForgeTokens.StrandPalette.statusCritical.resolve()
+
+/** The board's day columns cycle through the palette, as iOS `dayTint`. */
+@Composable
+private fun dayTint(index: Int): Color = when (index % 6) {
+    0 -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+    1 -> ForgeTokens.StrandPalette.metricCyan.resolve()
+    2 -> ForgeTokens.StrandPalette.metricRose.resolve()
+    3 -> ForgeTokens.StrandPalette.chargeColor.resolve()
+    4 -> ForgeTokens.StrandPalette.metricAmber.resolve()
+    else -> ForgeTokens.StrandPalette.metricPurple.resolve()
+}
+
+private fun Color.gradient(): Brush = Brush.verticalGradient(listOf(lerp(this, Color.White, 0.18f), this))
+
+private val rounded = androidx.compose.ui.text.TextStyle(fontFamily = roundedFamily)
+
 private fun cardIcon(card: String): ImageVector = when (card) {
     "goal" -> Icons.Rounded.TrackChanges
     "week" -> Icons.Rounded.CalendarMonth
@@ -364,78 +459,109 @@ private fun eatingIcon(goal: String): ImageVector = when (goal) {
     else -> Icons.Rounded.TrendingFlat
 }
 
+/** A glowing coloured circle with a white symbol, the iPhone's `PlanOrb`. */
 @Composable
-private fun CardHead(card: String, title: String, line: String, accent: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-        Box(Modifier.size(64.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(cardIcon(card), contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-            Text(title, style = Forge.type.title2, color = Forge.colors.text)
-            Text(line, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+private fun PlanOrb(icon: ImageVector, tint: Color, size: Dp = 64.dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(Modifier.requiredSize(size * 1.8f)
+                .background(Brush.radialGradient(listOf(tint.copy(alpha = 0.4f), tint.copy(alpha = 0f))), CircleShape))
+        Box(Modifier.size(size).background(tint.gradient(), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.46f))
         }
     }
 }
 
 @Composable
-private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, path: CorePlans.Intake, accent: Color,
+private fun CardHead(card: String, step: String, title: String, line: String) {
+    val tint = planCardTint(card)
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            PlanOrb(cardIcon(card), tint, 44.dp)
+            Text(step.uppercase(java.util.Locale.getDefault()), style = Forge.type.caption.merge(rounded),
+                 fontWeight = FontWeight.Bold, color = tint, letterSpacing = 1.2.sp)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Text(title, style = Forge.type.title1.merge(rounded).copy(fontSize = 34.sp, lineHeight = 39.sp),
+                 fontWeight = FontWeight.Bold, color = Forge.colors.text)
+            Text(line, style = Forge.type.body, color = Forge.colors.textSecondary)
+        }
+    }
+}
+
+/** A heading inside a card: a coloured symbol and the words. */
+@Composable
+private fun SectionTitle(text: String, icon: ImageVector, tint: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Text(text, style = Forge.type.title2.merge(rounded), fontWeight = FontWeight.SemiBold, color = Forge.colors.text)
+    }
+}
+
+/** A capsule track whose coloured pill slides to the chosen value, the iPhone's `PlanTrack`. */
+@Composable
+private fun <T> PlanTrack(values: List<T>, current: T, tint: Color, modifier: Modifier = Modifier.fillMaxWidth(),
+                          large: Boolean = false, label: (T) -> String, choose: (T) -> Unit) {
+    val index = values.indexOf(current).coerceAtLeast(0)
+    BoxWithConstraints(modifier.height(if (large) 56.dp else 44.dp).background(Forge.colors.surface, CircleShape).padding(4.dp)) {
+        val width = maxWidth / values.size
+        val x by animateDpAsState(width * index, spring(dampingRatio = 0.8f, stiffness = 500f), label = "track")
+        Box(Modifier.offset(x = x).width(width).fillMaxHeight().background(tint.gradient(), CircleShape))
+        Row(Modifier.fillMaxSize()) {
+            values.forEachIndexed { i, v ->
+                Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).clickable { choose(v) }
+                        .semantics { selected = i == index; role = Role.Tab },
+                    contentAlignment = Alignment.Center) {
+                    Text(label(v), style = (if (large) Forge.type.title2 else Forge.type.subhead).merge(rounded),
+                         fontWeight = if (large) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1,
+                         color = if (i == index) Color.White else Forge.colors.text)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, path: CorePlans.Intake, tint: Color,
                         change: (BoardAnswers) -> Unit) {
     fun tx(key: String) = t[key] ?: ""
     fun fmt(key: String, n: Int) = tx(key).replace("9001", "$n")
     when (card) {
         "goal" -> TileGrid(GOALS) { g ->
-            ChoiceTile(goalIcon(g), tx("goal.$g"), null, a.goal == g, accent, Modifier.weight(1f)) {
+            ChoiceTile(goalIcon(g), tx("goal.$g"), null, a.goal == g, goalTint(g), Modifier.weight(1f)) {
                 change(a.copy(goal = g, emphasis = when (g) { "stronger" -> "strength"; "muscle" -> "hypertrophy"; else -> "balanced" },
                               eating = if (g == "muscle") "gain" else "maintain"))
             }
         }
         "week" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
-            val daysLine = tx("days_a_week." + a.days)
-            Text(daysLine, style = Forge.type.headline, color = Forge.colors.text)
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                (2..6).forEach { n ->
-                    Box(Modifier.weight(1f).heightIn(min = 48.dp)
-                            .background(if (a.days == n) accent else Forge.colors.surface, RoundedCornerShape(12.dp))
-                            .clickable { change(a.copy(days = n)) }
-                            .semantics { selected = a.days == n; role = Role.Button },
-                        contentAlignment = Alignment.Center) {
-                        Text(n.toString(), style = Forge.type.title2, color = if (a.days == n) Color.White else Forge.colors.text)
-                    }
-                }
-            }
-            WeekDaysStrip(a.days, a.emphasis, accent)
-            Text(fmt("minutes_each", a.minutes), style = Forge.type.headline, color = Forge.colors.text)
-            // Seven equal steps across the width, as on the iPhone.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                MINUTE_STEPS.forEach { m ->
-                    Box(Modifier.weight(1f).heightIn(min = 44.dp)
-                            .background(if (a.minutes == m) accent else Forge.colors.surface, CircleShape)
-                            .clickable { change(a.copy(minutes = m)) }
-                            .semantics { selected = a.minutes == m; role = Role.Button },
-                        contentAlignment = Alignment.Center) {
-                        Text(m.toString(), style = Forge.type.subhead, fontWeight = FontWeight.SemiBold,
-                             color = if (a.minutes == m) Color.White else Forge.colors.text)
-                    }
-                }
-            }
+            SectionTitle(tx("days_a_week." + a.days), Icons.Rounded.CalendarMonth, tint)
+            PlanTrack((2..6).toList(), a.days, tint, large = true, label = { "$it" }) { change(a.copy(days = it)) }
+            WeekDaysStrip(a.days, a.emphasis, tint, filled = true)
+            Spacer(Modifier.height(ForgeMetrics.space2))
+            SectionTitle(fmt("minutes_each", a.minutes), Icons.Rounded.Schedule, tint)
+            PlanTrack(MINUTE_STEPS, a.minutes, tint, label = { "$it" }) { change(a.copy(minutes = it)) }
         }
         "place" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             PLACES.forEach { p ->
-                ChoiceTile(placeIcon(p), tx("place.$p"), tx("place.$p.caption"), a.place == p, accent, Modifier.fillMaxWidth()) {
+                ChoiceTile(placeIcon(p), tx("place.$p"), tx("place.$p.caption"), a.place == p, placeTint(p), Modifier.fillMaxWidth()) {
                     change(a.copy(place = p))
                 }
             }
         }
-        "body" -> BodyCard(a, t, path, accent, change)
-        "health" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
-            YesNo(tx("known_condition"), tx("known_condition_caption"), a.knownCondition, t, accent) { change(a.copy(knownCondition = it)) }
-            YesNo(tx("pulse_question"), tx("pulse_caption"), a.pulseMedication, t, accent) { change(a.copy(pulseMedication = it)) }
+        "body" -> BodyCard(a, t, path, tint, change)
+        "health" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            YesNo(tx("known_condition"), tx("known_condition_caption"), Icons.Rounded.MonitorHeart, a.knownCondition, t, tint) {
+                change(a.copy(knownCondition = it))
+            }
+            YesNo(tx("pulse_question"), tx("pulse_caption"), Icons.Rounded.Medication, a.pulseMedication, t, tint) {
+                change(a.copy(pulseMedication = it))
+            }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             TileGrid(EATING) { g ->
-                ChoiceTile(eatingIcon(g), tx("eating.$g"), null, a.eating == g, accent, Modifier.weight(1f)) { change(a.copy(eating = g)) }
+                ChoiceTile(eatingIcon(g), tx("eating.$g"), null, a.eating == g, eatingTint(g), Modifier.weight(1f)) { change(a.copy(eating = g)) }
             }
-            ChoiceTile(Icons.Rounded.Restaurant, tx("not_now"), null, a.eating == null, accent, Modifier.fillMaxWidth(), compact = true) {
+            ChoiceTile(Icons.Rounded.Restaurant, tx("not_now"), null, a.eating == null, Forge.colors.textSecondary,
+                       Modifier.fillMaxWidth(), compact = true) {
                 change(a.copy(eating = null))
             }
             Text(tx("eating_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
@@ -445,33 +571,35 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.Intake, accent: Color,
+private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.Intake, tint: Color,
                      change: (BoardAnswers) -> Unit) {
     fun tx(key: String) = t[key] ?: ""
     var side by remember { mutableStateOf("front") }
     val context = LocalContext.current
     val sex = remember { com.noop.ui.ProfileStore.from(context).sex }
-    val fills = remember(a.focus) {
-        BOARD_MUSCLE_IDS.filter { path.regions[it] in a.focus }.mapNotNull { MuscleMapArt.muscle(it) }.associateWith { accent }
+    val fills = remember(a.focus, tint) {
+        BOARD_MUSCLE_IDS.filter { path.regions[it] in a.focus }.mapNotNull { MuscleMapArt.muscle(it) }.associateWith { tint }
     }
+    val hurt = hurtTint()
     fun toggleRegion(region: String) =
         change(a.copy(focus = if (region in a.focus) a.focus - region else a.focus + region))
-    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tx("grow_prompt"), style = Forge.type.headline, color = Forge.colors.text, modifier = Modifier.weight(1f))
-                Chip(tx("front"), side == "front", accent) { side = "front" }
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Chip(tx("back"), side == "back", accent) { side = "back" }
-            }
-            ForgeBodyMap(if (sex == "female") "female" else "male", side, fills, Modifier.fillMaxWidth().height(260.dp)) { slug ->
-                val id = BOARD_MUSCLE_IDS.firstOrNull { MuscleMapArt.muscle(it) == slug } ?: return@ForgeBodyMap
-                path.regions[id]?.takeIf { it in REGIONS }?.let(::toggleRegion)
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space6)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
+            SectionTitle(tx("grow_prompt"), Icons.Rounded.ArrowOutward, tint)
+            Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize()
+                        .background(Brush.radialGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0f)))))
+                ForgeBodyMap(if (sex == "female") "female" else "male", side, fills, Modifier.fillMaxSize()) { slug ->
+                    val id = BOARD_MUSCLE_IDS.firstOrNull { MuscleMapArt.muscle(it) == slug } ?: return@ForgeBodyMap
+                    path.regions[id]?.takeIf { it in REGIONS }?.let(::toggleRegion)
+                }
+                PlanTrack(listOf("front", "back"), side, tint, Modifier.align(Alignment.BottomEnd).width(148.dp),
+                          label = { tx(it) }) { side = it }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                     verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 REGIONS.forEach { r ->
-                    Chip(tx("region.$r"), r in a.focus, accent) {
+                    Chip(tx("region.$r"), r in a.focus, tint) {
                         // Turn the figure to where the chosen region shows: the back from behind.
                         if (r !in a.focus) when (r) { "back" -> side = "back"; "chest", "core" -> side = "front" }
                         toggleRegion(r)
@@ -480,11 +608,11 @@ private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Text(tx("hurt_prompt"), style = Forge.type.headline, color = Forge.colors.text)
+            SectionTitle(tx("hurt_prompt"), Icons.Rounded.Healing, hurt)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                     verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 SPOTS.forEach { s ->
-                    Chip(tx("spot.$s"), s in a.spare, accent) {
+                    Chip(tx("spot.$s"), s in a.spare, hurt) {
                         change(a.copy(spare = if (s in a.spare) a.spare - s else a.spare + s))
                     }
                 }
@@ -494,14 +622,20 @@ private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
     }
 }
 
+/** One health question in its own box, the yes and no as two short tiles. */
 @Composable
-private fun YesNo(title: String, caption: String, value: Boolean?, t: Map<String, String>, accent: Color,
+private fun YesNo(title: String, caption: String, icon: ImageVector, value: Boolean?, t: Map<String, String>, tint: Color,
                   change: (Boolean) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Text(title, style = Forge.type.headline, color = Forge.colors.text)
+    Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+               .padding(ForgeMetrics.space4),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            Text(title, style = Forge.type.headline.merge(rounded), color = Forge.colors.text)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            ChoiceTile(Icons.Rounded.Check, t["yes"] ?: "", null, value == true, accent, Modifier.weight(1f), compact = true) { change(true) }
-            ChoiceTile(Icons.Rounded.Close, t["no"] ?: "", null, value == false, accent, Modifier.weight(1f), compact = true) { change(false) }
+            ChoiceTile(Icons.Rounded.Check, t["yes"] ?: "", null, value == true, tint, Modifier.weight(1f), compact = true) { change(true) }
+            ChoiceTile(Icons.Rounded.Close, t["no"] ?: "", null, value == false, tint, Modifier.weight(1f), compact = true) { change(false) }
         }
         Text(caption, style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
@@ -509,7 +643,7 @@ private fun YesNo(title: String, caption: String, value: Boolean?, t: Map<String
 
 /** The training days of the chosen week and what each session is called, as iOS's `TrainingWeekStrip`. */
 @Composable
-private fun WeekDaysStrip(days: Int, emphasis: String, accent: Color) {
+private fun WeekDaysStrip(days: Int, emphasis: String, tint: Color, filled: Boolean = false, compact: Boolean = false) {
     val context = LocalContext.current
     var shape by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
     LaunchedEffect(days, emphasis) { shape = core(context) { CorePlans.weekShape(days, emphasis) } }
@@ -518,18 +652,21 @@ private fun WeekDaysStrip(days: Int, emphasis: String, accent: Color) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             java.time.DayOfWeek.entries.forEach { d ->
                 val on = d.value in chosen
-                Box(Modifier.weight(1f).height(40.dp)
-                        .background(if (on) accent.copy(alpha = 0.18f) else Forge.colors.surface, RoundedCornerShape(10.dp))
-                        .then(if (on) Modifier.border(1.dp, accent, RoundedCornerShape(10.dp)) else Modifier),
+                Box(Modifier.weight(1f).height(if (compact) 36.dp else 42.dp).clip(RoundedCornerShape(12.dp))
+                        .background(when {
+                            on && filled -> tint.gradient()
+                            on -> SolidColor(tint.copy(alpha = 0.18f))
+                            else -> SolidColor(Forge.colors.surface.copy(alpha = if (compact) 0.6f else 1f))
+                        }),
                     contentAlignment = Alignment.Center) {
                     Text(d.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()),
-                         style = Forge.type.caption, fontWeight = FontWeight.SemiBold,
-                         color = if (on) accent else Forge.colors.textSecondary)
+                         style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.Bold,
+                         color = when { on && filled -> Color.White; on -> tint; else -> Forge.colors.textTertiary })
                 }
             }
         }
-        if (shape.isNotEmpty()) Text(shape.joinToString(" · ") { it.second }, style = Forge.type.caption,
-                                     color = Forge.colors.textSecondary)
+        if (!compact && shape.isNotEmpty()) Text(shape.joinToString(" · ") { it.second }, style = Forge.type.caption,
+                                                 color = Forge.colors.textSecondary)
     }
 }
 
@@ -548,62 +685,144 @@ private fun TileGrid(items: List<String>, tile: @Composable androidx.compose.fou
 }
 
 @Composable
-private fun ChoiceTile(icon: ImageVector, title: String, caption: String?, chosen: Boolean, accent: Color,
+private fun ChoiceTile(icon: ImageVector, title: String, caption: String?, chosen: Boolean, tint: Color,
                        modifier: Modifier, compact: Boolean = false, onClick: () -> Unit) {
+    val wash = Brush.linearGradient(listOf(tint.copy(alpha = 0.42f), tint.copy(alpha = 0.16f)))
+    val scale by animateFloatAsState(if (chosen || compact) 1f else 0.985f, label = "tile")
     // One line, icon beside the words: for yes and no and other short answers that need no big tile (as on iOS).
     if (compact) {
-        Row(modifier.heightIn(min = 56.dp)
-                .background(if (chosen) accent else Forge.colors.surface, RoundedCornerShape(16.dp))
+        Row(modifier.heightIn(min = 60.dp).clip(RoundedCornerShape(18.dp))
+                .background(if (chosen) wash else SolidColor(Forge.colors.surface))
                 .clickable(onClick = onClick)
                 .semantics { selected = chosen; role = Role.Button }
                 .padding(horizontal = ForgeMetrics.space4),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Icon(icon, contentDescription = null, tint = if (chosen) Color.White else accent, modifier = Modifier.size(22.dp))
-            Text(title, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold,
-                 color = if (chosen) Color.White else Forge.colors.text)
+            Box(Modifier.size(32.dp).background(if (chosen) tint else tint.copy(alpha = 0.18f), CircleShape),
+                contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (chosen) Color.White else tint, modifier = Modifier.size(18.dp))
+            }
+            Text(title, style = Forge.type.headline.merge(rounded), color = Forge.colors.text, maxLines = 1)
         }
         return
     }
-    Column(modifier.heightIn(min = 92.dp).fillMaxHeight()
-               .background(if (chosen) accent else Forge.colors.surface, RoundedCornerShape(16.dp))
+    Column(modifier.heightIn(min = 112.dp).fillMaxHeight().scale(scale).clip(RoundedCornerShape(20.dp))
+               .background(if (chosen) wash else SolidColor(Forge.colors.surface))
                .clickable(onClick = onClick)
                .semantics { selected = chosen; role = Role.Button }
                .padding(ForgeMetrics.space4),
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Icon(icon, contentDescription = null, tint = if (chosen) Color.White else accent, modifier = Modifier.size(24.dp))
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            PlanOrb(icon, tint, 44.dp)
+            Spacer(Modifier.weight(1f))
+            Icon(if (chosen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
+                 tint = if (chosen) tint else Forge.colors.textTertiary, modifier = Modifier.size(24.dp))
+        }
         Spacer(Modifier.weight(1f, fill = false))
-        Text(title, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold,
-             color = if (chosen) Color.White else Forge.colors.text)
-        if (!caption.isNullOrEmpty()) Text(caption, style = Forge.type.caption,
-                                           color = if (chosen) Color.White.copy(alpha = 0.85f) else Forge.colors.textSecondary)
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+            Text(title, style = Forge.type.headline.merge(rounded), color = Forge.colors.text)
+            if (!caption.isNullOrEmpty()) Text(caption, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
     }
 }
 
 @Composable
-private fun Chip(label: String, chosen: Boolean, accent: Color, icon: ImageVector? = null, onClick: () -> Unit) {
-    Row(Modifier.heightIn(min = 36.dp)
-            .background(if (chosen) accent else Forge.colors.surface, CircleShape)
+private fun Chip(label: String, chosen: Boolean, tint: Color, icon: ImageVector? = null, onClick: () -> Unit) {
+    Row(Modifier.heightIn(min = 40.dp).clip(CircleShape)
+            .background(if (chosen) tint.gradient() else SolidColor(Forge.colors.surface))
             .clickable(onClick = onClick)
             .semantics { selected = chosen; role = Role.Button }
-            .padding(horizontal = ForgeMetrics.space3),
+            .padding(horizontal = ForgeMetrics.space4)
+            .animateContentSize(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        icon?.let { Icon(it, contentDescription = null, tint = if (chosen) Color.White else accent, modifier = Modifier.size(16.dp)) }
-        Text(label, style = Forge.type.subhead, fontWeight = FontWeight.Medium,
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+        if (chosen && icon == null) Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        icon?.let { Icon(it, contentDescription = null, tint = if (chosen) Color.White else tint, modifier = Modifier.size(16.dp)) }
+        Text(label, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold,
              color = if (chosen) Color.White else Forge.colors.text)
     }
 }
 
+/** The wide coloured Next capsule at the foot of the cards. */
 @Composable
-private fun BoardButton(label: String, filled: Boolean, accent: Color, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 50.dp)
-            .background(if (filled) accent else Forge.colors.surfaceTop, RoundedCornerShape(14.dp))
+private fun NextButton(label: String, icon: ImageVector, tint: Color, modifier: Modifier, onClick: () -> Unit) {
+    Row(modifier.height(56.dp)
+            .shadow(14.dp, CircleShape, ambientColor = tint, spotColor = tint)
+            .clip(CircleShape).background(tint.gradient())
             .clickable(onClick = onClick)
             .semantics { role = Role.Button }
             .padding(horizontal = ForgeMetrics.space5),
-        contentAlignment = Alignment.Center) {
-        Text(label, style = Forge.type.headline, color = if (filled) Color.White else Forge.colors.text)
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = Forge.type.headline.merge(rounded), fontWeight = FontWeight.Bold, color = Color.White)
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** The muscles a list of exercises works, summed and folded onto what the figure draws. */
+private fun workedMuscles(context: android.content.Context, entries: List<CorePlans.PreviewEntry>, tint: Color): Map<String, Color> {
+    val values = HashMap<String, Double>()
+    for (e in entries) {
+        for (id in e.primary) values[id] = (values[id] ?: 0.0) + 1.0
+        for (id in e.secondary) values[id] = (values[id] ?: 0.0) + 0.5
+    }
+    if (values.isEmpty()) return emptyMap()
+    return MuscleMapArt.intensities(MuscleMapArt.foldToDrawn(context, values))
+        .filterValues { it > 0.05 }.mapValues { tint.copy(alpha = (0.35 + 0.65 * it.value).toFloat()) }
+}
+
+/** Front and back of the figure side by side. */
+@Composable
+private fun BodyPair(fills: Map<String, Color>, height: Dp) {
+    val context = LocalContext.current
+    val aspect = remember { MuscleMapArt.aspect(context) }
+    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        ForgeBodyMap("male", "front", fills, Modifier.size(height * aspect, height))
+        ForgeBodyMap("male", "back", fills, Modifier.size(height * aspect, height))
+    }
+}
+
+/** The plan at a glance on top of the board: the goal, what it leans towards or spares, the week's muscles and days. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.Preview) {
+    fun tx(key: String) = t[key] ?: ""
+    val context = LocalContext.current
+    val tint = goalTint(a.goal)
+    val hurt = hurtTint()
+    val fills = remember(shown, tint) { workedMuscles(context, shown.routines.flatMap { it.entries }, tint) }
+    val goalTitle = tx("goal.${a.goal}")
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+               .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.22f), Forge.colors.surface.copy(alpha = 0.7f))))
+               .padding(ForgeMetrics.space5),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Text(tx("board_title").uppercase(java.util.Locale.getDefault()), style = Forge.type.caption.merge(rounded),
+                     fontWeight = FontWeight.Bold, color = tint, letterSpacing = 1.2.sp)
+                Text(goalTitle, style = Forge.type.title2.merge(rounded).copy(fontSize = 22.sp), fontWeight = FontWeight.Bold,
+                     color = Forge.colors.text)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    a.focus.forEach { ReasonPill(tx("reason.focus.$it"), Icons.Rounded.ArrowOutward, tint) }
+                    a.spare.forEach { ReasonPill(tx("reason.spares.$it"), Icons.Rounded.Healing, hurt) }
+                }
+            }
+            Box(contentAlignment = Alignment.Center) {
+                Box(Modifier.size(150.dp).background(Brush.radialGradient(listOf(tint.copy(alpha = 0.3f), tint.copy(alpha = 0f))), CircleShape))
+                BodyPair(fills, 132.dp)
+            }
+        }
+        WeekDaysStrip(shown.routines.size, a.emphasis, tint, filled = true, compact = true)
+    }
+}
+
+@Composable
+private fun ReasonPill(label: String, icon: ImageVector, tint: Color) {
+    Row(Modifier.background(tint.copy(alpha = 0.18f), CircleShape).padding(horizontal = ForgeMetrics.space3, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
+        Text(label, style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = tint)
     }
 }
 
@@ -628,7 +847,17 @@ private fun Levers(levers: List<String>, a: BoardAnswers, t: Map<String, String>
                 else -> a.dueDay?.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
                     ?: tx("no_date")
             }
-            Chip(value, false, accent, icon = leverIcon(l)) { open(l) }
+            Row(Modifier.heightIn(min = 44.dp).clip(CircleShape).background(Forge.colors.surface).clickable { open(l) }
+                    .semantics { role = Role.Button }
+                    .padding(start = 6.dp, end = ForgeMetrics.space3),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Box(Modifier.size(32.dp).background(accent.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(leverIcon(l), contentDescription = null, tint = accent, modifier = Modifier.size(17.dp))
+                }
+                Text(value, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold, color = Forge.colors.text)
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Forge.colors.textSecondary,
+                     modifier = Modifier.size(18.dp))
+            }
         }
     }
 }
@@ -709,52 +938,71 @@ private fun LeverEditor(lever: String, a: BoardAnswers, t: Map<String, String>, 
     }
 }
 
-/** One training day: its title and minutes, then a card per exercise with why it is there. */
+/** One training day: a coloured head with its day, title and minutes, then a card per exercise with why it is there. */
 @Composable
 private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int?, minutes: String, t: Map<String, String>,
-                      accent: Color, swap: (CorePlans.PreviewEntry) -> Unit) {
-    Column(Modifier.width(290.dp)
-               .background(Forge.colors.surface.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+                      tint: Color, swap: (CorePlans.PreviewEntry) -> Unit) {
+    val context = LocalContext.current
+    val fills = remember(routine, tint) { workedMuscles(context, routine.entries, tint) }
+    Column(Modifier.width(316.dp).clip(RoundedCornerShape(24.dp))
+               .background(Brush.verticalGradient(0f to tint.copy(alpha = 0.18f), 0.35f to Forge.colors.surface.copy(alpha = 0.6f),
+                                                  1f to Forge.colors.surface.copy(alpha = 0.6f)))
                .padding(ForgeMetrics.space4)
                .animateContentSize(),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        weekday?.let { d ->
-            Text(java.time.DayOfWeek.of(d).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
-                     .uppercase(java.util.Locale.getDefault()),
-                 style = Forge.type.caption, fontWeight = FontWeight.SemiBold, color = accent, letterSpacing = 1.5.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                weekday?.let { d ->
+                    Text(java.time.DayOfWeek.of(d).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
+                             .uppercase(java.util.Locale.getDefault()),
+                         style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Color.White,
+                         letterSpacing = 1.5.sp,
+                         modifier = Modifier.background(tint.gradient(), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
+                }
+                Text(routine.shownTitle, style = Forge.type.title2.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.text)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    Icon(Icons.Rounded.Schedule, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(15.dp))
+                    Text(minutes, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                }
+            }
+            BodyPair(fills, 56.dp)
         }
-        Text(routine.shownTitle, style = Forge.type.headline, color = Forge.colors.text)
-        Text(minutes, style = Forge.type.caption, color = Forge.colors.textSecondary)
         routine.entries.forEach { e ->
             Row(Modifier.fillMaxWidth()
-                    .background(Forge.colors.surface, RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Forge.colors.canvas.copy(alpha = 0.55f))
                     .clickable { swap(e) }
                     .padding(ForgeMetrics.space3),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                ExerciseMusclePicture(e.exerciseId, e.primary, e.secondary, 48.dp)
+                ExerciseMusclePicture(e.exerciseId, e.primary, e.secondary, 56.dp, outlined = false)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                    Text(e.name, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold, color = Forge.colors.text,
+                    Text(e.name, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.text,
                          maxLines = 2)
-                    Text(e.sets, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    Text(e.sets, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold, color = tint)
                     e.reason?.let { r ->
                         val key = "reason." + r.replace(':', '.')
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                            Icon(when {
-                                     r.startsWith("focus") -> Icons.Rounded.ArrowOutward
-                                     r.startsWith("spares") -> Icons.Rounded.Healing
-                                     else -> Icons.Rounded.PushPin
-                                 }, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
-                            Text(t[key] ?: "", style = Forge.type.caption, fontWeight = FontWeight.SemiBold, color = accent)
+                        val reasonTint = when {
+                            r.startsWith("focus") -> ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
+                            r.startsWith("spares") -> hurtTint()
+                            else -> ForgeTokens.StrandPalette.metricCyan.resolve()
                         }
+                        ReasonPill(t[key] ?: "", when {
+                            r.startsWith("focus") -> Icons.Rounded.ArrowOutward
+                            r.startsWith("spares") -> Icons.Rounded.Healing
+                            else -> Icons.Rounded.PushPin
+                        }, reasonTint)
                     }
                 }
-                Icon(Icons.Rounded.SwapHoriz, contentDescription = t["swap_title"], tint = Forge.colors.textTertiary,
-                     modifier = Modifier.size(18.dp))
+                Box(Modifier.size(36.dp).background(Forge.colors.surface, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.SwapHoriz, contentDescription = t["swap_title"], tint = Forge.colors.textSecondary,
+                         modifier = Modifier.size(18.dp))
+                }
             }
         }
     }
 }
+
 
 @Composable
 private fun SwapList(entry: CorePlans.PreviewEntry, equipment: List<String>, t: Map<String, String>, accent: Color,

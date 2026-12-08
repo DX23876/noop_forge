@@ -527262,31 +527262,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schritt %1$lld von %2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step %lld of %lld"
+            "value" : "Schritt %lld von %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paso %1$lld de %2$lld"
+            "value" : "Paso %lld de %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étape %1$lld sur %2$lld"
+            "value" : "Étape %lld sur %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passaggio %lld di %lld"
+            "value" : "Passo %lld di %lld"
           }
         },
         "pl" : {
@@ -527298,7 +527292,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Etapa %lld de %lld"
+            "value" : "Passo %lld de %lld"
           }
         },
         "ru" : {
@@ -527310,13 +527304,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 的步骤 %lld"
+            "value" : "第 %lld 步，共 %lld 步"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 的步驟 %lld"
+            "value" : "第 %lld 步，共 %lld 步"
           }
         }
       }
