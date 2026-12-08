@@ -2402,6 +2402,27 @@ extension WhoopStore {
             try db.execute(sql: "DROP TABLE workoutRecording")
             try db.execute(sql: "ALTER TABLE workoutRecording_new RENAME TO workoutRecording")
         }
+        // The per-second streams no reader addresses by rowid become WITHOUT ROWID tables, so their
+        // (deviceId, ts) key is stored once instead of twice (the table and its autoindex). One migration
+        // per table, smallest first: each commits on its own, so an app killed half-way keeps the tables
+        // already done, and the pages one frees are reused by the next instead of growing the file. Same
+        // columns, same key, same rows, same dedupe; `rawStreamCounter` takes over the rowid frontier the
+        // fingerprint read. A table the volume has no room to copy keeps its old layout (counter installed)
+        // and is converted on a later open (`CompactSampleLayout.compactRemaining`), so a full phone never
+        // fails the store open over it. See `CompactSampleLayout`. Storage layout only.
+        // Analysis migration required: no.
+        migrator.registerMigration("v100-compact-ppgHrSample") { db in
+            try CompactSampleLayout.migrate(db, table: "ppgHrSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+        migrator.registerMigration("v101-compact-v18AuxSample") { db in
+            try CompactSampleLayout.migrate(db, table: "v18AuxSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+        migrator.registerMigration("v102-compact-sleepStateSample") { db in
+            try CompactSampleLayout.migrate(db, table: "sleepStateSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
+        migrator.registerMigration("v103-compact-stepSample") { db in
+            try CompactSampleLayout.migrate(db, table: "stepSample", freeBytes: CompactSampleLayout.freeBytes(db))
+        }
         return migrator
     }
 }

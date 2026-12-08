@@ -111,3 +111,17 @@ public enum HybridWeek {
         return (strength + running).sorted { $0.weekday.rawValue < $1.weekday.rawValue }
     }
 }
+
+/// The run and walk plans' days as the strength planner reads them (`PlanRequest.endurance`): which weekdays they
+/// hold, and whether one is a key run by `HybridWeek.planned`'s rule. Only planned or moved days count.
+public enum PlanEndurance {
+    public static func days(_ planned: [PlannedDay]) -> [TrainingWeekday: Bool] {
+        var out: [TrainingWeekday: Bool] = [:]
+        for day in planned where day.status == .planned || day.status == .moved {
+            guard day.source == .runPlan || day.source == .walkPlan else { continue }
+            let key = day.source == .runPlan && (day.intent != .easy || day.title.hasSuffix("long"))
+            out[PlannedWeek.weekday(of: day.day), default: false] = out[PlannedWeek.weekday(of: day.day)] == true || key
+        }
+        return out
+    }
+}

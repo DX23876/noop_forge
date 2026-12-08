@@ -81,6 +81,61 @@ extension WhoopStore {
         }
     }
 
+    // MARK: - Add (additive cells: the day's hand-logged water)
+
+    /// Adds `amount` to the cell (deviceId, day, key), creating it at `amount` when absent.
+    ///
+    /// One statement, so the database does the read and the write: two writers that arrive together (two
+    /// drinks from the watch, each delivered on its own task) both count. The read-then-upsert it replaces
+    /// awaited between the two, so both writers read the same old total and the second write erased the
+    /// first drink while both reported success. A failed write throws; nothing is read on this path, so a
+    /// failed read can no longer be taken as an empty day and stored back over it.
+    ///
+    /// `onceFor` names the entry the amount belongs to (a watch write's id). The id is recorded in the same
+    /// transaction as the add, and an id already recorded adds nothing: an entry stored once and sent again
+    /// (the phone was killed after this commit and before it acknowledged) is not counted twice. Ids are
+    /// kept for `appliedAddRetention`, as long as the watch link remembers its own.
+    ///
+    /// - Returns: true when the amount was added, false when `onceFor` had already been applied.
+    @discardableResult
+    public func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String,
+                                  onceFor entryId: String? = nil, now: Date = Date()) async throws -> Bool {
+        try syncWrite { db in
+            if let entryId {
+                let name = Self.appliedAddPrefix + entryId
+                let stamp = Int(now.timeIntervalSince1970)
+                try db.execute(sql: "INSERT INTO cursors (name, value) VALUES (?, ?) ON CONFLICT(name) DO NOTHING",
+                               arguments: [name, stamp])
+                guard db.changesCount > 0 else { return false }
+                try db.execute(sql: """
+                    DELETE FROM cursors WHERE name >= ? AND name < ? AND value < ?
+                    """, arguments: [Self.appliedAddPrefix, Self.appliedAddPrefixEnd,
+                                     stamp - Int(Self.appliedAddRetention)])
+            }
+            try Self.addToMetricSeries(amount, day: day, key: key, deviceId: deviceId, in: db)
+            return true
+        }
+    }
+
+    /// How long an applied entry id is remembered: the watch link's own registry window (30 days).
+    public static let appliedAddRetention: TimeInterval = 30 * 86_400
+
+    /// `cursors` rows `applied-add:<entry id>` = epoch seconds of the add. A plain cursors row, so the
+    /// record needs no migration; the range bounds keep the prune on the primary key.
+    static let appliedAddPrefix = "applied-add:"
+    static let appliedAddPrefixEnd = "applied-add;"
+
+    static func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String,
+                                  in db: Database) throws {
+        try db.execute(sql: """
+            INSERT INTO metricSeries
+                (deviceId, day, key, value)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(deviceId, day, key) DO UPDATE SET
+                value = value + excluded.value
+            """, arguments: [deviceId, day, key, amount])
+    }
+
     /// Transaction-sharing primitive used by computed-score persistence.
     static func upsertMetricSeries(_ rows: [MetricPoint], deviceId: String, in db: Database) throws -> Int {
         var n = 0
@@ -109,6 +164,34 @@ extension WhoopStore {
                 ORDER BY day ASC
                 """, arguments: [deviceId, key, from, to])
                 .map { MetricPoint(day: $0["day"], key: $0["key"], value: $0["value"]) }
+        }
+    }
+
+    /// Points for several `keys` under several `deviceIds` on days in [from, to], in one query (in a few, past
+    /// 500 keys, so the statement stays under SQLite's variable limit): by device id, each oldest day first.
+    /// Meant to be served by idx_metricSeries_device_key_day. Empty when either list is.
+    public func metricSeries(deviceIds: [String], keys: [String], from: String, to: String) async throws
+        -> [String: [MetricPoint]] {
+        let ids = Array(Set(deviceIds)), wanted = Array(Set(keys))
+        guard !ids.isEmpty, !wanted.isEmpty else { return [:] }
+        return try syncRead { db in
+            var out: [String: [MetricPoint]] = [:]
+            for start in stride(from: 0, to: wanted.count, by: 500) {
+                let chunk = Array(wanted[start..<min(start + 500, wanted.count)])
+                let rows = try Row.fetchAll(db, sql: """
+                    SELECT deviceId, day, key, value FROM metricSeries
+                    WHERE deviceId IN (\(databaseQuestionMarks(count: ids.count)))
+                      AND key IN (\(databaseQuestionMarks(count: chunk.count)))
+                      AND day >= ? AND day <= ?
+                    """, arguments: StatementArguments(ids + chunk + [from, to]))
+                for row in rows {
+                    out[row["deviceId"], default: []].append(MetricPoint(day: row["day"], key: row["key"], value: row["value"]))
+                }
+            }
+            // Sorted here, not in SQL: an ORDER BY day lets the planner walk the (deviceId, day, key) primary
+            // key, every key of the device, instead of the (deviceId, key, day) index.
+            for id in out.keys { out[id]?.sort { $0.day < $1.day } }
+            return out
         }
     }
 

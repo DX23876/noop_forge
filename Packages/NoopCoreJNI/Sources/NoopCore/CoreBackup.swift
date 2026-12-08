@@ -136,6 +136,7 @@ public enum CoreBackup {
         case .notSQLite: return "notSQLite"
         case .foreignBackup: return "foreignBackup"
         case .damaged: return "damaged"
+        case .contentDamaged: return "contentDamaged"
         case .copyFailedKept: return "copyFailedKept"
         case .postRestoreRolledBack: return "postRestoreRolledBack"
         case .postRestoreRemoved: return "postRestoreRemoved"

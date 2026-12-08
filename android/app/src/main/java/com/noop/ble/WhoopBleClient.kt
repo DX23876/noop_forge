@@ -92,6 +92,7 @@ import com.noop.ui.NoopPrefs
 import com.noop.ui.NotifPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.StressNudgeCenter
+import com.noop.ui.StressStateStore
 import com.noop.ui.UnitPrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -5185,13 +5186,14 @@ class WhoopBleClient(
                     // We never offer the cue over a manual Breathe/L1/L2 session; the BLE layer doesn't
                     // track that, so leave it false — the in-app card is also suppressed by its own UI.
                     sessionActive = false,
-                    state = BiofeedbackPrefs.loadStressState(context),
+                    state = StressStateStore.current(context),
                     config = config,
                     nowSec = nowSec,
                     tzOffsetSec = InactivityPrefs.tzOffsetSec(nowSec),
                 )
-                // Persist the advanced de-dup/EMA state every run so a replayed window can't re-fire.
-                BiofeedbackPrefs.saveStressState(context, decision.nextState)
+                // Keep the advanced de-dup/EMA state; the store writes it at most once a minute, at once when
+                // this run nudged (so a replayed window can't re-fire), and when the app leaves the foreground.
+                StressStateStore.advance(context, decision.nextState)
 
                 if (decision.shouldNudge) {
                     handler.post { buzz(decision.buzzLoops) }

@@ -17,6 +17,16 @@ final class ExerciseSwapTests: XCTestCase {
         XCTAssertTrue(ExerciseSwap.suggestions(for: bench, library: [db], equipment: ["barbell"]).isEmpty)
     }
 
+    /// The same exercise under a second id (two catalogues) is no alternative, and is offered at most once.
+    func testASecondCopyOfTheSameNameIsNotOffered() {
+        let bench = ex("bb", "Barbell Bench Press", ["barbell"])
+        let copy = ex("bb-2", "Barbell bench press", ["barbell"])
+        let db = ex("db", "Dumbbell Bench Press", ["dumbbell"])
+        let db2 = ex("db-2", "Dumbbell Bench Press", ["dumbbell"])
+        let s = ExerciseSwap.suggestions(for: bench, library: [bench, copy, db, db2])
+        XCTAssertEqual(s.map(\.title), ["Dumbbell Bench Press"])
+    }
+
     func testReportsHoldForTwoWeeksAndRecurringOnesAreNoticed() {
         var r: [ExerciseSwap.PainReport] = []
         r = ExerciseSwap.report("bb", on: "2026-11-20", to: r)

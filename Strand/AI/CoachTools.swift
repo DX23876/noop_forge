@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandTraining
 #if canImport(FoundationNetworking)
@@ -15,6 +16,9 @@ import WhoopStore
 enum CoachTool: String, CaseIterable {
     /// A metadata-only inventory of the user's locally stored metrics and their coverage.
     case dataCatalog = "get_data_catalog"
+    /// What the coach knows about the user: every shared area with its coverage, the facts it saved, the kinds of
+    /// data the user has not shared, and data the app keeps that no tool reads (`CoachDataOverviewTool.swift`).
+    case dataOverview = "get_data_overview"
     /// Recent-days table + 30-day averages of every core vital (charge, effort, rest, HRV, RHR, SpO₂…).
     case biometricSummary = "get_biometric_summary"
     /// The user's recent workouts, newest first — parameterised, so the model can ask for more than
@@ -104,12 +108,22 @@ enum CoachTool: String, CaseIterable {
     case proposeHevyWorkout = "propose_hevy_workout"
     /// A change to the diet plan, waiting on the plan page until the wearer confirms it (owner, 2026-11-10).
     case proposeDietChange = "propose_diet_change"
+    /// The wearer's wishes for a strength plan in the planner's own answers, waiting in the planner (K1 to K7).
+    case proposeStrengthPlan = "propose_strength_plan"
     /// The food log with its notes, goals, nutrient gaps and badges (owner, 2026-11-21).
     case foodLog = "get_food_log"
 
     /// Natural-language description the model reads to decide when to call the tool.
     var description: String {
         switch self {
+        case .dataOverview:
+            return "Answer 'what do you know about me?', 'which data do you have?' or 'what can you see?' from "
+                + "the app's own inventory instead of guessing. Returns every kind of data shared with you "
+                + "(sleep, strap scores, workouts, strength, weight, imports from Apple Health, Health Connect or "
+                + "other wearables, logs, food, plans) with its first and last day and how many days or entries, "
+                + "generic source labels, the facts you saved about the user, which kinds of data the user has "
+                + "not shared, and what the app keeps that you cannot read. Coverage and counts only, no "
+                + "readings: call the read tool it names for actual values."
         case .dataCatalog:
             return "List which metrics and local import sources actually have history, with coverage dates "
                 + "and counts but no readings. Pass the user's essential topic words in query so the app "
@@ -126,12 +140,14 @@ enum CoachTool: String, CaseIterable {
                 + "skin-temperature deviation, steps and active energy. Call this first for most questions."
         case .recentWorkouts:
             return "Get the user's workout history (newest first) with total count, coverage, sports, "
-                + "local sources, duration, effort, average heart rate, energy and distance. Use days=30 "
+                + "local sources, duration, effort, average heart rate, energy and distance, plus the user's own "
+                + "1-10 rating of how hard a session felt where they gave one. Use days=30 "
                 + "for recent training or up to 3650 for a long-range workout question."
         case .strengthHistory:
             return "Get detailed strength history from Hevy API, Hevy CSV and Liftosaur: dated sessions, "
-                + "exercises, sets, reps, weight, RPE, volume, actual top weight and estimated 1RM trends. "
-                + "Use this for questions about strength, lifting progress or a specific exercise."
+                + "exercises, sets, reps, weight, RPE, volume, actual top weight and estimated 1RM trends, and "
+                + "how the user said their muscles feel over the last 14 days. "
+                + "Use this for questions about strength, lifting progress, soreness or a specific exercise."
         case .stressIndex:
             return "Get today's derived stress index (Baevsky Stress Index over today's R-R intervals); "
                 + "higher means more sympathetic / under load. Use for stress or autonomic-balance questions."
@@ -266,6 +282,15 @@ enum CoachTool: String, CaseIterable {
                 + "the plan and keeps its safety lines (no crash diets, no deficit under 18, in pregnancy or when "
                 + "underweight), so never name calories as if you set them. Only propose what the user asked about "
                 + "or what their week shows, and give the reason in rationale."
+        case .proposeStrengthPlan:
+            return "Prepare a REVIEW-ONLY strength plan brief for the app's planner when the user tells you about "
+                + "themselves or asks you to build a strength plan. Fill only what the user said or their data "
+                + "shows: goal, days, minutes, place, experience, emphasis, focus regions, body parts to spare, "
+                + "exercises they want or do not want. The app builds the plan itself under its safety rules; you "
+                + "never list exercises or weights as a plan. Where you would advise against a wish, add a "
+                + "critique: the wish, your recommendation and why, in one short sentence each. The wish stays "
+                + "unless the user picks your recommendation. Health details go in health only as suggestions; "
+                + "the user confirms them. Say the plan is waiting in the planner, never that it was made."
         case .proposeGoalSetup:
             // OpenAI rejects the WHOLE request (HTTP 400 on every message) when any tool description exceeds
             // 1024 characters, so the per-template rules live in the `template` parameter's description.
@@ -775,6 +800,48 @@ enum CoachTool: String, CaseIterable {
                                 "description": "List the single entries too (only for spans of at most 14 logged days)."]
                 ]
             ]
+        case .proposeStrengthPlan:
+            let critique: [String: Any] = [
+                "type": "object",
+                "properties": [
+                    "lever": ["type": "string", "enum": PlanCoachBrief.Lever.allCases.map(\.rawValue)],
+                    "wish": ["type": "string", "description": "The user's wish in a few words."],
+                    "recommendation": ["type": "string", "description": "What you recommend instead, a few words."],
+                    "why": ["type": "string", "description": "One short sentence."],
+                    "wish_value": ["type": "string", "description": "The wish as the lever's value: a number, an enum value, an exercise name, or comma-separated regions."],
+                    "recommended_value": ["type": "string", "description": "Your recommendation as the lever's value, same form; for exercise another exercise name or none."],
+                ],
+                "required": ["lever", "wish", "recommendation", "why"],
+            ]
+            return [
+                "type": "object",
+                "properties": [
+                    "goal": ["type": "string", "enum": PlanIntent.Goal.allCases.map(\.rawValue)],
+                    "days_per_week": ["type": "integer", "description": "1 to 6."],
+                    "minutes": ["type": "integer", "description": "Minutes a session, 15 to 120."],
+                    "place": ["type": "string", "enum": PlanIntent.Place.allCases.map(\.rawValue)],
+                    "experience": ["type": "string", "enum": TrainingExperience.allCases.map(\.rawValue)],
+                    "emphasis": ["type": "string", "enum": TrainingEmphasis.allCases.map(\.rawValue)],
+                    "focus": ["type": "array", "items": ["type": "string", "enum": TrainingBodyRegion.allCases.map(\.rawValue)]],
+                    "spare": ["type": "array", "items": ["type": "string", "enum": BodyCare.Part.allCases.map(\.rawValue)],
+                              "description": "Body parts that hurt, to be confirmed by the user."],
+                    "health": ["type": "object", "description": "Only what the user said; a suggestion they confirm.",
+                               "properties": [
+                                   "warning_signs": ["type": "array", "items": ["type": "string", "enum": TrainingSafety.WarningSign.allCases.map(\.rawValue)]],
+                                   "life_state": ["type": "string", "enum": TrainingSafety.LifeState.allCases.map(\.rawValue)],
+                                   "known_condition": ["type": "boolean"],
+                                   "pulse_medication": ["type": "boolean"],
+                               ]],
+                    "wishes": ["type": "array", "items": [
+                        "type": "object",
+                        "properties": ["exercise": ["type": "string", "description": "Exercise name as the user said it."],
+                                       "avoid": ["type": "boolean", "description": "true when the user does not want it."]],
+                        "required": ["exercise"]]],
+                    "critiques": ["type": "array", "items": critique],
+                    "rationale": ["type": "string", "description": "One or two sentences on the plan's idea."],
+                ],
+                "required": ["rationale"],
+            ]
         case .proposeDietChange:
             return [
                 "type": "object",
@@ -1104,7 +1171,7 @@ extension AICoachEngine {
         return coachTools.filter { tool in
             switch tool {
             case .metricHistory: return historyRequested
-            case .dataCatalog: return catalogRequested
+            case .dataCatalog, .dataOverview: return catalogRequested
             case .myLogs: return logsRequested && !CoachSensitiveJournalPolicy.questionNamesSensitiveTopic(question)
             case .sensitiveLogs:
                 return logsRequested && CoachSensitiveJournalPolicy.questionNamesSensitiveTopic(question)
@@ -1146,7 +1213,8 @@ extension AICoachEngine {
     history_days: the number of days of PAST data the question explicitly asks for (a year = 365, \
     "last 3 months" = 90); null when the question is about right now, today, or general advice.
     workout_history: true only when that past-data question is about workouts, training or sessions.
-    data_catalog: true when the user asks WHICH data or metrics exist for them.
+    data_catalog: true when the user asks WHICH data or metrics exist for them, or what the coach knows, \
+    remembers or can see about them.
     personal_logs: true when the question asks about their own diary, journal, caffeine, hydration, \
     mood or lab-marker entries.
     Default to false and null. Do not explain.
@@ -1274,6 +1342,8 @@ extension AICoachEngine {
         switch tool {
         case .dataCatalog:
             return await dataCatalogTool(query: input["query"] as? String)
+        case .dataOverview:
+            return await dataOverviewTool()
         case .bodyMetrics:
             return await bodyAndEnergyBlock()
         case .biometricSummary:
@@ -1424,6 +1494,8 @@ extension AICoachEngine {
             return await proposeGoalSetupTool(input: input)
         case .proposeDietChange:
             return proposeDietChangeTool(input: input)
+        case .proposeStrengthPlan:
+            return proposeStrengthPlanTool(input: input)
         case .foodLog:
             return await foodLogTool(from: input["from"] as? String, to: input["to"] as? String,
                                      entries: input["entries"] as? Bool ?? false)

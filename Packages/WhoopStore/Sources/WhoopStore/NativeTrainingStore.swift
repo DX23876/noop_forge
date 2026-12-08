@@ -268,7 +268,11 @@ extension WhoopStore {
     /// This stays the one question every surface asks about today, which is why a resting plan is
     /// filtered out here rather than at each screen. `TrainingPlan` drops any scheduled id whose
     /// routine it does not hold, so a resting plan's days fall away with its routines.
-    public func trainingPlan(weekStartsOn: TrainingWeekStart = .monday) async throws -> TrainingPlan {
+    /// `today` decides which training day a rotating plan's next session falls on (`TrainingRotation`); nil reads
+    /// the device's local day.
+    public func trainingPlan(weekStartsOn: TrainingWeekStart = .monday,
+                             today: String? = nil) async throws -> TrainingPlan {
+        let day = today ?? TrainingBlockState.dayKey(Date())
         let programs = try await trainingPrograms()
         let active = TrainingProgramActivation.activePlans(in: programs)
         let activeIds = Set(active.map(\.id))
@@ -296,8 +300,22 @@ extension WhoopStore {
                 TrainingDayOverride(day: day, routineIds: grouped[day]?.ids ?? [],
                                     isRest: grouped[day]?.rest ?? false)
             }
+            var rotations: [TrainingRotation] = []
+            for program in active where (program.origin.rotation?.count ?? 0) > 1 {
+                let logged = try Row.fetchAll(db, sql: """
+                    SELECT plannedDay, routineIdsJSON FROM trainingWorkoutNative WHERE startedAtTs >= ?
+                    """, arguments: [program.createdAt]).map { row -> (day: String, routineIds: [UUID]) in
+                        let raw: String = row["routineIdsJSON"]
+                        let ids = (try? JSONDecoder().decode([UUID].self, from: Data(raw.utf8))) ?? []
+                        return (row["plannedDay"], ids)
+                    }
+                if let rotation = TrainingRotation.of(program, logged: logged, today: day) {
+                    rotations.append(rotation)
+                }
+            }
             return TrainingPlan(routines: routines, schedule: schedule,
-                                overrides: overrides, weekStartsOn: weekStartsOn)
+                                overrides: overrides, weekStartsOn: weekStartsOn,
+                                rotations: rotations.isEmpty ? nil : rotations)
         }
     }
 

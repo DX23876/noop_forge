@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-/// A consistent copy of a database that is still being written to.
+/// A consistent, compacted copy of a database that is still being written to.
 ///
 /// Backups used to stream the LIVE `whoop.sqlite` straight into the archive while the app's pool stayed
 /// open. The ZIP came out complete and the container check passed, but a WAL checkpoint landing during
@@ -9,44 +9,55 @@ import GRDB
 /// hold a mix of old and new pages and fail `PRAGMA quick_check` at restore — which is the one moment
 /// nobody wants to discover it (#2885, two daily backups lost in a row).
 ///
-/// SQLite's own backup API exists for this: it reads the source through a connection, restarts if a
-/// writer moves pages beneath it, and produces a file that is a whole database as of some point in time.
-/// The alternative — holding a write transaction for the length of the copy, as Android does (#1014) —
-/// is equally correct but blocks every strap write until the archive is written, which on a large store
-/// is minutes.
+/// The copy is SQLite's `VACUUM INTO`, run on a reader connection: it reads the source inside one read
+/// transaction, so the result is a whole database as of one point in time whatever writers commit
+/// meanwhile, and it writes only the pages that hold data. SQLite's online backup API, used before, is
+/// as consistent but copies the free pages too; on a store that has deleted or rewritten rows (the
+/// WITHOUT ROWID migrations v100 to v103 free close to a gigabyte on a year of history) about a fifth of
+/// every backup was empty pages. The alternative — holding a write transaction for the length of the
+/// copy, as Android once did (#1014) — is equally correct but blocks every strap write until the archive
+/// is written, which on a large store is minutes. The live file is never written to.
 public enum LiveDatabaseCopy {
 
-    /// Copy the database at `sourcePath` to `destinationPath`, checkpointed and with no sidecars left
-    /// beside it, while writers carry on.
+    /// Copy the database at `sourcePath` to `destinationPath`, compacted and with no sidecars left beside
+    /// it, while writers carry on.
     ///
-    /// The destination and any `-wal` / `-shm` / `-journal` left by an earlier copy are removed first: a
-    /// fresh main file beside a stale WAL is its own kind of torn database.
+    /// The destination and any `-wal` / `-shm` / `-journal` left by an earlier copy are removed first:
+    /// `VACUUM INTO` refuses a destination that holds anything, and a fresh main file beside a stale WAL
+    /// is its own kind of torn database.
     ///
-    /// Note for callers: this needs free space of about the size of the live database, and it fails
-    /// rather than producing a short file when there is not enough. A backup that cannot be made
-    /// correctly must say so instead of quietly writing one that will not restore.
+    /// Note for callers: this needs free space of about the size of the data in the live database (its
+    /// size less its free pages), and it fails rather than producing a short file when there is not
+    /// enough. A backup that cannot be made correctly must say so instead of quietly writing one that
+    /// will not restore.
     public static func copy(fromPath sourcePath: String, toPath destinationPath: String) throws {
-        let files = FileManager.default
-        guard files.fileExists(atPath: sourcePath) else {
+        guard FileManager.default.fileExists(atPath: sourcePath) else {
             throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: sourcePath])
         }
-        for suffix in ["", "-wal", "-shm", "-journal"] where files.fileExists(atPath: destinationPath + suffix) {
-            try files.removeItem(atPath: destinationPath + suffix)
-        }
-        // Read-only on the source: a backup must never be the thing that writes to the live store. The
-        // destination is a plain queue — one connection, nothing else touches it — and GRDB's `backup`
-        // drives sqlite3_backup across the two.
+        // Read-only on the source: a backup must never be the thing that writes to the live store.
         var sourceConfig = Configuration()
         sourceConfig.readonly = true
         let source = try DatabaseQueue(path: sourcePath, configuration: sourceConfig)
-        let destination = try DatabaseQueue(path: destinationPath)
-        try source.backup(to: destination)
-        // Leave the copy as a single file: the backup API writes through the destination's own journal,
-        // and a checkpoint here means the archive carries one `.sqlite` with nothing beside it, which is
-        // what every reader of a `.noopbak` expects.
-        try destination.writeWithoutTransaction { db in try db.checkpoint(.truncate) }
-        for suffix in ["-wal", "-shm"] where files.fileExists(atPath: destinationPath + suffix) {
-            try? files.removeItem(atPath: destinationPath + suffix)
+        defer { try? source.close() }
+        try copy(from: source, toPath: destinationPath)
+    }
+
+    /// Copy the database `reader` reads to `destinationPath`, compacted (`VACUUM INTO`), from a reader
+    /// connection so writers are not held up: on a `DatabasePool` that is one of its readers, on a
+    /// `DatabaseQueue` its single connection. Same destination rules as `copy(fromPath:toPath:)`.
+    public static func copy(from reader: any DatabaseReader, toPath destinationPath: String) throws {
+        let files = FileManager.default
+        for suffix in ["", "-wal", "-shm", "-journal"] where files.fileExists(atPath: destinationPath + suffix) {
+            try files.removeItem(atPath: destinationPath + suffix)
+        }
+        do {
+            // Outside any transaction: `VACUUM INTO` opens its own read transaction on the source and
+            // cannot run inside one. `unsafeRead` is GRDB's read with no transaction around it.
+            try reader.unsafeRead { db in try db.execute(sql: "VACUUM INTO ?", arguments: [destinationPath]) }
+        } catch {
+            // A copy that stopped part way (most often a full disk) is not a database to hand on.
+            for suffix in ["", "-wal", "-shm", "-journal"] { try? files.removeItem(atPath: destinationPath + suffix) }
+            throw error
         }
     }
 }

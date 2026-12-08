@@ -116,11 +116,20 @@ final class CoachMyLogsAndZonesTests: XCTestCase {
         // 38 → 39: `get_training_plan` (Training Load plan §9, release B). Reviewed and intended. Without it the
         // coach could not see the wearer's own NOOP programme or the planned days, so a question about this week's
         // training was answered from past workouts alone and could contradict the plan page.
-        XCTAssertEqual(engine.coachTools.count, 39,
+        //
+        // 39 → 40: `propose_strength_plan` (strength planner, 2026-12-08). Reviewed and intended. Without it a
+        // wearer who tells the coach what they want had to answer every planner card again by hand; the tool
+        // only carries the planner's own answers for review, and the core builds the plan under its safety limits.
+        //
+        // 40 → 41: `get_data_overview` (2026-12-08). Reviewed and intended. "What do you know about me?" was
+        // answered from the coach's impression of the chat; the tool reads every area under its own grant and
+        // returns coverage and counts only. Its per-round cost is paid only on an inventory question: the
+        // per-turn policy offers it on the same turns as `get_data_catalog`.
+        XCTAssertEqual(engine.coachTools.count, 41,
                        "tool count changed — confirm the added per-round cost is intended")
 
         engine.toolConsent.enabled.insert(.patterns)
-        XCTAssertEqual(engine.coachTools.count, 41,
+        XCTAssertEqual(engine.coachTools.count, 43,
                        "the second opt-in adds personal patterns and training preferences")
     }
 

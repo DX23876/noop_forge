@@ -22,6 +22,8 @@ internal fun JSONObject.withGoalProfile(profile: ProfileStore): JSONObject = put
 /** The wearer's opt-ins and energy choices the goal reader needs, as `GoalTrackingStore.goalHostState` reads them on Apple. */
 internal fun JSONObject.withGoalHostSettings(context: Context): JSONObject =
     put("hydrationEnabled", NoopPrefs.hydrationTracking(context))
+        // The Lab's personal stress lens, so the coach reads today's stress as the Stress screen does.
+        .put("stressPersonalBaseline", NoopPrefs.stressPersonalBaseline(context))
         // The Energy Plan's basal formula, so goals, Momentum and the plan price energy with one formula.
         .put("formulaLog", CoreEnergyPlan.formulaLog(context))
         .put("measuredBasal", CoreEnergyPlan.measuredBasal(context))

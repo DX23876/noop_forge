@@ -738,7 +738,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.HowItWorks -> ForgeHelpPage(stringResource(sub.titleRes), onBack)
         ForgeSettingsSub.ModelComparison -> Hosted(stringResource(sub.titleRes), onBack) { WhoopModelComparisonScreen(onClose = onBack) }
         ForgeSettingsSub.WhatsNew -> Hosted(stringResource(sub.titleRes), onBack) { WhatsNewSheet(onClose = onBack) }
-        ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(onBack)
+        ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
         ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) { DataSourcesScreen(viewModel) }
         ForgeSettingsSub.AppleHealth -> Hosted(stringResource(sub.titleRes), onBack) { com.noop.ui.AppleHealthScreen(viewModel) }
         ForgeSettingsSub.SelfHostedPush -> Hosted(stringResource(sub.titleRes), onBack) { SelfHostedPushScreen() }

@@ -19,6 +19,8 @@ enum AlertInbox {
         case goalReview = "goal-review"
         /// The backups sit in NOOP's own folder, which iOS deletes with the app.
         case backupDeviceOnly = "backup-device-only"
+        /// Backups into the folder failed twice in a row (`BackupChecks.noteRun`).
+        case backupFailing = "backup-failing"
 
         /// The kind in the app's one message list (`AppMessages.swift`), which owns the lifetime and the place a
         /// message leads to; the raw values are the same.

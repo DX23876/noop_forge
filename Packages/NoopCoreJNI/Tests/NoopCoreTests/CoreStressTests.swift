@@ -63,4 +63,73 @@ final class CoreStressTests: XCTestCase {
         XCTAssertNil(output.dayMean)
         XCTAssertFalse(output.usesPersonalBaseline)
     }
+
+    // MARK: - The daily score (`stress.daily`)
+
+    /// Thirty coupled nights and a stressed day, as Android hands them over (`CoreStress.daily`).
+    private func dailyArgs(hrvEpoch: Double = 0, recoveryEpoch: Double = 0) -> (args: [String: Any], days: [DailyMetric]) {
+        var days: [DailyMetric] = (1...30).map { i in
+            let wobble = Double((i * 7) % 11) - 5
+            return DailyMetric(day: String(format: "2026-03-%02d", i), totalSleepMin: nil, efficiency: nil, deepMin: nil,
+                               remMin: nil, lightMin: nil, disturbances: nil, restingHr: 50 + Int(wobble),
+                               avgHrv: 70 - wobble * 2 + Double(i % 2), recovery: nil, strain: nil, exerciseCount: nil)
+        }
+        days.append(DailyMetric(day: "2026-04-01", totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil,
+                                lightMin: nil, disturbances: nil, restingHr: 58, avgHrv: 55, recovery: nil, strain: nil,
+                                exerciseCount: nil))
+        days.append(DailyMetric(day: "2026-04-02", totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil,
+                                lightMin: nil, disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil, strain: nil,
+                                exerciseCount: nil))
+        let wire: [[String: Any]] = days.map { d in
+            var o: [String: Any] = ["day": d.day]
+            if let r = d.restingHr { o["restingHr"] = r }
+            if let h = d.avgHrv { o["avgHrv"] = h }
+            return o
+        }
+        return (["days": wire, "stored": ["2026-03-04": 2.5], "hrvBaselineEpoch": hrvEpoch,
+                 "recoveryBaselineEpoch": recoveryEpoch], days)
+    }
+
+    private func dailyCall(_ args: [String: Any]) async throws -> String {
+        await CoreCall.run("stress.daily", String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self))
+    }
+
+    func testTheDailyScoreIsTheCoresOneFormulaWithTheRecalibrationCut() async throws {
+        // A reset on 2026-03-19 12:00 UTC: the first night counted is 2026-03-20.
+        let epoch = 1_773_921_600.0
+        let (args, days) = dailyArgs(hrvEpoch: epoch, recoveryEpoch: epoch)
+        let raw = try await dailyCall(args)
+        let answer = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any])
+        let cut = StressMath.Cut(hrvBaselineEpoch: epoch, recoveryBaselineEpoch: epoch)
+        XCTAssertNotNil(cut.hrvFirstNight)
+        let expected = try XCTUnwrap(StressMath.daily(days: days, stored: ["2026-03-04": 2.5], cut: cut))
+        XCTAssertEqual(answer["day"] as? String, "2026-04-01")
+        XCTAssertEqual(try XCTUnwrap(answer["score"] as? Double), expected.score, accuracy: 1e-12)
+        XCTAssertEqual(answer["usingStored"] as? Bool, false)
+        XCTAssertEqual(try XCTUnwrap(answer["rhrDelta"] as? Double), try XCTUnwrap(expected.rhrDelta), accuracy: 1e-12)
+        let trend = try XCTUnwrap(answer["trend"] as? [[String: Any]])
+        XCTAssertEqual(trend.map { $0["day"] as? String }, expected.trend.map(\.day))
+        XCTAssertEqual(trend.first { $0["day"] as? String == "2026-03-04" }?["value"] as? Double, 2.5)
+        let uncut = try XCTUnwrap(StressMath.daily(days: days, stored: ["2026-03-04": 2.5], cut: .none))
+        XCTAssertNotEqual(uncut.score, expected.score, accuracy: 1e-6)
+    }
+
+    func testNoSignalIsNull() async throws {
+        let answer = try await dailyCall(["days": [["day": "2026-07-01"]], "stored": [String: Double]()])
+        XCTAssertEqual(answer, "null")
+    }
+
+    /// The answer Kotlin parses (`StressModelTest`); NOOP_UPDATE_TRAINING_FIXTURES=1 rewrites it.
+    func testTheDailyAnswerKotlinParsesIsPinned() async throws {
+        let answer = try await dailyCall(dailyArgs().args)
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { root.deleteLastPathComponent() }
+        let file = root.appendingPathComponent("android/app/src/test/resources/stress/daily.json")
+        if ProcessInfo.processInfo.environment["NOOP_UPDATE_TRAINING_FIXTURES"] == "1" {
+            try Data(answer.utf8).write(to: file)
+        }
+        let pinned = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? NSDictionary)
+        let fresh = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(answer.utf8)) as? NSDictionary)
+        XCTAssertEqual(pinned, fresh)
+    }
 }

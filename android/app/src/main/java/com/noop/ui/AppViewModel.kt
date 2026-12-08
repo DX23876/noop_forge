@@ -1324,7 +1324,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // Null also leaves whatever curve is already stored alone, so a newly placed widget
                     // fills on the next pass without disturbing the other widget snapshots.
                     val stressCurve = if (WidgetSnapshotStore.hasStressWidget(appContext)) {
-                        com.noop.widget.StressWidgetProducer.todayCurve(repo, activeStrapId)
+                        com.noop.widget.StressWidgetProducer.todayCurve(
+                            repo, activeStrapId,
+                            personalBaseline = NoopPrefs.stressPersonalBaseline(appContext),
+                        )
                     } else {
                         null
                     }
@@ -1803,9 +1806,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Durable store for an in-flight NON-GPS workout (#529). The GPS path is already process-durable via
-     *  [GpsSession] + the foreground service; a non-GPS session lived only in [_activeWorkout], so an OS
-     *  kill mid-session lost it. We snapshot non-GPS sessions to SharedPreferences on start + each sample
-     *  and rehydrate on launch so an interrupted session can still be ended and saved. */
+     *  [GpsSession] + the foreground service; a non-GPS session lives only in [_activeWorkout], so it is
+     *  journaled through the core (start, pause, every ten seconds of samples, leaving the app) and
+     *  rehydrated on launch so an interrupted session can still be ended and saved. */
     private val activeWorkoutStore = ActiveWorkoutStore.from(appContext)
 
     /** Mirrors the process-level [GpsSession] route into [_activeWorkout] for live display. The route
@@ -2060,13 +2063,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         zoneHapticUntilMs = 0L
     }
 
-    /** Snapshot the in-flight NON-GPS workout to durable storage (#529). No-op for a GPS session (the
-     *  process-level [GpsSession] already makes that durable) or when nothing is running. */
-    private fun persistNonGpsWorkout(w: ActiveWorkout?) {
+    /** Snapshot the in-flight NON-GPS workout to durable storage (#529): [now] writes at once (start, pause),
+     *  otherwise the journal writes at most every ten seconds and when the app leaves the foreground. No-op for
+     *  a GPS session (the process-level [GpsSession] already makes that durable) or when nothing is running. */
+    private fun persistNonGpsWorkout(w: ActiveWorkout?, now: Boolean = true) {
         if (w == null || w.gpsEnabled) return
         runCatching {
-            activeWorkoutStore.save(
-                ActiveWorkoutPersistence.Snapshot(
+            val snapshot = ActiveWorkoutStore.Snapshot(
                     startMs = w.startMs,
                     sportName = w.sport.name,
                     deviceId = deviceId,
@@ -2076,8 +2079,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     liveStrain = w.liveStrain,
                     pausedAtMs = w.pausedAtMs,
                     pausedDurationMs = w.pausedDurationMs,
-                ),
-            )
+                )
+            if (now) activeWorkoutStore.save(snapshot) else activeWorkoutStore.offer(snapshot)
         }
     }
 
@@ -2339,8 +2342,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             samples = s, avgHr = s.sumOf { it.bpm } / s.size, peakHr = maxOf(w.peakHr, bpm), liveStrain = strain,
         )
         _activeWorkout.value = updated
-        // Re-snapshot the durable non-GPS session so a process kill keeps the latest accumulated HR (#529).
-        persistNonGpsWorkout(updated)
+        // Hand the durable non-GPS session its latest state (#529): the journal appends the new samples every
+        // ten seconds and when the app leaves, instead of rewriting the whole snapshot each second.
+        persistNonGpsWorkout(updated, now = false)
     }
 
     // MARK: - Workouts screen (load + manual edit · relabel · dismiss · delete) (#107)

@@ -44,6 +44,8 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         case keywordMemory
         case longTermHistory
         case bodyMetrics
+        /// The inventory of what the coach can see and remembers (`get_data_overview`).
+        case dataOverview
     }
 
     /// Why this message exists. Everything the coach says looks identical in the transcript, so a
@@ -435,6 +437,9 @@ final class AICoachEngine: ObservableObject {
     /// which already has all of that, consumes it exactly once and clears it. Nil is the normal state, and
     /// setting it performs NO network work by itself.
     @Published var pendingPrompt: String?
+    /// Text put into the chat's composer for the wearer to finish and send themselves (the strength planner's
+    /// "Tell the coach about you"). Nothing is sent by setting it.
+    @Published var pendingComposerText: String?
 
     @Published var provider: AIProvider {
         didSet {
@@ -896,6 +901,9 @@ final class AICoachEngine: ObservableObject {
     without letting propose_plan compute it from zone + duration_min.
     • WRITE to the app — propose_plan, log_caffeine, log_journal, log_lab_marker, log_weight; always say plainly \
     what you wrote.
+    • KNOW what you know — when the user asks what you know about them, which data you have or what you can \
+    see, call get_data_overview and answer from it: name each area with how far back it goes, the facts you \
+    saved, and what they have not shared. Never list their data from your impression of the chat.
     • REMEMBER across chats — remember_fact, update_fact, forget_fact, and search_past_conversations \
     to pull earlier context back. An injury, goal or physiology fact only starts framing later replies \
     once it is confirmed, so pass confirmed_by_user only when they told you themselves or agreed it is \
@@ -2727,8 +2735,8 @@ final class AICoachEngine: ObservableObject {
     /// `get_data_catalog`: metadata-only local discovery. This is the router's first step when it needs
     /// to know whether a long-running or imported metric exists, before asking for a compact analysis.
     func dataCatalogTool(query: String? = nil) async -> String {
-        let includesLabBook = toolConsent.allows(.myLogs)
-        let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(), includesLabBook: includesLabBook)
+        let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(),
+                                                              access: CoachLocalSourceAccess(toolConsent))
         var areas: [CoachDataCatalog.Area] = []
         if toolConsent.allows(.recentWorkouts) {
             // `reconcileHrCap: 0` because this reads a COUNT and shows no Avg/Max HR. The default cap
@@ -2776,7 +2784,8 @@ final class AICoachEngine: ObservableObject {
     func metricHistoryTool(metric rawMetric: String, days: Int, source requestedSource: String?) async -> String {
         let metric = Self.normalizedHistoryMetric(rawMetric)
         guard !metric.isEmpty else { return "Choose a metric to analyse, for example weight or hrv." }
-        let includesLabBook = toolConsent.allows(.myLogs)
+        let access = CoachLocalSourceAccess(toolConsent)
+        let includesLabBook = access.includesLogs
         let sourceRequest = requestedSource?.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if ["lab-book", "lab book"].contains(sourceRequest), !includesLabBook {
             return "The user hasn't shared their Lab Book, so this history isn't available."
@@ -2796,8 +2805,7 @@ final class AICoachEngine: ObservableObject {
             // day-by-day timeline locally instead: Apple Health may cover the years before a strap was
             // paired, while WHOOP owns newer days. `resolvedSeries` applies the metric-specific source
             // precedence and records the winner on every day, so neither source is silently ignored.
-            let timeline = await automaticMetricTimeline(metric: metric, days: window,
-                                                         includesLabBook: includesLabBook)
+            let timeline = await automaticMetricTimeline(metric: metric, days: window, access: access)
             if timeline.points.count >= 2 {
                 let source = CoachMetricHistory.sourceSummary(from: timeline.points,
                                                                label: Self.historySourceLabel)
@@ -2817,7 +2825,7 @@ final class AICoachEngine: ObservableObject {
         let discovered = await repo.metricSources(key: metric)
         let allCandidates = (candidates + discovered).reduce(into: [String]()) { result, source in
             if !result.contains(source) { result.append(source) }
-        }.filter { CoachLocalSourceAccess.permits($0, includesLabBook: includesLabBook) }
+        }.filter { access.permits($0) }
         let cutoff = Calendar.current.date(byAdding: .day, value: -(window - 1), to: Date()) ?? Date()
         let cutoffDay = StoreReader.localDayKey(cutoff)
 
@@ -2849,7 +2857,7 @@ final class AICoachEngine: ObservableObject {
     /// The repository fills uncovered days from compatible sources and keeps the winning source on every
     /// point. A second resolution supplies the complementary source for metrics where Health is primary.
     private func automaticMetricTimeline(metric: String, days: Int,
-                                         includesLabBook: Bool) async -> MetricSeriesResolution {
+                                         access: CoachLocalSourceAccess) async -> MetricSeriesResolution {
         let healthPrimary: Set<String> = [
             "weight", "body_fat", "lean_mass", "bmi", "steps", "active_kcal", "basal_kcal", "vo2max"
         ]
@@ -2864,7 +2872,7 @@ final class AICoachEngine: ObservableObject {
         var byDay = Dictionary(first.points.map { ($0.day, $0) }, uniquingKeysWith: { existing, _ in existing })
         let second = await repo.resolvedSeries(key: metric, source: secondary, days: days)
         for point in second.points where byDay[point.day] == nil {
-            guard CoachLocalSourceAccess.permits(point.source, includesLabBook: includesLabBook) else { continue }
+            guard access.permits(point.source) else { continue }
             byDay[point.day] = point
         }
         let points = byDay.values.sorted { $0.day < $1.day }
@@ -2887,7 +2895,7 @@ final class AICoachEngine: ObservableObject {
             metric = knownMetric
         } else {
             let entries = CoachDataCatalog.entriesVisibleToCoach(await repo.metricCatalog(),
-                                                                  includesLabBook: toolConsent.allows(.myLogs))
+                                                                  access: CoachLocalSourceAccess(toolConsent))
             metric = CoachDataCatalog.bestMatchingKey(entries: entries, query: question)
         }
         guard let metric else { return "" }
@@ -3876,6 +3884,12 @@ final class AICoachEngine: ObservableObject {
                                                        includeSensitiveLogs: toolConsent.allows(.sensitiveLogs))
             if !patterns.isEmpty { blocks.append(patterns) }
             if !patterns.isEmpty { categories.append(.personalPatterns) }
+        }
+        // "What do you know about me?" gets the same inventory the tool returns, under the same grant. A
+        // long-history question is answered by the aggregate router instead and never reaches this.
+        if toolConsent.allows(.dataOverview), CoachLocalQueryRouter.injectsDataOverview(for: question) {
+            blocks.append(await dataOverviewTool())
+            categories.append(.dataOverview)
         }
         if sections.contains(.conversationMemory), toolConsent.allows(.searchPastConversations) {
             let digest = recentSummariesDigest()
@@ -4917,12 +4931,10 @@ final class AICoachEngine: ObservableObject {
         guard let si = StressIndex.stressIndex(rr: rr) else { return nil }
         var line = Self.stressIndexSummary(si: si)
 
-        // Hourly history alongside the single number, the SAME per-hour proxy the Stress screen's
-        // timeline shows (`DaytimeStress.analyze`) — so the coach can say WHEN today ran high, not just
-        // by how much overall.
-        let hr = await repo.hrSamples(from: from, to: to, limit: Int.max)
-        let tz = TimeZone.current.secondsFromGMT(for: Date())
-        let daytime = DaytimeStress.analyze(hr: hr, rr: rr, tzOffsetSeconds: tz)
+        // Hourly history alongside the single number, the SAME reading the Stress screen, Today and the
+        // widget show (`daytimeStressToday`: one lens, one motion gate) — so the coach can say WHEN today
+        // ran high, and never a different hour than the screen the wearer is looking at.
+        let daytime = await repo.daytimeStressToday()
         if let daytimeLine = Self.daytimeStressLine(daytime) { line += "\n" + daytimeLine }
         return line
     }

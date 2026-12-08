@@ -8,8 +8,8 @@ import StrandCore
 // The user logs water with three quick taps (Sip 30 ml / Cup 237 ml / Bottle 500 ml). The day TOTAL is
 // banked in the generic metric-series tall table under a dedicated source/key — the SAME `metricSeries`
 // table + `upsertMetricSeries` path every other generic daily series uses (no schema change). Because the
-// table holds one row per (deviceId, day, key), a tap reads the day's running total and re-upserts
-// total + amount, so the stored value IS "the sum of today's hydration logged for this local day".
+// table holds one row per (deviceId, day, key), a tap adds its amount to the day's row in one statement
+// (`WhoopStore.addToMetricSeries`), so the stored value IS "the sum of today's hydration logged for this local day".
 //
 // This is the BYTE-PARITY twin of the Android `com.noop.analytics.HydrationStore`: identical source id
 // ("hydration"), identical key ("hydration"), identical additive-accumulation logic, identical 7-day
@@ -80,9 +80,12 @@ struct HydrationEntry: Identifiable, Equatable, Codable {
 enum HydrationEntries {
     /// Append a new entry. A non-positive amount is rejected (returns the list unchanged) so a stray 0/negative
     /// can never enter the list, matching `logHydration`'s no-op-on-non-positive contract.
-    static func adding(_ entries: [HydrationEntry], amountMl: Int, at date: Date = Date()) -> [HydrationEntry] {
-        guard amountMl > 0 else { return entries }
-        return entries + [HydrationEntry(amountMl: amountMl, loggedAt: date)]
+    /// `id` is the entry's own id when it has one (a drink from the watch carries its write id); an id
+    /// already in the list adds nothing, so one drink never shows as two rows.
+    static func adding(_ entries: [HydrationEntry], amountMl: Int, at date: Date = Date(),
+                       id: UUID = UUID()) -> [HydrationEntry] {
+        guard amountMl > 0, !entries.contains(where: { $0.id == id }) else { return entries }
+        return entries + [HydrationEntry(id: id, amountMl: amountMl, loggedAt: date)]
     }
 
     /// Remove the entry with `id` (a no-op if absent).
@@ -119,10 +122,9 @@ extension Repository {
 
     /// Only what the user logged by hand — the row `logHydration` accumulates into.
     ///
-    /// The write path MUST read this and not `hydrationTotal`: a quick-add stores `current + amount`, so
-    /// reading the combined figure would fold every imported millilitre into the manual row, and the next
-    /// sync would then add the imported water on top of the copy it had just made. One tap after an
-    /// import would silently double the day, and it would compound on every tap after that.
+    /// A read for display only. A failed read shows as 0 here, so no write may be derived from it: the
+    /// quick-add adds in the store (`storeHydration`), and adding the combined figure instead would fold
+    /// every imported millilitre into the manual row (#949).
     func hydrationManualTotal(day: String) async -> Double {
         await metricSeriesValue(key: HydrationStore.key, day: day)
     }
@@ -195,29 +197,57 @@ extension Repository {
         noteHydrationChanged()
     }
 
-    /// Log `amountMl` of fluid for `day` (defaults to today's local day). Reads the day's current total
-    /// and upserts total + amount, so repeated taps accumulate. A non-positive amount is a no-op. Returns
+    /// Log `amountMl` of fluid for `day` (defaults to today's local day). The store adds the amount to the
+    /// day's manual total, so repeated taps accumulate. A non-positive amount is a no-op. Returns
     /// the new day total (ml). Additive by design — each tap is a quick-add, like the WHOOP buttons.
     /// Mirrors Android `HydrationStore.log`.
     @discardableResult
     func logHydration(amountMl: Int, day: String? = nil, at loggedAt: Date = Date()) async -> Double {
         let dayKey = day ?? Repository.localDayKey(Date())
-        guard amountMl > 0, let store = await storeHandle() else { return await hydrationTotal(day: dayKey) }
-        // MANUAL total, never the combined one (#949) — see `hydrationManualTotal`.
-        let current = await hydrationManualTotal(day: dayKey)
-        let next = current + Double(amountMl)
-        _ = try? await store.upsertMetricSeries(
-            [MetricPoint(day: dayKey, key: HydrationStore.key, value: next)],
-            deviceId: HydrationStore.sourceId)
+        await storeHydration(amountMl: amountMl, day: dayKey, at: loggedAt)
+        // The combined figure (#949), read back from the store: every in-tree caller discards it and
+        // re-reads, but a caller that trusted it sees what is stored, imported water included.
+        return await hydrationTotal(day: dayKey)
+    }
+
+    /// The write behind `logHydration`. True only when the day's manual total reached the store; the
+    /// per-entry row is written only then, so a caller that retries a failed write (an entry from the
+    /// watch) does not leave a second row for one drink. A non-positive amount stores nothing.
+    ///
+    /// The store adds the amount in one statement (`addToMetricSeries`) instead of this method reading the
+    /// day and writing it back: the watch delivers each drink on its own task, and two of them used to read
+    /// the same old total across the awaits, so one drink was lost while both were acknowledged. Nothing is
+    /// read here any more, so a failed read can no longer stand in for an empty day either. The MANUAL row
+    /// only (#949), never the imported one; see `hydrationManualTotal`.
+    ///
+    /// `entryId` (a watch write's id) makes the write idempotent: the store records the id in the same
+    /// transaction as the add and adds nothing for an id it has seen, and the per-entry row takes that id.
+    /// A drink stored once and sent again, because the phone was killed before it acknowledged, still
+    /// counts once; the second delivery reports true, since the drink is in the store.
+    @discardableResult
+    func storeHydration(amountMl: Int, day dayKey: String, at loggedAt: Date, entryId: UUID? = nil) async -> Bool {
+        guard amountMl > 0, let store = await storeHandle() else { return false }
+        let added: Bool
+        do {
+            added = try await store.addToMetricSeries(Double(amountMl), day: dayKey, key: HydrationStore.key,
+                                                      deviceId: HydrationStore.sourceId,
+                                                      onceFor: entryId?.uuidString)
+        } catch {
+            return false
+        }
+        // Already counted. Its row is written right after the first delivery's add, so it is there unless the
+        // wearer deleted the drink since (or the phone died in the moment between the two). Not added again
+        // here: a row brought back without its water would return a deleted drink on the next edit's re-bank.
+        // Writing the row first would close that moment but open a worse one, an edit's re-bank counting the
+        // row while the add is still in flight, so the narrow kill window is the accepted trade.
+        guard added else { return true }
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
-        let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt)
+        let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt,
+                                              id: entryId ?? UUID())
         Self.writeHydrationEntries(entries, day: dayKey)
         // #989: hydration writes never bump refreshSeq, so tell the Today card directly.
         noteHydrationChanged()
-        // `next` is the manual row; callers of this return value display it, so hand back the combined
-        // figure (#949). Every in-tree caller discards it and re-reads, but a caller that trusted it
-        // would otherwise show a total that drops the imported water.
-        return next + (await hydrationImportedTotal(day: dayKey))
+        return true
     }
 
     // MARK: - Per-entry edit/delete (#798)

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -8,6 +9,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.noop.core.CoreBackupChecks
 import com.noop.data.DataBackup
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -126,7 +128,8 @@ object BackupSync {
      * ms the provider reported (0 when the column is null). Two docs can share [name] (Drive duplicates,
      * a sync client dropping the same date-only file twice); the [uri] is what keeps them distinct.
      */
-    data class BackupDoc(val name: String, val uri: Uri, val modifiedMs: Long)
+    data class BackupDoc(val name: String, val uri: Uri, val modifiedMs: Long, val size: Long = 0L,
+                         val onDevice: Boolean = true)
 
     /**
      * ALL `.noopbak` files (any name) ordered newest-first for the restore picker (#852). Canonical
@@ -218,13 +221,71 @@ object BackupSync {
         }
     }
 
-    /** Run one backup into the persisted folder, prune to [BackupSyncPrefs.keepCount], stamp last-backup. */
-    fun backupNow(context: Context): Boolean {
-        val treeUri = BackupSyncPrefs.treeUri(context) ?: return false
-        writeSnapshot(context, treeUri) ?: return false
+    /**
+     * Run one backup into the persisted folder, prune to [BackupSyncPrefs.keepCount], stamp last-backup. Every run is
+     * counted in the core (`BackupChecks.noteRun`); an [automatic] run that keeps failing posts to the bell, while a
+     * person who pressed Back up now is told on the spot. The file in the folder is read back against its fingerprint
+     * and recorded as checked.
+     */
+    fun backupNow(context: Context, automatic: Boolean = false): Boolean {
+        val treeUri = BackupSyncPrefs.treeUri(context) ?: run {
+            noteRun(context, "folderUnavailable", automatic)
+            return false
+        }
+        // The core checks the archive it wrote in the cache; the copy into the folder is a second write that can tear
+        // on its own (a full card, a sync client), so the file in the folder is read back too. A damaged copy is
+        // deleted and written once more, as the core does with its own file (`BackupArchive.writeWithOneRetry`).
+        var landed = false
+        for (attempt in 1..2) {
+            val name = snapshotName(System.currentTimeMillis())
+            val written = writeNamed(context, treeUri, name) ?: break
+            val size = docSize(context, written) ?: 0L
+            val state = CoreBackupChecks.verify(context, written, CoreBackupChecks.FileFacts(name, size, true))
+            if (state == "checked" || state == "thoroughlyChecked") { landed = true; break }
+            if (state == null) {
+                // Not readable back is no verdict: the file stays, as the core leaves an unverified one.
+                landed = true
+                break
+            }
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, written) }
+        }
+        if (!landed) {
+            noteRun(context, "writeFailed", automatic)
+            return false
+        }
         BackupSyncPrefs.setLastBackupMs(context, System.currentTimeMillis())
         prune(context, treeUri)
+        runCatching { CoreBackupChecks.list(listSnapshotDocs(context, treeUri).map { it.facts }, prune = true) }
+        noteRun(context, "succeeded", automatic)
         return true
+    }
+
+    private fun noteRun(context: Context, outcome: String, automatic: Boolean) {
+        if (!CoreBackupChecks.noteRun(outcome) || !automatic) return
+        val words = CoreBackupChecks.texts()
+        val title = words["bellTitle"] ?: return
+        UpdateStore.from(context).post(UpdateItem(kind = UpdateKind.STRAP_ALERT, title = title,
+                                                  message = words["bellText"].orEmpty(), deepLink = "backupsync"))
+    }
+
+    /** The size SAF reports for one document, or null. */
+    private fun docSize(context: Context, uri: Uri): Long? = runCatching {
+        context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+        }
+    }.getOrNull()
+
+    /**
+     * The weekly check: reads one backup that is on this phone back against its fingerprint, at most one per call (one
+     * per app start). Only a folder on the phone's own storage counts as on the phone: a cloud provider's document may
+     * be downloaded just to be read, which the weekly check never does.
+     */
+    fun recheckOneIfDue(context: Context) {
+        val treeUri = BackupSyncPrefs.treeUri(context) ?: return
+        val docs = runCatching { listSnapshotDocs(context, treeUri) }.getOrDefault(emptyList())
+        val listing = CoreBackupChecks.list(docs.map { it.facts }) ?: return
+        val due = docs.firstOrNull { it.name == listing.due } ?: return
+        CoreBackupChecks.verify(context, due.uri, due.facts)
     }
 
     /** Best-effort retention: delete snapshots beyond keepCount. Listing failures are ignored. */
@@ -239,8 +300,12 @@ object BackupSync {
         }
     }
 
-    /** One row of the restore picker: display name, its Uri, and the resolved ms used to order + label it. */
-    data class SnapshotDoc(val name: String, val uri: Uri, val timeMs: Long)
+    /** One row of the backup list: display name, its Uri, the resolved ms used to order + label it, its size and whether
+     *  its bytes are on this phone. */
+    data class SnapshotDoc(val name: String, val uri: Uri, val timeMs: Long, val size: Long = 0L,
+                           val onDevice: Boolean = true) {
+        val facts: CoreBackupChecks.FileFacts get() = CoreBackupChecks.FileFacts(name, size, onDevice)
+    }
 
     /**
      * Every `.noopbak` in the tree, newest-first, as (name, Uri, resolved-ms) rows. Drives
@@ -264,23 +329,30 @@ object BackupSync {
                 DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+                DocumentsContract.Document.COLUMN_SIZE,
+                DocumentsContract.Document.COLUMN_FLAGS,
             ),
             null, null, null,
         )?.use { c ->
+            // Only the phone's own storage is known to hold the bytes; a cloud provider may fetch them on open.
+            val local = treeUri.authority == "com.android.externalstorage.documents"
             while (c.moveToNext()) {
                 val id = c.getString(0)
                 val name = c.getString(1) ?: continue
                 if (isBackupFile(name)) {
                     // COLUMN_LAST_MODIFIED can be null for some providers; fall back to 0.
                     val modifiedMs = if (c.isNull(2)) 0L else c.getLong(2)
-                    docs.add(BackupDoc(name, DocumentsContract.buildDocumentUriUsingTree(treeUri, id), modifiedMs))
+                    val size = if (c.isNull(3)) 0L else c.getLong(3)
+                    val virtual = !c.isNull(4) && (c.getInt(4) and DocumentsContract.Document.FLAG_VIRTUAL_DOCUMENT) != 0
+                    docs.add(BackupDoc(name, DocumentsContract.buildDocumentUriUsingTree(treeUri, id), modifiedMs,
+                                       size, local && !virtual))
                 }
             }
         }
         // Order + preserve duplicates in the pure helper, then resolve each row's display ms the same way
         // (embedded stamp when present, else the file date) so the screen can label from timeMs directly.
         return restorableDocsNewestFirst(docs, { it.name }, { it.modifiedMs }).map {
-            SnapshotDoc(it.name, it.uri, snapshotTimeMs(it.name) ?: it.modifiedMs)
+            SnapshotDoc(it.name, it.uri, snapshotTimeMs(it.name) ?: it.modifiedMs, it.size, it.onDevice)
         }
     }
 
@@ -324,10 +396,10 @@ object BackupSync {
      * actually wrote a backup.
      */
     fun catchUpIfDue(context: Context, nowMs: Long = System.currentTimeMillis()): Boolean {
-        if (!BackupSyncPrefs.autoEnabled(context)) return false
-        if (BackupSyncPrefs.treeUri(context) == null) return false
-        if (!isCatchUpDue(BackupSyncPrefs.lastBackupMs(context), nowMs)) return false
-        return backupNow(context)
+        val wrote = BackupSyncPrefs.autoEnabled(context) && BackupSyncPrefs.treeUri(context) != null &&
+            isCatchUpDue(BackupSyncPrefs.lastBackupMs(context), nowMs) && backupNow(context, automatic = true)
+        runCatching { recheckOneIfDue(context) }
+        return wrote
     }
 }
 
@@ -340,7 +412,7 @@ class BackupSyncWorker(appContext: Context, params: WorkerParameters) :
     CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         if (!BackupSyncPrefs.autoEnabled(applicationContext)) return Result.success()
-        return if (BackupSync.backupNow(applicationContext)) Result.success() else Result.retry()
+        return if (BackupSync.backupNow(applicationContext, automatic = true)) Result.success() else Result.retry()
     }
 }
 

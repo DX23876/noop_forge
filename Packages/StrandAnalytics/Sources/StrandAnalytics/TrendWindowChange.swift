@@ -73,3 +73,19 @@ public enum TrendWindow {
                                  nowCount: now.count)
     }
 }
+
+extension TrendWindow {
+    /// A chart card's chip: the later half of the shown readings against the earlier half, split at the middle of
+    /// their own dates (not of how many there are), with the coverage rule over the days between the first and the
+    /// last reading. Nil for one day or a half too thin to compare.
+    ///
+    /// The keys are the dates the chart draws, parsed from the stored day strings in UTC; a caller holding day
+    /// strings parses them the same way rather than re-deriving local days (see `change`).
+    public static func halves(of series: [(key: Date, value: Double)]) -> TrendWindowChange? {
+        let dates = series.map(\.key)
+        guard let first = dates.min(), let last = dates.max(), first < last else { return nil }
+        let middle = first.addingTimeInterval(last.timeIntervalSince(first) / 2)
+        let spanDays = max(1, Int(last.timeIntervalSince(first) / 86_400))
+        return change(of: series, after: nil, cut: middle, minimumReadings: minimumReadings(forSpan: spanDays))
+    }
+}

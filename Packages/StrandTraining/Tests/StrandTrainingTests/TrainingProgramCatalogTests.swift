@@ -32,7 +32,7 @@ final class TrainingProgramCatalogTests: XCTestCase {
         }
     }
 
-    func testAPublishedProgrammeNamesItsSourceAndSaysWhatAWeekCannotHold() {
+    func testAPublishedProgrammeNamesItsSourceAndKeepsItsTurnOrder() {
         let published = TrainingProgramCatalog.templates(exercises: library)
             .filter { $0.origin.kind == .published }
         XCTAssertEqual(published.count, 2)
@@ -41,9 +41,10 @@ final class TrainingProgramCatalogTests: XCTestCase {
             XCTAssertNotNil(template.origin.attribution, template.id)
             let (program, _) = template.make(1_000, 2.5)
             XCTAssertEqual(program.origin.attribution, template.origin.attribution)
-            // Both programmes alternate their sessions week by week, which a repeating week cannot
-            // express. The plan has to say so rather than flatten it in silence.
-            XCTAssertEqual(program.notes?.contains("alternate"), true, template.id)
+            // Both programmes alternate their sessions. Since the A/B turn order (`TrainingRotation`) the plan
+            // carries that order and says so, rather than flattening it into a repeating week.
+            XCTAssertEqual(program.origin.rotation?.count, 2, template.id)
+            XCTAssertEqual(program.notes?.contains("take turns"), true, template.id)
         }
     }
 

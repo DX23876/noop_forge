@@ -20,6 +20,7 @@ class DataBackupFacadeTest {
         // The core converts a Room backup, so "foreignBackup" now only reaches here for another app's database.
         assertTrue(DataBackup.importFailure("foreignBackup").startsWith("That file is not a NOOP backup"))
         assertTrue(DataBackup.importFailure("damaged").startsWith("This backup file is damaged"))
+        assertTrue(DataBackup.importFailure("contentDamaged").startsWith("This backup file is damaged"))
         assertEquals("The backup archive doesn't contain a database file.", DataBackup.importFailure("noDatabaseEntry"))
     }
 

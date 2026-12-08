@@ -49,6 +49,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case goalAchieved = "goal-achieved"
     case goalReview = "goal-review"
     case backupDeviceOnly = "backup-device-only"
+    /// Backups into the folder failed twice in a row (`BackupChecks.noteRun`).
+    case backupFailing = "backup-failing"
     case nightMissing = "night-missing"
     case notWorn = "not-worn"
     case restingHRUp = "resting-hr-up"
@@ -67,7 +69,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     var priority: AppMessagePriority {
         switch self {
         case .batteryCritical, .batteryBedtime, .nightMissing, .illness: return .urgent
-        case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .notWorn, .restingHRUp, .skinTempUp,
+        case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .backupFailing, .notWorn, .restingHRUp, .skinTempUp,
              .sleepDebt:
             return .important
         case .goalAchieved, .goalReview, .weekRecap: return .progress
@@ -90,7 +92,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .smartAlarm: return "sleep"
         case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
         case .weekRecap: return "data"
-        case .backupDeviceOnly: return "data"
+        case .backupDeviceOnly, .backupFailing: return "data"
         case .coachQuestion, .coachPattern, .coachPlan: return "coach"
         }
     }
@@ -101,7 +103,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale, .notWorn: return 3 * day
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
-        case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt: return 2 * day
+        case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt, .backupFailing: return 2 * day
         case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
              .coachPlan: return 7 * day
         case .dayStreak: return 2 * day
@@ -113,7 +115,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
              .nightMissing, .notWorn: return "devices"
-        case .backupDeviceOnly: return "backupSync"
+        case .backupDeviceOnly, .backupFailing: return "backupSync"
         case .sleepDebt: return "sleep"
         case .goalMilestone, .dayStreak: return "goals"
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp,
@@ -368,7 +370,7 @@ enum AppMessageText {
             return personalBest(seconds: int("seconds"), previousSeconds: int("previousSeconds"), meters: numbers["meters"] ?? 1000)
         case .goalMilestone: return nil
         case .weekRecap: return weekRecap(numbers)
-        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .coachQuestion,
+        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .backupFailing, .coachQuestion,
              .coachPattern, .coachPlan: return nil
         }
     }

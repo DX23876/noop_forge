@@ -762,10 +762,9 @@ final class WatchSessionBridge: NSObject, ObservableObject {
                 continue
             }
             if case .journal = write.kind { journalCache = nil }
-            switch await applier.apply(write, repo: model.repo) {
-            case .applied, .duplicate: ack.applied.append(write.id)
-            case .rejected(let reason): ack.rejected.append(WatchAck.Rejection(id: write.id, reason: reason))
-            }
+            // An entry that did not reach the store stays out of the ack; the watch sends it again.
+            let outcome = await applier.apply(write, repo: model.repo)
+            ack.add(outcome, for: write.id)
         }
         sendAck(ack)
         await pushLatest(from: model, force: true)

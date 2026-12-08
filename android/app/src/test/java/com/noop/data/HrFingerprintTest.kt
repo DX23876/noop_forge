@@ -66,6 +66,7 @@ class HrFingerprintTest {
             sql.execute("CREATE TABLE hrSample(ts INTEGER NOT NULL)")
             sql.execute("CREATE TABLE rrInterval(srcChannel INTEGER, tsSuspect INTEGER)")
             sql.execute("CREATE TABLE pairedDevice(id TEXT, brand TEXT, model TEXT, status TEXT)")
+            sql.execute("CREATE TABLE rawStreamCounter(tableName TEXT NOT NULL PRIMARY KEY, inserted INTEGER NOT NULL)")
             listOf(
                 "ppgHrSample", "respSample", "gravitySample", "sleepStateSample",
                 "event", "spo2Sample", "skinTempSample", "stepSample",

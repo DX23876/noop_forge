@@ -513,6 +513,7 @@ class WhoopConnectionService : Service() {
                         val curve = if (widgetPlaced != false) {
                             StressWidgetProducer.todayCurve(
                                 repo, (application as NoopApplication).activeDeviceId,
+                                personalBaseline = NoopPrefs.stressPersonalBaseline(this@WhoopConnectionService),
                             )
                         } else {
                             null
@@ -853,6 +854,8 @@ class WhoopConnectionService : Service() {
             bluetoothReceiverRegistered = false
         }
         scope.cancel()
+        // The stress check-in holds its state in memory between writes; keep what is outstanding.
+        com.noop.ui.StressStateStore.flush()
         super.onDestroy()
     }
 

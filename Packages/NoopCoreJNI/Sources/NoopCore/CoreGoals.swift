@@ -25,6 +25,8 @@ public enum CoreGoals {
         public var energyManualVO2: PeakMETResolver.ManualEntry?
         public var energyActivityLevel: JurcaFitness.ActivityLevel?
         public var hydrationEnabled = false
+        /// The Lab's personal stress lens, so the coach reads today's stress through the lens the screens use.
+        public var stressPersonalBaseline = false
         public var journalAliases: [String: String] = [:]
         public var journalAliasOrder: [String: Int] = [:]
         public init(profileSex: String, lastSync: Date?, agelessEnabled: Bool, dismissedWorkoutSpans: [String]) {

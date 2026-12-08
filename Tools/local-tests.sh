@@ -34,24 +34,9 @@ fi
 TREE="$(git rev-parse 'HEAD^{tree}')"
 CHANGED="$(git diff --name-only "$BASE" HEAD)"
 
-APP=0
-ANDROID=0
-PACKAGES=()
-while IFS= read -r path; do
-  [ -n "$path" ] || continue
-  case "$path" in
-    android/*|.github/workflows/android.yml|project.yml|Tools/parity_cases/*|Packages/*)
-      ANDROID=1 ;;
-  esac
-  case "$path" in
-    Strand/*|StrandTests/*|StrandiOS/*|StrandiOSShared/*|StrandiOSWidgets/*|StrandiOSTests/*|NOOPWatch*/*|project.yml)
-      APP=1 ;;
-    Packages/*/*)
-      APP=1
-      name="$(printf '%s' "$path" | cut -d/ -f2)"
-      case " ${PACKAGES[*]-} " in *" $name "*) ;; *) PACKAGES+=("$name") ;; esac ;;
-  esac
-done <<< "$CHANGED"
+# Which parts run: Tools/local_tests_scope.py (tested in Tools/test_local_tests_scope.py). An app file the
+# Android core compiles through its symlinks starts the Android build too.
+eval "$(printf '%s\n' "$CHANGED" | python3 "$(dirname "$0")/local_tests_scope.py")"
 
 if [ "$APP" = 0 ] && [ "$ANDROID" = 0 ] && [ "${#PACKAGES[@]}" = 0 ]; then
   echo "local-tests: nothing app-, package- or Android-side changed since $BASE; no stamp needed."

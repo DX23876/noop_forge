@@ -86,10 +86,10 @@ enum StrengthDraftBuilder {
         let byId = Dictionary(routines.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for index in draft.exercises.indices {
             guard let routineId = draft.exercises[index].routineId, let routine = byId[routineId],
-                  let block = context.program(of: routine)?.block,
-                  let state = TrainingBlockState.resolve(block: block, today: today),
+                  let program = context.program(of: routine),
+                  let state = TrainingBlockState.resolve(program: program, today: today),
                   !state.isFinished,
-                  state.isDeload || block.progression == .weeklyLoad,
+                  state.isDeload || program.block?.progression == .weeklyLoad,
                   let open = openSets[draft.exercises[index].id], !open.isEmpty else { continue }
             // The week the weights came from: the newest session holding this exercise.
             let exerciseId = draft.exercises[index].exerciseId
@@ -98,12 +98,12 @@ enum StrengthDraftBuilder {
                 .max { $0.startedAt < $1.startedAt }
             let sourceWeek = source.flatMap { workout -> Int? in
                 let day = dayString(Date(timeIntervalSince1970: TimeInterval(workout.startedAt)))
-                return TrainingBlockState.resolve(block: block, today: day)?.week
+                return TrainingBlockState.resolve(block: program.block, today: day)?.week
             } ?? 1
             for setIndex in open where draft.exercises[index].sets.indices.contains(setIndex) {
                 guard let weight = draft.exercises[index].sets[setIndex].weightKg, weight > 0 else { continue }
                 draft.exercises[index].sets[setIndex].weightKg = BlockPrescription.prefilledWeight(
-                    weight, weeksSince: state.week - sourceWeek, policy: block.progression,
+                    weight, weeksSince: state.week - sourceWeek, policy: program.block?.progression ?? .none,
                     loadFactor: state.loadFactor, weightStepKg: step)
             }
         }
@@ -113,9 +113,9 @@ enum StrengthDraftBuilder {
     /// its plan has no block running.
     static func blockPrescription(for routine: TrainingRoutine, context: TrainingStartContext,
                                   date: Date = Date()) -> TrainingRoutine {
-        guard let program = context.program(of: routine), let block = program.block else { return routine }
-        let state = TrainingBlockState.resolve(block: block, today: dayString(date))
-        return BlockPrescription.apply(routine, state: state, policy: block.progression,
+        guard let program = context.program(of: routine) else { return routine }
+        let state = TrainingBlockState.resolve(program: program, today: dayString(date))
+        return BlockPrescription.apply(routine, state: state, policy: program.block?.progression ?? .none,
                                        weightStepKg: TrainingPreferences.weightStep(for: ["barbell"]))
     }
 

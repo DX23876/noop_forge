@@ -3069,8 +3069,11 @@ final class AppModel: ObservableObject {
                                             zoneSet: workoutZoneSet,
                                             targetZone: target,
                                             enabled: gate)
-        zoneTrainingTargetZone = gate ? target : nil
-        zoneTrainingState = zoneTrainingEngine.stableState
+        // Assigned only on a change: this runs on every heart-rate arrival, and a `@Published` assignment
+        // announces a change even when the value is the same, redrawing every view that observes the model.
+        let nextTarget = gate ? target : nil
+        if zoneTrainingTargetZone != nextTarget { zoneTrainingTargetZone = nextTarget }
+        if zoneTrainingState != zoneTrainingEngine.stableState { zoneTrainingState = zoneTrainingEngine.stableState }
 
         let owner = HRCoachingHapticOwner.resolve(
             ceilingActive: ceilingCue != nil || hrCeilingEngine.episodeActive,

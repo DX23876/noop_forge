@@ -348,7 +348,7 @@ fun MiniMusclePreview(values: Map<String, Double>, height: Dp = 82.dp) {
  */
 @Composable
 fun ExerciseMusclePicture(exerciseId: String, primary: List<String>, secondary: List<String>,
-                          side: Dp = 56.dp) {
+                          side: Dp = 56.dp, outlined: Boolean = true) {
     val context = LocalContext.current
     val still = rememberExerciseStill(exerciseId, (side.value * 3).toInt())
     val colors = Forge.colors
@@ -357,7 +357,7 @@ fun ExerciseMusclePicture(exerciseId: String, primary: List<String>, secondary: 
             .background(if (still != null) Color.White else colors.surfaceTop)
             // A hairline, as iOS draws it: in the light theme the plate and the row are both near
             // white, and without an edge the body floats in the middle of nothing.
-            .then(if (still != null) Modifier else Modifier.border(ForgeMetrics.hairline, colors.border, shape)),
+            .then(if (still != null || !outlined) Modifier else Modifier.border(ForgeMetrics.hairline, colors.border, shape)),
         contentAlignment = Alignment.Center) {
         if (still != null) {
             androidx.compose.foundation.Image(still, contentDescription = null, modifier = Modifier.size(side),

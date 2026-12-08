@@ -109,7 +109,7 @@ enum DataBackup {
             try await Task.detached(priority: .utility) {
                 try writeVerifiedBackupZip(dbURL: dbURL, to: dest, settingsJSON: currentSettingsJSON())
             }.value
-            return exportOutcome(dest, dbURL: dbURL)
+            return exportOutcome(dest, archive: dest, dbURL: dbURL)
         } catch {
             return .failure(String(localized: "Export failed: \(error.localizedDescription)"))
         }
@@ -128,7 +128,8 @@ enum DataBackup {
             return .failure(String(localized: "Export failed: \(error.localizedDescription)"))
         }
         guard let dest = await DocumentPicker.export(staged) else { return .cancelled }
-        return exportOutcome(dest, dbURL: dbURL)
+        // The picker exports a copy, so the staged archive is still here to measure.
+        return exportOutcome(dest, archive: staged, dbURL: dbURL)
         #endif
     }
 
@@ -181,10 +182,12 @@ enum DataBackup {
     /// `.exported`, or `.exportedOversize` when the database is past the ceiling the restore path
     /// enforces. Measured on the DATABASE, not the finished archive: the archive is `.deflate`d and the
     /// cap the restore checks counts the DECOMPRESSED stream, so the zip's own size says nothing about
-    /// whether it can be read back. (#1807)
-    private static func exportOutcome(_ dest: URL, dbURL: URL) -> BackupResult {
+    /// whether it can be read back. (#1807) And on the database the archive HOLDS (`BackupArchive.databaseBytes`,
+    /// read from `archive`, the file just written): that copy is compacted, so it can be well under the live
+    /// store, whose size is only the fallback when the archive cannot be read.
+    private static func exportOutcome(_ dest: URL, archive: URL, dbURL: URL) -> BackupResult {
         let attrs = try? FileManager.default.attributesOfItem(atPath: dbURL.path)
-        guard let bytes = (attrs?[.size] as? NSNumber)?.int64Value,
+        guard let bytes = BackupArchive.databaseBytes(inBackupAt: archive) ?? (attrs?[.size] as? NSNumber)?.int64Value,
               bytes > maxBackupSQLiteBytes else { return .exported(dest) }
         return .exportedOversize(dest, bytes: bytes, limit: maxBackupSQLiteBytes)
     }
@@ -289,7 +292,7 @@ enum DataBackup {
             let fm = FileManager.default
             if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
             try writeVerifiedBackupZip(dbURL: dbURL, to: dest, settingsJSON: currentSettingsJSON())
-            return exportOutcome(dest, dbURL: dbURL)
+            return exportOutcome(dest, archive: dest, dbURL: dbURL)
         } catch {
             return .failure(String(localized: "Backup failed: \(error.localizedDescription)"))
         }
@@ -420,6 +423,8 @@ enum DataBackup {
             return String(localized: "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like an Android backup or another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export.")
         case .damaged(let complaint):
             return String(localized: "This backup file is damaged and can't be restored (SQLite reports: \(DatabaseIntegrity.readableComplaint(complaint))). Your current data was left untouched. Try an earlier backup file.")
+        case .contentDamaged:
+            return String(localized: "This backup file is damaged: its contents are no longer what was saved. Nothing was restored and your current data was left untouched. Try an earlier backup file.")
         case .copyFailedKept(let detail):
             return String(localized: "Import failed. Your existing data was kept. \(detail)")
         case .postRestoreRolledBack(let complaint):

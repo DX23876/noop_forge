@@ -41,6 +41,7 @@ class Whoop5RRSqliteTest {
             "PRIMARY KEY(deviceId, ts, rrMs, seq))")
         sql("CREATE INDEX IF NOT EXISTS rrInterval_source_suspect ON rrInterval(srcChannel, tsSuspect)")
         sql("CREATE TABLE pairedDevice(id TEXT PRIMARY KEY, brand TEXT, model TEXT, status TEXT)")
+        sql("CREATE TABLE rawStreamCounter(tableName TEXT NOT NULL PRIMARY KEY, inserted INTEGER NOT NULL)")
         sql("CREATE TABLE hrSample(deviceId TEXT, ts INTEGER, bpm INTEGER, PRIMARY KEY(deviceId, ts))")
         listOf("ppgHrSample", "respSample", "gravitySample", "sleepStateSample", "event",
             "spo2Sample", "skinTempSample", "stepSample").forEach {

@@ -1676,7 +1676,7 @@ private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, 
     val context = LocalContext.current
     val week by produceState<com.noop.core.CoreAgeLess.Week?>(null) {
         value = withContext(Dispatchers.IO) {
-            CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.lastOrNull() }.getOrNull()
+            CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.latest(context) }.getOrNull()
         }
     }
     val years = { v: Double -> String.format(java.util.Locale.getDefault(), "%.1f", v) }
@@ -1701,7 +1701,7 @@ internal fun AgeLessWideCard(onOpen: () -> Unit) {
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val week by produceState<com.noop.core.CoreAgeLess.Week?>(null, revision) {
         value = withContext(Dispatchers.IO) {
-            CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.snapshot(context)?.weeks?.lastOrNull() }.getOrNull()
+            CoreRead.open(context); runCatching { com.noop.core.CoreAgeLess.latest(context) }.getOrNull()
         }
     }
     ForgeAgeLessSummary(week, onOpen)

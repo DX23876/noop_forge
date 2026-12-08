@@ -108,6 +108,91 @@ final class LiveDatabaseCopyTests: XCTestCase {
                        "the copy is checkpointed, so it needs no WAL beside it")
     }
 
+    /// A store that has deleted rows keeps their pages as free pages, and SQLite's backup API copies those
+    /// pages too: on the wearer's store about a fifth of every backup was empty pages. The copy leaves them
+    /// behind, so the database inside a backup is the compacted store, while every row is still there.
+    func testTheCopyLeavesFreePagesBehindAndKeepsEveryRow() throws {
+        let dir = try scratch()
+        let source = dir.appendingPathComponent("live.sqlite").path
+        let pool = try DatabasePool(path: source)
+        try pool.write { db in
+            try db.execute(sql: "CREATE TABLE sample (id INTEGER PRIMARY KEY, blob BLOB)")
+            let payload = Data(repeating: 0x5A, count: 4_096)
+            for _ in 0..<2_000 { try db.execute(sql: "INSERT INTO sample (blob) VALUES (?)", arguments: [payload]) }
+        }
+        try pool.write { db in try db.execute(sql: "DELETE FROM sample WHERE id % 4 != 0") }
+        try pool.writeWithoutTransaction { db in try db.checkpoint(.truncate) }
+        let liveBytes = try fileBytes(source)
+        let freePages = try pool.read { db in try Int.fetchOne(db, sql: "PRAGMA freelist_count") ?? 0 }
+        XCTAssertGreaterThan(freePages, 1_000, "precondition: the live file holds the deleted rows' pages")
+
+        let destination = dir.appendingPathComponent("copy.sqlite").path
+        try LiveDatabaseCopy.copy(fromPath: source, toPath: destination)
+
+        let copyBytes = try fileBytes(destination)
+        XCTAssertLessThan(copyBytes, liveBytes / 2,
+                          "the copy is the compacted store (\(copyBytes) bytes), not the live file (\(liveBytes))")
+        XCTAssertNil(DatabaseIntegrity.quickCheckFailure(atPath: destination))
+        let copied = try DatabaseQueue(path: destination)
+        let (rows, ids, freeInCopy) = try copied.read { db in
+            (try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sample") ?? 0,
+             try Int.fetchAll(db, sql: "SELECT id FROM sample ORDER BY id"),
+             try Int.fetchOne(db, sql: "PRAGMA freelist_count") ?? -1)
+        }
+        XCTAssertEqual(rows, 500)
+        XCTAssertEqual(ids, Array(stride(from: 4, through: 2_000, by: 4)), "the same rows, ids unchanged")
+        XCTAssertEqual(freeInCopy, 0, "no empty pages travel in the copy")
+    }
+
+    /// A writer commits a pair of rows in one transaction, into two tables, all through the copy. The copy
+    /// holds both rows of a pair or neither: a transaction never appears half.
+    func testAWriteDuringTheCopyIsWholeOrAbsent() throws {
+        let dir = try scratch()
+        let source = dir.appendingPathComponent("live.sqlite").path
+        var config = Configuration()
+        config.prepareDatabase { db in try db.execute(sql: "PRAGMA wal_autocheckpoint = 100") }
+        let pool = try DatabasePool(path: source, configuration: config)
+        let payload = Data(repeating: 0x33, count: 2_048)
+        try pool.write { db in
+            try db.execute(sql: "CREATE TABLE head (id INTEGER PRIMARY KEY, blob BLOB)")
+            try db.execute(sql: "CREATE TABLE tail (id INTEGER PRIMARY KEY, blob BLOB)")
+            for _ in 0..<500 {
+                try db.execute(sql: "INSERT INTO head (blob) VALUES (?)", arguments: [payload])
+                try db.execute(sql: "INSERT INTO tail (blob) VALUES (?)", arguments: [payload])
+            }
+        }
+        let writing = expectation(description: "the writer keeps committing pairs during the copy")
+        var writerError: Error?
+        DispatchQueue(label: "pair-writer").async {
+            do {
+                for _ in 0..<300 {
+                    try pool.write { db in
+                        try db.execute(sql: "INSERT INTO head (blob) VALUES (?)", arguments: [payload])
+                        try db.execute(sql: "INSERT INTO tail (blob) VALUES (?)", arguments: [payload])
+                    }
+                }
+            } catch { writerError = error }
+            writing.fulfill()
+        }
+        let destination = dir.appendingPathComponent("copy.sqlite").path
+        try LiveDatabaseCopy.copy(fromPath: source, toPath: destination)
+        wait(for: [writing], timeout: 60)
+        XCTAssertNil(writerError)
+
+        XCTAssertNil(DatabaseIntegrity.quickCheckFailure(atPath: destination))
+        let copied = try DatabaseQueue(path: destination)
+        let (heads, tails) = try copied.read { db in
+            (try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM head") ?? 0,
+             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM tail") ?? 0)
+        }
+        XCTAssertEqual(heads, tails, "every pair is whole in the copy")
+        XCTAssertGreaterThanOrEqual(heads, 500)
+    }
+
+    private func fileBytes(_ path: String) throws -> Int64 {
+        (try FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber)?.int64Value ?? 0
+    }
+
     /// A missing source is a failure to report, not an empty file to hand on as a backup.
     func testAMissingSourceThrows() throws {
         let dir = try scratch()

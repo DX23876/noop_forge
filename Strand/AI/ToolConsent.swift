@@ -56,8 +56,13 @@ extension CoachTool {
         // of reading the biometric tools already do, and the energy corridor it carries is the same
         // question `energyBalance` answers. A separate switch in Settings for "body measurements"
         // would split one consent decision into two that nobody would expect to have to make.
+        //
+        // `dataOverview` rides here too: it is the answer to "what do you know about me?", which should work
+        // in every preset, and it reads each area under that area's own purpose, naming a purpose that is off
+        // without counting anything in it. Under `.longHistory` with the catalog it would be closed in the
+        // Essentials and Personal presets, where most people ask the question.
         case .biometricSummary, .readiness, .chargeDrivers, .sleepDetail, .plotMetric, .energyBalance,
-             .showCard, .bodyMetrics:
+             .showCard, .bodyMetrics, .dataOverview:
             return .coreBiometrics
         case .dataCatalog, .metricHistory:
             return .longHistory
@@ -67,7 +72,7 @@ extension CoachTool {
         // The two Hevy tools ride `.planning` with the other propose tools rather than inventing a
         // purpose nobody would recognise in Settings: reading the exercise catalogue and drafting a
         // routine are training planning, and a user who turned planning off wants neither.
-        case .proposePlan, .proposeGoalSetup, .proposeDietChange, .planAdherence, .trainingPlan, .rangeReport,
+        case .proposePlan, .proposeGoalSetup, .proposeDietChange, .proposeStrengthPlan, .planAdherence, .trainingPlan, .rangeReport,
              .findHevyExercises, .hevyRoutines, .proposeHevyRoutine, .proposeHevyWorkout:
             return .planning
         case .stressIndex:

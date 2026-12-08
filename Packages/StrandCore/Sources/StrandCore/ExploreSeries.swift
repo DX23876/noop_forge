@@ -87,6 +87,53 @@ extension StoreReader {
         return Self.oneSkinTempScale(key: key, visible)
     }
 
+    /// Several Explore series in one store read, each exactly what `exploreSeries(key:…)` answers for it: the
+    /// same layers in the same order (daily column, computed, imported; the active strap wins within each), the
+    /// same suppressed sleep days and the same skin-temperature scale. Keys with a read of their own (nutrition,
+    /// Rest with its stored traits, any source other than the strap's) are answered one by one. AgeLess reads its
+    /// 34 weekly series this way instead of in 34 queries per id.
+    public func exploreSeries(keys: [String], source: String, from: String, to: String,
+                              dailyRows: [DailyMetric], suppressedSleepWakeDays: Set<String>) async
+        -> [String: [(day: String, value: Double)]] {
+        var out: [String: [(day: String, value: Double)]] = [:]
+        var plain: [String] = []
+        for key in keys where out[key] == nil && !plain.contains(key) {
+            if source != "my-whoop" || NutritionField(key: key) != nil || key == "sleep_performance" {
+                out[key] = await exploreSeries(key: key, source: source, from: from, to: to, dailyRows: dailyRows,
+                                               suppressedSleepWakeDays: suppressedSleepWakeDays)
+            } else {
+                plain.append(key)
+            }
+        }
+        guard !plain.isEmpty else { return out }
+        // Lowest priority first, as the single read applies them: computed (canonical, then the active strap's),
+        // then imported (canonical, then the active strap's).
+        let order = Array(computedReadIds.reversed()) + Array(importedReadIds.reversed())
+        let rows = (try? await store.metricSeries(deviceIds: order, keys: plain, from: from, to: to)) ?? [:]
+        let wanted = Set(plain)
+        var byKey: [String: [String: Double]] = [:]
+        for key in plain {
+            var byDay: [String: Double] = [:]
+            for d in dailyRows where byDay[d.day] == nil {
+                if let v = MetricResolver.dailyColumn(key: key, day: d, restInputs: RestTraitLookup.empty.inputs(forDay: d.day)) {
+                    byDay[d.day] = v
+                }
+            }
+            byKey[key] = byDay
+        }
+        for id in order {
+            for p in rows[id] ?? [] where wanted.contains(p.key) { byKey[p.key, default: [:]][p.day] = p.value }
+        }
+        for key in plain {
+            let suppressed = MetricResolver.isSleepDayMetricKey(key) ? suppressedSleepWakeDays : Set<String>()
+            let visible = (byKey[key] ?? [:]).filter { !suppressed.contains($0.key) }
+                .sorted { $0.key < $1.key }
+                .map { (day: $0.key, value: $0.value) }
+            out[key] = Self.oneSkinTempScale(key: key, visible)
+        }
+        return out
+    }
+
     private static func oneSkinTempScale(
         key: String,
         _ series: [(day: String, value: Double)]

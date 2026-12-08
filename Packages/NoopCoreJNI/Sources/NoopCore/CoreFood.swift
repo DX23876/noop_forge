@@ -42,6 +42,21 @@ enum CoreFood {
     struct DayWire: Codable { var day: String; var meals: [MealWire]; var totals: NutrientAmounts; var otherKcal: Double?; var otherSource: String?; var empty: [SlotWire] }
     struct RecentWire: Codable { var item: FoodItem; var lastGrams: Double? }
 
+    /// A cart as Kotlin's `CoreFood.logCart` sends it (`items`: item, grams, portionLabel, photoId per line). Nil
+    /// when it is empty or any line does not read, so a cart is logged whole or not at all.
+    static func cartLines(_ args: [String: Any]) -> [FoodCartLog.Line]? {
+        let wired = (args["items"] as? [[String: Any]]) ?? []
+        let lines = wired.compactMap { line -> FoodCartLog.Line? in
+            guard let value = line["item"], JSONSerialization.isValidJSONObject(value),
+                  let data = try? JSONSerialization.data(withJSONObject: value),
+                  let food = try? JSONDecoder().decode(FoodItem.self, from: data),
+                  let grams = (line["grams"] as? NSNumber)?.doubleValue else { return nil }
+            return FoodCartLog.Line(item: food, grams: grams, portionLabel: line["portionLabel"] as? String,
+                                    photoId: line["photoId"] as? String)
+        }
+        return !lines.isEmpty && lines.count == wired.count ? lines : nil
+    }
+
     static func run(_ op: String, args: [String: Any], store: WhoopStore) async -> String {
         func string(_ k: String) -> String { args[k] as? String ?? "" }
         func double(_ k: String) -> Double? { (args[k] as? NSNumber)?.doubleValue }
@@ -150,19 +165,12 @@ enum CoreFood {
                                                 proteinGoalG: double("proteinGoalG"), references: references)
             return CoreRead.json(["points": points.map { PointWire(nutrient: $0.nutrient.rawValue, plenty: $0.plenty, watch: $0.watch) }])
         case "food.logCart":
-            // The add sheet's and the coach's cart: every line becomes an entry in one save.
-            let at = date("at")
-            let lines = (args["items"] as? [[String: Any]]) ?? []
-            let made = lines.compactMap { line -> FoodLogEntry? in
-                guard let food = item(line["item"]), let grams = (line["grams"] as? NSNumber)?.doubleValue else { return nil }
-                return FoodLog.entry(for: food, grams: grams, at: at,
-                                     origin: FoodLogEntry.Origin(rawValue: string("origin")) ?? .search,
-                                     portionLabel: line["portionLabel"] as? String, meal: meal("meal"))
-            }
-            guard !made.isEmpty, made.count == lines.count, await FoodLog.save(store: store, made) else {
-                return #"{"error":"invalid"}"#
-            }
-            return entries(made)
+            // The add sheet's cart and a favourite, without the coach (`coach.foodLogCart` with it): the one
+            // sequence iOS runs too (`FoodCartLog`); the origin is the core's rule, never the caller's.
+            guard let lines = cartLines(args),
+                  let logged = await FoodCartLog.log(lines, at: date("at"), meal: meal("meal"), store: store)
+            else { return #"{"error":"invalid"}"# }
+            return entries(logged.entries)
         case "food.quick":
             guard let kcal = double("kcal") else { return #"{"error":"invalid"}"# }
             let entry = FoodLog.quickEntry(name: string("name"), kcal: kcal, proteinG: double("proteinG"),

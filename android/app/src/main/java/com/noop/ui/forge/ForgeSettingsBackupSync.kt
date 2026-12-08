@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,14 +22,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Dangerous
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.TableChart
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,42 +53,52 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.CoreBackupChecks
 import com.noop.data.DataBackup
+import com.noop.ingest.WhoopCsvExporter
+import com.noop.ui.AppViewModel
 import com.noop.ui.BackupSync
 import com.noop.ui.BackupSyncPrefs
 import com.noop.ui.uiString
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// Settings subpages, wave 2: Backup & Sync (iOS `BackupSyncView`, Forge body) in the Forge look. The state and every call
-// are the classic `BackupSyncScreen`'s (the SAF folder, `BackupSyncPrefs`, `BackupSync`, `DataBackup`); only the chrome is
-// the shared Settings blocks. Android keeps "Backup time" (A-17) and its SAF folder tip; the iOS "NOOP's own folder
-// (Files)" and "Move to iCloud Drive" rows are PLATFORM and have no row here.
+// Settings subpage: Backup, the one page for every backup (iOS `BackupSyncView`, Forge body; decision 2026-12-08). The
+// folder, the daily backup and Back up now, the list of backups with their checks (`CoreBackupChecks`), and export and
+// import of a file outside the folder. Android keeps "Backup time" (A-17) and its SAF folder tip; the iOS "NOOP's own
+// folder (Files)" and "Move to iCloud Drive" rows are PLATFORM and have no row here.
 
 /** Retention choices of the "Keep last snapshots" menu, as the classic screen offers them. */
 private val KEEP_OPTIONS = listOf(1, 3, 5, 7, 10, 14)
 
-/** The restore file picker is held to the backup container types, never the all-files wildcard. */
-private val RESTORE_MIME_TYPES = arrayOf("application/octet-stream", "application/zip", "application/x-sqlite3")
-
 @Composable
-internal fun BackupSyncSettingsPage(onBack: () -> Unit) {
+internal fun BackupSyncSettingsPage(viewModel: AppViewModel, onBack: () -> Unit) {
+    // The page's words come from the core (`backup.texts`), the same catalogue strings the iPhone page uses.
+    var words by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    LaunchedEffect(Unit) { words = withContext(Dispatchers.IO) { CoreBackupChecks.texts() } }
     SettingsColumn {
-        PageTitle(stringResource(R.string.l10n_settings_screen_automatic_backups_8a772f3c), onBack)
-        Text(stringResource(R.string.fsw2_bk_blurb), style = Forge.type.subhead, color = Forge.sceneInk.secondary,
-             modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
-        BackupSyncSettings()
+        PageTitle(words["title"] ?: stringResource(R.string.fsw4_backup_group), onBack)
+        words["subtitle"]?.let {
+            Text(it, style = Forge.type.subhead, color = Forge.sceneInk.secondary,
+                 modifier = Modifier.padding(horizontal = ForgeMetrics.space1))
+        }
+        BackupSyncSettings(viewModel, words)
     }
 }
 
+/** One backup in the folder with what the core knows about it. */
+private data class ListedBackup(val doc: BackupSync.SnapshotDoc, val state: String)
+
 @Composable
-private fun BackupSyncSettings() {
+private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, String>) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = Forge.colors
+    val backup = rememberBackupActions()
 
     var treeUri by remember { mutableStateOf(BackupSyncPrefs.treeUri(context)) }
     var auto by remember { mutableStateOf(BackupSyncPrefs.autoEnabled(context)) }
@@ -87,11 +108,39 @@ private fun BackupSyncSettings() {
     var keep by remember { mutableStateOf(BackupSyncPrefs.keepCount(context)) }
     var keepMenu by remember { mutableStateOf(false) }
     var backupMinute by remember { mutableStateOf(BackupSyncPrefs.backupMinute(context)) }
-    var snapshots by remember { mutableStateOf<List<BackupSync.SnapshotDoc>>(emptyList()) }
-    var showSnapshotPicker by remember { mutableStateOf(false) }
-    var pendingRestore by remember { mutableStateOf<Pair<String, Uri>?>(null) }
+    var listed by remember { mutableStateOf<List<ListedBackup>>(emptyList()) }
+    var usable by remember { mutableStateOf<BackupSync.SnapshotDoc?>(null) }
+    var failing by remember { mutableStateOf(false) }
+    var chosen by remember { mutableStateOf<ListedBackup?>(null) }
+    var checking by remember { mutableStateOf<String?>(null) }
+    var pendingRestore by remember { mutableStateOf<Pair<String, ListedBackup?>?>(null) }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var result by remember { mutableStateOf<Pair<String, String>?>(null) }
 
-    fun runRestore(uri: Uri) {
+    fun whenLabel(doc: BackupSync.SnapshotDoc): String =
+        if (doc.timeMs > 0L) DateUtils.formatDateTime(context, doc.timeMs,
+                                                      DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+        else doc.name
+
+    suspend fun reload() {
+        val tree = treeUri
+        val docs = if (tree == null) emptyList() else withContext(Dispatchers.IO) {
+            runCatching { BackupSync.listSnapshotDocs(context, tree) }.getOrDefault(emptyList())
+        }
+        val listing = withContext(Dispatchers.IO) { CoreBackupChecks.list(docs.map { it.facts }) }
+        listed = docs.mapIndexed { i, doc -> ListedBackup(doc, listing?.states?.getOrNull(i) ?: "notChecked") }
+        usable = docs.firstOrNull { it.name == listing?.usable }
+        failing = listing?.failing ?: false
+    }
+    LaunchedEffect(treeUri) { reload() }
+
+    /** "Your newest checked backup is from …", or null when there is none other than [except]. */
+    suspend fun suggestion(except: String?): String? {
+        val other = usable?.takeIf { it.name != except } ?: return null
+        return withContext(Dispatchers.IO) { CoreBackupChecks.texts(whenText = whenLabel(other)) }["suggestion"]
+    }
+
+    fun runRestore(uri: Uri, from: ListedBackup?) {
         busy = true
         scope.launch {
             // Cleared in a `finally` so it clears on any exit; the NeedsRestart branch exits the process first, which is
@@ -111,11 +160,49 @@ private fun BackupSyncSettings() {
                             Runtime.getRuntime().exit(0)
                         }
                     }
-                    is DataBackup.ImportResult.Failed -> backupFailure = r.message
+                    is DataBackup.ImportResult.Failed -> {
+                        // A refused file from the list is read once more against its fingerprint, so the list marks
+                        // it and the message can point at the newest backup known to be whole.
+                        var message = r.message
+                        if (from != null) {
+                            val state = withContext(Dispatchers.IO) { CoreBackupChecks.verify(context, uri, from.doc.facts) }
+                            reload()
+                            if (state == "damaged") suggestion(from.doc.name)?.let { message += "\n\n" + it }
+                        }
+                        backupFailure = message
+                    }
                     is DataBackup.ImportResult.TooLarge -> backupFailure = r.message
                 }
             } finally {
                 busy = false
+            }
+        }
+    }
+
+    fun runThorough(item: ListedBackup) {
+        busy = true
+        checking = item.doc.name
+        scope.launch {
+            try {
+                val found = withContext(Dispatchers.IO) { CoreBackupChecks.thorough(context, item.doc.uri, item.doc.facts) }
+                reload()
+                result = when (found.result) {
+                    "passed" -> (words["passedTitle"] ?: "") to (words["passedText"] ?: "")
+                    "damaged" -> (words["damagedTitle"] ?: "") to
+                        ((words["damagedText"] ?: "") + (suggestion(item.doc.name)?.let { "\n\n" + it } ?: ""))
+                    "needsSpace" -> {
+                        val free = File(context.cacheDir, "backup-check").apply { mkdirs() }.usableSpace
+                        val texts = withContext(Dispatchers.IO) {
+                            CoreBackupChecks.texts(neededText = Formatter.formatShortFileSize(context, found.neededBytes ?: 0L),
+                                                   freeText = Formatter.formatShortFileSize(context, free))
+                        }
+                        (words["spaceTitle"] ?: "") to (texts["spaceText"] ?: "")
+                    }
+                    else -> (words["couldNotTitle"] ?: "") to (words["couldNotText"] ?: "")
+                }
+            } finally {
+                busy = false
+                checking = null
             }
         }
     }
@@ -130,11 +217,37 @@ private fun BackupSyncSettings() {
         treeUri = uri
         runCatching { BackupSync.reschedule(context) }
     }
-    val pickRestoreFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    // The WHOOP-format CSV export, moved here with Export and Import from Settings, Data & Backup.
+    val csvExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        pendingRestore = uiString(R.string.fsw2_bk_selected_file) to uri
+        scope.launch {
+            val written = withContext(Dispatchers.IO) {
+                runCatching { WhoopCsvExporter.exportZip(context, uri, viewModel.repo, viewModel.activeStrapId) }
+            }
+            written.fold(
+                onSuccess = { msg ->
+                    Toast.makeText(context, "$msg Re-import it via Data sources → WHOOP import, on Android or Mac.",
+                                   Toast.LENGTH_LONG).show()
+                },
+                onFailure = { e -> Toast.makeText(context, "CSV export problem: ${e.message}", Toast.LENGTH_LONG).show() },
+            )
+        }
     }
     val hasFolder = treeUri != null
+
+    // The state first: when the last backup ran, and what is wrong when something is.
+    SettingsCard(title = null, blurb = null) {
+        Text(if (lastMs > 0L) stringResource(R.string.fsw2_bk_last, DateUtils.getRelativeTimeSpanString(lastMs).toString())
+             else stringResource(R.string.cx_backup_none_yet),
+             style = Forge.type.headline, color = colors.text)
+        if (failing) words["failing"]?.let { StatusLine(it, critical = true) }
+        if (listed.any { it.state == "damaged" }) words["damagedInList"]?.let { StatusLine(it, critical = true) }
+        // Auto is on but the last successful backup is stale: the daily catch-up is not landing (a lost folder grant, or
+        // the app unopened for a while). Surfaced here rather than discovered at restore.
+        if (auto && hasFolder && lastMs > 0L && BackupSync.isBackupStale(lastMs, System.currentTimeMillis())) {
+            StatusLine(stringResource(R.string.l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e), critical = false)
+        }
+    }
 
     // Where it goes.
     SettingsCard(title = stringResource(R.string.l10n_backup_sync_screen_backup_folder_2a33df93), blurb = null) {
@@ -160,8 +273,9 @@ private fun BackupSyncSettings() {
         }
     }
 
-    // What happens by itself.
-    SettingsCard(title = stringResource(R.string.fsw2_bk_automatic), blurb = null, active = auto && hasFolder) {
+    // Backing up: by itself each day, or now. Both write the same full file.
+    SettingsCard(title = words["backingUp"], blurb = null, active = auto && hasFolder,
+                 footer = words["backingUpNote"]?.let { note -> { MarkedNote(note, warning = false) } }) {
         ToggleRow(stringResource(R.string.l10n_backup_sync_screen_daily_auto_backup_e5627357),
                   stringResource(R.string.l10n_backup_sync_screen_writes_a_fresh_dated_backup_to_bd964fc5, keep),
                   auto, enabled = hasFolder && !busy) {
@@ -210,22 +324,6 @@ private fun BackupSyncSettings() {
                  style = Forge.type.footnote, color = colors.textSecondary)
         }
         RowDivider()
-        Text(if (lastMs > 0L) stringResource(R.string.fsw2_bk_last, DateUtils.getRelativeTimeSpanString(lastMs).toString())
-             else stringResource(R.string.cx_backup_none_yet),
-             style = Forge.type.caption, color = colors.textSecondary)
-        // Auto is on but the last successful backup is stale: the daily catch-up is not landing (a lost folder grant, or
-        // the app unopened for a while). Surfaced here rather than discovered at restore.
-        if (auto && hasFolder && lastMs > 0L && BackupSync.isBackupStale(lastMs, System.currentTimeMillis())) {
-            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = warning(), modifier = Modifier.size(16.dp))
-                Text(stringResource(R.string.l10n_backup_sync_screen_auto_backup_hasn_t_run_in_e3cd484e),
-                     style = Forge.type.caption, color = warning(), modifier = Modifier.weight(1f))
-            }
-        }
-    }
-
-    // By hand.
-    SettingsCard(title = null, blurb = null) {
         Gated(hasFolder && !busy) {
             LinkRow(stringResource(if (busy) R.string.cx_working else R.string.cx_back_up_now), null, busy = busy) {
                 busy = true
@@ -234,7 +332,9 @@ private fun BackupSyncSettings() {
                     try {
                         val ok = withContext(Dispatchers.IO) { BackupSync.backupNow(context) }
                         lastMs = BackupSyncPrefs.lastBackupMs(context)
-                        Toast.makeText(context, uiString(if (ok) R.string.fsw2_bk_done else R.string.fsw2_bk_failed), Toast.LENGTH_LONG).show()
+                        reload()
+                        val done = words["savedChecked"] ?: uiString(R.string.fsw2_bk_done)
+                        Toast.makeText(context, if (ok) done else uiString(R.string.fsw2_bk_failed), Toast.LENGTH_LONG).show()
                     } finally {
                         busy = false
                     }
@@ -243,65 +343,78 @@ private fun BackupSyncSettings() {
         }
     }
 
-    // Restore stands apart, last.
-    SettingsCard(title = stringResource(R.string.l10n_backup_sync_screen_restore_3cbe6d6b),
-                 blurb = stringResource(R.string.l10n_backup_sync_screen_replace_this_device_s_data_with_b8679c51)) {
-        Gated(!busy) {
-            LinkRow(stringResource(R.string.fsw8_restore_from_backup), null) {
-                val tree = treeUri
-                if (tree == null) {
-                    pickRestoreFile.launch(RESTORE_MIME_TYPES)
-                } else {
-                    scope.launch {
-                        val found = withContext(Dispatchers.IO) {
-                            runCatching { BackupSync.listSnapshotDocs(context, tree) }.getOrDefault(emptyList())
-                        }
-                        if (found.isEmpty()) {
-                            // The folder holds no snapshot we wrote: point at a file instead.
-                            pickRestoreFile.launch(RESTORE_MIME_TYPES)
-                        } else {
-                            snapshots = found
-                            showSnapshotPicker = true
-                        }
-                    }
+    // Every backup in the folder, newest first, each with its state; a tap offers the thorough check and the restore.
+    if (hasFolder) {
+        SettingsCard(title = words["listTitle"], blurb = null,
+                     footer = words["listFooter"]?.let { note -> { MarkedNote(note, warning = false) } }) {
+            if (listed.isEmpty()) {
+                Text(words["listEmpty"] ?: "", style = Forge.type.footnote, color = colors.textSecondary,
+                     modifier = Modifier.heightIn(min = ForgeMetrics.minHitTarget).padding(vertical = ForgeMetrics.space2))
+            }
+            listed.forEachIndexed { i, item ->
+                if (i > 0) RowDivider()
+                Gated(!busy) {
+                    BackupRow(item, whenLabel(item.doc), words, checking == item.doc.name) { chosen = item }
                 }
             }
         }
     }
 
-    // The folder's backups, newest first.
-    if (showSnapshotPicker) {
+    // Files outside the folder: export, import and the CSV, as Settings listed them before they moved here.
+    SettingsCard(title = words["otherFiles"], blurb = null, footer = {
+        MarkedNote(words["otherFilesNote"]
+                       ?: stringResource(R.string.l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae),
+                   warning = false)
+        MarkedNote(stringResource(R.string.l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d), warning = true)
+    }) {
+        Gated(!busy) {
+            Column {
+                ActionRow(Icons.Rounded.IosShare, stringResource(R.string.fsw4_export), onClick = backup.export)
+                RowDivider()
+                ActionRow(Icons.Rounded.Download, stringResource(R.string.fsw4_import), onClick = backup.import)
+                RowDivider()
+                ActionRow(Icons.Rounded.TableChart, stringResource(R.string.fsw4_csv)) {
+                    csvExport.launch("noop-export-${java.time.LocalDate.now()}.zip")
+                }
+            }
+        }
+    }
+
+    // What to do with one backup in the list.
+    chosen?.let { item ->
         AlertDialog(
-            onDismissRequest = { showSnapshotPicker = false },
+            onDismissRequest = { chosen = null },
             containerColor = Forge.colors.surface,
-            title = { Text(stringResource(R.string.l10n_backup_sync_screen_choose_a_backup_2fbfb0d6), style = Forge.type.title2, color = colors.text) },
+            title = { Text(whenLabel(item.doc), style = Forge.type.title2, color = colors.text) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.l10n_backup_sync_screen_newest_first_restoring_replaces_this_device_97dbcd8b),
-                         style = Forge.type.footnote, color = colors.textSecondary)
-                    snapshots.forEach { snap ->
-                        // A hand-named backup with no resolved date shows its name, not 1 Jan 1970.
-                        val whenLabel = if (snap.timeMs > 0L) DateUtils.getRelativeTimeSpanString(snap.timeMs).toString() else snap.name
-                        Text(whenLabel, style = Forge.type.body, color = colors.text,
-                             modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                                 .clickable {
-                                     showSnapshotPicker = false
-                                     pendingRestore = (if (snap.timeMs > 0L) uiString(R.string.fsw2_bk_from_date, whenLabel) else snap.name) to snap.uri
-                                 }
-                                 .padding(vertical = 10.dp))
-                    }
+                    Text(words["actionsNote"] ?: "", style = Forge.type.footnote, color = colors.textSecondary)
+                    Text(words["checkThoroughly"] ?: "", style = Forge.type.body, color = colors.accent,
+                         modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                             .clickable(role = Role.Button) { chosen = null; runThorough(item) }
+                             .padding(vertical = 10.dp))
+                    Text(words["restoreThis"] ?: "", style = Forge.type.body,
+                         color = ForgeTokens.StrandPalette.statusCritical.resolve(),
+                         modifier = Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                             .clickable(role = Role.Button) {
+                                 chosen = null
+                                 pendingRestore = uiString(R.string.fsw2_bk_from_date, whenLabel(item.doc)) to item
+                                 pendingRestoreUri = item.doc.uri
+                             }
+                             .padding(vertical = 10.dp))
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showSnapshotPicker = false }) {
+                TextButton(onClick = { chosen = null }) {
                     Text(stringResource(R.string.l10n_backup_sync_screen_cancel_77dfd213), color = colors.textSecondary)
                 }
             },
         )
     }
 
-    // An explicit confirm before any destructive restore, on every path.
-    pendingRestore?.let { (label, uri) ->
+    // An explicit confirm before any destructive restore.
+    pendingRestore?.let { (label, item) ->
+        val uri = pendingRestoreUri
         AlertDialog(
             onDismissRequest = { pendingRestore = null },
             containerColor = Forge.colors.surface,
@@ -311,7 +424,7 @@ private fun BackupSyncSettings() {
                      style = Forge.type.subhead, color = colors.textSecondary)
             },
             confirmButton = {
-                TextButton(onClick = { pendingRestore = null; runRestore(uri) }) {
+                TextButton(onClick = { pendingRestore = null; if (uri != null) runRestore(uri, item) }) {
                     Text(stringResource(R.string.l10n_backup_sync_screen_replace_a7cf7b25),
                          color = ForgeTokens.StrandPalette.statusCritical.resolve())
                 }
@@ -319,6 +432,21 @@ private fun BackupSyncSettings() {
             dismissButton = {
                 TextButton(onClick = { pendingRestore = null }) {
                     Text(stringResource(R.string.l10n_backup_sync_screen_cancel_77dfd213), color = colors.textSecondary)
+                }
+            },
+        )
+    }
+
+    // What a thorough check found.
+    result?.let { (title, text) ->
+        AlertDialog(
+            onDismissRequest = { result = null },
+            containerColor = Forge.colors.surface,
+            title = { Text(title, style = Forge.type.title2, color = colors.text) },
+            text = { Text(text, style = Forge.type.subhead, color = colors.textSecondary) },
+            confirmButton = {
+                TextButton(onClick = { result = null }) {
+                    Text(stringResource(R.string.l10n_components_close_bbfa773e), color = colors.accent)
                 }
             },
         )
@@ -343,6 +471,48 @@ private fun BackupSyncSettings() {
                 }) { Text(stringResource(R.string.l10n_components_copy_af74f7c5), color = colors.textSecondary) }
             },
         )
+    }
+}
+
+/** One backup row: the state's symbol in its colour, the date, and the state and size under it. */
+@Composable
+private fun BackupRow(item: ListedBackup, whenLabel: String, words: Map<String, String>, checking: Boolean,
+                      onClick: () -> Unit) {
+    val colors = Forge.colors
+    val critical = ForgeTokens.StrandPalette.statusCritical.resolve()
+    val positive = ForgeTokens.StrandPalette.statusPositive.resolve()
+    val (icon, tint) = when (item.state) {
+        "checked" -> Icons.Rounded.CheckCircle to positive
+        "thoroughlyChecked" -> Icons.Rounded.Verified to positive
+        "damaged" -> Icons.Rounded.Dangerous to critical
+        else -> Icons.Rounded.RadioButtonUnchecked to colors.textTertiary
+    }
+    val context = LocalContext.current
+    val detail = listOfNotNull(words[item.state],
+                               item.doc.size.takeIf { it > 0L }?.let { Formatter.formatShortFileSize(context, it) })
+        .joinToString(" · ")
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = ForgeMetrics.space2),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Column(Modifier.weight(1f)) {
+            Text(whenLabel, style = Forge.type.body, color = colors.text)
+            Text(detail, style = Forge.type.footnote, color = if (item.state == "damaged") critical else colors.textSecondary)
+        }
+        if (checking) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        else Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** A warning or fault on the state card, with its mark. */
+@Composable
+private fun StatusLine(text: String, critical: Boolean) {
+    val tint = if (critical) ForgeTokens.StrandPalette.statusCritical.resolve() else warning()
+    Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.padding(top = ForgeMetrics.space2)) {
+        Icon(if (critical) Icons.Rounded.Dangerous else Icons.Rounded.WarningAmber, contentDescription = null, tint = tint,
+             modifier = Modifier.size(16.dp))
+        Text(text, style = Forge.type.caption, color = tint, modifier = Modifier.weight(1f))
     }
 }
 

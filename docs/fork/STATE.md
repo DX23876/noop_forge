@@ -30,6 +30,7 @@ Last updated: 2026-12-08
 | C1 | iOS simulator build on real data, photo round | done 2026-12-06 on the 11-28 store: You page tiles opened nothing, Trends lead line disagreed, Apple Health decimals and German zip wording, vitals headline hyphenation; all fixed (98482df5d), second look in C2 |
 | 4 | Android to the same state: journal head, Health Connect disconnect, You page ring and runtime, Trends summary through the core (JNI), Goals series tiles, week columns and period detail, Yesterday sheet, Today caption and glass; route extra and `Tools/parity_shots.sh`, one comparison round | open |
 | C2 | Second photo round on both platforms | open |
+| B | Backups prove themselves: fingerprint in the manifest, whole-file read-back with one retry, restore refuses a damaged file early (core, both platforms). The one Backup page with the checked list, Check thoroughly, the weekly re-check and the bell after two failures ships in 13.1 too (owner, 2026-12-08) | core done 2026-12-08; page built on both platforms 2026-12-08: StrandCore 846 tests and Android `compileFullDebugKotlin` pass, Tools tests and the i18n gate pass; the iOS app is NOT compiled yet (13.9 GB free, under the 15 GB floor) and no photo round yet |
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
 | D | Documentation layout | open |
 | C3 | `Tools/local-tests.sh`, gates, release notes, push, CI | open |
@@ -48,7 +49,97 @@ Last updated: 2026-12-08
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
 
-## Messages page (2026-12-08, not merged)
+## Optimisation day 2026-12-08 (merged into `feature/ui-night-polish`, not pushed)
+
+Owner's call: spend the day on everyday value, agents on separate branches, test-driven from the afternoon on.
+- Speed (`feature/opt-speed`): zone coaching republishes only on change; the stress check-in write rule
+  (`ThrottledPersistence`, StrandCore) on iOS and a Kotlin mirror on Android; the app locale built once.
+- Store (`feature/opt-dbsize`, owner yes for 13.1): `ppgHrSample`, `v18AuxSample`, `sleepStateSample`,
+  `stepSample` WITHOUT ROWID (migrations v100 to v103, only when the disk has room, `rawStreamCounter`
+  trigger replaces `MAX(rowid)`). About 0.9 GB on the owner's store, but the file shrinks only after a VACUUM.
+  The other four raw tables wait for a push cursor that is not the rowid.
+- Coach (`feature/opt-coach`): `get_data_overview` answers "what do you know about me"; session ratings, muscle
+  feel and joint-pain reports are readable. Gap list in `COACH.md`.
+- Workout (`feature/opt-workout`): the live workout snapshot is a header plus append-only log
+  (`ActiveWorkoutJournal`) instead of a growing UserDefaults blob. Android follow-up in progress.
+- Stress (`feature/opt-stress`, rides on AI-40): hourly stress as additional heart rate, daily score divided by
+  its correlated spread, one lens for screen, widget and coach. Not validated (no reference).
+- Code-health report `docs/fork/code-health/2026-12-08.md`; item 1 fixed (`Tools/local_tests_scope.py`).
+- Afternoon, test-driven: backups copy the store with `VACUUM INTO` (about 21 % smaller); Android's live
+  workout on the core journal and its daily stress through `stress.daily` (iPhone `StressModel` reads the same
+  `StressMath.daily`); watch entries acked only after they are stored (`WatchWriteIntake`); AgeLess reads its
+  newest week where only that is shown (`ageless.latest` on Android too); one core sequence logs a food cart
+  (`FoodCartLog`, owner decisions in `decisions.md`); Forge Today reads each kind once per load; Android Trends
+  reads `TrendWindow` through `trends.window.*`; `Tools/core_op_names.py` guards every op Kotlin calls; the
+  illness signal ignores an absolute skin temperature.
+- Checked 2026-12-08 15:00 on the merged tree: NOOPiOS Debug build for the simulator succeeded (local Xcode, not
+  the pinned one); Android `compileFullDebugKotlin testFullDebugUnitTest` BUILD SUCCESSFUL; Tools tests and the
+  op-name guard green. Not checked: StrandTests, the macOS build, anything on a device, the full real store.
+- Not merged on purpose: `feature/opt-dbsize2` (the other eight raw tables WITHOUT ROWID plus a new push cursor;
+  about 2.5 GB instead of 3.7 GB after a VACUUM). Its Kotlin push code is uncompiled and duplicates core logic;
+  proposed for the next version, owner to decide.
+- Open owner questions: Android heart tiles "Steady" like iOS; the 10 s crash-loss window of a live workout.
+- Evening: seven Opus reviews (`code-review` skill, read-only) over every branch, then test-driven repairs:
+  the coach's "what do you know about me" matches whole words and opens the inventory only then (non-tool
+  context too); mood, hydration, caffeine and alcohol series follow the Logs grant, food series the Food
+  grant (`CoachLocalSourceAccess`); Android joint-pain reports reach the core; Android's coach keeps the
+  configured host settings (stress lens, sex, energy, hydration) across fresh-data turns; watch drinks are
+  added in one statement (`WhoopStore.addToMetricSeries`) and once per write id, caffeine once per id;
+  Android's personal stress lens is kept across processes (`StressLensCache.PrefsDisk`); an open that migrated
+  truncates its WAL; `local-tests.sh` runs NoopCoreJNI's tests for core-linked files; the op-name guard checks
+  the workout journal's names. A final review over the repairs and the seams between branches found nothing
+  blocking. Reports in the session scratchpad only.
+- Measured on a copy of the owner's 5.3 GB store (M1 Pro): the first open after the update migrates for 70.7 s
+  and the file grows to 5.85 GB (freed pages stay as free list); a VACUUM would take it to 3.66 GB (169 s).
+  The open is async (`await WhoopStore(path:)`), so no launch watchdog; a phone may take longer. Nothing in
+  the app runs a VACUUM: whether to offer one is an owner question.
+- `feature/opt-dbsize2` review: not shippable as is (a restore can make the push skip old rows; rows behind a
+  running sweep can wait long; the Kotlin cursor is an uncompiled copy of the core). Stays for the next version.
+- Further open owner questions: cycle series visible to the coach's long-history tools whatever the
+  cycle-sharing choice (fix proposed); a VACUUM to shrink the store after the update; Android quick-add water
+  still reads then writes (core `addToMetricSeries` exists, op missing).
+
+## Strength planner (merged into `feature/ui-night-polish` 2026-12-08, not pushed)
+
+- "Build a plan" is a guided card flow (goal, week, place, body, health, eating) that grows a live week
+  board: levers rebuild the plan, a swap pins an exercise, sore spots get gentler exercises, wanted regions get
+  more work. Logic in `StrandTraining` (`PlanIntake`, `PlanDraft`, `PlanRequest.focus/spare`), Android through
+  `plans.intake`, `plans.build`, `plans.swapOptions`, `plans.weekShape`, `plans.boardTexts`.
+- 2026-12-08: photographed on iOS (demo seed) and Android (emulator, empty store, German) side by side; the
+  difference list (week strip, equal tiles, compact yes/no, weekday heads, muscle pictures, lever icons,
+  plural line, figure turns to the back) fixed in one pass. Screens in the untracked `artifacts/planner-shots/`.
+- 2026-12-08: `Tools/local-tests.sh` was red on six StrandTests that main had left behind (score rename,
+  SpO2 caption, inbox only waiting spans, Momentum symbol). 1e7962c52 catches them up and fixes two real
+  readouts: the readiness word said "Sleep" (own key `readiness.rest` now, Android string too) and training
+  advice shared the running symbol with training suggestions.
+- 2026-12-08: design round on both platforms. Every card, goal, place and eating goal has its own colour; a
+  glowing symbol beside "Step n of m", large rounded titles, tiles with a check, sliding tracks for days, minutes and
+  the figure's side, a round back button and a coloured Next capsule. The board opens with a plan card (goal,
+  what it leans towards or spares, the week's muscles front and back, the training days); day columns and reason
+  pills are coloured. Photographed on iOS (demo seed) and Android (emulator, German), `artifacts/planner-shots/*-v2-*`.
+- 2026-12-08: the gap list was settled in three rounds (decisions and build plan in the git-ignored
+  `backlog/plans/kraftplaner-*-2026-12-08.md`); the planner ships in 13.1 and merges into `feature/ui-night-polish`.
+  Core round done, 0b4f31595 to 88d40baa2: one exercise under two ids is one, the safety layer and `BodyCare` in the
+  builder, programmes on the board, A/B turns (`TrainingRotation`), "Adjust" saves over a plan (`PlanBoardMemory`,
+  `replaceTrainingPlan`), "Lighter week?" (`LighterWeekOffer`), test week (`TestWeekCheck`), strength days around
+  the run plan (`PlanRequest.endurance`, moved weekdays), skip reasons for every plan (`PlannedWeek.skipMark`), last
+  time on the board, week start order, and the coach tool `propose_strength_plan` (`PlanCoachBrief`). Every core
+  door for Android is in `CorePlans`. Package tests and Tools tests green.
+- 2026-12-08: iOS and Android rounds done (00f682cd2): plan page cards (Adjust, lighter week, test week, still
+  hurts), the checks in the Updates inbox, the skip menu with reasons, the coach entry on the first card (iOS).
+  Photo round on both platforms (iOS demo seed, Android emulator), one difference list fixed in 57276f9d6 and
+  b617bc6e8: sessions without a day stand on the board, a nameless plan shows its goal, rest days say "Rest day",
+  the volume band is green again, "Time a session" was mistranslated in nine languages as an instruction, the
+  Android save capsules and swap symbol follow the iPhone. Screens in `artifacts/planner-shots/v3-*`.
+- Merged into `feature/ui-night-polish` (32be4b866); `Tools/local-tests.sh` the first run failed only on the coach tool census pin (39 → 40 for `propose_strength_plan`), fixed in a9862bc60 and merged as 091d6cdf5; the run on the final tree follows this entry.
+- Android follow-up debt: the coach entry and the coach's critique cards (the Android coach has no tool use).
+- Android gap from before the planner (package 4): the Training tab's "Your plans" section with "New plan" and the
+  plan chooser (iOS ea1a67665); Android reaches the planner through Tools › Plans.
+- Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
+- Checked: every other `String(localized: "Rest")` names the sleep score, where "Sleep" is meant.
+- Analysis migration required: no.
+
+## Messages page (2026-12-08, `feature/message-inbox`, not pushed)
 
 - Plan: `backlog/plans/NACHRICHTENSEITE_PLAN.md` (owner chose A, then B, then C; at most 3 notifications a day,
   urgent ones once a day per kind outside the three, information never as a notification).

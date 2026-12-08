@@ -80,7 +80,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .appleHealth: return "Apple Health"
         case .miBand: return "Mi Band"
         case .dataSources: return "Data Sources"
-        case .backupSync: return "Backup & Sync"
+        case .backupSync: return "Backup"
         case .fusedRecord: return "Values by source"
         case .devices: return "Devices"
         case .noopLimitations: return "NOOP Limitations"
@@ -134,7 +134,7 @@ enum NavItem: String, CaseIterable, Identifiable, Hashable {
         case .appleHealth: return String(localized: "Apple Health")
         case .miBand: return String(localized: "Mi Band")
         case .dataSources: return String(localized: "Data Sources")
-        case .backupSync: return String(localized: "Backup & Sync")
+        case .backupSync: return String(localized: "Backup")
         case .fusedRecord: return String(localized: "Values by source")
         case .devices: return String(localized: "Devices")
         case .noopLimitations: return String(localized: "NOOP Limitations")

@@ -177,6 +177,15 @@ extension WhoopStore {
         }
     }
 
+    /// The saved readings that ended at or after `endingFrom` (unix seconds), newest first: a screen that shows only
+    /// recent days asks for those instead of every reading ever saved.
+    public func ecgReadings(endingFrom: Int) async throws -> [EcgReadingRow] {
+        try await asyncRead { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM ecgReading WHERE endTs >= ? ORDER BY startTs DESC",
+                             arguments: [endingFrom]).map(EcgReadingRow.init(row:))
+        }
+    }
+
     /// One reading's window, in order.
     public func ecgReadingPackets(id: String) async throws -> [EcgReadingPacketRow] {
         try await asyncRead { db in

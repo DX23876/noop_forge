@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -144,6 +145,7 @@ private fun planSubtitle(plan: CorePlans.Plan): String {
             else -> stringResource(R.string.forge_plan_block_weeks, block.weeks)
         }
     }
+    plan.lighterWeek?.let { parts += it }
     // A plan that IS being followed never reads "Resting": the badge beside it says the opposite,
     // and one of the two would be wrong.
     if (parts.isEmpty()) return if (plan.isActive) "" else stringResource(R.string.forge_plan_resting)
@@ -154,7 +156,7 @@ private fun planSubtitle(plan: CorePlans.Plan): String {
 
 @Composable
 internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePlans.Plan) -> Unit,
-                             onNewGoal: () -> Unit = {}) {
+                             onNewGoal: () -> Unit = {}, onAdjust: (String) -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<CorePlans.Plan?>(null) }
@@ -163,8 +165,13 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
     var replaced by remember { mutableStateOf<String?>(null) }
     var confirmingDelete by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
+    // The board's words, for "Adjust plan" and the plan's waiting questions (strength planner).
+    var boardTexts by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var checks by remember { mutableStateOf<PlanChecks?>(null) }
 
     LaunchedEffect(planId, reload) {
+        if (boardTexts.isEmpty()) boardTexts = core(context) { CorePlans.boardTexts() }
+        checks = core(context) { PlanChecks.load(context) }
         val snapshot = core(context) { CorePlans.snapshot() }
         plan = snapshot?.plans?.firstOrNull { it.id == planId }
         replaced = snapshot?.plans?.firstOrNull {
@@ -223,6 +230,15 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                          color = Forge.colors.textTertiary)
                 }
             }
+            // A strength plan opens on the board with the answers it was made from (L1).
+            if (current.kind == "strength") {
+                Spacer(Modifier.height(ForgeMetrics.space2))
+                PanelButton(boardTexts["adjust_plan"] ?: "", Icons.Rounded.Tune) { onAdjust(planId) }
+            }
+        }
+        // The questions the plan being followed waits on: a lighter week, the first week's weights, sore spots.
+        checks?.takeIf { current.isActive && current.kind == "strength" && !it.isEmpty }?.let {
+            PlanChecksCards(it, boardTexts) { reload++ }
         }
 
         if (current.weekReview.isNotEmpty()) {
@@ -237,6 +253,10 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                 current.goalLine?.let { Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }
                 current.ifThenLine?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.text) }
             }
+        }
+        // A lighter week taken on a plan without a block: the sessions are eased, and the page says so (iPhone too).
+        if (current.block == null) current.lighterWeekDetail?.let { line ->
+            ForgeCard(Modifier.fillMaxWidth()) { Text(line, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
         }
         current.block?.let { block ->
             BlockCard(block)
@@ -273,7 +293,7 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             }
         }
 
-        review?.let { PlanReviewCard(it, current.routines.associate { r -> r.id to r.title }) }
+        review?.takeIf { current.routines.isNotEmpty() }?.let { PlanReviewCard(it, current.routines.associate { r -> r.id to r.title }) }
 
         if (current.routines.isNotEmpty()) {
             Section(stringResource(R.string.forge_plan_routines), null) {
@@ -537,196 +557,7 @@ private fun formatSets(value: Double): String =
 
 // MARK: - Building one
 
-/**
- * Builds a plan from a handful of answers and shows what came out before anything is written.
- *
- * The questions and the preview are here; the plan itself is `PlanBuilder` in the core, so the same
- * answers give the same plan on both platforms.
- */
-@Composable
-internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    // The same two settings the iPhone's wizard reads, so the same answers give the same plan: the equipment
-    // the exercise library already knows about, and the wearer's own weight step (Settings › Training).
-    val prefs = remember(context) { NoopPrefs.of(context) }
-    val equipment = remember(prefs) {
-        // Today's equipment (Q73), from the core, as the iPhone's builder reads it.
-        com.noop.core.CoreTraining.effectiveEquipment(context).toList()
-    }
-    val weightStepKg = remember(prefs) { TrainingStepPrefs.weightIncrementKg(context) }
-    var days by remember { mutableStateOf(3) }
-    var minutes by remember { mutableStateOf(60) }
-    var experience by remember { mutableStateOf("beginner") }
-    // The experience the log suggests (Q16), preset once with its reason.
-    var experienceHint by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        core(context) { CorePlans.experienceSuggestion() }?.let { (level, line) -> experience = level; experienceHint = line }
-    }
-    var emphasis by remember { mutableStateOf("balanced") }
-    var hasBlock by remember { mutableStateOf(false) }
-    var blockWeeks by remember { mutableStateOf(8) }
-    var preview by remember { mutableStateOf<CorePlans.Preview?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
-    // The goal, its urgency and the if-then plan (Q46, Q61), with the words and choices from the core.
-    val choices by produceState<CorePlans.IntentChoices?>(null) { value = core(context) { CorePlans.intentChoices() } }
-    var goal by remember { mutableStateOf("stronger") }
-    var dueDay by remember { mutableStateOf<java.time.LocalDate?>(null) }
-    var picking by remember { mutableStateOf(false) }
-    var important by remember { mutableStateOf(false) }
-    var cue by remember { mutableStateOf("") }
-    var place by remember { mutableStateOf("") }
-    BackHandler { if (preview != null) preview = null else onBack() }
-    if (picking) RaceDatePicker(dueDay ?: java.time.LocalDate.now().plusMonths(3), stringResource(R.string.forge_th_done),
-                                { picking = false }, earliest = java.time.LocalDate.now().plusDays(1)) {
-        dueDay = it; picking = false
-    }
-
-    fun build() {
-        scope.launch {
-            busy = true
-            val result = core(context) {
-                CorePlans.build(days, equipment = equipment, experience = experience,
-                                emphasis = emphasis, minutes = minutes, weightStepKg = weightStepKg,
-                                blockWeeks = if (hasBlock) blockWeeks else null, goal = goal,
-                                dueDay = dueDay?.toString(), important = important,
-                                cue = cue.ifEmpty { null }, place = place.ifEmpty { null })
-            }
-            busy = false
-            failed = result == null
-            preview = result
-        }
-    }
-
-    fun save(follow: Boolean) {
-        scope.launch {
-            busy = true
-            val result = core(context) {
-                CorePlans.build(days, equipment = equipment, experience = experience,
-                                emphasis = emphasis, minutes = minutes, weightStepKg = weightStepKg,
-                                blockWeeks = if (hasBlock) blockWeeks else null,
-                                save = true, activate = follow, goal = goal, dueDay = dueDay?.toString(),
-                                important = important, cue = cue.ifEmpty { null }, place = place.ifEmpty { null })
-            }
-            busy = false
-            if (result != null) {
-                // The plan the core has just written is the newest one of its title; open it by id.
-                val id = core(context) { CorePlans.snapshot() }?.plans?.lastOrNull { it.title == result.title }?.id
-                if (id != null) onSaved(id) else onBack()
-            }
-        }
-    }
-
-    SettingsColumn {
-        PageTitle(stringResource(R.string.forge_plan_build), onBack, trailing = {
-            if (preview == null) {
-                TextButton(enabled = !busy, onClick = { build() }) {
-                    Text(stringResource(R.string.forge_plan_build_action), color = Forge.colors.charge,
-                         style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
-                }
-            }
-        })
-        val shown = preview
-        if (shown == null) {
-            choices?.let { ch ->
-                ChoiceCard(ch.goalTitle, ch.goals.map { it[0] to it[1] }, goal) { picked ->
-                    goal = picked
-                    ch.goals.firstOrNull { it[0] == picked }?.getOrNull(2)?.let { emphasis = it }
-                }
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.forge_plan_by_date), style = Forge.type.subhead,
-                             color = Forge.colors.text, modifier = Modifier.weight(1f))
-                        Switch(checked = dueDay != null, onCheckedChange = {
-                            if (it) picking = true else { dueDay = null; important = false }
-                        })
-                    }
-                    dueDay?.let { d ->
-                        HubDivider()
-                        TextButton(onClick = { picking = true }) {
-                            Text(d.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
-                                 color = Forge.colors.text)
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.forge_plan_date_matters), style = Forge.type.subhead,
-                                 color = Forge.colors.text, modifier = Modifier.weight(1f))
-                            Switch(checked = important, onCheckedChange = { important = it })
-                        }
-                    }
-                    Text(stringResource(R.string.forge_plan_urgency_note), style = Forge.type.caption,
-                         color = Forge.colors.textSecondary)
-                }
-            }
-            ForgeCard(Modifier.fillMaxWidth()) {
-                StepperRow(pluralStringResource(R.plurals.forge_plan_days_a_week, days, days), days > 2, days < 6,
-                           { days-- }, { days++ })
-                HubDivider()
-                StepperRow(stringResource(R.string.forge_plan_about_minutes, minutes),
-                           minutes > 20, minutes < 150, { minutes -= 10 }, { minutes += 10 })
-            }
-            ChoiceCard(stringResource(R.string.forge_plan_experience),
-                       listOf("beginner" to stringResource(R.string.forge_plan_experience_new),
-                              "intermediate" to stringResource(R.string.forge_plan_experience_while),
-                              "advanced" to stringResource(R.string.forge_plan_experience_years)),
-                       experience) { experience = it }
-            experienceHint?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
-            ChoiceCard(stringResource(R.string.forge_plan_lean),
-                       listOf("balanced" to stringResource(R.string.forge_plan_lean_balanced),
-                              "strength" to stringResource(R.string.forge_plan_lean_strength),
-                              "hypertrophy" to stringResource(R.string.forge_plan_lean_size),
-                              "upperBody" to stringResource(R.string.forge_plan_lean_upper),
-                              "lowerBody" to stringResource(R.string.forge_plan_lean_lower)),
-                       emphasis) { emphasis = it }
-            ForgeCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.forge_plan_run_for_weeks), style = Forge.type.subhead,
-                         color = Forge.colors.text, modifier = Modifier.weight(1f))
-                    Switch(checked = hasBlock, onCheckedChange = { hasBlock = it })
-                }
-                if (hasBlock) {
-                    HubDivider()
-                    StepperRow(stringResource(R.string.forge_plan_weeks_last_lighter, blockWeeks),
-                               blockWeeks > 4, blockWeeks < 16, { blockWeeks-- }, { blockWeeks++ })
-                }
-            }
-            choices?.let { ch ->
-                val notYet = stringResource(R.string.forge_plan_not_yet)
-                ChoiceCard(ch.whenTitle, listOf("" to notYet) + ch.cues.map { it[0] to it[1] }, cue) { cue = it }
-                ChoiceCard(ch.whenTitle, listOf("" to notYet) + ch.places.map { it[0] to it[1] }, place) { place = it }
-                Text(ch.note, style = Forge.type.caption, color = Forge.colors.textSecondary)
-            }
-            if (failed) {
-                Text(stringResource(R.string.forge_plan_build_failed), style = Forge.type.caption,
-                     color = ForgeTokens.Color.systemRed.resolve())
-            }
-        } else {
-            Text(shown.title, style = Forge.type.title2, color = Forge.colors.text)
-            shown.routines.forEach { routine ->
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(routine.title, style = Forge.type.headline, color = Forge.colors.text,
-                             modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.forge_plan_minutes, routine.minutes),
-                             style = Forge.type.caption, color = Forge.colors.textSecondary)
-                    }
-                    Spacer(Modifier.height(ForgeMetrics.space2))
-                    routine.lines.forEach {
-                        Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary)
-                    }
-                }
-            }
-            PlanReviewCard(shown.review, emptyMap(), shown.volumeRange, shown.volumeNote)
-            Text(stringResource(R.string.forge_plan_saved_resting), style = Forge.type.caption,
-                 color = Forge.colors.textTertiary)
-            PanelButton(stringResource(R.string.forge_plan_save_and_follow), Icons.Rounded.PlayArrow) { save(true) }
-            PanelButton(stringResource(R.string.forge_plan_save), Icons.Rounded.Add) { save(false) }
-            TextButton(onClick = { preview = null }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.forge_plan_start_over), color = Forge.colors.text)
-            }
-        }
-    }
-}
+// The builder is the guided way and the board in ForgePlanBoard.kt.
 
 /** The ready-made plans. Picking one writes it resting, so the week does not change until it is followed. */
 @Composable
@@ -976,7 +807,7 @@ internal fun KeepSessionAsRoutineCard(workoutId: String, suggestedTitle: String)
 @Composable
 private fun VolumeBar(sets: Double, range: IntRange) {
     val track = Forge.colors.inset
-    val band = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve().copy(alpha = 0.25f)
+    val band = Forge.colors.charge.copy(alpha = 0.3f)
     val bar = TrainingLane.Strength.color
     androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp).padding(top = 2.dp)) {
         val top = maxOf(range.last * 1.25, sets)

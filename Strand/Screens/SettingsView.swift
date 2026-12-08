@@ -3536,100 +3536,21 @@ private struct SettingsPageContent: View, Equatable {
         }
     }
 
-    /// The new design's Backup & restore: the actions on the card, and the import explanation and the
-    /// unencrypted-archive warning as footers under it, as iOS Settings sets a group's footnotes.
+    /// The new design's way to the one Backup page (decision 2026-12-08): the folder, the list of backups with
+    /// their checks, and export and import of a file outside the folder all live there now.
     private var backupGroups: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            backupCardSection
-            HStack(spacing: NoopMetrics.space2) {
-                Text("Import replaces everything on \(Platform.deviceNounPhrase). The file is not encrypted.")
-                    .settingsCaption()
-                Spacer(minLength: 0)
-                SettingsInfoButton(title: Text("Backup & restore"), text: backupInfoText)
-            }
-            .padding(.leading, NoopMetrics.space4)
-            .padding(.trailing, NoopMetrics.space2)
-        }
-    }
-
-    private var backupInfoText: Text {
-        Text("Importing overwrites everything currently on \(Platform.deviceNounPhrase). Your old data is kept in a side file just in case. NOOP needs a relaunch for an import to take effect. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Mac, iPhone, or Android. On-device computed rows are marked APPROXIMATE in its Source column; the full backup stays the lossless restore path.")
-        + Text.paragraphBreak
-        + Text("This is a plain, unencrypted archive — anyone who gets the file can open it with any zip tool. Store it somewhere you trust.")
-    }
-
-    private var backupCardSection: some View {
         SettingsSection(
             icon: "externaldrive.fill",
-            title: "Backup & restore",
-            blurb: "Move all your NOOP data to another machine. Export saves everything (history, sleeps, workouts, settings) to a single file you can copy across; import replaces \(Platform.deviceNounPhrase)'s data with a backup."
+            title: "Backup",
+            blurb: "Every backup is one full file with everything NOOP holds. NOOP reads each one back after writing it."
         ) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                // Three labelled buttons must share a narrow iPhone row without wrapping mid-word
-                // (the labels otherwise broke to one character per line). Equal width + shrink-to-fit
-                // keeps each on a single line. On iPhone the SF Symbol icons were the main space-thief
-                // (~90pt/button) and there's no room for them in a 3-up row, so we drop to icon-less
-                // text there; macOS is wide enough to keep the icons. No trailing Spacer/ProgressView
-                // inside this HStack — either would steal a share of the equal-width row. (#188)
-                if NoopVisualStyle.skin == .forge {
-                    // The new design lists the three actions as rows, as iOS Settings lists actions: each
-                    // label stays whole in every language instead of shrinking into a third of a row.
-                    SettingsRowStack {
-                        backupActionRow(String(localized: "Export…"), systemImage: "square.and.arrow.up") { runExport() }
-                        rowDivider
-                        backupActionRow(String(localized: "Import…"), systemImage: "square.and.arrow.down") { runImport() }
-                        rowDivider
-                        backupActionRow(String(localized: "Export CSV…"), systemImage: "tablecells") { runCsvExport() }
-                    }
-                    .disabled(backupBusy)
-                } else {
-                    HStack(spacing: NoopMetrics.space3) {
-                        Button {
-                            runExport()
-                        } label: {
-                            backupButtonLabel(String(localized: "Export…"), systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(NoopButtonStyle(.primary, fullWidth: true))
-                        .disabled(backupBusy)
-
-                        Button {
-                            runImport()
-                        } label: {
-                            backupButtonLabel(String(localized: "Import…"), systemImage: "square.and.arrow.down")
-                        }
-                        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
-                        .disabled(backupBusy)
-
-                        Button {
-                            runCsvExport()
-                        } label: {
-                            backupButtonLabel(String(localized: "Export CSV…"), systemImage: "tablecells")
-                        }
-                        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
-                        .disabled(backupBusy)
-                    }
-                }
-
-                if backupBusy {
-                    HStack(spacing: NoopMetrics.space2) {
-                        ProgressView().controlSize(.small)
-                        Text("Working…")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                    }
-                }
-
-                // Reach the scheduled / folder-based Backup & Sync screen (back up to a chosen folder on
-                // demand or about once a day, restore from a snapshot in that folder).
-                SettingsNavRow(icon: (symbol: "externaldrive.fill.badge.icloud", id: "backupSync"),
-                               title: NoopVisualStyle.skin == .forge ? "Backup & Sync to a folder" : "Backup & Sync to a folder…",
-                               subtitle: NoopVisualStyle.skin == .forge ? "Daily dated backup into a folder" : nil,
-                               accessibilityLabel: "Open Backup and Sync to a folder",
-                               route: .backupSync)
-            }
+            SettingsNavRow(icon: (symbol: "externaldrive.fill.badge.icloud", id: "backupSync"),
+                           title: "Backup",
+                           subtitle: FolderBackup.isFailing ? "The last backups failed" : "Folder, daily backup, checks, export and import",
+                           accessibilityLabel: "Open Backup",
+                           route: .backupSync)
         }
     }
-
 
     private var backupClassicCard: some View {
         SettingsSection(

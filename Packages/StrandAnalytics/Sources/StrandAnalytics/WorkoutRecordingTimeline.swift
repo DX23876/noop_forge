@@ -276,4 +276,28 @@ public struct WorkoutRecordingTimeline: Codable, Equatable, Sendable {
         }
         return totals
     }
+
+    /// This timeline without its heart-rate readings. The readings grow by one per live sample, so the
+    /// durable snapshot of a running workout journals them one by one (`ActiveWorkoutJournal` in StrandCore)
+    /// and writes the rest, which stays small, as a whole.
+    public var withoutReadings: WorkoutRecordingTimeline {
+        var copy = self
+        copy.readings = []
+        return copy
+    }
+
+    /// Puts journaled readings back into a restored timeline. Only readings `recordHeartRate` could have
+    /// produced are kept, in strictly increasing time, so one damaged journal line never makes `isValid`
+    /// reject the whole restored timeline.
+    public mutating func restoreReadings(_ restored: [Reading]) {
+        var kept: [Reading] = []
+        kept.reserveCapacity(restored.count)
+        for reading in restored where reading.seconds.isFinite && reading.seconds >= 0
+            && reading.seconds < Double(Int.max) / 1000
+            && (1...300).contains(reading.bpm) && (0...5).contains(reading.zone)
+            && (kept.last.map { reading.seconds > $0.seconds } ?? true) {
+            kept.append(reading)
+        }
+        readings = kept
+    }
 }

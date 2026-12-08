@@ -18,6 +18,14 @@ public struct TrainingProgramTargets: Codable, Equatable, Sendable {
     public var effortHigh: Double?
     /// The goal, its urgency and the if-then plan (Q46, Q61), nil for a plan saved without them.
     public var intent: PlanIntent?
+    /// The first day of a lighter week the wearer took when the app offered one (`LighterWeekOffer`), or nil.
+    /// Seven days from it the plan's weights are eased by the block's usual factor; the stored routine never changes.
+    public var lighterWeekFrom: String?
+    /// The newest session the last answered lighter-week offer read (`LighterWeekOffer.Offer.throughDay`), so the
+    /// offer stays away until a newer session gives it something new to say.
+    public var lighterWeekAnsweredThrough: String?
+    /// Whether the wearer answered the test week's "Did the weights fit?" card (`TestWeekCheck`), either way.
+    public var testWeekAnswered: Bool?
 
     public var isEmpty: Bool {
         sessionsPerWeek == nil && cardioMinutesPerWeek == nil && effortLow == nil && effortHigh == nil
@@ -60,14 +68,21 @@ public struct TrainingProgramOrigin: Codable, Equatable, Sendable {
     public var name: String?
     /// Who the work belongs to, shown wherever the plan is. Only `published` carries one.
     public var attribution: String?
+    /// Sessions that take turns instead of keeping a weekday (`TrainingRotation`), in their order. Kept here
+    /// because it is part of what the programme is and travels with it, through an export file too.
+    public var rotation: [UUID]?
+    /// What the strength planner's board knew when it built the plan (`PlanBoardMemory`), so the board can open the
+    /// plan again with its reasons and the wearer's choices. Nil for a plan the board never saw.
+    public var board: PlanBoardMemory?
 
     public static let own = TrainingProgramOrigin(kind: .own)
     public static let builder = TrainingProgramOrigin(kind: .builder)
 
-    public init(kind: Kind, name: String? = nil, attribution: String? = nil) {
+    public init(kind: Kind, name: String? = nil, attribution: String? = nil, rotation: [UUID]? = nil) {
         self.kind = kind
         self.name = name
         self.attribution = attribution
+        self.rotation = rotation
     }
 }
 

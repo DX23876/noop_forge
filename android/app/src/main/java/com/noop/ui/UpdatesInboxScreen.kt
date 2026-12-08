@@ -134,6 +134,8 @@ fun UpdatesInboxScreen(
         // Activity-detection suggestions of the last two weeks lead the inbox (decision 2026-10-31).
         com.noop.ui.forge.ForgeActivityInboxSection()
         com.noop.ui.forge.ForgeYesterdayCheckInboxSection()
+        // The strength plan's questions: a lighter week, the first week's weights, a sore spot to look at again.
+        com.noop.ui.forge.ForgePlanChecksInboxSection()
         // What the app raised by itself (the core's message list): a strap running low, a goal.
         if (store.messages.isNotEmpty()) {
             MessagesSection(store, onDeepLink, onClose)

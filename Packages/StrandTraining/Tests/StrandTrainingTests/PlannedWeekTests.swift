@@ -20,6 +20,13 @@ final class PlannedWeekTests: XCTestCase {
         XCTAssertEqual(PlannedWeek.dayNumber("1970-01-01"), 0)
     }
 
+    func testTheBoardColumnsFollowTheWeekStart() {
+        XCTAssertEqual(TrainingWeekStart.monday.weekdays.first, .monday)
+        XCTAssertEqual(TrainingWeekStart.sunday.weekdays.first, .sunday)
+        XCTAssertEqual(TrainingWeekStart.sunday.weekdays.last, .saturday)
+        XCTAssertEqual(Set(TrainingWeekStart.sunday.weekdays).count, 7)
+    }
+
     func testWeekStartHonoursTheSetting() {
         // 2026-12-02 is a Wednesday.
         XCTAssertEqual(PlannedWeek.weekStart(containing: "2026-12-02", weekStart: .monday), "2026-11-30")
@@ -64,6 +71,27 @@ final class PlannedWeekTests: XCTestCase {
                                        workouts: [workout], today: "2026-11-30")
         XCTAssertEqual(week.days[0].items.first?.status, .done)
         XCTAssertNil(week.days[0].primary)
+    }
+
+    /// L6: a plan's session can be skipped ahead of time with a reason, and a session done after all reads as done.
+    func testASkippedRoutineKeepsItsReasonAndADoneOneWins() {
+        let plan = TrainingPlan(routines: [push], schedule: [.wednesday: [push.id]])
+        let before = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan, entries: [],
+                                         today: "2026-11-30")
+        guard let item = before.days[2].items.first else { return XCTFail("Wednesday holds push") }
+        XCTAssertEqual(item.status, .planned)
+        let mark = PlannedWeek.skipMark(item, reason: .travel, now: 5)
+        let skipped = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan, entries: [mark],
+                                          today: "2026-11-30")
+        XCTAssertEqual(skipped.days[2].items.first?.status, .skipped)
+        XCTAssertEqual(skipped.days[2].items.first?.skipReason, "travel")
+        XCTAssertNil(skipped.days[2].primary)
+        let workout = NativeWorkout(id: UUID(), title: "Push", startedAt: 0, endedAt: 60, plannedDay: "2026-12-02",
+                                    routineIds: [push.id], exercises: [], tracker: nil)
+        let done = PlannedWeek.resolve(containing: "2026-11-30", weekStart: .monday, plan: plan, entries: [mark],
+                                       workouts: [workout], today: "2026-12-02")
+        XCTAssertEqual(done.days[2].items.first?.status, .done)
+        XCTAssertEqual(done.days[2].items.count, 1, "the mark is laid over the day, never shown as its own entry")
     }
 
     func testCoachFirstElseRoutine() {

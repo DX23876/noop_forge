@@ -41,7 +41,8 @@ object CoreFood {
                    val empty: List<Slot> = emptyList())
     data class Pack(val country: String, val iso: String, val rows: Int, val builtAt: String, val sha256: String)
     data class Label(val per100: Map<String, Double>, val servingAmount: Double?, val complete: Boolean)
-    data class CartLine(val item: Item, val grams: Double, val portionLabel: String? = null) {
+    /** [photoId] names a meal photo kept with the entry (core `FoodPhotoStore`); Android keeps none yet. */
+    data class CartLine(val item: Item, val grams: Double, val portionLabel: String? = null, val photoId: String? = null) {
         companion object {
             /** A one-tap add: the stated portion keeps its name, a drink its millilitres (iOS `FoodItemRow.quickLine`). */
             fun quick(item: Item, amount: Double, portionName: (String) -> String): CartLine {
@@ -145,12 +146,22 @@ object CoreFood {
 
     private fun slot(json: JSONObject?): Slot? = json?.let { Slot(it.optString("kind"), it.text("mark"), it.optLong("at")) }
 
-    fun logCart(lines: List<CartLine>, atEpoch: Long, meal: String?, origin: String = "search"): List<Entry> {
+    /**
+     * Logs a cart in one save through the core's one sequence (`FoodCartLog`, as iOS `ForgeFoodModel.log`): an
+     * online result kept as the wearer's own food, the origin, the meal photo. With [coach] on it goes through the
+     * coach (`coach.foodLogCart`), which fills missing nutrients first when [fillGaps] is set and classifies the
+     * products after the save, so logging never waits for the model. Returns the stored entries for Health Connect.
+     */
+    fun logCart(lines: List<CartLine>, atEpoch: Long, meal: String?, coach: Boolean = false, fillGaps: Boolean = false): List<Entry> {
         val array = JSONArray()
-        lines.forEach { array.put(JSONObject().put("item", it.item.json).put("grams", it.grams).put("portionLabel", it.portionLabel)) }
-        val args = JSONObject().put("items", array).put("at", atEpoch).put("origin", origin)
+        lines.forEach { line ->
+            val wire = JSONObject().put("item", line.item.json).put("grams", line.grams).put("portionLabel", line.portionLabel)
+            line.photoId?.let { wire.put("photoId", it) }
+            array.put(wire)
+        }
+        val args = JSONObject().put("items", array).put("at", atEpoch).put("fillGaps", fillGaps)
         if (meal != null) args.put("meal", meal)
-        return entries(call("food.logCart", args))
+        return entries(call(if (coach) "coach.foodLogCart" else "food.logCart", args))
     }
 
     fun quick(name: String, kcal: Double, protein: Double?, carbs: Double?, fat: Double?, atEpoch: Long, meal: String?): List<Entry> {
@@ -286,29 +297,6 @@ object CoreFood {
 
     fun onlineBarcode(code: String, language: String): Item? =
         call("food.onlineBarcode", JSONObject().put("code", code).put("language", language))?.let(::item)
-
-    /**
-     * The cart's products worked over by the coach once: what each is made of, so the nutrition score can count
-     * it, and, when [fillGaps] is set, its missing nutrients borrowed from the closest BLS food. Unchanged ones
-     * come back as they were.
-     */
-    fun coachEnrich(items: List<Item>, fillGaps: Boolean, classify: Boolean = true): List<Item>? {
-        val array = JSONArray(); items.forEach { array.put(it.json) }
-        val json = call("coach.foodEnrich", JSONObject().put("items", array).put("fillGaps", fillGaps)
-            .put("classify", classify)) ?: return null
-        return items(json).takeIf { it.size == items.size }
-    }
-
-    /**
-     * Just logged products classified after the log is saved, so logging never waits for the model
-     * (`coach.foodClassifyLater`, iOS `AICoachEngine.classifyingLogged`). [kept] are the products as stored,
-     * [originals] as found, whose ingredient lists the stored copies do not keep. Returns at once.
-     */
-    fun coachClassifyLater(kept: List<Item>, originals: List<Item>) {
-        val keptArray = JSONArray(); kept.forEach { keptArray.put(it.json) }
-        val originalArray = JSONArray(); originals.forEach { originalArray.put(it.json) }
-        call("coach.foodClassifyLater", JSONObject().put("items", keptArray).put("originals", originalArray))
-    }
 
     /**
      * The wearer's own foods kept before the coach classified products, classified once each, a few per call

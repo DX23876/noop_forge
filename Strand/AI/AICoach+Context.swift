@@ -9,6 +9,7 @@ import Combine
 import WhoopStore
 import StrandAnalytics
 import StrandImport
+import StrandTraining
 import SemanticMemory
 
 // AICoachEngine context builder, the plain-text data summary every turn sends.
@@ -264,6 +265,15 @@ extension AICoachEngine {
             peakMETByDay = await repo.energyPeakMETByDay(fromDay: fromDay, toDay: toDay)
         }
         let strapByKey = await repo.strapSessionEnergy(for: quoted)
+        // The wearer's own rating of how hard each quoted session felt (session RPE, 1 to 10), which the
+        // Training Load screen asks for after a workout. Read only for the quoted window.
+        var ratings: [CoachSelfReports.SessionRating] = []
+        if let oldest = quoted.map(\.startTs).min(), let newest = quoted.map(\.startTs).max(),
+           let store = await repo.storeHandle() {
+            let slack = CoachSelfReports.ratingMatchToleranceS
+            ratings = await SessionRPEEntry.read(store: store, from: oldest - slack, to: newest + slack)
+                .map { CoachSelfReports.SessionRating(startTs: $0.startTs, rpe: $0.rpe, ratedAtTs: $0.ratedAtTs) }
+        }
 
         lines.append("Newest sessions:")
         for w in quoted {
@@ -284,6 +294,10 @@ extension AICoachEngine {
             }
             if let dist = w.distanceM {
                 parts.append(UnitFormatter.distanceFromMeters(dist, system: distanceSystem))
+            }
+            if let rating = CoachSelfReports.rating(forWorkoutStart: w.startTs, in: ratings,
+                                                    workoutStarts: quoted.map(\.startTs)) {
+                parts.append(CoachSelfReports.ratingPhrase(rating))
             }
             lines.append(parts.joined(separator: ", "))
         }
@@ -370,7 +384,27 @@ extension AICoachEngine {
                                updatedAtTs: workout.updatedAtTs, createdAtTs: workout.createdAtTs,
                                exercises: matches, source: workout.source)
         }
-        guard !sessions.isEmpty else { return "Strength history: no matching sessions in the last \(window) days." }
+        // How the wearer said their muscles feel (the muscle model's own question), for a whole-body question
+        // only: an exercise filter asks about one lift, not about every muscle.
+        // The same holds for the "this joint hurts" reports, which keep an exercise out of the swap suggestions.
+        var muscleFeel: String?
+        if needle?.isEmpty ?? true, let store = await repo.storeHandle() {
+            let now = Int(Date().timeIntervalSince1970)
+            let answers = (try? await store.muscleRecoveryFeedback(since: now - 14 * 86_400)) ?? []
+            let reports = ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey))
+            var titles: [String: String] = [:]
+            if !reports.isEmpty {
+                for exercise in await repo.nativeTrainingExercises() { titles[exercise.id] = exercise.title }
+            }
+            let blocks = [CoachSelfReports.muscleFeelBlock(answers, now: now),
+                          CoachSelfReports.jointPainBlock(reports, titles: titles,
+                                                          today: StoreReader.localDayKey(Date()))].compactMap { $0 }
+            muscleFeel = blocks.isEmpty ? nil : blocks.joined(separator: "\n\n")
+        }
+        guard !sessions.isEmpty else {
+            let none = "Strength history: no matching sessions in the last \(window) days."
+            return muscleFeel.map { none + "\n\n" + $0 } ?? none
+        }
 
         var lines = ["STRENGTH HISTORY: \(sessions.count) sessions, \(dateString(sessions.last!.startTs)) → \(dateString(sessions.first!.startTs)), searched \(window) days."]
         let sourceCounts = Dictionary(grouping: sessions, by: \.source).mapValues(\.count)
@@ -466,6 +500,10 @@ extension AICoachEngine {
                 }
                 lines.append("    \(movement.title): \(sets.joined(separator: "; "))")
             }
+        }
+        if let muscleFeel {
+            lines.append("")
+            lines.append(muscleFeel)
         }
         return lines.joined(separator: "\n")
     }
