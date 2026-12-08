@@ -1,5 +1,7 @@
 # Contributing to NOOP
 
+> **DX23876 fork:** Android here is a shell around the shared Swift core (no Room, no Kotlin twins). The parity-ledger section and its Kotlin-twin steps below are upstream's text and do not apply; see [`docs/fork/AGENT_RULES.md`](fork/AGENT_RULES.md).
+
 NOOP is a standalone, fully **offline** companion app for WHOOP straps (4.0 and 5.0). It pairs
 directly with the strap over Bluetooth Low Energy, stores everything on-device in SQLite, imports
 WHOOP CSV exports and Apple Health exports, and computes recovery / strain / HRV / sleep locally —

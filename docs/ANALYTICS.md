@@ -1,5 +1,7 @@
 # NOOP Analytics
 
+> **DX23876 fork:** there is no Kotlin twin of this math; Android runs the same `StrandAnalytics` code through the shared core. Statements below about a Kotlin implementation are upstream's text; see [`docs/fork/AGENT_RULES.md`](fork/AGENT_RULES.md).
+
 On-device analytics for **NOOP** — an offline-first companion app for WHOOP straps (4.0 and 5.0/MG). NOOP talks to *your own* strap over Bluetooth, stores its biometric history locally in SQLite, and computes its three daily scores plus HRV and sleep staging on-device. No cloud or account participates in any of the math described here.
 
 ## NOOP's three daily scores — Charge / Effort / Rest
