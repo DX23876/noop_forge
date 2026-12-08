@@ -9082,4 +9082,8 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="chatgpt_welcome_title">Tu utilises ton abonnement ChatGPT</string>
     <string name="chatgpt_welcome_message">Le coach fonctionne maintenant avec ton abonnement ChatGPT. Ses réponses comptent dans les limites de ton abonnement, et tu peux fixer un plafond pour NOOP dans Gérer l’utilisation.</string>
     <string name="chatgpt_welcome_ok">Compris</string>
+    <string name="inbox_overline">BOÎTE DE RÉCEPTION</string>
+    <string name="inbox_unread">%1$d non lues</string>
+    <string name="inbox_all_caught_up">Tout est à jour</string>
+    <string name="inbox_empty_subtitle">Nouveautés de l\'application et de vos données</string>
 </resources>

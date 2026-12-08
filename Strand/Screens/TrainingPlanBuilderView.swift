@@ -41,7 +41,7 @@ struct TrainingPlanBuilderView: View {
                     board
                 } else {
                     progress
-                    if step == 0, coachEnabled, adjusting == nil { coachEntry.padding(.horizontal, NoopMetrics.space5) }
+                    if step == 0, coachEnabled, coach.toolCallingActive, adjusting == nil { coachEntry.padding(.horizontal, NoopMetrics.space5) }
                     PlanIntakeCard(card: cards[step], index: step, count: cards.count, state: state)
                         .padding(.horizontal, NoopMetrics.space5)
                         .id(cards[step])
@@ -100,10 +100,14 @@ struct TrainingPlanBuilderView: View {
     // MARK: The coach
 
     /// "Tell the coach about you" (K1): the chat opens with a sentence to finish; what the coach hears comes back as
-    /// the cards' answers (`propose_strength_plan`). Only while the coach is switched on.
+    /// the cards' answers (`propose_strength_plan`). Only while the coach is on and its provider takes tools: without
+    /// them the request carries no `propose_strength_plan`, and the cards could never fill.
     private var coachEntry: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             Button {
+                // A chat of its own: appended to the last thread, the planner talk read as part of an old talk and the
+                // coach answered that one (photo round 2026-12-08). Reused when it is still empty.
+                coach.newConversation()
                 coach.pendingComposerText = PlanBoardText.tellCoachPrompt + " "
                 talking = true
             } label: {

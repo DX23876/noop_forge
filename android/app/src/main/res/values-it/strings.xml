@@ -9050,4 +9050,8 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     <string name="chatgpt_welcome_title">Stai usando il tuo piano ChatGPT</string>
     <string name="chatgpt_welcome_message">Il coach ora usa il tuo piano ChatGPT. Le sue risposte contano sui limiti del piano e puoi impostare un tetto per NOOP in Gestisci utilizzo.</string>
     <string name="chatgpt_welcome_ok">Ho capito</string>
+    <string name="inbox_overline">POSTA IN ARRIVO</string>
+    <string name="inbox_unread">%1$d non letti</string>
+    <string name="inbox_all_caught_up">Tutto aggiornato</string>
+    <string name="inbox_empty_subtitle">Novità nell\'app e nei tuoi dati</string>
 </resources>

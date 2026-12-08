@@ -300,7 +300,10 @@ public enum CoachDataInventory {
             .lowercased()
             .replacingOccurrences(of: "ß", with: "ss")
             .replacingOccurrences(of: "’", with: "'")
-        let flat = text.split { !$0.isLetter && !$0.isNumber && $0 != "'" }.joined(separator: " ")
+        // A keyboard without umlauts writes "ueber" and "fuer"; the phrases below hold the folded "uber" and "fur".
+        let flat = text.split { !$0.isLetter && !$0.isNumber && $0 != "'" }
+            .map { $0 == "ueber" ? "uber" : $0 == "fuer" ? "fur" : String($0) }
+            .joined(separator: " ")
         let phrases = [
             // English
             "what do you know about me", "what you know about me", "what else do you know about me",

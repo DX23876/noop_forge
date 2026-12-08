@@ -9083,4 +9083,8 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="chatgpt_welcome_title">Estás usando tu plan de ChatGPT</string>
     <string name="chatgpt_welcome_message">El coach ahora funciona con tu plan de ChatGPT. Sus respuestas cuentan para los límites de tu plan y puedes fijar un tope para NOOP en Gestionar uso.</string>
     <string name="chatgpt_welcome_ok">Entendido</string>
+    <string name="inbox_overline">BANDEJA</string>
+    <string name="inbox_unread">%1$d sin leer</string>
+    <string name="inbox_all_caught_up">Todo al día</string>
+    <string name="inbox_empty_subtitle">Novedades de la app y de tus datos</string>
 </resources>

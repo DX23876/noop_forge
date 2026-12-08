@@ -371,7 +371,9 @@ enum TrainingFlagshipText {
             line = state.isFinished ? String(localized: "Block finished")
                 : String(localized: "Week \(state.week) of \(state.weeks)")
         } else {
-            line = String(localized: "Training days a week: \(program.schedule.filter { !$0.value.isEmpty }.count)")
+            // "3 training days a week" rather than "Training days a week: 3", which broke before its number.
+            let days = program.schedule.filter { !$0.value.isEmpty }.count
+            line = String(localized: "\(days) training days a week")
         }
         // A lighter week, the block's own or one the wearer took, from the funnel the sessions are prescribed by.
         guard TrainingBlockState.lighterWeekFactor(program: program, today: today) != nil else { return line }

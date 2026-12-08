@@ -9122,4 +9122,8 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="chatgpt_welcome_title">You\'re using your ChatGPT plan</string>
     <string name="chatgpt_welcome_message">The coach now runs on your ChatGPT plan. Its replies count toward your plan\'s limits, and you can set a cap for NOOP under Manage usage.</string>
     <string name="chatgpt_welcome_ok">Got it</string>
+    <string name="inbox_overline">INBOX</string>
+    <string name="inbox_unread">%1$d unread</string>
+    <string name="inbox_all_caught_up">All caught up</string>
+    <string name="inbox_empty_subtitle">What\'s new in the app and your data</string>
 </resources>

@@ -1074,6 +1074,22 @@ private struct SettingsPageContent: View, Equatable {
         .buttonStyle(.plain)
     }
 
+    /// The two ways to pick a background picture, laid out by `backgroundImageControls`.
+    @ViewBuilder
+    private func backgroundSourceButtons(hasImage: Bool) -> some View {
+        PhotosPicker(selection: $backgroundPickerItem, matching: .images) {
+            Text(hasImage ? "Replace from Photos" : "Choose from Photos").lineLimit(1).fixedSize()
+        }
+        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+
+        Button {
+            showBackgroundFileImporter = true
+        } label: {
+            Text("Browse files").lineLimit(1).fixedSize()
+        }
+        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+    }
+
     /// Custom background image controls (#custom-background): pick from Photos or Browse the files,
     /// choose the fill mode, and (once set) enable / remove. The store downscales + persists a
     /// device-local file — nothing here is uploaded (NOOP is offline), and it is left out of `.noopbak`.
@@ -1083,18 +1099,11 @@ private struct SettingsPageContent: View, Equatable {
     private var backgroundImageControls: some View {
         let hasImage = backgroundStore.hasImage
         Group {
-            HStack(spacing: NoopMetrics.space2) {
-                PhotosPicker(selection: $backgroundPickerItem, matching: .images) {
-                    Text(hasImage ? "Replace from Photos" : "Choose from Photos")
-                }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
-
-                Button {
-                    showBackgroundFileImporter = true
-                } label: {
-                    Text("Browse files")
-                }
-                .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+            // Side by side when both labels fit on one line, one under the other when they do not: the German
+            // "Aus Fotos auswählen" and "Dateien durchsuchen" were cut off side by side (photo round 2026-12-08).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: NoopMetrics.space2) { backgroundSourceButtons(hasImage: hasImage) }
+                VStack(spacing: NoopMetrics.space2) { backgroundSourceButtons(hasImage: hasImage) }
             }
 
             if hasImage {

@@ -349,7 +349,7 @@ struct CoachSettingsView: View {
 
     private func hubRow<Page: View>(_ symbol: String, _ tint: Color, _ title: Text, _ info: Text,
                                     attention: Bool, @ViewBuilder page: @escaping () -> Page) -> some View {
-        NavigationLink { page() } label: {
+        NavigationLink { CoachLiveSubpage(coach: coach, content: page) } label: {
             HStack(spacing: 8) {
                 SettingsRowLabel(icon: SettingsIcon(symbol, tint: tint), title: title, info: info)
                 Spacer(minLength: 8)
@@ -389,7 +389,7 @@ struct CoachSettingsView: View {
 
     private func hubCard<Page: View>(_ symbol: String, _ title: Text, _ info: Text, attention: Bool,
                                      @ViewBuilder page: @escaping () -> Page) -> some View {
-        NavigationLink { page() } label: {
+        NavigationLink { CoachLiveSubpage(coach: coach, content: page) } label: {
             NoopCard(padding: 14, cornerRadius: NoopMetrics.groupedRadius) {
                 HStack(spacing: 10) {
                     Image(systemName: symbol)
@@ -3121,4 +3121,15 @@ private struct ChatGPTContinueButton: View {
         .disabled(signingIn)
         .opacity(signingIn ? NoopButtonMetrics.disabledOpacity : 1)
     }
+}
+
+/// A coach settings subpage that follows the coach while it is open. The page itself is built by
+/// `CoachSettingsView`, whose pushed copy did not redraw when the coach changed: switching the provider left the
+/// old provider's fields on screen (photo round 2026-12-08). Observing the coach here rebuilds it on each change.
+private struct CoachLiveSubpage<Content: View>: View {
+    @ObservedObject var coach: AICoachEngine
+    @ViewBuilder var content: () -> Content
+    // The app's accent on pickers and buttons, which a pushed page does not inherit: the voice, model and expert
+    // pickers were the system's blue (photo round 2026-12-08).
+    var body: some View { content().tint(StrandPalette.accent) }
 }

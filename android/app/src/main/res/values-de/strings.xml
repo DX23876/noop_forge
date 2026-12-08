@@ -1495,7 +1495,7 @@
     <string name="l10n_live_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_screen_end_a2bb9d34">Ende</string>
     <string name="l10n_live_screen_end_workout_3e8d6238">Workout beenden</string>
-    <string name="l10n_live_screen_history_synced_relativeago_at_0ece753a">Geschichte synchronisiert %1$s</string>
+    <string name="l10n_live_screen_history_synced_relativeago_at_0ece753a">Verlauf synchronisiert %1$s</string>
     <string name="l10n_live_screen_hr_f187928f">HR</string>
     <string name="l10n_live_screen_live_body_console_54838e06">Live-Körperkonsole</string>
     <string name="l10n_live_screen_pace_7a9a6226">Tempo</string>
@@ -2896,7 +2896,7 @@
     <string name="raw_diag_ecg_probe_stop">EKG-Aufzeichnung stoppen</string>
     <string name="raw_diag_ecg_probe_running">Auf diesem Strap läuft möglicherweise noch eine Aufzeichnung. Das Ergebnis steht im Strap-Log.</string>
     <string name="today_customize_live_session_availability">Erscheint heute, wenn Live Sessions in den Einstellungen aktiviert sind oder eine Session aktiv ist.</string>
-    <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">Today nach Ihren Wünschen, Herzfrequenz für jede App und Italienisch</string>
+    <string name="l10n_app_changelog_today_your_way_heart_rate_any_5e1308b3">„Heute“ nach deinen Wünschen, Herzfrequenz für jede App und Italienisch</string>
     <string name="forge_charge">Recovery</string>
     <string name="forge_source_workout_files">Trainingsdateien</string>
     <string name="forge_source_nutrition">Ernährung</string>
@@ -9095,4 +9095,8 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="chatgpt_welcome_title">Du nutzt jetzt dein ChatGPT-Abo</string>
     <string name="chatgpt_welcome_message">Der Coach läuft jetzt über dein ChatGPT-Abo. Seine Antworten zählen auf die Limits deines Abos. Unter Nutzung verwalten kannst du NOOP eine Grenze setzen.</string>
     <string name="chatgpt_welcome_ok">Verstanden</string>
+    <string name="inbox_overline">EINGANG</string>
+    <string name="inbox_unread">%1$d ungelesen</string>
+    <string name="inbox_all_caught_up">Alles erledigt</string>
+    <string name="inbox_empty_subtitle">Neues in der App und deinen Daten</string>
 </resources>

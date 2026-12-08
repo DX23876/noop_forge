@@ -8990,4 +8990,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="chatgpt_welcome_title">你正在使用 ChatGPT 套餐</string>
     <string name="chatgpt_welcome_message">教练现在使用你的 ChatGPT 套餐运行。它的回复会计入套餐额度，你可以在“管理用量”中为 NOOP 设置上限。</string>
     <string name="chatgpt_welcome_ok">知道了</string>
+    <string name="inbox_overline">收件箱</string>
+    <string name="inbox_unread">%1$d 条未读</string>
+    <string name="inbox_all_caught_up">已全部同步</string>
+    <string name="inbox_empty_subtitle">应用和你的数据的最新动态</string>
 </resources>

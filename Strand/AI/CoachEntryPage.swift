@@ -22,10 +22,13 @@ struct CoachEntryPage: Equatable {
         /// What the page shows, so the model knows which data to read first.
         var promptContents: String {
             switch self {
-            case .today: return "the day's Charge, Effort and Rest, the timeline and today's plan"
+            // The names the wearer reads, as the score-names note says them; "Charge" beside "Recovery" was two names.
+            case .today:
+                let names = AICoachEngine.scoreNames()
+                return "the day's \(names.charge), \(names.effort) and \(names.rest), the timeline and today's plan"
             case .training: return "workouts, training load and the week's sessions"
             case .nutrition: return "the food log, energy against the goal, macros and the nutrition quality note"
-            case .sleep: return "one night's sleep: stages, timing, sleep need and Rest"
+            case .sleep: return "one night's sleep: stages, timing, sleep need and \(AICoachEngine.scoreNames().rest)"
             case .health: return "last night's vitals (HRV, resting heart rate, oxygen, breathing, skin temperature) and long-term health"
             }
         }

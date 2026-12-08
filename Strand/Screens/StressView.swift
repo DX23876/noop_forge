@@ -336,6 +336,10 @@ struct StressView: View {
                         .frame(width: 112, height: 112)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(word).font(Font.title2.weight(.bold)).foregroundStyle(tint)
+                        if let asOf = model.staleDateText {
+                            Text("Last reading \(asOf)").font(StrandFont.footnote.weight(.semibold))
+                                .foregroundStyle(StrandPalette.statusWarning)
+                        }
                         Text(model.explanation).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -403,11 +407,11 @@ struct StressView: View {
     private func forgeMarkers(_ model: StressModel) -> some View {
         NoopCard(padding: 0) {
             VStack(spacing: 0) {
-                forgeMarkerRow(String(localized: "Resting heart rate"), detail: String(localized: "this morning"),
+                forgeMarkerRow(String(localized: "Resting heart rate"), detail: model.staleDateText ?? String(localized: "this morning"),
                                value: model.rhrToday.map { "\($0)" } ?? "—", unit: "bpm",
                                chip: Self.forgeDeltaChip(model.rhrDelta, higherIsStress: true))
                 Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
-                forgeMarkerRow(String(localized: "HRV"), detail: String(localized: "last night"),
+                forgeMarkerRow(String(localized: "HRV"), detail: model.staleDateText ?? String(localized: "last night"),
                                value: model.hrvToday.map { "\(Int($0.rounded()))" } ?? "—", unit: "ms",
                                chip: Self.forgeDeltaChip(model.hrvDelta, higherIsStress: false))
                 Divider().overlay(StrandPalette.hairline).padding(.leading, 16)
@@ -1110,6 +1114,17 @@ struct StressModel {
     let calmTimeValue: String    // e.g. "58%"
     let calmTimeCaption: String  // e.g. "of last 30 days"
     let usingStored: Bool        // true when today's value came from the stored series
+    /// The day the reading belongs to: the newest day with a resting HR, an HRV or a stored value.
+    let day: String
+
+    /// The reading's date when it is not today's, so an old reading is never shown as "this morning" (photo round
+    /// 2026-12-08: values from ten days back read as today's while Health said no measurements this week).
+    var staleDateText: String? {
+        guard day != Repository.localDayKey(Date()), let date = Self.dayParser.date(from: day) else { return nil }
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
+        style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return date.formatted(style)
+    }
 
     /// Last up-to-14 trend values, for the hero tile sparkline.
     var sparkValues: [Double] { Array(fullTrend.suffix(14)).map(\.value) }
@@ -1136,6 +1151,7 @@ struct StressModel {
 
         let s = reading.score
         self.usingStored = reading.usingStored
+        self.day = reading.day
         self.score = s
         self.band = StressBand(score: s)
         self.rhrToday = reading.rhrToday

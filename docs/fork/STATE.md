@@ -186,6 +186,25 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
   or a device; no model call was made in a test. The coach chat restyle sits on `feature/coach-chat` (iOS only,
   Android follow-up).
 
+## Photo round fix pass (2026-12-08 evening, `feature/message-inbox`, local commit only)
+
+- Findings list of the photo round on both platforms (iOS simulator with a local stand-in coach provider, Android
+  emulator) collected first, then fixed in one pass. Fixed: the bell list did not scroll (press feedback removed
+  from its rows), coach settings subpages did not follow a provider switch and were system blue, a custom model
+  was lost on switching providers, the planner's "Tell the coach about you" showed for providers without tools and
+  appended to an old chat, the followed strength plan was missing from the tool-less coach context, a wake-time
+  caution for a night ten days old, stale stress values shown as "this morning" (now dated), "1 Getränke" (core
+  `Entry.unitNameOne`, both platforms), English weekday letters on the water page, an empty workout reached the
+  rating sheet before its refusal, "ueber" spellings in the what-do-you-know question, two gears in the Training
+  header (Training and Food get a sliders button), Android inbox header and times in English, Android tile
+  hyphenation, 82 formal ("Sie") German strings in du form, dashes and "Tarif" in German copy, the demo journal's
+  late-caffeine link (the seed test failed since the multiple-comparison fix).
+- Debug only: `--coach-openai-base http://127.0.0.1:<port>/v1` sends the OpenAI provider to a loopback stand-in,
+  so the coach's tool path can be tested in the simulator.
+- Left open: the first food add waits for the coach's nutrient fill (a redesign, it also writes to Apple Health),
+  Android journal list changing after the first answer (A8, recheck on the emulator), planner time vs board
+  minutes, plan week dashed days, Health week rings without data, Android planner and Training layout parity.
+
 ## Checked and not checked
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android

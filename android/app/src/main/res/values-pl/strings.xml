@@ -9190,4 +9190,8 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="chatgpt_welcome_title">Korzystasz z planu ChatGPT</string>
     <string name="chatgpt_welcome_message">Coach działa teraz na Twoim planie ChatGPT. Jego odpowiedzi liczą się do limitów planu, a w Zarządzaj użyciem możesz ustawić limit dla NOOP.</string>
     <string name="chatgpt_welcome_ok">Rozumiem</string>
+    <string name="inbox_overline">Skrzynka odbiorcza</string>
+    <string name="inbox_unread">%1$d nieprzeczytany</string>
+    <string name="inbox_all_caught_up">Wszystko złapane</string>
+    <string name="inbox_empty_subtitle">Co nowego w aplikacji i Twoich danych</string>
 </resources>

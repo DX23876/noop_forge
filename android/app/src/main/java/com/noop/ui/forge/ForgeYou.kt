@@ -217,7 +217,10 @@ private fun YouTile(item: YouItem, tall: Boolean, modifier: Modifier, onClick: (
             Column(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = ForgeMetrics.space4),
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(item.icon, null, tint = tint, modifier = Modifier.size(36.dp))
-                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
+                // Hyphenated, so a long German word breaks at a syllable ("Gesundheits-akte") and not before its last letter.
+                Text(stringResource(item.titleRes), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp,
+                     hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+                     lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph),
                      color = colors.text, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
             }
         }

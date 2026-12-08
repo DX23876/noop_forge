@@ -140,9 +140,25 @@ enum AIProvider: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Debug builds only: `--coach-openai-base http://127.0.0.1:<port>/v1` sends the OpenAI provider to a local
+    /// stand-in, so the tool path (which the Custom provider never takes) can be tested in the simulator without a
+    /// real key or account. Loopback addresses only; a release build has no override at all.
+    static var debugOpenAIBase: URL? {
+        #if DEBUG
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--coach-openai-base"), i + 1 < args.count,
+              let url = URL(string: args[i + 1]), let host = url.host,
+              ["127.0.0.1", "localhost", "::1"].contains(host) else { return nil }
+        return url
+        #else
+        return nil
+        #endif
+    }
+
     var endpoint: URL {
         switch self {
-        case .openAI:     return URL(string: "https://api.openai.com/v1/chat/completions")!
+        case .openAI:     return Self.debugOpenAIBase?.appendingPathComponent("chat/completions")
+                                 ?? URL(string: "https://api.openai.com/v1/chat/completions")!
         case .chatGPT:    return ChatGPTSignIn.responsesEndpoint
         case .anthropic:  return URL(string: "https://api.anthropic.com/v1/messages")!
         case .gemini:     return URL(string: "https://generativelanguage.googleapis.com/v1beta/models")!
@@ -153,7 +169,8 @@ enum AIProvider: String, CaseIterable, Identifiable {
 
     var modelsEndpoint: URL {
         switch self {
-        case .openAI:     return URL(string: "https://api.openai.com/v1/models")!
+        case .openAI:     return Self.debugOpenAIBase?.appendingPathComponent("models")
+                                 ?? URL(string: "https://api.openai.com/v1/models")!
         case .chatGPT:    return ChatGPTSignIn.modelsEndpoint
         case .anthropic:  return URL(string: "https://api.anthropic.com/v1/models")!
         case .gemini:     return URL(string: "https://generativelanguage.googleapis.com/v1beta/models")!

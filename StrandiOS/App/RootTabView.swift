@@ -1103,6 +1103,9 @@ struct RootTabView: View {
             pendingAsk = question
             return
         }
+        // A page's question opens a chat of its own; appended to the last thread it read as part of an older talk
+        // (photo round 2026-12-08, "Plan today with the coach").
+        coach.newConversation()
         coach.pendingPrompt = question
         presentCoach()
     }
@@ -1111,6 +1114,7 @@ struct RootTabView: View {
         guard let question = pendingAsk else { return }
         pendingAsk = nil
         if withData { coach.dataConsent = true }
+        coach.newConversation()
         coach.pendingPrompt = question
         presentCoach()
     }

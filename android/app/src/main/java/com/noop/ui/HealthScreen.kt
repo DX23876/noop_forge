@@ -319,7 +319,7 @@ private fun SyncStatusSection(vm: AppViewModel, onSyncNow: () -> Unit) {
                     ) {
                         StatePill(title = uiString(R.string.l10n_health_screen_history_synced_8339779d), tone = StrandTone.Positive)
                         Text(
-                            relativeAgo(live.lastSyncAt!!),
+                            relativeAgoShown(live.lastSyncAt!!),
                             style = NoopType.footnote,
                             color = Palette.textSecondary,
                         )

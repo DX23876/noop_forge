@@ -74,6 +74,14 @@ extension AICoachEngine {
     /// The names the app shows for the three scores, so the coach says what the screen says (`ScoreNaming`):
     /// WHOOP's English names by default, the app language's words when the wearer chose them.
     nonisolated static func scoreNamesNote() -> String {
+        let (charge, effort, rest) = scoreNames()
+        return "SCORE NAMES — in this app the three daily scores are called \"\(charge)\" "
+            + "(the charge figures below), \"\(effort)\" (effort) and "
+            + "\"\(rest)\" (rest). Use exactly these names when you talk to the user."
+    }
+
+    /// The three daily scores as this wearer reads them (Charge, Effort, Rest, or the names they chose).
+    nonisolated static func scoreNames() -> (charge: String, effort: String, rest: String) {
         #if !canImport(StrandDesign)
         // No StrandDesign here (Android, and the core package built on its own): the catalogue keys resolve through the core table, which already holds the
         // English names or, with the switch on, the names table (`CoreShadow.localizationFile`).
@@ -82,9 +90,7 @@ extension AICoachEngine {
         let (charge, effort, rest) = (DomainTheme.charge.productName, DomainTheme.effort.productName,
                                       DomainTheme.rest.productName)
         #endif
-        return "SCORE NAMES — in this app the three daily scores are called \"\(charge)\" "
-            + "(the charge figures below), \"\(effort)\" (effort) and "
-            + "\"\(rest)\" (rest). Use exactly these names when you talk to the user."
+        return (charge, effort, rest)
     }
 
     func buildContext(includeGoals: Bool = true) -> String {
@@ -185,10 +191,16 @@ extension AICoachEngine {
             lines.append(axisNote)
         }
         lines.append(Self.scoreNamesNote())
-        if let latest = days.last {
+        // The newest day that holds a measurement: a trailing row with only dashes (a day the strap was off) told the
+        // model nothing and hid the day it could talk about (photo round 2026-12-08).
+        let measured = days.last { $0.recovery != nil || $0.strain != nil || $0.avgHrv != nil || $0.restingHr != nil }
+        if let latest = measured ?? days.last {
             lines.append("Latest recorded day: " + dayLine(latest))
         }
         let last7 = Array(days.suffix(7))
+        if let newest = last7.last?.day, newest != StoreReader.localDayKey(Date()) {
+            lines.append("No data since \(newest): the averages below describe the days before that, not this week.")
+        }
         lines.append("7-day averages: charge \(avgInt(last7.compactMap { $0.recovery })), "
                      + "effort \(avgOne(last7.compactMap { $0.strain })), "
                      + "sleep \(avgSleepHours(last7))h, HRV \(avgInt(last7.compactMap { $0.avgHrv })) ms, "

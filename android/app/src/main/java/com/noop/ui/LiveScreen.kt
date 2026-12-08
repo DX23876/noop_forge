@@ -345,7 +345,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: () -> Unit = {}) {
             } else {
                 live.lastSyncAt?.let { at ->
                     Text(
-                        uiString(R.string.l10n_live_screen_history_synced_relativeago_at_0ece753a, relativeAgo(at)),
+                        uiString(R.string.l10n_live_screen_history_synced_relativeago_at_0ece753a, relativeAgoShown(at)),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
                         modifier = Modifier.fillMaxWidth(),
@@ -1454,6 +1454,23 @@ private fun batteryTint(pct: Double?): Color = when {
     pct <= 30 -> Palette.statusWarning
     else -> Palette.accent
 }
+
+/**
+ * [relativeAgo] in the app's language ("vor 20 Minuten"), as the iPhone's relative date reads; the app's language is
+ * `Locale.getDefault()` (`AppLanguage`). Falls back to the English words where ICU is missing (JVM unit tests).
+ */
+internal fun relativeAgoShown(epochSec: Long, nowSec: Long = System.currentTimeMillis() / 1000L): String = runCatching {
+    val d = (nowSec - epochSec).coerceAtLeast(0)
+    val f = android.icu.text.RelativeDateTimeFormatter.getInstance(java.util.Locale.getDefault())
+    val last = android.icu.text.RelativeDateTimeFormatter.Direction.LAST
+    when {
+        d < 60L -> f.format(android.icu.text.RelativeDateTimeFormatter.Direction.PLAIN,
+                            android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.NOW)
+        d < 3600L -> f.format((d / 60L).toDouble(), last, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.MINUTES)
+        d < 86_400L -> f.format((d / 3600L).toDouble(), last, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.HOURS)
+        else -> f.format((d / 86_400L).toDouble(), last, android.icu.text.RelativeDateTimeFormatter.RelativeUnit.DAYS)
+    }
+}.getOrElse { relativeAgo(epochSec, nowSec) }
 
 /**
  * Coarse relative-time label for the "History synced N ago" sync-status line. Pure + unit-tested

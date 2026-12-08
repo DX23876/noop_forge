@@ -826,7 +826,7 @@ internal fun journalAskFor(context: Context, entry: CoreJournal.Entry?): String 
 /** An intake's amount and minutes in one short line; null when it has neither. */
 internal fun journalIntakeFigures(context: Context, intake: CoreJournal.Intake, entry: CoreJournal.Entry?): String? {
     val parts = mutableListOf<String>()
-    intake.amount?.let { parts += JournalFormat.amount(it, entry?.unitName ?: intake.unit) }
+    intake.amount?.let { parts += JournalFormat.amount(it, entry?.unitName(it) ?: intake.unit) }
     intake.durationMinutes?.takeIf { it > 0 }?.let { parts += JournalFormat.minutes(context, it) }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
@@ -840,7 +840,7 @@ private fun journalRowDetail(row: CoreJournal.Row, entry: CoreJournal.Entry?, sh
     // The chips under a yes carry its amounts and times; the line does not say them a second time.
     if (showsIntakes) return null
     val parts = mutableListOf<String>()
-    if (row.amount != null && row.answer != false) parts += JournalFormat.amount(row.amount, entry?.unitName ?: row.unit)
+    if (row.amount != null && row.answer != false) parts += JournalFormat.amount(row.amount, entry?.unitName(row.amount) ?: row.unit)
     if (row.count > 1) parts += context.resources.getQuantityString(R.plurals.jb_times, row.count, row.count)
     if (row.minuteOfDay != null && row.answer != false) parts += JournalFormat.time(context, row.minuteOfDay)
     if (row.durationMinutes != null && row.answer != false) parts += JournalFormat.minutes(context, row.durationMinutes)
@@ -1214,7 +1214,7 @@ private fun WeekCard(state: JournalBookState, week: CoreJournal.Week) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.jb_week_filled, week.daysAnswered), style = NoopType.subhead, color = Palette.textPrimary)
                 val top = week.totals.take(3).map { t ->
-                    val amount = t.amount?.let { " (" + JournalFormat.amount(it, state.entries[t.behaviourId]?.unitName) + ")" } ?: ""
+                    val amount = t.amount?.let { " (" + JournalFormat.amount(it, state.entries[t.behaviourId]?.unitName(it)) + ")" } ?: ""
                     "${journalName(state, t.behaviourId)} ${t.days}×$amount"
                 }
                 if (top.isNotEmpty()) Text(top.joinToString(" · "), style = NoopType.subhead, color = Palette.textSecondary)

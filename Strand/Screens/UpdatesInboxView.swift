@@ -379,8 +379,9 @@ private struct AppMessageRow: View {
             }
         }
         .contentShape(Rectangle())
+        // No `.strandPressable()` here: its zero-distance drag, inside this sheet's ScrollView, kept the list from
+        // scrolling at all (photo round 2026-12-08), so the cards below the first screen were out of reach.
         .onTapGesture { onTap() }
-        .strandPressable()
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(message.isRead ? "\(message.shownTitle). \(message.shownBody)"
@@ -474,8 +475,9 @@ private struct UpdateRow: View {
             }
         }
         .contentShape(Rectangle())
+        // No `.strandPressable()` here: its zero-distance drag, inside this sheet's ScrollView, kept the list from
+        // scrolling at all (photo round 2026-12-08), so the cards below the first screen were out of reach.
         .onTapGesture { onTap() }
-        .strandPressable()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(item.read ? "\(UpdatesInboxText.shown(item.title)). \(UpdatesInboxText.shown(item.message))"

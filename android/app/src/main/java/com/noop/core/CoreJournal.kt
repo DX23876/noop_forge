@@ -22,7 +22,11 @@ object CoreJournal {
         val mergedInto: String? = null,
         /** The step its amount is compared in, written with its unit ("200 mg", "10 min"), from the core. */
         val effectStep: String? = null,
+        /** The unit for exactly one ("drink" beside "drinks"), from the core. */
+        val unitNameOne: String? = null,
     ) {
+        /** The unit word for [count]: the one form for exactly one. Twin of the Swift `Entry.unitName(count:)`. */
+        fun unitName(count: Double): String? = if (count == 1.0) unitNameOne ?: unitName else unitName
         val mostlySame get() = section == "mostlySame"
     }
     data class Row(
@@ -114,7 +118,7 @@ object CoreJournal {
         o.optJSONArray("steps").objects().map { Step(it.optInt("value"), it.optString("emoji"), it.optString("word")) },
         o.optBoolean("active"), o.optBoolean("archived"), o.optBoolean("coachPrivate"), o.optBoolean("autoMissingIsNo"),
         o.optJSONArray("autoSources").strings(), o.optBoolean("derived"), o.optInt("sortIndex"), o.text("mergedInto"),
-        o.text("effectStep"),
+        o.text("effectStep"), o.text("unitNameOne"),
     )
     private fun row(o: JSONObject) = Row(
         o.optString("id"), o.optString("state"), o.flag("answer"), o.number("amount"), o.text("unit"), o.int("minuteOfDay"),

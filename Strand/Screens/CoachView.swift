@@ -1580,7 +1580,10 @@ struct CoachView: View {
     /// The starter prompts. WRAPPED, not a horizontal scroller: on a first run the scroller hid half the
     /// suggestions off the right edge, which is exactly when the user most needs to see all of them.
     private var suggestionChips: some View {
-        chipCloud(suggestions)
+        // Never offer what this chat already asked: the chip for the question just answered stood under its own
+        // answer (photo round 2026-12-08).
+        let asked = Set(coach.messages.filter { $0.role == .user }.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) })
+        return chipCloud(suggestions.filter { !asked.contains($0) })
     }
 
     /// One chip row-set shared by the starter prompts and the post-card follow-ups.

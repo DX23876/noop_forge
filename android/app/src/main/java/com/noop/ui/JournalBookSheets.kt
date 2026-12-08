@@ -540,7 +540,7 @@ private fun AmountBlock(entry: CoreJournal.Entry?, tint: Color, amount: String, 
                             inner()
                         }
                     })
-                entry?.unitName?.let {
+                entry?.unitName(value ?: 0.0)?.let {
                     Spacer(Modifier.width(6.dp))
                     Text(it, style = NoopType.headline, color = Palette.textSecondary)
                 }
@@ -560,7 +560,7 @@ private fun AmountBlock(entry: CoreJournal.Entry?, tint: Color, amount: String, 
                         if (preset.name.isNotEmpty()) {
                             Text(preset.name, style = NoopType.subhead, fontWeight = FontWeight.SemiBold, color = Palette.textPrimary)
                         }
-                        Text(JournalFormat.amount(preset.amount, entry?.unitName),
+                        Text(JournalFormat.amount(preset.amount, entry?.unitName(preset.amount)),
                             style = if (preset.name.isEmpty()) NoopType.subhead else NoopType.footnote,
                             fontWeight = if (preset.name.isEmpty()) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (preset.name.isEmpty()) Palette.textPrimary else Palette.textSecondary)

@@ -57,6 +57,11 @@ public enum JournalBook {
         public var mergedInto: String? = nil
         /// The step its amount is compared in, written with its unit ("200 mg", "10 min"), for the effect lines.
         public var effectStep: String? = nil
+        /// The unit for exactly one ("drink" beside `unitName`'s "drinks"), so "1 drink" reads right on both phones.
+        public var unitNameOne: String? = nil
+
+        /// The unit word for `count`: the one form for exactly one, `unitName` otherwise.
+        public func unitName(count: Double) -> String? { count == 1 ? (unitNameOne ?? unitName) : unitName }
     }
 
     /// The catalogue plus the wearer's own behaviours. `recentlyAnswered` turns a catalogue behaviour on when the
@@ -114,6 +119,11 @@ public enum JournalBook {
         for i in out.indices where out[i].captures.contains("amount") || out[i].captures.contains("duration") {
             let unit = out[i].unit ?? (out[i].captures.contains("duration") ? JournalUnit.minutes.rawValue : nil)
             out[i].effectStep = JournalInsights.stepText(out[i].id, unit: unit, languageTag: languageTag)
+        }
+        for i in out.indices {
+            if let unit = out[i].unit.flatMap(JournalUnit.init(rawValue:)) {
+                out[i].unitNameOne = JournalBehaviourNames.unitName(unit, count: 1, languageTag: languageTag)
+            }
         }
         rememberHabits(out)
         return out

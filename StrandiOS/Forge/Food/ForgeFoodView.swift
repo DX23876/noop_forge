@@ -70,6 +70,16 @@ struct ForgeFoodView: View {
                     ForgeLargeHeader(title: "Nutrition", subtitle: "", onProfile: onProfile) {
                         ForgeCoachButton(page: .nutrition, day: model.day)
                         ForgeSearchButton()
+                        // The page's own settings in the header, as on Training: Food data was reachable only from the
+                        // bottom of the day or from the add sheet (photo round 2026-12-08).
+                        Button(action: openSettings) {
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.system(.body, weight: .semibold)).foregroundStyle(ForgeColor.text)
+                                .frame(width: 36, height: 36).forgeGlassCapsule()
+                                .frame(width: 44, height: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Food data"))
                     }
                     .padding(.horizontal, -16)
                     // Once the page scrolls, the status bar gets the tabs' backdrop; at rest the picture keeps the

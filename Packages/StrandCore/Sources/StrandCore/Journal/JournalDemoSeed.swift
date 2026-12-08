@@ -110,7 +110,7 @@ public enum JournalDemoSeed {
             if rng.next() < 0.93 {
                 add("caffeine", yes: true, ts: at(7.5 + rng.next() * 1.5), amount: [80, 120, 160][Int(rng.next() * 3)],
                     unit: .mg)
-                if rng.next() < logistic(-1.1 - 1.2 * nightAfter) {
+                if rng.next() < logistic(-1.1 - 2.0 * nightAfter) {
                     add("caffeine", yes: true, ts: at(15.5 + rng.next() * 2), amount: [80, 120][Int(rng.next() * 2)],
                         unit: .mg)
                 }

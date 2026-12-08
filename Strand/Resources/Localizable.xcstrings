@@ -4281,6 +4281,70 @@
         }
       }
     },
+    "No completed sets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No completed sets"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Sätze abgeschlossen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna serie completada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série terminée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna serie completata"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak ukończonych serii"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma série concluída"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет выполненных подходов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有完成的组"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有完成的組"
+          }
+        }
+      }
+    },
     "Only when asked" : {
       "localizations" : {
         "de" : {
@@ -59164,7 +59228,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Im neuen Design schreibt der Coach auch von sich aus kurze Notizen: eine nach einem Training und einen Abendrückblick. Jede sendet die gleiche Art kurzer Zusammenfassung, höchstens drei Coach-Notizen am Tag, nie zwischen 22:00 und 07:00 und nur mit eingeschalteter Datenfreigabe. Sie nutzen das günstigere Modell für Kartenauswertungen oder das günstigere Modell Ihres Anbieters. Jede Art lässt sich direkt an der Notiz abschalten."
+            "value" : "Im neuen Design schreibt der Coach auch von sich aus kurze Notizen: eine nach einem Training und einen Abendrückblick. Jede sendet die gleiche Art kurzer Zusammenfassung, höchstens drei Coach-Notizen am Tag, nie zwischen 22:00 und 07:00 und nur mit eingeschalteter Datenfreigabe. Sie nutzen das günstigere Modell für Kartenauswertungen oder das günstigere Modell deines Anbieters. Jede Art lässt sich direkt an der Notiz abschalten."
           }
         },
         "es" : {
@@ -102653,7 +102717,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld Noch mehr Tragenächte und wir können Ihr Fitnessalter zeigen."
+            "value" : "Noch %lld Nächte mit Strap, dann zeigen wir dein Fitnessalter."
           }
         },
         "en" : {
@@ -102717,7 +102781,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld weitere Tragenächte sowie unten Ihr Alter und Geschlecht, und wir können Ihr Fitnessalter anzeigen."
+            "value" : "Noch %lld Nächte mit Strap und unten dein Alter und Geschlecht, dann zeigen wir dein Fitnessalter."
           }
         },
         "en" : {
@@ -118599,7 +118663,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch eine Nacht lang getragen und wir können Ihr Fitnessalter zeigen."
+            "value" : "Noch eine Nacht mit Strap, dann zeigen wir dein Fitnessalter."
           }
         },
         "en" : {
@@ -118663,7 +118727,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tragen Sie es noch eine Nacht lang und geben Sie unten Ihr Alter und Geschlecht ein. Dann können wir Ihr Fitnessalter anzeigen."
+            "value" : "Trag den Strap noch eine Nacht und gib unten dein Alter und Geschlecht ein. Dann zeigen wir dein Fitnessalter."
           }
         },
         "en" : {
@@ -131976,7 +132040,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein geschütztes Training mit nur einem Fingertipp: Der Strap misst Ihre Herzfrequenz im Vergleich zu einem Bereich, der auf deine heutige Recovery abgestimmt ist, und summt immer nur, um den Kurs zu korrigieren. Stille bedeutet, dass Sie auf dem richtigen Weg sind."
+            "value" : "Ein geführtes Training mit einem Fingertipp: Der Strap vergleicht deinen Puls mit einem Bereich, der zu deiner heutigen Recovery passt, und vibriert nur, wenn du nachsteuern solltest. Stille heißt, du liegst richtig."
           }
         },
         "en" : {
@@ -139598,7 +139662,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "über Ihrem üblichen"
+            "value" : "über deinem üblichen"
           }
         },
         "en" : {
@@ -146061,7 +146125,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geben Sie unten Ihr Alter und Geschlecht ein und wir können Ihr Fitnessalter anzeigen."
+            "value" : "Gib unten dein Alter und Geschlecht ein, dann zeigen wir dein Fitnessalter."
           }
         },
         "en" : {
@@ -158821,7 +158885,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordnen Sie die Abschnitte „Heute“ an"
+            "value" : "Abschnitte auf „Heute“ ordnen"
           }
         },
         "en" : {
@@ -159008,7 +159072,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fragen Sie"
+            "value" : "Fragen"
           }
         },
         "en" : {
@@ -172403,7 +172467,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vor jeder Antwort überprüft NOOP Ihre Frage und die unten angegebene Datenschutzstufe auf diesem Gerät. Es wählt nur die relevante lokale Zusammenfassung, das zulässige Tool-Ergebnis oder die genehmigte Text-Speicher-Übereinstimmung aus – zum Beispiel einen aktuellen Erholungstrend für eine Erholungsfrage."
+            "value" : "Vor jeder Antwort prüft NOOP auf diesem Gerät deine Frage und die unten gewählte Datenschutzstufe. Es wählt nur die passende Zusammenfassung, das erlaubte Werkzeugergebnis oder den freigegebenen gemerkten Text aus, zum Beispiel deinen Recovery-Verlauf bei einer Frage zur Erholung."
           }
         },
         "en" : {
@@ -196092,7 +196156,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überprüfen Sie den Kontostand von OpenRouter"
+            "value" : "OpenRouter-Guthaben prüfen"
           }
         },
         "en" : {
@@ -197489,7 +197553,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählen Sie einen Laborbericht im PDF-Format oder ein Foto aus, um ihn vor Ort zu überprüfen"
+            "value" : "Laborbericht als PDF oder Foto wählen und hier prüfen"
           }
         },
         "en" : {
@@ -197553,7 +197617,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählen Sie eine zu importierende Marker-CSV-Datei aus"
+            "value" : "Marker-CSV zum Importieren wählen"
           }
         },
         "en" : {
@@ -198217,7 +198281,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählen Sie CSV…"
+            "value" : "CSV wählen…"
           }
         },
         "en" : {
@@ -204152,7 +204216,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coach spricht nur mit der von dir festgelegten Server-URL. Richte ihn auf ein lokales Modell (Ollama, LM Studio, llama.cpp), damit alles auf deinem eigenen Rechner bleibt. Die Datenfreigabe ist eine separate, standardmäßig deaktivierte Entscheidung, die du nach dem Verbinden unter Datenschutz & Daten triffst."
+            "value" : "Coach spricht nur mit der von dir festgelegten Server-URL. Richte ihn auf ein lokales Modell (Ollama, LM Studio, llama.cpp), damit alles auf deinem eigenen Rechner bleibt. Die Datenfreigabe ist eine separate, standardmäßig deaktivierte Entscheidung, die du nach dem Verbinden unter Daten und Datenschutz triffst."
           }
         },
         "en" : {
@@ -205390,7 +205454,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partnerschaftlich — entscheidet mit dir, bleibt menschlich"
+            "value" : "Partnerschaftlich: entscheidet mit dir, bleibt menschlich"
           }
         },
         "en" : {
@@ -212773,7 +212837,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setzen Sie die Indizierung fort"
+            "value" : "Indizierung fortsetzen"
           }
         },
         "en" : {
@@ -216443,7 +216507,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird auf dem Gerät anhand der Rückmeldungen Ihres Anbieters gezählt. Da nicht jedes Anfrageformat die Nutzung meldet, kann es sein, dass hier eine Unterzählung statt eine Überzählung vorliegt."
+            "value" : "Wird auf dem Gerät anhand der Rückmeldungen deines Anbieters gezählt. Nicht jedes Anfrageformat meldet die Nutzung, deshalb kann hier eher zu wenig als zu viel stehen."
           }
         },
         "en" : {
@@ -222814,7 +222878,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Datenzugriff ist aus, deshalb bleiben die Antworten allgemein. Aktiviere ihn unter Einstellungen → Datenschutz & Daten, um Antworten auf Basis deiner echten Werte zu bekommen."
+            "value" : "Der Datenzugriff ist aus, deshalb bleiben die Antworten allgemein. Aktiviere ihn unter Einstellungen → Daten und Datenschutz, um Antworten auf Basis deiner echten Werte zu bekommen."
           }
         },
         "en" : {
@@ -223245,7 +223309,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datenfreigabe ist gerade AUS, deshalb bleiben die Antworten allgemein. Aktiviere „Coach darf meine Daten nutzen“ unter Einstellungen → Datenschutz & Daten, damit er anhand deiner echten Werte antwortet — mit deinem eigenen Schlüssel, und nur wenn du fragst."
+            "value" : "Die Datenfreigabe ist gerade AUS, deshalb bleiben die Antworten allgemein. Aktiviere „Coach darf meine Daten nutzen“ unter Einstellungen → Daten und Datenschutz, damit er anhand deiner echten Werte antwortet — mit deinem eigenen Schlüssel, und nur wenn du fragst."
           }
         },
         "en" : {
@@ -228804,7 +228868,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Löschen Sie dieses benutzerdefinierte Element"
+            "value" : "Dieses eigene Element löschen"
           }
         },
         "en" : {
@@ -229661,7 +229725,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Löscht Ihren Schlüssel %@ aus dem Schlüsselbund. Sie müssen es erneut einfügen, um die Verbindung wiederherzustellen."
+            "value" : "Löscht deinen Schlüssel für %@ aus dem Schlüsselbund. Um wieder zu verbinden, musst du ihn neu einfügen."
           }
         },
         "en" : {
@@ -240158,7 +240222,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "z.B. 2,0–5,0 (der eigene Bereich Ihres Berichts)"
+            "value" : "z. B. 2,0 bis 5,0 (der Bereich aus deinem Bericht)"
           }
         },
         "en" : {
@@ -243637,7 +243701,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entlasten Sie deinen Strap, wenn die Batterie fast leer ist. Der Strap speichert die Bankdaten selbstständig, sodass nichts verloren geht – NOOP kommuniziert nur seltener mit ihm, damit es lange hält, bis Sie es aufladen können."
+            "value" : "Schont deinen Strap, wenn der Akku fast leer ist. Der Strap speichert seine Daten selbst, es geht nichts verloren. NOOP spricht nur seltener mit ihm, damit er durchhält, bis du ihn laden kannst."
           }
         },
         "en" : {
@@ -259415,7 +259479,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expert"
+            "value" : "Experte"
           }
         },
         "en" : {
@@ -265342,7 +265406,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beenden Sie die Auswahl"
+            "value" : "Auswahl beenden"
           }
         },
         "en" : {
@@ -280880,7 +280944,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haben Sie ein Labor-PDF oder ein Foto? NOOP kann lokal erkennbare Werte finden und sie dann zur Genehmigung anzeigen. Der Bericht wird weder interpretiert noch hochgeladen."
+            "value" : "Hast du ein Labor-PDF oder ein Foto? NOOP findet erkennbare Werte auf dem Gerät und zeigt sie dir zur Bestätigung. Der Bericht wird weder gedeutet noch hochgeladen."
           }
         },
         "en" : {
@@ -286660,7 +286724,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verstecken Sie, wie das funktioniert"
+            "value" : "So funktioniert es ausblenden"
           }
         },
         "en" : {
@@ -289944,7 +290008,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie eine Band: Künstlername, Uhr Start-Ende und Dauer."
+            "value" : "Zeig auf einen Abschnitt: Name, Start und Ende sowie Dauer."
           }
         },
         "en" : {
@@ -290009,7 +290073,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie eine Zelle: Ring + Datum, Punktzahl und Recovery-State-Tooltip."
+            "value" : "Zeig auf eine Zelle: Ring mit Datum, Wert und Recovery-Hinweis."
           }
         },
         "en" : {
@@ -290074,7 +290138,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie ein Messgerät für eine Dehnung + Load-Word-Tooltip."
+            "value" : "Zeig auf eine Anzeige: Strain und Belastungswort."
           }
         },
         "en" : {
@@ -290139,7 +290203,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie einen Ring für eine Wiederherstellung + State-Wort-Tooltip."
+            "value" : "Zeig auf einen Ring: Recovery und Zustandswort."
           }
         },
         "en" : {
@@ -290204,7 +290268,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie eine beliebige Funklinie, um das genaue Sample unter dem Cursor zu lesen."
+            "value" : "Zeig auf eine Linie, um den genauen Messpunkt unter dem Zeiger zu lesen."
           }
         },
         "en" : {
@@ -290327,7 +290391,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie die Karten, um den Aufzug zu sehen."
+            "value" : "Zeig auf die Karten, um sie anzuheben."
           }
         },
         "en" : {
@@ -290392,7 +290456,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewegen Sie die Linie: Fadenkreuz + Punkt + Datum / Wert Tooltip."
+            "value" : "Zeig auf die Linie: Fadenkreuz, Punkt, Datum und Wert."
           }
         },
         "en" : {
@@ -293048,7 +293112,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie NOOP eine Nacht in hell / tief / REM aufteilt. Das V2-Rezept ist die Standardeinstellung; Schalten Sie es aus, um auf das ältere V1-Staging zurückzugreifen."
+            "value" : "Wie NOOP eine Nacht in leicht, tief und REM aufteilt. V2 ist der Standard. Schalte es aus, um zum älteren V1 zurückzukehren."
           }
         },
         "en" : {
@@ -295696,7 +295760,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So öffnen Sie Coach ab heute – wählen Sie eine beliebige Kombination."
+            "value" : "So öffnest du den Coach auf „Heute“. Wähle eine beliebige Kombination."
           }
         },
         "en" : {
@@ -296179,7 +296243,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie entwickelt sich meine Charge?"
+            "value" : "Wie entwickelt sich meine Recovery?"
           }
         },
         "es" : {
@@ -301600,7 +301664,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importieren Sie den gesamten Apple Health-Verlauf"
+            "value" : "Gesamten Apple-Health-Verlauf importieren"
           }
         },
         "en" : {
@@ -301664,7 +301728,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importieren Sie den gesamten Apple Health-Verlauf einmal, um ältere Werte für Coach verfügbar zu machen. Spätere Synchronisierungen aktualisieren nur die letzten Änderungen. Fehlt Ihnen eine Kennzahl wie das Gewicht? Tippen Sie auf Berechtigungen aktualisieren, um Datentypen zu gewähren, die in einem späteren Update hinzugefügt wurden. Um die Verbindung vollständig zu trennen, verwenden Sie Einstellungen › Gesundheit › Datenzugriff und Geräte › NOOP."
+            "value" : "Importiere den gesamten Apple-Health-Verlauf einmal, damit ältere Werte für den Coach bereitstehen. Spätere Abgleiche holen nur die letzten Änderungen. Fehlt dir ein Wert wie das Gewicht? Tippe auf Berechtigungen aktualisieren, um Datentypen freizugeben, die mit einem späteren Update dazukamen. Ganz trennen kannst du unter Einstellungen › Health › Datenzugriff und Geräte › NOOP."
           }
         },
         "en" : {
@@ -306693,7 +306757,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indoor-Zyklus"
+            "value" : "Indoor-Radfahren"
           }
         },
         "es" : {
@@ -309767,7 +309831,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es ist ein Notizbuch, kein Labor. NOOP kann Ihnen dabei helfen, erkannten Text zu überprüfen, Ihre Lesungen werden jedoch nicht getestet oder beurteilt. Kein medizinischer Rat."
+            "value" : "Es ist ein Notizbuch, kein Labor. NOOP hilft dir, erkannten Text zu prüfen, testet oder bewertet deine Werte aber nicht. Kein medizinischer Rat."
           }
         },
         "en" : {
@@ -314430,7 +314494,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lab Book ist ein privates Notizbuch, keine medizinische Dienstleistung. NOOP speichert und richtet die von Ihnen bestätigten Nummern aus. Es kann Text lokal zur Überprüfung erkennen, führt jedoch keine Tests, Diagnosen oder Ratschläge durch. Ihre Unterlagen verlassen niemals %@; Es gibt weder ein Konto noch eine Cloud, daher ist es nicht „HIPAA-abgedeckt“. Verlassen Sie sich bei der Interpretation der Ergebnisse stets auf Ihren Arzt oder Apotheker."
+            "value" : "Das Laborbuch ist ein privates Notizbuch, kein medizinischer Dienst. NOOP speichert und ordnet die Werte, die du bestätigst. Es kann Text auf dem Gerät erkennen, macht aber keine Tests, Diagnosen oder Empfehlungen. Deine Unterlagen verlassen %@ nie. Es gibt weder Konto noch Cloud, deshalb fällt es nicht unter HIPAA. Für die Deutung deiner Werte frag immer deine Ärztin, deinen Arzt oder die Apotheke."
           }
         },
         "en" : {
@@ -320828,7 +320892,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lernen Sie Ihre Wachzeit aus Ihrem Schlaf. Bis genug vorhanden ist, wird Ihre festgelegte Zeit (%@) verwendet."
+            "value" : "Lernt deine Aufwachzeit aus deinem Schlaf. Bis genug da ist, gilt deine eingestellte Zeit (%@)."
           }
         },
         "en" : {
@@ -322766,7 +322830,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lässt die Coach-Kachel „Heute“ sanft pulsieren, sodass das Einzige, was zurückspricht, einen Puls hat. Schalten Sie es aus, um es vollkommen ruhig zu halten."
+            "value" : "Lässt die Coach-Kachel auf „Heute“ sanft pulsieren, damit das Einzige, das antwortet, auch einen Puls hat. Schalte es aus, damit sie ganz ruhig bleibt."
           }
         },
         "en" : {
@@ -329955,7 +330019,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protokollieren Sie es"
+            "value" : "Eintragen"
           }
         },
         "en" : {
@@ -363503,7 +363567,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protokollieren Sie etwas für dieses Ziel"
+            "value" : "Etwas für dieses Ziel eintragen"
           }
         },
         "en" : {
@@ -363567,7 +363631,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Protokollieren Sie, was Sie für dieses Ziel getan haben"
+            "value" : "Eintragen, was du für dieses Ziel getan hast"
           }
         },
         "en" : {
@@ -380784,7 +380848,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehr → Mit AI Coach können Sie die gesamte Funktion deaktivieren. Seine Schaltflächen, Heute-Einträge und Check-ins verschwinden, während Ihre Chats und Gesundheitsdaten auf dem Gerät gespeichert bleiben, sofern Sie sie nicht selbst entfernen."
+            "value" : "Unter Mehr → KI-Coach kannst du die ganze Funktion abschalten. Seine Knöpfe, Einträge auf „Heute“ und Check-ins verschwinden, deine Chats und Gesundheitsdaten bleiben auf dem Gerät, bis du sie selbst löschst."
           }
         },
         "en" : {
@@ -386314,7 +386378,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benennen Sie die zusammengeführte Sitzung"
+            "value" : "Zusammengeführte Einheit benennen"
           }
         },
         "en" : {
@@ -400951,7 +401015,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wurden keine erkennbaren Messwerte gefunden. Sie können sie stattdessen manuell hinzufügen."
+            "value" : "Keine erkennbaren Messwerte gefunden. Du kannst sie stattdessen von Hand eintragen."
           }
         },
         "en" : {
@@ -404041,7 +404105,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine verwendbaren Zeilen gefunden. Überprüfen Sie, ob die Datei Datums-, Markierungs- und Wertspalten enthält."
+            "value" : "Keine verwendbaren Zeilen gefunden. Prüfe, ob die Datei Spalten für Datum, Marker und Wert hat."
           }
         },
         "en" : {
@@ -405474,7 +405538,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nomic findet verwandten lokalen Text, ohne ihn hochzuladen. Gesundheitsmessungen verwenden immer noch genaue lokale Abfragen."
+            "value" : "Die Suche findet verwandten Text auf diesem Gerät, ohne ihn hochzuladen. Gesundheitswerte werden weiter genau abgefragt."
           }
         },
         "en" : {
@@ -406534,7 +406598,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP konnte keine zusammenhängende Kopie seiner Datenbank anlegen (%@). Eine Sicherung braucht ungefähr so viel freien Speicher wie Ihre Daten. Schaffen Sie etwas Platz und versuchen Sie es erneut. Es wurde nichts geschrieben."
+            "value" : "NOOP konnte keine vollständige Kopie seiner Datenbank anlegen (%@). Eine Sicherung braucht etwa so viel freien Speicher wie deine Daten. Schaffe etwas Platz und versuche es noch einmal. Es wurde nichts geschrieben."
           }
         },
         "es" : {
@@ -407509,7 +407573,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP schätzt Ihre Schritte anhand der Bewegung Ihres WHOOP, kalibriert auf die Schrittzahl Ihres Telefons. Es handelt sich um eine Schätzung, nicht um einen Schrittzähler – ein WHOOP 5.0 / MG streamt Bewegungen (keine Schrittzahl) nur mit aktivierten Deep Data."
+            "value" : "NOOP schätzt deine Schritte aus der Bewegung deines WHOOP, abgeglichen mit der Schrittzahl deines Telefons. Das ist eine Schätzung und kein Schrittzähler. Ein WHOOP 5.0 oder MG sendet Bewegung (keine Schrittzahl) nur mit eingeschalteten Deep Data."
           }
         },
         "en" : {
@@ -407690,7 +407754,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP interpretiert Ihre Frage zunächst lokal. Sein lokaler Datenplaner prüft, welche Kategorien Sie zugelassen haben, und bereitet nur den relevanten kompakten Kontext vor – zum Beispiel Erholung, Training, ein Tagebuchmuster oder ein Langzeitaggregat. Der Anbieter erhält niemals direkten Zugriff auf Ihre Datenbank."
+            "value" : "NOOP liest deine Frage zuerst auf dem Gerät. Es prüft, welche Bereiche du freigegeben hast, und stellt nur den passenden kurzen Kontext zusammen, zum Beispiel Erholung, Training, ein Tagebuchmuster oder einen Langzeitwert. Der Anbieter bekommt nie direkten Zugriff auf deine Datenbank."
           }
         },
         "en" : {
@@ -422890,7 +422954,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardmäßig deaktiviert. Aktivieren Sie diese Option, nachdem Sie sich für die Nutzung eines Anbieters entschieden haben. Chats und lokale Daten bleiben gespeichert."
+            "value" : "Standardmäßig aus. Schalte es ein, wenn du dich für einen Anbieter entschieden hast. Chats und lokale Daten bleiben gespeichert."
           }
         },
         "en" : {
@@ -424975,7 +425039,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf dem iPhone kann Nomic auch verwandten Text in Ihren genehmigten Erinnerungen, Ihren eigenen Chat-Nachrichten und Tagebuchnotizen finden. Diese semantische Suche läuft vollständig auf dem iPhone. Es werden keine rohen Sensorströme oder numerischen Zustandsverläufe eingebettet und es wird auf die Schlüsselwortsuche zurückgegriffen, wenn das lokale Modell nicht bereit ist."
+            "value" : "Auf dem iPhone findet die Suche auch verwandten Text in deinen freigegebenen Erinnerungen, deinen eigenen Chatnachrichten und Tagebuchnotizen. Diese Suche läuft ganz auf dem iPhone. Rohe Sensordaten und Zahlenverläufe werden nicht eingebettet, und solange das Modell nicht bereit ist, wird nach Stichworten gesucht."
           }
         },
         "en" : {
@@ -430876,7 +430940,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen Sie NOOP für Ihre Bereitschaft und den heutigen Plan."
+            "value" : "Öffne NOOP für deine Bereitschaft und den heutigen Plan."
           }
         },
         "en" : {
@@ -431355,7 +431419,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen Sie Einstellungen"
+            "value" : "Einstellungen öffnen"
           }
         },
         "en" : {
@@ -431547,7 +431611,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen Sie Schlaf"
+            "value" : "Schlaf öffnen"
           }
         },
         "en" : {
@@ -434812,7 +434876,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional. Fügen Sie ein Foto und einen Namen für die Kopfzeile von „Heute“ hinzu. Nur am %@ gespeichert. NOOP ist offline und wird daher nie hochgeladen."
+            "value" : "Optional. Füge ein Foto und einen Namen für den Kopf von „Heute“ hinzu. Nur auf %@ gespeichert. NOOP ist offline, es wird nie hochgeladen."
           }
         },
         "en" : {
@@ -451432,7 +451496,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datenschutz & Daten"
+            "value" : "Daten und Datenschutz"
           }
         },
         "en" : {
@@ -475097,7 +475161,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benennen Sie ein Element um, gruppieren Sie es neu oder entfernen Sie es, um Ihre Liste aufzuräumen. Durch das Umbenennen bleibt die ursprüngliche Frage im Hintergrund, sodass weiterhin ein WHOOP-Import ansteht. Benutzerdefinierte Elemente werden gelöscht; Eingebaute sind ausgeblendet und können unten wiederhergestellt werden."
+            "value" : "Benenne ein Element um, ordne es neu ein oder entferne es, um deine Liste aufzuräumen. Beim Umbenennen bleibt die ursprüngliche Frage im Hintergrund, damit ein WHOOP-Import weiter zugeordnet wird. Eigene Elemente werden gelöscht, eingebaute nur ausgeblendet und lassen sich unten zurückholen."
           }
         },
         "en" : {
@@ -482978,7 +483042,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überprüfen Sie PDF oder Foto…"
+            "value" : "PDF oder Foto prüfen…"
           }
         },
         "en" : {
@@ -483042,7 +483106,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Überprüfen Sie die Berichtsergebnisse"
+            "value" : "Werte aus dem Bericht prüfen"
           }
         },
         "en" : {
@@ -487867,7 +487931,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modellprüfung durchführen"
+            "value" : "Modell prüfen"
           }
         },
         "en" : {
@@ -490778,7 +490842,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld überprüfte Messwerte wurden in Ihrem Laborbuch gespeichert."
+            "value" : "%lld geprüfte Messwerte im Laborbuch gespeichert."
           }
         },
         "en" : {
@@ -495687,7 +495751,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wählen Sie Sitzungen zum Zusammenführen oder Löschen aus"
+            "value" : "Einheiten zum Zusammenführen oder Löschen wählen"
           }
         },
         "en" : {
@@ -503000,7 +503064,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Legt Persona, Stimme, Emoji, proaktive Nachrichten und Antwortlänge zusammen fest – passen Sie sie anschließend unten an."
+            "value" : "Legt Persona, Stimme, Emoji, proaktive Nachrichten und Antwortlänge zusammen fest. Danach kannst du alles unten anpassen."
           }
         },
         "en" : {
@@ -506433,7 +506497,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigen Sie, wie das funktioniert"
+            "value" : "So funktioniert es"
           }
         },
         "en" : {
@@ -530642,7 +530706,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen Sie den Import"
+            "value" : "Import stoppen"
           }
         },
         "en" : {
@@ -530706,7 +530770,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppen Sie die Indizierung"
+            "value" : "Indizierung stoppen"
           }
         },
         "en" : {
@@ -531440,7 +531504,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppt die Nutzung dieses Anbieters. Ihr gespeicherter Schlüssel bleibt erhalten."
+            "value" : "Beendet die Nutzung dieses Anbieters. Dein gespeicherter Schlüssel bleibt erhalten."
           }
         },
         "en" : {
@@ -540154,7 +540218,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unterdrücken Sie automatische Anstupser über Nacht (22:00–07:00 Uhr)."
+            "value" : "Keine automatischen Hinweise in der Nacht (22:00 bis 07:00 Uhr)."
           }
         },
         "en" : {
@@ -549573,7 +549637,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Messlatte sind die Arbeitssätze dieser Woche für diesen Muskel. Das schattierte Band dahinter ist das, was SIE normalerweise tun – die mittlere Hälfte Ihrer letzten acht Trainingswochen.\n\nEs ist kein Ziel. NOOP hat keine Möglichkeit, Ihr richtiges wöchentliches Volumen zu ermitteln, und eine Zahl aus einem Lehrbuch, die als Ihr Ziel dargestellt wird, wäre eine Schätzung, wenn Sie eine Uniform tragen. Was es Ihnen sagen kann, ist, wenn eine Woche für Sie ungewöhnlich ist, und das zeigt die Band.\n\nWochen ohne Training werden ausgelassen, damit ein Urlaub das Band nicht belastet und die Rückkehr dann übertrieben aussieht."
+            "value" : "Der Balken zeigt die Arbeitssätze dieser Woche für diesen Muskel. Das schattierte Band dahinter ist das, was du sonst machst: die mittlere Hälfte deiner letzten acht Trainingswochen.\n\nEs ist kein Ziel. NOOP kann dein richtiges Wochenvolumen nicht kennen, und eine Zahl aus dem Lehrbuch als dein Ziel wäre nur geraten. Es kann dir aber sagen, wenn eine Woche für dich ungewöhnlich ist, und das zeigt das Band.\n\nWochen ohne Training fallen heraus, damit ein Urlaub das Band nicht drückt und die Rückkehr danach übertrieben wirkt."
           }
         },
         "es" : {
@@ -550548,7 +550612,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Trainer hat noch nichts über Sie gespeichert. Es fügt eine Tatsache hinzu, wenn Sie ihm etwas Dauerhaftes erzählen – eine Verletzung, eine Einschränkung, wie Sie gerne trainieren – und „Vergangene Chats zusammenfassen“ weiter unten fasst auch ältere Gespräche in Fakten zusammen."
+            "value" : "Der Coach hat sich noch nichts über dich gemerkt. Er merkt sich etwas, wenn du ihm etwas Bleibendes erzählst, etwa eine Verletzung, eine Einschränkung oder wie du gern trainierst. „Vergangene Chats zusammenfassen“ weiter unten macht auch aus älteren Gesprächen Fakten."
           }
         },
         "en" : {
@@ -550862,7 +550926,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Coach meldet sich nur bei einem echten Meilenstein oder einer Serie verpasster Einheiten — nie zum Plaudern. Jede Nachricht nutzt deinen Anbieter (und deine Tokens)."
+            "value" : "Der Coach meldet sich nur bei einem echten Meilenstein oder mehreren verpassten Einheiten in Folge, nie zum Plaudern. Jede Nachricht nutzt deinen Anbieter und deine Tokens."
           }
         },
         "en" : {
@@ -551621,7 +551685,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Fenster Tiefschlaf HRV benötigt eine Nacht mit Tiefschlaf, um Recovery zu erreichen. Wechseln Sie in den Einstellungen zu „Ganze Nacht“ oder warten Sie auf eine Nacht mit tieferem Schlaf."
+            "value" : "Das Fenster Tiefschlaf-HRV braucht eine Nacht mit Tiefschlaf, um die Recovery zu berechnen. Wechsle in den Einstellungen zu „Ganze Nacht“ oder warte auf eine Nacht mit mehr Tiefschlaf."
           }
         },
         "en" : {
@@ -559587,7 +559651,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dabei handelt es sich um lokale Textübereinstimmungen aus dem PDF, nicht um medizinische Interpretationen. Vergleichen Sie jeden Wert mit Ihrem Bericht und deaktivieren Sie alles, was Sie nicht behalten möchten."
+            "value" : "Das sind Textfunde aus dem PDF, keine medizinische Deutung. Vergleiche jeden Wert mit deinem Bericht und wähle ab, was du nicht behalten willst."
           }
         },
         "en" : {
@@ -560204,7 +560268,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Sitzungen haben noch kein Sportlabel. Wählen Sie eine für die zusammengeführte Sitzung aus."
+            "value" : "Diese Einheiten haben noch keine Sportart. Wähle eine für die zusammengeführte Einheit."
           }
         },
         "en" : {
@@ -563772,7 +563836,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist die einzige Funktion, die Daten von %@ sendet — und nur, wenn du sie aktivierst. Eine Zusammenfassung deiner Werte an %@ mit deinem eigenen Schlüssel zu senden, ist eine separate, standardmäßig deaktivierte Entscheidung unter Datenschutz & Daten, sobald du verbunden bist."
+            "value" : "Das ist die einzige Funktion, die Daten von %@ sendet — und nur, wenn du sie aktivierst. Eine Zusammenfassung deiner Werte an %@ mit deinem eigenen Schlüssel zu senden, ist eine separate, standardmäßig deaktivierte Entscheidung unter Daten und Datenschutz, sobald du verbunden bist."
           }
         },
         "en" : {
@@ -566671,7 +566735,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Strap sendet SpO₂ nicht über Bluetooth. Importieren Sie einen WHOOP-Export oder Health Connect, um ihn anzuzeigen."
+            "value" : "Dieser Strap sendet SpO₂ nicht über Bluetooth. Importiere einen WHOOP-Export oder Health Connect, um es anzuzeigen."
           }
         },
         "en" : {
@@ -566793,7 +566857,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Strap sendet keinen rohen Atemstrom aus. Ihre geschätzte Atemfrequenz wird auf dem Gesundheitsbildschirm angezeigt."
+            "value" : "Dieser Strap sendet keinen rohen Atemverlauf. Deine geschätzte Atemfrequenz steht auf der Gesundheitsseite."
           }
         },
         "en" : {
@@ -569590,7 +569654,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeit für Ihre geplante Sitzung"
+            "value" : "Zeit für deine geplante Einheit"
           }
         },
         "en" : {
@@ -573775,7 +573839,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der heutige Wert ist Ihr aufgezeichneter täglicher Stresswert (0-3)."
+            "value" : "Der heutige Wert ist dein aufgezeichneter Tagesstress (0 bis 3)."
           }
         },
         "en" : {
@@ -576835,7 +576899,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verfolgt Ihre Weckzeit – in letzter Zeit etwa %@. Wird jedes Mal aktualisiert, wenn Sie NOOP öffnen."
+            "value" : "Folgt deiner Weckzeit, zuletzt etwa %@. Wird bei jedem Öffnen von NOOP aktualisiert."
           }
         },
         "en" : {
@@ -581644,7 +581708,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schalten Sie es jederzeit aus"
+            "value" : "Jederzeit abschaltbar"
           }
         },
         "en" : {
@@ -582184,7 +582248,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivieren Sie die Datenfreigabe unter Datenschutz und Daten, um dies zu nutzen."
+            "value" : "Schalte die Datenfreigabe unter Daten und Datenschutz ein, um das zu nutzen."
           }
         },
         "en" : {
@@ -582430,7 +582494,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivieren Sie Einstellungen → „Entsperren Sie WHOOP 5/MG Deep Data (R22)“, schließen Sie deinen Strap wieder an, öffnen Sie dann NOOP in der Nähe und lassen Sie die Bewegung ein oder zwei Tage lang synchronisieren. Sobald die Bewegung erreicht ist, werden Ihre Schrittschätzung und die Kalibrierung unten eingefügt."
+            "value" : "Schalte in den Einstellungen „WHOOP 5/MG Deep Data entsperren (R22)“ ein, verbinde deinen Strap neu, öffne NOOP in seiner Nähe und lass die Bewegung ein oder zwei Tage abgleichen. Sobald Bewegung da ist, erscheinen unten deine Schrittschätzung und der Abgleich."
           }
         },
         "en" : {
@@ -598507,7 +598571,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir sehen noch keine Bewegung von Ihrem WHOOP 5.0 / MG. Im Gegensatz zu einem 4.0 überträgt ein 5/MG die Bewegung (und den Verlauf) erst, wenn die experimentelle Deep-Data-Entsperrung aktiviert ist – bis dahin gibt es also nichts, von dem aus Schritte geschätzt werden können. Das Importieren des Verlaufs von WHOOP oder Apple Health liefert nicht die erforderliche Bandbewegung."
+            "value" : "Von deinem WHOOP 5.0 oder MG kommt noch keine Bewegung. Anders als ein 4.0 sendet ein 5.0 oder MG Bewegung (und Verlauf) erst mit der experimentellen Deep-Data-Entsperrung, bis dahin gibt es nichts, woraus sich Schritte schätzen ließen. Ein Import aus WHOOP oder Apple Health liefert diese Bewegung nicht."
           }
         },
         "en" : {
@@ -609235,7 +609299,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn Sie bei aktivierter Datenfreigabe eine Frage stellen, wird eine kurze Textzusammenfassung oder ein zulässiges Tool-Ergebnis an den von Ihnen gewählten Anbieter gesendet – niemals unformatierte Sensorströme oder uneingeschränkter Datenbankzugriff. Wenn die Datenfreigabe deaktiviert ist, wird nur Ihre Frage gesendet. Es bleibt nichts, bis Sie nachfragen oder sich für eine Coach-Automatisierung entscheiden."
+            "value" : "Wenn du mit eingeschalteter Datenfreigabe eine Frage stellst, geht eine kurze Textzusammenfassung oder ein erlaubtes Werkzeugergebnis an den Anbieter, den du gewählt hast. Nie rohe Sensordaten und nie freier Zugriff auf die Datenbank. Ist die Datenfreigabe aus, geht nur deine Frage raus. Es wird nichts gesendet, bis du fragst oder eine Coach-Automatik einschaltest."
           }
         },
         "en" : {
@@ -626185,7 +626249,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Herz-Kreislauf-Belastung. NOOP wandelt jede Sekunde der Herzfrequenz unter Verwendung von Herzfrequenzreservezonen (Karvonen) in einen Trainingsimpuls um, gewichtet die Zeit in härteren Zonen stärker (Edwards/Banister) und ordnet sie auf einer logarithmischen Skala von 0 bis 100 an, sodass leichte Tage niedrig bleiben und ein Vollgastag sich der 100 nähert, was wirklich selten bleibt. Ein langer Spaziergang mit wenig Cardio zählt immer noch, durch einen Stufen-/Aktiv-Energie-Boden."
+            "value" : "Deine Herz-Kreislauf-Belastung. NOOP macht aus jeder Sekunde Puls über Zonen der Herzfrequenzreserve (Karvonen) einen Trainingsreiz, gewichtet Zeit in harten Zonen stärker (Edwards, Banister) und legt das Ergebnis auf eine logarithmische Skala von 0 bis 100. So bleiben leichte Tage niedrig, und ein Tag mit vollem Einsatz kommt nur selten an die 100. Ein langer Spaziergang mit wenig Puls zählt über einen Boden aus Schritten und aktiver Energie trotzdem."
           }
         },
         "en" : {
@@ -626366,7 +626430,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Karten"
+            "value" : "Deine Karten"
           }
         },
         "en" : {
@@ -630579,7 +630643,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr Name, der in der heutigen Begrüßung verwendet wird"
+            "value" : "Dein Name für die Begrüßung auf „Heute“"
           }
         },
         "en" : {
@@ -631800,7 +631864,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr Anbieter kann Ihre Datenbank nicht durchsuchen, keine neue Berechtigung anfordern oder rohe Sensorstreams empfangen. Nomic durchsucht lokal genehmigten Text; Es erhält niemals numerische Gesundheitshistorien. Bei Langzeitfragen werden kompakte Aggregate nur dann verwendet, wenn tiefe Einblicke zulässig sind. Antworten auf sensible Tagebücher benötigen immer einen eigenen Schalter."
+            "value" : "Dein Anbieter kann deine Datenbank nicht durchsuchen, keine neuen Rechte anfordern und keine rohen Sensordaten empfangen. Die Suche läuft über freigegebenen Text auf dem Gerät und bekommt nie Zahlenverläufe deiner Gesundheit. Bei Langzeitfragen gehen nur kurze Zusammenfassungen raus, und nur wenn tiefe Einblicke erlaubt sind. Antworten aus sensiblen Tagebucheinträgen brauchen immer einen eigenen Schalter."
           }
         },
         "en" : {
@@ -763580,7 +763644,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richte deinen Strap, deinen Tarif, das Aussehen von NOOP und den Umgang mit deinen Daten ein."
+            "value" : "Richte deinen Strap, deinen Plan, das Aussehen von NOOP und den Umgang mit deinen Daten ein."
           }
         },
         "es" : {
@@ -774028,7 +774092,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Seite zu öffnen sendet nichts. Gesundheitsdaten gehen erst mit, wenn du dich verbindest und das Teilen unter Datenschutz & Daten einschaltest."
+            "value" : "Diese Seite zu öffnen sendet nichts. Gesundheitsdaten gehen erst mit, wenn du dich verbindest und das Teilen unter Daten und Datenschutz einschaltest."
           }
         },
         "es" : {

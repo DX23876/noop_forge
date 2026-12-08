@@ -141,7 +141,8 @@ final class CoachDataInventoryTests: XCTestCase {
             "What do you know about me?", "Which data do you have?", "what data do you have access to",
             "What have you saved about me so far?", "What can you see about me?",
             "Was weißt du über mich?", "Was weisst du alles über mich", "Welche Daten hast du von mir?",
-            "Worauf hast du Zugriff?", "Was hast du dir über mich gemerkt?",
+            "Worauf hast du Zugriff?", "Was hast du dir über mich gemerkt?", "Was weisst du ueber mich?",
+            "Was hast du fuer Daten?",
         ] {
             XCTAssertTrue(CoachDataInventory.asksWhatCoachKnows(question), question)
         }

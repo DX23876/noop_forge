@@ -340,7 +340,7 @@ struct TrainingHubView: View {
                         let routines = model.routines(on: date)
                         Button { editingDay = TrainingDaySelection(date: date) } label: {
                             VStack(spacing: 6) {
-                                Text(date.formatted(.dateTime.weekday(.narrow)))
+                                Text(date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)))
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                                 Text(date.formatted(.dateTime.day()))
                                     .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
@@ -1463,6 +1463,8 @@ struct NativeWorkoutLoggerView: View {
     /// "This joint hurts" (Q24): the entry it was said for and the swaps the core suggests for it.
     @State private var painSwap: PainSwap?
     @State private var confirmingPartialFinish = false
+    /// Finishing with no completed set: asked before the rating sheet, which could only end in a refusal.
+    @State private var confirmingEmptyFinish = false
     /// The finish sheet, where the session is rated before it is saved. Android has asked since its
     /// logger was written; this screen saved with no rating at all, and the only screen that did ask
     /// (`LiftSessionView`) is not reachable from anywhere (2026-11-20).
@@ -1671,6 +1673,12 @@ struct NativeWorkoutLoggerView: View {
                 Button("Keep logging", role: .cancel) {}
             } message: {
                 Text("Some sets are incomplete. Only completed sets will be saved.")
+            }
+            .alert("No completed sets", isPresented: $confirmingEmptyFinish) {
+                Button("Discard workout", role: .destructive) { discardNow() }
+                Button("Keep logging", role: .cancel) {}
+            } message: {
+                Text("Complete at least one set before finishing.")
             }
             .alert("Discard this workout?", isPresented: $confirmingDiscard) {
                 Button("Discard workout", role: .destructive) { discardNow() }
@@ -3163,6 +3171,9 @@ struct NativeWorkoutLoggerView: View {
         let validation = NativeWorkoutEngine.completionValidation(for: model.draft)
         if validation.state == .partial {
             confirmingPartialFinish = true
+        } else if !validation.canComplete {
+            // The rating sheet first and the refusal after it was the order a wearer met (photo round 2026-12-08).
+            confirmingEmptyFinish = true
         } else {
             finishing = true
         }

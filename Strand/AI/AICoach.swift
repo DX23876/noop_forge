@@ -519,8 +519,14 @@ final class AICoachEngine: ObservableObject {
             UserDefaults.standard.set(provider.rawValue, forKey: Self.providerKey)
             // Reset the model list to the new provider's built-in options.
             availableModels = provider.modelOptions
+            // Remember the model the old provider had, so switching back finds it again; a model typed for a
+            // custom endpoint was lost on the first look at another provider (photo round 2026-12-08).
+            UserDefaults.standard.set(model, forKey: Self.modelKey + "." + oldValue.rawValue)
+            let remembered = UserDefaults.standard.string(forKey: Self.modelKey + "." + provider.rawValue) ?? ""
             // Keep the model valid for the newly-selected provider.
-            if !provider.modelOptions.contains(model) {
+            if !remembered.isEmpty, provider == .custom || provider == .openRouter || provider.modelOptions.contains(remembered) {
+                model = remembered
+            } else if !provider.modelOptions.contains(model) {
                 model = provider.defaultModel
             }
             // The role models are overrides too, and they were NOT corrected here. An id left over
@@ -3903,6 +3909,9 @@ final class AICoachEngine: ObservableObject {
         if toolConsent.allows(.planAdherence) {
             if let plan = planContextBlock() { blocks.append(plan) }
             blocks.append(await planAdherenceBlock())
+            // The plan the wearer follows (strength planner): without it a provider with no tools read only the
+            // coach's own suggestions, said "nothing planned" and planned around the followed plan (2026-12-08).
+            blocks.append(await trainingPlanTool(days: 7))
         }
         // Derived stress: a single Baevsky Stress Index summary line over today's R-R, computed the same
         // way StressView does. Gated here under `dataConsent` (the caller only reaches buildFullContext()
@@ -3982,6 +3991,9 @@ final class AICoachEngine: ObservableObject {
             if let goals = goalsBlock(profile: profile) { blocks.append(goals) }
             if let plan = planContextBlock() { blocks.append(plan) }
             blocks.append(await planAdherenceBlock())
+            // The plan the wearer follows (strength planner): without it a provider with no tools read only the
+            // coach's own suggestions, said "nothing planned" and planned around the followed plan (2026-12-08).
+            blocks.append(await trainingPlanTool(days: 7))
             categories.append(.planning)
         }
         if sections.contains(.trainingPreferences), toolConsent.allows(.trainingPreferences) {
@@ -4156,10 +4168,14 @@ final class AICoachEngine: ObservableObject {
     /// its own failure.
     func lastNightSettledness() async -> SleepWindowSettledness.Verdict {
         guard let night = repo.sleeps.max(by: { $0.endTs < $1.endTs }) else { return .settled }
+        let nowTs = Int(Date().timeIntervalSince1970)
+        // Only last night can be doubted: a newest night from days ago is not "last night", and judging it
+        // against today's clock sent a wake-time caution with no night behind it (photo round 2026-12-08).
+        guard nowTs - night.endTs < 36 * 3600 else { return .settled }
         return SleepWindowSettledness.verdict(
             sessionEndTs: night.endTs,
             lastHrSampleTs: await repo.latestHRSampleTs(),
-            nowTs: Int(Date().timeIntervalSince1970),
+            nowTs: nowTs,
             habitualWakeSec: await repo.habitualWakeSec(),
             offsetSec: TimeZone.current.secondsFromGMT())
     }
@@ -4511,7 +4527,7 @@ final class AICoachEngine: ObservableObject {
             .filter { $0.day >= fromKey && $0.status.isDecided }
             .sorted { $0.day > $1.day }
         guard !relevant.isEmpty else {
-            return "PLAN: nothing has been proposed or agreed in the last \(days) days."
+            return "COACH SUGGESTIONS: nothing has been proposed or agreed in the last \(days) days (the user's own training plan, if any, is listed separately)."
         }
 
         let byDay = Dictionary(repo.days.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })

@@ -487,7 +487,8 @@ struct JournalEntryEditor: View {
                         .font(.system(.title, design: .rounded).weight(.light).monospacedDigit())
                         .multilineTextAlignment(.center)
                         .fixedSize()
-                    if let unit = entry?.unitName {
+                    // The counted form ("1 drink", "2 drinks"), as the chip writes it.
+                    if let unit = entry?.unitName(count: amount ?? 0) {
                         Text(verbatim: unit).font(StrandFont.headline).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }

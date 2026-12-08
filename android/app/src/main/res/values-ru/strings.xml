@@ -9150,4 +9150,8 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="chatgpt_welcome_title">Вы используете свой план ChatGPT</string>
     <string name="chatgpt_welcome_message">Коуч теперь работает на вашем плане ChatGPT. Его ответы расходуют лимиты плана, а в разделе «Управлять использованием» можно задать предел для NOOP.</string>
     <string name="chatgpt_welcome_ok">Понятно</string>
+    <string name="inbox_overline">ВХОДЯЩИЕ</string>
+    <string name="inbox_unread">%1$d непрочитанных</string>
+    <string name="inbox_all_caught_up">Всё актуально</string>
+    <string name="inbox_empty_subtitle">Что нового в приложении и ваших данных</string>
 </resources>

@@ -9075,4 +9075,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="chatgpt_welcome_title">Estás a usar o teu plano ChatGPT</string>
     <string name="chatgpt_welcome_message">O coach funciona agora com o teu plano ChatGPT. As respostas contam para os limites do plano e podes definir um teto para o NOOP em Gerir utilização.</string>
     <string name="chatgpt_welcome_ok">Percebi</string>
+    <string name="inbox_overline">CAIXA DE ENTRADA</string>
+    <string name="inbox_unread">%1$d não lido</string>
+    <string name="inbox_all_caught_up">Todos apanhados</string>
+    <string name="inbox_empty_subtitle">O que há de novo na aplicação e nos teus dados</string>
 </resources>

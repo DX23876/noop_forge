@@ -124,7 +124,7 @@ struct JournalWeekStrip: View {
     private func cell(_ day: Day) -> some View {
         let isSelected = day.offset == selected
         return VStack(spacing: 6) {
-            Text(day.date.formatted(.dateTime.weekday(.narrow)))
+            Text(day.date.formatted(.dateTime.weekday(.narrow).locale(AppLanguage.activeLocale)))
                 .font(StrandFont.caption)
                 .foregroundStyle(isSelected ? StrandPalette.textPrimary : StrandPalette.textTertiary)
             ZStack {

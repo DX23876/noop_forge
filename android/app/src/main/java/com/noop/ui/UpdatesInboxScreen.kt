@@ -126,7 +126,7 @@ fun UpdatesInboxScreen(
     ) {
         // Header — "INBOX" overline + "Updates" title + a live subtitle.
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Overline("Inbox", color = Palette.textTertiary)
+            Overline(uiString(R.string.inbox_overline), color = Palette.textTertiary)
             Text(uiString(R.string.l10n_updates_inbox_screen_updates_c76d1807), style = NoopType.title1, color = Palette.textPrimary)
             Text(subtitle(store), style = NoopType.caption, color = Palette.textSecondary)
         }
@@ -210,10 +210,11 @@ fun UpdatesInboxScreen(
     }
 }
 
+@Composable
 private fun subtitle(store: UpdateStore): String {
-    if (store.items.isEmpty() && store.messages.isEmpty()) return "What's new in the app and your data"
+    if (store.items.isEmpty() && store.messages.isEmpty()) return uiString(R.string.inbox_empty_subtitle)
     val n = store.unreadCount
-    return if (n == 0) "All caught up" else "$n unread"
+    return if (n == 0) uiString(R.string.inbox_all_caught_up) else uiString(R.string.inbox_unread, n)
 }
 
 @Composable
@@ -373,7 +374,7 @@ private fun UpdateRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        relativeAgo(item.date / 1000L),
+                        relativeAgoShown(item.date / 1000L),
                         style = NoopType.footnote,
                         color = Palette.textTertiary,
                         modifier = Modifier.padding(top = 1.dp),
@@ -585,7 +586,7 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
                     // Where it came from: the app's own reckoning, or the coach's words.
                     Text(stringResource(if (message.coach) R.string.messages_origin_coach else R.string.messages_origin_app),
                          style = NoopType.footnote, color = if (message.coach) Palette.accent else Palette.textTertiary)
-                    Text(relativeAgo(message.updatedAt), style = NoopType.footnote, color = Palette.textTertiary)
+                    Text(relativeAgoShown(message.updatedAt), style = NoopType.footnote, color = Palette.textTertiary)
                     if (message.coach) {
                         Spacer(Modifier.weight(1f))
                         CoachNotHelpfulMenu(onAnswer)
