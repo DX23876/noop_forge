@@ -4923,12 +4923,10 @@ final class AICoachEngine: ObservableObject {
         guard let si = StressIndex.stressIndex(rr: rr) else { return nil }
         var line = Self.stressIndexSummary(si: si)
 
-        // Hourly history alongside the single number, the SAME per-hour proxy the Stress screen's
-        // timeline shows (`DaytimeStress.analyze`) — so the coach can say WHEN today ran high, not just
-        // by how much overall.
-        let hr = await repo.hrSamples(from: from, to: to, limit: Int.max)
-        let tz = TimeZone.current.secondsFromGMT(for: Date())
-        let daytime = DaytimeStress.analyze(hr: hr, rr: rr, tzOffsetSeconds: tz)
+        // Hourly history alongside the single number, the SAME reading the Stress screen, Today and the
+        // widget show (`daytimeStressToday`: one lens, one motion gate) — so the coach can say WHEN today
+        // ran high, and never a different hour than the screen the wearer is looking at.
+        let daytime = await repo.daytimeStressToday()
         if let daytimeLine = Self.daytimeStressLine(daytime) { line += "\n" + daytimeLine }
         return line
     }

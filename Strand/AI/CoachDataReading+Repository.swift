@@ -13,6 +13,9 @@ extension Repository: CoachDataReading {
                             hrZoneSet: p.hrZoneSet, analytics: Self.analyticsProfile(p))
     }
     func refreshCoachCheckIn() async { await CoachCheckIn.refreshDynamicSchedule(repo: self) }
+    func daytimeStressToday() async -> DaytimeStress.Result {
+        await StressDayCurve.today(repo: self)?.result ?? .empty
+    }
     func trainingLoadBrief() async -> String {
         CoachTrainingLoadBrief.text(await TrainingLoadModel.snapshot(repo: self).prepared)
     }

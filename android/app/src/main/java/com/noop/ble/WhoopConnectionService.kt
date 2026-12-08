@@ -513,6 +513,7 @@ class WhoopConnectionService : Service() {
                         val curve = if (widgetPlaced != false) {
                             StressWidgetProducer.todayCurve(
                                 repo, (application as NoopApplication).activeDeviceId,
+                                personalBaseline = NoopPrefs.stressPersonalBaseline(this@WhoopConnectionService),
                             )
                         } else {
                             null
