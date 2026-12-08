@@ -76,8 +76,38 @@ data class PushWindow(
     }
 }
 
-/** Persisted and transmitted cursor. The fingerprint is SHA-256, never raw key material. */
+/**
+ * Persisted and transmitted cursor. The fingerprint is SHA-256, never raw key material. `rowId` is the
+ * protocol's opaque, strictly increasing delivery position (the v1 member name is kept). Since core
+ * migrations v104 to v111 the raw streams have no rowid: [PushDao] numbers the records of a stream's
+ * delivery consecutively from the previous end cursor, and the local [PushSweep] says what was sent.
+ */
 data class PushCursor(val rowId: Long, val naturalKeyFingerprint: String)
+
+/**
+ * Local-only position of the keyset sweep behind an append cursor; never transmitted. Mirrors
+ * `RawPushCursor.Sweep` in the core (WhoopStore), where the algorithm and its tests live: `doneSeq` covers
+ * every row in a bucket whose insert sequence is at or below it, `targetSeq` is the insert counter the
+ * running sweep started from (null between sweeps), `lastKey` the natural key (registry order) of the
+ * last delivered row of the running sweep.
+ */
+data class PushSweep(val doneSeq: Long, val targetSeq: Long?, val lastKey: Map<String, Any?>?) {
+    companion object {
+        val START = PushSweep(0L, null, null)
+
+        /** A cursor saved by the rowid version had delivered every row up to rowid [rowId]. */
+        fun carryingOver(rowId: Long) = PushSweep(rowId, null, null)
+    }
+}
+
+/** One keyset page: records numbered from the previous delivery position, and the sweep to resume from. */
+class PushAppendPage(val records: List<PushAppendRecord>, private val sweep: PushSweep) {
+    /** The sweep once the first [count] records are delivered; for an empty page, the completed sweep. */
+    fun sweepAfter(count: Int): PushSweep {
+        require(count in 0..records.size)
+        return if (count == 0) sweep else sweep.copy(lastKey = records[count - 1].key)
+    }
+}
 
 data class PushWindowProgress(
     val window: PushWindow,
@@ -135,6 +165,14 @@ interface PushProgressStore {
     suspend fun rememberDeviceId(deviceId: String)
     suspend fun cursor(table: PushAppendTable, deviceId: String): PushCursor?
     suspend fun saveCursor(table: PushAppendTable, deviceId: String, cursor: PushCursor)
+
+    /** The keyset sweep behind the append cursor; null when nothing was sent yet. */
+    suspend fun sweep(table: PushAppendTable, deviceId: String): PushSweep? = null
+
+    /** Saves the delivery cursor (unchanged when null) and its sweep together. */
+    suspend fun saveProgress(table: PushAppendTable, deviceId: String, cursor: PushCursor?, sweep: PushSweep) {
+        cursor?.let { saveCursor(table, deviceId, it) }
+    }
     suspend fun window(table: PushMutableTable, deviceId: String): PushWindowProgress?
     suspend fun saveWindow(table: PushMutableTable, deviceId: String, progress: PushWindowProgress)
 }
@@ -142,6 +180,25 @@ interface PushProgressStore {
 /** All methods return bounded snapshots and close their database transaction before returning. */
 interface PushSnapshotSource {
     suspend fun knownDeviceIds(capabilities: PushCapabilities = PushCapabilities.ALL): List<String>
+
+    /**
+     * True when append streams page by [appendPage] (the core store, whose raw streams have no rowid);
+     * false for a source that still pages by insertion position through [appendRows].
+     */
+    val pagesByKey: Boolean get() = false
+
+    /** Whether a saved sweep still describes this database (`RawPushCursor.isValid`). */
+    suspend fun sweepIsValid(table: PushAppendTable, deviceId: String, sweep: PushSweep): Boolean =
+        throw UnsupportedOperationException("source does not page by key")
+
+    /** The next keyset page from [sweep]; records are numbered from [afterPosition] + 1. */
+    suspend fun appendPage(
+        table: PushAppendTable,
+        deviceId: String,
+        sweep: PushSweep,
+        afterPosition: Long,
+        limit: Int,
+    ): PushAppendPage = throw UnsupportedOperationException("source does not page by key")
 
     suspend fun appendRecordAt(table: PushAppendTable, deviceId: String, rowId: Long): PushAppendRecord?
 

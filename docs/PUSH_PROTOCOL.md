@@ -146,8 +146,8 @@ Header members are:
 | `stream` | A name in the versioned stream registry below. |
 | `delivery` | `"append"` or `"replace_window"`, as fixed by the registry. |
 | `recordCount` | Number of record lines, `0...5000`. |
-| `startCursor` | Exclusive append insertion highwater, or `null` for the first append batch and replace-window parts. |
-| `endCursor` | Inclusive insertion highwater of the final append record, or `null` for replace-window parts. |
+| `startCursor` | Exclusive append delivery highwater, or `null` for the first append batch and replace-window parts. |
+| `endCursor` | Inclusive delivery highwater of the final append record, or `null` for replace-window parts. |
 | `window` | Required only for `replace_window` delivery; absent for append delivery. |
 
 All UUIDs are lowercase canonical UUID strings. JSON object member order is not semantically
@@ -163,30 +163,51 @@ and real values are JSON numbers, text is a JSON string, and database booleans a
 Text columns whose names end in `JSON` remain strings; their contents are not promoted into nested
 wire objects.
 
-Keys must contain exactly the registry columns. Append records are ordered by their local insertion
-position; replace-window records are sorted by natural key. Natural-key integer components compare
+Keys must contain exactly the registry columns. Append records are ordered by their local delivery
+position (since core v104, natural-key order within the changed buckets of a sweep); replace-window
+records are sorted by natural key. Natural-key integer components compare
 numerically and text components use unsigned UTF-8 byte order (SQLite `BINARY` order). A receiver
 must reject duplicate keys within a batch or complete replacement window.
 
 ## Append delivery and cursors
 
 Each append highwater is local state scoped by `(sourceId, deviceId, stream)` inside the destination
-namespace above. It is an opaque receiver value carrying the sender's persistent monotonic insertion
+namespace above. It is an opaque receiver value carrying the sender's persistent monotonic delivery
 position, not a measurement timestamp or natural primary key. The v1 member is named `rowId` because
-NOOP's Android and Apple SQLite stores both map it to SQLite insertion `rowid`; a conforming non-SQLite
-sender may supply an equivalent durable insertion sequence. Receivers validate and echo it but must not
-interpret it as receiver state.
-The sender selects rows for that device whose `rowid` is greater than `startCursor.rowId`, orders by
-`rowid ASC`, and sets `endCursor.rowId` to the final row's insertion position. This matters because a
-later offload can insert old measurement timestamps; a timestamp or lexicographic natural-key
-highwater would permanently strand that backfill.
+NOOP first mapped it to SQLite's insertion `rowid`; the name is kept for v1 compatibility. Receivers
+validate and echo it but must not interpret it as receiver state, and must not assume it is a database
+row id.
+
+A plain timestamp or natural-key highwater would permanently strand backfill: a later offload can insert
+old measurement timestamps. NOOP therefore selects rows by insertion, not by key:
+
+- **Since core migrations v104 to v111 (2026-12-08)** the raw stream tables are stored `WITHOUT ROWID`
+  and have no rowid. The store keeps an insert log, `rawStreamBucket`: per stream, device and
+  4096-second bucket (`ts >> 12`), the insert sequence of the latest row that landed there (an insert
+  counter that continues the old rowid numbering). The sender runs a *sweep* over the buckets changed
+  since its last completed sweep, in natural-key order, and remembers locally `doneSeq` (every row in a
+  bucket whose sequence is at or below it was delivered), `targetSeq` (the counter when the sweep
+  started; completing the sweep sets `doneSeq` to it, so a row landing behind a running sweep is picked
+  up by the next one) and the natural key of the last delivered row. The algorithm and its tests are
+  `RawPushCursor` in `Packages/WhoopStore`. A changed bucket is sent again whole, so a receiver can see
+  a key again in a later batch (at most the bucket a live stream is still filling, or the buckets a
+  backfill touched); receiver primary-key upserts make that harmless.
+- The wire position is numbered by the sender: a batch's records take the consecutive positions after
+  `startCursor.rowId` (1 after a `null` start), and `endCursor.rowId = startCursor.rowId + recordCount`.
+  It stays positive and strictly increasing across the consecutive batches of a stream, exactly as the
+  rowid was, so protocol 1.0 framing, acknowledgements and receiver behaviour are unchanged.
+- **Carry-over.** A cursor saved by a NOOP version that paged by rowid (it had delivered every row up to
+  rowid R) continues as a sweep with `doneSeq = R`: the migrations seeded each bucket with the highest
+  rowid in it, so every undelivered row sits in a bucket above R and a bucket of delivered rows is not
+  sent again. The next batch's `startCursor` is the saved cursor and positions continue from R.
 
 Each non-null cursor also contains `keySha256`, the lowercase SHA-256 of the UTF-8 bytes formed by
 `stream`, LF, `deviceId`, LF, and the compact JSON natural-key object with members in registry order.
-Before using a saved cursor, the sender must read
-that row and verify the natural-key fingerprint. A missing row or mismatch means a restore, prune,
-`VACUUM`/rowid rewrite, or database replacement invalidated the insertion positions. The sender must
-reset that stream's cursor to null and replay it; receiver primary-key upserts make the replay safe.
+Before using a saved cursor, the sender checks it against the database: the insert counter must not be
+below the saved sweep and the last delivered row must still exist (the rowid version read the row at
+the saved rowid and compared this fingerprint). A failed check means a restore, prune, database
+replacement or other rewrite invalidated the saved position. The sender must reset that stream's cursor
+to null and replay it; receiver primary-key upserts make the replay safe.
 Changing `sourceId`, normalized endpoint, selected version, or `receiverStateId` selects a fresh
 progress namespace and sends a full baseline, avoiding acknowledgements being carried between
 destinations. Implementations may store additional local database-generation evidence, but it is not
@@ -199,7 +220,7 @@ an empty authoritative replacement instead of leaving stale receiver data behind
 An append batch must contain at least one record. Its keys must satisfy:
 
 ```text
-startCursor.rowId < first rowid < ... <= final rowid == endCursor.rowId
+startCursor.rowId < first position < ... <= final position == endCursor.rowId
 ```
 
 For an initial batch, `startCursor` is `null` and all insertion positions are eligible. Batches stop before either
