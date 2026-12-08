@@ -30,4 +30,24 @@ final class CoreEcgTests: XCTestCase {
         let after = await CoreEcg.run("ecg.delete", args: ["id": "r1"], store: store)
         XCTAssertEqual(after, #"{"readings":[]}"#)
     }
+
+    /// Today's timeline asks only for the readings that ended in its days; the Saved ECGs page still lists all.
+    func testReadingsWithALowerBoundListOnlyTheRecentOnes() async throws {
+        let store = try await WhoopStore.inMemory()
+        for (id, start) in [("old", 1_761_000_000), ("new", 1_761_650_000)] {
+            let row = EcgReadingRow(id: id, deviceId: "mg", wrist: "left", startTs: start, endTs: start + 30,
+                                    strapTerminalTs: nil, resultCode: 1, category: "sinusRhythm", averageHr: 62,
+                                    variabilityRaw: nil, quality: 3, unreadableMask: 0, interruptions: 0,
+                                    sampleCount: 0, missingSegments: 0, status: "complete")
+            try await store.saveEcgReading(row, packets: [])
+        }
+        func ids(_ json: String) throws -> [String] {
+            let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+            return try XCTUnwrap(object["readings"] as? [[String: Any]]).compactMap { $0["id"] as? String }
+        }
+        let all = await CoreEcg.run("ecg.readings", args: [:], store: store)
+        XCTAssertEqual(try ids(all), ["new", "old"])
+        let recent = await CoreEcg.run("ecg.readings", args: ["endingFrom": 1_761_650_030], store: store)
+        XCTAssertEqual(try ids(recent), ["new"])
+    }
 }

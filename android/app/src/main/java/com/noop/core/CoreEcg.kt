@@ -39,7 +39,9 @@ object CoreEcg {
     class Send(val token: Int, val opcode: Int, val payload: ByteArray, val cleanup: Boolean)
     class CaptureUpdate(val state: Capture, val send: Send?, val logs: List<String>)
 
-    fun readings(): List<Reading>? = call("ecg.readings", "{}")?.let(::parseList)
+    /** Every saved reading, newest first; with [endingFrom] (unix seconds) only those that ended at or after it. */
+    fun readings(endingFrom: Long? = null): List<Reading>? =
+        call("ecg.readings", JSONObject().apply { endingFrom?.let { put("endingFrom", it) } }.toString())?.let(::parseList)
     fun delete(id: String): List<Reading>? = call("ecg.delete", JSONObject().put("id", id).toString())?.let(::parseList)
     fun reading(id: String): Detail? = call("ecg.reading", JSONObject().put("id", id).toString())?.let(::parseDetail)
 

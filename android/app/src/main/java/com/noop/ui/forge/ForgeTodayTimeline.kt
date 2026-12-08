@@ -212,7 +212,9 @@ internal fun ForgeTodayTimeline(viewModel: AppViewModel, onSleep: () -> Unit, on
             naps = CoreRead.naps(end - 3 * 86_400, end)
             val today = java.time.LocalDate.now()
             meals = listOf(today.minusDays(1), today).flatMap { com.noop.core.CoreFood.day(it.toString())?.meals.orEmpty() }
-            ecgs = com.noop.core.CoreEcg.readings().orEmpty()
+            // Only readings that ended in the last three days: the rail shows today and yesterday (`inRange`), each
+            // reading starts before it ends, so nothing it shows is left out, and the strips of older ones are not read.
+            ecgs = com.noop.core.CoreEcg.readings(endingFrom = end - 3 * 86_400).orEmpty()
             val tomorrowKey = java.time.LocalDate.now().plusDays(1).toString()
             tomorrowPlan = runCatching { com.noop.core.CoreCoach.plan(com.noop.ui.UnitPrefs.effortScale(context).raw) }.getOrNull()
                 ?.agreed?.firstOrNull { it.day == tomorrowKey }
