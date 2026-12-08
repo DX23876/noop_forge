@@ -288,7 +288,7 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             }
         }
 
-        review?.let { PlanReviewCard(it, current.routines.associate { r -> r.id to r.title }) }
+        review?.takeIf { current.routines.isNotEmpty() }?.let { PlanReviewCard(it, current.routines.associate { r -> r.id to r.title }) }
 
         if (current.routines.isNotEmpty()) {
             Section(stringResource(R.string.forge_plan_routines), null) {

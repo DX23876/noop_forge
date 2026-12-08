@@ -94,7 +94,7 @@ import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.TrendingDown
 import androidx.compose.material.icons.rounded.TrendingFlat
@@ -379,15 +379,15 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                     PlanReviewCard(shown.review, emptyMap(), shown.volumeRange, shown.volumeNote)
                     IfThenCard(answers, t, accent) { answers = it }
                     if (reopened != null) {
-                        PanelButton(tx("save_changes"), Icons.Rounded.Check) { if (!busy) save(adjustingActive) }
+                        SaveCapsule(tx("save_changes"), accent, primary = true) { if (!busy) save(adjustingActive) }
                         Text(tx("adjust_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
                     } else {
-                        PanelButton(tx("save_and_start"), Icons.Rounded.Check) { if (!busy) save(true) }
+                        SaveCapsule(tx("save_and_start"), accent, primary = true) { if (!busy) save(true) }
                         resting?.let {
                             Text(tx("rests_notice").replace("{0}", it), style = Forge.type.caption,
                                  color = Forge.colors.textSecondary)
                         }
-                        PanelButton(tx("save_only"), Icons.Rounded.PushPin) { if (!busy) save(false) }
+                        SaveCapsule(tx("save_only"), accent, primary = false) { if (!busy) save(false) }
                         Text(tx("save_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
                     }
                 }
@@ -475,6 +475,20 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                 }
             }
         }
+    }
+}
+
+/** The board's save actions as the iPhone draws them: a filled capsule for the main one, a tinted one beside it. */
+@Composable
+private fun SaveCapsule(label: String, accent: Color, primary: Boolean, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .background(if (primary) accent else accent.copy(alpha = 0.2f), CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { role = Role.Button }
+            .padding(horizontal = ForgeMetrics.space4),
+        contentAlignment = Alignment.Center) {
+        Text(label, style = Forge.type.headline, fontWeight = FontWeight.SemiBold,
+             color = if (primary) Color.White else accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -1323,7 +1337,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                     }
                 }
                 Box(Modifier.size(36.dp).background(Forge.colors.surface, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.SwapHoriz, contentDescription = t["swap_title"], tint = Forge.colors.textSecondary,
+                    Icon(Icons.Rounded.Autorenew, contentDescription = t["swap_title"], tint = Forge.colors.textSecondary,
                          modifier = Modifier.size(18.dp))
                 }
             }

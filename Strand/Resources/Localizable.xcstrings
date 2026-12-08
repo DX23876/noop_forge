@@ -714877,55 +714877,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Einheit zeitlich planen"
+            "value" : "Zeit je Einheit"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poner tiempo a una sesión"
+            "value" : "Tiempo por sesión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chronométrer une séance"
+            "value" : "Durée d'une séance"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dar tempo a uma sessão"
+            "value" : "Tempo por sessão"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zaplanuj czas sesji"
+            "value" : "Czas jednej sesji"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dai un tempo a una sessione"
+            "value" : "Tempo per sessione"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задать время тренировки"
+            "value" : "Время одной тренировки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为一次训练计时"
+            "value" : "每次训练时长"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為一次訓練計時"
+            "value" : "每次訓練時長"
           }
         }
       }
