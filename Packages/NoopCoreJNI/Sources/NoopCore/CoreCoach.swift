@@ -18,7 +18,7 @@ enum CoreCoach {
     static let freshDataOps: Set<String> = [
         "coach.send", "coach.sendPhoto", "coach.brief", "coach.regenerate", "coach.deeper", "coach.card",
         "coach.morning", "coach.morning.set", "coach.morning.confirmWake", "coach.morning.decide",
-        "coach.plan.compare", "coach.foodEnrich", "coach.foodClassifyKept", "coach.foodClassifyLater", "coach.foodCart",
+        "coach.plan.compare", "coach.foodLogCart", "coach.foodClassifyKept", "coach.foodCart",
     ]
 
     /// The engine for this store and strap, made on first use and kept for the process, so the transcript and a
@@ -85,34 +85,19 @@ enum CoreCoach {
         if op == "coach.today" { return CoreRead.json(await TodayCoachCard(reader: reader)) }
         if op == "coach.checkin" { return CoreRead.json(await CheckInState(reader: reader, fixedMinutes: args["fixedMinutes"] as? Int ?? 480)) }
         let coach = await engine(reader: reader, settings: CoreGoalEnergy.settings(args), fresh: freshDataOps.contains(op))
-        if op == "coach.foodEnrich" {
-            // What each product is made of (`CoachFoodClassify`), and missing vitamins and minerals borrowed from
-            // the closest BLS food when the wearer asked for that (`CoachFoodEstimate`, `fillGaps`).
-            let items = ((args["items"] as? [[String: Any]]) ?? []).compactMap { value -> FoodItem? in
-                guard let data = try? JSONSerialization.data(withJSONObject: value) else { return nil }
-                return try? JSONDecoder().decode(FoodItem.self, from: data)
-            }
-            let fillGaps = args["fillGaps"] as? Bool ?? false
-            // `classify` false leaves what a product is made of to `coach.foodClassifyLater`, after the log is saved.
-            let classify = args["classify"] as? Bool ?? true
-            return CoreRead.json(["items": await coach.enriching(items, store: reader.store, fillGaps: fillGaps,
-                                                                 classify: classify)])
-        }
-        if op == "coach.foodClassifyLater" {
-            // Just logged products classified after their entries were saved, so logging never waits for the model
-            // (`AICoachEngine.classifyingLogged`); the found products carry the ingredient lists the stored copies
-            // do not keep. Starts the work and answers at once; the page reads the result on its next load.
-            func decoded(_ key: String) -> [FoodItem] {
-                ((args[key] as? [[String: Any]]) ?? []).compactMap { value in
-                    guard let data = try? JSONSerialization.data(withJSONObject: value) else { return nil }
-                    return try? JSONDecoder().decode(FoodItem.self, from: data)
-                }
-            }
-            let kept = decoded("items"), originals = decoded("originals")
-            guard kept.count == originals.count, !kept.isEmpty else { return CoreRead.json(["started": 0]) }
+        if op == "coach.foodLogCart" {
+            // A cart logged with the coach on: the one sequence iOS runs too (`FoodCartLog`), with the coach's
+            // gap filling before the save when the wearer asked for it (`fillGaps`) and its classification after
+            // the save, which runs on and is read on the page's next load.
+            guard let lines = CoreFood.cartLines(args) else { return #"{"error":"invalid"}"# }
+            let at = Date(timeIntervalSince1970: (args["at"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970)
+            let meal = (args["meal"] as? String).flatMap(FoodLog.MealKind.init(rawValue:))
             let store = reader.store
-            Task { _ = await coach.classifyingLogged(kept, originals: originals, store: store) }
-            return CoreRead.json(["started": kept.count])
+            guard let logged = await FoodCartLog.log(lines, at: at, meal: meal, store: store,
+                                                     coach: coach.foodCartLogCoach(store: store,
+                                                                                   fillGaps: args["fillGaps"] as? Bool ?? false))
+            else { return #"{"error":"invalid"}"# }
+            return CoreRead.json(["entries": logged.entries.map(CoreFood.EntryWire.init)])
         }
         if op == "coach.foodClassifyKept" {
             // The wearer's own foods kept before the coach classified products, once each, a few per call
