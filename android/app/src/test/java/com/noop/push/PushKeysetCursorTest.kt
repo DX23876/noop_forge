@@ -132,7 +132,7 @@ private class KeyedFakeSource(
 
     override val pagesByKey: Boolean get() = true
 
-    override suspend fun sweepIsValid(table: PushAppendTable, deviceId: String, sweep: PushSweep) = valid
+    override suspend fun sweepIsValid(table: PushAppendTable, deviceId: String, sweep: PushSweep): Boolean = valid
 
     override suspend fun appendPage(
         table: PushAppendTable,
@@ -149,13 +149,21 @@ private class KeyedFakeSource(
         return PushAppendPage(records, PushSweep(sweep.doneSeq, 9, null))
     }
 
-    override suspend fun knownDeviceIds(capabilities: PushCapabilities) = listOf("a")
-    override suspend fun appendRecordAt(table: PushAppendTable, deviceId: String, rowId: Long) =
+    override suspend fun knownDeviceIds(capabilities: PushCapabilities): List<String> = listOf("a")
+    override suspend fun appendRecordAt(table: PushAppendTable, deviceId: String, rowId: Long): PushAppendRecord? =
         throw AssertionError("rowid paging used")
-    override suspend fun appendRows(table: PushAppendTable, deviceId: String, afterRowId: Long, limit: Int) =
-        throw AssertionError("rowid paging used")
-    override suspend fun mutableRows(table: PushMutableTable, deviceId: String, window: PushWindow, limit: Int) =
-        emptyList<PushMutableRecord>()
+    override suspend fun appendRows(
+        table: PushAppendTable,
+        deviceId: String,
+        afterRowId: Long,
+        limit: Int,
+    ): List<PushAppendRecord> = throw AssertionError("rowid paging used")
+    override suspend fun mutableRows(
+        table: PushMutableTable,
+        deviceId: String,
+        window: PushWindow,
+        limit: Int,
+    ): List<PushMutableRecord> = emptyList()
 }
 
 private class SweepMemoryProgress : PushProgressStore {
@@ -164,11 +172,11 @@ private class SweepMemoryProgress : PushProgressStore {
 
     override suspend fun knownDeviceIds(): Set<String> = emptySet()
     override suspend fun rememberDeviceId(deviceId: String) = Unit
-    override suspend fun cursor(table: PushAppendTable, deviceId: String) = cursors[key(table, deviceId)]
+    override suspend fun cursor(table: PushAppendTable, deviceId: String): PushCursor? = cursors[key(table, deviceId)]
     override suspend fun saveCursor(table: PushAppendTable, deviceId: String, cursor: PushCursor) {
         cursors[key(table, deviceId)] = cursor
     }
-    override suspend fun sweep(table: PushAppendTable, deviceId: String) = sweeps[key(table, deviceId)]
+    override suspend fun sweep(table: PushAppendTable, deviceId: String): PushSweep? = sweeps[key(table, deviceId)]
     override suspend fun saveProgress(table: PushAppendTable, deviceId: String, cursor: PushCursor?, sweep: PushSweep) {
         cursor?.let { cursors[key(table, deviceId)] = it }
         sweeps[key(table, deviceId)] = sweep
