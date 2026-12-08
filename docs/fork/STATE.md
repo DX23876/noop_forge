@@ -63,9 +63,15 @@ Last updated: 2026-12-08
 
 - [`I18N_CI_PLAN.md`](I18N_CI_PLAN.md) (German): 476 active catalogue translations are still the English text, the
   i18n gate hard-checks 5 of 9 languages and not the shared core, and no run shows a screen in another language. On
-  the test side, `NoopCoreJNI` (409 tests) runs in no CI and locally only when its own folder changes, the 42
+  the test side, `NoopCoreJNI` (554 tests) runs in no CI and locally only when its own folder changes, the 42
   `NOOPiOSTests` run nowhere, and 7 of 14 Android test exclusions name tests that no longer exist. Packages Q0 to Q6,
   owner decisions E1 to E7. Measurement scripts: `Tools/i18n/measure/`.
+- Linux probe of `NoopCoreJNI` (2026-12-08, not committed): it builds after four small changes (the
+  `String(localized:)` shim also under Linux, `getrusage` for glibc, async `setUp`/`tearDown` in two test files).
+  Then 539 of 554 tests pass and one is skipped. All 14 failed assertions are in
+  `GoalPreferenceImageTests.testTypedReadsMatchFoundationDefaults`, which compares against the platform's own
+  Foundation. Open question: whether Android, on the same Foundation, reads any preference strings differently
+  from iOS.
 
 ## Checked and not checked
 

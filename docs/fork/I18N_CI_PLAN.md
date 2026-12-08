@@ -34,9 +34,12 @@ Alle Zahlen stammen aus dem Baum `a679621` (2026-12-08). Die Messskripte stehen 
 - Es gibt aber Suites, die **nie** laufen:
   - die 42 iOS-Tests (`NOOPiOSTests`, unter anderem der Schutz gegen falsches Zurückschreiben nach Apple Health);
   - die zwei Gerätetests des Android-Kerns.
-- **Der Android-Kern selbst (`NoopCoreJNI`, 409 Tests) läuft in keiner CI.** Lokal läuft er nur, wenn eine Datei direkt in
+- **Der Android-Kern selbst (`NoopCoreJNI`, 554 Tests) läuft in keiner CI.** Lokal läuft er nur, wenn eine Datei direkt in
   seinem Ordner geändert wurde. Er läuft nicht, wenn sich eines der sieben Pakete ändert, aus denen er besteht. Er läuft
   auch nicht bei Änderungen an den 208 App-Dateien, die in ihn verlinkt sind.
+- Ein Probelauf zeigt: Er lässt sich auf Linux testen. Nach vier kleinen Änderungen bestehen 539 der 554 Tests, einer
+  ist übersprungen. Die 14 gescheiterten Prüfungen stehen alle in einem Test, der die Foundation der Plattform als
+  Maßstab nimmt (§4.4).
 - Mehrere Lücken haben einen dokumentierten Grund: macOS-Runner sind teuer und knapp, und GitHub hatte die Actions
   pausiert.
 - Sechs haben **keinen erkennbaren Grund**. Sie sind entstanden, weil neue Suites nirgends eingetragen wurden.
@@ -268,7 +271,7 @@ Die stärkste Prüfung, weil sie unabhängig vom Weg ist, über den der Text ent
 | StrandTests (macOS) | 4295 | nur PR (`app-build.yml`) | ja, bei App- oder Paketänderung | ja (`fork-release.yml` → `app-build`) | – |
 | NOOPiOSTests (iOS, Deutsch) | 42 | nein (iOS nur gebaut) | nein (iOS nur gebaut) | nein | **ja** |
 | Pakete (`swift test`, 14 im Matrix-Job) | ≈ 8100 | nein (`swift-packages.yml` nur auf Knopfdruck) | nur das geänderte Paket | nur `publish-ios-release.yml` | – |
-| `NoopCoreJNI` (Android-Kern) | 409 | **nein** (fehlt auch in der Matrix) | nur bei Änderung in `Packages/NoopCoreJNI/` | nein | fast immer |
+| `NoopCoreJNI` (Android-Kern) | 554 (409 eigene, 145 aus 11 verlinkten StrandTests-Dateien) | **nein** (fehlt auch in der Matrix) | nur bei Änderung in `Packages/NoopCoreJNI/` | nein | fast immer |
 | Tools-Swift-Pakete (SleepBench u. a.) | – | nur Knopfdruck | nein | `publish-ios-release` | – |
 | Tools-Python | 775 | ja, jeder Push, Mindestzahl 200 | – | – | – |
 | i18n-Audit, Source Hygiene | – | ja, jeder Push | – | – | – |
@@ -281,7 +284,7 @@ Die stärkste Prüfung, weil sie unabhängig vom Weg ist, über den der Text ent
 | T2 | **Kern auf dem Gerät läuft nie.** `assembleFullDebugAndroidTest` wird gebaut, aber nicht ausgeführt. Einer der beiden Tests spielt Strap-Daten durch JNI in den Kern des installierten APK, der andere prüft die Datenbank-Brücke (`CoreDaoBridgeTest`). | `android.yml`, `Tools/android-core-replay.sh` | teilweise: Emulator ist teuer | hoch |
 | T3 | **Android-JVM-Tests prüfen die Kotlin-Kopien, nicht den Kern.** `CoreParityTest` vergleicht Kotlin mit Swift-Orakeln. Der JVM-Test kann die Android-`.so` nicht laden. | `CoreParityTest.kt` | ja, Übergang laut CORE-ONLY-PLAN | mittel: sagt nichts über den Kern-Weg |
 | T4 | **Die 42 iOS-Tests laufen nirgends.** Die iOS-Spur in `app-build.yml` und `local-tests.sh` baut nur. Darunter: `WeightWriteBackGuardTests`, `HealthKitOriginFilterTests`, `HealthLockedStoreTests`, `HealthLegacySweepTests`. | `project.yml` Schema `NOOPiOS` mit `NOOPiOSTests`, nie mit `test` aufgerufen | nein | **hoch**: Apple-Health-Schreibschutz ungeprüft |
-| T5 | **Paket-Tests nur für das geänderte Paket.** Ändert man WhoopStore, laufen dessen 1023 Tests. Nicht laufen: StrandAnalytics (3715), StrandImport, StrandCore (807), StrandWatchLink und NoopCoreJNI (409), obwohl alle darauf aufbauen. | `local-tests.sh` Schleife über `PACKAGES` | nein | mittel (StrandTests decken einen Teil ab) |
+| T5 | **Paket-Tests nur für das geänderte Paket.** Ändert man WhoopStore, laufen dessen 1023 Tests. Nicht laufen: StrandAnalytics (3715), StrandImport, StrandCore (807), StrandWatchLink und NoopCoreJNI (554), obwohl alle darauf aufbauen. | `local-tests.sh` Schleife über `PACKAGES` | nein | mittel (StrandTests decken einen Teil ab) |
 | T6 | **`local-tests.sh` baut Android nicht bei Änderungen unter `Strand/`.** `android.yml` nennt `Strand/**` ausdrücklich als Eingabe des Kerns. Der Kopf von `local-tests.sh` behauptet, dieselbe Liste zu nutzen, aber `Strand/*` fehlt im Android-Fall. | `local-tests.sh` Zeile 44 gegen `android.yml` | nein, Liste auseinandergelaufen | mittel: CI fängt es erst nach dem Push |
 | T7 | **14 ausgeschlossene Android-Tests, davon 7 Einträge ins Leere.** 4 der 10 Klassen gibt es nicht mehr (`SchemaOracleTest`, `TodayWorkoutTapTest`, `SleepStageRowOrderTest`, `HrEmptyMessageTest`). Ein künftiger Test mit diesem Namen wäre still ausgeschlossen. `OuraInterruptedDrainCursorTest` ist als ganze Klasse ausgeschlossen, damit auch seine **Kotlin-Hälften**, die einen Doppel-Speicher-Fehler bewachen. Der Kommentar „its Kotlin-only neighbours still run“ stimmt hier nicht. | `forkRetiredParityTests` in `build.gradle.kts` | teils (Parität aufgegeben), teils veraltet | mittel |
 | T8 | **Keine Testzählung in CI.** Gradle und `swift test` geben keine Zahl aus und laden keinen Bericht hoch. Nur Python prüft eine Mindestzahl. Wird eine Suite durch einen Ausschluss oder einen kaputten Filter kleiner, merkt es niemand. | Log `android.yml` Lauf 47892291298: nur „BUILD SUCCESSFUL“ | nein | mittel |
@@ -325,17 +328,37 @@ greift hier nicht, weil es für „Suite läuft nirgends“ kein Gate gibt.
 
 ### 4.4 Ergebnis eines Probelaufs
 
-Am 2026-12-08 wurde `swift test` in `Packages/NoopCoreJNI` auf Linux (x86-64, Swift 6.4.1, Snapshot-SQLite nach
-`docs/BUILD.md`) ausprobiert, ohne Änderung am Repository.
+Am 2026-12-08 wurde `swift test` in `Packages/NoopCoreJNI` auf Linux ausprobiert (x86-64, Swift 6.4.1,
+Snapshot-SQLite nach `docs/BUILD.md`). Jede Änderung unten galt nur für den Probelauf und ist nicht eingecheckt.
 
 1. **Ohne Änderung baut es nicht.** `String(localized:)` ist für den Kern nur unter `#if os(Android)` nachgebildet
    (`AndroidLocalizationShim.swift`). Unter Linux fehlt die Nachbildung: 134 Fehler „extraneous argument label
    'localized:'“, 46 „no exact matches“ und zwei Folgefehler.
 2. **Mit `#if os(Android) || os(Linux)` bleibt ein Fehler.** `getrusage(RUSAGE_SELF, …)` in `CoreAnalysis.swift`: unter
    glibc ist `RUSAGE_SELF` ein Enum, unter Bionic eine Zahl.
-3. **Mit beiden Änderungen:** Lauf noch nicht abgeschlossen; das Ergebnis wird hier nachgetragen. <!-- NOOPCOREJNI_LINUX_RESULT -->
+3. **Mit beiden Änderungen baut der Kern; zwei Testdateien bauen nicht.** `CoreGoalEditorTests` und das verlinkte
+   `StrandTests/GoalCatalogModelTests` sind `@MainActor`-Klassen mit synchronem `setUp`/`tearDown`. Apples XCTest erlaubt
+   das, das Linux-XCTest nicht. Die `async throws`-Form, die `CoachPlanTableTests` schon nutzt, baut auf beiden.
+4. **Mit allen vier Änderungen laufen alle 554 Tests:** 539 bestehen, einer ist übersprungen, 14 Prüfungen scheitern.
+   Die Testausführung dauert knapp drei Minuten, ohne den Bau.
+   - Alle 14 Fehlschläge stehen in einem Test: `GoalPreferenceImageTests.testTypedReadsMatchFoundationDefaults`.
+   - Der Test vergleicht `GoalPreferenceImage` mit dem `UserDefaults` der laufenden Plattform. Unter Linux liest
+     Foundation Texte wie `"42"`, `"y"`, `"1.0"`, `" 1 "` oder `"1e2"` als `true` bzw. als Zahl. Das Abbild liest sie als
+     `false` bzw. `0`.
+   - Ob das Abbild Apples Verhalten trifft, zeigt erst ein Lauf auf macOS. Die Suite läuft in keiner CI, also hat das
+     bisher nichts geprüft.
+   - **Offene Frage für Android:** Android benutzt dieselbe Foundation wie Linux. Wo der Kern dort Werte über
+     Foundation-`UserDefaults` liest statt über das Abbild, könnten Texte anders gelesen werden als auf iOS. Das ist zu
+     prüfen, bevor man es einen Fehler nennt.
 
-Beide Änderungen waren nur für den Probelauf und sind nicht eingecheckt.
+**Folgerung:** Der Android-Kern ist auf Linux testbar. Vier kleine Änderungen machen ihn baubar:
+- die Nachbildung von `String(localized:)` auch unter Linux;
+- `getrusage` für glibc;
+- zweimal `setUp`/`tearDown` in der `async`-Form.
+
+Danach bleibt ein Test, dessen Vergleich die Plattform-Foundation als Maßstab nimmt. Der Vorschlag: einmal auf macOS
+die erwarteten Werte ausgeben und als feste Tabelle in den Test schreiben. So prüft der Test auf jeder Plattform
+dasselbe, nach dem Orakel-Muster aus `AGENTS.md`. Der Rest ist grün. Das macht Maßnahme 2 realistisch.
 
 ---
 
@@ -356,7 +379,12 @@ Beide Änderungen waren nur für den Probelauf und sind nicht eingecheckt.
    - Pfade: `Packages/**`, `Strand/**` (wegen der Symlinks), `Tools/parity_cases/**`.
    - Die Darwin-only-Teile bleiben dem macOS-Lauf.
    - Damit laufen rund 8200 Tests bei jedem Push, ohne macOS-Kosten.
-   - Voraussetzung ist ein grüner Probelauf (§4.4).
+   - Voraussetzung (§4.4):
+     - die vier kleinen Änderungen, damit NoopCoreJNI unter Linux baut;
+     - `GoalPreferenceImageTests` mit fester Erwartungstabelle statt Plattform-Foundation.
+   - Die übrigen Pakete außer NoopCoreJNI sind in diesem Probelauf nicht einzeln getestet worden. Gebaut wurden ihre
+     Bibliotheken als Abhängigkeiten des Kerns, ihre Testziele nicht. Laut `docs/BUILD.md` laufen StrandAnalytics,
+     WhoopStore, StrandImport und NoopLocalAccess auf Linux. Für die anderen ist der erste Lauf des Jobs der Nachweis.
 3. **`swift-packages.yml`:** NoopCoreJNI in die Matrix.
 4. **`local-tests.sh`:**
    - Pakete samt **allen abhängigen Paketen** testen; der Abhängigkeitsgraph wird aus den `Package.swift` gelesen.
@@ -400,7 +428,7 @@ Beide Änderungen waren nur für den Probelauf und sind nicht eingecheckt.
 | **Q0 – sofort** | T6, T7, NoopCoreJNI in die Matrix (Maßnahme 3), `local-tests.sh` mit Abhängigen und iOS-Tests (4), stale-Schlüssel raus (Ü9), russische Android-Lücken, Plurale in der Android-Kern-Tabelle (Ü5) | klein | schließt die unbegründeten Lücken |
 | **Q1 – Übersetzungs-Gate** | Alle Sprachen aus dem Katalog (Ü2), Echo pro Schlüssel mit Allowlist und Glossar (Ü1, Ü3, Ü10), Android Lint (Ü6) | mittel | keine neuen englischen Texte mehr |
 | **Q2 – Rückstand übersetzen** | 476 aktive Echos × Sprache plus Android-Echos, mit Glossar; Deutsch vom Owner durchgesehen | mittel (Agent) | sichtbar weniger Englisch |
-| **Q3 – Kern-Linux-CI** | `core-linux.yml` (Maßnahme 2), Test-Inventar mit Gate (1), Zählung (6) | mittel | Kern bei jedem Push geprüft |
+| **Q3 – Kern-Linux-CI** | Linux-Bau des Kerns und feste Tabelle in `GoalPreferenceImageTests` (§4.4), `core-linux.yml` (Maßnahme 2), Test-Inventar mit Gate (1), Zählung (6) | mittel | Kern bei jedem Push geprüft |
 | **Q4 – Laufzeit-Scan** | Gemeinsames Scan-Werkzeug, Android-Emulator-Job mit Gerätetests, iOS-UI-Test-Target, Pseudo-Sprache (§3.2, §3.3, Maßnahme 5) | groß | findet jeden Weg zu englischem Text |
 | **Q5 – Kern-Texte** | Audit über die Kernpakete mit Liste pro Fundstelle; Text aus dem Kern schrittweise auf `String(localized:)` oder übersetzte Zustände (§3.1, Punkt 5) | mittel, laufend | Englisch aus dem Kern verschwindet |
 | **Q6 – Gates** | `pre-push` (8), Release-Gate (9) | klein | nichts geht ungeprüft raus |
