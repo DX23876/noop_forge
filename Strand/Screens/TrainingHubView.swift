@@ -429,13 +429,16 @@ struct TrainingHubView: View {
         var parts: [String] = []
         let days = program.schedule.values.filter { !$0.isEmpty }.count
         if days > 0 { parts.append(String(localized: "\(days) days a week")) }
-        if let state = TrainingBlockState.resolve(block: program.block,
-                                                  today: Repository.localDayKey(Date())) {
+        let today = Repository.localDayKey(Date())
+        if let state = TrainingBlockState.shown(program: program, today: today) {
             parts.append(state.isFinished
                          ? String(localized: "Block finished")
                          : String(localized: "Week \(state.week) of \(state.weeks)"))
         } else if let block = program.block {
             parts.append(String(localized: "\(block.weeks) week block"))
+        }
+        if TrainingBlockState.lighterWeekFactor(program: program, today: today) != nil {
+            parts.append(String(localized: "lighter week"))
         }
         // A plan that IS being followed never reads "Resting": the badge beside it says the opposite,
         // and one of the two would be wrong.

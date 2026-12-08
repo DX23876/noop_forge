@@ -145,6 +145,7 @@ private fun planSubtitle(plan: CorePlans.Plan): String {
             else -> stringResource(R.string.forge_plan_block_weeks, block.weeks)
         }
     }
+    plan.lighterWeek?.let { parts += it }
     // A plan that IS being followed never reads "Resting": the badge beside it says the opposite,
     // and one of the two would be wrong.
     if (parts.isEmpty()) return if (plan.isActive) "" else stringResource(R.string.forge_plan_resting)
@@ -252,6 +253,10 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                 current.goalLine?.let { Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }
                 current.ifThenLine?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.text) }
             }
+        }
+        // A lighter week taken on a plan without a block: the sessions are eased, and the page says so (iPhone too).
+        if (current.block == null) current.lighterWeekDetail?.let { line ->
+            ForgeCard(Modifier.fillMaxWidth()) { Text(line, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
         }
         current.block?.let { block ->
             BlockCard(block)

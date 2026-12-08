@@ -104,11 +104,17 @@ extension PlanBuilder {
                                    createdAt: old.first { $0.id == id }?.createdAt ?? now, updatedAt: now)
         }
         var program = TrainingProgram(id: existing.id, title: existing.title, kind: existing.kind, notes: existing.notes,
-                                  targets: draft.program.targets, block: existing.block,
+                                  targets: draft.program.targets,
+                                  block: keptBlock(existing, draft: draft.program.block, now: now),
                                   schedule: draft.program.schedule.mapValues { $0.map { idFor[$0] ?? $0 } },
                                   isActive: existing.isActive, origin: existing.origin,
                                   createdAt: existing.createdAt, updatedAt: now)
         if program.targets.intent == nil { program.targets.intent = existing.targets.intent }
+        // What the wearer already answered stays answered: a lighter week they took, the offer they turned down and
+        // the test week. Adjusting the plan is not a reason to ask again or to end the lighter week.
+        program.targets.lighterWeekFrom = existing.targets.lighterWeekFrom
+        program.targets.lighterWeekAnsweredThrough = existing.targets.lighterWeekAnsweredThrough
+        program.targets.testWeekAnswered = existing.targets.testWeekAnswered
         var memory = memory
         if let reasons = memory?.reasons {
             memory?.reasons = Dictionary(reasons.map { (entryFor[$0.key] ?? $0.key, $0.value) },
@@ -116,6 +122,22 @@ extension PlanBuilder {
         }
         program.origin.board = memory
         return (program, routines)
+    }
+
+    /// The block after the board changed it. An unchanged length keeps the block as it was, settings and start day
+    /// included; a new length keeps the running block's settings and start day; a block switched off goes. A block
+    /// newly added to a plan being followed starts today, as activating a plan would start it.
+    static func keptBlock(_ existing: TrainingProgram, draft: TrainingProgramBlock?, now: Int) -> TrainingProgramBlock? {
+        guard let draft else { return nil }
+        guard var block = existing.block else {
+            var added = draft
+            if existing.isActive, added.startedOn == nil {
+                added.startedOn = TrainingBlockState.dayKey(Date(timeIntervalSince1970: TimeInterval(now)))
+            }
+            return added
+        }
+        block.weeks = draft.weeks
+        return block
     }
 
     /// An exercise that stays in a session keeps what the sessions already taught it: its entry id and the target

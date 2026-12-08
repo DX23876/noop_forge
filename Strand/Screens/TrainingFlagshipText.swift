@@ -366,12 +366,16 @@ enum TrainingFlagshipText {
     /// The strength plan's progress in words, from the one block rule (`TrainingBlockState`): the block's week, a
     /// lighter week or a finished block; a plan without a block says how many days it trains.
     static func strengthProgress(_ program: TrainingProgram, today: String) -> String {
-        if let state = TrainingBlockState.resolve(block: program.block, today: today) {
-            if state.isFinished { return String(localized: "Block finished") }
-            let week = String(localized: "Week \(state.week) of \(state.weeks)")
-            return state.isDeload ? "\(week) · \(String(localized: "lighter week"))" : week
+        let line: String
+        if let state = TrainingBlockState.shown(program: program, today: today) {
+            line = state.isFinished ? String(localized: "Block finished")
+                : String(localized: "Week \(state.week) of \(state.weeks)")
+        } else {
+            line = String(localized: "Training days a week: \(program.schedule.filter { !$0.value.isEmpty }.count)")
         }
-        return String(localized: "Training days a week: \(program.schedule.filter { !$0.value.isEmpty }.count)")
+        // A lighter week, the block's own or one the wearer took, from the funnel the sessions are prescribed by.
+        guard TrainingBlockState.lighterWeekFactor(program: program, today: today) != nil else { return line }
+        return "\(line) · \(String(localized: "lighter week"))"
     }
 
     static var startWalkPlan: String { String(localized: "Start a walking plan") }

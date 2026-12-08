@@ -33,7 +33,9 @@ object CorePlans {
                     /** The goal with its urgency and the if-then plan (Q46), in the core's words. */
                     val goalLine: String? = null, val ifThenLine: String? = null,
                     /** Last week in two sentences (Q46), for a followed plan. */
-                    val weekReview: List<String> = emptyList()) {
+                    val weekReview: List<String> = emptyList(),
+                    /** "lighter week" and its sentence while this week's sessions are eased, in the core's words. */
+                    val lighterWeek: String? = null, val lighterWeekDetail: String? = null) {
         val dayCount get() = days.count { it.value.isNotEmpty() }
     }
 
@@ -141,7 +143,9 @@ object CorePlans {
                        /** The safety layer's lines above the plan (`PlanNote`); "stopped" comes with no routines. */
                        val notes: List<String> = emptyList(),
                        /** The plan's id once saving wrote it. */
-                       val savedId: String? = null)
+                       val savedId: String? = null,
+                       /** Every session's day in the split's order (Monday 1), empty sessions included (`weekdays`). */
+                       val sessionWeekdays: List<Int> = emptyList())
 
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
@@ -282,7 +286,8 @@ object CorePlans {
                         parseReview(o.getJSONObject("review")),
                         o.optJSONArray("volumeRange")?.takeIf { it.length() == 2 }?.let { it.getInt(0)..it.getInt(1) },
                         o.optString("volumeNote").takeIf { o.has("volumeNote") && !o.isNull("volumeNote") },
-                        o.optJSONArray("notes").strings(), o.optStringOrNull("savedId"))
+                        o.optJSONArray("notes").strings(), o.optStringOrNull("savedId"),
+                        o.optJSONArray("sessionWeekdays")?.ints().orEmpty())
             }.getOrNull()
         }
     }
@@ -462,7 +467,8 @@ object CorePlans {
                         it.optInt("minutes"), it.optJSONArray("weekdays").ints())
             },
             days, o.optStringOrNull("goalLine"), o.optStringOrNull("ifThenLine"),
-            o.optJSONArray("weekReview")?.strings().orEmpty())
+            o.optJSONArray("weekReview")?.strings().orEmpty(),
+            o.optStringOrNull("lighterWeek"), o.optStringOrNull("lighterWeekDetail"))
     }
 
     /** The builder's experience preset from the strength log (Q16): the level and the sentence that says why. */

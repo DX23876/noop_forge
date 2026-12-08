@@ -254,19 +254,22 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
     /** The programme or the saved plan becomes the wearer's own: built from the answers from now on. */
     fun makeItOwn() {
         val r = reopened
-        answers = if (r != null) answers.copy(makeOwn = true, weekdays = null)
+        answers = if (r != null) answers.copy(makeOwn = true, weekdays = null, template = null)
         else answers.copy(days = (path?.templates?.firstOrNull { it.id == answers.template }?.daysPerWeek ?: answers.days)
                               .coerceIn(2, 6), template = null)
     }
 
     /** A session moved to [day]: a session already there takes the moved one's old day (`PlanBuilderState.move`). */
     fun move(index: Int, day: Int) {
-        val routines = preview?.routines ?: return
-        val days = (answers.weekdays ?: routines.map { it.weekdays.firstOrNull() ?: 0 }).toMutableList()
-        if (days.size != routines.size || days[index] == day) return
+        val from = preview?.routines?.getOrNull(index)?.weekdays?.firstOrNull() ?: return
+        // Every session of the split, empty ones included (`PlanBuilder.moving`): a session left off the board must
+        // not make the list the core takes shorter than the split, or the move is dropped.
+        val days = preview?.sessionWeekdays?.toMutableList() ?: return
+        val at = days.indexOf(from)
+        if (at < 0 || from == day) return
         val other = days.indexOf(day)
-        if (other >= 0) days[other] = days[index]
-        days[index] = day
+        if (other >= 0) days[other] = from
+        days[at] = day
         answers = answers.copy(weekdays = days)
     }
 
@@ -320,7 +323,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                     cards.forEachIndexed { i, c ->
                         val tint = planCardTint(c)
                         Box(Modifier.weight(1f).height(if (i == step) 6.dp else 4.dp).clip(CircleShape)
-                                .background(if (i <= step) Brush.horizontalGradient(listOf(tint, lerp(tint, Color.White, 0.2f)))
+                                .background(if (i <= step) Brush.horizontalGradient(listOf(tint, lerp(tint, Forge.colors.onDark, 0.2f)))
                                             else SolidColor(Forge.colors.surface)))
                     }
                 }
@@ -406,9 +409,9 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                     Row(Modifier.background(Forge.colors.surface, CircleShape).padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        Box(Modifier.size(30.dp).background(Brush.verticalGradient(listOf(lerp(accent, Color.White, 0.18f), accent)), CircleShape),
+                        Box(Modifier.size(30.dp).background(Brush.verticalGradient(listOf(lerp(accent, Forge.colors.onDark, 0.18f), accent)), CircleShape),
                             contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Layers, contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
+                            Icon(Icons.Rounded.Layers, contentDescription = null, tint = Forge.colors.onAccent, modifier = Modifier.size(17.dp))
                         }
                         Text(fmt("plan_so_far", shown?.routines?.size ?: 0, count), style = Forge.type.subhead.copy(fontFamily = roundedFamily),
                              fontWeight = FontWeight.SemiBold, color = Forge.colors.text)
@@ -488,7 +491,7 @@ private fun SaveCapsule(label: String, accent: Color, primary: Boolean, onClick:
             .padding(horizontal = ForgeMetrics.space4),
         contentAlignment = Alignment.Center) {
         Text(label, style = Forge.type.headline, fontWeight = FontWeight.SemiBold,
-             color = if (primary) Color.White else accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+             color = if (primary) Forge.colors.onAccent else accent, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -631,7 +634,8 @@ private fun dayTint(index: Int): Color = when (index % 6) {
     else -> ForgeTokens.StrandPalette.metricPurple.resolve()
 }
 
-private fun Color.gradient(): Brush = Brush.verticalGradient(listOf(lerp(this, Color.White, 0.18f), this))
+@Composable
+private fun Color.gradient(): Brush = Brush.verticalGradient(listOf(lerp(this, Forge.colors.onDark, 0.18f), this))
 
 private val rounded = androidx.compose.ui.text.TextStyle(fontFamily = roundedFamily)
 
@@ -687,7 +691,7 @@ private fun PlanOrb(icon: ImageVector, tint: Color, size: Dp = 64.dp) {
         Box(Modifier.requiredSize(size * 1.8f)
                 .background(Brush.radialGradient(listOf(tint.copy(alpha = 0.4f), tint.copy(alpha = 0f))), CircleShape))
         Box(Modifier.size(size).background(tint.gradient(), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.46f))
+            Icon(icon, contentDescription = null, tint = Forge.colors.onAccent, modifier = Modifier.size(size * 0.46f))
         }
     }
 }
@@ -734,7 +738,7 @@ private fun <T> PlanTrack(values: List<T>, current: T, tint: Color, modifier: Mo
                     contentAlignment = Alignment.Center) {
                     Text(label(v), style = (if (large) Forge.type.title2 else Forge.type.subhead).merge(rounded),
                          fontWeight = if (large) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1,
-                         color = if (i == index) Color.White else Forge.colors.text)
+                         color = if (i == index) Forge.colors.onAccent else Forge.colors.text)
                 }
             }
         }
@@ -976,7 +980,7 @@ private fun WeekDaysStrip(days: Int, emphasis: String, tint: Color, filled: Bool
                     contentAlignment = Alignment.Center) {
                     Text(d.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.getDefault()),
                          style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.Bold,
-                         color = when { on && filled -> Color.White; on -> tint; else -> Forge.colors.textTertiary })
+                         color = when { on && filled -> Forge.colors.onAccent; on -> tint; else -> Forge.colors.textTertiary })
                 }
             }
         }
@@ -1015,7 +1019,7 @@ private fun ChoiceTile(icon: ImageVector, title: String, caption: String?, chose
             horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Box(Modifier.size(32.dp).background(if (chosen) tint else tint.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = if (chosen) Color.White else tint, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = if (chosen) Forge.colors.onAccent else tint, modifier = Modifier.size(18.dp))
             }
             Text(title, style = Forge.type.headline.merge(rounded), color = Forge.colors.text, maxLines = 1)
         }
@@ -1051,10 +1055,10 @@ private fun Chip(label: String, chosen: Boolean, tint: Color, icon: ImageVector?
             .animateContentSize(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-        if (chosen && icon == null) Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-        icon?.let { Icon(it, contentDescription = null, tint = if (chosen) Color.White else tint, modifier = Modifier.size(16.dp)) }
+        if (chosen && icon == null) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.onAccent, modifier = Modifier.size(16.dp))
+        icon?.let { Icon(it, contentDescription = null, tint = if (chosen) Forge.colors.onAccent else tint, modifier = Modifier.size(16.dp)) }
         Text(label, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold,
-             color = if (chosen) Color.White else Forge.colors.text)
+             color = if (chosen) Forge.colors.onAccent else Forge.colors.text)
     }
 }
 
@@ -1069,8 +1073,8 @@ private fun NextButton(label: String, icon: ImageVector, tint: Color, modifier: 
             .padding(horizontal = ForgeMetrics.space5),
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = Forge.type.headline.merge(rounded), fontWeight = FontWeight.Bold, color = Color.White)
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        Text(label, style = Forge.type.headline.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.onAccent)
+        Icon(icon, contentDescription = null, tint = Forge.colors.onAccent, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -1279,7 +1283,7 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     Text((if (weekday == 0) t["no_day"] ?: "" else boardDayName(weekday, java.time.format.TextStyle.FULL))
                              .uppercase(java.util.Locale.getDefault()),
-                         style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Color.White,
+                         style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.onAccent,
                          letterSpacing = 1.5.sp,
                          modifier = Modifier.background(tint.gradient(), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
                     endurance?.let { key ->

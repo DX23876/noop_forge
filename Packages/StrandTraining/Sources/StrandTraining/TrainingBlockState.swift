@@ -88,6 +88,22 @@ public enum TrainingBlockState {
                      isFinished: isFinished, loadFactor: deload ? block.deloadFactor : 1)
     }
 
+    /// The block state a plan's pages show, from the same funnel its sessions are prescribed by: a running block's
+    /// week with a lighter week the wearer took laid over it. A finished block reads as finished; a plan without a
+    /// block has none (its lighter week is `lighterWeekFactor`).
+    public static func shown(program: TrainingProgram, today: String) -> State? {
+        guard let block = resolve(block: program.block, today: today), !block.isFinished else {
+            return resolve(block: program.block, today: today)
+        }
+        return resolve(program: program, today: today)
+    }
+
+    /// The share of their load this week's sessions are prescribed at when this week is lighter, nil otherwise:
+    /// the one answer every page gives to "is this a lighter week?", read where the sessions read it.
+    public static func lighterWeekFactor(program: TrainingProgram, today: String) -> Double? {
+        resolve(program: program, today: today).flatMap { $0.isDeload && !$0.isFinished ? $0.loadFactor : nil }
+    }
+
     /// The state a plan's sessions are prescribed by today: its block's week, with a lighter week the wearer took
     /// (`TrainingProgramTargets.lighterWeekFrom`) laid over it. A plan without a block gets a one-week state while
     /// that lighter week lasts and nil otherwise. Every reader that eases a session asks this one funnel.

@@ -58,6 +58,10 @@ public struct PlanPin: Codable, Equatable, Hashable, Sendable {
         self.exerciseId = exerciseId
     }
 
+    /// Where the focus accessories' counts start. They are numbered apart from the split's own slots, so adding or
+    /// dropping a focus region leaves every other pin where it was.
+    public static let focusBase = 1000
+
     /// The pins with this one in place of any earlier pin for the same pattern and count.
     public static func setting(_ pin: PlanPin, in pins: [PlanPin]) -> [PlanPin] {
         pins.filter { !($0.pattern == pin.pattern && $0.occurrence == pin.occurrence) } + [pin]
@@ -159,7 +163,10 @@ extension PlanBuilder {
                 slots[entry.id] = PlanPinSlot(pattern: pattern, occurrence: occurrence)
                 var replacement: TrainingExercise?
                 if let pin = request.pins.first(where: { $0.pattern == pattern && $0.occurrence == occurrence }),
-                   let chosen = byId[pin.exerciseId]?.0 {
+                   let chosen = byId[pin.exerciseId]?.0,
+                   // As in a built plan: a swap needs the equipment at hand, or the programme's own exercise stays.
+                   request.equipment.isEmpty
+                       || TrainingEquipmentCatalog.matches(chosen.equipmentIds, available: request.equipment) {
                     replacement = chosen
                     reasons[entry.id] = .chosen
                 } else if let part = request.spare.sorted(by: { $0.rawValue < $1.rawValue })

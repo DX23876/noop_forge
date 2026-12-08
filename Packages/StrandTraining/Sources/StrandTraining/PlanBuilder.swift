@@ -134,6 +134,9 @@ public enum PlanBuilder {
         let isCompound: Bool
         /// The region this slot was added for, when it is a focus accessory.
         var focus: TrainingBodyRegion? = nil
+        /// How often the slot's pattern came up in the week before it (`PlanPin.occurrence`), counted over the
+        /// split's own slots before any shaping, so a focus region or a spared part never renumbers the others.
+        var occurrence = 0
 
         static func main(_ p: TrainingMovementPattern) -> Slot { Slot(pattern: p, isCompound: true) }
         static func extra(_ p: TrainingMovementPattern) -> Slot { Slot(pattern: p, isCompound: false) }
@@ -367,6 +370,7 @@ public enum PlanBuilder {
         var reasons: [UUID: PlanReason] = [:]
         var slotsById: [UUID: PlanPinSlot] = [:]
         var seen: [TrainingMovementPattern: Int] = [:]
+        var focusSeen: [TrainingMovementPattern: Int] = [:]
 
         for (index, template) in templates.enumerated() {
             var entries: [RoutineExercise] = []
@@ -376,9 +380,20 @@ public enum PlanBuilder {
             // How many of the entries are main lifts. They are added first, so they are the first
             // `mains` of the list, and `trim` must never cut into them.
             var mains = 0
-            for slot in shaped(template.slots, request: request, avoided: avoided) {
-                let occurrence = seen[slot.pattern, default: 0]
-                seen[slot.pattern] = occurrence + 1
+            // Every slot of the split is numbered first, the ones a spared part drops included; focus accessories
+            // are numbered on their own (`PlanPin.focusBase`). A pin then stays on its slot whatever the body card says.
+            let numbered = template.slots.map { slot -> Slot in
+                var slot = slot
+                slot.occurrence = seen[slot.pattern, default: 0]
+                seen[slot.pattern] = slot.occurrence + 1
+                return slot
+            }
+            for var slot in shaped(numbered, request: request, avoided: avoided) {
+                if slot.focus != nil {
+                    slot.occurrence = PlanPin.focusBase + focusSeen[slot.pattern, default: 0]
+                    focusSeen[slot.pattern] = slot.occurrence - PlanPin.focusBase + 1
+                }
+                let occurrence = slot.occurrence
                 let spot = request.spare.sorted { $0.rawValue < $1.rawValue }
                     .first { $0.gentle.contains(slot.pattern) || $0.avoided.contains(slot.pattern) }
                 let pinned = request.pins.first { $0.pattern == slot.pattern && $0.occurrence == occurrence }
@@ -387,6 +402,10 @@ public enum PlanBuilder {
                         guard request.equipment.isEmpty
                                 || TrainingEquipmentCatalog.matches(exercise.equipmentIds, available: request.equipment)
                         else { return nil }
+                        // A pin never puts one exercise twice into a session, nor brings back one the wearer does
+                        // not want: the slot is filled as if nothing were pinned.
+                        let identity = ExerciseIdentity.key(exercise)
+                        guard !sessionKeys.contains(identity) else { return nil }
                         return exercise
                     }
                 // A pattern nothing can fill is skipped rather than substituted: a session with one
@@ -551,6 +570,18 @@ public enum PlanBuilder {
             }
         }
         return best
+    }
+
+    /// The sessions' days after the wearer moved the session on `from` to `to`, one per session of the split in its
+    /// order (`weekShape(_:)`), which is what `PlanRequest.weekdays` takes: a session already on `to` takes `from`.
+    /// Counting the split's sessions rather than the drawn ones keeps a move working when a session found no
+    /// exercises and was left off the board. Nil when nothing moves.
+    public static func moving(_ request: PlanRequest, from: TrainingWeekday, to: TrainingWeekday) -> [TrainingWeekday]? {
+        var days = weekShape(request).map(\.weekday)
+        guard from != to, let index = days.firstIndex(of: from) else { return nil }
+        if let other = days.firstIndex(of: to) { days[other] = from }
+        days[index] = to
+        return days
     }
 
     /// Whether a leg-heavy session still sits in the two days before a key run.

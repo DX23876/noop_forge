@@ -55,6 +55,10 @@ public enum CorePlans {
         public var ifThenLine: String? = nil
         /// Last week in two sentences (Q46), for a followed plan that existed then.
         public var weekReview: [String]? = nil
+        /// "lighter week" and its sentence while this week's sessions are eased (the block's lighter week or one the
+        /// wearer took), from the funnel the sessions are prescribed by; nil otherwise.
+        public var lighterWeek: String? = nil
+        public var lighterWeekDetail: String? = nil
     }
 
     /// The choices of the builder's goal, cue and place, in words, so Android lists what the iPhone lists.
@@ -150,6 +154,10 @@ public enum CorePlans {
         public var notes: [String] = []
         /// The plan's id once `save` wrote it, nil for a preview.
         public var savedId: String? = nil
+        /// The day of every session of the split, in its order (`PlanBuilder.weekShape`), sessions left off the board
+        /// for want of exercises included: what a moved session is passed back as (`weekdays`). Empty when the plan
+        /// keeps its shape.
+        public var sessionWeekdays: [Int] = []
     }
 
     /// `plans.reopen`: the answers a saved plan opens the board with (`PlanBoardMemory.request`). The spared parts
@@ -510,8 +518,9 @@ public enum CorePlans {
     static func plan(_ program: TrainingProgram, routines: [TrainingRoutine], today: String) -> Plan {
         let mine = TrainingProgramEditing.inWeekOrder(
             routines.filter { $0.programId == program.id }, schedule: program.schedule)
-        let state = TrainingBlockState.resolve(block: program.block, today: today)
-        return Plan(
+        let state = TrainingBlockState.shown(program: program, today: today)
+        let lighter = TrainingBlockState.lighterWeekFactor(program: program, today: today)
+        var plan = Plan(
             id: program.id.uuidString, title: program.title, kind: program.kind.rawValue,
             notes: program.notes, isActive: program.isActive,
             sessionsPerWeek: program.targets.sessionsPerWeek,
@@ -537,6 +546,11 @@ public enum CorePlans {
             },
             goalLine: program.targets.intent.map(PlanIntentText.goalLine),
             ifThenLine: program.targets.intent.flatMap(PlanIntentText.ifThen))
+        if let lighter {
+            plan.lighterWeek = String(localized: "lighter week")
+            plan.lighterWeekDetail = String(localized: "A lighter week: this week's sessions are prescribed at \(Int((lighter * 100).rounded())) % of their load.")
+        }
+        return plan
     }
 
     static func template(_ entry: TrainingProgramCatalog.Template) -> Template {
@@ -837,6 +851,9 @@ public enum CorePlans {
         shown.volumeRange = [range.lowerBound, range.upperBound]
         shown.notes = built.notes.map(\.rawValue)
         shown.savedId = savedId
+        if existing.map({ PlanBoardMemory.rebuilds($0.program) }) ?? true, templateId == nil {
+            shown.sessionWeekdays = PlanBuilder.weekShape(request).map(\.weekday.rawValue)
+        }
         shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
         return shown
     }

@@ -39,6 +39,30 @@ final class PlanBoardMemoryTests: XCTestCase {
         XCTAssertEqual(replaced.program.origin.board?.minutes, 45)
     }
 
+    /// Adjusting keeps what the wearer already answered: a lighter week under way, the offer turned down, the test
+    /// week. And a new block length on the board reaches the saved plan, keeping the running block's start day.
+    func testAdjustingKeepsTheAnswersAndTakesTheNewBlockLength() {
+        var old = saved()
+        old.program.targets.lighterWeekFrom = "2026-12-07"
+        old.program.targets.lighterWeekAnsweredThrough = "2026-12-05"
+        old.program.targets.testWeekAnswered = true
+        old.program.block = TrainingProgramBlock(weeks: 8, deloadEveryWeeks: 4, startedOn: "2026-11-01")
+        var changed = request(days: 3, minutes: 45)
+        changed.block = TrainingProgramBlock(weeks: 12)
+        let draft = PlanBuilder.draft(changed, exercises: library, now: 100)
+        let replaced = PlanBuilder.replacing(old.program, routines: old.routines, with: draft, memory: nil, now: 100)
+        XCTAssertEqual(replaced.program.targets.lighterWeekFrom, "2026-12-07")
+        XCTAssertEqual(replaced.program.targets.lighterWeekAnsweredThrough, "2026-12-05")
+        XCTAssertEqual(replaced.program.targets.testWeekAnswered, true)
+        XCTAssertEqual(replaced.program.block?.weeks, 12)
+        XCTAssertEqual(replaced.program.block?.startedOn, "2026-11-01")
+        XCTAssertEqual(replaced.program.block?.deloadEveryWeeks, 4)
+
+        let noBlock = PlanBuilder.draft(request(days: 3, minutes: 45), exercises: library, now: 100)
+        XCTAssertNil(PlanBuilder.replacing(old.program, routines: old.routines, with: noBlock, memory: nil,
+                                           now: 100).program.block)
+    }
+
     func testAWeightTheSessionsTaughtStaysWithItsExercise() {
         let old = saved()
         let draft = PlanBuilder.draft(request(days: 3, minutes: 45), exercises: library, now: 100)
