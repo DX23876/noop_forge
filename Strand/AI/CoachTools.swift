@@ -1055,7 +1055,12 @@ extension AICoachEngine {
     /// a tool whose `CoachPurpose` group isn't enabled is left OUT of the offered list entirely, rather
     /// than offered and then refused — the model never spends a round discovering it can't call something.
     var coachTools: [CoachTool] {
-        CoachTool.allCases.filter { toolConsent.allows($0) }
+        // A private chat leaves nothing behind, so the coach is not offered the tools that remember.
+        let isPrivate = activeConversation?.isPrivate == true
+        return CoachTool.allCases.filter { tool in
+            toolConsent.allows(tool)
+                && !(isPrivate && [.rememberFact, .updateFact, .forgetFact].contains(tool))
+        }
     }
 
     /// The locally enforced first decision before a tool-capable provider sees its tool list. Purpose

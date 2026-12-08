@@ -26,7 +26,8 @@ extension AICoachEngine {
     /// Summarise a conversation the user is leaving, if worthwhile. Fire-and-forget.
     func maybeSummarize(_ conversationID: UUID) {
         guard memoryContextAllowed, autoSummarize else { return }
-        guard let convo = conversations.first(where: { $0.id == conversationID }) else { return }
+        guard let convo = conversations.first(where: { $0.id == conversationID }),
+              !convo.isPrivate else { return }
         let userTurns = convo.messages.filter { $0.role == .user && !$0.text.isEmpty }.count
         guard userTurns >= 1 else { return }
         guard Self.newMessageCount(in: convo) >= summarizeThreshold else { return }

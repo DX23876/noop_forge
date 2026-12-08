@@ -104,11 +104,24 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// the question so every later turn of the chat still reads it (owner 2026-11-28, "der Anlass reist mit").
     /// The reader sees the question; the model sees both. nil for a question typed into the chat.
     let anchor: String?
+    /// The wearer's verdict on a reply: 1 helpful, -1 not helpful, nil unrated. Kept on the device only.
+    let rating: Int?
+    /// Every version of a regenerated reply in the order they were written, the shown one included.
+    /// Empty until a reply is regenerated; `text` is always the version the conversation continues from.
+    let versions: [String]
+    /// A photo sent with a question: the file name in `CoachChatAttachments`, never the picture itself.
+    let photoFile: String?
+    /// A voice message: the recording's file name in `CoachChatAttachments`. `text` holds what was
+    /// understood, which is what the coach answered.
+    let voiceFile: String?
+    /// Whether a voice message was transcribed on the device rather than by the provider.
+    let voiceOnDevice: Bool
 
     init(id: UUID = UUID(), role: Role, text: String, date: Date = Date(),
          toolsUsed: [String] = [], localContextUsed: [LocalContextCategory] = [], origin: Origin = .reply,
          memoryWrites: [UUID] = [], workoutId: String? = nil, replies: [String] = [], basis: String? = nil,
-         anchor: String? = nil) {
+         anchor: String? = nil, rating: Int? = nil, versions: [String] = [], photoFile: String? = nil,
+         voiceFile: String? = nil, voiceOnDevice: Bool = false) {
         self.id = id
         self.role = role
         self.text = text
@@ -121,10 +134,16 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         self.replies = replies
         self.basis = basis
         self.anchor = anchor
+        self.rating = rating
+        self.versions = versions
+        self.photoFile = photoFile
+        self.voiceFile = voiceFile
+        self.voiceOnDevice = voiceOnDevice
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, role, text, date, toolsUsed, localContextUsed, origin, memoryWrites, workoutId, replies, basis, anchor
+        case rating, versions, photoFile, voiceFile, voiceOnDevice
     }
 
     init(from decoder: Decoder) throws {
@@ -141,6 +160,38 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         replies = try c.decodeIfPresent([String].self, forKey: .replies) ?? []
         basis = try c.decodeIfPresent(String.self, forKey: .basis)
         anchor = try c.decodeIfPresent(String.self, forKey: .anchor)
+        rating = try c.decodeIfPresent(Int.self, forKey: .rating)
+        versions = try c.decodeIfPresent([String].self, forKey: .versions) ?? []
+        photoFile = try c.decodeIfPresent(String.self, forKey: .photoFile)
+        voiceFile = try c.decodeIfPresent(String.self, forKey: .voiceFile)
+        voiceOnDevice = try c.decodeIfPresent(Bool.self, forKey: .voiceOnDevice) ?? false
+    }
+
+    /// The one field-preserving copy every `replacing…` helper goes through, so a new field can never be
+    /// dropped by a helper that forgot to list it.
+    private func copy(text: String? = nil, toolsUsed: [String]? = nil, memoryWrites: [UUID]? = nil,
+                      rating: Int?? = nil, versions: [String]? = nil) -> ChatMessage {
+        ChatMessage(id: id, role: role, text: text ?? self.text, date: date,
+                    toolsUsed: toolsUsed ?? self.toolsUsed, localContextUsed: localContextUsed, origin: origin,
+                    memoryWrites: memoryWrites ?? self.memoryWrites, workoutId: workoutId, replies: replies,
+                    basis: basis, anchor: anchor, rating: rating ?? self.rating,
+                    versions: versions ?? self.versions, photoFile: photoFile, voiceFile: voiceFile,
+                    voiceOnDevice: voiceOnDevice)
+    }
+
+    /// The same message with a rating (or none).
+    func rated(_ value: Int?) -> ChatMessage { copy(rating: .some(value)) }
+
+    /// The same message carrying its earlier versions; `text` becomes the chosen one.
+    func withVersions(_ all: [String], showing index: Int) -> ChatMessage {
+        guard all.indices.contains(index) else { return self }
+        return copy(text: all[index], versions: all)
+    }
+
+    /// Which version is shown, 0-based, or nil when the reply has only one.
+    var shownVersionIndex: Int? {
+        guard versions.count > 1 else { return nil }
+        return versions.firstIndex(of: text) ?? versions.count - 1
     }
 
     /// The same message with different text, every other field carried over.
@@ -150,18 +201,12 @@ struct ChatMessage: Identifiable, Equatable, Codable {
     /// `localContextUsed` receipt the transcript renders — so a streamed reply (i.e. nearly every
     /// reply) lost its audit trail after its first token. A field-preserving copy makes that class of
     /// mistake impossible rather than relying on each call site to re-list eight arguments.
-    func replacingText(_ newText: String) -> ChatMessage {
-        ChatMessage(id: id, role: role, text: newText, date: date, toolsUsed: toolsUsed,
-                    localContextUsed: localContextUsed, origin: origin, memoryWrites: memoryWrites,
-                    workoutId: workoutId, replies: replies, basis: basis, anchor: anchor)
-    }
+    func replacingText(_ newText: String) -> ChatMessage { copy(text: newText) }
 
     /// The same message with the evidence chain attached — what a finished turn knows and a streaming
     /// placeholder could not.
     func attaching(toolsUsed newTools: [String], memoryWrites newWrites: [UUID]) -> ChatMessage {
-        ChatMessage(id: id, role: role, text: text, date: date, toolsUsed: newTools,
-                    localContextUsed: localContextUsed, origin: origin, memoryWrites: newWrites,
-                    workoutId: workoutId, replies: replies, basis: basis, anchor: anchor)
+        copy(toolsUsed: newTools, memoryWrites: newWrites)
     }
 
     /// Pure: unique tool names from `toolsUsed`, in FIRST-call order — a tool called twice across rounds
@@ -372,6 +417,12 @@ final class AICoachEngine: ObservableObject {
     /// boundary in `send` — see `isStaleConversation`. Kotlin twin: `CoachViewModel.conversationDay`.
     private var conversationDay: Int?
     @Published var sending = false
+    /// Questions typed while a reply was still arriving, sent one after another once it is done.
+    @Published var queuedQuestions: [String] = []
+    /// True while a voice message is being turned into text, before it is sent.
+    @Published var transcribingVoice = false
+    /// The earlier versions of the reply being regenerated, attached to the new one when it lands.
+    var pendingVersions: [String] = []
     @Published var errorText: String?
     /// The same failure as `errorText`, but TYPED, so the error row can offer the right way forward
     /// (re-authenticate / retry / nothing) instead of pattern-matching a localized sentence — which
@@ -719,7 +770,7 @@ final class AICoachEngine: ObservableObject {
     let repo: any CoachDataReading
     /// The long-term memory index (`CoachMemoryIndex`): the semantic memory on Apple, none on Android yet.
     private let memory: any CoachMemoryIndex
-    private let session: URLSession
+    let session: URLSession
 
     /// Closure `AppModel` wires right after constructing the engine, so the coach can read the LIVE
     /// illness signal (`IllnessSignalEngine.Result`, already evaluated by `AppModel` off journal +
@@ -940,7 +991,9 @@ final class AICoachEngine: ObservableObject {
         prompt += "\n\n" + emojiClause
         // Verbosity: a user-set dial on reply length. `normal` has no clause at all — it's the coach's
         // existing register, unchanged from before this setting existed.
-        if let clause = verbosity.promptClause { prompt += "\n\n" + clause }
+        if let clause = (activeConversation?.verbosity ?? verbosity).promptClause { prompt += "\n\n" + clause }
+        // A chat the wearer gave a topic stays on it unless they move it themselves.
+        if let topic = activeConversation?.topic { prompt += "\n\n" + topic.promptClause }
         // The app guide (onboarding round 7): where things are, from the one help source, so an answer about the
         // app names real places and can end with the marker the chat turns into "Show me".
         prompt += "\n\n" + HelpCatalog.coachClause
@@ -1132,7 +1185,7 @@ final class AICoachEngine: ObservableObject {
             guard !Task.isCancelled, let self else { return }
             let conversations = self.conversations
             CoachConversationStore.save(conversations)
-            await memory.conversationsChanged(conversations)
+            await memory.conversationsChanged(conversations.filter { !$0.isPrivate })
         }
     }
 
@@ -1150,11 +1203,37 @@ final class AICoachEngine: ObservableObject {
         }
         stopReplyBeforeLeavingConversation()
         if let leaving = activeConversationID { maybeSummarize(leaving) }
+        dropPrivateConversation(leaving: activeConversationID)
         let fresh = CoachConversation()
         conversations.insert(fresh, at: 0)
         activeConversationID = fresh.id
         chartsByMessage = [:]
         clearError()
+    }
+
+    /// A private chat ends when the wearer leaves it: it is removed, not kept in the history.
+    func dropPrivateConversation(leaving id: UUID?) {
+        guard let id, conversations.first(where: { $0.id == id })?.isPrivate == true else { return }
+        conversations.removeAll { $0.id == id }
+        queuedQuestions = []
+    }
+
+    /// Change one conversation in place. `conversations` has a private setter; the chat features in
+    /// other files go through here.
+    func updateConversation(_ id: UUID, _ change: (inout CoachConversation) -> Void) {
+        guard let idx = conversations.firstIndex(where: { $0.id == id }) else { return }
+        change(&conversations[idx])
+    }
+
+    /// Open `convo` as the visible chat, leaving the current one the way New chat does.
+    func open(_ convo: CoachConversation) {
+        stopReplyBeforeLeavingConversation()
+        if let leaving = activeConversationID { maybeSummarize(leaving) }
+        dropPrivateConversation(leaving: activeConversationID)
+        conversations.insert(convo, at: 0)
+        activeConversationID = convo.id
+        clearError()
+        rebuildChartsForActive()
     }
 
     /// Back-compat alias for the old "New chat" button.
@@ -1165,7 +1244,10 @@ final class AICoachEngine: ObservableObject {
     func switchTo(_ id: UUID) {
         guard conversations.contains(where: { $0.id == id }) else { return }
         if activeConversationID != id { stopReplyBeforeLeavingConversation() }
-        if let leaving = activeConversationID, leaving != id { maybeSummarize(leaving) }
+        if let leaving = activeConversationID, leaving != id {
+            maybeSummarize(leaving)
+            dropPrivateConversation(leaving: leaving)
+        }
         activeConversationID = id
         clearError()
         rebuildChartsForActive()
@@ -1273,14 +1355,18 @@ final class AICoachEngine: ObservableObject {
 
     /// Kick off a send as a cancellable task. The composer calls this instead of awaiting `send`
     /// directly, so `stop()` can cancel it.
-    func startSend(_ text: String) {
+    func startSend(_ text: String, voice: (file: String, onDevice: Bool)? = nil) {
         sendTask?.cancel()
         // The superseded turn no longer owns the spinner and will not clear it (`liveTurnID`), so
         // cancelling clears it here. The new turn turns it back on a moment later.
         sending = false
         let turn = beginTurn()
         sendTask = Task { [weak self] in
-            await self?.send(text, turn: turn)
+            await self?.send(text, turn: turn, voice: voice)
+            if self?.isLiveTurn(turn) == true {
+                self?.attachPendingVersions()
+                self?.sendNextQueuedQuestion()
+            }
             // Always clears — including on error, cancellation and Stop. A deep turn that failed must
             // not leave the next ordinary question silently routed to the expensive model. Only while
             // this turn is still the live one: a superseded turn finishing late would otherwise disarm
@@ -1314,6 +1400,7 @@ final class AICoachEngine: ObservableObject {
 
     /// Stop an in-flight reply. Whatever streamed so far stays in the transcript; no error is shown.
     func stop() {
+        queuedQuestions = []
         sendTask?.cancel()
         sendTask = nil
         sending = false
@@ -1385,6 +1472,10 @@ final class AICoachEngine: ObservableObject {
         }
         let question = messages[lastUserIdx].text
         var msgs = messages
+        // The reply being replaced is kept as an earlier version, so "1 of 2" can bring it back.
+        if let old = msgs[lastUserIdx...].last(where: { $0.role == .assistant && !$0.text.isEmpty }) {
+            pendingVersions = old.versions.isEmpty ? [old.text] : old.versions
+        }
         for m in msgs[lastUserIdx...] where m.role == .assistant {
             chartsByMessage[m.id] = nil
             cardsByMessage[m.id] = nil
@@ -1790,7 +1881,8 @@ final class AICoachEngine: ObservableObject {
     /// failures land in `errorText`.
     /// `turn` is the id `startSend` took out for this question. A direct caller passes none and takes
     /// the live turn over itself, which is what asking a question means.
-    func send(_ userText: String, turn requestedTurn: UUID? = nil) async {
+    func send(_ userText: String, turn requestedTurn: UUID? = nil,
+              voice: (file: String, onDevice: Bool)? = nil) async {
         let turn = requestedTurn ?? beginTurn()
         let trimmed = userText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { errorText = AICoachError.emptyQuestion.errorDescription; return }
@@ -1804,6 +1896,11 @@ final class AICoachEngine: ObservableObject {
             errorText = AICoachError.noModel.errorDescription; return
         }
 
+        if let limitText = CoachChatPrefs.dailyLimitMessage(asked: CoachUsageLog.shared.dayQuestionCount) {
+            errorText = limitText
+            return
+        }
+
         clearError()
         // A transcript from an earlier local day becomes a saved history item and a fresh conversation
         // is opened. This preserves the fork's multi-conversation feature while adopting upstream's
@@ -1814,7 +1911,8 @@ final class AICoachEngine: ObservableObject {
         let conversationsBeforeCurrentQuestion = conversations
         // Route through `appendMessage` for upstream's `maxStoredMessages` cap (unbounded-RAM fix, #741)
         // while keeping the fork's richer clear-error + card-suggestion reset.
-        appendMessage(ChatMessage(role: .user, text: trimmed))
+        appendMessage(ChatMessage(role: .user, text: trimmed, voiceFile: voice?.file,
+                                  voiceOnDevice: voice?.onDevice ?? false))
         // The conversation this turn belongs to. Anything arriving after the user has left it is dropped
         // instead of being written into whichever chat is open by then.
         let requestConversationID = activeConversationID
