@@ -36,7 +36,7 @@ extension Repository {
         var rows = (try? await store.activityCandidates(deviceId: deviceId, from: dayStart, to: dayEnd)) ?? []
         if rows.isEmpty {
             rows = ((try? await ActivitySuggestions.dayCandidates(
-                store: store, deviceId: deviceId, computedId: deviceId + "-noop", hrMax: hrMax,
+                store: store, deviceId: deviceId, computedId: Self.whoopSource + "-noop", hrMax: hrMax,
                 dayStart: dayStart, dayEnd: dayEnd)) ?? [])
                 .map { ActivitySuggestions.row($0, deviceId: deviceId) }
         }
@@ -51,9 +51,27 @@ extension Repository {
     /// Recomputes the recent suggestions now, as the daily pass would, when detection is switched on.
     func refreshActivitySuggestions(hrMax: Int) async {
         guard let store = await storeHandle() else { return }
-        _ = try? await ActivitySuggestions.refresh(store: store, deviceId: deviceId, computedId: deviceId + "-noop",
+        _ = try? await ActivitySuggestions.refresh(store: store, deviceId: deviceId,
+                                                   computedId: Self.whoopSource + "-noop",
                                                    hrMax: hrMax, now: Int(Date().timeIntervalSince1970))
         await ActivitySuggestionCenter.shared.reload()
+    }
+
+    /// Preserve the daily pass's result when it processed the offload. If scoring was deferred or skipped,
+    /// update suggestions directly from the banked samples.
+    func refreshActivitySuggestionsAfterOffload(hrMax: Int, previousDataThrough: Int?) async {
+        guard UserDefaults.standard.bool(forKey: ActivitySuggestions.enabledKey) else { return }
+        if let current = await activitySuggestionsDataThrough(), current > (previousDataThrough ?? Int.min) {
+            await ActivitySuggestionCenter.shared.reload()
+        } else {
+            await refreshActivitySuggestions(hrMax: hrMax)
+        }
+    }
+
+    func activitySuggestionsDataThrough() async -> Int? {
+        guard UserDefaults.standard.bool(forKey: ActivitySuggestions.enabledKey),
+              let store = await storeHandle() else { return nil }
+        return await ActivitySuggestions.dataThrough(store: store, deviceId: deviceId)
     }
 
     func recordActivityAnswer(_ answer: ActivitySuggestionAnswer) async {

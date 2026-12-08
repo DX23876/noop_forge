@@ -4462,7 +4462,8 @@ public final class DailyAnalysis {
         // Activity detection (plan blocks 5 and 6): the recent days' suggestions, stored for the Today prompt,
         // the inbox, the logging sheet and notifications. Shown, never scored; off unless the wearer turned it on.
         if host.storedBool(ActivitySuggestions.enabledKey),
-           let found = try? await ActivitySuggestions.refresh(store: store, deviceId: deviceId, computedId: computedId,
+           let found = try? await ActivitySuggestions.refresh(store: store, deviceId: regActiveId,
+                                                              computedId: computedId,
                                                               hrMax: maxHeartRateToday.wholeBpm, now: now),
            workoutsTraceActive {
             let spans = found.map { ActivityDetectionScore.Span(start: $0.start, end: $0.end) }

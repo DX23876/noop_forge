@@ -476,7 +476,8 @@ final class DailyAnalysisSmokeTests: XCTestCase {
     /// 70 once a minute. `walk` adds a detected bout at 15:00: a 15-minute warm-up at 100 bpm (below 50 % HRR)
     /// and 20 minutes at 155, both moving, once a second. `lowHour` adds an hour at 100 bpm sitting still from
     /// 18:00, once a second, which no detector takes for a workout.
-    private func seedYesterday(_ store: WhoopStore, walk: Bool, lowHour: Bool) async throws -> (start: Int, day: String) {
+    private func seedYesterday(_ store: WhoopStore, walk: Bool, lowHour: Bool,
+                               deviceId: String = "my-whoop") async throws -> (start: Int, day: String) {
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: Date()))!
         let start = Int(yesterday.timeIntervalSince1970)
         let walkStart = start + 15 * 3_600, walkEnd = walkStart + 35 * 60
@@ -498,7 +499,7 @@ final class DailyAnalysisSmokeTests: XCTestCase {
             }
         }
         try await store.insert(Streams(hr: hr.sorted { $0.ts < $1.ts }, gravity: gravity.sorted { $0.ts < $1.ts }),
-                               deviceId: "my-whoop")
+                               deviceId: deviceId)
         return (start, StoreReader.localDayKey(yesterday))
     }
 
@@ -636,6 +637,29 @@ final class DailyAnalysisSmokeTests: XCTestCase {
         XCTAssertEqual(hit.ruleVersion, ActivityCandidates.ruleVersion)
         XCTAssertTrue(host.lines.contains { $0.hasPrefix("activityShadow") && $0.contains("track=heartRate rule=\(ActivityCandidates.ruleVersion)") },
                       "got \(host.lines.filter { $0.hasPrefix("activityShadow") })")
+    }
+
+    func testActivitySuggestionsFollowTheActiveStrapWhileDailyScoresKeepTheirCanonicalID() async throws {
+        let store = try await WhoopStore.inMemory()
+        let activeID = "whoop-repaired"
+        let (start, day) = try await seedYesterday(store, walk: true, lowHour: false, deviceId: activeID)
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        try registry.add(PairedDevice(id: activeID, brand: "WHOOP", model: "WHOOP 5.0", sourceKind: .liveBLE,
+                                      capabilities: [], status: .paired, addedAt: start, lastSeenAt: start))
+        try registry.setActive(activeID)
+        let reader = StoreReader(store: store, activeDeviceId: activeID, registeredWhoopIds: [activeID])
+        let host = Host()
+        host.dayCycleMode = .midnight
+        host.bools[ActivitySuggestions.enabledKey] = true
+        let engine = DailyAnalysis(services: StoreServices(reader: reader), profile: Profile(),
+                                   deviceId: "my-whoop", host: host, messages: { "\($0)" })
+
+        await engine.analyzeRecent(maxDays: 2, force: true, allowDayReuse: false)
+
+        let suggestions = try await store.activityCandidates(deviceId: activeID, from: start, to: start + 86_400)
+        let scores = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: day, to: day)
+        XCTAssertFalse(suggestions.isEmpty)
+        XCTAssertNotNil(scores.first?.restingHr)
     }
 
     /// The Workouts test mode writes one shadow line per bout of the day, scored against the wearer's own
