@@ -156,6 +156,22 @@ final class CoachDataInventoryTests: XCTestCase {
         }
     }
 
+    func testAPhraseMatchesWholeWordsOnlyNotTheStartOfALongerWord() {
+        // "about me" is the start of "about melatonin", "on me" of "on metformin": a substring match opened the
+        // inventory (and the saved memory) for an ordinary knowledge question.
+        for question in [
+            "What do you know about melatonin?", "What do you know about meditation?",
+            "what do you know about meal timing", "What do you have on metformin?",
+            "Was weißt du über Mikronährstoffe?", "Was weißt du von Mirtazapin?",
+            "Welche Daten hast dunkel markiert?",
+        ] {
+            XCTAssertFalse(CoachDataInventory.asksWhatCoachKnows(question), question)
+        }
+        for question in ["What do you have on me?", "what do you know about me", "Was weißt du von mir"] {
+            XCTAssertTrue(CoachDataInventory.asksWhatCoachKnows(question), question)
+        }
+    }
+
     // MARK: - Self reports
 
     func testSessionRatingMatchesExactThenNearestWithinTolerance() {
