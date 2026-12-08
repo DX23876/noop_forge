@@ -26,6 +26,21 @@ public enum NativeTrainingProjection {
         return UUID(uuidString: String(projectedId.dropFirst(nativeIdPrefix.count)))
     }
 
+    /// The id each exercise is shown and counted under: the preferred entry of its `ExerciseIdentity`, so bench
+    /// press logged as `noop:barbell-bench-press` and as `exdb:0025` is one lift with one record
+    /// (`ExerciseIdentity.historyKey`).
+    static func representatives(_ exercises: [TrainingExercise]) -> [String: String] {
+        var best: [String: TrainingExercise] = [:]
+        var keyOf: [String: String] = [:]
+        for exercise in exercises {
+            guard let key = ExerciseIdentity.historyKey(exercise) else { continue }
+            keyOf[exercise.id] = key
+            if let current = best[key], !ExerciseIdentity.preferred(exercise, over: current) { continue }
+            best[key] = exercise
+        }
+        return keyOf.compactMapValues { best[$0]?.id }
+    }
+
     public struct StrengthDetails: Sendable {
         public let workouts: [HevyWorkout]
         public let templates: [String: HevyExerciseTemplate]
@@ -34,6 +49,7 @@ public enum NativeTrainingProjection {
     public static func strength(workouts: [NativeWorkout], exercises: [TrainingExercise]) -> StrengthDetails {
         let definitions = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
         let templates = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, template($0)) })
+        let shown = representatives(exercises)
         let projected = workouts.map { workout in
             var groups: [UUID: Int] = [:]
             var nextGroup = 1
@@ -43,10 +59,11 @@ public enum NativeTrainingProjection {
                     if let existing = groups[id] { superset = existing }
                     else { groups[id] = nextGroup; superset = nextGroup; nextGroup += 1 }
                 } else { superset = nil }
-                let definition = definitions[exercise.exerciseId]
+                let shownId = shown[exercise.exerciseId] ?? exercise.exerciseId
+                let definition = definitions[shownId]
                 return HevyExercise(
                     index: index, title: definition?.title ?? exercise.exerciseId,
-                    templateId: exercise.exerciseId, supersetId: superset, notes: exercise.note,
+                    templateId: shownId, supersetId: superset, notes: exercise.note,
                     sets: exercise.sets.enumerated().map { setIndex, set in
                         HevySet(index: setIndex, type: setType(set), weightKg: set.weightKg,
                                 reps: completedReps(set), distanceM: set.distanceM,

@@ -224,8 +224,9 @@ public enum PlanBuilder {
 
     /// The exercises that can fill a pattern, best first, out of the wearer's own library.
     ///
-    /// Only the equipment they have, and never an exercise this plan already uses, so a session does
-    /// not prescribe the same movement twice under two names. Reviewed anatomy comes first because a
+    /// Only the equipment they have, and never an exercise this plan already uses: `used` holds
+    /// `ExerciseIdentity` keys, so a session does not prescribe the same exercise twice under two
+    /// catalogue ids. Reviewed anatomy comes first because a
     /// guessed pattern is a guessed session, and the order is fully determined so that building the
     /// same plan twice gives the same plan.
     static func candidates(for pattern: TrainingMovementPattern, slot: Slot,
@@ -234,7 +235,7 @@ public enum PlanBuilder {
                            gentle: Bool = false) -> [TrainingExercise] {
         library
             .filter { $0.1.movementPattern == pattern }
-            .filter { !used.contains($0.0.id) }
+            .filter { !used.contains(ExerciseIdentity.key($0.0, anatomy: $0.1)) }
             .filter { equipment.isEmpty || TrainingEquipmentCatalog.matches($0.0.equipmentIds, available: equipment) }
             .filter { !gentle || gentleRank($0.0) != nil }
             .sorted { left, right in
@@ -243,7 +244,9 @@ public enum PlanBuilder {
                        (gentleRank(right.0) ?? 9) * 1000 + rank(right, slot: slot))
                     : (rank(left, slot: slot), rank(right, slot: slot))
                 if a != b { return a < b }
-                return left.0.title.localizedCaseInsensitiveCompare(right.0.title) == .orderedAscending
+                let byTitle = left.0.title.localizedCaseInsensitiveCompare(right.0.title)
+                if byTitle != .orderedSame { return byTitle == .orderedAscending }
+                return ExerciseIdentity.preferred(left.0, over: right.0)
             }
             .map(\.0)
     }
@@ -301,6 +304,9 @@ public enum PlanBuilder {
 
         for (index, template) in templates.enumerated() {
             var entries: [RoutineExercise] = []
+            // The exercises already in this session, by `ExerciseIdentity`: one exercise under two catalogue ids
+            // is still one exercise, and a session holds it once.
+            var sessionKeys = Set<String>()
             // How many of the entries are main lifts. They are added first, so they are the first
             // `mains` of the list, and `trim` must never cut into them.
             var mains = 0
@@ -324,7 +330,7 @@ public enum PlanBuilder {
                                     equipment: request.equipment, used: used, gentle: spot != nil).first
                       // Repeating another day's exercise is fine; repeating one in the same session is not.
                       ?? candidates(for: slot.pattern, slot: slot, from: library,
-                                    equipment: request.equipment, used: Set(entries.map(\.exerciseId)),
+                                    equipment: request.equipment, used: sessionKeys,
                                     gentle: spot != nil).first
                       // A main lift with no gentler implement at hand keeps its usual one: dropping it would
                       // be a different plan. Its chip then says nothing, since nothing about it is gentler.
@@ -332,7 +338,9 @@ public enum PlanBuilder {
                           ? candidates(for: slot.pattern, slot: slot, from: library,
                                        equipment: request.equipment, used: used).first : nil)
                 else { continue }
-                used.insert(exercise.id)
+                let identity = ExerciseIdentity.key(exercise)
+                used.insert(identity)
+                sessionKeys.insert(identity)
                 let made = entry(exercise, slot: slot, request: request)
                 entries.append(made)
                 slotsById[made.id] = PlanPinSlot(pattern: slot.pattern, occurrence: occurrence)

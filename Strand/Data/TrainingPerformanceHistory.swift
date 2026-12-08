@@ -4,7 +4,8 @@ import StrandTraining
 import WhoopStore
 
 /// Earlier performances of one NOOP exercise across every detailed source, used for "last time",
-/// prefills and progression. Native sessions match by exercise id. Imported sessions come from
+/// prefills and progression. Native sessions match by `ExerciseIdentity.historyKey`, so a lift logged under NOOP's own id and
+/// under the ExerciseDB id of the same exercise is one history. Imported sessions come from
 /// `resolvedStrengthHistory` and match only through the same reviewed anatomy id, so an unmapped or
 /// differently mapped import never lends its numbers to another lift. A native session that the
 /// resolved history also lists is read from the native log only, so nothing counts twice.
@@ -46,17 +47,20 @@ struct TrainingPerformanceHistory: Sendable {
     static let empty = TrainingPerformanceHistory(
         native: [], resolved: .init(sessions: [], workouts: [], templates: [:]), exercises: [])
 
-    private let nativeByExercise: [String: [Entry]]
+    private let nativeByIdentity: [String: [Entry]]
     private let importedByAnatomy: [String: [Entry]]
     private let anatomyByExercise: [String: String]
+    private let identityByExercise: [String: String]
 
     init(native: [NativeWorkout], resolved: ResolvedStrengthHistory, exercises: [TrainingExercise]) {
+        var identity: [String: String] = [:]
+        for exercise in exercises { identity[exercise.id] = ExerciseIdentity.historyKey(exercise) }
         var nativeEntries: [String: [Entry]] = [:]
         for workout in native {
             for exercise in workout.exercises {
                 let sets = exercise.sets.filter(\.isCompleted).map(PerformedSet.init)
                 guard !sets.isEmpty else { continue }
-                nativeEntries[exercise.exerciseId, default: []]
+                nativeEntries[identity[exercise.exerciseId] ?? exercise.exerciseId, default: []]
                     .append(.init(startTs: workout.startedAt, isNative: true, sets: sets))
             }
         }
@@ -74,14 +78,15 @@ struct TrainingPerformanceHistory: Sendable {
         for exercise in exercises {
             if let id = TrainingMuscleProjection.anatomy(for: exercise)?.id { anatomy[exercise.id] = id }
         }
-        nativeByExercise = nativeEntries
+        nativeByIdentity = nativeEntries
+        identityByExercise = identity
         importedByAnatomy = imported
         anatomyByExercise = anatomy
     }
 
     /// Every earlier performance of the exercise, oldest first.
     func entries(for exerciseId: String) -> [Entry] {
-        let native = nativeByExercise[exerciseId] ?? []
+        let native = nativeByIdentity[identityByExercise[exerciseId] ?? exerciseId] ?? []
         let imported = anatomyByExercise[exerciseId].flatMap { importedByAnatomy[$0] } ?? []
         return (native + imported).sorted { $0.startTs < $1.startTs }
     }
@@ -125,7 +130,7 @@ struct TrainingPerformanceHistory: Sendable {
     func prefillImported(_ draft: inout WorkoutDraft) {
         for exerciseIndex in draft.exercises.indices {
             let exerciseId = draft.exercises[exerciseIndex].exerciseId
-            guard (nativeByExercise[exerciseId] ?? []).isEmpty,
+            guard (nativeByIdentity[identityByExercise[exerciseId] ?? exerciseId] ?? []).isEmpty,
                   let previous = latest(for: exerciseId), !previous.isNative else { continue }
             for setIndex in draft.exercises[exerciseIndex].sets.indices
             where previous.sets.indices.contains(setIndex) {
