@@ -33,7 +33,7 @@ class SharedPrefsPushProgressStore private constructor(
 
     /**
      * The keyset sweep behind the append cursor. A cursor saved by the rowid version (no sweep keys yet)
-     * carries over as [PushSweep.carryingOver] its rowid: core migrations v104 to v111 seeded the insert
+     * carries over as [PushSweep.carryingOver] its rowid: core migrations v106 to v113 seeded the insert
      * log from the rowids they dropped, so the rows it had not sent are exactly the ones still ahead.
      */
     override suspend fun sweep(table: PushAppendTable, deviceId: String): PushSweep? {

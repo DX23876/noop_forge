@@ -369,7 +369,7 @@ public enum AnalysisRecipe {
     // current. The old journal rows, the dose rows, the caffeine log and the mood rows stay as they were: the
     // one-time adoption into journal events (`JournalAdoption`) is a repair of stored inputs with its own cursor.
     // AI-40 also carries (2026-12-07, fork): the sleep detector reads the wearer's phone use as wake. The app
-    // records the phone's unlocks and locks (`phoneUseEvent`, GRDB v100; `PhoneUse.spans`), a night marks those
+    // records the phone's unlocks and locks (`phoneUseEvent`, GRDB v105; `PhoneUse.spans`), a night marks those
     // spans awake, and a night whose last phone use no sleep follows ends where that use began
     // (`SleepStager.applyPhoneUse`). The full rebuild scores every night again; nights from before the recording
     // began have no events and stay as they were.

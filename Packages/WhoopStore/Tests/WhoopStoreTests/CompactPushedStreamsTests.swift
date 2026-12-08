@@ -2,7 +2,7 @@ import XCTest
 import GRDB
 @testable import WhoopStore
 
-/// v104 to v111 rebuild the eight push-paged raw streams without a rowid, the part `CompactSampleLayout`
+/// v106 to v113 rebuild the eight push-paged raw streams without a rowid, the part `CompactSampleLayout`
 /// first left alone because the self-hosted push paged them by rowid. The fixture is a store at v103 with
 /// rows in all eight, inserted out of key order under two device ids, with NULLs in the nullable columns,
 /// several rows on one timestamp where the key is wider than `(deviceId, ts)` (`rrInterval`, `event`), and
@@ -102,9 +102,9 @@ final class CompactPushedStreamsTests: XCTestCase {
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'rrInterval' AND sql IS NOT NULL"),
                            ["rrInterval_source_suspect"])
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations WHERE identifier LIKE 'v1__-compact-%' AND identifier >= 'v104' ORDER BY identifier"),
-                           ["v104-compact-spo2Sample", "v105-compact-respSample", "v106-compact-battery",
-                            "v107-compact-event", "v108-compact-hrSample", "v109-compact-skinTempSample",
-                            "v110-compact-gravitySample", "v111-compact-rrInterval"])
+                           ["v106-compact-spo2Sample", "v107-compact-respSample", "v108-compact-battery",
+                            "v109-compact-event", "v110-compact-hrSample", "v111-compact-skinTempSample",
+                            "v112-compact-gravitySample", "v113-compact-rrInterval"])
             XCTAssertEqual(try String.fetchOne(db, sql: "PRAGMA integrity_check"), "ok")
         }
         // The fingerprint reads the counter, seeded with the rowid frontier it read before: same values.
@@ -144,7 +144,7 @@ final class CompactPushedStreamsTests: XCTestCase {
         try Self.makeV103Store(at: path)
         do {
             let queue = try DatabaseQueue(path: path)
-            try WhoopStore.makeMigrator().migrate(queue, upTo: "v109-compact-skinTempSample")
+            try WhoopStore.makeMigrator().migrate(queue, upTo: "v111-compact-skinTempSample")
             let gravityBefore = try await queue.read { try Self.snapshot($0, "gravitySample") }
             struct Killed: Error {}
             XCTAssertThrowsError(try queue.inTransaction { db in

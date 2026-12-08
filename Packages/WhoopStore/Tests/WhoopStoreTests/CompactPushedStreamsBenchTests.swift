@@ -2,10 +2,10 @@ import XCTest
 import GRDB
 @testable import WhoopStore
 
-/// Opt-in measurement of v104 to v111 on a COPY of a real store, never on a live one. Skipped unless
+/// Opt-in measurement of v106 to v113 on a COPY of a real store, never on a live one. Skipped unless
 /// `NOOP_COMPACT_BENCH2_DB` names a database file; the file is migrated and vacuumed in place, so point it
 /// at a throwaway copy. Brings the copy to v103 (today's layout) and vacuums it for the baseline, then
-/// runs v104 to v111 and vacuums again, printing sizes, the migration time, the peak extra disk the
+/// runs v106 to v113 and vacuums again, printing sizes, the migration time, the peak extra disk the
 /// migration took (file plus WAL above the baseline, sampled every 20 ms) and the median time of two
 /// typical range reads (a 9-hour R-R window, a 24-hour heart-rate window) in each layout:
 ///

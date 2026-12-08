@@ -7,7 +7,7 @@ import GRDB
 /// The push used to page `hrSample`, `rrInterval`, `event`, `battery`, `spo2Sample`, `skinTempSample`,
 /// `respSample` and `gravitySample` by `rowid > cursor ORDER BY rowid`: the rowid was the insert position,
 /// so a late offload of an OLD timestamp (which a strap does after every gap) still came after the cursor.
-/// A cursor on the natural key alone would strand exactly those rows. Since v104 to v111 these tables
+/// A cursor on the natural key alone would strand exactly those rows. Since v106 to v113 these tables
 /// have no rowid (`CompactSampleLayout`), so the insert position lives in `rawStreamBucket`: per stream,
 /// device and 4096-second bucket, the counter value of the latest row that landed there.
 ///

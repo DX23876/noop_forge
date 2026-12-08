@@ -2424,14 +2424,14 @@ extension WhoopStore {
             try CompactSampleLayout.migrate(db, table: "stepSample", freeBytes: CompactSampleLayout.freeBytes(db))
         }
 
-        // The journal branch's two migrations kept their names when the compact layout took v100 to v103 on the
-        // release branch: a store that ran them under these names must not run them again, and each is safe to
-        // meet twice anyway (column and table checks).
+        // The journal branch's two migrations were built as v100 and v101 while the compact layout took v100 to
+        // v103 on the release branch; merged, they follow it as v104 and v105. A store that ran them under the old
+        // names runs them once more under the new ones, which both bodies meet safely (column and table checks).
         // Journal round two (decisions 2026-12-07): one behaviour merged into another keeps its rows and points at
         // the survivor, so "Separate" undoes the merge without rewriting anything. Wearer input, one nullable
         // column, nothing existing touched. Analysis migration required: no of its own; the merge changes what
         // the next daily effects pass reads, which rides on AI-40.
-        migrator.registerMigration("v100-journal-merge") { db in
+        migrator.registerMigration("v104-journal-merge") { db in
             // Built as v99 on the journal branch before main took v99: a store that ran it already has the column.
             guard try !db.columns(in: "journalBehaviour").contains(where: { $0.name == "mergedInto" }) else { return }
             try db.execute(sql: "ALTER TABLE journalBehaviour ADD COLUMN mergedInto TEXT")
@@ -2440,7 +2440,7 @@ extension WhoopStore {
         // The phone's unlocks and locks (fork, 2026-12-07): a wearer using the phone is awake, which the strap
         // cannot tell from lying still. Phone-side input of no strap, one new table, nothing existing touched.
         // Analysis migration required: yes, carried by AI-40 (the sleep detector reads it as wake).
-        migrator.registerMigration("v101-phone-use-event") { db in
+        migrator.registerMigration("v105-phone-use-event") { db in
             // Built as v100 on its own branch while the journal branch took v100: a store that ran it already has
             // the table.
             try db.execute(sql: """
@@ -2458,9 +2458,10 @@ extension WhoopStore {
         // over. Same room rule and deferral as v100 to v103; smallest first, `rrInterval` (the largest on
         // a WHOOP MG store, key plus `rrMs, seq`) last. Storage layout only.
         // Analysis migration required: no.
-        for (version, table) in [("v104", "spo2Sample"), ("v105", "respSample"), ("v106", "battery"),
-                                 ("v107", "event"), ("v108", "hrSample"), ("v109", "skinTempSample"),
-                                 ("v110", "gravitySample"), ("v111", "rrInterval")] {
+        // Built as v106 to v113; they follow the journal's v104 and v105 since the merge.
+        for (version, table) in [("v106", "spo2Sample"), ("v107", "respSample"), ("v108", "battery"),
+                                 ("v109", "event"), ("v110", "hrSample"), ("v111", "skinTempSample"),
+                                 ("v112", "gravitySample"), ("v113", "rrInterval")] {
             migrator.registerMigration("\(version)-compact-\(table)") { db in
                 try CompactSampleLayout.migrate(db, table: table, freeBytes: CompactSampleLayout.freeBytes(db))
             }

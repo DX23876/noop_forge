@@ -86,7 +86,7 @@ class PushDao internal constructor(@Suppress("unused") private val db: WhoopData
         }
     }
 
-    // The core's raw streams have no rowid since migrations v104 to v111, so append streams page by key.
+    // The core's raw streams have no rowid since migrations v106 to v113, so append streams page by key.
     override val pagesByKey: Boolean get() = true
 
     override suspend fun appendRecordAt(

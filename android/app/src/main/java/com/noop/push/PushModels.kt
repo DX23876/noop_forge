@@ -79,7 +79,7 @@ data class PushWindow(
 /**
  * Persisted and transmitted cursor. The fingerprint is SHA-256, never raw key material. `rowId` is the
  * protocol's opaque, strictly increasing delivery position (the v1 member name is kept). Since core
- * migrations v104 to v111 the raw streams have no rowid: [PushDao] numbers the records of a stream's
+ * migrations v106 to v113 the raw streams have no rowid: [PushDao] numbers the records of a stream's
  * delivery consecutively from the previous end cursor, and the local [PushSweep] says what was sent.
  */
 data class PushCursor(val rowId: Long, val naturalKeyFingerprint: String)

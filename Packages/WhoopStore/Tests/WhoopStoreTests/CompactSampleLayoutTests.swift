@@ -91,7 +91,7 @@ final class CompactSampleLayoutTests: XCTestCase {
                                                 arguments: [table]), frontierBefore[table])
                 XCTAssertThrowsError(try Int.fetchOne(db, sql: "SELECT rowid FROM \(table)"))
             }
-            // The push-paged streams follow in v104 to v111 (`CompactPushedStreamsTests`).
+            // The push-paged streams follow in v106 to v113 (`CompactPushedStreamsTests`).
             XCTAssertEqual(try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations WHERE identifier LIKE 'v10_-compact-%' AND identifier < 'v104' ORDER BY identifier"),
                            ["v100-compact-ppgHrSample", "v101-compact-v18AuxSample",
                             "v102-compact-sleepStateSample", "v103-compact-stepSample"])
@@ -221,7 +221,7 @@ final class CompactSampleLayoutTests: XCTestCase {
             }
             XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in 1_000 }), [],
                            "still no room: nothing converts")
-            // Every listed stream still in the old layout converts, the push-paged ones of v104 to v111 included.
+            // Every listed stream still in the old layout converts, the push-paged ones of v106 to v113 included.
             XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), CompactSampleLayout.tables)
             XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), [],
                            "a compact store has nothing left to convert")
