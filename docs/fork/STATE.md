@@ -79,6 +79,25 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
   about 2.5 GB instead of 3.7 GB after a VACUUM). Its Kotlin push code is uncompiled and duplicates core logic;
   proposed for the next version, owner to decide.
 - Open owner questions: Android heart tiles "Steady" like iOS; the 10 s crash-loss window of a live workout.
+- Evening: seven Opus reviews (`code-review` skill, read-only) over every branch, then test-driven repairs:
+  the coach's "what do you know about me" matches whole words and opens the inventory only then (non-tool
+  context too); mood, hydration, caffeine and alcohol series follow the Logs grant, food series the Food
+  grant (`CoachLocalSourceAccess`); Android joint-pain reports reach the core; Android's coach keeps the
+  configured host settings (stress lens, sex, energy, hydration) across fresh-data turns; watch drinks are
+  added in one statement (`WhoopStore.addToMetricSeries`) and once per write id, caffeine once per id;
+  Android's personal stress lens is kept across processes (`StressLensCache.PrefsDisk`); an open that migrated
+  truncates its WAL; `local-tests.sh` runs NoopCoreJNI's tests for core-linked files; the op-name guard checks
+  the workout journal's names. A final review over the repairs and the seams between branches found nothing
+  blocking. Reports in the session scratchpad only.
+- Measured on a copy of the owner's 5.3 GB store (M1 Pro): the first open after the update migrates for 70.7 s
+  and the file grows to 5.85 GB (freed pages stay as free list); a VACUUM would take it to 3.66 GB (169 s).
+  The open is async (`await WhoopStore(path:)`), so no launch watchdog; a phone may take longer. Nothing in
+  the app runs a VACUUM: whether to offer one is an owner question.
+- `feature/opt-dbsize2` review: not shippable as is (a restore can make the push skip old rows; rows behind a
+  running sweep can wait long; the Kotlin cursor is an uncompiled copy of the core). Stays for the next version.
+- Further open owner questions: cycle series visible to the coach's long-history tools whatever the
+  cycle-sharing choice (fix proposed); a VACUUM to shrink the store after the update; Android quick-add water
+  still reads then writes (core `addToMetricSeries` exists, op missing).
 
 ## Strength planner (merged into `feature/ui-night-polish` 2026-12-08, not pushed)
 
