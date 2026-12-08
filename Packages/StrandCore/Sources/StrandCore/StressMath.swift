@@ -113,6 +113,55 @@ public enum StressMath {
         return squash(bothTerms ? raw / r.pairScale : raw)
     }
 
+    /// The Stress screen's reading: the newest day that carries a signal, scored, with its deltas against its
+    /// window and the daily trend beside it.
+    public struct Daily: Equatable, Sendable {
+        public struct Point: Equatable, Sendable {
+            public let day: String
+            public let value: Double
+        }
+        /// The day scored: the newest one with resting HR, HRV or a stored value (#543 carry).
+        public let day: String
+        /// 0–3: the stored value when the day has one, else `level` against the day's window.
+        public let score: Double
+        public let usingStored: Bool
+        public let rhrToday: Int?
+        public let hrvToday: Double?
+        /// The scored day minus its window's mean, nil without both.
+        public let rhrDelta: Double?
+        public let hrvDelta: Double?
+        /// Every day oldest first: its stored value, else `level` against the scored day's window, so the line
+        /// is comparable. Days that cannot be read are left out.
+        public let trend: [Point]
+    }
+
+    /// What the Stress screen shows (`StressModel` on both phones): stored rows clamped to 0–3 win, every other
+    /// day reads the one daily formula (`level`) against the scored day's window after the recalibration cut.
+    /// `days` oldest first. nil when there is no usable signal at all.
+    public static func daily(days: [DailyMetric], stored: [String: Double], cut: Cut) -> Daily? {
+        let storedByDay = stored.mapValues { min(max($0, 0), 3) }
+        guard let idx = days.lastIndex(where: {
+            $0.restingHr != nil || $0.avgHrv != nil || storedByDay[$0.day] != nil
+        }) ?? days.indices.last else { return nil }
+        let today = days[idx]
+        let reference = reference(before: idx, in: days, cut: cut)
+        let rhrT = today.restingHr.map(Double.init)
+        let hrvT = today.avgHrv
+        let storedToday = storedByDay[today.day]
+        let derived = level(rhrToday: rhrT, hrvToday: hrvT, reference: reference)
+        guard let score = storedToday ?? derived else { return nil }
+        let trend = days.compactMap { d -> Daily.Point? in
+            if let v = storedByDay[d.day] { return Daily.Point(day: d.day, value: v) }
+            return level(rhrToday: d.restingHr.map(Double.init), hrvToday: d.avgHrv, reference: reference)
+                .map { Daily.Point(day: d.day, value: $0) }
+        }
+        return Daily(day: today.day, score: score, usingStored: storedToday != nil, rhrToday: today.restingHr,
+                     hrvToday: hrvT,
+                     rhrDelta: rhrT.flatMap { r in reference.meanRHR.map { r - $0 } },
+                     hrvDelta: hrvT.flatMap { h in reference.meanHRV.map { h - $0 } },
+                     trend: trend)
+    }
+
     public static func mean(_ xs: [Double]) -> Double? {
         guard !xs.isEmpty else { return nil }
         return xs.reduce(0, +) / Double(xs.count)
