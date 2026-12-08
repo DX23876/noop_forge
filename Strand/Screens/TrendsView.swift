@@ -164,16 +164,9 @@ struct TrendsView: View {
     /// coverage rule, so a half with almost no readings shows no chip instead of a figure the summary
     /// beside it refuses to produce. The points' own dates are the key: they were parsed from the
     /// stored UTC day strings, and turning them back into local day keys shifts every point by a day
-    /// west of UTC.
+    /// west of UTC. The split itself is `TrendWindow.halves`, which Android's chip reads through the core.
     private func periodChange(_ pts: [TrendPoint]) -> Double? {
-        let dates = pts.map(\.date)
-        guard let first = dates.min(), let last = dates.max(), first < last else { return nil }
-        let middle = first.addingTimeInterval(last.timeIntervalSince(first) / 2)
-        let spanDays = Swift.max(1, Int(last.timeIntervalSince(first) / 86_400))
-        return TrendWindow.change(of: pts.map { (key: $0.date, value: $0.value) },
-                                  after: nil, cut: middle,
-                                  minimumReadings: TrendWindow.minimumReadings(forSpan: spanDays))?
-            .absolute
+        TrendWindow.halves(of: pts.map { (key: $0.date, value: $0.value) })?.absolute
     }
 
     /// A TrendChip for a window's period change, coloured green/rose by whether the move is good for
