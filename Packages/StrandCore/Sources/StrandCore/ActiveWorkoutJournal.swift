@@ -26,12 +26,15 @@ public struct ActiveWorkoutSnapshot: Codable, Equatable, Sendable {
     public var recording: WorkoutRecordingTimeline?
     public var exactPausedAt: Date?
     public var exactPausedDuration: Double?
+    /// The strap the samples came from. Android tags each sample with it and restores them under it; nil on Apple
+    /// and in snapshots written before the field existed.
+    public var deviceId: String?
 
     public init(startSec: Int, sport: String, samples: [HRSample], avgHr: Int, peakHr: Int, liveStrain: Double,
                 targetZone: Int? = nil, gpsEnabled: Bool? = nil, pausedAtSec: Int? = nil,
                 pausedDurationSec: Int? = nil, workoutID: UUID? = nil, exactStart: Date? = nil,
                 recording: WorkoutRecordingTimeline? = nil, exactPausedAt: Date? = nil,
-                exactPausedDuration: Double? = nil) {
+                exactPausedDuration: Double? = nil, deviceId: String? = nil) {
         self.startSec = startSec
         self.sport = sport
         self.samples = samples
@@ -47,6 +50,7 @@ public struct ActiveWorkoutSnapshot: Codable, Equatable, Sendable {
         self.recording = recording
         self.exactPausedAt = exactPausedAt
         self.exactPausedDuration = exactPausedDuration
+        self.deviceId = deviceId
     }
 
     /// The snapshot with every untrusted persisted value bound-checked, or nil when it cannot describe a
@@ -70,7 +74,8 @@ public struct ActiveWorkoutSnapshot: Codable, Equatable, Sendable {
             exactStart: exactStart,
             recording: recording.flatMap { $0.isValid ? $0 : nil },
             exactPausedAt: exactPausedAt,
-            exactPausedDuration: exactPausedDuration.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil })
+            exactPausedDuration: exactPausedDuration.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil },
+            deviceId: deviceId.flatMap { $0.isEmpty ? nil : $0 })
     }
 
     /// Encodes the snapshot as one JSON blob, the form older builds wrote into `UserDefaults`.

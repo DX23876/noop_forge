@@ -64,6 +64,21 @@ final class ActiveWorkoutJournalTests: XCTestCase {
         XCTAssertEqual(journal().load()?.recording?.readings.count, 120)
     }
 
+    func testTheStrapTheSamplesCameFromRoundTripsAndOlderSnapshotsCarryNone() throws {
+        // Android tags each sample with the strap it came from; a restore must keep it, not take today's strap.
+        var snap = snapshot(samples: 30)
+        snap.deviceId = "whoop-AA:BB"
+        journal().store(snap)
+        XCTAssertEqual(journal().load()?.deviceId, "whoop-AA:BB")
+        // A blob written before the field existed still decodes, with no strap named.
+        let legacy = try XCTUnwrap(ActiveWorkoutSnapshot.encodeLegacy(snapshot(samples: 3)))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: legacy) as? [String: Any])
+        object.removeValue(forKey: "deviceId")
+        let old = try JSONSerialization.data(withJSONObject: object)
+        XCTAssertNotNil(ActiveWorkoutSnapshot.decodeLegacy(old))
+        XCTAssertNil(ActiveWorkoutSnapshot.decodeLegacy(old)?.deviceId)
+    }
+
     func testAWorkoutWithNoSamplesYetIsStillRestored() {
         // A kill right after Start, before any heart rate arrived, must keep the start time.
         let snap = snapshot(samples: 0, readings: 0)
