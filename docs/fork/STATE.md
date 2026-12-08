@@ -30,6 +30,7 @@ Last updated: 2026-12-07
 | C1 | iOS simulator build on real data, photo round | done 2026-12-06 on the 11-28 store: You page tiles opened nothing, Trends lead line disagreed, Apple Health decimals and German zip wording, vitals headline hyphenation; all fixed (98482df5d), second look in C2 |
 | 4 | Android to the same state: journal head, Health Connect disconnect, You page ring and runtime, Trends summary through the core (JNI), Goals series tiles, week columns and period detail, Yesterday sheet, Today caption and glass; route extra and `Tools/parity_shots.sh`, one comparison round | open |
 | C2 | Second photo round on both platforms | open |
+| B | Backups prove themselves: fingerprint in the manifest, whole-file read-back with one retry, restore refuses a damaged file early (core, both platforms). The one Backup page with checked states is 13.2 (decisions.md 2026-12-08) | done 2026-12-08 in the core; app targets not compiled locally (disk) |
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
 | D | Documentation layout | open |
 | C3 | `Tools/local-tests.sh`, gates, release notes, push, CI | open |

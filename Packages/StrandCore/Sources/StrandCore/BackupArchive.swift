@@ -1,3 +1,4 @@
+import Crypto
 import Foundation
 import GRDB   // re-exports the SQLite C API on every platform (Apple's SQLite3 module, CSQLite elsewhere)
 import WhoopStore
@@ -60,6 +61,75 @@ public enum BackupArchive {
         return .intact
     }
 
+    /// The manifest field that carries the SHA-256 of the database entry, as 64 lowercase hex digits. It is
+    /// computed from the snapshot that passed `quick_check`, so a file whose database still hashes to it
+    /// holds exactly that checked database. Readers that do not know the field skip it, which keeps a
+    /// `.noopbak` moving between this fork and upstream in both directions.
+    public static let fingerprintKey = "databaseSha256"
+
+    /// What reading a whole `.noopbak` back concluded about its contents.
+    ///
+    /// `unreadable` exists for the same reason as `WriteVerdict.unverifiable`: a caller deletes a `damaged`
+    /// file, and failing to look is no evidence against it.
+    public enum ContentVerdict: Equatable {
+        /// The database entry decompressed cleanly and hashes to the fingerprint in its manifest.
+        case verified
+        /// The database entry decompressed cleanly, but the file predates fingerprints, so nothing says it
+        /// is the database that was checked when it was written.
+        case noFingerprint
+        /// The file is cut short, an entry fails its ZIP checksum or does not decompress, or the database
+        /// does not hash to its fingerprint: its bytes are not the ones that were written.
+        case damaged
+        /// The file could not be read at all.
+        case unreadable
+    }
+
+    /// Read the whole `.noopbak` at `url` back and say whether its database is the one it was written from.
+    ///
+    /// This is the check `verifyWritten` cannot make. That one only opens the central directory, so a
+    /// changed byte inside the compressed database passed it and surfaced months later as a restore that
+    /// failed. Here every byte of the database entry is decompressed (which checks the entry's CRC-32) and
+    /// hashed, without writing anything to disk, and the hash is compared with the manifest's fingerprint.
+    public static func verifyContents(at url: URL) -> ContentVerdict {
+        guard FileManager.default.isReadableFile(atPath: url.path) else { return .unreadable }
+        guard let archive = try? Archive(url: url, accessMode: .read, pathEncoding: nil),
+              let dbEntry = archive.first(where: { ($0.path as NSString).lastPathComponent == entryName }),
+              dbEntry.uncompressedSize >= minimumEntryBytes else { return .damaged }
+        var hasher = SHA256()
+        let expected: String?
+        do {
+            expected = try recordedFingerprint(in: archive)
+            _ = try archive.extract(dbEntry, skipCRC32: false) { hasher.update(data: $0) }
+        } catch {
+            return isContentDamage(error, readingFileAt: url) ? .damaged : .unreadable
+        }
+        guard let expected else { return .noFingerprint }
+        return hex(hasher.finalize()) == expected ? .verified : .damaged
+    }
+
+    /// Run `write`, read the result back with `verify`, and write once more if the first file is damaged.
+    ///
+    /// A single damaged write is usually passing (a cloud client touching the file mid-write, a moment of
+    /// full disk), so it is discarded and written again from the same checked snapshot before anyone hears of
+    /// it. Two in a row fail as `.incomplete` and leave no file behind. A file that cannot be read back is
+    /// neither retried nor removed: that is no evidence against it. A file of ours without a fingerprint
+    /// counts as damaged, because every write through here records one.
+    public static func writeWithOneRetry(write: () throws -> Void, verify: () -> ContentVerdict,
+                                         discard: () -> Void) throws {
+        for attempt in 1...2 {
+            try write()
+            switch verify() {
+            case .verified:
+                return
+            case .unreadable:
+                throw WriteError.unverified
+            case .damaged, .noFingerprint:
+                discard()
+                if attempt == 2 { throw WriteError.incomplete }
+            }
+        }
+    }
+
     /// Why a verified write failed.
     public enum WriteError: Error, Equatable {
         /// The live database failed its integrity check, so a backup of it would not restore.
@@ -109,17 +179,16 @@ public enum BackupArchive {
         if let complaint = DatabaseIntegrity.quickCheckFailure(atPath: snapshot.path) {
             throw WriteError.integrity(complaint: complaint)
         }
-        try writeZip(dbURL: snapshot, to: dest, settingsJSON: settingsJSON, manifestJSON: manifestJSON,
-                     extraJSON: extraJSON, scratchRoot: scratchRoot)
-        switch verifyWritten(at: dest) {
-        case .intact:
-            break
-        case .torn:
-            try? FileManager.default.removeItem(at: dest)
-            throw WriteError.incomplete
-        case .unverifiable:
-            throw WriteError.unverified
-        }
+        // The whole file is read back against the snapshot's fingerprint, not only its directory: a changed
+        // byte inside the compressed database otherwise passed as a good backup.
+        try writeWithOneRetry(
+            write: {
+                if FileManager.default.fileExists(atPath: dest.path) { try FileManager.default.removeItem(at: dest) }
+                try writeZip(dbURL: snapshot, to: dest, settingsJSON: settingsJSON, manifestJSON: manifestJSON,
+                             extraJSON: extraJSON, scratchRoot: scratchRoot)
+            },
+            verify: { verifyContents(at: dest) },
+            discard: { try? FileManager.default.removeItem(at: dest) })
     }
 
     /// `extraJSON` carries FURTHER optional entries, by entry name, for state that belongs to one
@@ -152,7 +221,7 @@ public enum BackupArchive {
         // #1410: manifest LAST (after the DB + optional settings) and ALWAYS written — even a legacy
         // nil-settings backup states which build produced it.
         let tmpManifest = scratchRoot.appendingPathComponent("manifest-\(UUID().uuidString).json")
-        try manifestJSON.write(to: tmpManifest)
+        try manifest(manifestJSON, withFingerprint: try sha256Hex(ofFileAt: dbURL)).write(to: tmpManifest)
         defer { try? fm.removeItem(at: tmpManifest) }
         try archive.addEntry(with: BackupManifest.entryName, fileURL: tmpManifest, compressionMethod: .deflate)
     }
@@ -183,6 +252,10 @@ public enum BackupArchive {
         /// Not a backup of this platform's store (an Android Room backup or another app's database).
         case foreignBackup
         case damaged(complaint: String)
+        /// The file's bytes are not the ones that were written: an entry fails its ZIP checksum or does not
+        /// decompress, or the database does not hash to the fingerprint in the manifest. Found while
+        /// extracting, before anything touches the live database.
+        case contentDamaged
         /// Copying the backup in failed; the previous data was put back.
         case copyFailedKept(String)
         /// The landed file failed its integrity check and the previous data was rolled back.
@@ -231,9 +304,12 @@ public enum BackupArchive {
                 switch err {
                 case .entryTooLarge(let name):
                     return .tooLarge(name: name)
+                case .contentDamaged:
+                    return .failure(.contentDamaged)
                 }
             } catch {
                 try? fm.removeItem(at: tmpExtract)
+                if isContentDamage(error, readingFileAt: pickedSource) { return .failure(.contentDamaged) }
                 return .failure(.archiveUnreadable(error.localizedDescription))
             }
             guard let sqliteEntry = (try? fm.contentsOfDirectory(
@@ -427,13 +503,66 @@ public enum BackupArchive {
 
     private enum BackupArchiveError: LocalizedError {
         case entryTooLarge(String)
+        case contentDamaged
 
         var errorDescription: String? {
             switch self {
             case .entryTooLarge(let name):
                 return "\(name) is too large to restore safely."
+            case .contentDamaged:
+                return "The backup's database is not the one it was written with."
             }
         }
+    }
+
+    /// The fingerprint a `.noopbak`'s manifest records, or nil when it has none (no manifest, a manifest
+    /// that is not a JSON object, or no well-formed field). Throws only when reading the manifest entry fails.
+    private static func recordedFingerprint(in archive: Archive) throws -> String? {
+        guard let entry = archive.first(where: { ($0.path as NSString).lastPathComponent == BackupManifest.entryName }),
+              entry.uncompressedSize <= maxSettingsBytes else { return nil }
+        var data = Data()
+        _ = try archive.extract(entry, skipCRC32: false) { data.append($0) }
+        guard let fields = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let value = fields[fingerprintKey] as? String,
+              value.count == 64, value.allSatisfy({ $0.isHexDigit && !$0.isUppercase }) else { return nil }
+        return value
+    }
+
+    /// `manifest` with the fingerprint field set. A manifest that is not a JSON object is written as given,
+    /// and the file then reads back as having no fingerprint, which the write treats as damaged.
+    private static func manifest(_ manifest: Data, withFingerprint fingerprint: String) -> Data {
+        guard var fields = (try? JSONSerialization.jsonObject(with: manifest)) as? [String: Any] else { return manifest }
+        fields[fingerprintKey] = fingerprint
+        return (try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])) ?? manifest
+    }
+
+    /// SHA-256 of the file at `url` as 64 lowercase hex digits, read in 1 MiB pieces so a multi-gigabyte
+    /// database never sits in memory.
+    private static func sha256Hex(ofFileAt url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+            hasher.update(data: chunk)
+        }
+        return hex(hasher.finalize())
+    }
+
+    private static func hex(_ digest: SHA256.Digest) -> String {
+        digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Whether an error thrown while reading a `.noopbak` says its BYTES are wrong rather than that they could
+    /// not be read. ZIPFoundation reports a checksum mismatch as `invalidCRC32`, a broken deflate stream as its
+    /// internal `CompressionError`, and entry data it cannot follow (a damaged local header, a size that does
+    /// not fit) as other `ArchiveError` cases. An archive error only counts as damage while the file itself
+    /// is still readable, so a file that vanished or went offline mid-read stays "could not look".
+    private static func isContentDamage(_ error: Error, readingFileAt url: URL) -> Bool {
+        if case BackupArchiveError.contentDamaged = error { return true }
+        if String(describing: type(of: error)) == "CompressionError" { return true }
+        guard let archiveError = error as? Archive.ArchiveError else { return false }
+        if case .cancelledOperation = archiveError { return false }
+        return FileManager.default.isReadableFile(atPath: url.path)
     }
 
     private static func timestamp() -> String {
@@ -531,6 +660,9 @@ public enum BackupArchive {
                                          allowOversize: Bool = false,
                                          wantedExtraEntries: Set<String> = []) throws {
         let archive = try Archive(url: zipURL, accessMode: .read)
+        let expectedFingerprint = try recordedFingerprint(in: archive)
+        var hasher = SHA256()
+        var hashedDatabase = false
         for entry in archive where entry.type == .file {
             let name = (entry.path as NSString).lastPathComponent
             let limit: Int64
@@ -558,8 +690,15 @@ public enum BackupArchive {
                     throw BackupArchiveError.entryTooLarge(name)
                 }
                 try handle.write(contentsOf: data)
+                if name == entryName { hasher.update(data: data) }
                 written = next
             }
+            if name == entryName { hashedDatabase = true }
+        }
+        // A backup from before fingerprints restores exactly as it always did; the staged-file quick_check
+        // after this is its only content check.
+        if let expectedFingerprint, hashedDatabase, hex(hasher.finalize()) != expectedFingerprint {
+            throw BackupArchiveError.contentDamaged
         }
     }
 

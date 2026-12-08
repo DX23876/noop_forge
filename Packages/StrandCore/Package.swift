@@ -34,6 +34,8 @@ let package = Package(
             // Optimised even in Debug, like StrandAnalytics and WhoopStore: Xcode compiles package
             // targets from the configuration name, so project.yml's Debug `-O` never reaches them.
             swiftSettings: [.unsafeFlags(["-O"])]),
-        .testTarget(name: "StrandCoreTests", dependencies: ["StrandCore", "WhoopStore", "StrandAnalytics", "StrandTraining"]),
+        .testTarget(name: "StrandCoreTests", dependencies: ["StrandCore", "WhoopStore", "StrandAnalytics", "StrandTraining",
+                                                          .product(name: "ZIPFoundation", package: "ZIPFoundation"),
+                                                          .product(name: "Crypto", package: "swift-crypto")]),
     ]
 )

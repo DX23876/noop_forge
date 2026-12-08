@@ -560700,6 +560700,70 @@
         }
       }
     },
+    "This backup file is damaged: its contents are no longer what was saved. Nothing was restored and your current data was left untouched. Try an earlier backup file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup file is damaged: its contents are no longer what was saved. Nothing was restored and your current data was left untouched. Try an earlier backup file."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherungsdatei ist beschädigt: Ihr Inhalt ist nicht mehr der, der gespeichert wurde. Es wurde nichts wiederhergestellt, deine aktuellen Daten blieben unberührt. Versuche es mit einer früheren Sicherungsdatei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de copia de seguridad está dañado: su contenido ya no es el que se guardó. No se restauró nada y sus datos actuales no se modificaron. Pruebe con un archivo de copia de seguridad anterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier de sauvegarde est endommagé : son contenu n'est plus celui qui a été enregistré. Rien n'a été restauré et vos données actuelles sont restées intactes. Essayez un fichier de sauvegarde antérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file di backup è danneggiato: il suo contenuto non è più quello salvato. Non è stato ripristinato nulla e i tuoi dati attuali sono rimasti intatti. Prova un file di backup precedente."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik kopii zapasowej jest uszkodzony: jego zawartość nie jest już taka, jak przy zapisie. Nic nie zostało przywrócone, a Twoje bieżące dane pozostały nietknięte. Spróbuj wcześniejszej kopii."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ficheiro de cópia de segurança está danificado: o seu conteúdo já não é o que foi guardado. Nada foi restaurado e os seus dados atuais ficaram intactos. Experimente um ficheiro de cópia de segurança anterior."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл резервной копии повреждён: его содержимое уже не то, что было сохранено. Ничего не восстановлено, ваши текущие данные остались нетронутыми. Попробуйте более ранний файл резервной копии."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份文件已损坏：其内容已不再是保存时的内容。未恢复任何数据，您当前的数据保持不变。请尝试较早的备份文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此備份檔案已損壞：其內容已不再是儲存時的內容。未復原任何資料，您目前的資料保持不變。請嘗試較早的備份檔案。"
+          }
+        }
+      }
+    },
     "This builds from the strap as it syncs. Effort and rest appear after you have worn it and slept a night. Charge needs about four nights of sleep to learn your baseline (you'll see \"Calibrating\" until then), and keeps sharpening over your first couple of weeks. On a WHOOP 5 or MG the strap banks little history, so the night count can climb slowly or sit at 0 of 4 until you have worn it across a few nights. That's its sync limit, not a fault. Import your WHOOP export to skip the wait." : {
       "localizations" : {
         "de" : {

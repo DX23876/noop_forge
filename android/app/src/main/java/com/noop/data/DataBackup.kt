@@ -89,7 +89,7 @@ object DataBackup {
             "That file is not a NOOP backup - it doesn't look like a .noopbak archive or a SQLite database."
         why == "noDatabaseEntry" -> "The backup archive doesn't contain a database file."
         why.startsWith("archiveUnreadable") -> "Could not read the chosen file: ${why.substringAfter(':', why)}"
-        why.startsWith("damaged") ->
+        why.startsWith("damaged") || why == "contentDamaged" ->
             "This backup file is damaged, so nothing was restored. Your current data is untouched. " +
                 "Try an earlier backup file."
         else -> "Import failed, your data is unchanged: $why"

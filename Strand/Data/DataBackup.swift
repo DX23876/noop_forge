@@ -420,6 +420,8 @@ enum DataBackup {
             return String(localized: "This isn't a NOOP backup from this app. It's missing the migration bookkeeping a NOOP backup carries (it looks like an Android backup or another app's database), and restoring it would strand your store. To move your history across platforms, export the WHOOP-format CSV on the other device (Settings → Export data) and import that here, or import your original WHOOP / Apple Health export.")
         case .damaged(let complaint):
             return String(localized: "This backup file is damaged and can't be restored (SQLite reports: \(DatabaseIntegrity.readableComplaint(complaint))). Your current data was left untouched. Try an earlier backup file.")
+        case .contentDamaged:
+            return String(localized: "This backup file is damaged: its contents are no longer what was saved. Nothing was restored and your current data was left untouched. Try an earlier backup file.")
         case .copyFailedKept(let detail):
             return String(localized: "Import failed. Your existing data was kept. \(detail)")
         case .postRestoreRolledBack(let complaint):

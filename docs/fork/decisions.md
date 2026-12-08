@@ -2870,3 +2870,37 @@ call reaches neither public method. Keys shared with workout rest or RPE keep th
 renamed. Languages other than English and German were renamed mechanically and still need a review.
 
 **Analysis migration required: no** — names only; no stored or derived value changes.
+
+## 2026-12-08 — Every backup proves it holds the database that was checked, and a damaged one is refused early
+
+A `.noopbak` now records the SHA-256 of its database in `manifest.json` (`databaseSha256`), computed from the
+snapshot that passed `quick_check`. The write reads the whole file back (every byte decompressed, which checks
+the ZIP CRC-32, then hashed) and compares; a damaged first write is discarded and written once more from the same
+snapshot, two in a row fail and leave no file. A restore hashes the database while extracting it and refuses a
+file that does not match, or fails its CRC, as `contentDamaged`, before the live store is touched. Files without
+the field (older backups, upstream) restore exactly as before. `BackupArchive.verifyContents` gives one of four
+verdicts (verified, no fingerprint, damaged, unreadable); "unreadable" never leads to a delete.
+
+The container check alone (`verifyWritten`) only opened the ZIP directory, so one changed byte inside the
+compressed database passed it and surfaced months later as a failed restore. Both platforms write through the
+core, so Android gets the same check.
+
+Decided with the owner the same day (13.1 is the core part above; 13.2 the screen):
+
+- One "Backup" page replaces "Backup & restore" and "Backup & Sync" on both platforms; the daily backup and
+  "Back up now" are the same full file and say so. Export and import of a file outside the folder stay as two
+  rows at the bottom.
+- The backup list shows four states: checked, thoroughly checked (after a test restore), not yet checked (no
+  fingerprint, or a check that was interrupted) and damaged. The bell only speaks when a backup fails twice.
+- "Check thoroughly" is a button: a test restore into a throwaway copy that never touches the data. It says up
+  front how much free space it needs and does not start without it.
+- Once a week the backups that are on the device are read back against their fingerprint, one per app start;
+  a file a cloud client moved off the device is not downloaded for it.
+- Retention stays the newest N. The newest checked backup is already safe: the folder prunes only after a
+  backup that passed, and a failed one deletes itself.
+- Rejected for now: encryption (later, its own topic), a weekly chain of older backups (doubles the cloud space
+  for a rare case), and a built-in iCloud or Google Drive connection (needs an iCloud container that free and
+  sideloaded signing does not get, or a Google app registration under someone's name; the folder route already
+  works with any sync client).
+
+**Analysis migration required: no** — backup container and restore checks only; nothing derived changes.
