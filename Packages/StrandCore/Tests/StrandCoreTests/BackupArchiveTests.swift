@@ -1,4 +1,5 @@
 import XCTest
+import ZIPFoundation
 import GRDB
 import StrandCore
 import WhoopProtocol
@@ -193,6 +194,98 @@ final class BackupArchiveTests: XCTestCase {
         XCTAssertEqual(samples.map(\.bpm), [61], "the Room backup's history is the store now")
         let recipe = try await restored.cursor("noopai:analysisRecipeVersion")
         XCTAssertEqual(recipe, 0)
+    }
+
+    private func fileBytes(_ url: URL) throws -> Int64 {
+        (try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+    }
+
+    private func databaseEntryBytes(in backup: URL) throws -> Int64 {
+        let archive = try Archive(url: backup, accessMode: .read)
+        let entry = try XCTUnwrap(archive.first { $0.path == BackupArchive.entryName })
+        return Int64(entry.uncompressedSize)
+    }
+
+    /// The database inside a backup is the compacted store: a store whose rows were mostly deleted keeps
+    /// their pages as free pages, and those no longer travel. The archive still verifies against its
+    /// fingerprint, restores, opens at this build's newest migration and holds every row the store held.
+    func testABackupCarriesTheCompactedStoreAndRestoresEveryRow() async throws {
+        let source = try await store(at: "source.sqlite", day: "2026-10-01")
+        let live = try await WhoopStore(path: source.path)
+        let payload = Data(repeating: 0x5A, count: 4_096)
+        try await live.registryWriter.write { db in
+            try db.execute(sql: "CREATE TABLE padding (id INTEGER PRIMARY KEY, blob BLOB)")
+            for _ in 0..<2_000 { try db.execute(sql: "INSERT INTO padding (blob) VALUES (?)", arguments: [payload]) }
+        }
+        try await live.registryWriter.write { db in try db.execute(sql: "DELETE FROM padding WHERE id % 4 != 0") }
+        _ = try await live.insert(Streams(hr: (0..<600).map { HRSample(ts: 1_760_000_000 + $0, bpm: 55 + $0 % 40) }),
+                                  deviceId: "my-whoop")
+        try await live.checkpointWAL()
+        let liveBytes = try fileBytes(source)
+        let liveMigrations = try await live.registryWriter.read { db in
+            try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY 1")
+        }
+        XCTAssertTrue(liveMigrations.contains("v103-compact-stepSample"), "precondition: the store is at v103")
+
+        let backup = dir.appendingPathComponent("compact.noopbak")
+        try BackupArchive.writeVerified(dbURL: source, to: backup, settingsJSON: nil,
+                                        manifestJSON: BackupArchive.manifestJSON(appVersion: "1", appBuild: "1",
+                                                                                 platform: "test"),
+                                        scratchRoot: dir)
+
+        let stored = try databaseEntryBytes(in: backup)
+        XCTAssertLessThan(stored, liveBytes / 2,
+                          "the backup holds the compacted store (\(stored) bytes), not the live file (\(liveBytes))")
+        XCTAssertEqual(BackupArchive.verifyContents(at: backup), .verified,
+                       "the fingerprint is the one of the bytes the archive holds")
+
+        let target = dir.appendingPathComponent("restored.sqlite")
+        let outcome = BackupArchive.restore(from: backup, toDatabaseAt: target.path, scratchRoot: dir,
+                                            applySettings: { _ in })
+        guard case .imported = outcome else { return XCTFail("restore failed: \(outcome)") }
+        let restored = try await WhoopStore(path: target.path)
+        XCTAssertNil(DatabaseIntegrity.quickCheckFailure(atPath: target.path))
+        let (padding, migrations) = try await restored.registryWriter.read { db in
+            (try Int.fetchAll(db, sql: "SELECT id FROM padding ORDER BY id"),
+             try String.fetchAll(db, sql: "SELECT identifier FROM grdb_migrations ORDER BY 1"))
+        }
+        XCTAssertEqual(padding, Array(stride(from: 4, through: 2_000, by: 4)), "the same rows, ids unchanged")
+        XCTAssertEqual(migrations, liveMigrations, "the restored store is at the migration it was written at")
+        let liveHR = try await live.hrSamples(deviceId: "my-whoop", from: 0, to: Int.max, limit: 1_000)
+        let restoredHR = try await restored.hrSamples(deviceId: "my-whoop", from: 0, to: Int.max, limit: 1_000)
+        XCTAssertEqual(restoredHR.count, 600)
+        XCTAssertEqual(restoredHR.map(\.ts), liveHR.map(\.ts))
+        XCTAssertEqual(restoredHR.map(\.bpm), liveHR.map(\.bpm))
+        let days = try await restored.dailyMetrics(deviceId: "my-whoop", from: "2026-01-01", to: "2026-12-31")
+        XCTAssertEqual(days.map(\.day), ["2026-10-01"])
+    }
+
+    /// A backup written before the copy was compacted holds the store page for page, free pages included.
+    /// Such a file still verifies against its fingerprint and restores as it always did.
+    func testABackupWrittenPageForPageStillVerifiesAndRestores() async throws {
+        let source = try await store(at: "older.sqlite", day: "2026-10-03")
+        // The copy the backup used to make: SQLite's online backup API, every page of the file.
+        let pageForPage = dir.appendingPathComponent("page-for-page.sqlite")
+        let from = try DatabaseQueue(path: source.path)
+        let into = try DatabaseQueue(path: pageForPage.path)
+        try from.backup(to: into)
+        try await into.writeWithoutTransaction { db in _ = try db.checkpoint(.truncate) }
+        try into.close()
+        try from.close()
+        let backup = dir.appendingPathComponent("older.noopbak")
+        try BackupArchive.writeZip(dbURL: pageForPage, to: backup, settingsJSON: nil,
+                                   manifestJSON: BackupArchive.manifestJSON(appVersion: "1", appBuild: "1",
+                                                                           platform: "apple"),
+                                   scratchRoot: dir)
+        XCTAssertEqual(BackupArchive.verifyContents(at: backup), .verified)
+
+        let live = try await store(at: "live.sqlite", day: "2026-09-01")
+        let outcome = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
+                                            applySettings: { _ in })
+        guard case .imported = outcome else { return XCTFail("an older backup restores as before, got \(outcome)") }
+        let restored = try await WhoopStore(path: live.path)
+        let days = try await restored.dailyMetrics(deviceId: "my-whoop", from: "2026-01-01", to: "2026-12-31")
+        XCTAssertEqual(days.map(\.day), ["2026-10-03"])
     }
 
     func testTheOriginOfABackupComesFromItsMigratorTable() {

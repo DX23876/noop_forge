@@ -153,10 +153,11 @@ public enum BackupArchive {
     /// stayed open let a WAL checkpoint rewrite pages under the reader, so the ZIP came out complete — the
     /// container check happily passed — around a database that failed `quick_check` at restore. Two daily
     /// backups were lost that way before anyone noticed, because nothing looked at the database INSIDE the
-    /// archive. A snapshot is taken first (`LiveDatabaseCopy`, SQLite's own backup API, which writers do not
-    /// disturb), that snapshot is checked, and the snapshot is what is archived. The copy needs free space of
-    /// about the size of the store; when there is not enough it fails here rather than writing a backup that
-    /// will not restore.
+    /// archive. A snapshot is taken first (`LiveDatabaseCopy`: `VACUUM INTO` on a read-only connection, one read
+    /// transaction that writers do not disturb), that snapshot is checked, and the snapshot is what is archived
+    /// and fingerprinted. The snapshot is compacted, so the free pages of the live file stay behind; it needs
+    /// free space of about the size of the data in the store, and when there is not enough it fails here
+    /// rather than writing a backup that will not restore.
     public static func writeVerified(dbURL: URL, to dest: URL, settingsJSON: Data?, manifestJSON: Data,
                                      extraJSON: [String: Data] = [:],
                                      scratchRoot: URL) throws {
