@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 4,
+    "reported": 5,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "German workout start sheet: untranslated section headings and malformed sport labels"
     }
   ],
-  "generated": "2026-12-07T11:51:48Z",
+  "generated": "2026-12-08T14:41:06Z",
   "issues": [
+    {
+      "n": 97,
+      "opened": "2026-12-08",
+      "status": "reported",
+      "title": "Anthropic API 400 – \"text content blocks must be non-empty\" only on data questions (tool-calling path)"
+    },
     {
       "n": 94,
       "opened": "2026-12-07",
