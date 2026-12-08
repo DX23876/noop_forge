@@ -32,6 +32,11 @@ struct JournalEffectsSection: View {
         }
     }
 
+    /// The step an entry's amount is compared in, as the core wrote it for the entry.
+    private func step(_ key: String) -> String? {
+        model.entries[key]?.effectStep ?? model.entries[key.split(separator: ".").first.map(String.init) ?? key]?.effectStep
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if isSunday, let week = model.week, week.daysAnswered > 0 { weekCard(week) }
@@ -74,7 +79,7 @@ struct JournalEffectsSection: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(verbatim: name(row.behaviourId))
                                     .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-                                Text(verbatim: JournalEffectText.line(row))
+                                Text(verbatim: JournalEffectText.line(row, step: step(row.behaviourId)))
                                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(verbatim: [JournalEffectText.stage(row), String(localized: "\(row.nWith) days with it, \(row.nWithout) without")].joined(separator: " · "))
@@ -114,7 +119,7 @@ struct JournalEffectsSection: View {
                     Text("Journal filled in on \(week.daysAnswered) of 7 days.")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     let top = week.totals.prefix(3).map { t -> String in
-                        let amount = t.amount.map { " (" + JournalFormat.amount($0, unit: model.entries[t.behaviourId]?.unitName) + ")" } ?? ""
+                        let amount = t.amount.map { " (" + JournalFormat.amount($0, entry: model.entries[t.behaviourId]) + ")" } ?? ""
                         return "\(name(t.behaviourId)) \(t.days)×\(amount)"
                     }
                     if !top.isEmpty {

@@ -116,6 +116,13 @@ public extension Color {
 
 public enum StrandPalette {
 
+    // MARK: Third-party sign-in
+    // OpenAI's own colours for the "Continue with ChatGPT" button (Sign in with ChatGPT UI guidelines): black with
+    // the white mark, or white with the black mark. They are OpenAI's, not the theme's, so the control stays
+    // recognisable as their sign-in in every colour profile.
+    public static let chatGPTButtonInk = Color.black
+    public static let chatGPTButtonPaper = Color.white
+
     // MARK: Surfaces — deep navy canvas, tinted frosted cards
     // Background is a near-black navy (NOT pure black); cards float just above it.
     public static let surfaceBase    = NoopVisualStyle.canvas

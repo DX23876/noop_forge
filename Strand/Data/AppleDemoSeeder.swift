@@ -64,7 +64,12 @@ enum AppleDemoSeeder {
         guard requested else { return }
         seedDemoDeviceIfNeeded(into: store)
         await seedDemoGoalIfNeeded()
-        defer { Task { await seedDemoRecordedWalkIfNeeded(into: store); await FoodDemoSeed.seedIfEmpty(store: store, days: 28) } }
+        defer { Task {
+            await seedDemoRecordedWalkIfNeeded(into: store)
+            await FoodDemoSeed.seedIfEmpty(store: store, days: 28)
+            // The journal last, once the mornings it leans on are stored.
+            await JournalDemoSeed.seedIfEmpty(store: store)
+        } }
         let existing = (try? await store.dailyMetrics(deviceId: whoop, from: "0000-00-00", to: "9999-99-99")) ?? []
         guard existing.isEmpty else {
             await topUpIfDemoStore(store, newestDay: existing.map(\.day).max())

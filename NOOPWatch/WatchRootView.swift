@@ -4,16 +4,19 @@ import StrandWatchLink
 
 // MARK: - WatchRootView — the vertical page deck
 //
-// watchOS 10 layout: a vertical page TabView, each page with its own NavigationStack so a tile or a row
-// pushes its detail page and the Digital Crown moves between pages. Four pages, in the order a day uses
+// watchOS 10 layout: one NavigationStack around a vertical page TabView, so a tile or a row pushes its
+// detail page and the Digital Crown moves between pages. One stack, not one per page: on a real watch a
+// stack per page made watchOS stop the app at launch whenever the deck opened on a page other than the
+// first ("Layout requested for visible navigation bar ... when the top item belongs to a different
+// navigation bar"); the simulator never showed it. Four pages, in the order a day uses
 // them: Today (rings, tiles, details), Log (quick entries and voice), Training (planned, routines,
 // cardio, strength), Breathe (with Intervals). True black canvas throughout (Forge on the OLED).
 struct WatchRootView: View {
     enum Page: String, Hashable, CaseIterable { case today, log, training, breathe }
 
     @State private var page: Page
-    /// The Today page's stack, so a ring tap and a tile push the same way.
-    @State private var todayPath: [TodayDetail] = []
+    /// The one stack's path, so a ring, a tile and a deep link push the same way.
+    @State private var path: [TodayDetail] = []
     @State private var launcher = WatchTrainingLauncher.shared
     @Environment(\.scenePhase) private var scenePhase
 
@@ -25,18 +28,17 @@ struct WatchRootView: View {
     }
 
     var body: some View {
-        TabView(selection: $page) {
-            NavigationStack(path: $todayPath) { WatchTodayView(open: openToday) }
-                .tag(Page.today)
-            NavigationStack { WatchLogView() }
-                .tag(Page.log)
-            NavigationStack { WatchTrainingView() }
-                .tag(Page.training)
-            NavigationStack { WatchBreathePage() }
-                .tag(Page.breathe)
+        NavigationStack(path: $path) {
+            TabView(selection: $page) {
+                WatchTodayView().tag(Page.today)
+                WatchLogView().tag(Page.log)
+                WatchTrainingView().tag(Page.training)
+                WatchBreathePage().tag(Page.breathe)
+            }
+            .tabViewStyle(.verticalPage)
+            .containerBackground(ForgeWatchPalette.canvas, for: .tabView)
+            .navigationDestination(for: TodayDetail.self, destination: TodayDetailView.init)
         }
-        .tabViewStyle(.verticalPage)
-        .containerBackground(ForgeWatchPalette.canvas, for: .tabView)
         // The Action button, Siri or a crash recovery asked for a workout: show the Training page.
         .onChange(of: launcher.wantsTrainingPage || launcher.hasSessionOnScreen, initial: true) { _, wants in
             if wants { page = .training }
@@ -61,18 +63,17 @@ struct WatchRootView: View {
         switch link {
         case .today(let detail):
             page = .today
-            todayPath = detail.flatMap(TodayDetail.init(rawValue:)).map { [$0] } ?? []
+            path = detail.flatMap(TodayDetail.init(rawValue:)).map { [$0] } ?? []
         case .log:
+            path = []
             page = .log
         case .workouts:
+            path = []
             page = .training
         case .breathe(let start):
+            path = []
             page = .breathe
             if start { WatchBreatheRequest.shared.requestStart() }
         }
-    }
-
-    private func openToday(_ detail: TodayDetail) {
-        todayPath.append(detail)
     }
 }

@@ -8877,7 +8877,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="jb_from_your_data">по вашим данным</string>
     <string name="jb_from_the_times">по времени</string>
     <string name="jb_confirm_all">Подтвердить всё</string>
-    <string name="jb_rest_no">Остальное: нет</string>
+    <string name="jb_rest_no">Всё остальное: нет</string>
     <string name="jb_days_further_back">Более ранние дни остаются как есть.</string>
     <string name="jb_answered_of">Отвечено %1$d из %2$d</string>
     <string name="jb_minutes_short">%1$d мин</string>
@@ -9023,4 +9023,131 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="messages_coach_too_often">Слишком часто</string>
     <string name="messages_coach_not_right">Это неверно</string>
     <string name="messages_coach_not_helpful">Бесполезно</string>
+    <string name="jb_all_answered">Всё отвечено</string>
+    <string name="jb_another_time">Ещё раз</string>
+    <string name="jb_ask_about_it">Спрашивать</string>
+    <string name="jb_ask_amount_time">Количество и время</string>
+    <string name="jb_ask_what_time">Время</string>
+    <string name="jb_ask_when_how_long">Когда и как долго</string>
+    <string name="jb_asked_as">Спрашивалось как</string>
+    <string name="jb_assign_to_one">Привязать к одному пункту</string>
+    <string name="jb_cancel">Отмена</string>
+    <string name="jb_clear">Сбросить</string>
+    <string name="jb_counts_as">Считается как: %1$s</string>
+    <string name="jb_counts_here">%1$s считается здесь</string>
+    <string name="jb_deselect">Снять выбор</string>
+    <string name="jb_details">Подробности</string>
+    <string name="jb_duration">Длительность</string>
+    <string name="jb_fills_in">Через несколько дней с ответами здесь появятся данные.</string>
+    <string name="jb_in_place_of">Вместо: %1$s</string>
+    <string name="jb_keep_named">Оставить: %1$s</string>
+    <string name="jb_less">Меньше</string>
+    <string name="jb_make_one_new">Создать один новый пункт</string>
+    <string name="jb_merge_message">Другой пункт архивируется, его ответы считаются здесь. «Разделить» отменяет это в любой момент.</string>
+    <string name="jb_merge_with">Объединить с другим пунктом</string>
+    <string name="jb_merged">Объединённые</string>
+    <string name="jb_mode_least">О чём вас спрашивают, сначала наименее полезное: оно не менялось или показало наименьшую разницу.</string>
+    <string name="jb_mode_new">Новое в каталоге. За каждым пунктом стоит исследование или опросник сна. Включите то, что подходит вашим дням.</string>
+    <string name="jb_more">Ещё</string>
+    <string name="jb_no_amount">Без количества</string>
+    <string name="jb_no_thanks">Нет, спасибо</string>
+    <string name="jb_no_time">Нет времени</string>
+    <string name="jb_not_now">Не сейчас</string>
+    <string name="jb_origin_adopted">Из прежнего дневника</string>
+    <string name="jb_origin_coach">Распределено с коучем</string>
+    <string name="jb_origin_name">То же название</string>
+    <string name="jb_origin_table">Известная формулировка</string>
+    <string name="jb_origin_user">Распределено вами</string>
+    <string name="jb_question_wordings">Формулировки вопросов</string>
+    <string name="jb_release">Отвязать</string>
+    <string name="jb_release_title">Отвязать этот вопрос?</string>
+    <string name="jb_remove">Удалить</string>
+    <string name="jb_remove_this_one">Удалить эту</string>
+    <string name="jb_separate">Разделить</string>
+    <string name="jb_show_everything">Показать всё</string>
+    <string name="jb_show_least">Показать наименее полезные</string>
+    <string name="jb_show_them">Показать</string>
+    <string name="jb_suggest_by_coach">Выбрано коучем по вашим целям, чату и утрам, которые ничто не объясняет.</string>
+    <string name="jb_suggest_computed">Хорошо обоснованные пункты: у нескольких слабых утр пока нет объяснения.</string>
+    <string name="jb_suggested">Предложено</string>
+    <string name="jb_swap">Обмен</string>
+    <string name="jb_this_day">Этот день</string>
+    <string name="jb_via">через %1$s</string>
+    <string name="jb_what_went_together">Что совпадало</string>
+    <string name="jb_which_stays">Какой оставить?</string>
+    <string name="jb_wordings_lead">Каждый вопрос из импорта или прежнего дневника и пункт, к которому относятся его ответы. Отвяжите вопрос, чтобы распределить его заново.</string>
+    <string name="jb_worth_adding">Стоит добавить</string>
+    <plurals name="jb_entries_count">
+        <item quantity="one">Записей: %1$d</item>
+        <item quantity="few">Записей: %1$d</item>
+        <item quantity="many">Записей: %1$d</item>
+        <item quantity="other">Записей: %1$d</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="one">%1$d запись совпадала с вашими днями.</item>
+        <item quantity="few">%1$d записи совпадали с вашими днями.</item>
+        <item quantity="many">%1$d записей совпадали с вашими днями.</item>
+        <item quantity="other">%1$d записи совпадали с вашими днями.</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="one">В каталоге %1$d новый пункт с источником.</item>
+        <item quantity="few">В каталоге %1$d новых пункта, у каждого есть источник.</item>
+        <item quantity="many">В каталоге %1$d новых пунктов, у каждого есть источник.</item>
+        <item quantity="other">В каталоге %1$d нового пункта, у каждого есть источник.</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="one">%1$d запись не менялась 30 дней, поэтому разница пока не видна.</item>
+        <item quantity="few">%1$d записи не менялись 30 дней, поэтому разница пока не видна.</item>
+        <item quantity="many">%1$d записей не менялись 30 дней, поэтому разница пока не видна.</item>
+        <item quantity="other">%1$d записи не менялись 30 дней, поэтому разница пока не видна.</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="one">%1$d импортированный вопрос пока не подходит ни к одному пункту. Распределите его один раз, и все ответы последуют за ним.</item>
+        <item quantity="few">%1$d импортированных вопроса пока не подходят ни к одному пункту. Распределите их один раз, и все ответы последуют за ними.</item>
+        <item quantity="many">%1$d импортированных вопросов пока не подходят ни к одному пункту. Распределите их один раз, и все ответы последуют за ними.</item>
+        <item quantity="other">%1$d импортированного вопроса пока не подходят ни к одному пункту. Распределите их один раз, и все ответы последуют за ними.</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="one">Ещё %1$d день, потом первая тенденция.</item>
+        <item quantity="few">Ещё %1$d дня, потом первая тенденция.</item>
+        <item quantity="many">Ещё %1$d дней, потом первая тенденция.</item>
+        <item quantity="other">Ещё %1$d дня, потом первая тенденция.</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="one">Его %1$d ответ больше не считается здесь и ждёт в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+        <item quantity="few">Его %1$d ответа больше не считаются здесь и ждут в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+        <item quantity="many">Его %1$d ответов больше не считаются здесь и ждут в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+        <item quantity="other">Его %1$d ответа больше не считаются здесь и ждут в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="one">Его %1$d ответ больше не считается там и ждёт в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+        <item quantity="few">Его %1$d ответа больше не считаются там и ждут в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+        <item quantity="many">Его %1$d ответов больше не считаются там и ждут в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+        <item quantity="other">Его %1$d ответа больше не считаются там и ждут в разделе «Навести порядок», пока вы не распределите вопрос заново. Ничего не удаляется.</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="few">Выбрано: %1$d</item>
+        <item quantity="many">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="one">О чём спрашивать · %1$d идея</item>
+        <item quantity="few">О чём спрашивать · %1$d идеи</item>
+        <item quantity="many">О чём спрашивать · %1$d идей</item>
+        <item quantity="other">О чём спрашивать · %1$d идеи</item>
+    </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">Аккаунт ChatGPT</string>
+    <string name="chatgpt_signed_in_as">Вход выполнен: %1$s</string>
+    <string name="chatgpt_plan_note">Ответы расходуют лимиты вашего плана ChatGPT. Можно ограничить, сколько может использовать NOOP.</string>
+    <string name="chatgpt_manage_usage">Управлять использованием</string>
+    <string name="chatgpt_sign_out">Выйти</string>
+    <string name="chatgpt_intro">Используйте план ChatGPT вместо ключа API. Вы входите на странице OpenAI, поэтому NOOP никогда не видит ваш пароль.</string>
+    <string name="chatgpt_continue">Продолжить с ChatGPT</string>
+    <string name="chatgpt_signing_in">Выполняется вход…</string>
+    <string name="chatgpt_sign_in_failed">Не удалось войти через ChatGPT. Попробуйте ещё раз.</string>
+    <string name="chatgpt_welcome_title">Вы используете свой план ChatGPT</string>
+    <string name="chatgpt_welcome_message">Коуч теперь работает на вашем плане ChatGPT. Его ответы расходуют лимиты плана, а в разделе «Управлять использованием» можно задать предел для NOOP.</string>
+    <string name="chatgpt_welcome_ok">Понятно</string>
 </resources>

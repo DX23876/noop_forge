@@ -414,6 +414,8 @@ public enum CoreCall {
             // The whole demo account, written once and only into a store that has no days of its own, so it
             // can never overwrite a real one. The caller gates it to a debug build.
             let wrote = (try? await DemoDataset.seedIfEmpty(store: store)) ?? false
+            // The journal after the mornings it leans on; a journal that already holds answers is left alone.
+            await JournalDemoSeed.seedIfEmpty(store: store)
             return CoreRead.json(["seeded": wrote])
         }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
@@ -1310,6 +1312,10 @@ public enum CoreCall {
         case "training.hybridWeek":
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
+        case "phone.use":
+            // An unlock (`unlocked` true) or screen-off the Android connection service saw.
+            try? await store.recordPhoneUse(ts: int("ts", 0), unlocked: (args["unlocked"] as? NSNumber)?.boolValue ?? false)
+            return "{}"
         case "training.equipment":
             return CoreRead.json(CoreEquipment.read(usual: args["usual"] as? [String] ?? [],
                                                     profiles: args["profiles"] as? String, today: string("day")))

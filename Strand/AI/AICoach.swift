@@ -289,6 +289,10 @@ enum AICoachError: LocalizedError, Equatable {
     case keySaveFailed
     case badCustomURL(String)
     case noModel
+    /// Sign in with ChatGPT: the grant ran out or was revoked, so the wearer signs in again.
+    case chatGPTSignInAgain
+    /// Sign in with ChatGPT: OpenAI refused plan usage for this request (`ChatGPTSignIn.PlanRefusal`).
+    case chatGPTPlan(ChatGPTSignIn.PlanRefusal)
 
     /// The user-actionable follow-up this failure deserves, if any. The UI reads this instead of
     /// pattern-matching the error itself, so a new case can't quietly ship with no way forward.
@@ -303,7 +307,9 @@ enum AICoachError: LocalizedError, Equatable {
 
     var recovery: Recovery {
         switch self {
-        case .badKey:                    return .reauthenticate
+        case .badKey, .chatGPTSignInAgain: return .reauthenticate
+        case .chatGPTPlan(let refusal):
+            return refusal == .unavailable ? .retry(after: nil) : .none
         case .rateLimited(let after):    return .retry(after: after)
         case .offline, .network, .decode, .emptyReply: return .retry(after: nil)
         case .server(let code, _):
@@ -350,6 +356,16 @@ enum AICoachError: LocalizedError, Equatable {
             return String(localized: "Couldn't read the provider's reply. Try again.")
         case .emptyReply(let message):
             return message
+        case .chatGPTSignInAgain:
+            return String(localized: "Your ChatGPT sign-in has ended. Sign in with ChatGPT again in Coach settings.")
+        case .chatGPTPlan(.usageLimit):
+            return String(localized: "You've reached your ChatGPT plan's limit for now. It resets on its own, or you can raise this app's cap under Manage usage in ChatGPT.")
+        case .chatGPTPlan(.unavailable):
+            return String(localized: "Your ChatGPT plan can't be used right now. Try again in a moment.")
+        case .chatGPTPlan(.notEligible):
+            return String(localized: "Your ChatGPT plan or workspace doesn't allow use in other apps. Use an API key instead.")
+        case .chatGPTPlan(.unsupported):
+            return String(localized: "Your ChatGPT plan can't do this kind of request. Try a plain question, or use an API key.")
         }
     }
 }

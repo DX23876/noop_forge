@@ -451,6 +451,10 @@ public enum AnalyticsEngine {
                                   // maxOffWristSleepFraction. Default empty keeps pure-function callers/
                                   // tests event-free; IntelligenceEngine passes the night window's intervals.
                                   wristOff: [(start: Int, end: Int)] = [],
+                                  // The wearer's phone use in the window (`PhoneUse.spans`): wake for the sleep
+                                  // detector, and a night whose last phone use no sleep follows ends there.
+                                  // Default empty keeps pure-function callers and tests unchanged.
+                                  phoneUse: [(start: Int, end: Int)] = [],
                                   // Rest composite (Charge/Effort/Rest) personalization. Both default to
                                   // their neutral form so pure-function callers/tests get a well-defined
                                   // Rest from a single night; IntelligenceEngine refines them from history.
@@ -567,6 +571,7 @@ public enum AnalyticsEngine {
         let detectedSessions = SleepStager.detectSleep(hr: hr, rr: rr, resp: resp, gravity: gravity,
                                                   tzOffsetSeconds: tzOffsetSeconds, wristOff: wristOff,
                                                   bandSleepState: bandSleepState,
+                                                  phoneUse: phoneUse,
                                                   useSleepStagerV2: useSleepStagerV2,
                                                   traceSink: traceSink, method: method,
                                                   stagingRecipe: stagingRecipe)
@@ -575,8 +580,12 @@ public enum AnalyticsEngine {
         // night-window stream the caller passed for the rest of this analysis; the pass self-gates on its
         // observed density, so an empty/sparse `steps` (e.g. a WHOOP 4.0, which never emits StepSample at
         // all) is a no-op regardless of `useMotionAwareWake`.
+        // The refinement turns still wake into light sleep, and phone use is still wake: read it in again after.
         let refinedSessions = useMotionAwareWake
-            ? detectedSessions.map { WakeMotionRefinement.refine($0, grav: gravity, steps: steps) }
+            ? detectedSessions.map {
+                SleepStager.applyPhoneUse(to: WakeMotionRefinement.refine($0, grav: gravity, steps: steps),
+                                          phoneUse: phoneUse)
+            }
             : detectedSessions
         // #804 Fix A: fold in the caller's device-provided hypnogram (see `providedSleep`). Empty = the
         // byte-identical motion-only path. Otherwise enrich each provided session's nightly restingHR/avgHRV

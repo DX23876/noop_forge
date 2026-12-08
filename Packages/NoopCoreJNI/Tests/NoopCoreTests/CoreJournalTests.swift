@@ -92,4 +92,53 @@ final class CoreJournalTests: XCTestCase {
         let second = try await dict("journal.adopt", args, reader)
         XCTAssertEqual(second["skipped"] as? Int, 1)
     }
+
+    func testRoundTwoOpsTidyUpReleaseMergeAndSuggestions() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let day = "2026-12-07"
+        try await store.upsertJournal([
+            JournalEntry(day: day, question: "Walked the dog?", answeredYes: true, notes: nil),
+            JournalEntry(day: day, question: "Dog walk?", answeredYes: true, notes: nil),
+            JournalEntry(day: day, question: "Watered plants?", answeredYes: true, notes: nil),
+            JournalEntry(day: day, question: "Koffein konsumiert?", answeredYes: true, notes: nil),
+        ], deviceId: "my-whoop")
+
+        _ = try await call("journal.decideMany", ["wordings": ["Watered plants?"]], reader)
+        let own: [String: Any] = ["own": ["name": "Dog walk", "category": "movement", "captures": [String](),
+                                          "section": "daily", "askWhen": "morning"],
+                                  "wordings": ["Walked the dog?", "Dog walk?"]]
+        let created = try await dict("journal.createFrom", own, reader)
+        let id = try XCTUnwrap(created["id"] as? String)
+        let sorted = try await list("journal.unsorted", ["today": day], reader)
+        XCTAssertTrue(sorted.isEmpty)
+
+        let asked = try await list("journal.askedAs", ["id": "caffeine", "today": day], reader)
+        XCTAssertEqual(asked.first?["origin"] as? String, "table")
+        _ = try await call("journal.release", ["wording": "Koffein konsumiert?"], reader)
+        let back = try await list("journal.unsorted", ["today": day], reader)
+        XCTAssertEqual(back.map { $0["wording"] as? String }, ["Koffein konsumiert?"])
+        let hints = try await list("journal.hints", ["day": day, "today": day], reader)
+        XCTAssertTrue(hints.contains { $0["kind"] as? String == "unsorted" && $0["count"] as? Int == 1 })
+
+        _ = try await call("journal.merge", ["id": id, "into": "outdoors"], reader)
+        let entries = try await list("journal.entries", ["today": day], reader)
+        XCTAssertEqual(entries.first { $0["id"] as? String == id }?["mergedInto"] as? String, "outdoors")
+        _ = try await call("journal.split", ["id": id], reader)
+        let again = try await list("journal.entries", ["today": day], reader)
+        XCTAssertNil(again.first { $0["id"] as? String == id }?["mergedInto"] as? String)
+
+        let due = try await dict("journal.suggestDue", [:], reader)
+        XCTAssertEqual(due["due"] as? Bool, true)
+        let computed = try await call("journal.suggestComputed", ["today": day], reader)
+        XCTAssertNotNil(computed as? [Any])
+        let prompt = try await dict("journal.suggestPrompt", ["today": day, "lang": "de", "goals": ["Sleep more"]], reader)
+        XCTAssertTrue((prompt["user"] as? String)?.contains("- Sleep more") == true)
+        let parsed = try await list("journal.suggestParse", ["today": day, "reply": "ADD bedroom_warm | Warm nights."], reader)
+        XCTAssertEqual(parsed.first?["behaviourId"] as? String, "bedroom_warm")
+        _ = try await call("journal.suggestAccept", ["suggestion": ["behaviourId": "bedroom_warm", "byCoach": true]], reader)
+        _ = try await call("journal.suggestMarkSet", [:], reader)
+        let later = try await dict("journal.suggestDue", [:], reader)
+        XCTAssertEqual(later["due"] as? Bool, false)
+    }
 }

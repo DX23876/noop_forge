@@ -8917,7 +8917,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="jb_from_your_data">z twoich danych</string>
     <string name="jb_from_the_times">z godzin</string>
     <string name="jb_confirm_all">Potwierdź wszystko</string>
-    <string name="jb_rest_no">Reszta: nie</string>
+    <string name="jb_rest_no">Wszystko inne: nie</string>
     <string name="jb_days_further_back">Wcześniejsze dni pozostają bez zmian.</string>
     <string name="jb_answered_of">Odpowiedziano na %1$d z %2$d</string>
     <string name="jb_minutes_short">%1$d min</string>
@@ -9063,4 +9063,131 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="messages_coach_too_often">Przychodzi za często</string>
     <string name="messages_coach_not_right">To się nie zgadza</string>
     <string name="messages_coach_not_helpful">Nieprzydatne</string>
+    <string name="jb_all_answered">Wszystko odpowiedziane</string>
+    <string name="jb_another_time">Jeszcze raz</string>
+    <string name="jb_ask_about_it">Pytaj o to</string>
+    <string name="jb_ask_amount_time">Ilość i godzina</string>
+    <string name="jb_ask_what_time">Godzina</string>
+    <string name="jb_ask_when_how_long">Kiedy i jak długo</string>
+    <string name="jb_asked_as">Pytano jako</string>
+    <string name="jb_assign_to_one">Przypisz do jednego wpisu</string>
+    <string name="jb_cancel">Anuluj</string>
+    <string name="jb_clear">Jasne</string>
+    <string name="jb_counts_as">Liczy się jako %1$s</string>
+    <string name="jb_counts_here">%1$s liczy się tutaj</string>
+    <string name="jb_deselect">Odznacz</string>
+    <string name="jb_details">Szczegóły</string>
+    <string name="jb_duration">Czas trwania</string>
+    <string name="jb_fills_in">Po kilku dniach odpowiedzi to się wypełni.</string>
+    <string name="jb_in_place_of">Zamiast %1$s</string>
+    <string name="jb_keep_named">Zostaw %1$s</string>
+    <string name="jb_less">Mniej</string>
+    <string name="jb_make_one_new">Utwórz jeden nowy wpis</string>
+    <string name="jb_merge_message">Drugi zostanie zarchiwizowany, a jego odpowiedzi liczą się tutaj. „Osobno” cofa to w każdej chwili.</string>
+    <string name="jb_merge_with">Połącz z innym wpisem</string>
+    <string name="jb_merged">Połączone</string>
+    <string name="jb_mode_least">O co jesteś pytany, najpierw to, co mówi najmniej. Nie zmieniło się albo pokazało najmniejszą różnicę.</string>
+    <string name="jb_mode_new">Nowe w katalogu. Za każdym stoi badanie lub kwestionariusz snu. Włącz to, co pasuje do twoich dni.</string>
+    <string name="jb_more">Więcej</string>
+    <string name="jb_no_amount">Bez ilości</string>
+    <string name="jb_no_thanks">Nie, dziękuję</string>
+    <string name="jb_no_time">Bez godziny</string>
+    <string name="jb_not_now">Nie teraz</string>
+    <string name="jb_origin_adopted">Ze starszego dziennika</string>
+    <string name="jb_origin_coach">Przypisane z coachem</string>
+    <string name="jb_origin_name">Ta sama nazwa</string>
+    <string name="jb_origin_table">Znana treść</string>
+    <string name="jb_origin_user">Przypisane przez ciebie</string>
+    <string name="jb_question_wordings">Treści pytań</string>
+    <string name="jb_release">Odłącz</string>
+    <string name="jb_release_title">Odłączyć to pytanie?</string>
+    <string name="jb_remove">Usunąć</string>
+    <string name="jb_remove_this_one">Usuń tę</string>
+    <string name="jb_separate">Osobno</string>
+    <string name="jb_show_everything">Pokaż wszystko</string>
+    <string name="jb_show_least">Pokaż, co mówi najmniej</string>
+    <string name="jb_show_them">Pokaż je</string>
+    <string name="jb_suggest_by_coach">Wybrane przez coacha na podstawie twoich celów, czatu i poranków, których nic nie wyjaśnia.</string>
+    <string name="jb_suggest_computed">Dobrze udokumentowane wpisy, bo kilka słabych poranków nie ma jeszcze wyjaśnienia.</string>
+    <string name="jb_suggested">Sugerowane</string>
+    <string name="jb_swap">Zamień</string>
+    <string name="jb_this_day">Ten dzień</string>
+    <string name="jb_via">przez %1$s</string>
+    <string name="jb_what_went_together">Co szło w parze</string>
+    <string name="jb_which_stays">Który zostaje?</string>
+    <string name="jb_wordings_lead">Każde pytanie z importu lub starszego dziennika i wpis, do którego liczą się jego odpowiedzi. Odłącz jedno, aby przypisać je ponownie.</string>
+    <string name="jb_worth_adding">Warto dodać</string>
+    <plurals name="jb_entries_count">
+        <item quantity="one">Wpisy: %1$d</item>
+        <item quantity="few">Wpisy: %1$d</item>
+        <item quantity="many">Wpisy: %1$d</item>
+        <item quantity="other">Wpisy: %1$d</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="one">%1$d wpis szedł w parze z twoimi dniami.</item>
+        <item quantity="few">%1$d wpisy szły w parze z twoimi dniami.</item>
+        <item quantity="many">%1$d wpisów szło w parze z twoimi dniami.</item>
+        <item quantity="other">%1$d wpisu szło w parze z twoimi dniami.</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="one">Katalog ma %1$d nowy wpis ze źródłem.</item>
+        <item quantity="few">Katalog ma %1$d nowe wpisy, każdy ze źródłem.</item>
+        <item quantity="many">Katalog ma %1$d nowych wpisów, każdy ze źródłem.</item>
+        <item quantity="other">Katalog ma %1$d nowego wpisu, każdy ze źródłem.</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="one">%1$d wpis nie zmienił się od 30 dni, więc nie widać jeszcze różnicy.</item>
+        <item quantity="few">%1$d wpisy nie zmieniły się od 30 dni, więc nie widać jeszcze różnicy.</item>
+        <item quantity="many">%1$d wpisów nie zmieniło się od 30 dni, więc nie widać jeszcze różnicy.</item>
+        <item quantity="other">%1$d wpisu nie zmieniło się od 30 dni, więc nie widać jeszcze różnicy.</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="one">%1$d zaimportowane pytanie nie pasuje jeszcze do żadnego wpisu. Przypisz je raz, a wszystkie odpowiedzi pójdą za nim.</item>
+        <item quantity="few">%1$d zaimportowane pytania nie pasują jeszcze do żadnego wpisu. Przypisz je raz, a wszystkie odpowiedzi pójdą za nimi.</item>
+        <item quantity="many">%1$d zaimportowanych pytań nie pasuje jeszcze do żadnego wpisu. Przypisz je raz, a wszystkie odpowiedzi pójdą za nimi.</item>
+        <item quantity="other">%1$d zaimportowanego pytania nie pasuje jeszcze do żadnego wpisu. Przypisz je raz, a wszystkie odpowiedzi pójdą za nimi.</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="one">Jeszcze %1$d dzień, potem pierwsza tendencja.</item>
+        <item quantity="few">Jeszcze %1$d dni, potem pierwsza tendencja.</item>
+        <item quantity="many">Jeszcze %1$d dni, potem pierwsza tendencja.</item>
+        <item quantity="other">Jeszcze %1$d dnia, potem pierwsza tendencja.</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="one">Jego %1$d odpowiedź przestaje się liczyć tutaj i czeka w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+        <item quantity="few">Jego %1$d odpowiedzi przestają się liczyć tutaj i czekają w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+        <item quantity="many">Jego %1$d odpowiedzi przestaje się liczyć tutaj i czeka w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+        <item quantity="other">Jego %1$d odpowiedzi przestaje się liczyć tutaj i czeka w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="one">Jego %1$d odpowiedź przestaje się liczyć tam i czeka w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+        <item quantity="few">Jego %1$d odpowiedzi przestają się liczyć tam i czekają w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+        <item quantity="many">Jego %1$d odpowiedzi przestaje się liczyć tam i czeka w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+        <item quantity="other">Jego %1$d odpowiedzi przestaje się liczyć tam i czeka w „Uporządkuj”, aż przypiszesz je ponownie. Nic nie jest usuwane.</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="one">Zaznaczono: %1$d</item>
+        <item quantity="few">Zaznaczono: %1$d</item>
+        <item quantity="many">Zaznaczono: %1$d</item>
+        <item quantity="other">Zaznaczono: %1$d</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="one">O co pytać · %1$d pomysł</item>
+        <item quantity="few">O co pytać · %1$d pomysły</item>
+        <item quantity="many">O co pytać · %1$d pomysłów</item>
+        <item quantity="other">O co pytać · %1$d pomysłu</item>
+    </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">Konto ChatGPT</string>
+    <string name="chatgpt_signed_in_as">Zalogowano jako %1$s</string>
+    <string name="chatgpt_plan_note">Odpowiedzi liczą się do limitów Twojego planu ChatGPT. Możesz ograniczyć, ile może zużyć NOOP.</string>
+    <string name="chatgpt_manage_usage">Zarządzaj użyciem</string>
+    <string name="chatgpt_sign_out">Wyloguj</string>
+    <string name="chatgpt_intro">Używaj planu ChatGPT zamiast klucza API. Logujesz się na stronie OpenAI, więc NOOP nigdy nie widzi Twojego hasła.</string>
+    <string name="chatgpt_continue">Kontynuuj z ChatGPT</string>
+    <string name="chatgpt_signing_in">Logowanie…</string>
+    <string name="chatgpt_sign_in_failed">Nie udało się zalogować przez ChatGPT. Spróbuj ponownie.</string>
+    <string name="chatgpt_welcome_title">Korzystasz z planu ChatGPT</string>
+    <string name="chatgpt_welcome_message">Coach działa teraz na Twoim planie ChatGPT. Jego odpowiedzi liczą się do limitów planu, a w Zarządzaj użyciem możesz ustawić limit dla NOOP.</string>
+    <string name="chatgpt_welcome_ok">Rozumiem</string>
 </resources>

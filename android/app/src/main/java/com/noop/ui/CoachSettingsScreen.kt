@@ -137,6 +137,10 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                     }
                 }
                 CoachSettingsSection.Connection -> {
+                    val provider by vm.provider.collectAsStateWithLifecycle()
+                    if (provider == com.noop.ai.AiProvider.CHATGPT) {
+                        NoopCard(padding = 14.dp) { ChatGptAccountSection(vm) }
+                    }
                     CoachModelCard(vm = vm)
                     CoachBackgroundModelsCard(vm = vm)
                     CoachUsageCard(vm = vm)
@@ -198,7 +202,8 @@ private fun CoachForgetKeyCard(vm: CoachViewModel) {
     val provider by vm.provider.collectAsStateWithLifecycle()
     var ask by remember { mutableStateOf(false) }
     val hasKey = remember(keyVersion) { vm.hasKey(context) }
-    if (!hasKey || provider == com.noop.ai.AiProvider.CUSTOM) return
+    // ChatGPT has Sign out in its own card instead: there is no pasted key to forget.
+    if (!hasKey || provider == com.noop.ai.AiProvider.CUSTOM || provider == com.noop.ai.AiProvider.CHATGPT) return
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Text(stringResource(R.string.fsp6_coach_forget_key), style = NoopType.subhead, color = Palette.statusCritical,
              modifier = Modifier.fillMaxWidth().clickable { ask = true })

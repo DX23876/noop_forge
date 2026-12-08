@@ -2423,6 +2423,34 @@ extension WhoopStore {
         migrator.registerMigration("v103-compact-stepSample") { db in
             try CompactSampleLayout.migrate(db, table: "stepSample", freeBytes: CompactSampleLayout.freeBytes(db))
         }
+
+        // The journal branch's two migrations kept their names when the compact layout took v100 to v103 on the
+        // release branch: a store that ran them under these names must not run them again, and each is safe to
+        // meet twice anyway (column and table checks).
+        // Journal round two (decisions 2026-12-07): one behaviour merged into another keeps its rows and points at
+        // the survivor, so "Separate" undoes the merge without rewriting anything. Wearer input, one nullable
+        // column, nothing existing touched. Analysis migration required: no of its own; the merge changes what
+        // the next daily effects pass reads, which rides on AI-40.
+        migrator.registerMigration("v100-journal-merge") { db in
+            // Built as v99 on the journal branch before main took v99: a store that ran it already has the column.
+            guard try !db.columns(in: "journalBehaviour").contains(where: { $0.name == "mergedInto" }) else { return }
+            try db.execute(sql: "ALTER TABLE journalBehaviour ADD COLUMN mergedInto TEXT")
+        }
+
+        // The phone's unlocks and locks (fork, 2026-12-07): a wearer using the phone is awake, which the strap
+        // cannot tell from lying still. Phone-side input of no strap, one new table, nothing existing touched.
+        // Analysis migration required: yes, carried by AI-40 (the sleep detector reads it as wake).
+        migrator.registerMigration("v101-phone-use-event") { db in
+            // Built as v100 on its own branch while the journal branch took v100: a store that ran it already has
+            // the table.
+            try db.execute(sql: """
+                CREATE TABLE IF NOT EXISTS phoneUseEvent (
+                  ts INTEGER NOT NULL,
+                  unlocked INTEGER NOT NULL,
+                  PRIMARY KEY (ts, unlocked)
+                )
+                """)
+        }
         return migrator
     }
 }

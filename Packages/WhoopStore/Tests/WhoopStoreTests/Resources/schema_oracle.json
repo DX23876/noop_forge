@@ -104,7 +104,9 @@
   "v100-compact-ppgHrSample",
   "v101-compact-v18AuxSample",
   "v102-compact-sleepStateSample",
-  "v103-compact-stepSample"
+  "v103-compact-stepSample",
+  "v100-journal-merge",
+  "v101-phone-use-event"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -6472,6 +6474,12 @@
      "affinity": "INTEGER",
      "notNull": true,
      "default": null
+    },
+    {
+     "name": "mergedInto",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
     }
    ],
    "primaryKey": [
@@ -6729,6 +6737,29 @@
    ],
    "primaryKey": [
     "tableName"
+   ],
+   "indices": []
+  },
+  "phoneUseEvent": {
+   "platform": "ios_only",
+   "reason": "Fork phone unlocks and locks (GRDB v100) the sleep detector reads as wake. Android reads this store through the shared core; Room has no twin.",
+   "columns": [
+    {
+     "name": "ts",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "unlocked",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "ts",
+    "unlocked"
    ],
    "indices": []
   }

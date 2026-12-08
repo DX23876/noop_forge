@@ -9,6 +9,9 @@ import StrandAnalytics
 
 enum AIProvider: String, CaseIterable, Identifiable {
     case openAI
+    /// The wearer's own ChatGPT plan through Sign in with ChatGPT (`Providers/ChatGPT.swift`). No key to paste:
+    /// the slot holds the stored sign-in, which `ChatGPTTokenBroker` keeps fresh.
+    case chatGPT
     case anthropic
     case gemini
     case openRouter
@@ -19,6 +22,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .openAI:     return "OpenAI"
+        case .chatGPT:    return "ChatGPT"
         case .anthropic:  return "Anthropic"
         case .gemini:     return "Google Gemini"
         case .openRouter: return "OpenRouter"
@@ -33,6 +37,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var defaultModel: String {
         switch self {
         case .openAI:     return "gpt-4o"
+        case .chatGPT:    return ChatGPTAccount.knownModels.first ?? ""   // the plan's own list, loaded at sign-in
         case .anthropic:  return "claude-sonnet-4-6"
         case .gemini:     return "gemini-pro-latest"   // stable alias → current Pro, no version churn (#400)
         case .openRouter: return "anthropic/claude-sonnet-4.6"
@@ -46,6 +51,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var cheapModel: String {
         switch self {
         case .openAI:     return "gpt-4o-mini"
+        case .chatGPT:    return ""   // falls back to the chat model: the plan's limit is shared anyway
         case .anthropic:  return "claude-haiku-4-5-20251001"
         case .gemini:     return "gemini-flash-lite-latest"
         case .openRouter: return "openai/gpt-4o-mini"
@@ -95,6 +101,10 @@ enum AIProvider: String, CaseIterable, Identifiable {
                 "o3",
                 "o4-mini"
             ]
+        case .chatGPT:
+            // The plan decides which models it offers. The list loaded at sign-in (or by Refresh) is kept, so
+            // switching back to this provider finds its models without another request.
+            return ChatGPTAccount.knownModels
         case .anthropic:
             return [
                 "claude-opus-4-8",
@@ -133,6 +143,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var endpoint: URL {
         switch self {
         case .openAI:     return URL(string: "https://api.openai.com/v1/chat/completions")!
+        case .chatGPT:    return ChatGPTSignIn.responsesEndpoint
         case .anthropic:  return URL(string: "https://api.anthropic.com/v1/messages")!
         case .gemini:     return URL(string: "https://generativelanguage.googleapis.com/v1beta/models")!
         case .openRouter: return URL(string: "https://openrouter.ai/api/v1/chat/completions")!
@@ -143,6 +154,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var modelsEndpoint: URL {
         switch self {
         case .openAI:     return URL(string: "https://api.openai.com/v1/models")!
+        case .chatGPT:    return ChatGPTSignIn.modelsEndpoint
         case .anthropic:  return URL(string: "https://api.anthropic.com/v1/models")!
         case .gemini:     return URL(string: "https://generativelanguage.googleapis.com/v1beta/models")!
         case .openRouter: return URL(string: "https://openrouter.ai/api/v1/models")!
@@ -153,6 +165,7 @@ enum AIProvider: String, CaseIterable, Identifiable {
     var client: any AIProviderClient {
         switch self {
         case .openAI:     return OpenAIClient()
+        case .chatGPT:    return ChatGPTClient()
         case .anthropic:  return AnthropicClient()
         case .gemini:     return GeminiClient()
         case .openRouter: return OpenRouterClient()

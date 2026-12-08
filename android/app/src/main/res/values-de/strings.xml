@@ -8852,7 +8852,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="jb_from_your_data">aus deinen Daten</string>
     <string name="jb_from_the_times">aus den Uhrzeiten</string>
     <string name="jb_confirm_all">Alles bestätigen</string>
-    <string name="jb_rest_no">Rest: Nein</string>
+    <string name="jb_rest_no">Alles andere: Nein</string>
     <string name="jb_days_further_back">Weiter zurückliegende Tage bleiben, wie sie sind.</string>
     <string name="jb_answered_of">%1$d von %2$d beantwortet</string>
     <string name="jb_minutes_short">%1$d Min.</string>
@@ -8988,4 +8988,111 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="messages_coach_too_often">Kommt zu oft</string>
     <string name="messages_coach_not_right">Stimmt nicht</string>
     <string name="messages_coach_not_helpful">Nicht hilfreich</string>
+    <string name="jb_all_answered">Alles beantwortet</string>
+    <string name="jb_another_time">Noch einmal</string>
+    <string name="jb_ask_about_it">Danach fragen</string>
+    <string name="jb_ask_amount_time">Menge und Uhrzeit</string>
+    <string name="jb_ask_what_time">Uhrzeit</string>
+    <string name="jb_ask_when_how_long">Wann und wie lange</string>
+    <string name="jb_asked_as">Gefragt als</string>
+    <string name="jb_assign_to_one">Einem Eintrag zuordnen</string>
+    <string name="jb_cancel">Abbrechen</string>
+    <string name="jb_clear">Löschen</string>
+    <string name="jb_counts_as">Zählt als %1$s</string>
+    <string name="jb_counts_here">%1$s zählt hier mit</string>
+    <string name="jb_deselect">Abwählen</string>
+    <string name="jb_details">Details</string>
+    <string name="jb_duration">Dauer</string>
+    <string name="jb_fills_in">Nach ein paar Tagen mit Antworten füllt sich das.</string>
+    <string name="jb_in_place_of">Statt %1$s</string>
+    <string name="jb_keep_named">%1$s behalten</string>
+    <string name="jb_less">Weniger</string>
+    <string name="jb_make_one_new">Einen neuen Eintrag daraus machen</string>
+    <string name="jb_merge_message">Der andere wird archiviert und seine Antworten zählen hier. Trennen macht das jederzeit rückgängig.</string>
+    <string name="jb_merge_with">Mit anderem Eintrag zusammenlegen</string>
+    <string name="jb_merged">Zusammengelegt</string>
+    <string name="jb_mode_least">Was du gefragt wirst, das am wenigsten Aussagekräftige zuerst. Es hat sich nicht geändert oder den kleinsten Unterschied gezeigt.</string>
+    <string name="jb_mode_new">Neu im Katalog. Hinter jedem steht eine Studie oder ein Schlaffragebogen. Schalte ein, was zu deinen Tagen passt.</string>
+    <string name="jb_more">Mehr</string>
+    <string name="jb_no_amount">Ohne Menge</string>
+    <string name="jb_no_thanks">Nein, danke</string>
+    <string name="jb_no_time">Keine Zeit</string>
+    <string name="jb_not_now">Nicht jetzt</string>
+    <string name="jb_origin_adopted">Aus dem älteren Tagebuch</string>
+    <string name="jb_origin_coach">Mit dem Coach zugeordnet</string>
+    <string name="jb_origin_name">Gleicher Name</string>
+    <string name="jb_origin_table">Bekannter Fragetext</string>
+    <string name="jb_origin_user">Von dir zugeordnet</string>
+    <string name="jb_question_wordings">Fragetexte</string>
+    <string name="jb_release">Lösen</string>
+    <string name="jb_release_title">Diese Frage lösen?</string>
+    <string name="jb_remove">Entfernen</string>
+    <string name="jb_remove_this_one">Diese entfernen</string>
+    <string name="jb_separate">Trennen</string>
+    <string name="jb_show_everything">Alles zeigen</string>
+    <string name="jb_show_least">Zeigen, was am wenigsten sagt</string>
+    <string name="jb_show_them">Zeigen</string>
+    <string name="jb_suggest_by_coach">Vom Coach gewählt, aus deinen Zielen, deinem Chat und den Morgen, die nichts erklärt.</string>
+    <string name="jb_suggest_computed">Gut belegte Einträge, weil mehrere schwache Morgen noch keine Erklärung haben.</string>
+    <string name="jb_suggested">Vorgeschlagen</string>
+    <string name="jb_swap">Tauschen</string>
+    <string name="jb_this_day">Dieser Tag</string>
+    <string name="jb_via">über %1$s</string>
+    <string name="jb_what_went_together">Was zusammenging</string>
+    <string name="jb_which_stays">Welcher bleibt?</string>
+    <string name="jb_wordings_lead">Jede Frage aus einem Import oder dem älteren Tagebuch und der Eintrag, für den ihre Antworten zählen. Löse eine, um sie neu zuzuordnen.</string>
+    <string name="jb_worth_adding">Lohnt sich</string>
+    <plurals name="jb_entries_count">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <plurals name="jb_entries_went_together">
+        <item quantity="one">%1$d Eintrag ging mit deinen Tagen zusammen.</item>
+        <item quantity="other">%1$d Einträge gingen mit deinen Tagen zusammen.</item>
+    </plurals>
+    <plurals name="jb_hint_new_in_catalogue">
+        <item quantity="one">Der Katalog hat %1$d neuen Eintrag mit einer Quelle dahinter.</item>
+        <item quantity="other">Der Katalog hat %1$d neue Einträge, jeder mit einer Quelle dahinter.</item>
+    </plurals>
+    <plurals name="jb_hint_unchanged_several">
+        <item quantity="one">%1$d Eintrag hat sich seit 30 Tagen nicht geändert, deshalb kann sich dort noch kein Unterschied zeigen.</item>
+        <item quantity="other">%1$d Einträge haben sich seit 30 Tagen nicht geändert, deshalb kann sich dort noch kein Unterschied zeigen.</item>
+    </plurals>
+    <plurals name="jb_hint_unsorted">
+        <item quantity="one">%1$d importierte Frage passt noch zu keinem Eintrag. Ordne sie einmal zu, dann folgen alle Antworten.</item>
+        <item quantity="other">%1$d importierte Fragen passen noch zu keinem Eintrag. Ordne sie einmal zu, dann folgen alle Antworten.</item>
+    </plurals>
+    <plurals name="jb_more_days_first_look">
+        <item quantity="one">Noch %1$d Tag, dann eine erste Tendenz.</item>
+        <item quantity="other">Noch %1$d Tage, dann eine erste Tendenz.</item>
+    </plurals>
+    <plurals name="jb_release_message_here">
+        <item quantity="one">Ihre %1$d Antwort zählt nicht mehr hier und wartet in Aufräumen, bis du sie neu zuordnest. Nichts wird gelöscht.</item>
+        <item quantity="other">Ihre %1$d Antworten zählen nicht mehr hier und warten in Aufräumen, bis du sie neu zuordnest. Nichts wird gelöscht.</item>
+    </plurals>
+    <plurals name="jb_release_message_there">
+        <item quantity="one">Ihre %1$d Antwort zählt nicht mehr dort und wartet in Aufräumen, bis du sie neu zuordnest. Nichts wird gelöscht.</item>
+        <item quantity="other">Ihre %1$d Antworten zählen nicht mehr dort und warten in Aufräumen, bis du sie neu zuordnest. Nichts wird gelöscht.</item>
+    </plurals>
+    <plurals name="jb_selected_count">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="jb_what_to_ask_ideas">
+        <item quantity="one">Wonach fragen · %1$d Idee</item>
+        <item quantity="other">Wonach fragen · %1$d Ideen</item>
+    </plurals>
+    <!-- Sign in with ChatGPT (ChatGptAccountSection) -->
+    <string name="chatgpt_account_header">ChatGPT-Konto</string>
+    <string name="chatgpt_signed_in_as">Angemeldet als %1$s</string>
+    <string name="chatgpt_plan_note">Antworten zählen auf die Limits deines ChatGPT-Abos. Du kannst festlegen, wie viel NOOP davon nutzen darf.</string>
+    <string name="chatgpt_manage_usage">Nutzung verwalten</string>
+    <string name="chatgpt_sign_out">Abmelden</string>
+    <string name="chatgpt_intro">Nutze dein ChatGPT-Abo statt eines API-Schlüssels. Du meldest dich auf der Seite von OpenAI an, NOOP sieht dein Passwort nie.</string>
+    <string name="chatgpt_continue">Weiter mit ChatGPT</string>
+    <string name="chatgpt_signing_in">Anmeldung läuft…</string>
+    <string name="chatgpt_sign_in_failed">Die Anmeldung mit ChatGPT hat nicht geklappt. Versuch es noch einmal.</string>
+    <string name="chatgpt_welcome_title">Du nutzt jetzt dein ChatGPT-Abo</string>
+    <string name="chatgpt_welcome_message">Der Coach läuft jetzt über dein ChatGPT-Abo. Seine Antworten zählen auf die Limits deines Abos. Unter Nutzung verwalten kannst du NOOP eine Grenze setzen.</string>
+    <string name="chatgpt_welcome_ok">Verstanden</string>
 </resources>

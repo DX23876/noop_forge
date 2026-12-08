@@ -5,7 +5,7 @@ import Foundation
 // A WHOOP export carries its journal as question text in the export language, and NOOP's own starter
 // questions were English text too. This table is how those wordings find their behaviour id without anyone
 // sorting them by hand. It holds wordings only: the questions as a WHOOP export spells them (collected from
-// real exports, never from the WHOOP app) and NOOP's own ten starter questions. A wording the table does not
+// real exports, never from the WHOOP app; German, English and Spanish so far) and NOOP's own ten starter questions. A wording the table does not
 // know is left for the journal's tidy-up, where the wearer (or the coach, when it is on) maps it once.
 //
 // Matching is on `JournalRead.normalize` (whitespace collapsed, lower case), the same key the journal has
@@ -36,6 +36,7 @@ public enum JournalWordingTable {
     /// Every known wording, as written, with its target. Used by the tests and by the tidy-up to show which
     /// wordings were matched automatically.
     public static let entries: [(wording: String, target: JournalWordingTarget)] = noopStarters + whoopGerman
+        + whoopEnglish + whoopSpanish
 
     private static let byNormalized: [String: JournalWordingTarget] = {
         var map: [String: JournalWordingTarget] = [:]
@@ -146,5 +147,32 @@ public enum JournalWordingTable {
         ("Im Home Office gearbeitet?", .init("home_office")),
         ("Bist du mit dem Auto oder dem Zug gereist?", .init("travel")),
         ("Single?", .init("single")),
+    ]
+
+    /// Journal questions of an English WHOOP export: the question texts of the export a user attached to
+    /// ryanbr/noop#631 (texts only, no answers kept).
+    static let whoopEnglish: [(wording: String, target: JournalWordingTarget)] = [
+        ("Have any alcoholic drinks?", .init("alcohol")),
+        ("Consumed caffeine?", .init("caffeine")),
+        ("Ate food close to bedtime?", .init("late_meal")),
+        ("Ate takeout?", .init("takeout")),
+        ("Consumed protein?", .init("protein")),
+        ("Consumed meat?", .init("meat")),
+        ("Spend time outdoors?", .init("outdoors")),
+        ("Travelled in a car or train?", .init("travel")),
+        ("Engaged in sexual activity?", .init("sexual_activity")),
+        ("Experienced a headache?", .init("headache")),
+        ("Experienced a migraine?", .init("migraine")),
+    ]
+
+    /// Journal questions of a Spanish WHOOP export: the question texts of the anonymised test export in the
+    /// public whoop-lab project (Stebandido77/whoop-lab, MIT), texts only.
+    static let whoopSpanish: [(wording: String, target: JournalWordingTarget)] = [
+        ("¿Consumiste cafeína?", .init("caffeine")),
+        ("¿Pasaste tiempo estirándote?", .init("stretching")),
+        ("¿Lees (sin pantalla) mientras estás en la cama?", .init("read_in_bed")),
+        ("¿Pasas tiempo al aire libre?", .init("outdoors")),
+        ("¿Escribiste tus pensamientos en un diario?", .init("wrote_thoughts")),
+        ("¿Practicaste la respiración?", .init("breathing")),
     ]
 }

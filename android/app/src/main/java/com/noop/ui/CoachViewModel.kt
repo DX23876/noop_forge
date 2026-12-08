@@ -308,7 +308,60 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
     // MARK: - Key gate
 
     /** True when a non-blank API key is stored. The UI shows the chat only when this is true. */
-    fun hasKey(ctx: Context): Boolean = AiKeyStore.hasKey(ctx)
+    fun hasKey(ctx: Context): Boolean =
+        if (_provider.value == AiProvider.CHATGPT) AiKeyStore.readChatGpt(ctx) != null else AiKeyStore.hasKey(ctx)
+
+    // MARK: - Sign in with ChatGPT
+
+    private val _chatGptSigningIn = MutableStateFlow(false)
+    /** True while the browser sign-in is open. */
+    val chatGptSigningIn: StateFlow<Boolean> = _chatGptSigningIn.asStateFlow()
+
+    /** "Signed in as …": the account the stored sign-in belongs to, or null when there is none. */
+    fun chatGptAccount(ctx: Context): String? = AiKeyStore.readChatGpt(ctx)?.let { CoreCoach.chatGptAccount(it) }
+
+    /** Signs in through the browser; on success the coach runs on the plan with the plan's own model list. */
+    fun signInWithChatGpt(ctx: Context) {
+        if (_chatGptSigningIn.value) return
+        val appCtx = ctx.applicationContext
+        _error.value = null
+        _chatGptSigningIn.value = true
+        viewModelScope.launch {
+            try {
+                when (val result = com.noop.ai.ChatGPTLogin.signIn(appCtx)) {
+                    is com.noop.ai.ChatGPTLogin.Result.SignedIn -> {
+                        // The core saved the sign-in; ChatGptCredentialSync has already copied it to AiKeyStore.
+                        selectProvider(appCtx, AiProvider.CHATGPT)
+                        _keyVersion.value += 1
+                        refreshModels(appCtx)
+                    }
+                    is com.noop.ai.ChatGPTLogin.Result.Failed ->
+                        _error.value = result.message.ifBlank { getApplication<Application>().getString(R.string.chatgpt_sign_in_failed) }
+                    com.noop.ai.ChatGPTLogin.Result.Cancelled -> Unit
+                }
+            } finally {
+                _chatGptSigningIn.value = false
+            }
+        }
+    }
+
+    fun cancelChatGptSignIn() = com.noop.ai.ChatGPTLogin.cancel()
+
+    /** Revokes the sign-in at OpenAI and forgets it on both sides. The conversations stay. */
+    fun signOutOfChatGpt(ctx: Context) {
+        val appCtx = ctx.applicationContext
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                // The core only holds the sign-in once it was handed in, so hand it in before revoking it.
+                CoreCoach.configure(appCtx, coreSettings(appCtx), com.noop.ui.forge.dismissedTrainingWorkouts(appCtx))
+                CoreCoach.chatGptSignOut()
+            }
+            AiKeyStore.saveChatGpt(appCtx, "")
+            _messages.value = emptyList()
+            conversationDay = null
+            _keyVersion.value += 1
+        }
+    }
 
     /**
      * True once the coach can actually send: a stored key for the cloud providers, or, for the
@@ -383,7 +436,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                     val merged = (_availableModels.value + live).distinct()
                     _availableModels.value = merged
                     // For Custom there's no curated/default model, adopt the first the server lists.
-                    if (p == AiProvider.CUSTOM && _model.value.isBlank() && merged.isNotEmpty()) {
+                    if ((p == AiProvider.CUSTOM || p == AiProvider.CHATGPT) && merged.isNotEmpty() &&
+                        (_model.value.isBlank() || !merged.contains(_model.value))) {
                         selectModel(appCtx, merged.first())
                     }
                     // Stamp only on a pull that actually returned something, so a provider that is
@@ -509,6 +563,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
      * the setup screen. The Custom base URL is kept so reconnecting pre-fills it.
      */
     fun disconnect(ctx: Context) {
+        // A ChatGPT sign-in has no key to drop: disconnecting it is signing out.
+        if (_provider.value == AiProvider.CHATGPT) { signOutOfChatGpt(ctx); return }
         AiKeyStore.clear(ctx)
         _customConnected.value = false
         AiKeyStore.saveCustomConnected(ctx, false)

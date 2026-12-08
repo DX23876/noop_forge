@@ -2855,6 +2855,57 @@ entitlement. The profile alone did not prove it, so the app also asks HealthKit 
 
 **Analysis migration required: no** — sharing only; nothing derived changes.
 
+## 2026-12-07 — The journal's catalogue is built from published instruments, and imports are sorted with help
+
+Owner decisions for the journal release, before any of it is built:
+
+- **Imported questions.** After every import a hint at the top of the journal says how many questions fit no
+  entry and opens the tidy-up. The tidy-up gains batch actions: leave several out, give several to one entry,
+  make several one new entry. The coach is asked only on a tap (nothing is sent on import) and keeps the
+  stronger model, since a wrong match moves years of answers.
+- **Decisions can be seen and undone.** An entry's sheet lists every wording that points at it ("Asked as")
+  with a way to release it; a released wording's answers go back to the tidy-up, nothing is deleted. Matches the
+  coach made carry a mark. "What to ask about" lists all of them.
+- **Entries can be merged.** The wearer picks the entry that stays; the other is archived and its answers
+  follow through a stored link, so the merge can be undone. Own intakes of both add up on a day.
+- **Two imported wordings of one entry on one day** keep "a yes wins"; their amounts take the larger value
+  instead of the sum, since an export can ask the same intake twice. Own intakes still add up. This rides on
+  recipe 40, which has not shipped.
+- **Hints act.** "Unchanged for 30 days" offers to move exactly those entries to Mostly the same; "many
+  questions" opens What to ask about, sorted by least difference shown.
+- **The wording table** keeps the German export and NOOP's starters and adds the English and Spanish wordings
+  found in public samples (a Spanish test export in whoop-lab, an English one attached to ryanbr/noop#631).
+  Testers are not asked for more; the tidy-up and the coach handle the rest.
+- **A larger catalogue from published sources.** About 120 to 150 entries in the existing categories, each
+  traced to a published link with sleep, recovery, HRV, resting heart rate or mood, or to a recognised
+  instrument (Consensus Sleep Diary, Sleep Hygiene Index, the Hooper and McLean wellness questionnaires),
+  answerable in seconds and covered by no other entry. Wordings are NOOP's own plain language; no protected
+  questionnaire text is copied. New wearers start with 8 to 10 recommended entries; existing wearers keep
+  their set, new entries start off, and a one-time hint points to them.
+- **Felt scales** (muscle soreness, felt sleep quality, tiredness) join as optional scales outside the day
+  check, which stays at three. Like the day check they are outcomes, never a cause of the same morning's
+  charge. Breathing practice becomes its own entry, separate from meditation; NOOP's breathing session fills it.
+- **Coach suggestions.** With the coach on, it may propose catalogue entries to add, based on days the current
+  entries do not explain, goals, what the wearer mentions in chat, and the food log and workouts: at most once
+  a week, two at a time, each with one sentence why, as a swap once there are more than 15 daily questions. It
+  uses the cheap model. Without the coach the app proposes the best-supported untracked entries when many bad
+  days stay unexplained. Medication and mind entries are proposed only when the wearer mentions them in chat.
+- **Done in an entry's sheet** saves a changed amount or time instead of dropping it.
+
+All of it lands in this release: logic in the core first, then the iPhone screens, then Android in one pass.
+
+**Analysis migration required: yes** — the amount rule above changes what stored rows read as; it rides on
+the unshipped recipe 40, so no further bump.
+
+## 2026-12-07 — A journal tendency is corrected too, only more loosely than "clear"
+
+Tests with planted links and with none (`JournalEffectFormulaTests`) showed that a first tendency, shown at an
+uncorrected p below 0.1, put 37 of 400 pairs with no link at all on the journal's cards; in the demo journal,
+magnesium (taken with no link) showed as a tendency to more energy. Owner decision: a tendency is shown only when its
+Benjamini–Hochberg corrected p-value passes `JournalEffectEngine.tendencyQ` (0.25), the same family correction as
+"clear" (0.10) but looser. With no link nothing of the 400 is shown; a real link on eight days against thirty-two is
+still shown as a tendency. Analysis migration required: yes, carried by the unshipped AI-40.
+
 ## 2026-12-07 — The scores carry WHOOP's names; one switch names them in the app's language
 
 Charge, Effort and Rest are called Recovery, Strain and Sleep in every language by default (owner,

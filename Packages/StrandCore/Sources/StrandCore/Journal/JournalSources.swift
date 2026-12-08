@@ -75,20 +75,37 @@ public enum JournalSources {
         let s = sport.lowercased()
         if s.contains("sauna") { return "sauna" }
         if s.contains("yoga") || s.contains("stretch") || s.contains("mobility") || s.contains("pilates") { return "stretching" }
-        if s.contains("meditat") || s.contains("mindful") || s.contains("breath") { return "meditation" }
+        if s.contains("breath") { return "breathing" }
+        if s.contains("meditat") || s.contains("mindful") { return "meditation" }
         if s.contains("ice bath") || s.contains("cold plunge") || s.contains("cold water") { return "cold_exposure" }
+        if s.contains("massage") || s.contains("foam") { return "massage" }
+        if s.contains("strength") || s.contains("weight") || s.contains("lifting") { return "strength_training" }
         return nil
     }
 
-    /// Sauna, stretching, meditation and cold sessions with their minutes.
+    /// Sessions that rest the body rather than load it; they never count as a workout close to bedtime.
+    static let recoveryBehaviours: Set<String> = ["sauna", "stretching", "breathing", "meditation", "cold_exposure", "massage"]
+
+    /// Sauna, stretching, breathing, meditation, cold, massage and strength sessions with their minutes, and a
+    /// workout close to bedtime for any other session that ends within `lateWorkoutHoursBeforeSleep` of the
+    /// night's sleep onset.
     public static func workoutEvents(_ rows: [WorkoutRow], onsets: [String: Int], now: Int) -> [JournalEvent] {
-        rows.compactMap { row in
-            guard let id = behaviour(forSport: row.sport), row.endTs > row.startTs else { return nil }
-            let minutes = row.durationS.map { $0 / 60 } ?? Double(row.endTs - row.startTs) / 60
-            return event(id, ts: row.startTs, endTs: row.endTs, amount: minutes, unit: .minutes,
-                         source: JournalEvent.Source.workouts, externalId: "\(row.source):\(row.startTs):\(row.sport)",
-                         onsets: onsets, now: now)
+        var out: [JournalEvent] = []
+        for row in rows where row.endTs > row.startTs {
+            let id = behaviour(forSport: row.sport)
+            let externalId = "\(row.source):\(row.startTs):\(row.sport)"
+            if let id {
+                let minutes = row.durationS.map { $0 / 60 } ?? Double(row.endTs - row.startTs) / 60
+                out.append(event(id, ts: row.startTs, endTs: row.endTs, amount: minutes, unit: .minutes,
+                                 source: JournalEvent.Source.workouts, externalId: externalId, onsets: onsets, now: now))
+            }
+            if !recoveryBehaviours.contains(id ?? ""), let onset = onsets[day(row.endTs, onsets: onsets)],
+               row.endTs <= onset, Double(onset - row.endTs) <= JournalBehaviourCatalog.lateWorkoutHoursBeforeSleep * 3600 {
+                out.append(event("late_workout", ts: row.endTs, source: JournalEvent.Source.workouts,
+                                 externalId: "late:" + externalId, onsets: onsets, now: now))
+            }
         }
+        return out
     }
 
     // MARK: - Strap naps
@@ -111,7 +128,8 @@ public enum JournalSources {
 
     /// One sample from Apple Health or Health Connect, as the platform hands it over.
     public struct HealthSample: Codable, Equatable, Sendable {
-        /// `caffeine` (mg), `alcohol` (drinks), `mindful` (a span), `daylight` (a span), `sexual` (a moment).
+        /// `caffeine` (mg), `alcohol` (drinks), `mindful` (a span), `daylight` (a span), `sexual` (a moment),
+        /// `menstrual` (a day with flow).
         public var kind: String
         public var id: String
         public var start: Int
@@ -162,6 +180,8 @@ public enum JournalSources {
                 }
             case "sexual":
                 out.append(event("sexual_activity", ts: s.start, source: source, externalId: s.id, onsets: onsets, now: now))
+            case "menstrual":
+                out.append(event("period", ts: s.start, source: source, externalId: s.id, onsets: onsets, now: now))
             default:
                 continue
             }

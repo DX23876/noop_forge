@@ -329,6 +329,9 @@ class WhoopConnectionService : Service() {
                     IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED),
                     ContextCompat.RECEIVER_NOT_EXPORTED,
                 )
+
+                // Phone unlocks and screen-offs, read by the sleep detector as wake. Same lifecycle as above.
+                com.noop.core.CorePhoneUse.register(this)
             }.onSuccess { bluetoothReceiverRegistered = true }
         }
 
@@ -851,6 +854,7 @@ class WhoopConnectionService : Service() {
             // covers the rare case the OS already reclaimed it.
             runCatching { unregisterReceiver(bluetoothStateReceiver) }
             runCatching { unregisterReceiver(bondStateReceiver) }
+            runCatching { unregisterReceiver(com.noop.core.CorePhoneUse.receiver) }
             bluetoothReceiverRegistered = false
         }
         scope.cancel()
