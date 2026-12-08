@@ -1122,7 +1122,12 @@ extension AICoachEngine {
     /// a tool whose `CoachPurpose` group isn't enabled is left OUT of the offered list entirely, rather
     /// than offered and then refused — the model never spends a round discovering it can't call something.
     var coachTools: [CoachTool] {
-        CoachTool.allCases.filter { toolConsent.allows($0) }
+        // A private chat leaves nothing behind, so the coach is not offered the tools that remember.
+        let isPrivate = activeConversation?.isPrivate == true
+        return CoachTool.allCases.filter { tool in
+            toolConsent.allows(tool)
+                && !(isPrivate && [.rememberFact, .updateFact, .forgetFact].contains(tool))
+        }
     }
 
     /// The locally enforced first decision before a tool-capable provider sees its tool list. Purpose
@@ -1328,6 +1333,7 @@ extension AICoachEngine {
         guard let tool = CoachTool(rawValue: name) else {
             return "Unknown tool \"\(name)\"."
         }
+        activeTool = tool
         // Belt-and-suspenders: `coachTools` already excludes anything ungranted from the offered list, so
         // this should rarely trip — but a stale wire (a round begun before a setting changed mid-chat)
         // could still name a tool the model was offered a moment ago.

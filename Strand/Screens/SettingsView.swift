@@ -665,7 +665,10 @@ private struct SettingsPageContent: View, Equatable {
         case .training: trainingCard
         case .guidedTraining: guidedTrainingCard
         case .todayLayout: todayLayoutCard
-        case .todayCards: todayCardsCard
+        case .todayCards:
+            todayCardsCard
+            // How Coach shows on Today lives with the other Today cards (moved from the Coach settings).
+            CoachTodayEntrySettings()
         case .language: languageCard
         case .units: unitsCard
         case .design: designCard

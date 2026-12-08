@@ -21,7 +21,18 @@ object CoreCoach {
         val planWaiting: Int = 0, val planLabel: String = "", val dataConsent: Boolean = true,
         val consentOff: String = "", val turnOn: String = "", val cardSuggestions: List<String> = emptyList(),
         val receiptLabels: Map<String, String> = emptyMap(), val actionLabels: Map<String, String> = emptyMap(),
-    )
+        /** The chat overhaul: waiting questions, the thinking line, and the open chat's own settings. */
+        val queued: List<String> = emptyList(), val transcribing: Boolean = false, val thinkingLine: String? = null,
+        val isPrivate: Boolean = false, val topic: String? = null, val chatVerbosity: String? = null,
+        val acceptsPhotos: Boolean = false, val voiceMessages: Boolean = false,
+        val topics: List<Pair<String, String>> = emptyList(), val verbosities: List<Pair<String, String>> = emptyList(),
+        /** The new chat parts' words from the iOS catalogue (`chatWords` in the core), and the empty chat's greeting. */
+        val words: Map<String, String> = emptyMap(), val greeting: String = "",
+        val showSuggestions: Boolean = true,
+    ) {
+        /** One of [words], or the English fallback while the core has not answered yet. */
+        fun w(key: String, fallback: String = ""): String = words[key] ?: fallback
+    }
 
     data class Settings(
         val provider: AiProvider, val model: String, val key: String, val consent: Boolean,
@@ -166,6 +177,76 @@ object CoreCoach {
         if (o.has("error")) throw Exception(o.optString("error"))
         val list = o.optJSONArray("models") ?: return emptyList()
         return (0 until list.length()).map { list.getString(it) }
+    }
+
+    // The chat overhaul (COACH_CHAT_PLAN.md, part B): each op the iOS chat calls on the engine.
+
+    /** Thumbs on a reply: 1, -1, or null to clear. Stays on the device. */
+    fun rate(id: String, value: Int?): State? =
+        call("coach.rate", JSONObject().put("id", id).put("value", value ?: JSONObject.NULL).toString())?.let(::parse)
+
+    /** Shows another version of a regenerated reply. */
+    fun showVersion(id: String, index: Int): State? =
+        call("coach.version", JSONObject().put("id", id).put("index", index).toString())?.let(::parse)
+
+    /** Edits a question: the last one in place, an older one in a new chat branched from this one. */
+    fun editQuestion(id: String): Pair<String?, State?> =
+        call("coach.editQuestion", JSONObject().put("id", id).toString())?.let { o ->
+            (if (o.isNull("question")) null else o.optString("question")) to o.optJSONObject("state")?.let(::parse)
+        } ?: (null to null)
+
+    fun newPrivate(): State? = call("coach.newPrivate", "{}")?.let(::parse)
+
+    fun setTopic(topic: String?): State? =
+        call("coach.topic", JSONObject().put("topic", topic ?: JSONObject.NULL).toString())?.let(::parse)
+
+    fun setChatVerbosity(verbosity: String?): State? =
+        call("coach.chatVerbosity", JSONObject().put("verbosity", verbosity ?: JSONObject.NULL).toString())?.let(::parse)
+
+    /** Keeps a question typed while a reply arrives; it goes out once that reply is done. */
+    fun enqueue(text: String): State? = call("coach.enqueue", JSONObject().put("text", text).toString())?.let(::parse)
+
+    fun removeQueued(index: Int): State? = call("coach.removeQueued", JSONObject().put("index", index).toString())?.let(::parse)
+
+    /** A photo (JPEG, base64) with a question into the chat; kept on the device for its bubble. */
+    fun sendChatPhoto(jpegBase64: String, question: String): Boolean =
+        call("coach.sendChatPhoto", JSONObject().put("image", jpegBase64).put("question", question).toString())
+            ?.optBoolean("ok") ?: false
+
+    /** A voice message: 16 kHz mono WAV (base64) and what the phone understood while recording. */
+    fun sendVoice(wavBase64: String, transcript: String): Boolean =
+        call("coach.sendVoice", JSONObject().put("wav", wavBase64).put("transcript", transcript).toString())
+            ?.optBoolean("ok") ?: false
+
+    /** The open chat as Markdown, or with [all] every saved chat (never a private one). */
+    fun exportChat(all: Boolean = false): String =
+        call("coach.exportChat", JSONObject().put("all", all).toString())?.optString("text").orEmpty()
+
+    /** The chat settings (`CoachChatPrefs`). */
+    data class ChatPrefs(
+        val keepDays: Int, val keepDaysChoices: List<Int>, val dailyLimit: Int, val dailyLimitChoices: List<Int>,
+        val askedToday: Int, val sendAudio: Boolean, val autoReadAloud: Boolean, val showSuggestions: Boolean,
+        val voice: String?, val replyLanguage: String?, val replyLanguageChoices: List<String>,
+        val providerTranscribes: Boolean, val providerReadsImages: Boolean,
+        /** Every word of the Chat, privacy and provider cards, from the iOS catalogue. */
+        val labels: Map<String, String> = emptyMap(),
+    ) {
+        fun w(key: String, fallback: String = ""): String = labels[key] ?: fallback
+    }
+
+    /** Reads the chat settings, or first writes the given keys (`coach.chat.*`, as `CoachChatPrefs` names them). */
+    fun chatPrefs(set: Map<String, Any?> = emptyMap()): ChatPrefs? {
+        val args = JSONObject(); set.forEach { (k, v) -> args.put(k, v ?: "") }
+        val o = call(if (set.isEmpty()) "coach.chatPrefs" else "coach.chatPrefs.set", args.toString()) ?: return null
+        if (!o.has("keepDays")) return null
+        fun ints(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getInt(it) } }.orEmpty()
+        fun opt(k: String) = if (!o.has(k) || o.isNull(k)) null else o.optString(k).takeIf { it.isNotEmpty() }
+        return ChatPrefs(o.optInt("keepDays"), ints("keepDaysChoices"), o.optInt("dailyLimit"), ints("dailyLimitChoices"),
+                         o.optInt("askedToday"), o.optBoolean("sendAudio", true), o.optBoolean("autoReadAloud"),
+                         o.optBoolean("showSuggestions", true), opt("voice"), opt("replyLanguage"),
+                         o.optJSONArray("replyLanguageChoices")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty(),
+                         o.optBoolean("providerTranscribes"), o.optBoolean("providerReadsImages"),
+                         o.optJSONObject("labels")?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } }.orEmpty())
     }
 
     /** One of the coach's own notes for the Today rail (`coach.notes`), already split as iOS splits it. */
@@ -523,7 +604,11 @@ object CoreCoach {
                     date = m.optDouble("date", 0.0), gotInTouch = opt(m, "gotInTouch"), evidenceHeader = opt(m, "evidenceHeader"),
                     evidence = (0 until (ev?.length() ?: 0)).map { ev!!.getString(it) }, chart = chart, card = card,
                     showMeTarget = m.optJSONObject("showMe")?.optString("target")?.takeIf { it.isNotEmpty() },
-                    showMeLabel = o.optString("showMeLabel"))
+                    showMeLabel = o.optString("showMeLabel"),
+                    rating = if (m.has("rating") && !m.isNull("rating")) m.optInt("rating") else null,
+                    versionIndex = if (m.has("versionIndex") && !m.isNull("versionIndex")) m.optInt("versionIndex") else null,
+                    versionCount = m.optInt("versionCount"), photoPath = opt(m, "photoPath"), voicePath = opt(m, "voicePath"),
+                    voiceOnDevice = m.optBoolean("voiceOnDevice"))
         }
         val error = if (o.isNull("error")) null else o.optString("error").takeIf { it.isNotEmpty() }
         return State(messages, o.optBoolean("sending"), error, o.optBoolean("configured"), o.optString("name"),
@@ -534,9 +619,18 @@ object CoreCoach {
     private fun parseChrome(o: JSONObject): Chrome {
         fun labels(k: String) = o.optJSONObject(k)?.let { j -> j.keys().asSequence().associateWith { j.getString(it) } }.orEmpty()
         val cs = o.optJSONArray("cardSuggestions")
+        fun strings(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+        fun choices(k: String) = o.optJSONArray(k)?.let { a ->
+            (0 until a.length()).map { a.getJSONObject(it).let { c -> c.getString("id") to c.getString("label") } }
+        }.orEmpty()
+        fun opt(k: String) = if (!o.has(k) || o.isNull(k)) null else o.optString(k).takeIf { it.isNotEmpty() }
         return Chrome(o.optInt("planWaiting"), o.optString("planLabel"), o.optBoolean("dataConsent", true),
                       o.optString("consentOff"), o.optString("turnOn"),
-                      (0 until (cs?.length() ?: 0)).map { cs!!.getString(it) }, labels("receiptLabels"), labels("actionLabels"))
+                      (0 until (cs?.length() ?: 0)).map { cs!!.getString(it) }, labels("receiptLabels"), labels("actionLabels"),
+                      strings("queued"), o.optBoolean("transcribing"), opt("thinkingLine"), o.optBoolean("isPrivate"),
+                      opt("topic"), opt("chatVerbosity"), o.optBoolean("acceptsPhotos"), o.optBoolean("voiceMessages"),
+                      choices("topics"), choices("verbosities"), labels("chatLabels"), o.optString("greeting"),
+                      o.optBoolean("showSuggestions", true))
     }
 
     private fun call(op: String, args: String): JSONObject? {

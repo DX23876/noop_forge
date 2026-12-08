@@ -14,6 +14,10 @@ struct CoachReplyLanguage: Equatable, Sendable {
     static let english = CoachReplyLanguage(identifier: "en", englishName: "English")
 
     static var current: CoachReplyLanguage {
+        // The wearer can give the coach its own language in Coach settings; it wins over the app's.
+        if let chosen = CoachChatPrefs.replyLanguageOverride {
+            return resolve(preferredLocalizations: [chosen])
+        }
         #if os(Android)
         // On Android the app's language is not something this process can read: `Bundle.main` describes
         // an executable with no localizations in it, so asking it answered English for every wearer and

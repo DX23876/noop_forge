@@ -37,6 +37,15 @@ struct CoachConversation: Identifiable, Codable, Equatable {
     /// explanation worth re-reading. Additive and back-compat like `archived`: JSON written before this
     /// field existed decodes as `false`.
     var pinned: Bool
+    /// A private chat: never written to disk, never summarised and nothing in it is remembered. It is
+    /// dropped as soon as the wearer leaves it.
+    var isPrivate: Bool
+    /// What this chat is about, chosen by the wearer; nil for an open chat.
+    var topic: CoachChatTopic?
+    /// Reply length for this chat only; nil follows the coach's setting.
+    var verbosity: CoachVerbosity?
+    /// The chat this one branched off when an older question was edited.
+    var branchedFrom: UUID?
 
     /// True when the user never took a turn here — the thread is purely auto-generated coach content
     /// (a morning brief, a nudge, a weekly review). Those are what the sweep may archive; a thread the
@@ -55,7 +64,11 @@ struct CoachConversation: Identifiable, Codable, Equatable {
          summary: String? = nil,
          summarizedCount: Int? = nil,
          archived: Bool = false,
-         pinned: Bool = false) {
+         pinned: Bool = false,
+         isPrivate: Bool = false,
+         topic: CoachChatTopic? = nil,
+         verbosity: CoachVerbosity? = nil,
+         branchedFrom: UUID? = nil) {
         self.id = id
         self.title = title
         self.createdAt = createdAt
@@ -67,11 +80,15 @@ struct CoachConversation: Identifiable, Codable, Equatable {
         self.summarizedCount = summarizedCount
         self.archived = archived
         self.pinned = pinned
+        self.isPrivate = isPrivate
+        self.topic = topic
+        self.verbosity = verbosity
+        self.branchedFrom = branchedFrom
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, title, createdAt, updatedAt, messages, charts, cards, summary, summarizedCount, archived
-        case pinned
+        case pinned, isPrivate, topic, verbosity, branchedFrom
     }
 
     init(from decoder: Decoder) throws {
@@ -87,6 +104,10 @@ struct CoachConversation: Identifiable, Codable, Equatable {
         summarizedCount = try c.decodeIfPresent(Int.self, forKey: .summarizedCount)
         archived = try c.decodeIfPresent(Bool.self, forKey: .archived) ?? false
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        isPrivate = try c.decodeIfPresent(Bool.self, forKey: .isPrivate) ?? false
+        topic = try? c.decodeIfPresent(CoachChatTopic.self, forKey: .topic)
+        verbosity = try? c.decodeIfPresent(CoachVerbosity.self, forKey: .verbosity)
+        branchedFrom = try c.decodeIfPresent(UUID.self, forKey: .branchedFrom)
     }
 
     /// Whether this thread matches a history search. Deliberately SUBSTRING matching over title,
@@ -172,7 +193,8 @@ enum CoachConversationStore {
     /// Best-effort: a failed write just means the newest turns aren't on disk yet — never a crash.
     /// Callers keep `conversations` ordered most-recent-first, so the cap drops the oldest.
     static func save(_ conversations: [CoachConversation]) {
-        let capped = applyCap(conversations).map(trimmed)
+        let kept = retained(conversations.filter { !$0.isPrivate }, keepDays: CoachChatPrefs.keepDays)
+        let capped = applyCap(kept).map(trimmed)
         guard let data = try? JSONEncoder().encode(capped) else { return }
         try? data.write(to: fileURL, options: .atomic)
     }
@@ -201,6 +223,15 @@ enum CoachConversationStore {
     /// reopened. Pinning something and having the app quietly bin it would be the worst possible
     /// outcome, so pinned threads are exempt and the cap falls on unpinned ones instead. Pure and
     /// order-preserving, so the caller's most-recent-first ordering survives.
+    /// Chats older than `keepDays` (by their last change) are let go; pinned chats always stay.
+    /// `keepDays` 0 keeps everything. Pure, so the rule is under test.
+    static func retained(_ conversations: [CoachConversation], keepDays: Int,
+                         now: Date = Date()) -> [CoachConversation] {
+        guard keepDays > 0 else { return conversations }
+        let cutoff = now.addingTimeInterval(-Double(keepDays) * 86_400)
+        return conversations.filter { $0.pinned || $0.updatedAt >= cutoff }
+    }
+
     static func applyCap(_ conversations: [CoachConversation]) -> [CoachConversation] {
         guard conversations.count > maxConversations else { return conversations }
         var unpinnedBudget = max(0, maxConversations - conversations.filter(\.pinned).count)

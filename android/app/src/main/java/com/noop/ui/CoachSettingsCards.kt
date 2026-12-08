@@ -34,7 +34,8 @@ import com.noop.core.CoreCoach
 import org.json.JSONObject
 
 /** Which half of [CoachSharedSettingsCards] to draw: the coaching cards, the privacy cards, or both. */
-internal enum class CoachSharedPart { All, Coaching, Privacy }
+/** Coaching is the Personality page; Contact holds the proactive level ("When the coach gets in touch"). */
+internal enum class CoachSharedPart { All, Coaching, Privacy, Contact }
 
 /**
  * The coaching and data-access cards of the iOS coach settings (`CoachSettingsView`'s Coaching and Privacy & data
@@ -50,8 +51,9 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
     val l = s.labels
 
     // Quick presets (`presetBar`): one tap sets style, voice, emoji, proactive messages and reply length.
-    val coaching = part != CoachSharedPart.Privacy
-    val privacy = part != CoachSharedPart.Coaching
+    val coaching = part == CoachSharedPart.All || part == CoachSharedPart.Coaching
+    val privacy = part == CoachSharedPart.All || part == CoachSharedPart.Privacy
+    val contact = part == CoachSharedPart.All || part == CoachSharedPart.Contact
     if (coaching && s.presets.isNotEmpty()) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(l["presets"].orEmpty(), style = NoopType.subhead, color = Palette.textPrimary)
@@ -67,7 +69,7 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
     }
     if (coaching) ChoiceCard(uiString(R.string.coach_settings_style), s.personas, s.persona) { set("persona", it) }
     if (coaching) ChoiceCard(uiString(R.string.coach_settings_length), s.verbosities, s.verbosity) { set("verbosity", it) }
-    if (coaching) ChoiceCard(uiString(R.string.coach_settings_proactive), s.proactives, s.proactive) { set("proactive", it) }
+    if (contact) ChoiceCard(uiString(R.string.coach_settings_proactive), s.proactives, s.proactive) { set("proactive", it) }
     if (coaching) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ToggleRow(uiString(R.string.coach_settings_emoji), null, s.emoji) { set("emoji", it) }
@@ -259,7 +261,7 @@ private fun ChoiceCard(title: String, choices: List<CoreCoach.Choice>, selected:
 }
 
 @Composable
-private fun Segmented(choices: List<CoreCoach.Choice>, selected: String, onPick: (String) -> Unit) {
+internal fun Segmented(choices: List<CoreCoach.Choice>, selected: String, onPick: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.surfaceInset).padding(3.dp)) {
         choices.forEach { c ->
             val on = c.id == selected
@@ -279,7 +281,7 @@ private fun Segmented(choices: List<CoreCoach.Choice>, selected: String, onPick:
 }
 
 @Composable
-private fun ToggleRow(title: String, detail: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, detail: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = NoopType.subhead, color = Palette.textPrimary)

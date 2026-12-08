@@ -187,6 +187,69 @@ enum CoreCoach {
             return #"{"ok":true}"#
         case "coach.state":
             return CoreRead.json(State(coach))
+        // The chat overhaul (COACH_CHAT_PLAN.md, part B), each op the engine call iOS makes.
+        case "coach.rate":
+            if let id { coach.rate(id, (args["value"] as? NSNumber)?.intValue) }
+            return CoreRead.json(State(coach))
+        case "coach.version":
+            if let id { coach.showVersion((args["index"] as? NSNumber)?.intValue ?? 0, of: id) }
+            return CoreRead.json(State(coach))
+        case "coach.editQuestion":
+            let question = id.flatMap { coach.editQuestion($0) }
+            return CoreRead.json(Reclaim(question: question, state: State(coach)))
+        case "coach.newPrivate":
+            coach.newPrivateConversation()
+            return CoreRead.json(State(coach))
+        case "coach.topic":
+            coach.setTopic((args["topic"] as? String).flatMap(CoachChatTopic.init(rawValue:)))
+            return CoreRead.json(State(coach))
+        case "coach.chatVerbosity":
+            coach.setChatVerbosity((args["verbosity"] as? String).flatMap(CoachVerbosity.init(rawValue:)))
+            return CoreRead.json(State(coach))
+        case "coach.enqueue":
+            coach.enqueue(args["text"] as? String ?? "")
+            return CoreRead.json(State(coach))
+        case "coach.removeQueued":
+            coach.removeQueued(at: (args["index"] as? NSNumber)?.intValue ?? -1)
+            return CoreRead.json(State(coach))
+        case "coach.sendChatPhoto":
+            // A JPEG (base64) and the question; the picture is kept on the device for its bubble.
+            guard let data = (args["image"] as? String).flatMap({ Data(base64Encoded: $0) }), coach.acceptsChatPhotos,
+                  !coach.sending else { return #"{"ok":false}"# }
+            let question = args["question"] as? String ?? ""
+            Task { await coach.sendChatPhoto(data, question: question) }
+            return #"{"ok":true}"#
+        case "coach.sendVoice":
+            // A 16 kHz mono WAV (base64) and what the phone understood while recording.
+            guard let data = (args["wav"] as? String).flatMap({ Data(base64Encoded: $0) }), !coach.sending
+            else { return #"{"ok":false}"# }
+            let heard = args["transcript"] as? String ?? ""
+            Task { await coach.sendVoiceMessage(wav: data, deviceTranscript: heard) }
+            return #"{"ok":true}"#
+        case "coach.exportChat":
+            // One chat as Markdown, or every saved chat when no id is given (private chats never).
+            let name = CoreCoachIdentity.load().name
+            if let id, let convo = coach.conversations.first(where: { $0.id == id }) {
+                return CoreRead.json(["text": convo.markdownExport(coachName: name)])
+            }
+            if args["all"] as? Bool == true { return CoreRead.json(["text": coach.exportAllConversations(coachName: name)]) }
+            return CoreRead.json(["text": coach.activeConversation?.markdownExport(coachName: name) ?? ""])
+        case "coach.chatPrefs":
+            return CoreRead.json(ChatPrefs(coach))
+        case "coach.chatPrefs.set":
+            let defaults = UserDefaults.standard
+            for key in [CoachChatPrefs.keepDaysKey, CoachChatPrefs.dailyLimitKey] {
+                if let v = (args[key] as? NSNumber)?.intValue { defaults.set(v, forKey: key) }
+            }
+            for key in [CoachChatPrefs.sendAudioKey, CoachChatPrefs.autoReadAloudKey, CoachChatPrefs.showSuggestionsKey] {
+                if let v = args[key] as? Bool { defaults.set(v, forKey: key) }
+            }
+            for key in [CoachChatPrefs.voiceIdentifierKey, CoachChatPrefs.replyLanguageKey] {
+                if let v = args[key] as? String {
+                    if v.isEmpty { defaults.removeObject(forKey: key) } else { defaults.set(v, forKey: key) }
+                }
+            }
+            return CoreRead.json(ChatPrefs(coach))
         case "coach.notes":
             // The coach's own notes of the last days for the new design's Today rail, as `ForgeTodayView` gathers
             // them: every message the coach started, split into kicker, headline and body by `ForgeTimeline.splitNote`,
@@ -548,6 +611,13 @@ enum CoreCoach {
             var saved: [Saved] = []
             /// "Show me": the help topic the reply's marker names (`HelpCatalog.split`), whose target the chat opens.
             var showMe: CoreHelp.Row?
+            /// Thumbs (1 or -1), the shown version and how many there are, and the files of a photo or voice message.
+            var rating: Int?
+            var versionIndex: Int?
+            var versionCount = 0
+            var photoPath: String?
+            var voicePath: String?
+            var voiceOnDevice = false
         }
         struct Saved: Encodable { var id: String, line: String, text: String, confirmed: Bool }
         /// The receipt's controls, worded by the iOS catalogue: confirm, edit, forget and the edit dialog's title.
@@ -585,6 +655,12 @@ enum CoreCoach {
                 var out = Message(id: m.id.uuidString, role: m.role.rawValue, text: shown.text)
                 out.showMe = shown.topic.flatMap { $0.target == nil ? nil : CoreHelp.row($0) }
                 out.date = m.date.timeIntervalSince1970
+                out.rating = m.rating
+                out.versionIndex = m.shownVersionIndex
+                out.versionCount = m.versions.count
+                out.photoPath = m.photoFile.map { CoachChatAttachments.url($0).path }
+                out.voicePath = m.voiceFile.map { CoachChatAttachments.url($0).path }
+                out.voiceOnDevice = m.voiceOnDevice
                 out.gotInTouch = m.origin.gotInTouchLine?.localizedCatalogValue
                 let tools = ChatMessage.uniqueTools(from: m.toolsUsed)
                 if !tools.isEmpty {
@@ -625,7 +701,135 @@ enum CoreCoach {
             sending = coach.sending
             error = coach.errorText
             configured = coach.isConfigured
+            queued = coach.queuedQuestions
+            transcribing = coach.transcribingVoice
+            let coachName = name
+            if coach.transcribingVoice {
+                thinkingLine = String(localized: "\(coachName) is listening to your voice message…")
+            } else if let tool = coach.activeTool {
+                thinkingLine = String(localized: "\(coachName) is looking at: \(tool.evidenceTitle.localizedCatalogValue)")
+            } else {
+                thinkingLine = String(localized: "\(coachName) is writing…")
+            }
+            let convo = coach.activeConversation
+            isPrivate = convo?.isPrivate ?? false
+            topic = convo?.topic?.rawValue
+            chatVerbosity = convo?.verbosity?.rawValue
+            acceptsPhotos = coach.acceptsChatPhotos
+            voiceMessages = coach.voiceMessagesUseProvider
+            topics = CoachChatTopic.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue) }
+            verbosities = CoachVerbosity.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue) }
         }
+
+        /// The chat overhaul's state: waiting questions, the thinking line, and the open chat's own settings.
+        struct Choice: Encodable { var id: String, label: String }
+        var queued: [String] = []
+        var transcribing = false
+        var thinkingLine: String?
+        var isPrivate = false
+        var topic: String?
+        var chatVerbosity: String?
+        var acceptsPhotos = false
+        var voiceMessages = false
+        var topics: [Choice] = []
+        var verbosities: [Choice] = []
+        /// The suggestion chips, unless the wearer switched them off in the Chat settings.
+        var showSuggestions = CoachChatPrefs.showSuggestions
+        /// The words of the new chat parts, from the iOS catalogue, so Android needs no strings of its own.
+        var chatLabels: [String: String] = Self.chatWords.mapValues { $0.localizedCatalogValue }
+        /// The question under the portrait of an empty chat, by time of day (`CoachView.greetingQuestion`).
+        var greeting: String = {
+            let hour = Calendar.current.component(.hour, from: Date())
+            if hour < 11 { return String(localized: "Good morning. What would you like to know?") }
+            if hour < 18 { return String(localized: "Good afternoon. What would you like to know?") }
+            return String(localized: "Good evening. What would you like to know?")
+        }()
+
+        static let chatWords: [String: String] = [
+            "copy": "Copy", "readAloud": "Read aloud", "stopReading": "Stop reading", "helpful": "Helpful",
+            "notHelpful": "Not helpful", "quote": "Ask about a passage", "share": "Share", "regenerate": "Regenerate",
+            "deeper": "Look at this more closely", "earlier": "Earlier version", "later": "Later version",
+            "editAgain": "Edit and ask again", "editBranch": "Edit in a new chat from here",
+            "search": "Search in this chat", "nextMatch": "Next match", "previousMatch": "Previous match",
+            "topic": "Topic of this chat", "anyTopic": "Any topic", "length": "Reply length in this chat",
+            "asSettings": "As in settings", "shareChat": "Share this chat", "newPrivate": "New private chat",
+            "private": "Private chat", "privateLine": "Private chat: nothing is saved or remembered",
+            "privateIntro": "This chat is not saved and the coach remembers nothing from it. It ends when you leave it.",
+            "intro": "Ask about your sleep, training or recovery. Answers use your own numbers.",
+            "earlierChats": "Earlier conversations", "addPhoto": "Add a photo", "photoLibrary": "Photo library",
+            "takePhoto": "Take a photo", "photo": "Photo", "askByVoice": "Ask by voice",
+            "recordVoice": "Record a voice message", "stopRecording": "Stop recording",
+            "sendVoice": "Send voice message", "discardVoice": "Discard voice message",
+            "playVoice": "Play voice message", "pauseVoice": "Pause voice message",
+            "voiceProvider": "The recording goes to your provider, which writes down what you said.",
+            "voiceDevice": "Transcribes on device. Audio never leaves your iPhone.",
+            "waiting": "Waiting to be sent", "remove": "Remove", "jumpLatest": "Jump to the latest message",
+            "question": "Question", "cancel": "Cancel", "done": "Done",
+        ]
+    }
+
+    /// The chat settings (`CoachChatPrefs`) as the Chat and Data pages show them.
+    struct ChatPrefs: Encodable {
+        var keepDays: Int, keepDaysChoices: [Int]
+        var dailyLimit: Int, dailyLimitChoices: [Int], askedToday: Int
+        var sendAudio: Bool, autoReadAloud: Bool, showSuggestions: Bool
+        var voice: String?, replyLanguage: String?, replyLanguageChoices: [String]
+        var providerTranscribes: Bool, providerReadsImages: Bool
+
+        @MainActor init(_ coach: AICoachEngine) {
+            keepDays = CoachChatPrefs.keepDays; keepDaysChoices = CoachChatPrefs.keepDaysChoices
+            dailyLimit = CoachChatPrefs.dailyQuestionLimit; dailyLimitChoices = CoachChatPrefs.dailyLimitChoices
+            askedToday = CoachUsageLog.shared.dayQuestionCount
+            sendAudio = CoachChatPrefs.sendAudio; autoReadAloud = CoachChatPrefs.autoReadAloud
+            showSuggestions = CoachChatPrefs.showSuggestions
+            voice = CoachChatPrefs.voiceIdentifier; replyLanguage = CoachChatPrefs.replyLanguageOverride
+            replyLanguageChoices = CoachChatPrefs.replyLanguageChoices
+            providerTranscribes = coach.providerTranscribesAudio
+            providerReadsImages = coach.provider.client.readsImages
+            let provider = coach.provider.displayName
+            let asked = askedToday, limit = dailyLimit
+            var words = Self.words.mapValues { $0.localizedCatalogValue }
+            words["audioMissing"] = String(localized: "\(provider) does not take audio. Voice messages are written down on this phone instead.")
+            words["understands"] = String(localized: "What \(provider) understands")
+            words["limitDetail"] = limit == 0 ? String(localized: "No limit. Asked today: \(asked).")
+                : String(localized: "At most \(limit) questions a day. Asked today: \(asked).")
+            let name = CoreCoachIdentity.load().name
+            words["sample"] = String(localized: "Hello, I am \(name). This is how I sound.")
+            labels = words
+        }
+
+        var labels: [String: String] = [:]
+
+        static let words: [String: String] = [
+            "personality": "Personality", "personalityDetail": "Who the coach is, how it talks, and your own instructions.",
+            "chat": "Chat", "chatDetail": "Reading aloud, suggestions and how long chats are kept.",
+            "contact": "When the coach gets in touch", "contactDetail": "Morning brief, check-ins and reminders.",
+            "memory": "Memory", "memoryDetail": "What the coach remembers.",
+            "privacy": "Data and privacy", "privacyDetail": "What the coach may read, voice messages and photos.",
+            "connection": "Provider and model", "connectionDetail": "API key, models, usage and a daily limit.",
+            "readAloud": "Read replies aloud",
+            "readAloudDetail": "Every reply can be read aloud from its speaker symbol. Switch this on to hear each new reply without tapping. The voice is your phone's own; nothing is sent.",
+            "readEvery": "Read every new reply aloud", "voice": "Voice", "automatic": "Automatic",
+            "hearSample": "Hear a sample",
+            "suggestions": "Suggestions", "suggestionsDetail": "Questions to start from in an empty chat and after each reply.",
+            "showSuggestions": "Show suggestions",
+            "keep": "Keep chats", "keepDetail": "Older chats are deleted from this device. Pinned chats always stay.",
+            "always": "Always", "days30": "30 days", "days90": "90 days", "year": "1 year",
+            "exportAll": "Export all chats",
+            "exportDetail": "Every saved chat as one text file, to keep or to read elsewhere. Private chats are never part of it.",
+            "export": "Export",
+            "voiceMessages": "Voice messages",
+            "audioOn": "On: a voice message is sent to your provider as audio, which writes down what you said. The recording stays on this phone.",
+            "audioOff": "Off: there is no voice-message button. Dictation still works on this phone without sending audio.",
+            "sendAudio": "Send voice messages as audio",
+            "photos": "Photos",
+            "photosDetail": "A photo you add to a question is sent with that one question. The chat keeps it on this phone only.",
+            "understandsDetail": "Besides text. What it cannot take is handled on this phone or not offered.",
+            "perDay": "Questions per day", "noLimit": "No limit",
+            "language": "Coach language",
+            "languageDetail": "The language the coach answers in and listens for. Usually the same as the app.",
+            "sameAsApp": "Same as the app", "yes": "Yes", "no": "No",
+        ]
     }
 
     /// The history list as `CoachHistoryView` draws it: every thread, newest first, with the preview line.
@@ -637,7 +841,8 @@ enum CoreCoach {
         var conversations: [Row]
 
         @MainActor init(_ coach: AICoachEngine) {
-            conversations = coach.conversations.map { c in
+            // A private chat is never listed: it ends when it is left (`CoachHistoryView` filters it the same way).
+            conversations = coach.conversations.filter { !$0.isPrivate }.map { c in
                 let last = c.messages.last { !$0.text.isEmpty }?.text.replacingOccurrences(of: "\n", with: " ")
                 // The engine stores the English placeholder "New chat" for a chat nobody named yet; shown as stored it
                 // read English in every other language (iOS's `CoachView.shownTitle`).

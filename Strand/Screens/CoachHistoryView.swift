@@ -64,7 +64,7 @@ struct CoachHistoryView: View {
     /// Everything matching the current search. One filter for every section, so a search can never show
     /// a thread in one place and hide it in another.
     private var matching: [CoachConversation] {
-        coach.conversations.filter { $0.matches(search: search) }
+        coach.conversations.filter { !$0.isPrivate && $0.matches(search: search) }
     }
     /// Threads the user pinned — above everything else, and exempt from the conversation cap.
     private var pinnedConversations: [CoachConversation] { matching.filter { $0.pinned && !$0.archived } }

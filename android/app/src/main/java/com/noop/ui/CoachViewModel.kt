@@ -788,7 +788,8 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
                 shown = last.text.length
             }
             apply(state)
-            if (!state.sending) {
+            // A waiting question or a voice message still being transcribed keeps the chat following.
+            if (!state.sending && !state.chrome.transcribing && state.chrome.queued.isEmpty()) {
                 _error.value = state.error
                 break
             }
@@ -839,6 +840,71 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
             state?.let(::apply)
             question?.let(onQuestion)
         }
+    }
+
+    // MARK: - The chat overhaul (COACH_CHAT_PLAN.md, part B)
+
+    private fun coreOp(op: () -> CoreCoach.State?) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { op() }?.let(::apply)
+            persistMessages()
+        }
+    }
+
+    fun rate(id: String, value: Int?) = coreOp { CoreCoach.rate(id, value) }
+    fun showVersion(id: String, index: Int) = coreOp { CoreCoach.showVersion(id, index) }
+    fun setTopic(topic: String?) = coreOp { CoreCoach.setTopic(topic) }
+    fun setChatVerbosity(verbosity: String?) = coreOp { CoreCoach.setChatVerbosity(verbosity) }
+    fun removeQueued(index: Int) = coreOp { CoreCoach.removeQueued(index) }
+    fun newPrivateChat() { if (!_sending.value) coreOp { CoreCoach.newPrivate() } }
+
+    /** A question typed while a reply arrives waits in the core and goes out once that reply is done. */
+    fun enqueue(text: String) = coreOp { CoreCoach.enqueue(text) }
+
+    /** Edits any question: the last one in place, an older one in a new chat that keeps everything before it. */
+    fun editQuestion(id: String, onQuestion: (String) -> Unit) {
+        if (_sending.value) return
+        viewModelScope.launch {
+            val (question, state) = withContext(Dispatchers.IO) { CoreCoach.editQuestion(id) }
+            state?.let(::apply)
+            question?.let(onQuestion)
+        }
+    }
+
+    /** The open chat as Markdown for sharing, or every saved chat with [all]. */
+    suspend fun exportChat(all: Boolean = false): String = withContext(Dispatchers.IO) { CoreCoach.exportChat(all) }
+
+    /** Sends a photo or a voice message through the core, then follows the reply as a typed question's. */
+    private fun sendThroughCore(ctx: Context, start: () -> Boolean) {
+        if (_sending.value || !NoopPrefs.coachEnabled(ctx.applicationContext)) return
+        val appCtx = ctx.applicationContext
+        _error.value = null
+        _sending.value = true
+        viewModelScope.launch {
+            try {
+                val started = withContext(Dispatchers.IO) {
+                    CoreCoach.configure(appCtx, coreSettings(appCtx), com.noop.ui.forge.dismissedTrainingWorkouts(appCtx)) &&
+                        start()
+                }
+                if (!started) {
+                    _error.value = getApplication<Application>().getString(R.string.coach_no_reply)
+                    return@launch
+                }
+                delay(STREAM_POLL_MS)
+                followReply()
+            } finally {
+                _sending.value = false
+                persistMessages()
+            }
+        }
+    }
+
+    fun sendPhoto(ctx: Context, jpeg: ByteArray, question: String) = sendThroughCore(ctx) {
+        CoreCoach.sendChatPhoto(android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP), question)
+    }
+
+    fun sendVoice(ctx: Context, wav: ByteArray, transcript: String) = sendThroughCore(ctx) {
+        CoreCoach.sendVoice(android.util.Base64.encodeToString(wav, android.util.Base64.NO_WRAP), transcript)
     }
 
     /** Shows the shared coach's active conversation, after the history switched or deleted one. */

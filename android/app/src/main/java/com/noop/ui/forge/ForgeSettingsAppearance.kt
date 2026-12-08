@@ -528,6 +528,10 @@ internal fun TodayCardsSection(change: (() -> Unit) -> Unit) {
                   NoopPrefs.journalReminderEnabled(context)) { on -> change { NoopPrefs.setJournalReminderEnabled(context, on) } }
     }
     SettingsCard(title = stringResource(R.string.journal_reminder_title), blurb = null) { JournalReminderRows() }
+    // The coach's entry on Today (banner, floating button, its corner), moved here from the coach settings as on iOS.
+    if (com.noop.ui.NoopPrefs.coachEnabled(context)) {
+        com.noop.ui.CoachTodayCard(vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.CoachViewModel>())
+    }
 }
 
 /** The iOS Appearance "Background" card: time-of-day sky, sky behind cards and card transparency. */
