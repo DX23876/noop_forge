@@ -181,6 +181,19 @@ object CoreRhythm {
         return true to NightFinding(o.optString("kind"), o.optString("id"), numbers)
     }
 
+    /**
+     * A run of recorded days reaching 7, 14, 30, 60 or 100 (`messages.streakCheck`, messages page plan B4), as the
+     * note to put on the page; null when there is none or the core could not be asked.
+     */
+    fun streakCheck(context: Context): NightFinding? {
+        CoreRead.open(context)
+        val o = call("messages.streakCheck", args(context)) ?: return null
+        if (o.isNull("kind")) return null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return NightFinding(o.optString("kind"), o.optString("id"), numbers)
+    }
+
     /** Growing sleep debt to raise (`messages.sleepDebtCheck`, messages page plan B3). */
     data class SleepDebtFinding(val kind: String, val id: String, val numbers: Map<String, Double>,
                                 val mayNotify: Boolean, val notBefore: Long, val day: String)

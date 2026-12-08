@@ -5436,5 +5436,8 @@
   "Skin temperature is up": "Температура кожи повышена",
   "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "Выше обычного последние 2 ночи. Так бывает из-за тёплой комнаты, алкоголя или тяжёлого дня; спокойный день поможет.",
   "Sleep debt is growing": "Недосып растёт",
-  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "Он рос ночь за ночью и теперь составляет около %@. Если лечь сегодня немного раньше, он уменьшится."
+  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "Он рос ночь за ночью и теперь составляет около %@. Если лечь сегодня немного раньше, он уменьшится.",
+  "Recorded day after day": "Записано день за днём",
+  "Days in a row with a recorded night: %lld.": "Дней подряд с записанной ночью: %lld.",
+  "%@ over %@. Your previous best was %@.": "%1$@ на %2$@. Прежний лучший результат: %3$@."
 }

@@ -60,6 +60,21 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertTrue(words?.body.contains("1:45") == true)
     }
 
+    func testGoodNewsStaysOnThePage() {
+        for kind in [AppMessageKind.goalMilestone, .dayStreak, .personalBest] {
+            XCTAssertNil(kind.priority.notificationKind, kind.rawValue)
+        }
+        let streak = AppMessageText.message(for: DayStreakRule.Finding(days: 30, runStart: "2026-11-09"))
+        XCTAssertEqual(streak.id, "day-streak:30:2026-11-09")
+        XCTAssertEqual(streak.kind.destination, "goals")
+        XCTAssertTrue(AppMessageText.words(streak.kind, numbers: streak.numbers)?.body.contains("30") == true)
+        let best = AppMessageText.personalBestMessage(recordingStart: 1_765_000_000, seconds: 271.6,
+                                                      previousSeconds: 290, meters: 1000)
+        let words = AppMessageText.words(best.kind, numbers: best.numbers)
+        XCTAssertTrue(words?.body.contains("4:32") == true && words?.body.contains("4:50") == true)
+        XCTAssertNil(AppMessageText.words(.goalMilestone, numbers: [:]))
+    }
+
     func testAPutAwayMessageStaysAwayWhenItRepeats() {
         var inbox = AppMessageInbox()
         inbox.upsert(kind: .illness, id: "i", title: "t", body: "b", now: now)

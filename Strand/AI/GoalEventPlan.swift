@@ -176,6 +176,40 @@ enum GoalEventPlan {
         return (message, state)
     }
 
+    // MARK: - The messages page (plan B4)
+
+    /// A waypoint a long-term goal passed, as a note for the messages page: one per goal, route and waypoint.
+    struct PageMark: Equatable {
+        let id: String, line: String
+    }
+
+    /// The page's own count of waypoints per goal, kept apart from the notifications' so a note lands on the page
+    /// whether or not goal notifications are switched on.
+    struct PageLedger: Codable, Equatable {
+        var counts: [String: Int] = [:]
+        var routes: [String: String] = [:]
+    }
+
+    /// The waypoints passed since the ledger was last kept. A goal seen for the first time only records where it
+    /// stands (`MilestoneLedger`), so turning this on never tells old news.
+    static func pageMarks(_ snapshots: [GoalTrackingSnapshot], ledger input: PageLedger) -> ([PageMark], PageLedger) {
+        var ledger = input
+        var marks: [PageMark] = []
+        for snapshot in snapshots where snapshot.goal.status == .active {
+            guard let (window, metric) = milestones(snapshot.reading) else { continue }
+            let key = snapshot.id.uuidString
+            let step = MilestoneLedger.advance(high: ledger.counts[key], storedRoute: ledger.routes[key], window: window)
+            let route = MilestoneLedger.route(window)
+            if step.fresh > 0 {
+                marks.append(PageMark(id: "goal-milestone:\(key):\(route):\(step.high)",
+                                      line: String(localized: "\(snapshot.displayTitle): \(LongTermFormat.value(window.values[step.high - 1], metric))")))
+            }
+            ledger.counts[key] = step.high
+            ledger.routes[key] = route
+        }
+        return (marks, ledger)
+    }
+
     private static func milestones(_ reading: GoalShapeReading?) -> (LongTermGoalMath.MilestoneWindow, LongTermMetric)? {
         switch reading {
         case .sum(let d)?: return d.milestones.map { ($0, d.metric) }

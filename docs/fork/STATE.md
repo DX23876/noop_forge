@@ -68,7 +68,12 @@ Last updated: 2026-12-08
   diagnosis" note kept). B3 is built too (`SleepDebtRule`, `SleepDebtRead`, op `messages.sleepDebtCheck`):
   the Sleep tab's own debt estimate grown on 3 nights in a row, by 30 min or more, to 1:30 h or more, the newest
   night today or yesterday; one message per run, leading to the Sleep tab, withdrawn when the run ends; a
-  notification at most once a week, held for 20:00. Asked with the missing-night check. Not yet: inactivity and goals notifiers, topic switches, swipe to put away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
+  notification at most once a week, held for 20:00. Asked with the missing-night check. B4 is built too, page
+  notes only and never a notification: a long-term waypoint passed (`GoalEventPlan.pageMarks`, its own ledger
+  `messages.goalMarks`, so it lands whether or not goal notifications are on; Android op `messages.goalMarks`),
+  a run of recorded days reaching 7, 14, 30, 60 or 100 (`DayStreakRule`, `DayStreakRead`, op
+  `messages.streakCheck`, counted as the goals page counts its streak) and a new best recorded split after a
+  workout (iPhone only: Android has no personal-best computation yet). Not yet: inactivity and goals notifiers, topic switches, swipe to put away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
 
 ## Checked and not checked
 

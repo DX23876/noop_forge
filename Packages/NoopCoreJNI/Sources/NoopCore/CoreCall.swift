@@ -426,7 +426,7 @@ public enum CoreCall {
             return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
-        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck",
+        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
@@ -546,6 +546,14 @@ public enum CoreCall {
         case "goals.motivation":
             return CoreRead.json(await CoreGoals.changeMotivation(store: store, seen: args["seen"] as? [String] ?? [],
                                                                   enabled: args["enabled"] as? Bool))
+        case "messages.goalMarks":
+            // Long-term waypoints for the messages page (plan B4), with the page's own ledger to keep.
+            do {
+                return CoreRead.json(try await CoreGoalNotices.pageMarks(reader: reader, settings: CoreGoalEnergy.settings(args),
+                                                                         ledger: args["ledger"] as? String))
+            } catch {
+                return #"{"error":"goalState"}"#
+            }
         case "goals.notices":
             var host = CoreGoalNotices.Host(kinds: args["kinds"] as? [String] ?? [], quiet: args["quiet"] as? Bool ?? false,
                 eveningMinute: int("eveningMinute", 19 * 60), workoutInProgress: args["workoutInProgress"] as? Bool ?? false,

@@ -67,6 +67,16 @@ enum CoreRhythm {
                                       mayNotify: SleepDebtRule.mayNotify(today: day,
                                                                          lastNotifiedDay: args["lastPushDay"] as? String),
                                       notBefore: evening, day: day))
+        case "messages.streakCheck":
+            // A run of recorded days reaching a round length (`DayStreakRead`, messages page plan B4), as the
+            // message to note on the page; `kind` null when there is none.
+            struct Wire: Encodable { let kind: String?; let id: String?; let numbers: [String: Double] }
+            guard let finding = await DayStreakRead.check(reader: reader,
+                                                          now: Date(timeIntervalSince1970: TimeInterval(now()))) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:]))
+            }
+            let m = AppMessageText.message(for: finding)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers))
         case "notify.quiet":
             // The quiet hours in force (`enabled` false while they are off) and the times a reader that borrows
             // the night uses whether or not they are on.

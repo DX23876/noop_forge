@@ -48,6 +48,7 @@ final class GoalTrackingStore: GoalTrackingModel {
         CoachNotifier.syncGoalMonitoring(snapshots)
         applyFollowingWeeklyTargets(now: now, calendar: calendar)
         GoalEventNotifier.evaluateLongTerm(snapshots, now: now)
+        GoalMilestoneMessages.post(snapshots)
     }
 
     /// The target-value series catalog goals read besides weight (`LongTermReaderInputs.series`):

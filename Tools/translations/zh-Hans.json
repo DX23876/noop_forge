@@ -5560,5 +5560,8 @@
   "Skin temperature is up": "皮肤温度偏高",
   "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "最近 2 晚高于你的平常水平。房间太暖、酒精或辛苦的一天都可能导致这种情况；轻松一点的一天会有帮助。",
   "Sleep debt is growing": "睡眠债在增加",
-  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "它一晚接一晚地增加，现在约为 %@。今晚早点上床有助于减少它。"
+  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "它一晚接一晚地增加，现在约为 %@。今晚早点上床有助于减少它。",
+  "Recorded day after day": "日复一日都有记录",
+  "Days in a row with a recorded night: %lld.": "连续有睡眠记录的天数：%lld。",
+  "%@ over %@. Your previous best was %@.": "%2$@ 用时 %1$@。你之前的最好成绩是 %3$@。"
 }

@@ -29,6 +29,9 @@ import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryFull
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Storage
@@ -488,6 +491,9 @@ private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = 
     message.kind == "not-worn" -> Icons.Outlined.Watch
     message.kind == "resting-hr-up" -> Icons.Outlined.MonitorHeart
     message.kind == "sleep-debt" -> Icons.Outlined.Hotel
+    message.kind == "goal-milestone" -> Icons.Outlined.Flag
+    message.kind == "day-streak" -> Icons.Outlined.CalendarMonth
+    message.kind == "personal-best" -> Icons.Outlined.EmojiEvents
     else -> topicIcon(message)
 }
 

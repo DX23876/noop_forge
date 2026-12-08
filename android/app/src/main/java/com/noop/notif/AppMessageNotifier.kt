@@ -130,6 +130,7 @@ object MissingNightNotifier {
     fun check(context: Context) {
         if (com.noop.BuildConfig.TIER == "demo") return
         SleepDebtNotifier.check(context)
+        DayStreakNotifier.check(context)
         runCatching {
             val (answered, finding) = CoreRhythm.nightCheck(context)
             if (!answered) return
@@ -207,6 +208,21 @@ object SleepDebtNotifier {
             AppMessageNotifier.raise(context, finding.kind, finding.numbers, NOTIF_ID, finding.id,
                                      mayNotify = finding.mayNotify, notBeforeSeconds = finding.notBefore,
                                      onNotified = { prefs.edit().putString(KEY_LAST_PUSH, finding.day).apply() })
+        }
+    }
+}
+
+/**
+ * A run of recorded days reaching 7, 14, 30, 60 or 100 (messages page plan B4), asked with the missing-night check: a
+ * note on the page only, never a notification. Twin of `AppModel.checkDayStreak`.
+ */
+object DayStreakNotifier {
+    private const val NOTIF_ID = 4220
+
+    fun check(context: Context) {
+        runCatching {
+            val finding = CoreRhythm.streakCheck(context) ?: return
+            AppMessageNotifier.raise(context, finding.kind, finding.numbers, NOTIF_ID, finding.id)
         }
     }
 }

@@ -5614,5 +5614,8 @@
   "Skin temperature is up": "皮膚溫度偏高",
   "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "最近 2 晚高於你的平常水準。房間太暖、酒精或辛苦的一天都可能導致這種情況；輕鬆一點的一天會有幫助。",
   "Sleep debt is growing": "睡眠債在增加",
-  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "它一晚接一晚地增加，現在約為 %@。今晚早點上床有助於減少它。"
+  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "它一晚接一晚地增加，現在約為 %@。今晚早點上床有助於減少它。",
+  "Recorded day after day": "日復一日都有記錄",
+  "Days in a row with a recorded night: %lld.": "連續有睡眠記錄的天數：%lld。",
+  "%@ over %@. Your previous best was %@.": "%2$@ 用時 %1$@。你之前的最佳成績是 %3$@。"
 }

@@ -54,6 +54,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case restingHRUp = "resting-hr-up"
     case skinTempUp = "skin-temp-up"
     case sleepDebt = "sleep-debt"
+    case goalMilestone = "goal-milestone"
+    case dayStreak = "day-streak"
+    case personalBest = "personal-best"
 
     var priority: AppMessagePriority {
         switch self {
@@ -62,7 +65,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .sleepDebt:
             return .important
         case .goalAchieved, .goalReview: return .progress
-        case .batteryFull, .inactivity, .smartAlarm: return .info
+        // Good news stays on the page: never a notification for it (plan B4).
+        case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest: return .info
         }
     }
 
@@ -73,9 +77,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .notWorn: return "strap"
         case .nightMissing, .sleepDebt: return "sleep"
         case .illness, .restingHRUp, .skinTempUp: return "body"
-        case .inactivity: return "activity"
+        case .inactivity, .personalBest: return "activity"
         case .smartAlarm: return "sleep"
-        case .goalAchieved, .goalReview: return "goals"
+        case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
         case .backupDeviceOnly: return "data"
         }
     }
@@ -87,7 +91,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale, .notWorn: return 3 * day
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
         case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt: return 2 * day
-        case .backupDeviceOnly: return 7 * day
+        case .backupDeviceOnly, .goalMilestone, .personalBest: return 7 * day
+        case .dayStreak: return 2 * day
         }
     }
 
@@ -98,7 +103,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
              .nightMissing, .notWorn: return "devices"
         case .backupDeviceOnly: return "backupSync"
         case .sleepDebt: return "sleep"
-        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp: return nil
+        case .goalMilestone, .dayStreak: return "goals"
+        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp,
+             .personalBest: return nil
         }
     }
 
@@ -109,6 +116,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .notWorn: return "applewatch.slash"
         case .restingHRUp: return "heart.text.square"
         case .sleepDebt: return "bed.double"
+        case .goalMilestone: return "flag.checkered"
+        case .dayStreak: return "calendar"
+        case .personalBest: return "medal"
         default: break
         }
         switch topic {
@@ -291,6 +301,10 @@ enum AppMessageText {
         case .restingHRUp: return restingHRUp(nights: int("nights"), bpm: int("bpm"))
         case .skinTempUp: return skinTempUp()
         case .sleepDebt: return sleepDebt(debtLabel: clock(numbers["debtMin"] ?? 0))
+        case .dayStreak: return dayStreak(days: int("days"))
+        case .personalBest:
+            return personalBest(seconds: int("seconds"), previousSeconds: int("previousSeconds"), meters: numbers["meters"] ?? 1000)
+        case .goalMilestone: return nil
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly: return nil
         }
     }
@@ -359,6 +373,37 @@ enum AppMessageText {
     static func message(for finding: SleepDebtRule.Finding) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
         (.sleepDebt, "\(AppMessageKind.sleepDebt.rawValue):\(finding.runStart)",
          ["nights": Double(finding.nights), "debtMin": finding.debtMin.rounded()])
+    }
+
+    /// A run of scored days reached a round length (`DayStreakRule`); a note, no cheering.
+    static func dayStreak(days: Int) -> Words {
+        Words(title: String(localized: "Recorded day after day"),
+              body: String(localized: "Days in a row with a recorded night: \(days)."))
+    }
+
+    static func message(for finding: DayStreakRule.Finding) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        (.dayStreak, "\(AppMessageKind.dayStreak.rawValue):\(finding.days):\(finding.runStart)", ["days": Double(finding.days)])
+    }
+
+    /// A faster split than every earlier recording of the sport (`WorkoutPersonalBest`).
+    static func personalBest(seconds: Int, previousSeconds: Int, meters: Double) -> Words {
+        let split = meters == 1000 ? "1 km" : "1 mi"
+        return Words(title: String(localized: "New best recorded split"),
+                     body: String(localized: "\(splitClock(seconds)) over \(split). Your previous best was \(splitClock(previousSeconds))."))
+    }
+
+    /// The figures of a personal best, and its id: one per recording.
+    static func personalBestMessage(recordingStart: Int, seconds: Double, previousSeconds: Double,
+                                    meters: Double) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        (.personalBest, "\(AppMessageKind.personalBest.rawValue):\(recordingStart)",
+         ["seconds": seconds.rounded(), "previousSeconds": previousSeconds.rounded(), "meters": meters])
+    }
+
+    /// "4:32", or "1:04:32" past the hour.
+    static func splitClock(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                         : String(format: "%d:%02d", s / 60, s % 60)
     }
 
     /// Charged full; for the list only.

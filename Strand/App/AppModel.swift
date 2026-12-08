@@ -1644,6 +1644,16 @@ final class AppModel: ObservableObject {
                 gpsRecorder.journal.clear()
                 lastWorkout = recording.row
                 let personalBest = try? await repo.personalBest(for: recording)
+                if let best = personalBest {
+                    // A note on the messages page too (plan B4), so it is still there after the summary closes.
+                    let m = AppMessageText.personalBestMessage(recordingStart: recording.row.startTs,
+                                                               seconds: best.current.seconds,
+                                                               previousSeconds: best.previous.seconds,
+                                                               meters: best.current.meters)
+                    if let words = AppMessageText.words(m.kind, numbers: m.numbers) {
+                        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+                    }
+                }
                 guard workoutCompletion?.id == recording.id else { return }
                 workoutCompletion?.personalBest = personalBest
                 workoutCompletion?.status = .saved
@@ -2684,6 +2694,7 @@ final class AppModel: ObservableObject {
         if CommandLine.arguments.contains("--demo-data") || CommandLine.arguments.contains("--demo-seed") { return }
         guard let store = await repo.storeHandle() else { return }
         await checkSleepDebt(reader: repo.storeReader(store))
+        await checkDayStreak(reader: repo.storeReader(store))
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
         guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
@@ -2696,6 +2707,16 @@ final class AppModel: ObservableObject {
         let m = AppMessageText.message(for: finding, now: now)
         // A missing night and a strap left off are one fact told two ways; only the current one stays.
         AppMessageNotifier.withdraw(m.kind == .nightMissing ? .notWorn : .nightMissing)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+    }
+
+    /// Notes a run of recorded days reaching 7, 14, 30, 60 or 100 on the page (`DayStreakRead`, messages page plan
+    /// B4), never as a notification. Kotlin twin: `DayStreakNotifier` asking `messages.streakCheck`.
+    @MainActor
+    private func checkDayStreak(reader: StoreReader) async {
+        guard let finding = await DayStreakRead.check(reader: reader) else { return }
+        let m = AppMessageText.message(for: finding)
         guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
         AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
     }

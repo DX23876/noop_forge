@@ -203,6 +203,25 @@ object CoreGoals {
         return SwiftCore.call("goals.notices", args.toString())?.let(::parseNotices)
     }
 
+    /** A long-term waypoint note for the messages page (`messages.goalMarks`, plan B4). */
+    data class PageMark(val id: String, val title: String, val body: String)
+
+    /**
+     * The waypoints passed since [ledger], the page's own count kept apart from the notifications', and the ledger to
+     * store. Null when the core could not answer.
+     */
+    fun pageMarks(context: Context, dismissedWorkouts: List<String>, ledger: String?): Pair<List<PageMark>, String>? {
+        if (!SwiftCore.available) return null
+        if (!CoreUserInputs.ensure(context)) return null
+        val args = JSONObject(settings(context, dismissedWorkouts)).apply { if (ledger != null) put("ledger", ledger) }
+        val json = SwiftCore.call("messages.goalMarks", args.toString()) ?: return null
+        if (json == "null" || json.contains("\"error\"")) return null
+        val o = JSONObject(json)
+        return o.optJSONArray("marks").objects().map {
+            PageMark(it.getString("id"), it.getString("title"), it.optString("body"))
+        } to o.optString("ledger", "{}")
+    }
+
     internal fun parseNotices(json: String): Notices? {
         if (json == "null" || json.contains("\"error\"")) return null
         val o = JSONObject(json)

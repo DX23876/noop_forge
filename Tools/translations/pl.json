@@ -6676,5 +6676,8 @@
   "Skin temperature is up": "Temperatura skóry podwyższona",
   "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "Powyżej zwykłego poziomu przez ostatnie 2 noce. Ciepły pokój, alkohol lub ciężki dzień mogą to powodować; spokojniejszy dzień pomaga.",
   "Sleep debt is growing": "Dług snu rośnie",
-  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "Rósł noc po nocy i wynosi teraz około %@. Pójście dziś wieczorem trochę wcześniej spać pomoże go zmniejszyć."
+  "It has grown night after night and is now about %@. Going to bed a little earlier tonight helps it shrink.": "Rósł noc po nocy i wynosi teraz około %@. Pójście dziś wieczorem trochę wcześniej spać pomoże go zmniejszyć.",
+  "Recorded day after day": "Zapisywane dzień po dniu",
+  "Days in a row with a recorded night: %lld.": "Dni z rzędu z zapisaną nocą: %lld.",
+  "%@ over %@. Your previous best was %@.": "%1$@ na %2$@. Twój poprzedni najlepszy wynik to %3$@."
 }
