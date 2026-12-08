@@ -125,3 +125,64 @@ extension PlanBuilder {
         return 2
     }
 }
+
+extension PlanBuilder {
+
+    /// A ready-made programme on the board: its sessions as published, with the wearer's swaps (`pins`) and spared
+    /// parts applied. A spared part does not drop anything from a programme; the exercise that loads it is swapped
+    /// for a gentler one of the same movement, so the programme keeps its shape. Nothing else of the request
+    /// applies: days, minutes and the goal are the programme's own.
+    public static func draft(template made: (program: TrainingProgram, routines: [TrainingRoutine]),
+                             request: PlanRequest, exercises: [TrainingExercise]) -> PlanDraft {
+        let notes = notes(request.limits)
+        if request.limits.stop {
+            return PlanDraft(program: made.program, routines: [], reasons: [:], slots: [:], notes: notes)
+        }
+        let library: [(TrainingExercise, ExerciseAnatomy)] = exercises.compactMap { exercise in
+            TrainingMuscleProjection.anatomy(for: exercise).map { (exercise, $0) }
+        }
+        let byId = Dictionary(library.map { ($0.0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen: [TrainingMovementPattern: Int] = [:]
+        var reasons: [UUID: PlanReason] = [:]
+        var slots: [UUID: PlanPinSlot] = [:]
+        // The same routine can stand on several days; its entries are counted once, in the order of the week.
+        let routines = made.routines.map { routine -> TrainingRoutine in
+            var copy = routine
+            var keys = Set(routine.exercises.compactMap { entry in
+                byId[entry.exerciseId].map { ExerciseIdentity.key($0.0, anatomy: $0.1) }
+            })
+            copy.exercises = routine.exercises.map { entry in
+                guard let (exercise, anatomy) = byId[entry.exerciseId] else { return entry }
+                let pattern = anatomy.movementPattern
+                let occurrence = seen[pattern, default: 0]
+                seen[pattern] = occurrence + 1
+                slots[entry.id] = PlanPinSlot(pattern: pattern, occurrence: occurrence)
+                var replacement: TrainingExercise?
+                if let pin = request.pins.first(where: { $0.pattern == pattern && $0.occurrence == occurrence }),
+                   let chosen = byId[pin.exerciseId]?.0 {
+                    replacement = chosen
+                    reasons[entry.id] = .chosen
+                } else if let part = request.spare.sorted(by: { $0.rawValue < $1.rawValue })
+                            .first(where: { $0.gentle.contains(pattern) || $0.avoided.contains(pattern) }),
+                          gentleRank(exercise) == nil {
+                    let slot = Slot(pattern: pattern, isCompound: [.squat, .hinge, .horizontalPush, .verticalPush,
+                                                                   .horizontalPull, .verticalPull].contains(pattern))
+                    keys.remove(ExerciseIdentity.key(exercise, anatomy: anatomy))
+                    replacement = candidates(for: pattern, slot: slot, from: library, equipment: request.equipment,
+                                             used: keys, gentle: true).first
+                    if replacement != nil { reasons[entry.id] = .spares(part) }
+                }
+                guard let replacement, replacement.id != entry.exerciseId else { return entry }
+                keys.insert(ExerciseIdentity.key(replacement))
+                var swapped = entry
+                swapped.exerciseId = replacement.id
+                // A bar weight and load meaning belong to the exercise that was there.
+                swapped.barWeightKg = nil
+                swapped.loadSemantics = nil
+                return swapped
+            }
+            return copy
+        }
+        return PlanDraft(program: made.program, routines: routines, reasons: reasons, slots: slots, notes: notes)
+    }
+}

@@ -5,8 +5,8 @@ import Foundation
 ///
 /// A published programme is reproduced as it is published, not loosely: its exercises, its sets and
 /// its repetitions. Where this app's weekly plan cannot express part of it (a programme that
-/// alternates its sessions week by week, which a repeating week cannot), the plan's own notes say so
-/// in words rather than quietly flattening it. The source is named on the plan, so nobody has to
+/// alternates its sessions rather than keeping weekdays), the plan names the order and
+/// `TrainingRotation` keeps it, a missed session included. The source is named on the plan, so nobody has to
 /// wonder whose programme they are following.
 public enum TrainingProgramCatalog {
 
@@ -36,6 +36,14 @@ public enum TrainingProgramCatalog {
             self.requiredEquipment = requiredEquipment
             self.origin = origin
             self.make = make
+        }
+
+        /// Equipment the programme needs that `available` lacks, canonical ids, sorted. Empty when nothing is
+        /// missing or when `available` is empty (no selection saved, which filters nothing anywhere).
+        public func missingEquipment(available: Set<String>) -> [String] {
+            guard !available.isEmpty, !requiredEquipment.isEmpty else { return [] }
+            let have = Set(available.map(TrainingEquipmentCatalog.canonical))
+            return requiredEquipment.subtracting(have).sorted()
         }
 
         /// Whether the programme asks for maximal-strength work: any working set below six repetitions (5×5,
@@ -141,17 +149,16 @@ public enum TrainingProgramCatalog {
     /// The programme as published: squat every session, pressing and pulling alternating, five sets
     /// of five throughout and one set of five on the deadlift.
     ///
-    /// It alternates its two sessions week by week (A, B, A then B, A, B). A repeating week cannot
-    /// say that, so the plan carries the first week and its notes say what to do in the second, which
-    /// is the honest way round: a silently flattened programme would stop being the programme.
+    /// It alternates its two sessions (A, B, A then B, A, B): the plan carries the order as its
+    /// rotation, so each training day holds the session that comes next, a missed one included.
     private static func fiveByFive(now: Int, weightStepKg: Double)
         -> (program: TrainingProgram, routines: [TrainingRoutine]) {
         let progression = ProgressionConfiguration(policy: .linear, weightIncrementKg: weightStepKg,
                                                    repsMin: 5, repsMax: 5)
         var program = TrainingProgram(
             title: "5×5", kind: .strength,
-            notes: "Sessions alternate: A, B, A one week, then B, A, B the next. Swap the two "
-                 + "routines on the third day each week.",
+            notes: "Sessions take turns: A, B, A one week, then B, A, B the next. A missed session "
+                 + "comes next time.",
             targets: TrainingProgramTargets(sessionsPerWeek: 3), isActive: false,
             origin: TrainingProgramOrigin(kind: .published, name: "StrongLifts 5×5",
                                           attribution: "Mehdi Hadim"),
@@ -167,6 +174,7 @@ public enum TrainingProgramCatalog {
             ("noop:deadlift", 1, 5, 180)
         ])
         program.schedule = [.monday: [a.id], .wednesday: [b.id], .friday: [a.id]]
+        program.origin.rotation = [a.id, b.id]
         return (program, [a, b])
     }
 
@@ -182,7 +190,7 @@ public enum TrainingProgramCatalog {
                                                    repsMin: 5, repsMax: 5)
         var program = TrainingProgram(
             title: "Greyskull LP", kind: .strength,
-            notes: "Sessions alternate: A, B, A one week, then B, A, B the next. The last set of "
+            notes: "Sessions take turns: A, B, A one week, then B, A, B the next. The last set of "
                  + "each lift is taken as far as it goes.",
             targets: TrainingProgramTargets(sessionsPerWeek: 3), isActive: false,
             origin: TrainingProgramOrigin(kind: .published, name: "Greyskull LP",
@@ -195,6 +203,7 @@ public enum TrainingProgramCatalog {
                                    progression: progression,
                                    exerciseIds: ["noop:overhead-press", "noop:deadlift"])
         program.schedule = [.monday: [a.id], .wednesday: [b.id], .friday: [a.id]]
+        program.origin.rotation = [a.id, b.id]
         return (program, [a, b])
     }
 

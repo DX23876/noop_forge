@@ -50,10 +50,16 @@ public enum PlanIntake {
         /// either would be a guess that the next answer throws away.
         public let planVisibleAfter: Int
         public let prefill: Prefill
+        /// The goal card also asks how long the wearer has trained: the log says nothing yet (someone new to NOOP
+        /// who has trained for years would otherwise get a beginner's plan in the simple mode, where experience is
+        /// no lever).
+        public var asksExperience: Bool = false
     }
 
-    public static func path(_ known: Known) -> Path {
-        var cards: [Card] = [.goal, .week]
+    /// The path for a plan of the wearer's own, or for a ready-made programme (`fromTemplate`), which brings its
+    /// own days: its week card is left out.
+    public static func path(_ known: Known, fromTemplate: Bool = false) -> Path {
+        var cards: [Card] = fromTemplate ? [.goal] : [.goal, .week]
         if !known.equipmentKnown { cards.append(.place) }
         cards.append(.body)
         if !known.healthAnswered { cards.append(.health) }
@@ -68,7 +74,9 @@ public enum PlanIntake {
         }
         let prefill = Prefill(daysPerWeek: min(6, max(2, known.typicalDays ?? 3)), minutes: 60,
                               experience: known.experience?.experience ?? .beginner)
-        return Path(cards: cards, planVisibleAfter: after, prefill: prefill)
+        var path = Path(cards: cards, planVisibleAfter: after, prefill: prefill)
+        path.asksExperience = known.experience == nil
+        return path
     }
 
     /// The sessions a week the wearer usually manages: the median over the weeks with any session in the last eight
@@ -124,8 +132,15 @@ public enum PlanIntake {
         case experience, emphasis, block, weightStep, ifThen, date
     }
 
-    public static func levers(detailed: Bool) -> [Lever] {
+    public static func levers(detailed: Bool, fromTemplate: Bool = false) -> [Lever] {
+        // A ready-made programme keeps its shape: the body (which swaps exercises) and the days, which turn it into
+        // a plan of the wearer's own (`turnsIntoOwnPlan`).
+        if fromTemplate { return [.body, .days] }
         let simple: [Lever] = [.days, .minutes, .goal, .place, .body]
         return detailed ? simple + [.experience, .emphasis, .block, .weightStep, .ifThen, .date] : simple
     }
+
+    /// Whether moving this lever turns a ready-made programme into a plan of the wearer's own. The board says so
+    /// before it happens.
+    public static func turnsIntoOwnPlan(_ lever: Lever) -> Bool { lever != .body }
 }

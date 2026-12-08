@@ -60,14 +60,18 @@ public struct TrainingProgramOrigin: Codable, Equatable, Sendable {
     public var name: String?
     /// Who the work belongs to, shown wherever the plan is. Only `published` carries one.
     public var attribution: String?
+    /// Sessions that take turns instead of keeping a weekday (`TrainingRotation`), in their order. Kept here
+    /// because it is part of what the programme is and travels with it, through an export file too.
+    public var rotation: [UUID]?
 
     public static let own = TrainingProgramOrigin(kind: .own)
     public static let builder = TrainingProgramOrigin(kind: .builder)
 
-    public init(kind: Kind, name: String? = nil, attribution: String? = nil) {
+    public init(kind: Kind, name: String? = nil, attribution: String? = nil, rotation: [UUID]? = nil) {
         self.kind = kind
         self.name = name
         self.attribution = attribution
+        self.rotation = rotation
     }
 }
 

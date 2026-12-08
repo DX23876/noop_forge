@@ -185,6 +185,22 @@ public enum CorePlans {
         /// The region each muscle id Android asked about belongs to (`TrainingBodyRegion.forMuscle`), so the body
         /// card lights and toggles whole regions by the core's own rule.
         public var regions: [String: String]
+        /// The goal card asks how long the wearer has trained (no log yet).
+        public var asksExperience: Bool = false
+        /// Parts the wearer already spares (`BodyCare`), shown marked on the body card.
+        public var spared: [String] = []
+        /// The ready-made programmes the goal card offers, those the safety layer holds back left out.
+        public var templates: [OfferedTemplate] = []
+    }
+
+    public struct OfferedTemplate: Encodable {
+        public var id: String
+        public var title: String
+        public var summary: String
+        public var daysPerWeek: Int
+        public var sourceName: String?
+        /// Equipment the programme needs that the chosen place lacks; the place card warns.
+        public var missing: [String]
     }
 
     public static func intake(store: WhoopStore, reader: StoreReader, args: [String: Any], today: String) async -> Intake {
@@ -198,14 +214,26 @@ public enum CorePlans {
             equipmentKnown: args["equipmentKnown"] as? Bool ?? false,
             healthAnswered: args["healthAnswered"] as? Bool ?? false,
             hasEatingPlan: args["hasEatingPlan"] as? Bool ?? false)
-        let path = PlanIntake.path(known)
-        return Intake(cards: path.cards.map(\.rawValue), planVisibleAfter: path.planVisibleAfter,
-                      daysPerWeek: path.prefill.daysPerWeek, minutes: path.prefill.minutes,
-                      experience: path.prefill.experience.rawValue,
-                      levers: PlanIntake.levers(detailed: args["detailed"] as? Bool ?? false).map(\.rawValue),
-                      regions: Dictionary((args["muscleIds"] as? [String] ?? []).map {
-                          ($0, TrainingBodyRegion.forMuscle($0).rawValue)
-                      }, uniquingKeysWith: { a, _ in a }))
+        let fromTemplate = !(args["template"] as? String ?? "").isEmpty
+        let path = PlanIntake.path(known, fromTemplate: fromTemplate)
+        var intake = Intake(cards: path.cards.map(\.rawValue), planVisibleAfter: path.planVisibleAfter,
+                            daysPerWeek: path.prefill.daysPerWeek, minutes: path.prefill.minutes,
+                            experience: path.prefill.experience.rawValue,
+                            levers: PlanIntake.levers(detailed: args["detailed"] as? Bool ?? false,
+                                                      fromTemplate: fromTemplate).map(\.rawValue),
+                            regions: Dictionary((args["muscleIds"] as? [String] ?? []).map {
+                                ($0, TrainingBodyRegion.forMuscle($0).rawValue)
+                            }, uniquingKeysWith: { a, _ in a }))
+        intake.asksExperience = path.asksExperience
+        intake.spared = BodyCare.active(BodyCare.decode(args["bodyCare"] as? String), today: today).map(\.part.rawValue)
+        let limits = PlanSafety.limits(settingsJSON: args["safety"] as? String, age: (args["age"] as? NSNumber)?.intValue)
+        let exercises = (try? await store.trainingExercises()) ?? []
+        let equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
+        intake.templates = TrainingProgramCatalog.templates(exercises: exercises)
+            .filter { PlanSafety.offers($0, limits: limits) }
+            .map { OfferedTemplate(id: $0.id, title: $0.title, summary: $0.summary, daysPerWeek: $0.daysPerWeek,
+                                   sourceName: $0.origin.name, missing: $0.missingEquipment(available: equipment)) }
+        return intake
     }
 
     /// The wire form of a `PlanReason`, the same words the iPhone's chips switch on.
@@ -512,7 +540,14 @@ public enum CorePlans {
                            exerciseId: exerciseId)
         }
         let now = Int(Date().timeIntervalSince1970)
-        let built = PlanBuilder.draft(request, exercises: exercises, now: now)
+        let built: PlanDraft
+        if let id = args["template"] as? String, !id.isEmpty,
+           let template = TrainingProgramCatalog.templates(exercises: exercises).first(where: { $0.id == id }) {
+            built = PlanBuilder.draft(template: template.make(now, request.weightStepKg), request: request,
+                                      exercises: exercises)
+        } else {
+            built = PlanBuilder.draft(request, exercises: exercises, now: now)
+        }
         if built.notes.contains(.stopped) {
             var stopped = preview(built.program, routines: [], exercises: exercises,
                                   askedMinutes: request.minutesPerSession, store: store, draft: built)
