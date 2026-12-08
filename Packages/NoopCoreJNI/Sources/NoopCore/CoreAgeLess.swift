@@ -56,6 +56,13 @@ enum CoreAgeLess {
             return await reader.exploreSeries(key: key, source: MetricResolver.whoopSource, from: from, to: to,
                                               dailyRows: [], suppressedSleepWakeDays: [])
         }
+        /// The same series in one store read.
+        func healthspanSeries(keys: [String], days: Int?) async -> [String: [(day: String, value: Double)]] {
+            let to = StoreReader.localDayKey(now)
+            let from = days.map { StoreReader.localDayKey(now.addingTimeInterval(-Double($0) * 86_400)) } ?? "0000-01-01"
+            return await reader.exploreSeries(keys: keys, source: MetricResolver.whoopSource, from: from, to: to,
+                                              dailyRows: [], suppressedSleepWakeDays: [])
+        }
     }
 
     @MainActor
@@ -68,6 +75,20 @@ enum CoreAgeLess {
             return Output(weeks: [], today: today, gapNights: gap?.nights, gapMissingMask: gap?.missingMask)
         }
         return Output(weeks: snapshot.weeks.map(week), today: today, gapNights: gap?.nights, gapMissingMask: gap?.missingMask)
+    }
+
+    /// The newest week only (`HealthspanSnapshot.latestWeek`), for a surface that shows one, such as the Today
+    /// tile: the same week `snapshot` ends on, without reading or pricing every stored week.
+    @MainActor
+    static func latest(reader: StoreReader, age: Int, sex: String, now: Date = Date()) async -> Output {
+        let source = Reader(reader: reader, now: now)
+        let gap = await HealthspanSnapshot.gap(repo: source)
+        let today = StoreReader.localDayKey(now)
+        guard age > 0, let latest = await HealthspanSnapshot.latestWeek(repo: source, age: age,
+                                                                        sex: sex == "female" ? .female : .male) else {
+            return Output(weeks: [], today: today, gapNights: gap?.nights, gapMissingMask: gap?.missingMask)
+        }
+        return Output(weeks: [week(latest)], today: today, gapNights: gap?.nights, gapMissingMask: gap?.missingMask)
     }
 
     private static func week(_ w: HealthspanWeek) -> Week {

@@ -2884,6 +2884,24 @@ final class Repository: ObservableObject {
         return Self.fillingEnergy(series, key: key, summaries: summaries)
     }
 
+    /// Several Explore series in one store read (`StoreReader.exploreSeries(keys:…)`), each exactly what
+    /// `exploreSeries(key:source:days:)` gives for it. The two calorie keys keep their own read, which fills
+    /// strap days from the energy model.
+    func exploreSeries(keys: [String], source: String, days: Int = 4000) async -> [String: [(day: String, value: Double)]] {
+        guard let store = await ensureStore() else {
+            return Dictionary(keys.map { ($0, []) }, uniquingKeysWith: { a, _ in a })
+        }
+        let now = Date()
+        let from = Self.dayString(now.addingTimeInterval(-Double(days) * 86_400))
+        let to = Self.dayString(now.addingTimeInterval(86_400))
+        let energy = source == Self.whoopSource ? keys.filter { $0 == "energy_kcal" || $0 == "active_kcal" } : []
+        var out = await storeReader(store).exploreSeries(keys: keys.filter { !energy.contains($0) }, source: source,
+                                                         from: from, to: to, dailyRows: self.days,
+                                                         suppressedSleepWakeDays: suppressedSleepWakeDays)
+        for key in energy { out[key] = await exploreSeries(key: key, source: source, days: days) }
+        return out
+    }
+
     /// `series` with every day it lacks filled from the energy summaries: the day's total for `energy_kcal`,
     /// its active part for `active_kcal`. Pure, so the precedence (an existing point wins) is testable.
     nonisolated static func fillingEnergy(_ series: [(day: String, value: Double)], key: String,

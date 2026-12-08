@@ -930,6 +930,8 @@ public enum CoreCall {
             return ok(true)
         case "ageless.snapshot":
             return CoreRead.json(await CoreAgeLess.snapshot(reader: reader, age: int("age", 0), sex: string("sex")))
+        case "ageless.latest":
+            return CoreRead.json(await CoreAgeLess.latest(reader: reader, age: int("age", 0), sex: string("sex")))
         case "momentum.feed":
             let settings = CoreGoalEnergy.settings(args)
             do {
