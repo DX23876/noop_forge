@@ -163,7 +163,7 @@ final class CompactSampleLayoutTests: XCTestCase {
             let stepsBefore = try await queue.read { try Self.snapshot($0, "stepSample") }
             struct Killed: Error {}
             XCTAssertThrowsError(try queue.inTransaction { db in
-                try CompactSampleLayout.migrate(db, table: "stepSample")
+                try CompactSampleLayout.migrate(db, table: "stepSample", freeBytes: nil)
                 throw Killed()
             })
             try await queue.read { db in
@@ -190,11 +190,67 @@ final class CompactSampleLayoutTests: XCTestCase {
         try WhoopStore.makeMigrator().migrate(queue)
         try queue.write { db in
             try db.execute(sql: "INSERT INTO stepSample (deviceId, ts, counter) VALUES ('my-whoop', 1, 1), ('my-whoop', 2, 2)")
-            try CompactSampleLayout.migrate(db, table: "stepSample")
+            try CompactSampleLayout.migrate(db, table: "stepSample", freeBytes: nil)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT inserted FROM rawStreamCounter WHERE tableName = 'stepSample'"), 2)
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'stepSample'"), 1)
             try db.execute(sql: "INSERT INTO stepSample (deviceId, ts, counter) VALUES ('my-whoop', 3, 3)")
             XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT inserted FROM rawStreamCounter WHERE tableName = 'stepSample'"), 3)
+        }
+    }
+
+    /// A phone without room for the copy: the migration converts nothing (so the store still opens), the
+    /// counter is kept on the old layout, and a later open with room finishes the conversion without
+    /// touching the counter, so the fingerprint does not jump.
+    func testWithoutRoomTheTableKeepsItsLayoutAndALaterOpenConvertsIt() throws {
+        let path = try tempPath()
+        try makeV99Store(at: path)
+        do {
+            let queue = try DatabaseQueue(path: path)
+            try queue.write { db in
+                for table in Self.tables { try CompactSampleLayout.migrate(db, table: table, freeBytes: 1_000) }
+            }
+            try queue.read { db in
+                for table in Self.tables {
+                    XCTAssertFalse(try CompactSampleLayout.isWithoutRowid(db, table: table), table)
+                    XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
+                                                    arguments: [table]), 1, table)
+                }
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT inserted FROM rawStreamCounter WHERE tableName = 'stepSample'"), 8)
+            }
+            try queue.write { db in
+                try db.execute(sql: "INSERT INTO stepSample (deviceId, ts, counter) VALUES ('my-whoop', 61, 1)")
+            }
+            XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in 1_000 }), [],
+                           "still no room: nothing converts")
+            XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), Self.tables)
+            XCTAssertEqual(try CompactSampleLayout.compactRemaining(queue, freeBytes: { _ in nil }), [],
+                           "a compact store has nothing left to convert")
+            try queue.read { db in
+                for table in Self.tables {
+                    XCTAssertTrue(try CompactSampleLayout.isWithoutRowid(db, table: table), table)
+                    XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ?",
+                                                    arguments: [table]), 1, table)
+                }
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT inserted FROM rawStreamCounter WHERE tableName = 'stepSample'"), 9)
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM stepSample"), 8)
+            }
+            try queue.write { db in
+                try db.execute(sql: "INSERT INTO stepSample (deviceId, ts, counter) VALUES ('my-whoop', 62, 1)")
+                XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT inserted FROM rawStreamCounter WHERE tableName = 'stepSample'"), 10)
+            }
+        }
+    }
+
+    /// The room estimate grows with the table: 64 bytes a row plus a fixed reserve.
+    func testRoomEstimate() throws {
+        let queue = try DatabaseQueue()
+        try WhoopStore.makeMigrator().migrate(queue)
+        try queue.write { db in
+            try db.execute(sql: "INSERT INTO hrSample (deviceId, ts, bpm) VALUES ('my-whoop', 1, 60), ('my-whoop', 2, 60)")
+            XCTAssertEqual(try CompactSampleLayout.bytesNeeded(db, table: "hrSample"), 2 * 64 + 256 * 1_048_576)
+            XCTAssertTrue(try CompactSampleLayout.hasRoom(db, table: "hrSample", freeBytes: nil))
+            XCTAssertFalse(try CompactSampleLayout.hasRoom(db, table: "hrSample", freeBytes: 256 * 1_048_576))
+            XCTAssertNil(CompactSampleLayout.freeBytes(db), "an in-memory store has no volume")
         }
     }
 

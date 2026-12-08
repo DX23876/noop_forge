@@ -19,9 +19,9 @@ import GRDB
 ///
 /// What a rowid used to answer for the converted tables — "were rows inserted since I last looked"
 /// (`analysisFingerprint`) and "about how many rows" (`storageRowEstimates`) — is answered by
-/// `rawStreamCounter`: one row per converted table, seeded with the table's old highest rowid in the
-/// same transaction that converts it (so the persisted fingerprint does not move across the
-/// migration), and raised by an `AFTER INSERT` trigger. A trigger rather than the writers: Swift's
+/// `rawStreamCounter`: one row per converted table, seeded with the table's old highest rowid by the
+/// migration (so the persisted fingerprint does not move across it), and raised by an `AFTER INSERT`
+/// trigger. A trigger rather than the writers: Swift's
 /// `StreamStore`, Android's generated `CoreWhoopDao` (SQL through `CoreSql`), Room adoption and the
 /// importers all insert here, and a counter the schema keeps cannot be forgotten by a new writer. An
 /// ignored duplicate inserts no row, so it fires nothing, exactly as it never raised `MAX(rowid)`.
@@ -55,33 +55,100 @@ enum CompactSampleLayout {
         return words.suffix(2).elementsEqual(["WITHOUT", "ROWID"])
     }
 
-    /// One table's migration: seed its counter, rebuild it `WITHOUT ROWID`, install the counting trigger.
-    /// Runs inside the migration's transaction, so an interrupted run (the app killed, the phone out of
-    /// space) leaves the table exactly as it was and the next launch does it again from the start.
-    /// Idempotent: a table that is already compact is only re-seeded from its row count.
-    static func migrate(_ db: Database, table: String) throws {
+    /// One table's migration: install its counter and counting trigger, then rebuild it `WITHOUT ROWID` when
+    /// the volume has room for the copy. Runs inside the migration's transaction, so an interrupted run (the
+    /// app killed, the disk full after all) leaves the table exactly as it was and the next launch does it
+    /// again from the start. Without room it converts nothing: the table keeps working in its old layout
+    /// with the counter already kept, and `compactRemaining` converts it on a later open once there is
+    /// room. A migration that needed room the phone does not have would fail the store open on every
+    /// launch instead. `freeBytes` is the free space of the database's volume, nil when unknown (an
+    /// in-memory store), which counts as room.
+    static func migrate(_ db: Database, table: String, freeBytes: Int64?) throws {
+        guard try db.tableExists(table) else { return }
+        try installCounter(db, table: table)
+        if try !isWithoutRowid(db, table: table), try hasRoom(db, table: table, freeBytes: freeBytes) {
+            try rebuildWithoutRowid(db, table: table)
+        }
+    }
+
+    /// Creates the counter table, seeds `table`'s row once and installs its trigger. Seeded with the value
+    /// `MAX(rowid)` gave until now, so `analysisFingerprint` reads the same string before and after and the
+    /// migration triggers no recompute of its own; from then on the trigger and `MAX(rowid)` move together
+    /// (one per inserted row), so a later conversion leaves the seeded counter alone. Idempotent.
+    static func installCounter(_ db: Database, table: String) throws {
         try db.execute(sql: """
             CREATE TABLE IF NOT EXISTS \(counterTable) (
               tableName TEXT NOT NULL PRIMARY KEY,
               inserted INTEGER NOT NULL
             ) WITHOUT ROWID
             """)
-        guard try db.tableExists(table) else { return }
-        let compact = try isWithoutRowid(db, table: table)
-        // The value `MAX(rowid)` gave until now, so `analysisFingerprint` reads the same string before
-        // and after and the migration triggers no recompute of its own.
-        let frontier = try Int.fetchOne(db, sql: compact ? "SELECT COUNT(*) FROM \(table)"
-                                                         : "SELECT COALESCE(MAX(rowid), 0) FROM \(table)") ?? 0
-        try db.execute(sql: "INSERT OR REPLACE INTO \(counterTable) (tableName, inserted) VALUES (?, ?)",
-                       arguments: [table, frontier])
-        if !compact { try rebuildWithoutRowid(db, table: table) }
-        try db.execute(sql: "DROP TRIGGER IF EXISTS \(triggerName(table))")
+        let seeded = try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM \(counterTable) WHERE tableName = ?)",
+                                       arguments: [table]) ?? false
+        if !seeded {
+            let frontier = try Int.fetchOne(db, sql: try isWithoutRowid(db, table: table)
+                                                ? "SELECT COUNT(*) FROM \(table)"
+                                                : "SELECT COALESCE(MAX(rowid), 0) FROM \(table)") ?? 0
+            try db.execute(sql: "INSERT INTO \(counterTable) (tableName, inserted) VALUES (?, ?)",
+                           arguments: [table, frontier])
+        }
         try db.execute(sql: """
-            CREATE TRIGGER \(triggerName(table)) AFTER INSERT ON \(table)
+            CREATE TRIGGER IF NOT EXISTS \(triggerName(table)) AFTER INSERT ON \(table)
             BEGIN
               UPDATE \(counterTable) SET inserted = inserted + 1 WHERE tableName = '\(table)';
             END
             """)
+    }
+
+    /// Bytes the conversion of `table` may need beyond the file as it is: the new copy in the WAL until the
+    /// commit, the file growing by the part of it that freed pages cannot hold, and a reserve for the
+    /// rest of the app. Measured 2026-12-08 on a copy of a real store: 10.5 M step rows took 536 MB of extra
+    /// disk at the peak (51 bytes a row); 64 a row plus 256 MiB keeps a margin. Upper bound on rows, not a
+    /// count: `MAX(rowid)` is one index seek where `COUNT(*)` would read the whole table.
+    static func bytesNeeded(_ db: Database, table: String) throws -> Int64 {
+        let rows = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(rowid), 0) FROM \(table)") ?? 0
+        return rows * 64 + 256 * 1_048_576
+    }
+
+    static func hasRoom(_ db: Database, table: String, freeBytes: Int64?) throws -> Bool {
+        guard let freeBytes else { return true }
+        return freeBytes >= (try bytesNeeded(db, table: table))
+    }
+
+    /// Free bytes on the volume holding `db`'s main file; nil for an in-memory or temporary store or when
+    /// the file system does not say. `systemFreeSize` rather than iOS's "important usage" capacity: it
+    /// counts only space that is free now, not space the system could purge, which is what a write needs.
+    static func freeBytes(_ db: Database) -> Int64? {
+        guard let path = try? String.fetchOne(db, sql: "SELECT file FROM pragma_database_list WHERE name = 'main'"),
+              !path.isEmpty else { return nil }
+        let directory = (path as NSString).deletingLastPathComponent
+        guard let attributes = try? FileManager.default.attributesOfFileSystem(forPath: directory),
+              let free = attributes[.systemFreeSize] as? NSNumber else { return nil }
+        return free.int64Value
+    }
+
+    /// Converts every listed table still in the old layout, one transaction each, when there is room. Run
+    /// after the migrator on each open (`StoreOpenGate`): it finishes what a migration deferred for want of
+    /// space. On a store that is already compact it reads four `sqlite_master` rows and writes nothing.
+    /// Returns the tables it converted.
+    @discardableResult
+    static func compactRemaining(_ writer: some DatabaseWriter,
+                                 freeBytes: ((Database) -> Int64?)? = nil) throws -> [String] {
+        var converted: [String] = []
+        for table in tables {
+            let pending = try writer.read { db in
+                try db.tableExists(table) && !(try isWithoutRowid(db, table: table))
+            }
+            guard pending else { continue }
+            let done = try writer.write { db -> Bool in
+                guard try !isWithoutRowid(db, table: table),
+                      try hasRoom(db, table: table, freeBytes: (freeBytes ?? Self.freeBytes)(db)) else { return false }
+                try installCounter(db, table: table)
+                try rebuildWithoutRowid(db, table: table)
+                return try isWithoutRowid(db, table: table)
+            }
+            if done { converted.append(table) }
+        }
+        return converted
     }
 
     /// Copies `table` into a `WITHOUT ROWID` twin with the same columns (names, declared types, NOT NULL,

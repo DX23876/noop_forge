@@ -42,6 +42,9 @@ private actor StoreOpenGate {
         let pool = try DatabasePool(path: path, configuration: config)
         try UpstreamMigrationBridge.adopt(pool)
         try WhoopStore.makeMigrator().migrate(pool)
+        // A raw stream the v100 to v103 migrations had no room to convert is converted once the volume has
+        // room. Best effort: the old layout keeps working, so a failure here must not fail the open.
+        _ = try? CompactSampleLayout.compactRemaining(pool)
         return pool
     }
 }
