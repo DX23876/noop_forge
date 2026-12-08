@@ -151,7 +151,7 @@ extension AICoachEngine {
             let proposals = CoachPlanStore.shared.proposals.count
             areas.append(.init(name: "Training plan and goals", coverage: nil,
                                detail: proposals > 0
-                                   ? "the active programme, goals and \(proposals) suggested sessions with the user's decisions"
+                                   ? "the active programme, goals and \(proposals) suggested \(proposals == 1 ? "session" : "sessions") with the user's decisions"
                                    : "the active programme and goals, if the user set any",
                                readWith: tools([.trainingPlan, .planAdherence])))
         }
