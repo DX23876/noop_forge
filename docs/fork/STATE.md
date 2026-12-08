@@ -66,6 +66,15 @@ Last updated: 2026-12-08
   the figure's side, a round back button and a coloured Next capsule. The board opens with a plan card (goal,
   what it leans towards or spares, the week's muscles front and back, the training days); day columns and reason
   pills are coloured. Photographed on iOS (demo seed) and Android (emulator, German), `artifacts/planner-shots/*-v2-*`.
+- 2026-12-08: the gap list was settled in three rounds (decisions and build plan in the git-ignored
+  `backlog/plans/kraftplaner-*-2026-12-08.md`); the planner ships in 13.1 and merges into `feature/ui-night-polish`.
+  Core round done, 0b4f31595 to 88d40baa2: one exercise under two ids is one, the safety layer and `BodyCare` in the
+  builder, programmes on the board, A/B turns (`TrainingRotation`), "Adjust" saves over a plan (`PlanBoardMemory`,
+  `replaceTrainingPlan`), "Lighter week?" (`LighterWeekOffer`), test week (`TestWeekCheck`), strength days around
+  the run plan (`PlanRequest.endurance`, moved weekdays), skip reasons for every plan (`PlannedWeek.skipMark`), last
+  time on the board, week start order, and the coach tool `propose_strength_plan` (`PlanCoachBrief`). Every core
+  door for Android is in `CorePlans`. Package tests and Tools tests green. Next: iOS round (cards, board, plan page
+  cards, coach entry), then the Android round, photo round, `local-tests.sh`.
 - Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
 - Checked: every other `String(localized: "Rest")` names the sleep score, where "Sleep" is meant.
 - Analysis migration required: no.
