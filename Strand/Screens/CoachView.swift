@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import MarkdownUI
 import StrandDesign
 #if canImport(UIKit)
@@ -25,6 +26,27 @@ struct CoachView: View {
 
     /// Draft text in the composer (the question being typed).
     @State private var draft: String = ""
+    /// The half-typed question survives leaving the chat and closing the app (Android kept it already).
+    @AppStorage("coach.chat.draft") private var storedDraft: String = ""
+    /// Whether the large portrait at the top of the chat is on screen; the header shows the small one
+    /// only once it has scrolled away.
+    @State private var heroVisible = true
+    /// Whether the end of the chat is on screen; otherwise a button jumps back to it.
+    @State private var atBottom = true
+    @State private var searching = false
+    @State private var searchText = ""
+    @State private var searchIndex = 0
+    /// The passage of a reply the next question is about.
+    @State private var quotedPassage: String?
+    @State private var passageSource: ChatMessage?
+    /// A photo waiting to go with the next question.
+    @State private var pendingPhoto: Data?
+    @State private var photoItem: PhotosPickerItem?
+    @State private var showPhotoLibrary = false
+    @State private var showCamera = false
+    /// The draft as it stood when dictation started; what is heard is added after it.
+    @State private var dictationBase = ""
+    @ObservedObject private var speaker = CoachSpeaker.shared
     @FocusState private var composerFocused: Bool
     #if os(iOS)
     /// The on-device speech controller. iOS-only: `CoachVoiceInput` lives in the iOS target, and macOS
@@ -56,7 +78,7 @@ struct CoachView: View {
     /// The coach's avatar diameter beside its bubbles and in the typing indicator (#R-bigger-avatar) — one
     /// named constant instead of a magic number repeated at every call site, since the gutter spacer
     /// (`assistantGutter`) and the evidence/actionRow indent below a reply both have to match it exactly.
-    private static let assistantAvatarSize: CGFloat = 36
+    private static let assistantAvatarSize: CGFloat = 40
     /// The coach's avatar diameter in the chat header. Conversation-scale, beside the title: the previous
     /// 64pt centred portrait cost roughly 90pt of transcript before the first message could show.
     private static let headerAvatarSize: CGFloat = 34
@@ -182,6 +204,16 @@ struct CoachView: View {
             }
         }
         .background(chatBackground)
+        .onAppear { if draft.isEmpty, !storedDraft.isEmpty { draft = storedDraft } }
+        .sheet(item: $passageSource) { message in
+            CoachPassagePicker(text: HelpCatalog.split(message.text).text) { passage in
+                quotedPassage = passage
+                composerFocused = true
+            }
+            #if os(iOS)
+            .presentationDetents([.medium, .large])
+            #endif
+        }
         // Docked composer: pinned to the bottom, rising above the keyboard on iOS. Only once connected.
         .safeAreaInset(edge: .bottom) {
             if coach.isConfigured {
@@ -323,7 +355,10 @@ struct CoachView: View {
         #if os(iOS)
         // Leaving the chat ends a recording; the microphone must not stay open behind another screen.
         .onDisappear {
-            if voiceInput.isRecording { voiceInput.stopTranscribing { _ in } }
+            if voiceInput.isRecording {
+                // A voice message half recorded is thrown away rather than sent from another screen.
+                if voiceInput.mode == .voiceMessage { voiceInput.cancel() } else { voiceInput.stopTranscribing { _ in } }
+            }
         }
         #endif
         // Opened from a metric card (#P11): read the pending card context and give a short, cheap read of
@@ -406,6 +441,61 @@ struct CoachView: View {
         stored.isEmpty || stored == "New chat" ? String(localized: "New chat") : stored
     }
 
+    private var isPrivateChat: Bool { coach.activeConversation?.isPrivate == true }
+
+    /// The small portrait and title show once the large one has scrolled away (or there is no chat).
+    private var headerShowsPortrait: Bool { !coach.isConfigured || !heroVisible }
+
+    /// The status under the large portrait.
+    private var heroStatus: String {
+        if coach.transcribingVoice { return String(localized: "Listening…") }
+        if coach.sending { return String(localized: "Thinking…") }
+        if isPrivateChat { return String(localized: "Private chat: nothing is saved or remembered") }
+        if let topic = coach.activeConversation?.topic {
+            return String(localized: "Your coach · \(String(localized: String.LocalizationValue(topic.label)))")
+        }
+        return String(localized: "Your coach")
+    }
+
+    /// The menu's part about the open chat: its topic and reply length, sharing it, a private chat.
+    @ViewBuilder private var chatMenuSection: some View {
+        Section {
+            Menu {
+                Picker(selection: Binding(get: { coach.activeConversation?.topic },
+                                          set: { coach.setTopic($0) })) {
+                    Text("Any topic").tag(CoachChatTopic?.none)
+                    ForEach(CoachChatTopic.allCases) { topic in
+                        Label(LocalizedStringKey(topic.label), systemImage: topic.symbol).tag(CoachChatTopic?.some(topic))
+                    }
+                } label: { EmptyView() }
+                .pickerStyle(.inline)
+            } label: {
+                Label("Topic of this chat", systemImage: "tag")
+            }
+            Menu {
+                Picker(selection: Binding(get: { coach.activeConversation?.verbosity },
+                                          set: { coach.setChatVerbosity($0) })) {
+                    Text("As in settings").tag(CoachVerbosity?.none)
+                    ForEach(CoachVerbosity.allCases) { value in
+                        Text(LocalizedStringKey(value.label)).tag(CoachVerbosity?.some(value))
+                    }
+                } label: { EmptyView() }
+                .pickerStyle(.inline)
+            } label: {
+                Label("Reply length in this chat", systemImage: "text.alignleft")
+            }
+            if let convo = coach.activeConversation, !convo.messages.isEmpty {
+                ShareLink(item: convo.markdownExport(coachName: identityStore.identity.name)) {
+                    Label("Share this chat", systemImage: "square.and.arrow.up")
+                }
+            }
+            Button { coach.newPrivateConversation() } label: {
+                Label("New private chat", systemImage: "eye.slash")
+            }
+            .disabled(coach.sending)
+        }
+    }
+
     /// One compact glass row instead of a button bar stacked over a 64pt centred avatar. The old header
     /// spent ~90pt of a phone screen before the first message; the coach still has a face here, just at
     /// conversation scale. Five icons plus a title don't fit a 375pt row, so only the two LIVE controls
@@ -425,6 +515,8 @@ struct CoachView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Coach settings")
+            .opacity(headerShowsPortrait ? 1 : 0)
+            .animation(.easeOut(duration: 0.2), value: headerShowsPortrait)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(headerTitle)
@@ -437,6 +529,7 @@ struct CoachView: View {
                 // Under an untitled chat the title already is the coach's name; say what they are instead
                 // of repeating it.
                 Text(coach.sending ? String(localized: "Thinking…")
+                     : isPrivateChat ? String(localized: "Private chat")
                      : headerTitle == identityStore.identity.name ? String(localized: "Your coach")
                      : identityStore.identity.name)
                     .font(StrandFont.footnote)
@@ -481,7 +574,22 @@ struct CoachView: View {
             .disabled(coach.sending || coach.messages.isEmpty)
             .accessibilityLabel("New chat")
 
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    searching.toggle()
+                    if !searching { searchText = "" }
+                }
+            } label: {
+                Image(systemName: "magnifyingglass")
+                    .font(StrandFont.headline)
+                    .foregroundStyle(searching ? StrandPalette.accent : StrandPalette.textSecondary)
+            }
+            .buttonStyle(.plain)
+            .disabled(coach.messages.isEmpty)
+            .accessibilityLabel("Search in this chat")
+
             Menu {
+                chatMenuSection
                 if !goalSetupStore.pending.isEmpty {
                     Button { activeSheet = .goalSetup } label: {
                         Label("Review goal & routines", systemImage: "target")
@@ -536,6 +644,14 @@ struct CoachView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
+                    CoachChatHero(name: identityStore.identity.name, status: heroStatus,
+                                  isPrivate: isPrivateChat, size: coach.messages.isEmpty ? 104 : 88)
+                        .padding(.bottom, coach.messages.isEmpty ? 4 : 18)
+                        .onGeometryChange(for: Bool.self) { proxy in
+                            proxy.frame(in: .named(Self.scrollSpace)).maxY > 24
+                        } action: { visible in
+                            heroVisible = visible
+                        }
                     if coach.messages.isEmpty {
                         emptyState
                     }
@@ -546,6 +662,9 @@ struct CoachView: View {
                         bubble(message, groupStart: isAssistantGroupStart(at: index))
                             .id(message.id)
                             .padding(.top, topGap(at: index))
+                            // While searching, what does not match steps back instead of disappearing,
+                            // so a hit is still read in its place in the conversation.
+                            .opacity(searchMatches.isEmpty || searchMatches.contains(message.id) ? 1 : 0.3)
                             // New turns still arrive from below, but existing transcript rows stay
                             // fully opaque while scrolling. A row-level scrollTransition fades the
                             // ENTIRE row; for a reply taller than the viewport that made most of the
@@ -554,7 +673,7 @@ struct CoachView: View {
                                         ? .opacity
                                         : .move(edge: .bottom).combined(with: .opacity))
                     }
-                    if coach.sending {
+                    if coach.sending || coach.transcribingVoice {
                         typingIndicator.id("typing").padding(.top, Self.groupGap)
                             .transition(.opacity)
                     }
@@ -581,14 +700,21 @@ struct CoachView: View {
                     // invite a tap that discards the rest of it.
                     // A page's own suggestions (the header button, `openedFromPage`) beat the general
                     // starter set even in an empty thread: they are about what the person was looking at.
-                    if !coach.cardSuggestions.isEmpty {
+                    if !CoachChatPrefs.showSuggestions {
+                        EmptyView()
+                    } else if !coach.cardSuggestions.isEmpty {
                         cardSuggestionChips.padding(.top, 4)
                     } else if coach.messages.isEmpty {
-                        suggestionChips.padding(.top, 4)
+                        CoachStartCards(prompts: suggestions, disabled: coach.sending) { send($0) }
+                            .padding(.top, 8)
                     } else if showsFollowUpChips {
                         suggestionChips.padding(.top, Self.groupGap)
                             .transition(.opacity)
                     }
+                    // The end of the chat: while it is on screen there is no "jump to latest" button.
+                    Color.clear.frame(height: 1).id("bottom")
+                        .onAppear { atBottom = true }
+                        .onDisappear { atBottom = false }
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 20)
@@ -604,6 +730,28 @@ struct CoachView: View {
                 .animation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.84),
                            value: coach.messages.count)
             }
+            .coordinateSpace(name: Self.scrollSpace)
+            .overlay(alignment: .bottomTrailing) {
+                if !atBottom && !coach.messages.isEmpty {
+                    Button { scrollToEnd(proxy) } label: {
+                        Image(systemName: "arrow.down")
+                            .font(StrandFont.headline)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                            .frame(width: 40, height: 40)
+                            .liquidGlass(in: Circle())
+                            .overlay(Circle().strokeBorder(StrandPalette.hairline, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.trailing, 18)
+                    .padding(.bottom, 10)
+                    .transition(.scale.combined(with: .opacity))
+                    .accessibilityLabel("Jump to the latest message")
+                }
+            }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: atBottom)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if searching { searchBar(proxy).transition(.move(edge: .top).combined(with: .opacity)) }
+            }
             // A transcript belongs at its bottom edge, and a downward drag should put the keyboard away —
             // both are what every messenger does, and both were missing.
             .liquidBottomAnchored()
@@ -612,6 +760,11 @@ struct CoachView: View {
             .onChangeCompat(of: coach.messages.count) { _ in scrollToEnd(proxy) }
             .onChangeCompat(of: coach.sending) { sending in
                 scrollToEnd(proxy)
+                // Read the finished reply aloud when the wearer asked for that in settings.
+                if !sending, coach.errorText == nil, CoachChatPrefs.autoReadAloud,
+                   let last = coach.messages.last, last.role == .assistant, !last.text.isEmpty {
+                    speaker.speak(last.id, text: HelpCatalog.split(last.text).text)
+                }
                 // Announce completion (not every token) so a VoiceOver user knows a reply landed —
                 // a streamed reply otherwise gives no signal beyond the initial "Coach is thinking".
                 if !sending, coach.errorText == nil {
@@ -632,46 +785,71 @@ struct CoachView: View {
         }
     }
 
-    /// A new chat introduces the coach instead of opening on a bare heading — the big avatar is the one
-    /// place the identity still gets a proper portrait now that the header runs compact.
+    /// What an empty chat offers under the portrait: a question, what the coach can see, topics to start
+    /// from and the way back to earlier chats.
     @ViewBuilder private var emptyState: some View {
-        VStack(spacing: 10) {
-            CoachAvatarView(size: 76)
-                .padding(.bottom, 2)
-            Text(NoopVisualStyle.skin == .forge ? Self.greeting(identityStore.identity.name)
-                                                 : String(localized: "Hi, I'm \(identityStore.identity.name)"))
-                .font(StrandFont.title2)
+        VStack(spacing: 14) {
+            Text(Self.greetingQuestion())
+                .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text(coach.dataConsent
-                 ? "Coach reads a summary of your last two weeks plus 30-day averages and recent workouts, then answers in plain language. Try a suggestion below."
+                .multilineTextAlignment(.center)
+            Text(isPrivateChat
+                 ? "This chat is not saved and the coach remembers nothing from it. It ends when you leave it."
+                 : coach.dataConsent
+                 ? "Ask about your sleep, training or recovery. Answers use your own numbers."
                  : "Data access is off, so answers stay generic. Turn it on in Settings → Privacy & data to get answers based on your real numbers.")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
+            topicChips
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 24)
-        .padding(.bottom, 10)
-        .accessibilityElement(children: .combine)
+        .padding(.bottom, 6)
         // The redesign shows the way back to earlier chats on the start screen, not only in the menu.
-        if NoopVisualStyle.skin == .forge {
+        if NoopVisualStyle.skin == .forge && !isPrivateChat {
             Button { activeSheet = .history } label: {
                 Label("Earlier conversations", systemImage: "clock.arrow.circlepath")
                     .font(StrandFont.subhead.weight(.semibold))
             }
             .buttonStyle(.bordered)
             .frame(maxWidth: .infinity)
+            .padding(.bottom, 6)
         }
     }
 
-    /// The redesign's greeting by time of day, with the coach's own name.
-    static func greeting(_ name: String) -> String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        if hour < 11 { return String(localized: "Good morning, I'm \(name)") }
-        if hour < 18 { return String(localized: "Good afternoon, I'm \(name)") }
-        return String(localized: "Good evening, I'm \(name)")
+    /// Give a new chat a topic before the first question; tapping the chosen one again clears it.
+    private var topicChips: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(CoachChatTopic.allCases) { topic in
+                    let chosen = coach.activeConversation?.topic == topic
+                    Button { coach.setTopic(chosen ? nil : topic) } label: {
+                        Label(LocalizedStringKey(topic.label), systemImage: topic.symbol)
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(chosen ? StrandPalette.goldDeepText : StrandPalette.textSecondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(chosen ? AnyShapeStyle(StrandPalette.accent)
+                                               : AnyShapeStyle(StrandPalette.surfaceInset),
+                                        in: Capsule(style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    /// The question under the portrait of an empty chat, by time of day.
+    static func greetingQuestion(now: Date = Date()) -> String {
+        let hour = Calendar.current.component(.hour, from: now)
+        if hour < 11 { return String(localized: "Good morning. What would you like to know?") }
+        if hour < 18 { return String(localized: "Good afternoon. What would you like to know?") }
+        return String(localized: "Good evening. What would you like to know?")
     }
 
     // MARK: - Not connected (no key yet)
@@ -762,37 +940,55 @@ struct CoachView: View {
                 // 32 rather than 48: the question no longer has to leave room for a bubble opposite it,
                 // and a long question crushed into half the width reads as an afterthought to the answer.
                 Spacer(minLength: 32)
-                Text(message.text)
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.surfaceBase)
-                    .textSelection(.enabled)
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    // A tail-side corner pulled tight (and a soft gradient instead of a flat fill) is what
-                    // makes a rectangle read as a spoken turn rather than as a table cell.
-                    .background(
-                        LinearGradient(colors: [StrandPalette.accent,
-                                                StrandPalette.accent.opacity(0.86)],
-                                       startPoint: .top, endPoint: .bottom),
-                        in: CoachBubbleShape(side: .user)
-                    )
-                    .frame(maxWidth: 620, alignment: .trailing)
-                    .contextMenu {
-                        copyButton(message.text)
-                        shareButton(message.text)
-                        // Only the LAST question can be reclaimed: editing one from the middle would
-                        // silently discard every exchange after it, which is a bigger thing than the
-                        // menu item implies.
-                        if isLastUserTurn(message) {
-                            Button {
-                                if let question = coach.reclaimLastQuestion() { draft = question }
-                            } label: {
-                                Label("Edit and ask again", systemImage: "pencil")
-                            }
-                            .disabled(coach.sending)
+                VStack(alignment: .trailing, spacing: 6) {
+                    if let photo = message.photoFile {
+                        CoachPhotoThumb(file: photo)
+                    }
+                    Group {
+                        if let voice = message.voiceFile {
+                            CoachVoiceBubble(message: message, file: voice)
+                        } else {
+                            Text(Self.shownQuestion(message.text))
+                                .font(StrandFont.body)
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .textSelection(.enabled)
+                                .multilineTextAlignment(.leading)
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    // A calm tint rather than a slab of accent: the question is half of the turn, not the
+                    // loudest thing on the screen. The tail-side corner still says who spoke.
+                    .background(StrandPalette.accent.opacity(0.14), in: CoachBubbleShape(side: .user))
+                    .overlay(CoachBubbleShape(side: .user).stroke(StrandPalette.accent.opacity(0.18), lineWidth: 1))
+                    if let quote = Self.quotedPassage(in: message.text) {
+                        Label(quote, systemImage: "text.quote")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .lineLimit(2)
+                    }
+                }
+                .frame(maxWidth: 620, alignment: .trailing)
+                .contextMenu {
+                    copyButton(Self.shownQuestion(message.text))
+                    shareButton(Self.shownQuestion(message.text))
+                    // The last question is taken back in place; an older one opens a new chat from that
+                    // point, so nothing said after it is lost.
+                    Button {
+                        if let question = coach.editQuestion(message.id) {
+                            draft = Self.shownQuestion(question)
+                            quotedPassage = Self.quotedPassage(in: question)
+                            composerFocused = true
+                        }
+                    } label: {
+                        if isLastUserTurn(message) {
+                            Label("Edit and ask again", systemImage: "pencil")
+                        } else {
+                            Label("Edit in a new chat from here", systemImage: "arrow.triangle.branch")
+                        }
+                    }
+                    .disabled(coach.sending)
+                }
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("You said: \(message.text)")
@@ -820,8 +1016,17 @@ struct CoachView: View {
                 // The coach's "Show me" marker (`HelpCatalog`) never shows as text; it becomes a button below.
                 let shown = HelpCatalog.split(message.text)
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: 10) {
                         assistantGutter(groupStart: groupStart)
+                        VStack(alignment: .leading, spacing: 2) {
+                        // The coach's name opens a run of replies, beside the portrait, the way a
+                        // conversation with a person reads.
+                        if groupStart {
+                            Text(identityStore.identity.name)
+                                .font(StrandFont.footnote.weight(.semibold))
+                                .foregroundStyle(StrandPalette.textSecondary)
+                                .padding(.top, 2)
+                        }
                         Group {
                             // While the reply is still arriving it renders as plain `Text` so the
                             // word-by-word settle can run (a TextRenderer can't attach to MarkdownUI).
@@ -853,6 +1058,9 @@ struct CoachView: View {
                             .contextMenu {
                                 copyButton(shown.text)
                                 shareButton(shown.text)
+                                Button { passageSource = message } label: {
+                                    Label("Ask about a passage", systemImage: "text.quote")
+                                }
                                 if isLastAssistant(message) {
                                     Button { coach.regenerate() } label: {
                                         Label("Regenerate", systemImage: "arrow.clockwise")
@@ -867,6 +1075,7 @@ struct CoachView: View {
                                     }
                                 }
                             }
+                        }
                         Spacer(minLength: 0)
                     }
                     .accessibilityElement(children: .combine)
@@ -879,7 +1088,7 @@ struct CoachView: View {
                                 .font(StrandFont.footnote.weight(.semibold))
                         }
                         .buttonStyle(.bordered)
-                        .padding(.leading, Self.assistantAvatarSize + 8)
+                        .padding(.leading, Self.assistantAvatarSize + 10)
                         .accessibilityHint(Text(topic.title))
                     }
                     #endif
@@ -889,7 +1098,7 @@ struct CoachView: View {
                     // user can't remember asking. Above the bubble, because it frames what follows.
                     if message.origin.isCoachInitiated {
                         coachInitiatedLabel(message.origin)
-                            .padding(.leading, Self.assistantAvatarSize + 8)
+                            .padding(.leading, Self.assistantAvatarSize + 10)
                     }
 
                     // The evidence chain and action controls sit UNDER the bubble, so they carry the same
@@ -899,37 +1108,23 @@ struct CoachView: View {
                         evidenceChain(for: message)
                         memoryReceipt(for: message)
 
-                        // Visible, not just a long-press away — the context menu above still works too.
+                        // The reply's icon row, under every finished reply: copy, read aloud, rate, ask
+                        // about a passage, share, and on the last one the ways to try again.
+                        if !isStreaming(message) {
+                            CoachReplyActions(
+                                message: message, text: shown.text, isLast: isLastAssistant(message),
+                                sending: coach.sending, hasDeepModel: coach.hasDeepAnalysisModel,
+                                onRate: { coach.rate(message.id, $0) },
+                                onRegenerate: { coach.regenerate() },
+                                onDeeper: { coach.regenerateDeeply() },
+                                onVersion: { coach.showVersion($0, of: message.id) },
+                                onQuote: { passageSource = message })
+                        }
                         if isLastAssistant(message) {
-                            Button { coach.regenerate() } label: {
-                                Label("Regenerate", systemImage: "arrow.clockwise")
-                                    .font(StrandFont.caption)
-                                    .foregroundStyle(StrandPalette.textTertiary)
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(coach.sending)
-                            .accessibilityLabel("Regenerate this reply")
-
-                            // Offered only once a heavier model is configured, and only on an answer the
-                            // user has already read: the extra cost is spent when the quick answer turned
-                            // out too thin, never by default and never invisibly. Named for what it does,
-                            // not for the machinery — "reasoning" and "thinking" mean nothing to someone
-                            // who just wants a better answer about their sleep.
-                            if coach.hasDeepAnalysisModel {
-                                Button { coach.regenerateDeeply() } label: {
-                                    Label("Look at this more closely", systemImage: "text.magnifyingglass")
-                                        .font(StrandFont.caption)
-                                        .foregroundStyle(StrandPalette.textTertiary)
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(coach.sending)
-                                .accessibilityLabel("Answer again using the deeper analysis model")
-                            }
-
                             actionRow
                         }
                     }
-                    .padding(.leading, Self.assistantAvatarSize + 8)
+                    .padding(.leading, Self.assistantAvatarSize + 10)
                 }
             }
         }
@@ -1288,33 +1483,12 @@ struct CoachView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// An empty coach bubble carrying three pulsing dots, rather than a system spinner with a label: the
-    /// point is "a message is being written", and a `ProgressView` says "the app is busy". The dots animate
-    /// through `.symbolEffect` where available (iOS 17 / macOS 14) and sit still otherwise — and always sit
-    /// still under Reduce Motion.
+    /// What the coach is doing while a reply is on its way, in words beside its portrait: the data it is
+    /// reading right now, or that it is writing. Dots in a bubble said only "busy"; the line says what for.
     private var typingIndicator: some View {
-        HStack(alignment: .top, spacing: 8) {
-            CoachAvatarView(size: Self.assistantAvatarSize)
-            typingDots
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: CoachRadius.card)
-                .clipShape(CoachBubbleShape(side: .coach))
-            Spacer(minLength: 0)
-        }
-        .accessibilityLabel("Coach is thinking")
-    }
-
-    @ViewBuilder
-    private var typingDots: some View {
-        let dots = Image(systemName: "ellipsis")
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(StrandPalette.accent)
-        if #available(iOS 17.0, macOS 14.0, *), !reduceMotion {
-            dots.symbolEffect(.variableColor.iterative.dimInactiveLayers)
-        } else {
-            dots
-        }
+        CoachThinkingLine(name: identityStore.identity.name, tool: coach.activeTool,
+                          transcribing: coach.transcribingVoice, avatarSize: Self.assistantAvatarSize)
+            .accessibilityLabel("Coach is thinking")
     }
 
     /// Retry, optionally gated behind the provider's own `Retry-After`. When a 429 says "wait 30
@@ -1448,26 +1622,29 @@ struct CoachView: View {
 
     // MARK: - Composer (docked)
 
-    /// The composer's leading slot — attachments, a camera, whatever comes later.
-    ///
-    /// EMPTY, and deliberately not a disabled button: a dead control that does nothing when tapped is
-    /// worse than no control, and "coming soon" affordances train people to stop trying things.
-    ///
-    /// What this DOES buy is that the row is already a three-part layout (leading accessory, field,
-    /// send) with its alignment and spacing settled, so adding one later is a body change rather than a
-    /// composer redesign. `EmptyView` occupies no space, so nothing about the current look depends on
-    /// this being here.
+    /// The plus in the composer: a photo from the library or the camera, offered only where the chosen
+    /// provider reads pictures. Nowhere else, since a control that silently drops the photo is worse
+    /// than none.
     @ViewBuilder
     private var composerLeadingAccessory: some View {
-        #if os(iOS)
-        // On-device voice input. Shown only where the Speech framework can transcribe WITHOUT a server
-        // (`CoachVoiceInput` refuses a server fallback by construction), so a locale that would need one
-        // gets no button rather than a button that quietly ships audio off the phone. Only the resulting
-        // TEXT reaches the provider, through the same composer a typed question uses.
-        if CoachVoiceInput.isSupported { micButton }
-        #else
-        EmptyView()
-        #endif
+        if coach.acceptsChatPhotos {
+            Menu {
+                Button { showPhotoLibrary = true } label: { Label("Photo library", systemImage: "photo.on.rectangle") }
+                #if os(iOS)
+                Button { showCamera = true } label: { Label("Take a photo", systemImage: "camera") }
+                #endif
+            } label: {
+                Image(systemName: "plus")
+                    .font(StrandFont.headline)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .frame(width: 34, height: 34)
+                    .background(StrandPalette.surfaceInset, in: Circle())
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .disabled(coach.sending)
+            .accessibilityLabel("Add a photo")
+        }
     }
 
     /// Why voice input could not start (permission, locale, microphone). The mic button cannot explain
@@ -1488,118 +1665,270 @@ struct CoachView: View {
     }
 
     #if os(iOS)
-    /// Push-to-talk into the draft: the live transcript replaces what is in the field as it streams, and
-    /// the final one is left there to edit or send. It never sends by itself — a misheard question that
-    /// went straight to the provider would cost a paid round to discover.
+    /// Whether the microphone records a voice message for the provider rather than dictating.
+    private var micSendsVoiceMessages: Bool {
+        coach.voiceMessagesUseProvider && CoachVoiceInput.canRecord && pendingPhoto == nil
+    }
+
+    /// The microphone exists for a voice message (the provider transcribes, the wearer allows it) or for
+    /// on-device dictation; for neither it is not drawn.
+    private var showsMic: Bool {
+        micSendsVoiceMessages ? draft.isEmpty : CoachVoiceInput.isSupported
+    }
+
+    /// A voice message starts recording; dictation adds what is heard after what is already typed. Neither
+    /// ever sends by itself: a voice message is sent from the recording strip.
     private var micButton: some View {
         Button {
-            if voiceInput.isRecording {
-                voiceInput.stopTranscribing { final in
-                    if !final.isEmpty { draft = final }
-                    composerFocused = true
-                }
-            } else if voiceInput.canUseVoice {
-                voiceInput.startTranscribing { partial in draft = partial }
-            } else {
-                // First tap asks; a denial leaves `statusMessage` to explain, rather than a button that
-                // does nothing twice.
-                voiceInput.requestAuthorization { state in
-                    if state == .authorized {
-                        voiceInput.startTranscribing { partial in draft = partial }
+            if micSendsVoiceMessages {
+                voiceInput.requestMicrophone { granted in
+                    if granted {
+                        if CoachVoiceInput.isSupported, voiceInput.authorization == .notDetermined {
+                            // The device transcript is the fallback; ask once, record either way.
+                            voiceInput.requestAuthorization { _ in voiceInput.startVoiceMessage() }
+                        } else {
+                            voiceInput.startVoiceMessage()
+                        }
+                    } else {
+                        voiceInput.statusMessage = String(localized: "Voice input unavailable. Check microphone permission in Settings.")
                     }
+                }
+            } else if voiceInput.isRecording {
+                voiceInput.stopTranscribing { _ in composerFocused = true }
+            } else {
+                dictationBase = draft
+                let begin = { voiceInput.startTranscribing { heard in draft = CoachVoiceInput.joined(dictationBase, heard) } }
+                if voiceInput.canUseVoice {
+                    begin()
+                } else {
+                    voiceInput.requestAuthorization { state in if state == .authorized { begin() } }
                 }
             }
         } label: {
             Image(systemName: voiceInput.isRecording ? "waveform.circle.fill" : "mic.fill")
-                .font(.system(size: voiceInput.isRecording ? 26 : 20, weight: .semibold))
+                .font(.system(size: voiceInput.isRecording ? 26 : 19, weight: .semibold))
                 .foregroundStyle(voiceInput.isRecording ? StrandPalette.chargeColor : StrandPalette.textSecondary)
-                .frame(width: 30, height: 30)
+                .frame(width: 34, height: 34)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        // Stopping is always possible; only starting a new recording waits for the reply.
-        .disabled(coach.sending && !voiceInput.isRecording)
-        .accessibilityLabel(voiceInput.isRecording ? Text("Stop recording") : Text("Ask by voice"))
-        .accessibilityHint(Text("Transcribes on device. Audio never leaves your iPhone."))
+        .disabled(coach.transcribingVoice)
+        .accessibilityLabel(voiceInput.isRecording ? Text("Stop recording")
+                            : micSendsVoiceMessages ? Text("Record a voice message") : Text("Ask by voice"))
+        .accessibilityHint(micSendsVoiceMessages
+                           ? Text("The recording goes to your provider, which writes down what you said.")
+                           : Text("Transcribes on device. Audio never leaves your iPhone."))
+    }
+
+    private func sendVoiceMessage() {
+        voiceInput.stopVoiceMessage { heard, wav in
+            guard let wav else { return }
+            StrandHaptic.light.play()
+            Task { await coach.sendVoiceMessage(wav: wav, deviceTranscript: heard) }
+        }
     }
     #endif
 
-    private var composer: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            composerLeadingAccessory
-            TextField(coach.dataConsent ? "Ask Coach about your data…" : "Ask Coach…", text: $draft, axis: .vertical)
-                .textFieldStyle(.plain)
-                .font(StrandFont.body)
-                .foregroundStyle(StrandPalette.textPrimary)
-                // Grows with the text size rather than staying at a flat five lines: at
-                // `.accessibility1` and above a line holds only a few words, so five of them is a
-                // keyhole. The upper bound still exists — an unbounded field would push the send button
-                // off-screen.
-                // Eight lines before it starts scrolling internally, not five. A question worth
-                // typing is often a paragraph, and a field that starts scrolling mid-thought hides the
-                // beginning of what you were writing.
-                .lineLimit(1...(dynamicTypeSize >= .accessibility1 ? 14 : 8))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous)
-                    .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
-                // Tap-to-focus must cover the whole visible bar, not just the TextField's own tight
-                // glyph-rendering rect (#R1) — without an explicit shape here, the hit area follows the
-                // pre-padding geometry, so most of what reads as "the input bar" doesn't focus it and a
-                // tap can silently miss (worst near the trailing/vertical edges of the padded field).
-                .contentShape(RoundedRectangle(cornerRadius: CoachRadius.field, style: .continuous))
-                .focused($composerFocused)
-                .onSubmit { send(draft) }
-                // Apple Intelligence rewriting of a question before it is sent (iOS 18+); inert elsewhere.
-                .liquidWritingTools()
-                .accessibilityLabel("Question")
-
-            sendOrStopButton
+    /// What sits above the field: questions waiting their turn, the passage being asked about, a photo.
+    @ViewBuilder
+    private var composerChips: some View {
+        ForEach(Array(coach.queuedQuestions.enumerated()), id: \.offset) { index, question in
+            CoachComposerChip(text: question, onClear: { coach.removeQueued(at: index) }) {
+                Image(systemName: "clock").foregroundStyle(StrandPalette.textTertiary)
+                    .accessibilityLabel(Text("Waiting to be sent"))
+            }
         }
-        .padding(12)
-        // A floating glass capsule instead of a bordered box: on iOS 26 this is real Liquid Glass, below
-        // it the same `.ultraThinMaterial` the composer always had.
-        .liquidGlass(in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
-            .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: composerFocused)
-        .frame(maxWidth: Self.transcriptWidth)
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.horizontal, 18)
-        // Breathing room above the safe area. Nothing is added for the tab bar any more: the iOS shell
-        // uses the PLATFORM bar, which is part of the safe area, so a bottom-docked composer is lifted
-        // clear of it by the system. The old `+ composerFloatingBarClearance` compensated for a custom
-        // bar drawn ON TOP of pushed content — keeping it now would double the gap.
-        .padding(.bottom, 8)
+        if let quote = quotedPassage {
+            CoachComposerChip(text: quote, onClear: { quotedPassage = nil }) {
+                Image(systemName: "text.quote").foregroundStyle(StrandPalette.accent)
+                    .accessibilityHidden(true)
+            }
+        }
+        if let photo = pendingPhoto {
+            CoachComposerChip(text: String(localized: "Photo attached"), onClear: { pendingPhoto = nil }) {
+                #if canImport(UIKit)
+                if let image = UIImage(data: photo) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .frame(width: 36, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                #endif
+            }
+        }
     }
 
-    /// While a reply streams, the send affordance becomes a Stop button; otherwise it sends the draft.
+    private var composer: some View {
+        VStack(spacing: 6) {
+            composerChips
+            HStack(alignment: .bottom, spacing: 6) {
+                #if os(iOS)
+                if voiceInput.isRecording && voiceInput.mode == .voiceMessage {
+                    CoachRecordingStrip(voice: voiceInput,
+                                        onCancel: { voiceInput.cancel() },
+                                        onSend: { sendVoiceMessage() })
+                } else {
+                    composerField
+                }
+                #else
+                composerField
+                #endif
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 6)
+            // One floating pill: the field, the plus, the microphone and Send share it, instead of a field
+            // with its own frame inside a second frame.
+            .liquidGlass(in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(composerFocused ? StrandPalette.focusRing : StrandPalette.hairline, lineWidth: 1))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: composerFocused)
+        }
+        .frame(maxWidth: Self.transcriptWidth)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.horizontal, 14)
+        // Breathing room above the safe area. Nothing is added for the tab bar any more: the iOS shell
+        // uses the PLATFORM bar, which is part of the safe area, so a bottom-docked composer is lifted
+        // clear of it by the system.
+        .padding(.bottom, 8)
+        .photosPicker(isPresented: $showPhotoLibrary, selection: $photoItem, matching: .images)
+        .onChangeCompat(of: photoItem) { item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    #if canImport(UIKit)
+                    pendingPhoto = UIImage(data: data)?.coachJPEG() ?? data
+                    #else
+                    pendingPhoto = data
+                    #endif
+                }
+                photoItem = nil
+            }
+        }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $showCamera) {
+            CoachCameraPicker { image in
+                showCamera = false
+                if let image { pendingPhoto = image.coachJPEG() }
+            }
+            .ignoresSafeArea()
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var composerField: some View {
+        composerLeadingAccessory
+        TextField(isPrivateChat ? "Ask privately…"
+                  : coach.dataConsent ? "Ask Coach about your data…" : "Ask Coach…",
+                  text: $draft, axis: .vertical)
+            .textFieldStyle(.plain)
+            .font(StrandFont.body)
+            .foregroundStyle(StrandPalette.textPrimary)
+            // Grows with the text size rather than staying at a flat five lines; eight lines before it
+            // scrolls internally, fourteen at the largest text sizes.
+            .lineLimit(1...(dynamicTypeSize >= .accessibility1 ? 14 : 8))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .frame(minHeight: 34)
+            // Tap-to-focus covers the whole visible field, not just its glyph rect (#R1).
+            .contentShape(Rectangle())
+            .focused($composerFocused)
+            .onSubmit { send(draft) }
+            // Apple Intelligence rewriting of a question before it is sent (iOS 18+); inert elsewhere.
+            .liquidWritingTools()
+            .accessibilityLabel("Question")
+            .onChangeCompat(of: draft) { storedDraft = $0 }
+        #if os(iOS)
+        if showsMic { micButton }
+        #endif
+        sendOrStopButton
+    }
+
+    /// Send, Stop or Queue: with an empty field during a reply it stops the reply; with a question typed
+    /// during a reply it queues that question for after; otherwise it sends.
     private var sendOrStopButton: some View {
-        Button {
-            if coach.sending { coach.stop() } else { send(draft) }
+        let stops = coach.sending && Self.isBlank(draft) && pendingPhoto == nil
+        return Button {
+            if stops { coach.stop() } else { send(draft) }
         } label: {
-            sendGlyph
+            sendGlyph(stops: stops)
                 .font(StrandFont.headline)
-                .frame(width: 40, height: 40)
+                .frame(width: 36, height: 36)
                 .foregroundStyle(StrandPalette.goldDeepText)
                 .background(StrandPalette.accent, in: Circle())
         }
         .buttonStyle(.plain)
-        .disabled(!coach.sending && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        .accessibilityLabel(coach.sending ? "Stop" : "Send")
+        .disabled(!stops && Self.isBlank(draft) && pendingPhoto == nil)
+        .opacity(!stops && Self.isBlank(draft) && pendingPhoto == nil ? 0.45 : 1)
+        .accessibilityLabel(stops ? "Stop" : coach.sending ? "Send after this reply" : "Send")
     }
 
     /// Send ↔ Stop as a MORPH rather than a hard swap: the symbol-replace transition (iOS 17 / macOS 14)
     /// keeps the button feeling like one control that changed its mind, which is what it is.
     @ViewBuilder
-    private var sendGlyph: some View {
-        let glyph = Image(systemName: coach.sending ? "stop.fill" : "arrow.up")
+    private func sendGlyph(stops: Bool) -> some View {
+        let glyph = Image(systemName: stops ? "stop.fill" : "arrow.up")
         if #available(iOS 17.0, macOS 14.0, *), !reduceMotion {
             glyph.contentTransition(.symbolEffect(.replace))
         } else {
             glyph
         }
+    }
+
+    // MARK: - Search in the chat
+
+    private var searchMatches: [UUID] {
+        let needle = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard searching, !needle.isEmpty else { return [] }
+        return coach.messages.filter {
+            $0.text.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }.map(\.id)
+    }
+
+    private func searchBar(_ proxy: ScrollViewProxy) -> some View {
+        let matches = searchMatches
+        return HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(StrandPalette.textTertiary)
+                .accessibilityHidden(true)
+            TextField("Search in this chat", text: $searchText)
+                .textFieldStyle(.plain)
+                .font(StrandFont.subhead)
+                .submitLabel(.search)
+                .onSubmit { jumpToMatch(1, matches: matches, proxy: proxy) }
+            if !searchText.isEmpty {
+                Text(matches.isEmpty ? String(localized: "No match")
+                     : String(localized: "\(min(searchIndex, matches.count - 1) + 1) of \(matches.count)"))
+                    .font(StrandFont.captionNumber)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .monospacedDigit()
+                Button { jumpToMatch(-1, matches: matches, proxy: proxy) } label: { Image(systemName: "chevron.up") }
+                    .disabled(matches.isEmpty)
+                    .accessibilityLabel("Previous match")
+                Button { jumpToMatch(1, matches: matches, proxy: proxy) } label: { Image(systemName: "chevron.down") }
+                    .disabled(matches.isEmpty)
+                    .accessibilityLabel("Next match")
+            }
+            Button("Done") {
+                withAnimation(.easeOut(duration: 0.2)) { searching = false; searchText = "" }
+            }
+            .font(StrandFont.subhead.weight(.semibold))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(StrandPalette.textSecondary)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .liquidGlass(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.horizontal, 12)
+        .padding(.bottom, 6)
+        .onChangeCompat(of: searchText) { _ in
+            searchIndex = 0
+            if let first = searchMatches.first { withAnimation { proxy.scrollTo(first, anchor: .center) } }
+        }
+    }
+
+    private func jumpToMatch(_ step: Int, matches: [UUID], proxy: ScrollViewProxy) {
+        guard !matches.isEmpty else { return }
+        searchIndex = (searchIndex + step + matches.count) % matches.count
+        withAnimation { proxy.scrollTo(matches[searchIndex], anchor: .center) }
     }
 
     // MARK: - Helpers
@@ -1639,17 +1968,53 @@ struct CoachView: View {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         // The engine refuses a send while the Coach is switched off; keep the draft rather than
         // clearing it for a question that will never be sent.
-        guard !trimmed.isEmpty, !coach.sending, CoachBriefScheduler.coachMasterEnabled else { return }
+        guard CoachBriefScheduler.coachMasterEnabled, !trimmed.isEmpty || pendingPhoto != nil else { return }
         #if os(iOS)
         // A recording still running would keep writing into the field after it was cleared.
         if voiceInput.isRecording { voiceInput.stopTranscribing { _ in } }
         #endif
+        let question = quotedPassage.map { CoachPassagePicker.quoted($0, question: trimmed) } ?? trimmed
+        if let photo = pendingPhoto {
+            guard !coach.sending else { return }
+            pendingPhoto = nil
+            Task { await coach.sendChatPhoto(photo, question: question) }
+        } else if coach.sending {
+            // Typed while the coach is still answering: it waits its turn instead of cutting the reply off.
+            coach.enqueue(question)
+        } else {
+            coach.startSend(question)
+        }
         draft = ""
+        storedDraft = ""
+        quotedPassage = nil
         composerFocused = false
         // The house haptic vocabulary, not SwiftUI's `.sensoryFeedback` — that one is macOS 14+ and this
         // screen ships to macOS 13, where `StrandHaptic` is simply a no-op.
         StrandHaptic.light.play()
-        coach.startSend(trimmed)
+    }
+
+    nonisolated static func isBlank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The coordinate space the transcript's scroll view names, for the portrait's visibility.
+    static let scrollSpace = "coachScroll"
+
+    /// A question as shown: a quoted passage in front of it (lines starting with "> ") is drawn as its
+    /// own line under the bubble rather than as Markdown symbols in it.
+    nonisolated static func shownQuestion(_ text: String) -> String {
+        guard quotedPassage(in: text) != nil else { return text }
+        return text.components(separatedBy: "\n")
+            .drop { $0.hasPrefix("> ") || $0.isEmpty }
+            .joined(separator: "\n")
+    }
+
+    /// The passage a question quotes, or nil.
+    nonisolated static func quotedPassage(in text: String) -> String? {
+        let lines = text.components(separatedBy: "\n")
+        let quoted = lines.prefix { $0.hasPrefix("> ") }.map { String($0.dropFirst(2)) }
+        guard !quoted.isEmpty, lines.count > quoted.count else { return nil }
+        return quoted.joined(separator: " ")
     }
 
     private func scrollToEnd(_ proxy: ScrollViewProxy) {
@@ -1660,8 +2025,9 @@ struct CoachView: View {
                 proxy.scrollTo("typing", anchor: .bottom)
             } else if let error = coach.errorText, !error.isEmpty {
                 proxy.scrollTo("error", anchor: .bottom)
-            } else if let last = coach.messages.last {
-                proxy.scrollTo(last.id, anchor: .bottom)
+            } else if !coach.messages.isEmpty {
+                // The true end, below the follow-up chips, so nothing is left under the composer.
+                proxy.scrollTo("bottom", anchor: .bottom)
             }
         }
     }

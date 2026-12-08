@@ -421,6 +421,8 @@ final class AICoachEngine: ObservableObject {
     @Published var queuedQuestions: [String] = []
     /// True while a voice message is being turned into text, before it is sent.
     @Published var transcribingVoice = false
+    /// The tool the coach is using right now, for the chat's status line. Nil between tools.
+    @Published var activeTool: CoachTool?
     /// The earlier versions of the reply being regenerated, attached to the new one when it lands.
     var pendingVersions: [String] = []
     @Published var errorText: String?
@@ -1364,6 +1366,7 @@ final class AICoachEngine: ObservableObject {
         sendTask = Task { [weak self] in
             await self?.send(text, turn: turn, voice: voice)
             if self?.isLiveTurn(turn) == true {
+                self?.activeTool = nil
                 self?.attachPendingVersions()
                 self?.sendNextQueuedQuestion()
             }
@@ -1401,6 +1404,7 @@ final class AICoachEngine: ObservableObject {
     /// Stop an in-flight reply. Whatever streamed so far stays in the transcript; no error is shown.
     func stop() {
         queuedQuestions = []
+        activeTool = nil
         sendTask?.cancel()
         sendTask = nil
         sending = false

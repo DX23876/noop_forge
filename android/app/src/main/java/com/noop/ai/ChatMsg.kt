@@ -29,6 +29,14 @@ data class ChatMsg(
     /** "Show me": the place the reply's help marker names (`HelpTarget` key) and the button's label. */
     val showMeTarget: String? = null,
     val showMeLabel: String = "",
+    /** Thumbs (1 or -1), the shown version of a regenerated reply and how many there are. */
+    val rating: Int? = null,
+    val versionIndex: Int? = null,
+    val versionCount: Int = 0,
+    /** A photo or voice message kept on the device, as absolute paths. */
+    val photoPath: String? = null,
+    val voicePath: String? = null,
+    val voiceOnDevice: Boolean = false,
 ) {
     data class Saved(val id: String, val line: String, val text: String, val confirmed: Boolean)
     data class Chart(val title: String, val kind: String, val points: List<Pair<Double, Double>>, val lo: Double, val hi: Double)

@@ -20,6 +20,8 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeMetrics
@@ -49,7 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Which part of the coach settings a [CoachSettingsScreen] draws: the iOS hub of five pages, or all of it at once. */
-enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy }
+/** The coach settings pages (COACH_CHAT_PLAN.md part C): Coaching is the Personality page. */
+enum class CoachSettingsSection { All, Hub, Connection, Coaching, Privacy, Chat, Contact }
 
 /**
  * Coach settings, split out of [CoachScreen] so the coach tab is the conversation and nothing else
@@ -100,7 +103,7 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
             CoachSettingsSection.Coaching -> R.string.fsp6_coach_coaching
             CoachSettingsSection.Privacy -> R.string.fsp6_coach_privacy
             else -> R.string.coach_settings
-        }),
+        }).let { fallback -> coachSectionTitle(section) ?: fallback },
         subtitle = if (section == CoachSettingsSection.All) stringResource(R.string.coach_settings_subtitle) else null,
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
@@ -115,8 +118,10 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                 // "Enable AI Coach" switch (the bottom-bar coach button) sits above them.
                 CoachSettingsSection.Hub -> {
                     CoachFeatureCard(vm = vm)
-                    // The five pages as one grouped card of Settings rows (icon tile, title, subtitle, chevron).
+                    // The six pages of the iOS hub as one grouped card of Settings rows (icon tile, title, subtitle,
+                    // chevron). Goal & Journey and the Today entry live elsewhere now, as on iOS.
                     val open = onOpenSection
+                    val words = rememberCoachPageWords()
                     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
                         var first = true
                         @Composable fun hubRow(icon: ImageVector, tint: Color, title: String, subtitle: String, onOpen: () -> Unit) {
@@ -124,45 +129,54 @@ fun CoachSettingsScreen(vm: CoachViewModel, onOpenIdentity: (() -> Unit)? = null
                             first = false
                             HubRow(icon, tint, title, subtitle, onOpen)
                         }
-                        if (open != null) hubRow(Icons.Rounded.Link, ForgeTokens.Color.systemBlue.resolve(),
-                            stringResource(R.string.fsp6_coach_conn), stringResource(R.string.fsp6_coach_conn_detail)) { open(CoachSettingsSection.Connection) }
-                        if (onOpenGoals != null) hubRow(Icons.Rounded.TrackChanges, ForgeTokens.Color.systemGreen.resolve(),
-                            stringResource(R.string.coach_goals_journey), stringResource(R.string.coach_goals_journey_subtitle), onOpenGoals)
+                        fun w(k: String, fallback: String = "") = words[k] ?: fallback
                         if (open != null) hubRow(Icons.Rounded.Tune, ForgeTokens.Color.systemOrange.resolve(),
-                            stringResource(R.string.fsp6_coach_coaching), stringResource(R.string.fsp6_coach_coaching_detail)) { open(CoachSettingsSection.Coaching) }
+                            w(CW.personality), w(CW.personalityDetail)) { open(CoachSettingsSection.Coaching) }
+                        if (open != null) hubRow(Icons.Rounded.Forum, ForgeTokens.Color.systemTeal.resolve(),
+                            w(CW.chat), w(CW.chatDetail)) { open(CoachSettingsSection.Chat) }
+                        if (open != null) hubRow(Icons.Rounded.NotificationsActive, ForgeTokens.Color.systemRed.resolve(),
+                            w(CW.contact), w(CW.contactDetail)) { open(CoachSettingsSection.Contact) }
                         if (onOpenMemory != null) hubRow(Icons.Rounded.Psychology, ForgeTokens.Color.systemPurple.resolve(),
-                            stringResource(R.string.coach_memory), stringResource(R.string.coach_memory_subtitle), onOpenMemory)
+                            w(CW.memory, stringResource(R.string.coach_memory)), w(CW.memoryDetail)) { onOpenMemory() }
                         if (open != null) hubRow(Icons.Rounded.Lock, ForgeTokens.Color.systemIndigo.resolve(),
-                            stringResource(R.string.fsp6_coach_privacy), stringResource(R.string.fsp6_coach_privacy_detail)) { open(CoachSettingsSection.Privacy) }
+                            w(CW.privacy), w(CW.privacyDetail)) { open(CoachSettingsSection.Privacy) }
+                        if (open != null) hubRow(Icons.Rounded.Link, ForgeTokens.Color.systemBlue.resolve(),
+                            w(CW.connection), w(CW.connectionDetail)) { open(CoachSettingsSection.Connection) }
                     }
                 }
                 CoachSettingsSection.Connection -> {
                     CoachModelCard(vm = vm)
+                    CoachProviderCapabilitiesCardAndroid()
                     CoachBackgroundModelsCard(vm = vm)
+                    CoachDailyLimitCardAndroid()
                     CoachUsageCard(vm = vm)
                     CoachForgetKeyCard(vm = vm)
                 }
                 CoachSettingsSection.Coaching -> {
-                    CoachTodayCard(vm = vm)
                     if (onOpenIdentity != null) CoachIdentityRow(vm, onOpenIdentity)
                     CoachSharedSettingsCards(vm = vm, part = CoachSharedPart.Coaching)
+                    CoachLanguageCardAndroid()
+                    CoachInstructions(vm = vm)
+                }
+                CoachSettingsSection.Chat -> CoachChatSettingsCardsAndroid(vm)
+                CoachSettingsSection.Contact -> {
+                    CoachSharedSettingsCards(vm = vm, part = CoachSharedPart.Contact)
                     MorningSuggestionSwitch()
                     MorningBriefCard(vm = vm)
                     CoachRemindersCard()
                 }
                 CoachSettingsSection.Privacy -> {
-                    CoachConsentCard(vm = vm)
-                    CoachSharedSettingsCards(vm = vm, part = CoachSharedPart.Privacy)
-                    CoachInstructions(vm = vm)
                     if (onOpenInfo != null) {
                         val info by vm.info.collectAsStateWithLifecycle()
                         androidx.compose.runtime.LaunchedEffect(Unit) { vm.loadInfo() }
                         info?.let { CoachNavRow(it.infoTitle, "", onOpenInfo) }
                     }
+                    CoachConsentCard(vm = vm)
+                    CoachSharedSettingsCards(vm = vm, part = CoachSharedPart.Privacy)
+                    CoachVoicePhotoPrivacyCardAndroid()
                 }
                 CoachSettingsSection.All -> {
                     CoachFeatureCard(vm = vm)
-                    CoachTodayCard(vm = vm)
                     CoachModelCard(vm = vm)
                     CoachBackgroundModelsCard(vm = vm)
                     if (onOpenIdentity != null) CoachIdentityRow(vm, onOpenIdentity)

@@ -59,6 +59,16 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Label
+import androidx.compose.material.icons.filled.ShortText
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -90,6 +100,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.noop.ai.AiProvider
 import com.noop.ai.ChatMsg
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import kotlinx.coroutines.launch
 import com.noop.ai.CustomAiAuthHeader
 
 /**
@@ -413,10 +426,57 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     }
 
     val identity by vm.identity.collectAsStateWithLifecycle()
-    // The transcript scrolls under a still header and composer, as on iOS, and follows the newest words.
+    // The transcript scrolls under a still header and composer, as on iOS, and follows the newest words while
+    // the wearer is at the bottom; scrolled up to read, it stays put and a button jumps back (A8).
     val transcript = androidx.compose.foundation.rememberScrollState()
+    val atBottom = transcript.maxValue - transcript.value < 240
+    var followLatest by remember { mutableStateOf(true) }
+    LaunchedEffect(atBottom) { if (atBottom) followLatest = true }
+    LaunchedEffect(transcript.isScrollInProgress) { if (transcript.isScrollInProgress && !atBottom) followLatest = false }
     LaunchedEffect(messages.size, messages.lastOrNull()?.text?.length, sending, transcript.maxValue) {
-        transcript.animateScrollTo(transcript.maxValue)
+        if (followLatest) transcript.animateScrollTo(transcript.maxValue)
+    }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // B7: search in the open chat; matches stay bright, the rest dims, and the arrows step through them.
+    var searching by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var searchIndex by remember { mutableStateOf(0) }
+    val offsets = remember { mutableMapOf<String, Int>() }
+    val matches = if (searching && searchText.isNotBlank())
+        messages.filter { it.text.contains(searchText.trim(), ignoreCase = true) }.map { it.id } else emptyList()
+    fun jumpToMatch(index: Int) {
+        if (matches.isEmpty()) return
+        searchIndex = ((index % matches.size) + matches.size) % matches.size
+        followLatest = false
+        offsets[matches[searchIndex]]?.let { y -> scope.launch { transcript.animateScrollTo((y - 120).coerceAtLeast(0)) } }
+    }
+    // B10: the passage being quoted, the reply it is picked from, and B1: the photo waiting to go.
+    var quotedPassage by remember { mutableStateOf<String?>(null) }
+    var passageSource by remember { mutableStateOf<ChatMsg?>(null) }
+    var pendingPhoto by remember { mutableStateOf<ByteArray?>(null) }
+    // B2: read a new reply aloud when the wearer asked for that in the Chat settings.
+    var autoRead by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        autoRead = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreCoach.chatPrefs()?.autoReadAloud } ?: false
+    }
+    var readWasSending by remember { mutableStateOf(false) }
+    LaunchedEffect(sending) {
+        if (readWasSending && !sending && autoRead) {
+            messages.lastOrNull()?.takeIf { it.role == "assistant" && it.text.isNotBlank() }
+                ?.let { CoachSpeakerAndroid.speak(context, it.id, it.text) }
+        }
+        readWasSending = sending
+    }
+    val shareChat: () -> Unit = {
+        scope.launch {
+            val text = vm.exportChat()
+            if (text.isNotBlank()) {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, text)
+                }
+                context.startActivity(android.content.Intent.createChooser(send, null))
+            }
+        }
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalCoachIdentity provides identity) {
     Column(Modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -438,7 +498,36 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
             onSettings = onOpenSettings,
             onUpdateKey = { showKeyEditor = !showKeyEditor; if (!showKeyEditor) keyFix = "" },
             onDisconnect = { vm.disconnect(context) },
+            showPortrait = transcript.value > 420,
+            chrome = chrome,
+            onSearch = if (messages.isEmpty()) null else ({ searching = !searching; searchText = ""; searchIndex = 0 }),
+            onTopic = { vm.setTopic(it) },
+            onLength = { vm.setChatVerbosity(it) },
+            onShareChat = if (messages.isEmpty() || chrome.isPrivate) null else shareChat,
+            onNewPrivate = { vm.newPrivateChat() },
         )
+        if (searching) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(
+                    value = searchText, onValueChange = { searchText = it; searchIndex = 0 }, singleLine = true,
+                    placeholder = { Text(chrome.w(CW.search)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    modifier = Modifier.weight(1f), colors = coachFieldColors(),
+                )
+                val counter = if (matches.isEmpty()) "0" else "${searchIndex + 1}/${matches.size}"
+                Text(counter, style = NoopType.caption,
+                     color = Palette.textSecondary)
+                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = chrome.w(CW.previousMatch),
+                     tint = Palette.textSecondary,
+                     modifier = Modifier.clip(CircleShape).clickable(enabled = matches.isNotEmpty()) { jumpToMatch(searchIndex - 1) }.padding(4.dp))
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = chrome.w(CW.nextMatch),
+                     tint = Palette.textSecondary,
+                     modifier = Modifier.clip(CircleShape).clickable(enabled = matches.isNotEmpty()) { jumpToMatch(searchIndex + 1) }.padding(4.dp))
+                TextButton(onClick = { searching = false; searchText = "" }) { Text(chrome.w(CW.done)) }
+            }
+            LaunchedEffect(searchText) { if (matches.isNotEmpty()) jumpToMatch(0) }
+        }
 
         if (showClearConfirm) {
             AlertDialog(
@@ -456,24 +545,41 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
             )
         }
 
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(transcript), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxSize().verticalScroll(transcript), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // A1: the large portrait at the top of every chat; the header's small one takes over once it scrolled away.
+        val shownName = coachName.ifEmpty { uiString(R.string.l10n_coach_screen_coach_b32c9ad3) }
+        CoachChatHeroAndroid(
+            name = shownName,
+            line = if (chrome.isPrivate) chrome.w(CW.privateLine)
+                   else stringResource(R.string.coach_your_coach),
+            isPrivate = chrome.isPrivate, breathing = sending,
+        )
         // Transcript or empty-state with suggested prompts.
         if (messages.isEmpty()) {
-            // The iOS greeting: the coach's portrait, who it is, what it reads, then the suggestions.
+            // A7: the greeting question, what the chat is for, a topic to start in, and the starters.
             Column(
-                Modifier.fillMaxWidth().padding(top = 24.dp),
+                Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CoachAvatar(size = 96.dp)
-                Text(stringResource(R.string.coach_hi_im, coachName.ifEmpty { uiString(R.string.l10n_coach_screen_coach_b32c9ad3) }),
-                     style = NoopType.title2, color = Palette.textPrimary)
-                Text(stringResource(R.string.coach_empty_intro), style = NoopType.subhead, color = Palette.textSecondary,
+                Text(chrome.greeting.ifEmpty { stringResource(R.string.coach_hi_im, shownName) },
+                     style = NoopType.headline, color = Palette.textPrimary,
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(if (chrome.isPrivate) chrome.w(CW.privateIntro)
+                     else chrome.w(CW.intro, stringResource(R.string.coach_empty_intro)),
+                     style = NoopType.subhead, color = Palette.textSecondary,
+                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                CoachTopicChipsAndroid(chrome) { vm.setTopic(it) }
             }
-            if (sending) ThinkingBubble()
+            if (sending) CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c))
             // A page's own questions (its header's coach button) come before the general starters, as on iOS.
-            SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { suggestions }, onPick = { input = it })
+            if (chrome.showSuggestions) SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { suggestions }, onPick = { input = it })
+            if (onOpenHistory != null && !chrome.isPrivate) {
+                TextButton(onClick = onOpenHistory, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(chrome.w(CW.earlierChats))
+                }
+            }
         } else {
             Column(Modifier.fillMaxWidth()) {
                 val lastAssistant = messages.lastOrNull { it.role == "assistant" }?.id
@@ -487,17 +593,23 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                         TimeSeparator(msg.date)
                         Spacer(Modifier.height(10.dp))
                     }
-                    ChatBubble(
-                        msg, vm, groupStart = msg.role == "assistant" && !continuation,
-                        isLastAssistant = msg.id == lastAssistant, isLastUser = msg.id == lastUser,
-                        sending = sending, canDeepen = canDeepen, onReclaim = { q -> input = q },
-                        receiptLabels = chrome.receiptLabels,
-                    )
+                    val dimmed = searching && searchText.isNotBlank() && msg.id !in matches
+                    Box(Modifier
+                        .onGloballyPositioned { offsets[msg.id] = it.positionInParent().y.toInt() }
+                        .graphicsLayer { alpha = if (dimmed) 0.3f else 1f }) {
+                        ChatBubble(
+                            msg, vm, groupStart = msg.role == "assistant" && !continuation,
+                            isLastAssistant = msg.id == lastAssistant, isLastUser = msg.id == lastUser,
+                            sending = sending, canDeepen = canDeepen, onReclaim = { q -> input = q },
+                            receiptLabels = chrome.receiptLabels, chrome = chrome, coachName = shownName,
+                            onQuote = { passageSource = msg },
+                        )
+                    }
                 }
-                // The typing indicator only until the reply's first words arrive; then the reply itself streams.
-                if (sending && messages.lastOrNull()?.role != "assistant") {
+                // A5: what the coach is doing until the reply's first words arrive; then the reply itself streams.
+                if ((sending || chrome.transcribing) && messages.lastOrNull()?.role != "assistant") {
                     Spacer(Modifier.height(16.dp))
-                    ThinkingBubble()
+                    CoachThinkingLineAndroid(chrome.thinkingLine ?: uiString(R.string.l10n_coach_screen_thinking_a60d9c9c))
                 }
                 Spacer(Modifier.height(10.dp))
                 // K7: follow-up suggestion chips after each assistant reply (when not mid-send); right after a
@@ -506,7 +618,9 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                     ActionRow(chrome.actionLabels, onBreathe = onOpenBreathe, onLive = onOpenLive, onSchedule = onOpenPlan,
                               drafts = drafts, onReview = onReviewDraft)
                     Spacer(Modifier.height(10.dp))
-                    SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }, onPick = { input = it })
+                    if (chrome.showSuggestions) {
+                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }, onPick = { input = it })
+                    }
                 }
             }
         }
@@ -574,9 +688,40 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
         }
 
         }
+        // A8: back to the newest message after scrolling up to read.
+        if (!atBottom && messages.isNotEmpty()) {
+            Icon(Icons.Filled.KeyboardArrowDown, contentDescription = chrome.w(CW.jumpLatest),
+                 tint = Palette.textPrimary,
+                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).size(40.dp).clip(CircleShape)
+                     .background(Palette.surfaceBase.copy(alpha = 0.9f))
+                     .border(1.dp, Palette.textPrimary.copy(alpha = 0.16f), CircleShape)
+                     .clickable { followLatest = true; scope.launch { transcript.animateScrollTo(transcript.maxValue) } }
+                     .padding(8.dp))
+        }
+        }
 
-        // Input row + Send, a frosted overlay surface so the composer reads as a docked input bar.
-        // K4: the mic button (on-device voice input) sits between the text field and Send.
+        passageSource?.let { source ->
+            CoachPassagePickerAndroid(source.text, chrome, onPick = { quotedPassage = it; passageSource = null },
+                                      onDismiss = { passageSource = null })
+        }
+
+        // B14, B10, B1: what waits over the composer: questions to send after this reply, a quote, a photo.
+        if (chrome.queued.isNotEmpty() || quotedPassage != null || pendingPhoto != null) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                chrome.queued.forEachIndexed { i, q ->
+                    CoachComposerChipAndroid("${chrome.w(CW.waiting)}: $q", chrome.w(CW.remove)) {
+                        vm.removeQueued(i)
+                    }
+                }
+                quotedPassage?.let { CoachComposerChipAndroid("“$it”", chrome.w(CW.remove)) { quotedPassage = null } }
+                if (pendingPhoto != null) {
+                    CoachComposerChipAndroid(chrome.w(CW.photo), chrome.w(CW.remove)) { pendingPhoto = null }
+                }
+            }
+        }
+
+        // A6: one pill: plus (photos), the field, the mic (voice message or dictation), and send, stop or queue.
         MicComposerRow(
             input = input,
             onInputChange = {
@@ -586,10 +731,25 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                 if (error != null) vm.clearError()
             },
             sending = sending,
+            chrome = chrome,
+            hasAttachment = pendingPhoto != null || quotedPassage != null,
+            onPhoto = { pendingPhoto = it },
+            onVoiceMessage = { wav -> vm.sendVoice(context, wav, "") },
             onStop = { vm.stopReply() },
             onSend = {
-                vm.send(context, input)
+                val typed = input.trim()
+                val photo = pendingPhoto
+                val quote = quotedPassage
+                when {
+                    sending && typed.isNotEmpty() -> vm.enqueue(typed)
+                    photo != null -> vm.sendPhoto(context, photo, typed)
+                    quote != null -> vm.send(context, coachQuoted(quote, typed.ifEmpty { "?" }))
+                    else -> vm.send(context, typed)
+                }
+                pendingPhoto = null
+                quotedPassage = null
                 input = ""
+                followLatest = true
                 // K15: clear the persisted draft on send.
                 draftPrefs.edit().remove("draft").apply()
             },
@@ -668,6 +828,13 @@ private fun CoachHeaderRow(
     onSettings: () -> Unit,
     onUpdateKey: () -> Unit,
     onDisconnect: () -> Unit,
+    showPortrait: Boolean = true,
+    chrome: CoreCoach.Chrome = CoreCoach.Chrome(),
+    onSearch: (() -> Unit)? = null,
+    onTopic: (String?) -> Unit = {},
+    onLength: (String?) -> Unit = {},
+    onShareChat: (() -> Unit)? = null,
+    onNewPrivate: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(
@@ -680,7 +847,9 @@ private fun CoachHeaderRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.clip(CircleShape).clickable(onClick = onSettings)
+        // A1: the portrait moves into the header once the large one at the top of the chat scrolled away.
+        val portraitAlpha by androidx.compose.animation.core.animateFloatAsState(if (showPortrait) 1f else 0f, label = "portrait")
+        Box(Modifier.graphicsLayer { alpha = portraitAlpha }.clip(CircleShape).clickable(onClick = onSettings)
                 .semantics { contentDescription = uiString(R.string.coach_settings) }) {
             CoachAvatar(size = 36.dp, breathing = sending)
         }
@@ -690,8 +859,9 @@ private fun CoachHeaderRow(
                  overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 
             // One fixed-height line: "Thinking…" takes the provider line's place, so the header never grows.
-            Text(if (sending) uiString(R.string.l10n_coach_screen_thinking_a60d9c9c) else providerLine,
-                 style = NoopType.footnote, color = if (sending) Palette.accent else Palette.textTertiary,
+            Text(if (sending) uiString(R.string.l10n_coach_screen_thinking_a60d9c9c)
+                 else if (chrome.isPrivate) chrome.w(CW.privateLine) else providerLine,
+                 style = NoopType.footnote, color = if (sending || chrome.isPrivate) Palette.accent else Palette.textTertiary,
                  maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         if (onPlan != null) {
@@ -705,6 +875,10 @@ private fun CoachHeaderRow(
                             .background(Palette.accent))
                 }
             }
+        }
+        if (onSearch != null) {
+            Icon(Icons.Filled.Search, contentDescription = chrome.w(CW.search), tint = Palette.textSecondary,
+                 modifier = Modifier.clip(CircleShape).clickable(onClick = onSearch).padding(6.dp).size(22.dp))
         }
         Icon(
             Icons.Filled.EditNote,
@@ -720,7 +894,44 @@ private fun CoachHeaderRow(
                 tint = Palette.textSecondary,
                 modifier = Modifier.clip(CircleShape).clickable { menu = true }.padding(6.dp).size(22.dp),
             )
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            var sub by remember { mutableStateOf<String?>(null) }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false; sub = null }) {
+                // B5, B6, B13, B12: the open chat's topic and reply length, sharing it, a private chat.
+                when (sub) {
+                    "topic" -> {
+                        DropdownMenuItem(text = { Text(chrome.w(CW.anyTopic)) }, onClick = { menu = false; sub = null; onTopic(null) },
+                                         trailingIcon = { if (chrome.topic == null) Icon(Icons.Filled.Check, null) })
+                        chrome.topics.forEach { (id, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; sub = null; onTopic(id) },
+                                             trailingIcon = { if (chrome.topic == id) Icon(Icons.Filled.Check, null) })
+                        }
+                        return@DropdownMenu
+                    }
+                    "length" -> {
+                        DropdownMenuItem(text = { Text(chrome.w(CW.asSettings)) },
+                                         onClick = { menu = false; sub = null; onLength(null) },
+                                         trailingIcon = { if (chrome.chatVerbosity == null) Icon(Icons.Filled.Check, null) })
+                        chrome.verbosities.forEach { (id, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; sub = null; onLength(id) },
+                                             trailingIcon = { if (chrome.chatVerbosity == id) Icon(Icons.Filled.Check, null) })
+                        }
+                        return@DropdownMenu
+                    }
+                }
+                DropdownMenuItem(text = { Text(chrome.w(CW.topic)) }, onClick = { sub = "topic" },
+                                 leadingIcon = { Icon(Icons.Filled.Label, null) },
+                                 trailingIcon = { chrome.topics.firstOrNull { it.first == chrome.topic }?.let { Text(it.second, style = NoopType.caption) } })
+                DropdownMenuItem(text = { Text(chrome.w(CW.length)) }, onClick = { sub = "length" },
+                                 leadingIcon = { Icon(Icons.Filled.ShortText, null) })
+                if (onShareChat != null) {
+                    DropdownMenuItem(text = { Text(chrome.w(CW.shareChat)) }, onClick = { menu = false; onShareChat() },
+                                     leadingIcon = { Icon(Icons.Filled.Share, null) })
+                }
+                if (onNewPrivate != null) {
+                    DropdownMenuItem(text = { Text(chrome.w(CW.newPrivate)) }, onClick = { menu = false; onNewPrivate() },
+                                     leadingIcon = { Icon(Icons.Filled.VisibilityOff, null) })
+                }
+                androidx.compose.material3.HorizontalDivider()
                 if (onHistory != null) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.coach_history)) }, onClick = { menu = false; onHistory() })
                 }
@@ -746,7 +957,8 @@ private fun CoachHeaderRow(
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = true, isLastAssistant: Boolean = false,
                        isLastUser: Boolean = false, sending: Boolean = false, canDeepen: Boolean = false,
-                       onReclaim: (String) -> Unit = {}, receiptLabels: Map<String, String> = emptyMap()) {
+                       onReclaim: (String) -> Unit = {}, receiptLabels: Map<String, String> = emptyMap(),
+                       chrome: CoreCoach.Chrome = CoreCoach.Chrome(), coachName: String = "", onQuote: () -> Unit = {}) {
     val isUser = msg.role == "user"
     val context = LocalContext.current
     val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -791,9 +1003,17 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
                                      onClick = { showMenu = false; vm.regenerate(deeper = true) })
                 }
             }
-            if (isUser && isLastUser && !sending) {
-                DropdownMenuItem(text = { Text(stringResource(R.string.coach_edit_ask_again)) },
-                                 onClick = { showMenu = false; vm.reclaimLastQuestion(onReclaim) })
+            if (!isUser) {
+                DropdownMenuItem(text = { Text(chrome.w(CW.quote)) },
+                                 onClick = { showMenu = false; onQuote() })
+            }
+            // B8: any question can be edited; an older one opens a new chat from there, so this one stays.
+            if (isUser && !sending && msg.voicePath == null && msg.photoPath == null) {
+                DropdownMenuItem(
+                    text = { Text(if (isLastUser) stringResource(R.string.coach_edit_ask_again)
+                                  else chrome.w(CW.editBranch)) },
+                    onClick = { showMenu = false; vm.editQuestion(msg.id, onReclaim) },
+                )
             }
         }
     }
@@ -801,17 +1021,27 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
         val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = 6.dp, bottomStart = 20.dp)
         Row(Modifier.fillMaxWidth()) {
             Spacer(Modifier.weight(1f).widthIn(min = 32.dp))
+            // A3: a calm tint of the accent with the ordinary text colour, so the coach's words lead the page.
             Box(
                 Modifier
                     .widthIn(max = 340.dp)
                     .clip(shape)
-                    .background(Brush.verticalGradient(listOf(Palette.accent, Palette.accent.copy(alpha = 0.86f))))
+                    .background(Palette.accent.copy(alpha = 0.14f))
                     .then(longPress)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .semantics { contentDescription = uiString(R.string.coach_you_said, msg.text) },
             ) {
-                // White on the accent, as iOS's bubble: the canvas colour turned dark in the dark appearance.
-                Text(msg.text, style = NoopType.body, color = Color.White)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    msg.photoPath?.let { CoachPhotoThumbAndroid(it) }
+                    msg.voicePath?.let { CoachVoiceBubbleAndroid(it, chrome) }
+                    coachQuotedPassage(msg.text)?.let { quote ->
+                        val quoted = "“$quote”"
+                        Text(quoted, style = NoopType.footnote, color = Palette.textSecondary, maxLines = 3,
+                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                             modifier = Modifier.padding(start = 8.dp))
+                    }
+                    Text(coachShownQuestion(msg.text), style = NoopType.body, color = Palette.textPrimary)
+                }
                 menu()
             }
         }
@@ -819,10 +1049,15 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // "The coach got in touch": an unprompted message would otherwise read as a reply to nothing.
             msg.gotInTouch?.let {
-                Text(it, style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.padding(start = 34.dp))
+                Text(it, style = NoopType.caption, color = Palette.textTertiary, modifier = Modifier.padding(start = 48.dp))
+            }
+            // A2: a bigger portrait and the coach's name at the start of a run of replies.
+            if (groupStart && coachName.isNotEmpty()) {
+                Text(coachName, style = NoopType.footnote.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                     color = Palette.textSecondary, modifier = Modifier.padding(start = 48.dp))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (groupStart) CoachAvatar(size = 26.dp) else Spacer(Modifier.width(26.dp))
+                if (groupStart) CoachAvatar(size = 40.dp) else Spacer(Modifier.width(40.dp))
                 Box(Modifier.weight(1f).widthIn(max = 640.dp).then(longPress).padding(vertical = 2.dp)) {
                     when {
                         msg.chart != null -> ChatChart(msg.chart)
@@ -840,12 +1075,17 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
             // "Show me" (onboarding round 7): the place the reply named, through the one help funnel.
             if (msg.showMeTarget != null && !(sending && isLastAssistant)) {
                 androidx.compose.material3.TextButton(onClick = { com.noop.ui.forge.ForgeHelpRequest.target = msg.showMeTarget },
-                                                      modifier = Modifier.padding(start = 26.dp)) {
+                                                      modifier = Modifier.padding(start = 40.dp)) {
                     Text(msg.showMeLabel, style = NoopType.caption, color = Palette.accent)
                 }
             }
-            if (msg.evidence.isNotEmpty()) EvidenceChain(msg, Modifier.padding(start = 34.dp))
-            if (msg.saved.isNotEmpty()) MemoryReceipt(msg, vm, receiptLabels, Modifier.padding(start = 34.dp))
+            if (msg.evidence.isNotEmpty()) EvidenceChain(msg, Modifier.padding(start = 48.dp))
+            if (msg.saved.isNotEmpty()) MemoryReceipt(msg, vm, receiptLabels, Modifier.padding(start = 48.dp))
+            // A4: the icon row under every finished reply.
+            if (msg.text.isNotBlank() && !(sending && isLastAssistant) && msg.chart == null && msg.card == null) {
+                CoachReplyActionsAndroid(msg, chrome, vm, canRegenerate = isLastAssistant && !sending,
+                                         canDeepen = canDeepen, onQuote = onQuote)
+            }
         }
     }
 }
@@ -1374,98 +1614,153 @@ private fun MicComposerRow(
     sending: Boolean,
     onSend: () -> Unit,
     onStop: () -> Unit = {},
+    chrome: CoreCoach.Chrome = CoreCoach.Chrome(),
+    hasAttachment: Boolean = false,
+    onPhoto: (ByteArray) -> Unit = {},
+    onVoiceMessage: (ByteArray) -> Unit = {},
 ) {
     val context = LocalContext.current
     var isRecording by remember { mutableStateOf(false) }
     var voiceStatus by remember { mutableStateOf<String?>(null) }
+    // Dictation adds to what is already typed instead of replacing it (iOS's `dictationBase`).
+    var dictationBase by remember { mutableStateOf("") }
+    val latestInput = androidx.compose.runtime.rememberUpdatedState(input)
+    fun joined(base: String, heard: String): String {
+        val h = heard.trim()
+        return if (base.isBlank()) h else if (h.isEmpty()) base else "${base.trimEnd()} $h"
+    }
 
     // The voice controller is remembered for the lifetime of the composer; destroyed on leave.
     val voiceInput = remember {
         CoachVoiceInput(
             context = context,
-            onPartial = { partial -> onInputChange(partial) },
+            onPartial = { partial -> onInputChange(joined(dictationBase, partial)) },
             onFinal = { final ->
-                val trimmed = final.trim()
-                if (trimmed.isNotEmpty()) {
-                    // Append to the draft (not replace) so voice composes with typed text.
-                    val merged = if (input.isBlank()) trimmed else "$input $trimmed"
-                    onInputChange(merged)
+                if (final.isNotBlank()) {
+                    onInputChange(joined(dictationBase, final))
+                    dictationBase = joined(dictationBase, final)
                 }
             },
             onError = { msg -> voiceStatus = msg },
+            onStopped = { isRecording = false },
         )
     }
-    // Release the recognizer when the composer leaves composition.
+    // B3: a voice message is recorded whole and sent as audio when the provider transcribes it.
+    val recorder = remember { CoachVoiceRecorder() }
+    var recordingMessage by remember { mutableStateOf(false) }
+    var recordStart by remember { mutableStateOf(0L) }
+    var level by remember { mutableStateOf(0f) }
+    LaunchedEffect(recordingMessage) {
+        while (recordingMessage) { level = recorder.level; kotlinx.coroutines.delay(80) }
+    }
+    // Release the recognizer and any recording when the composer leaves composition.
     androidx.compose.runtime.DisposableEffect(voiceInput) {
-        onDispose { voiceInput.destroy() }
+        onDispose { voiceInput.destroy(); recorder.cancel() }
+    }
+
+    fun startDictation() {
+        dictationBase = latestInput.value
+        voiceInput.start()
+        isRecording = true
+    }
+    fun startVoiceMessage() {
+        if (recorder.start()) { recordingMessage = true; recordStart = System.currentTimeMillis() }
+        else voiceStatus = context.getString(R.string.coach_voice_permission_denied)
     }
 
     // Runtime RECORD_AUDIO permission launcher — raised on the first mic tap if not yet granted.
+    var afterPermission by remember { mutableStateOf<String?>(null) }
     val permLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) {
-            voiceInput.start()
-            isRecording = true
+            if (afterPermission == "message") startVoiceMessage() else startDictation()
         } else {
             voiceStatus = context.getString(R.string.coach_voice_permission_denied)
         }
     }
 
-    // A floating glass capsule, as the iOS composer: the voice button leading, the field on an inset
-    // surface, and one round button that sends, or stops a reply while it streams.
+    // B1: a photo from the library or the camera, sent with the next question.
+    val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> uri?.let { coachJpeg(context, it) }?.let(onPhoto) }
+    val cameraUri = remember {
+        runCatching {
+            androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", coachCameraFile(context))
+        }.getOrNull()
+    }
+    val takePhoto = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.TakePicture(),
+    ) { ok -> if (ok && cameraUri != null) coachJpeg(context, cameraUri)?.let(onPhoto) }
+    var plusMenu by remember { mutableStateOf(false) }
+
+    // A6: one floating pill: plus leading, the field, the mic, and one round button that sends, queues or stops.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .frostedCardSurface(tint = Palette.accent, cornerRadius = 26.dp)
-            .border(1.dp, Palette.textPrimary.copy(alpha = 0.16f), RoundedCornerShape(26.dp))
-            .padding(12.dp),
+            .clip(RoundedCornerShape(28.dp))
+            .frostedCardSurface(tint = Palette.accent, cornerRadius = 28.dp)
+            .border(1.dp, Palette.textPrimary.copy(alpha = 0.16f), RoundedCornerShape(28.dp))
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        // K4: on-device voice input, hidden where on-device recognition is not available.
-        if (voiceInput.isAvailable()) {
-            MicButton(
-                isRecording = isRecording,
-                enabled = !sending,
-                statusMessage = voiceStatus,
-                onClick = {
-                    voiceStatus = null
-                    if (isRecording) {
-                        voiceInput.stop()
-                        isRecording = false
-                    } else {
-                        if (voiceInput.isPermissionGranted()) {
-                            voiceInput.start()
-                            isRecording = true
-                        } else {
-                            permLauncher.launch(voiceInput.requiredPermission)
-                        }
+        if (recordingMessage) {
+            // The recording strip: discard, the live bars and the time, send.
+            Icon(Icons.Filled.Close, contentDescription = chrome.w(CW.discardVoice),
+                 tint = Palette.textSecondary,
+                 modifier = Modifier.size(36.dp).clip(CircleShape).clickable { recorder.cancel(); recordingMessage = false }.padding(8.dp))
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CoachWaveBarsAndroid(seed = recordStart.toInt(), level = level)
+                var seconds by remember { mutableStateOf(0L) }
+                LaunchedEffect(recordStart) {
+                    while (true) { seconds = (System.currentTimeMillis() - recordStart) / 1000; kotlinx.coroutines.delay(500) }
+                }
+                val elapsed = "%d:%02d".format(seconds / 60, seconds % 60)
+                Text(elapsed, style = NoopType.footnote, color = Palette.textSecondary)
+            }
+            Box(
+                Modifier.size(40.dp).clip(CircleShape).background(Palette.accent)
+                    .clickable {
+                        recordingMessage = false
+                        recorder.stop()?.let(onVoiceMessage)
                     }
-                },
-            )
+                    .semantics { contentDescription = chrome.w(CW.sendVoice) },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Filled.ArrowUpward, null, tint = Palette.surfaceBase, modifier = Modifier.size(20.dp)) }
+            return@Row
+        }
+        if (chrome.acceptsPhotos) {
+            Box {
+                Icon(Icons.Filled.Add, contentDescription = chrome.w(CW.addPhoto), tint = Palette.textSecondary,
+                     modifier = Modifier.size(36.dp).clip(CircleShape).clickable(enabled = !sending) { plusMenu = true }.padding(7.dp))
+                DropdownMenu(expanded = plusMenu, onDismissRequest = { plusMenu = false }) {
+                    DropdownMenuItem(text = { Text(chrome.w(CW.photoLibrary)) },
+                                     leadingIcon = { Icon(Icons.Filled.PhotoLibrary, null) },
+                                     onClick = {
+                                         plusMenu = false
+                                         pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(
+                                             androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                     })
+                    if (cameraUri != null) {
+                        DropdownMenuItem(text = { Text(chrome.w(CW.takePhoto)) },
+                                         leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                                         onClick = { plusMenu = false; takePhoto.launch(cameraUri) })
+                    }
+                }
+            }
         }
 
-        // A flat inset field with one hairline, as iOS draws it (`CoachRadius.field`), not a Material outline.
-        var focused by remember { mutableStateOf(false) }
+        // A flat field without a box of its own: the pill is the field.
         androidx.compose.foundation.text.BasicTextField(
             value = input,
             onValueChange = onInputChange,
-            enabled = !sending,
             textStyle = NoopType.body.copy(color = Palette.textPrimary),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.accent),
             maxLines = 8,
-            modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
+            modifier = Modifier.weight(1f).padding(horizontal = 6.dp, vertical = 10.dp),
             decorationBox = { inner ->
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Palette.surfaceInset)
-                        .border(1.dp, if (focused) Palette.accent.copy(alpha = 0.6f) else Color.Transparent, RoundedCornerShape(20.dp))
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                ) {
+                Box {
                     if (input.isEmpty()) {
                         Text(
                             if (isRecording) stringResource(R.string.coach_listening) else uiString(R.string.l10n_coach_screen_ask_your_coach_b1577d4c),
@@ -1477,10 +1772,34 @@ private fun MicComposerRow(
             },
         )
 
+        // The mic: a voice message when the provider transcribes audio and the wearer allows it, dictation otherwise.
+        val voiceMessages = chrome.voiceMessages && !hasAttachment
+        if (voiceMessages || voiceInput.isAvailable()) {
+            MicButton(
+                isRecording = isRecording,
+                enabled = !sending,
+                statusMessage = voiceStatus,
+                onClick = {
+                    voiceStatus = null
+                    if (isRecording) {
+                        voiceInput.stop()
+                        isRecording = false
+                    } else if (!voiceInput.isPermissionGranted()) {
+                        afterPermission = if (voiceMessages && input.isBlank()) "message" else "dictation"
+                        permLauncher.launch(voiceInput.requiredPermission)
+                    } else if (voiceMessages && input.isBlank()) {
+                        startVoiceMessage()
+                    } else if (voiceInput.isAvailable()) {
+                        startDictation()
+                    }
+                },
+            )
+        }
+
         SendButton(
-            enabled = input.isNotBlank() || sending,
-            sending = sending,
-            onClick = if (sending) onStop else onSend,
+            enabled = input.isNotBlank() || sending || hasAttachment,
+            sending = sending && input.isBlank(),
+            onClick = if (sending && input.isBlank()) onStop else onSend,
         )
     }
 

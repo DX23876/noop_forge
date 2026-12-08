@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Release
 
@@ -47,6 +47,11 @@ Last updated: 2026-12-07
 - Not merged on purpose: `feature/training-load-instruments` (colours rejected). Worktrees `core-fix-a`, `-b`,
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
+- Coach chat modernisation (`docs/fork/COACH_CHAT_PLAN.md`, look A1 to A8, functions B1 to B14, six
+  settings pages) is committed locally on `feature/coach-chat` (worktree `.claude/worktrees/coach-chat`), not
+  pushed. Checked: iOS simulator photo round with a local stand-in provider, macOS and Android compile,
+  `CoachChatFeaturesTests`, Tools tests, i18n gate. Not checked: the Android photo round (no APK, the disk had
+  under 15 GB free), voice messages and photos against a real provider, `Tools/local-tests.sh`.
 
 ## Checked and not checked
 
