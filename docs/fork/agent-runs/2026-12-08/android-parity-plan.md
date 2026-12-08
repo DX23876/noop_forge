@@ -337,7 +337,7 @@ reported as "compiled under Xcode <local>, not under the pinned Xcode".
 | `today.plannedBedtime` | **no** | You page bedtime fact (and later the Sleep page's wind-down line) |
 | `math.journalProgress` | yes, unused after A5 | remove with C5 if agreed |
 | `forge.usualBand`, `forge.needGap`, `forge.pulseLevels`, `forge.daySummary`, `forge.detailTrend`, `forge.rangeVerdict`, `forge.smoothStages` | yes | already read by Android (closures in T3) |
-| `journal.*` (35 ops) | yes | Android journal (done) |
+| `journal.*` (37 ops) | yes | Android journal (done) |
 
 ## 6. Open debt outside the package 4 brief (package 4b proposal)
 
