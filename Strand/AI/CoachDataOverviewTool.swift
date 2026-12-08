@@ -59,7 +59,14 @@ extension AICoachEngine {
                                sources: Self.sourceLabels(nights.filter { !$0.value.isEmpty }.keys),
                                readWith: tools([.sleepDetail])))
             let weights = await repo.weightSeries()
-            let weightSources = Set(weights.map { $0.source == .manual ? "Weigh-ins logged in NOOP" : "Apple Health" })
+            // The weight series tags every imported weigh-in as Apple Health, on Android too, where it came
+            // from Health Connect; the overview names the platform's own health store instead.
+            #if os(Android)
+            let importedWeightLabel = "Health Connect"
+            #else
+            let importedWeightLabel = "Apple Health"
+            #endif
+            let weightSources = Set(weights.map { $0.source == .manual ? "Weigh-ins logged in NOOP" : importedWeightLabel })
             areas.append(.init(name: "Body weight", noun: ("weigh-in", "weigh-ins"),
                                coverage: .of(dayKeys: weights.map(\.day)), sources: weightSources.sorted(),
                                readWith: tools([.bodyMetrics, .energyBalance])))
