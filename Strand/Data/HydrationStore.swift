@@ -8,8 +8,8 @@ import StrandCore
 // The user logs water with three quick taps (Sip 30 ml / Cup 237 ml / Bottle 500 ml). The day TOTAL is
 // banked in the generic metric-series tall table under a dedicated source/key — the SAME `metricSeries`
 // table + `upsertMetricSeries` path every other generic daily series uses (no schema change). Because the
-// table holds one row per (deviceId, day, key), a tap reads the day's running total and re-upserts
-// total + amount, so the stored value IS "the sum of today's hydration logged for this local day".
+// table holds one row per (deviceId, day, key), a tap adds its amount to the day's row in one statement
+// (`WhoopStore.addToMetricSeries`), so the stored value IS "the sum of today's hydration logged for this local day".
 //
 // This is the BYTE-PARITY twin of the Android `com.noop.analytics.HydrationStore`: identical source id
 // ("hydration"), identical key ("hydration"), identical additive-accumulation logic, identical 7-day
@@ -119,10 +119,9 @@ extension Repository {
 
     /// Only what the user logged by hand — the row `logHydration` accumulates into.
     ///
-    /// The write path MUST read this and not `hydrationTotal`: a quick-add stores `current + amount`, so
-    /// reading the combined figure would fold every imported millilitre into the manual row, and the next
-    /// sync would then add the imported water on top of the copy it had just made. One tap after an
-    /// import would silently double the day, and it would compound on every tap after that.
+    /// A read for display only. A failed read shows as 0 here, so no write may be derived from it: the
+    /// quick-add adds in the store (`storeHydration`), and adding the combined figure instead would fold
+    /// every imported millilitre into the manual row (#949).
     func hydrationManualTotal(day: String) async -> Double {
         await metricSeriesValue(key: HydrationStore.key, day: day)
     }
@@ -195,8 +194,8 @@ extension Repository {
         noteHydrationChanged()
     }
 
-    /// Log `amountMl` of fluid for `day` (defaults to today's local day). Reads the day's current total
-    /// and upserts total + amount, so repeated taps accumulate. A non-positive amount is a no-op. Returns
+    /// Log `amountMl` of fluid for `day` (defaults to today's local day). The store adds the amount to the
+    /// day's manual total, so repeated taps accumulate. A non-positive amount is a no-op. Returns
     /// the new day total (ml). Additive by design — each tap is a quick-add, like the WHOOP buttons.
     /// Mirrors Android `HydrationStore.log`.
     @discardableResult
@@ -211,15 +210,21 @@ extension Repository {
     /// The write behind `logHydration`. True only when the day's manual total reached the store; the
     /// per-entry row is written only then, so a caller that retries a failed write (an entry from the
     /// watch) does not leave a second row for one drink. A non-positive amount stores nothing.
+    ///
+    /// The store adds the amount in one statement (`addToMetricSeries`) instead of this method reading the
+    /// day and writing it back: the watch delivers each drink on its own task, and two of them used to read
+    /// the same old total across the awaits, so one drink was lost while both were acknowledged. Nothing is
+    /// read here any more, so a failed read can no longer stand in for an empty day either. The MANUAL row
+    /// only (#949), never the imported one; see `hydrationManualTotal`.
     @discardableResult
     func storeHydration(amountMl: Int, day dayKey: String, at loggedAt: Date) async -> Bool {
         guard amountMl > 0, let store = await storeHandle() else { return false }
-        // MANUAL total, never the combined one (#949) — see `hydrationManualTotal`.
-        let current = await hydrationManualTotal(day: dayKey)
-        let next = current + Double(amountMl)
-        guard (try? await store.upsertMetricSeries(
-            [MetricPoint(day: dayKey, key: HydrationStore.key, value: next)],
-            deviceId: HydrationStore.sourceId)) != nil else { return false }
+        do {
+            try await store.addToMetricSeries(Double(amountMl), day: dayKey, key: HydrationStore.key,
+                                              deviceId: HydrationStore.sourceId)
+        } catch {
+            return false
+        }
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
         let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt)
         Self.writeHydrationEntries(entries, day: dayKey)

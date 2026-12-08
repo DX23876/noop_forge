@@ -81,6 +81,32 @@ extension WhoopStore {
         }
     }
 
+    // MARK: - Add (additive cells: the day's hand-logged water)
+
+    /// Adds `amount` to the cell (deviceId, day, key), creating it at `amount` when absent.
+    ///
+    /// One statement, so the database does the read and the write: two writers that arrive together (two
+    /// drinks from the watch, each delivered on its own task) both count. The read-then-upsert it replaces
+    /// awaited between the two, so both writers read the same old total and the second write erased the
+    /// first drink while both reported success. A failed write throws; nothing is read on this path, so a
+    /// failed read can no longer be taken as an empty day and stored back over it.
+    public func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String) async throws {
+        try syncWrite { db in
+            try Self.addToMetricSeries(amount, day: day, key: key, deviceId: deviceId, in: db)
+        }
+    }
+
+    static func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String,
+                                  in db: Database) throws {
+        try db.execute(sql: """
+            INSERT INTO metricSeries
+                (deviceId, day, key, value)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(deviceId, day, key) DO UPDATE SET
+                value = value + excluded.value
+            """, arguments: [deviceId, day, key, amount])
+    }
+
     /// Transaction-sharing primitive used by computed-score persistence.
     static func upsertMetricSeries(_ rows: [MetricPoint], deviceId: String, in db: Database) throws -> Int {
         var n = 0
