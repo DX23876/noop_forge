@@ -34,15 +34,24 @@ public enum CoreStress {
     @MainActor
     public static func day(reader: StoreReader, personalBaseline: Bool, now: Date = Date(),
                            calendar: Calendar = .current) async -> Output {
+        let read = await result(reader: reader, personalBaseline: personalBaseline, now: now, calendar: calendar)
+        return output(read.result, personal: read.personal)
+    }
+
+    /// Today's reading, the one the screens get through `day` and the coach through `CoreCoachData`, so the two
+    /// cannot read different hours. `personal` says whether the personal lens was actually used.
+    @MainActor
+    static func result(reader: StoreReader, personalBaseline: Bool, now: Date = Date(),
+                       calendar: Calendar = .current) async -> (result: DaytimeStress.Result, personal: Bool) {
         guard let inputs = await DaytimeStressDay.inputs(source: reader, now: now, calendar: calendar,
                                                          personalBaseline: personalBaseline) else {
-            return output(.empty, personal: false)
+            return (.empty, false)
         }
         let result = DaytimeStress.analyze(hr: inputs.hr, rr: inputs.rr, gravity: inputs.gravity,
                                            tzOffsetSeconds: inputs.tzOffsetSeconds, mode: inputs.mode,
                                            includeTimeline: true)
-        if case .baselineRelative = inputs.mode { return output(result, personal: true) }
-        return output(result, personal: false)
+        if case .baselineRelative = inputs.mode { return (result, true) }
+        return (result, false)
     }
 
     static func output(_ r: DaytimeStress.Result, personal: Bool) -> Output {

@@ -164,6 +164,9 @@ final class CoreCoachData: CoachDataReading {
     func rrIntervals(from: Int, to: Int, limit: Int) async -> [RRInterval] {
         await reader.rrIntervals(from: from, to: to, limit: limit)
     }
+    func daytimeStressToday() async -> DaytimeStress.Result {
+        await CoreStress.result(reader: reader, personalBaseline: settings.stressPersonalBaseline).result
+    }
     func latestHRSampleTs() async -> Int? { await reader.unionLatestHRSampleTs() }
     func restingHrByDay(fromDay: String, toDay: String) async -> [String: Double] {
         await reader.restingHrByDay(fromDay: fromDay, toDay: toDay)

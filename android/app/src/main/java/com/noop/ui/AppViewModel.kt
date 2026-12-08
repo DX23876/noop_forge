@@ -1318,7 +1318,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // Null also leaves whatever curve is already stored alone, so a newly placed widget
                     // fills on the next pass without disturbing the other widget snapshots.
                     val stressCurve = if (WidgetSnapshotStore.hasStressWidget(appContext)) {
-                        com.noop.widget.StressWidgetProducer.todayCurve(repo, activeStrapId)
+                        com.noop.widget.StressWidgetProducer.todayCurve(
+                            repo, activeStrapId,
+                            personalBaseline = NoopPrefs.stressPersonalBaseline(appContext),
+                        )
                     } else {
                         null
                     }

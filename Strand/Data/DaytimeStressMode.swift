@@ -59,10 +59,9 @@ final class StressLensCache {
 
 /// The one foreground-surface resolver for daytime-stress scoring.
 ///
-/// Stress detail and Today's hosted Stress card both call this funnel. With the personal lens off it
-/// returns immediately, preserving the historical day-relative path without trailing-history reads.
-/// Background widget publishing deliberately does not opt in: a display preference must not turn an
-/// unprompted periodic publisher into 30 days of raw reads.
+/// Stress detail, Today's hosted Stress card, the widget publisher and the coach all reach this funnel with
+/// the wearer's lens. With the personal lens off it returns immediately, without trailing-history reads; with
+/// it on, `StressLensCache` folds the trailing days once per local day for every surface.
 enum DaytimeStressMode {
     private static let baselineHistoryDays = 30
 
