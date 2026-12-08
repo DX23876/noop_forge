@@ -57,11 +57,14 @@ extension Repository {
         await ActivitySuggestionCenter.shared.reload()
     }
 
-    /// Preserve the daily pass's result when it processed the offload. If scoring was deferred or skipped,
-    /// update suggestions directly from the banked samples.
+    /// Reuse the daily pass's result when it processed the offload. An active app can scan directly
+    /// when the pass was deferred or skipped. In the background the scheduled pass owns the scan.
     func refreshActivitySuggestionsAfterOffload(hrMax: Int, previousDataThrough: Int?) async {
-        guard UserDefaults.standard.bool(forKey: ActivitySuggestions.enabledKey) else { return }
-        if let current = await activitySuggestionsDataThrough(), current > (previousDataThrough ?? Int.min) {
+        guard !RescoreBackgroundScheduler.isBackgrounded else { return }
+        let current = await activitySuggestionsDataThrough()
+        guard !RescoreBackgroundScheduler.isBackgrounded,
+              UserDefaults.standard.bool(forKey: ActivitySuggestions.enabledKey) else { return }
+        if let current, current > (previousDataThrough ?? Int.min) {
             await ActivitySuggestionCenter.shared.reload()
         } else {
             await refreshActivitySuggestions(hrMax: hrMax)

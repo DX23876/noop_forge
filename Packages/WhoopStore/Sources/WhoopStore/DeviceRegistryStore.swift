@@ -296,6 +296,8 @@ public struct DeviceRegistryStore: Sendable {
                 try db.execute(sql: "DELETE FROM \(table) WHERE deviceId = ?", arguments: [deviceId])
                 changed = changed || db.changesCount > 0
             }
+            try db.execute(sql: "DELETE FROM cursors WHERE name = ?",
+                           arguments: [WhoopStore.activityCandidateDataThroughCursor(deviceId)])
             // Provenance also references the physical/import source separately from its computed
             // namespace. Forgetting a provider must remove those associations too.
             try db.execute(sql: "DELETE FROM scoreInputProvenance WHERE sourceId = ?",

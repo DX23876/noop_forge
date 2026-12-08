@@ -54,7 +54,8 @@ enum CoreActivity {
     static func list(reader: StoreReader, args: [String: Any], now: Int = Int(Date().timeIntervalSince1970)) async -> Output {
         let id = reader.activeDeviceId
         if let hrMax = (args["maxHR"] as? NSNumber)?.intValue {
-            _ = try? await ActivitySuggestions.refresh(store: reader.store, deviceId: id, computedId: id + "-noop",
+            _ = try? await ActivitySuggestions.refresh(store: reader.store, deviceId: id,
+                                                       computedId: MetricResolver.whoopSource + "-noop",
                                                        hrMax: hrMax, now: now)
         }
         let all = await resolved(reader: reader, settings: settings(args),

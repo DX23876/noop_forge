@@ -35,6 +35,29 @@ final class ActivityCandidateStoreTests: XCTestCase {
         XCTAssertEqual(other.count, 1)
     }
 
+    func testDeletingDeviceDataLetsItsSuggestionsScanEarlierSamplesAgain() async throws {
+        let store = try await WhoopStore.inMemory()
+        let device = "my-whoop", other = "whoop-b"
+        let cursor = WhoopStore.activityCandidateDataThroughCursor(device)
+        let otherCursor = WhoopStore.activityCandidateDataThroughCursor(other)
+        try await store.replaceActivityCandidates(deviceId: device, from: 0, to: 10_000,
+                                                  rows: [row(2_000)], scannedThrough: 9_000)
+        try await store.setCursor(otherCursor, 9_000)
+
+        try await store.deleteAllData(deviceId: device)
+
+        let cleared = try await store.cursor(cursor)
+        let untouched = try await store.cursor(otherCursor)
+        XCTAssertNil(cleared)
+        XCTAssertEqual(untouched, 9_000)
+
+        let earlier = row(1_000)
+        try await store.replaceActivityCandidates(deviceId: device, from: 0, to: 5_000,
+                                                  rows: [earlier], scannedThrough: 4_000)
+        let candidates = try await store.activityCandidates(deviceId: device, from: 0, to: 10_000)
+        XCTAssertEqual(candidates, [earlier])
+    }
+
     func testStepMinutesSumTheStrapsClassAndCountTheCounterRise() async throws {
         let store = try await WhoopStore.inMemory()
         let samples = (0..<120).map { i in
