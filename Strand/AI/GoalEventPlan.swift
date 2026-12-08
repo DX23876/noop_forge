@@ -210,6 +210,41 @@ enum GoalEventPlan {
         return (marks, ledger)
     }
 
+    /// One goal event for the messages page: its kind, id and words.
+    struct PageEvent: Equatable {
+        let kind: AppMessageKind, id: String, title: String, body: String
+    }
+
+    /// The goals reached and the finished week, each once (`posted` holds the keys already told), for the messages
+    /// page only: the goal notifications tell them on their own terms. Shared with the Android core
+    /// (`messages.goalMarks`). Returns the events and the keys to keep.
+    static func pageEvents(_ snapshots: [PeriodGoalSnapshot], posted input: [String]) -> ([PageEvent], [String]) {
+        var posted = Set(input)
+        var events: [PageEvent] = []
+        for snapshot in snapshots where snapshot.goal.status == .active && snapshot.state == .achieved {
+            let key = "achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)"
+            guard !posted.contains(key) else { continue }
+            posted.insert(key)
+            events.append(PageEvent(kind: .goalAchieved, id: "goal-achieved:\(snapshot.id.uuidString):\(snapshot.periodStart)",
+                                    title: String(localized: "Goal reached"), body: GoalFormat.title(snapshot.goal)))
+        }
+        if let week = snapshots.first(where: { $0.goal.period == .week && $0.goal.status == .active && !$0.history.isEmpty }),
+           week.todayIndex == 0 {
+            let key = "review:\(week.periodStart)"
+            if !posted.contains(key) {
+                posted.insert(key)
+                let last = snapshots.filter { $0.goal.period == .week }.compactMap(\.history.last)
+                let reached = last.filter { $0.outcome == .achieved }.count
+                events.append(PageEvent(kind: .goalReview, id: "goal-review:\(week.periodStart)",
+                                        title: String(localized: "Your week in goals"),
+                                        body: String(localized: "\(reached) of \(last.count) goals reached last week.")))
+            }
+        }
+        guard posted.count != input.count else { return (events, input) }
+        // Keep the record small: only this year's keys matter.
+        return (events, Array(posted.sorted().suffix(400)))
+    }
+
     private static func milestones(_ reading: GoalShapeReading?) -> (LongTermGoalMath.MilestoneWindow, LongTermMetric)? {
         switch reading {
         case .sum(let d)?: return d.milestones.map { ($0, d.metric) }

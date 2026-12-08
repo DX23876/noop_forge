@@ -9043,4 +9043,24 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     </plurals>
     <string name="messages_section_title">Komunikaty</string>
     <string name="messages_put_away">Ukryj</string>
+    <string name="messages_group_new">Nowe</string>
+    <string name="messages_group_week">Ten tydzień</string>
+    <string name="messages_group_older">Starsze</string>
+    <string name="messages_origin_app">Aplikacja</string>
+    <string name="messages_origin_coach">Trener</string>
+    <string name="messages_topics_title">Powiadamiaj mnie o</string>
+    <string name="messages_topics_note">Wyłączony temat zostaje na tej stronie i nie wysyła powiadomień.</string>
+    <string name="messages_topic_strap">Pasek</string>
+    <string name="messages_topic_sleep">Sen</string>
+    <string name="messages_topic_body">Ciało</string>
+    <string name="messages_topic_activity">Aktywność</string>
+    <string name="messages_topic_goals">Cele</string>
+    <string name="messages_topic_data">Dane</string>
+    <string name="messages_topic_coach">Trener</string>
+    <string name="messages_week_recap_notify">Podsumowanie tygodnia w poniedziałek</string>
+    <string name="messages_coach_adjust">Dostosuj plan</string>
+    <string name="messages_coach_not_now">Nie teraz</string>
+    <string name="messages_coach_too_often">Przychodzi za często</string>
+    <string name="messages_coach_not_right">To się nie zgadza</string>
+    <string name="messages_coach_not_helpful">Nieprzydatne</string>
 </resources>

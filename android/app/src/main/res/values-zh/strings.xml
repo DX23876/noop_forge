@@ -8873,4 +8873,24 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     </plurals>
     <string name="messages_section_title">消息</string>
     <string name="messages_put_away">隐藏</string>
+    <string name="messages_group_new">新消息</string>
+    <string name="messages_group_week">本周</string>
+    <string name="messages_group_older">更早</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">教练</string>
+    <string name="messages_topics_title">通知我以下内容</string>
+    <string name="messages_topics_note">关闭的主题仍留在此页面，但不会发送通知。</string>
+    <string name="messages_topic_strap">手环</string>
+    <string name="messages_topic_sleep">睡眠</string>
+    <string name="messages_topic_body">身体</string>
+    <string name="messages_topic_activity">活动</string>
+    <string name="messages_topic_goals">目标</string>
+    <string name="messages_topic_data">数据</string>
+    <string name="messages_topic_coach">教练</string>
+    <string name="messages_week_recap_notify">每周一的周回顾</string>
+    <string name="messages_coach_adjust">调整计划</string>
+    <string name="messages_coach_not_now">暂不</string>
+    <string name="messages_coach_too_often">太频繁了</string>
+    <string name="messages_coach_not_right">这不对</string>
+    <string name="messages_coach_not_helpful">没有帮助</string>
 </resources>

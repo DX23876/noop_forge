@@ -9003,4 +9003,24 @@ NOOP не задаёт фиксированный порог, а берёт ег
     </plurals>
     <string name="messages_section_title">Сообщения</string>
     <string name="messages_put_away">Скрыть</string>
+    <string name="messages_group_new">Новые</string>
+    <string name="messages_group_week">На этой неделе</string>
+    <string name="messages_group_older">Раньше</string>
+    <string name="messages_origin_app">Приложение</string>
+    <string name="messages_origin_coach">ИИ-тренер</string>
+    <string name="messages_topics_title">Уведомлять о</string>
+    <string name="messages_topics_note">Отключённая тема остаётся на этой странице и не присылает уведомлений.</string>
+    <string name="messages_topic_strap">Браслет</string>
+    <string name="messages_topic_sleep">Сон</string>
+    <string name="messages_topic_body">Тело</string>
+    <string name="messages_topic_activity">Активность</string>
+    <string name="messages_topic_goals">Цели</string>
+    <string name="messages_topic_data">Данные</string>
+    <string name="messages_topic_coach">ИИ-тренер</string>
+    <string name="messages_week_recap_notify">Итоги недели по понедельникам</string>
+    <string name="messages_coach_adjust">Изменить план</string>
+    <string name="messages_coach_not_now">Не сейчас</string>
+    <string name="messages_coach_too_often">Слишком часто</string>
+    <string name="messages_coach_not_right">Это неверно</string>
+    <string name="messages_coach_not_helpful">Бесполезно</string>
 </resources>

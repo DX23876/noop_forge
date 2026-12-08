@@ -23,6 +23,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.automirrored.outlined.Help
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.BatteryAlert
@@ -59,6 +66,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -424,25 +433,132 @@ private fun EmptyInboxState() {
 /** The app's own messages, newest first, each with a way to put it away. Twin of the Swift `messagesSection`. */
 @Composable
 private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, onClose: () -> Unit) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary)
-        store.messages.toList().forEach { message ->
-            key(message.id) {
-                MessageRow(
-                    message = message,
-                    onTap = {
-                        store.markMessageRead(message.id)
-                        message.destination?.let { onDeepLink(it); onClose() }
+        val groups = listOf("new", "week", "older").map { g -> g to store.messages.toList().filter { it.group == g } }
+            .filter { it.second.isNotEmpty() }
+        groups.forEach { (group, messages) ->
+            // A heading only where the page holds more than one group.
+            if (groups.size > 1) {
+                Text(stringResource(when (group) {
+                    "new" -> R.string.messages_group_new
+                    "week" -> R.string.messages_group_week
+                    else -> R.string.messages_group_older
+                }), style = NoopType.footnote, color = Palette.textSecondary, modifier = Modifier.padding(top = 4.dp))
+            }
+            messages.forEach { message ->
+                key(message.id) {
+                    // A coach message opens a chat that starts with it (`CoachMessagePlan`, plan C); the chat is set up
+                    // before the coach opens, so its first line is already there.
+                    fun openCoach(accepted: Boolean) {
+                        scope.launch {
+                            val opened = withContext(Dispatchers.IO) { com.noop.core.CoreCoach.openMessage(message.id, accepted) }
+                            if (opened) { if (accepted) store.dismissMessage(message.id); onDeepLink("coach"); onClose() }
+                        }
+                    }
+                    MessageRow(
+                        message = message,
+                        onTap = {
+                            store.markMessageRead(message.id)
+                            if (message.coach) openCoach(false)
+                            else message.destination?.let { onDeepLink(it); onClose() }
+                        },
+                        onDismiss = { store.dismissMessage(message.id) },
+                        onAccept = { store.markMessageRead(message.id); openCoach(true) },
+                        onAnswer = { feedback ->
+                            scope.launch(Dispatchers.IO) { com.noop.core.CoreCoach.answerMessage(message.id, feedback) }
+                            store.dismissMessage(message.id)
+                        },
+                    )
+                }
+            }
+        }
+        MessageTopicSwitches()
+    }
+}
+
+/**
+ * One switch per topic for its notifications (`AppMessageTopics`): a topic switched off keeps its messages on the page
+ * and never notifies. Folded away until opened. Twin of the Swift `MessageTopicSwitches`.
+ */
+@Composable
+private fun MessageTopicSwitches() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { NoopPrefs.of(context) }
+    var open by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val off = remember {
+        androidx.compose.runtime.mutableStateMapOf<String, Boolean>().apply {
+            com.noop.core.CoreMessages.topics.forEach { put(it, prefs.getBoolean(com.noop.core.CoreMessages.topicOffKey(it), false)) }
+        }
+    }
+    Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Metrics.cardRadius)).clickable { open = !open },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.messages_topics_title), style = NoopType.subhead, color = Palette.textSecondary,
+                 modifier = Modifier.weight(1f))
+            Text(if (open) "−" else "+", style = NoopType.subhead, color = Palette.textSecondary)
+        }
+        if (open) {
+            com.noop.core.CoreMessages.topics.forEach { topic ->
+                val label = stringResource(when (topic) {
+                    "strap" -> R.string.messages_topic_strap
+                    "sleep" -> R.string.messages_topic_sleep
+                    "body" -> R.string.messages_topic_body
+                    "activity" -> R.string.messages_topic_activity
+                    "goals" -> R.string.messages_topic_goals
+                    "coach" -> R.string.messages_topic_coach
+                    else -> R.string.messages_topic_data
+                })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(
+                        checked = off[topic] != true,
+                        onCheckedChange = { on ->
+                            off[topic] = !on
+                            prefs.edit().putBoolean(com.noop.core.CoreMessages.topicOffKey(topic), !on).apply()
+                        },
+                        colors = androidx.compose.material3.SwitchDefaults.colors(
+                            checkedThumbColor = Palette.surfaceBase,
+                            checkedTrackColor = Palette.accent,
+                            uncheckedThumbColor = Palette.textSecondary,
+                            uncheckedTrackColor = Palette.surfaceInset,
+                            uncheckedBorderColor = Palette.hairline,
+                        ),
+                        modifier = Modifier.semantics { contentDescription = label },
+                    )
+                }
+            }
+            var weekRecap by remember { androidx.compose.runtime.mutableStateOf(prefs.getBoolean(com.noop.notif.WeekRecapNotifier.KEY_NOTIFY, false)) }
+            val weekLabel = stringResource(R.string.messages_week_recap_notify)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(weekLabel, style = NoopType.subhead, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Switch(
+                    checked = weekRecap,
+                    onCheckedChange = { on ->
+                        weekRecap = on
+                        prefs.edit().putBoolean(com.noop.notif.WeekRecapNotifier.KEY_NOTIFY, on).apply()
                     },
-                    onDismiss = { store.dismissMessage(message.id) },
+                    colors = androidx.compose.material3.SwitchDefaults.colors(
+                        checkedThumbColor = Palette.surfaceBase,
+                        checkedTrackColor = Palette.accent,
+                        uncheckedThumbColor = Palette.textSecondary,
+                        uncheckedTrackColor = Palette.surfaceInset,
+                        uncheckedBorderColor = Palette.hairline,
+                    ),
+                    modifier = Modifier.semantics { contentDescription = weekLabel },
                 )
             }
+            Text(stringResource(R.string.messages_topics_note), style = NoopType.footnote, color = Palette.textTertiary)
         }
     }
 }
 
 @Composable
-private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Unit, onDismiss: () -> Unit) {
+private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Unit, onDismiss: () -> Unit,
+                       onAccept: () -> Unit = {}, onAnswer: (String) -> Unit = {}) {
     val tint = when (message.priority) {
         "urgent" -> Palette.statusCritical
         "important" -> Palette.statusWarning
@@ -462,8 +578,13 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(message.title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(message.body, style = NoopType.subhead, color = Palette.textSecondary)
-                Text(relativeAgo(message.updatedAt), style = NoopType.footnote, color = Palette.textTertiary,
-                     modifier = Modifier.padding(top = 1.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 1.dp)) {
+                    // Where it came from: the app's own reckoning, or the coach's words.
+                    Text(stringResource(if (message.coach) R.string.messages_origin_coach else R.string.messages_origin_app),
+                         style = NoopType.footnote, color = if (message.coach) Palette.accent else Palette.textTertiary)
+                    Text(relativeAgo(message.updatedAt), style = NoopType.footnote, color = Palette.textTertiary)
+                }
+                if (message.coach) CoachMessageActions(message, onAccept, onDismiss, onAnswer)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
                    modifier = Modifier.padding(top = 2.dp)) {
@@ -485,6 +606,46 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
     }
 }
 
+/**
+ * A plan offer to take or leave, and a thumbs down with its reason on every coach message. Twin of the Swift
+ * `AppMessageRow.coachActions`.
+ */
+@Composable
+private fun CoachMessageActions(message: com.noop.core.CoreMessages.Row, onAccept: () -> Unit, onDismiss: () -> Unit,
+                                onAnswer: (String) -> Unit) {
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 6.dp)) {
+        if (message.kind == "coach-plan") {
+            androidx.compose.material3.Button(onClick = onAccept) {
+                Text(stringResource(R.string.messages_coach_adjust), style = NoopType.footnote)
+            }
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.messages_coach_not_now), style = NoopType.footnote, color = Palette.textSecondary)
+            }
+        }
+        val notHelpful = stringResource(R.string.messages_coach_not_helpful)
+        Box {
+            Box(
+                modifier = Modifier.size(28.dp).clip(CircleShape).clickable { menu = true }
+                    .semantics { contentDescription = notHelpful },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.ThumbDown, contentDescription = null, tint = Palette.textTertiary,
+                     modifier = Modifier.size(Metrics.iconSmall))
+            }
+            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.messages_coach_too_often)) },
+                    onClick = { menu = false; onAnswer("annoying") })
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(stringResource(R.string.messages_coach_not_right)) },
+                    onClick = { menu = false; onAnswer("notTrue") })
+            }
+        }
+    }
+}
+
 /** The topic's icon, as the Swift `AppMessageKind.symbol`. */
 private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = when {
     message.kind == "night-missing" -> Icons.Outlined.Bedtime
@@ -494,6 +655,10 @@ private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = 
     message.kind == "goal-milestone" -> Icons.Outlined.Flag
     message.kind == "day-streak" -> Icons.Outlined.CalendarMonth
     message.kind == "personal-best" -> Icons.Outlined.EmojiEvents
+    message.kind == "week-recap" -> Icons.Outlined.CalendarMonth
+    message.kind == "coach-question" -> Icons.AutoMirrored.Outlined.Help
+    message.kind == "coach-pattern" -> Icons.Outlined.Link
+    message.kind == "coach-plan" -> Icons.AutoMirrored.Outlined.DirectionsRun
     else -> topicIcon(message)
 }
 

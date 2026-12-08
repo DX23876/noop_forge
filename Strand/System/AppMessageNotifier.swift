@@ -18,7 +18,8 @@ enum AppMessageNotifier {
         Task { @MainActor in
             let isNew = UpdateStore.shared.postMessage(kind, id: id, title: words.title, body: words.body,
                                                        numbers: numbers, now: now)
-            guard isNew, mayNotify else { return }
+            // A topic switched off stays on the page only (`AppMessageTopics`).
+            guard isNew, mayNotify, !UserDefaults.standard.bool(forKey: AppMessageTopics.offKey(kind.topic)) else { return }
             if notify(kind, words: words, id: id, now: now, notBefore: notBefore) { onNotified?() }
         }
     }

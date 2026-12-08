@@ -73,7 +73,19 @@ Last updated: 2026-12-08
   `messages.goalMarks`, so it lands whether or not goal notifications are on; Android op `messages.goalMarks`),
   a run of recorded days reaching 7, 14, 30, 60 or 100 (`DayStreakRule`, `DayStreakRead`, op
   `messages.streakCheck`, counted as the goals page counts its streak) and a new best recorded split after a
-  workout (iPhone only: Android has no personal-best computation yet). Not yet: inactivity and goals notifiers, topic switches, swipe to put away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
+  workout (iPhone only: Android has no personal-best computation yet). The inactivity and smart alarm notes, goal events and goal waypoints all land on the page now
+  (Android too), grouped as new, this week and older, each marked App or Coach, with a notification switch per topic.
+  B5 is built: the weekly review on the first day of the week (`WeekRecapRule`, `WeekRecapRead`, op
+  `messages.weekRecap`), sleep, Charge and steps against the week before, on the page and as a 09:00 notification only
+  when the wearer switches it on. C is built (`Strand/AI/CoachMessages.swift`, shared with Android, ops
+  `coach.messages.compose`, `.open`, `.answer`): at most one coach message a day and five a week, worded by the cheap
+  model from an evidence pack and dropped when a figure does not check out (`ForgeNoteFigures`). A question about an
+  injury mentioned five to ten days ago (once per fact), a journal pattern newly clear over 90 days ("went together"),
+  a smaller plan after a setback (the only coach message that may notify, with Adjust plan and Not now). Tapping one
+  opens a new chat that starts with it and what it rests on; a thumbs down says "comes too often" (longer gap, twice
+  mutes the kind) or "not right" (sets the fact aside in memory, the pattern never returns). Not checked on real data
+  or a device; no model call was made in a test. The coach chat restyle sits on `feature/coach-chat` (iOS only,
+  Android follow-up).
 
 ## Checked and not checked
 

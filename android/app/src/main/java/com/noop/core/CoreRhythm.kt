@@ -194,6 +194,19 @@ object CoreRhythm {
         return NightFinding(o.optString("kind"), o.optString("id"), numbers)
     }
 
+    /** The weekly review (`messages.weekRecap`, plan B5) and the morning it may notify from. */
+    data class WeekRecap(val kind: String, val id: String, val numbers: Map<String, Double>, val notBefore: Long)
+
+    /** The weekly review on the first day of the week, null on other days, for a thin week or without the core. */
+    fun weekRecap(context: Context, firstWeekday: Int): WeekRecap? {
+        CoreRead.open(context)
+        val o = call("messages.weekRecap", args(context).put("firstWeekday", firstWeekday)) ?: return null
+        if (o.isNull("kind")) return null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return WeekRecap(o.optString("kind"), o.optString("id"), numbers, o.optLong("notBefore"))
+    }
+
     /** Growing sleep debt to raise (`messages.sleepDebtCheck`, messages page plan B3). */
     data class SleepDebtFinding(val kind: String, val id: String, val numbers: Map<String, Double>,
                                 val mayNotify: Boolean, val notBefore: Long, val day: String)

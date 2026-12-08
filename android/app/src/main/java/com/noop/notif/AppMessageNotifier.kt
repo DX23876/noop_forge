@@ -37,6 +37,8 @@ object AppMessageNotifier {
         val posted = UpdateStore.from(context).postMessage(kind, numbers, id, title, body) ?: return false
         // Only a message new to the list may notify: a check that repeats the same finding refreshes the page.
         if (!posted.isNew || !mayNotify) return true
+        // A topic switched off stays on the page only.
+        if (com.noop.ui.NoopPrefs.of(context).getBoolean(com.noop.core.CoreMessages.topicOffKey(posted.topic), false)) return true
         val budgetKind = posted.notifyKind ?: return true
         val now = System.currentTimeMillis()
         val at = maxOf(now / 1000, notBeforeSeconds ?: 0L)
@@ -131,6 +133,8 @@ object MissingNightNotifier {
         if (com.noop.BuildConfig.TIER == "demo") return
         SleepDebtNotifier.check(context)
         DayStreakNotifier.check(context)
+        WeekRecapNotifier.check(context)
+        CoachMessageNotifier.check(context)
         runCatching {
             val (answered, finding) = CoreRhythm.nightCheck(context)
             if (!answered) return
@@ -223,6 +227,44 @@ object DayStreakNotifier {
         runCatching {
             val finding = CoreRhythm.streakCheck(context) ?: return
             AppMessageNotifier.raise(context, finding.kind, finding.numbers, NOTIF_ID, finding.id)
+        }
+    }
+}
+
+/**
+ * The weekly review on the first day of the week (messages page plan B5): on the page, and as a notification from 09:00
+ * only when the wearer switched that on. Twin of `AppModel.checkWeekRecap`.
+ */
+object WeekRecapNotifier {
+    /** The same key the iPhone keeps the switch under (`WeekRecapRule.notifyKey`). */
+    const val KEY_NOTIFY = "messages.weekRecapNotify"
+    private const val NOTIF_ID = 4221
+
+    fun check(context: Context) {
+        runCatching {
+            val prefs = com.noop.ui.NoopPrefs.of(context)
+            val firstWeekday = if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2
+            val recap = CoreRhythm.weekRecap(context, firstWeekday) ?: return
+            AppMessageNotifier.raise(context, recap.kind, recap.numbers, NOTIF_ID, recap.id,
+                                     mayNotify = prefs.getBoolean(KEY_NOTIFY, false), notBeforeSeconds = recap.notBefore)
+        }
+    }
+}
+
+/**
+ * The coach's own message for the page (`CoachMessagePlan`, messages page plan C): the shared coach words at most one
+ * a day and five a week, from these wakes and never on opening the page. Only the plan offer may notify, held for the
+ * morning. Blocking (one cheap model call); call off the main thread. Twin of `AppModel.checkCoachMessages`.
+ */
+object CoachMessageNotifier {
+    private const val NOTIF_ID = 4222
+
+    fun check(context: Context) {
+        runCatching {
+            val m = com.noop.core.CoreCoach.composeMessage() ?: return
+            val morning = java.time.LocalDate.now().atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toEpochSecond()
+            AppMessageNotifier.raise(context, m.kind, emptyMap(), NOTIF_ID, m.id, title = m.title, body = m.body,
+                                     mayNotify = m.mayNotify, notBeforeSeconds = morning)
         }
     }
 }

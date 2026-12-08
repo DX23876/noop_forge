@@ -67,6 +67,19 @@ enum CoreRhythm {
                                       mayNotify: SleepDebtRule.mayNotify(today: day,
                                                                          lastNotifiedDay: args["lastPushDay"] as? String),
                                       notBefore: evening, day: day))
+        case "messages.weekRecap":
+            // The weekly review on the first day of the week (`WeekRecapRead`, plan B5), with the morning minute it
+            // may notify from; `kind` null on other days or a thin week.
+            struct Wire: Encodable {
+                let kind: String?; let id: String?; let numbers: [String: Double]; let notBefore: Int
+            }
+            let at = Date(timeIntervalSince1970: TimeInterval(now()))
+            let morning = Int(Calendar.current.startOfDay(for: at).timeIntervalSince1970) + WeekRecapRule.morningMinute * 60
+            guard let finding = await WeekRecapRead.check(reader: reader, now: at, firstWeekday: int("firstWeekday") ?? 2) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:], notBefore: morning))
+            }
+            let m = AppMessageText.message(for: finding)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers, notBefore: morning))
         case "messages.streakCheck":
             // A run of recorded days reaching a round length (`DayStreakRead`, messages page plan B4), as the
             // message to note on the page; `kind` null when there is none.

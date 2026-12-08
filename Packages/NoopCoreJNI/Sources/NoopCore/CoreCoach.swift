@@ -18,7 +18,7 @@ enum CoreCoach {
     static let freshDataOps: Set<String> = [
         "coach.send", "coach.sendPhoto", "coach.brief", "coach.regenerate", "coach.deeper", "coach.card",
         "coach.morning", "coach.morning.set", "coach.morning.confirmWake", "coach.morning.decide",
-        "coach.plan.compare", "coach.foodEnrich", "coach.foodClassifyKept", "coach.foodClassifyLater", "coach.foodCart",
+        "coach.plan.compare", "coach.messages.compose", "coach.foodEnrich", "coach.foodClassifyKept", "coach.foodClassifyLater", "coach.foodCart",
     ]
 
     /// The engine for this store and strap, made on first use and kept for the process, so the transcript and a
@@ -207,6 +207,24 @@ enum CoreCoach {
             // The day's Momentum rows in the coach's words (`MomentumWords`), as Today does on iOS after its notes.
             // Blocking for the length of one cheap call; the screen reads the feed again when this wrote.
             return CoreRead.json(["wrote": await coach.wordMomentumIfNeeded()])
+        case "coach.messages.compose":
+            // The coach's own message for the messages page (`CoachMessagePlan`, plan C), at most once a day and five a
+            // week; null when none is due. Kotlin posts it to the list and notifies only when `mayNotify`.
+            guard let draft = await coach.composeCoachMessageIfDue() else { return "null" }
+            struct Wire: Encodable { let kind: String, id: String, title: String, body: String, mayNotify: Bool }
+            return CoreRead.json(Wire(kind: draft.kind.rawValue, id: draft.id, title: draft.title, body: draft.body,
+                                      mayNotify: draft.mayNotify))
+        case "coach.messages.open":
+            // A tap on a coach message: a new chat opening with it and what it rests on; `accepted` takes a plan offer.
+            return CoreRead.json(["ok": coach.openCoachMessage(id: args["messageId"] as? String ?? "",
+                                                               accepted: args["accepted"] as? Bool ?? false)])
+        case "coach.messages.answer":
+            // "Annoying" or "not true" on a coach message (`CoachMessagePlan.Feedback`).
+            guard let feedback = CoachMessagePlan.Feedback(rawValue: args["feedback"] as? String ?? "") else {
+                return #"{"error":"feedback"}"#
+            }
+            coach.answerCoachMessage(id: args["messageId"] as? String ?? "", feedback: feedback)
+            return #"{"ok":true}"#
         case "coach.unseen":
             // The dot on the floating button (`hasUnseenCoachMessage`): a message the coach started, not yet seen.
             return CoreRead.json(["unseen": coach.hasUnseenCoachMessage])

@@ -8995,4 +8995,24 @@ Plotting each series as change from its own first reading puts them on one scale
     </plurals>
     <string name="messages_section_title">Messages</string>
     <string name="messages_put_away">Put away</string>
+    <string name="messages_group_new">New</string>
+    <string name="messages_group_week">This week</string>
+    <string name="messages_group_older">Older</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">Coach</string>
+    <string name="messages_topics_title">Notify me about</string>
+    <string name="messages_topics_note">A topic switched off stays on this page and sends no notifications.</string>
+    <string name="messages_topic_strap">Strap</string>
+    <string name="messages_topic_sleep">Sleep</string>
+    <string name="messages_topic_body">Body</string>
+    <string name="messages_topic_activity">Activity</string>
+    <string name="messages_topic_goals">Goals</string>
+    <string name="messages_topic_data">Data</string>
+    <string name="messages_topic_coach">Coach</string>
+    <string name="messages_week_recap_notify">The weekly review on Mondays</string>
+    <string name="messages_coach_adjust">Adjust plan</string>
+    <string name="messages_coach_not_now">Not now</string>
+    <string name="messages_coach_too_often">Comes too often</string>
+    <string name="messages_coach_not_right">That\'s not right</string>
+    <string name="messages_coach_not_helpful">Not helpful</string>
 </resources>

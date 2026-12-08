@@ -8948,4 +8948,24 @@ Traçar cada série como variação face à sua própria primeira medição colo
     </plurals>
     <string name="messages_section_title">Mensagens</string>
     <string name="messages_put_away">Ocultar</string>
+    <string name="messages_group_new">Novo</string>
+    <string name="messages_group_week">Esta semana</string>
+    <string name="messages_group_older">Mais antigas</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">Coach</string>
+    <string name="messages_topics_title">Notificar-me sobre</string>
+    <string name="messages_topics_note">Um tema desativado fica nesta página e não envia notificações.</string>
+    <string name="messages_topic_strap">Correia</string>
+    <string name="messages_topic_sleep">Sono</string>
+    <string name="messages_topic_body">Corpo</string>
+    <string name="messages_topic_activity">Atividade</string>
+    <string name="messages_topic_goals">Objetivos</string>
+    <string name="messages_topic_data">Dados</string>
+    <string name="messages_topic_coach">Coach</string>
+    <string name="messages_week_recap_notify">O resumo semanal à segunda-feira</string>
+    <string name="messages_coach_adjust">Ajustar plano</string>
+    <string name="messages_coach_not_now">Agora não</string>
+    <string name="messages_coach_too_often">Aparece demasiadas vezes</string>
+    <string name="messages_coach_not_right">Não está certo</string>
+    <string name="messages_coach_not_helpful">Não é útil</string>
 </resources>

@@ -8923,4 +8923,24 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
     </plurals>
     <string name="messages_section_title">Messaggi</string>
     <string name="messages_put_away">Nascondi</string>
+    <string name="messages_group_new">Nuovi</string>
+    <string name="messages_group_week">Questa settimana</string>
+    <string name="messages_group_older">Meno recenti</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">Coach</string>
+    <string name="messages_topics_title">Avvisami per</string>
+    <string name="messages_topics_note">Un argomento disattivato resta in questa pagina e non invia notifiche.</string>
+    <string name="messages_topic_strap">Fascia</string>
+    <string name="messages_topic_sleep">Sonno</string>
+    <string name="messages_topic_body">Corpo</string>
+    <string name="messages_topic_activity">Attività</string>
+    <string name="messages_topic_goals">Obiettivi</string>
+    <string name="messages_topic_data">Dati</string>
+    <string name="messages_topic_coach">Coach</string>
+    <string name="messages_week_recap_notify">Il riepilogo settimanale del lunedì</string>
+    <string name="messages_coach_adjust">Adatta il piano</string>
+    <string name="messages_coach_not_now">Non ora</string>
+    <string name="messages_coach_too_often">Arriva troppo spesso</string>
+    <string name="messages_coach_not_right">Non è giusto</string>
+    <string name="messages_coach_not_helpful">Non utile</string>
 </resources>

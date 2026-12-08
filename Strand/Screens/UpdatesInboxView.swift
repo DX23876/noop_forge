@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import StrandAnalytics
 
 // MARK: - Updates inbox
 //
@@ -16,6 +17,7 @@ struct UpdatesInboxView: View {
     /// Activity-detection suggestions of the last two weeks lead the inbox (decision 2026-10-31).
     @ObservedObject private var activity = ActivitySuggestionCenter.shared
     @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var coach: AICoachEngine
     let onClose: () -> Void
 
     private var unread: [UpdateItem] { updateStore.sortedItems.filter { !$0.read } }
@@ -124,21 +126,44 @@ struct UpdatesInboxView: View {
             Text("MESSAGES").font(StrandFont.overline)
                 .tracking(StrandFont.overlineTracking)
                 .foregroundStyle(StrandPalette.textTertiary)
-            ForEach(updateStore.messages) { message in
-                AppMessageRow(message: message,
-                              onTap: { openMessage(message) },
-                              onDismiss: {
-                                  StrandHaptic.selection.play()
-                                  withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
-                              })
+            let now = Int(Date().timeIntervalSince1970)
+            let groups = AppMessageGroup.allCases.map { group in
+                (group, updateStore.messages.filter { $0.group(now: now) == group })
+            }.filter { !$0.1.isEmpty }
+            ForEach(groups, id: \.0) { group, messages in
+                // A heading only where the page holds more than one group.
+                if groups.count > 1 {
+                    Text(group.title).font(StrandFont.footnote.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .padding(.top, 4)
+                }
+                ForEach(messages) { message in
+                    AppMessageRow(message: message,
+                                  onTap: { openMessage(message) },
+                                  onDismiss: {
+                                      StrandHaptic.selection.play()
+                                      withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
+                                  },
+                                  onAccept: { openMessage(message, accepted: true) },
+                                  onAnswer: { feedback in
+                                      StrandHaptic.selection.play()
+                                      coach.answerCoachMessage(id: message.id, feedback: feedback)
+                                      withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
+                                  })
+                }
             }
+            MessageTopicSwitches()
         }
     }
 
-    /// Marks it read and goes where it leads, if anywhere.
-    private func openMessage(_ message: AppMessage) {
+    /// Marks it read and goes where it leads, if anywhere. A coach message opens a chat that starts with it.
+    private func openMessage(_ message: AppMessage, accepted: Bool = false) {
         StrandHaptic.selection.play()
         withAnimation(StrandMotion.interactive) { updateStore.markMessageRead(message.id) }
+        if message.kind.fromCoach {
+            guard coach.openCoachMessage(id: message.id, accepted: accepted) else { return }
+            if accepted { updateStore.dismissMessage(message.id) }
+        }
         guard let key = message.kind.destination, let dest = NavRouter.Destination(deepLinkKey: key) else { return }
         router.requestedDestination = dest
         onClose()
@@ -230,10 +255,54 @@ struct UpdatesInboxView: View {
 // MARK: - Message row
 
 /// One message from the app's list: its symbol, words, when, an unread dot and a way to put it away.
+/// One switch per topic for its notifications (`AppMessageTopics`): a topic switched off keeps its messages on this
+/// page and never notifies. Folded away until opened. Android twin: `MessageTopicSwitches` in UpdatesInboxScreen.
+private struct MessageTopicSwitches: View {
+    @State private var open = false
+    @AppStorage(WeekRecapRule.notifyKey) private var weekRecapNotify = false
+    @State private var off: Set<String> = Set(AppMessageTopics.all.filter {
+        UserDefaults.standard.bool(forKey: AppMessageTopics.offKey($0))
+    })
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) {
+            VStack(spacing: 8) {
+                ForEach(AppMessageTopics.all, id: \.self) { topic in
+                    Toggle(isOn: Binding(get: { !off.contains(topic) }, set: { on in
+                        if on { off.remove(topic) } else { off.insert(topic) }
+                        UserDefaults.standard.set(!on, forKey: AppMessageTopics.offKey(topic))
+                    })) {
+                        Text(AppMessageTopics.label(topic)).font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textPrimary)
+                    }
+                    .toggleStyle(.switch)
+                }
+                Toggle(isOn: $weekRecapNotify) {
+                    Text("The weekly review on Mondays").font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textPrimary)
+                }
+                .toggleStyle(.switch)
+                Text("A topic switched off stays on this page and sends no notifications.")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.top, 8)
+        } label: {
+            Text("Notify me about").font(StrandFont.subhead.weight(.semibold))
+                .foregroundStyle(StrandPalette.textSecondary)
+        }
+        .tint(StrandPalette.textSecondary)
+        .padding(.top, 8)
+    }
+}
+
 private struct AppMessageRow: View {
     let message: AppMessage
     let onTap: () -> Void
     let onDismiss: () -> Void
+    /// The plan offer taken (plan C3), and the wearer's answer to a coach message (plan C).
+    var onAccept: () -> Void = {}
+    var onAnswer: (CoachMessagePlan.Feedback) -> Void = { _ in }
 
     private var tint: Color {
         switch message.kind.priority {
@@ -262,11 +331,18 @@ private struct AppMessageRow: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(Date(timeIntervalSince1970: TimeInterval(message.updatedAt)),
-                         format: .relative(presentation: .named))
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textTertiary)
-                        .padding(.top, 1)
+                    HStack(spacing: 6) {
+                        // Where it came from: the app's own reckoning, or the coach's words.
+                        Text(message.kind.fromCoach ? LocalizedStringKey("Coach") : LocalizedStringKey("App"))
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(message.kind.fromCoach ? StrandPalette.accent : StrandPalette.textTertiary)
+                        Text(Date(timeIntervalSince1970: TimeInterval(message.updatedAt)),
+                             format: .relative(presentation: .named))
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textTertiary)
+                    }
+                    .padding(.top, 1)
+                    if message.kind.fromCoach { coachActions.padding(.top, 6) }
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 10) {
@@ -295,6 +371,38 @@ private struct AppMessageRow: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(message.isRead ? "\(message.shownTitle). \(message.shownBody)"
                                            : "Unread. \(message.shownTitle). \(message.shownBody)")
+    }
+}
+
+extension AppMessageRow {
+    /// A plan offer to take or leave, and a thumbs down with its reason on every coach message.
+    @ViewBuilder fileprivate var coachActions: some View {
+        HStack(spacing: 8) {
+            if message.kind == .coachPlan {
+                Button(action: onAccept) {
+                    Text("Adjust plan").font(StrandFont.footnote.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                }
+                .buttonStyle(.noopProminent)
+                Button(action: onDismiss) {
+                    Text("Not now").font(StrandFont.footnote.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                }
+                .buttonStyle(.plain)
+            }
+            Menu {
+                Button("Comes too often") { onAnswer(.annoying) }
+                Button("That's not right") { onAnswer(.notTrue) }
+            } label: {
+                Image(systemName: "hand.thumbsdown")
+                    .font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Not helpful")
+        }
     }
 }
 

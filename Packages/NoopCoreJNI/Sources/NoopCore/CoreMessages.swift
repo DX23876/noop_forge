@@ -26,19 +26,23 @@ enum CoreMessages {
                 let inbox: String; let id: String; let isNew: Bool; let title: String; let body: String
                 /// The budget kind for `notify.decide`, nil for the list only.
                 let notifyKind: String?
+                /// Its topic, whose switch may keep it off the notifications (`AppMessageTopics`).
+                let topic: String
             }
             return CoreRead.json(Wire(inbox: inbox.encoded(), id: messageId, isNew: isNew, title: title, body: body,
-                                      notifyKind: kind.priority.notificationKind?.rawValue))
+                                      notifyKind: kind.priority.notificationKind?.rawValue, topic: kind.topic))
         case "messages.list":
             inbox.prune(now: now)
             struct Row: Encodable {
                 let id: String, kind: String, title: String, body: String, topic: String, priority: String
                 let destination: String?, read: Bool, updatedAt: Int
+                /// "new", "week" or "older" (`AppMessageGroup`), and whether the coach wrote it.
+                let group: String, coach: Bool
             }
             let rows = inbox.visible(now: now).map {
                 Row(id: $0.id, kind: $0.kind.rawValue, title: $0.shownTitle, body: $0.shownBody, topic: $0.kind.topic,
                     priority: $0.kind.priority.rawValue, destination: $0.kind.destination, read: $0.isRead,
-                    updatedAt: $0.updatedAt)
+                    updatedAt: $0.updatedAt, group: $0.group(now: now).rawValue, coach: $0.kind.fromCoach)
             }
             struct Wire: Encodable { let inbox: String; let messages: [Row]; let unread: Int }
             return CoreRead.json(Wire(inbox: inbox.encoded(), messages: rows, unread: inbox.unreadCount(now: now)))

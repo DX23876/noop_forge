@@ -203,23 +203,30 @@ object CoreGoals {
         return SwiftCore.call("goals.notices", args.toString())?.let(::parseNotices)
     }
 
-    /** A long-term waypoint note for the messages page (`messages.goalMarks`, plan B4). */
-    data class PageMark(val id: String, val title: String, val body: String)
+    /** A goal note for the messages page (`messages.goalMarks`, plan B4): a waypoint, a goal reached, a week done. */
+    data class PageMark(val kind: String, val id: String, val title: String, val body: String)
+
+    /** The notes to put on the page, the waypoint ledger and the goal events already told, to store. */
+    data class PageMarks(val marks: List<PageMark>, val ledger: String, val posted: List<String>)
 
     /**
-     * The waypoints passed since [ledger], the page's own count kept apart from the notifications', and the ledger to
-     * store. Null when the core could not answer.
+     * The waypoints passed since [ledger] (the page's own count, kept apart from the notifications') and the goals
+     * reached and the finished week not in [posted] yet. Null when the core could not answer.
      */
-    fun pageMarks(context: Context, dismissedWorkouts: List<String>, ledger: String?): Pair<List<PageMark>, String>? {
+    fun pageMarks(context: Context, dismissedWorkouts: List<String>, ledger: String?, posted: List<String>): PageMarks? {
         if (!SwiftCore.available) return null
         if (!CoreUserInputs.ensure(context)) return null
         val args = JSONObject(settings(context, dismissedWorkouts)).apply { if (ledger != null) put("ledger", ledger) }
+            .put("posted", JSONArray(posted))
         val json = SwiftCore.call("messages.goalMarks", args.toString()) ?: return null
         if (json == "null" || json.contains("\"error\"")) return null
         val o = JSONObject(json)
-        return o.optJSONArray("marks").objects().map {
-            PageMark(it.getString("id"), it.getString("title"), it.optString("body"))
-        } to o.optString("ledger", "{}")
+        val marks = o.optJSONArray("marks").objects().map {
+            PageMark("goal-milestone", it.getString("id"), it.getString("title"), it.optString("body"))
+        } + o.optJSONArray("events").objects().map {
+            PageMark(it.getString("kind"), it.getString("id"), it.getString("title"), it.optString("body"))
+        }
+        return PageMarks(marks, o.optString("ledger", "{}"), o.optJSONArray("posted").strings())
     }
 
     internal fun parseNotices(json: String): Notices? {

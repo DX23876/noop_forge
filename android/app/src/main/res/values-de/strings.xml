@@ -8968,4 +8968,24 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     </plurals>
     <string name="messages_section_title">Meldungen</string>
     <string name="messages_put_away">Ausblenden</string>
+    <string name="messages_group_new">Neu</string>
+    <string name="messages_group_week">Diese Woche</string>
+    <string name="messages_group_older">Älter</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">Coach</string>
+    <string name="messages_topics_title">Mitteilungen zu</string>
+    <string name="messages_topics_note">Ein ausgeschaltetes Thema bleibt auf dieser Seite und schickt keine Mitteilungen.</string>
+    <string name="messages_topic_strap">Strap</string>
+    <string name="messages_topic_sleep">Schlaf</string>
+    <string name="messages_topic_body">Körper</string>
+    <string name="messages_topic_activity">Aktivität</string>
+    <string name="messages_topic_goals">Ziele</string>
+    <string name="messages_topic_data">Daten</string>
+    <string name="messages_topic_coach">Coach</string>
+    <string name="messages_week_recap_notify">Der Wochenrückblick am Montag</string>
+    <string name="messages_coach_adjust">Plan anpassen</string>
+    <string name="messages_coach_not_now">Nicht jetzt</string>
+    <string name="messages_coach_too_often">Kommt zu oft</string>
+    <string name="messages_coach_not_right">Stimmt nicht</string>
+    <string name="messages_coach_not_helpful">Nicht hilfreich</string>
 </resources>

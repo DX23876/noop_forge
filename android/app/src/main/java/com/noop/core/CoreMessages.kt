@@ -13,11 +13,13 @@ object CoreMessages {
     data class Row(
         val id: String, val kind: String, val title: String, val body: String, val topic: String,
         val priority: String, val destination: String?, val read: Boolean, val updatedAt: Long,
+        /** "new", "week" or "older" (`AppMessageGroup`), and whether the coach wrote it. */
+        val group: String = "new", val coach: Boolean = false,
     )
 
     /** What adding a message answers: the new list, its id and words, and the budget kind for `notify.decide`. */
     data class Posted(val inbox: String, val id: String, val isNew: Boolean, val title: String, val body: String,
-                      val notifyKind: String?)
+                      val notifyKind: String?, val topic: String = "")
 
     data class Listed(val inbox: String, val rows: List<Row>, val unread: Int)
 
@@ -42,7 +44,8 @@ object CoreMessages {
         body?.let { a.put("body", it) }
         val o = call("messages.post", a) ?: return null
         return Posted(o.optString("inbox"), o.optString("id"), o.optBoolean("isNew"), o.optString("title"),
-                      o.optString("body"), if (o.isNull("notifyKind")) null else o.optString("notifyKind"))
+                      o.optString("body"), if (o.isNull("notifyKind")) null else o.optString("notifyKind"),
+                      o.optString("topic"))
     }
 
     /** What the page shows, newest first, with the expired ones gone from the returned list. */
@@ -53,7 +56,7 @@ object CoreMessages {
             val r = arr?.optJSONObject(i) ?: return@mapNotNull null
             Row(r.optString("id"), r.optString("kind"), r.optString("title"), r.optString("body"), r.optString("topic"),
                 r.optString("priority"), if (r.isNull("destination")) null else r.optString("destination"),
-                r.optBoolean("read"), r.optLong("updatedAt"))
+                r.optBoolean("read"), r.optLong("updatedAt"), r.optString("group", "new"), r.optBoolean("coach"))
         }
         return Listed(o.optString("inbox"), rows, o.optInt("unread"))
     }
@@ -65,4 +68,10 @@ object CoreMessages {
     fun readAll(inbox: String?): String? = mark("messages.readAll", inbox) {}
     fun dismiss(inbox: String?, id: String): String? = mark("messages.dismiss", inbox) { put("id", id) }
     fun remove(inbox: String?, kind: String): String? = mark("messages.remove", inbox) { put("kind", kind) }
+
+    /** The page's topics (`AppMessageTopics.all`), each with a switch for its notifications. */
+    val topics = listOf("strap", "sleep", "body", "activity", "goals", "data", "coach")
+
+    /** The key a topic's switch is kept under, the same on both phones (`AppMessageTopics.offKey`). */
+    fun topicOffKey(topic: String) = "messages.topicOff.$topic"
 }

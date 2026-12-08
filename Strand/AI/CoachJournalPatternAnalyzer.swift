@@ -15,6 +15,12 @@ enum CoachJournalPatternAnalyzer {
         let sentence: String
         let correctedP: Double
         let sampleCount: Int
+        /// What was logged, how many days later the Charge was read, and its averages with and without, for a coach
+        /// message that names the pattern (`CoachMessagePlan.pattern`).
+        var question: String = ""
+        var lag: Int = 0
+        var meanWith: Double = 0
+        var meanWithout: Double = 0
     }
 
     private struct Candidate {
@@ -111,7 +117,11 @@ enum CoachJournalPatternAnalyzer {
         return WindowEvidence(identifier: identifier,
                               sentence: sentence,
                               correctedP: best.correctedP,
-                              sampleCount: n)
+                              sampleCount: n,
+                              question: best.question,
+                              lag: best.lag,
+                              meanWith: best.effect.meanWith,
+                              meanWithout: best.effect.meanWithout)
     }
 
     private static func dayKey(_ date: Date) -> String {

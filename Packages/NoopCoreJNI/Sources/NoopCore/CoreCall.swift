@@ -426,7 +426,7 @@ public enum CoreCall {
             return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
-        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck",
+        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck" || op == "messages.sleepDebtCheck" || op == "messages.streakCheck" || op == "messages.weekRecap",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }
@@ -550,7 +550,8 @@ public enum CoreCall {
             // Long-term waypoints for the messages page (plan B4), with the page's own ledger to keep.
             do {
                 return CoreRead.json(try await CoreGoalNotices.pageMarks(reader: reader, settings: CoreGoalEnergy.settings(args),
-                                                                         ledger: args["ledger"] as? String))
+                                                                         ledger: args["ledger"] as? String,
+                                                                         posted: args["posted"] as? [String] ?? []))
             } catch {
                 return #"{"error":"goalState"}"#
             }

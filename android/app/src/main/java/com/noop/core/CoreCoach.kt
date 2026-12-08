@@ -250,6 +250,27 @@ object CoreCoach {
         )
     }
 
+    /** A coach message for the messages page (`CoachMessagePlan`, plan C), worded by the shared coach. */
+    data class CoachMessage(val kind: String, val id: String, val title: String, val body: String, val mayNotify: Boolean)
+
+    /** Words the coach's message when one is due, at most once a day; null otherwise. Blocking; off the main thread. */
+    fun composeMessage(): CoachMessage? {
+        val o = call("coach.messages.compose", "{}") ?: return null
+        if (!o.has("id")) return null
+        return CoachMessage(o.getString("kind"), o.getString("id"), o.optString("title"), o.optString("body"),
+                            o.optBoolean("mayNotify"))
+    }
+
+    /** A tap on a coach message: a new chat opening with it and what it rests on; [accepted] takes a plan offer. */
+    fun openMessage(id: String, accepted: Boolean = false): Boolean =
+        call("coach.messages.open", JSONObject().put("messageId", id).put("accepted", accepted).toString())
+            ?.optBoolean("ok") ?: false
+
+    /** "annoying" or "notTrue" on a coach message. */
+    fun answerMessage(id: String, feedback: String) {
+        call("coach.messages.answer", JSONObject().put("messageId", id).put("feedback", feedback).toString())
+    }
+
     /** "Ask coach" on a metric: the shared coach starts its short read of [summary]; the chat then follows it. */
     fun card(title: String, summary: String): Boolean =
         call("coach.card", JSONObject().put("title", title).put("summary", summary).toString())?.optBoolean("ok") ?: false

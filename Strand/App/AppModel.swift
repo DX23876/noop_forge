@@ -2695,6 +2695,8 @@ final class AppModel: ObservableObject {
         guard let store = await repo.storeHandle() else { return }
         await checkSleepDebt(reader: repo.storeReader(store))
         await checkDayStreak(reader: repo.storeReader(store))
+        await checkWeekRecap(reader: repo.storeReader(store))
+        await checkCoachMessages()
         let window = await SleepWindowProvider.refresh(repo: repo)
         let now = Int(Date().timeIntervalSince1970)
         guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
@@ -2709,6 +2711,33 @@ final class AppModel: ObservableObject {
         AppMessageNotifier.withdraw(m.kind == .nightMissing ? .notWorn : .nightMissing)
         guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
         AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+    }
+
+    /// The coach's own message for the page (`CoachMessagePlan`, messages page plan C): worded at most once a day and
+    /// five times a week, from these daily wakes and never on opening the page. Only the plan offer may notify, held
+    /// for the morning. Kotlin twin: `CoachMessageNotifier` asking `coach.messages.compose`.
+    @MainActor
+    private func checkCoachMessages() async {
+        let now = Date()
+        guard let draft = await coach.composeCoachMessageIfDue(now: now) else { return }
+        let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(9 * 3600)
+        AppMessageNotifier.raise(draft.kind, words: AppMessageText.Words(title: draft.title, body: draft.body),
+                                 numbers: [:], id: draft.id, now: now, mayNotify: draft.mayNotify, notBefore: morning)
+    }
+
+    /// The weekly review on the first day of the week (`WeekRecapRead`, messages page plan B5): on the page, and as a
+    /// notification at 09:00 only when the wearer switched that on. Kotlin twin: `WeekRecapNotifier`.
+    @MainActor
+    private func checkWeekRecap(reader: StoreReader) async {
+        let now = Date()
+        let defaults = UserDefaults.standard
+        let firstWeekday = defaults.string(forKey: TrainingPreferences.weekStartKey) == "sunday" ? 1 : 2
+        guard let finding = await WeekRecapRead.check(reader: reader, now: now, firstWeekday: firstWeekday) else { return }
+        let m = AppMessageText.message(for: finding)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        let morning = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(WeekRecapRule.morningMinute * 60))
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
+                                 mayNotify: defaults.bool(forKey: WeekRecapRule.notifyKey), notBefore: morning)
     }
 
     /// Notes a run of recorded days reaching 7, 14, 30, 60 or 100 on the page (`DayStreakRead`, messages page plan

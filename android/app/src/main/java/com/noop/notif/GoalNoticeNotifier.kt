@@ -80,7 +80,8 @@ object GoalNoticeNotifier {
 
     /** The page's own waypoint ledger, the key the iPhone keeps it under (`GoalMilestoneMessages.ledgerKey`). */
     private const val PAGE_LEDGER_KEY = "messages.goalMarks"
-    private const val PAGE_MARK_ID = 4219
+    /** The goal events already told, the key the iPhone keeps them under (`GoalEvents.postedKey`). */
+    private const val POSTED_KEY = "goals.events.posted"
 
     /**
      * Long-term waypoints as notes on the messages page (plan B4), whether or not goal notifications are on; never a
@@ -89,11 +90,15 @@ object GoalNoticeNotifier {
     private fun postPageMarks(context: Context, dismissedWorkouts: List<String>) {
         runCatching {
             val prefs = NoopPrefs.of(context)
-            val (marks, ledger) = CoreGoals.pageMarks(context, dismissedWorkouts, prefs.getString(PAGE_LEDGER_KEY, null))
+            val posted = prefs.getString(POSTED_KEY, null)?.let { runCatching { org.json.JSONArray(it) }.getOrNull() }
+                ?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
+            val result = CoreGoals.pageMarks(context, dismissedWorkouts, prefs.getString(PAGE_LEDGER_KEY, null), posted)
                 ?: return
-            prefs.edit().putString(PAGE_LEDGER_KEY, ledger).apply()
-            marks.forEach {
-                AppMessageNotifier.raise(context, "goal-milestone", emptyMap(), PAGE_MARK_ID, it.id, it.title, it.body)
+            prefs.edit().putString(PAGE_LEDGER_KEY, result.ledger)
+                .putString(POSTED_KEY, org.json.JSONArray(result.posted).toString()).apply()
+            // On the page only: the goal notifications tell these on their own terms.
+            result.marks.forEach {
+                com.noop.ui.UpdateStore.from(context).postMessage(it.kind, id = it.id, title = it.title, body = it.body)
             }
         }
     }

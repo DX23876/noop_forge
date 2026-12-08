@@ -57,6 +57,12 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case goalMilestone = "goal-milestone"
     case dayStreak = "day-streak"
     case personalBest = "personal-best"
+    case weekRecap = "week-recap"
+    /// The coach's own messages (plan C): a question about something the wearer mentioned, two things that went
+    /// together in the journal, and a smaller plan after a setback.
+    case coachQuestion = "coach-question"
+    case coachPattern = "coach-pattern"
+    case coachPlan = "coach-plan"
 
     var priority: AppMessagePriority {
         switch self {
@@ -64,7 +70,10 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .notWorn, .restingHRUp, .skinTempUp,
              .sleepDebt:
             return .important
-        case .goalAchieved, .goalReview: return .progress
+        case .goalAchieved, .goalReview, .weekRecap: return .progress
+        // The plan offer is the coach's one message that may notify (plan C3).
+        case .coachPlan: return .important
+        case .coachQuestion, .coachPattern: return .info
         // Good news stays on the page: never a notification for it (plan B4).
         case .batteryFull, .inactivity, .smartAlarm, .goalMilestone, .dayStreak, .personalBest: return .info
         }
@@ -80,7 +89,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .inactivity, .personalBest: return "activity"
         case .smartAlarm: return "sleep"
         case .goalAchieved, .goalReview, .goalMilestone, .dayStreak: return "goals"
+        case .weekRecap: return "data"
         case .backupDeviceOnly: return "data"
+        case .coachQuestion, .coachPattern, .coachPlan: return "coach"
         }
     }
 
@@ -91,7 +102,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale, .notWorn: return 3 * day
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
         case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp, .sleepDebt: return 2 * day
-        case .backupDeviceOnly, .goalMilestone, .personalBest: return 7 * day
+        case .backupDeviceOnly, .goalMilestone, .personalBest, .weekRecap, .coachQuestion, .coachPattern,
+             .coachPlan: return 7 * day
         case .dayStreak: return 2 * day
         }
     }
@@ -106,6 +118,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalMilestone, .dayStreak: return "goals"
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp,
              .personalBest: return nil
+        case .weekRecap: return "trends"
+        case .coachQuestion, .coachPattern, .coachPlan: return "coach"
         }
     }
 
@@ -119,6 +133,10 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .goalMilestone: return "flag.checkered"
         case .dayStreak: return "calendar"
         case .personalBest: return "medal"
+        case .weekRecap: return "calendar.badge.clock"
+        case .coachQuestion: return "questionmark.bubble"
+        case .coachPattern: return "link"
+        case .coachPlan: return "figure.run"
         default: break
         }
         switch topic {
@@ -128,6 +146,44 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case "sleep": return "alarm"
         case "goals": return "target"
         default: return "externaldrive"
+        }
+    }
+}
+
+extension AppMessageKind {
+    /// Whether the coach wrote it (plan C); everything else the app worked out by itself.
+    var fromCoach: Bool { topic == "coach" }
+}
+
+/// Where a message sits on the page: unread, read this week, or older.
+enum AppMessageGroup: String, CaseIterable, Sendable {
+    case new, week, older
+
+    var title: String {
+        switch self {
+        case .new: return String(localized: "New")
+        case .week: return String(localized: "This week")
+        case .older: return String(localized: "Older")
+        }
+    }
+}
+
+/// The page's topics, each with a switch for its notifications: a topic switched off stays on the page and never
+/// notifies. Both phones keep the switch under the same key.
+enum AppMessageTopics {
+    static let all = ["strap", "sleep", "body", "activity", "goals", "data", "coach"]
+
+    static func offKey(_ topic: String) -> String { "messages.topicOff.\(topic)" }
+
+    static func label(_ topic: String) -> String {
+        switch topic {
+        case "strap": return String(localized: "Strap")
+        case "sleep": return String(localized: "Sleep")
+        case "body": return String(localized: "Body")
+        case "activity": return String(localized: "Activity")
+        case "goals": return String(localized: "Goals")
+        case "coach": return String(localized: "Coach")
+        default: return String(localized: "Data")
         }
     }
 }
@@ -149,6 +205,12 @@ struct AppMessage: Codable, Equatable, Identifiable, Sendable {
     var dismissedAt: Int?
 
     var isRead: Bool { readAt != nil }
+
+    /// Its place on the page at `now`.
+    func group(now: Int) -> AppMessageGroup {
+        if !isRead { return .new }
+        return updatedAt >= now - 7 * 86_400 ? .week : .older
+    }
 
     /// What the page shows: the strap's words written again from the figures, the stored words otherwise.
     var shownTitle: String { AppMessageText.words(kind, numbers: numbers)?.title ?? title }
@@ -305,7 +367,9 @@ enum AppMessageText {
         case .personalBest:
             return personalBest(seconds: int("seconds"), previousSeconds: int("previousSeconds"), meters: numbers["meters"] ?? 1000)
         case .goalMilestone: return nil
-        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly: return nil
+        case .weekRecap: return weekRecap(numbers)
+        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly, .coachQuestion,
+             .coachPattern, .coachPlan: return nil
         }
     }
 
@@ -404,6 +468,38 @@ enum AppMessageText {
         let s = max(0, seconds)
         return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
                          : String(format: "%d:%02d", s / 60, s % 60)
+    }
+
+    /// Last week's sleep, Charge and steps beside the week before (`WeekRecapRule`), only the figures it has.
+    static func weekRecap(_ n: [String: Double]) -> Words {
+        func signedClock(_ minutes: Double) -> String {
+            minutes.rounded() == 0 ? clock(0) : (minutes > 0 ? "+" : "−") + clock(abs(minutes))
+        }
+        func signed(_ v: Double, grouped: Bool = false) -> String {
+            let text = grouped ? Int(abs(v).rounded()).formatted() : "\(Int(abs(v).rounded()))"
+            return v.rounded() == 0 ? "0" : (v > 0 ? "+" : "−") + text
+        }
+        var parts: [String] = []
+        if let sleep = n["sleepMin"] {
+            let avg = clock(sleep)
+            parts.append(n["sleepMinDelta"].map { String(localized: "Sleep: \(avg) a night on average, \(signedClock($0)) against the week before.") }
+                         ?? String(localized: "Sleep: \(avg) a night on average."))
+        }
+        if let charge = n["charge"] {
+            let avg = Int(charge.rounded())
+            parts.append(n["chargeDelta"].map { String(localized: "Charge: \(avg) on average, \(signed($0)) against the week before.") }
+                         ?? String(localized: "Charge: \(avg) on average."))
+        }
+        if let steps = n["steps"] {
+            let avg = Int(steps.rounded()).formatted()
+            parts.append(n["stepsDelta"].map { String(localized: "Steps: \(avg) a day on average, \(signed($0, grouped: true)) against the week before.") }
+                         ?? String(localized: "Steps: \(avg) a day on average."))
+        }
+        return Words(title: String(localized: "Your last week"), body: parts.joined(separator: " "))
+    }
+
+    static func message(for finding: WeekRecapRule.Finding) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        (.weekRecap, "\(AppMessageKind.weekRecap.rawValue):\(finding.weekStart)", finding.numbers)
     }
 
     /// Charged full; for the list only.

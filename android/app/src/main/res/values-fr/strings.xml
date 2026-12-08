@@ -8955,4 +8955,24 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     </plurals>
     <string name="messages_section_title">Messages</string>
     <string name="messages_put_away">Masquer</string>
+    <string name="messages_group_new">Nouveau</string>
+    <string name="messages_group_week">Cette semaine</string>
+    <string name="messages_group_older">Plus anciens</string>
+    <string name="messages_origin_app">App</string>
+    <string name="messages_origin_coach">Coach</string>
+    <string name="messages_topics_title">Me notifier pour</string>
+    <string name="messages_topics_note">Un thème désactivé reste sur cette page et n\'envoie aucune notification.</string>
+    <string name="messages_topic_strap">Bracelet</string>
+    <string name="messages_topic_sleep">Sommeil</string>
+    <string name="messages_topic_body">Corps</string>
+    <string name="messages_topic_activity">Activité</string>
+    <string name="messages_topic_goals">Objectifs</string>
+    <string name="messages_topic_data">Données</string>
+    <string name="messages_topic_coach">Coach</string>
+    <string name="messages_week_recap_notify">Le bilan de la semaine le lundi</string>
+    <string name="messages_coach_adjust">Adapter le plan</string>
+    <string name="messages_coach_not_now">Pas maintenant</string>
+    <string name="messages_coach_too_often">Arrive trop souvent</string>
+    <string name="messages_coach_not_right">Ce n’est pas juste</string>
+    <string name="messages_coach_not_helpful">Pas utile</string>
 </resources>
