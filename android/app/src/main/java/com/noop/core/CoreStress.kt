@@ -1,6 +1,7 @@
 package com.noop.core
 
 import com.noop.analytics.DaytimeStress
+import com.noop.data.DailyMetric
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -44,6 +45,55 @@ object CoreStress {
             ),
             usesPersonalBaseline = o.optBoolean("usesPersonalBaseline"),
             calmShare = o.dbl("calmShare"),
+        )
+    }
+
+    // MARK: - The daily score
+
+    /** The Stress screen's daily reading from the core (`stress.daily`, `StressMath.daily`), the one Apple's screen
+     *  computes: the scored day, its score, the deltas against its window and the daily trend. */
+    data class Daily(val day: String, val score: Double, val usingStored: Boolean, val rhrToday: Int?,
+                     val hrvToday: Double?, val rhrDelta: Double?, val hrvDelta: Double?,
+                     val trend: List<Pair<String, Double>>)
+
+    /**
+     * Scores [days] (oldest first) with their [stored] stress rows and the two recalibration epochs (seconds, 0 when
+     * never recalibrated). Null when the core is not available or there is no usable signal. Blocking; call off the
+     * main thread.
+     */
+    fun daily(days: List<DailyMetric>, stored: Map<String, Double>, hrvEpochSeconds: Long,
+              recoveryEpochSeconds: Long): Daily? {
+        if (!SwiftCore.available) return null
+        return SwiftCore.call("stress.daily", dailyArgs(days, stored, hrvEpochSeconds, recoveryEpochSeconds))
+            ?.let(::parseDaily)
+    }
+
+    internal fun dailyArgs(days: List<DailyMetric>, stored: Map<String, Double>, hrvEpochSeconds: Long,
+                           recoveryEpochSeconds: Long): String {
+        val wire = JSONArray()
+        for (d in days) {
+            wire.put(JSONObject().put("day", d.day).apply {
+                d.restingHr?.let { put("restingHr", it) }
+                d.avgHrv?.let { put("avgHrv", it) }
+            })
+        }
+        val rows = JSONObject()
+        for ((day, value) in stored) rows.put(day, value)
+        return JSONObject().put("days", wire).put("stored", rows)
+            .put("hrvBaselineEpoch", hrvEpochSeconds.toDouble())
+            .put("recoveryBaselineEpoch", recoveryEpochSeconds.toDouble()).toString()
+    }
+
+    internal fun parseDaily(json: String): Daily? {
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
+        if (o.has("error") || !o.has("score")) return null
+        val trend = o.optJSONArray("trend")?.let { a ->
+            (0 until a.length()).map { a.getJSONObject(it).let { p -> p.getString("day") to p.getDouble("value") } }
+        }.orEmpty()
+        return Daily(
+            day = o.getString("day"), score = o.getDouble("score"), usingStored = o.optBoolean("usingStored"),
+            rhrToday = if (o.has("rhrToday") && !o.isNull("rhrToday")) o.getInt("rhrToday") else null,
+            hrvToday = o.dbl("hrvToday"), rhrDelta = o.dbl("rhrDelta"), hrvDelta = o.dbl("hrvDelta"), trend = trend,
         )
     }
 
