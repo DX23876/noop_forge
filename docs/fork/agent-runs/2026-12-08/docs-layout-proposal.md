@@ -5,12 +5,12 @@ against `main` at `e808f5b`. Compared with `/home/user/ryanbr/noop` (shallow ups
 
 ## 0. How to read the numbers
 
-- **Scope inventoried:** 197 Markdown files: root (11), `docs/` (all, incl. `releases/` 39 and `superpowers/` 28),
-  `docs/fork/` with subfolders (73), `android/README.md`. Out of scope (not docs layout): `Packages/*/README.md`,
+- **Scope inventoried:** 197 Markdown files: root (11), `docs/` top level (43), `docs/releases/` (41), `docs/superpowers/` (26),
+  `docs/fork/` with subfolders (75), `android/README.md` (1). Out of scope (not docs layout): `Packages/*/README.md`,
   `Tools/*/README.md`, `Tools/PARITY_GOVERNANCE.md`, `Vendor/`, `.github/` templates, DocC files. There are no other
   Markdown files under `android/` apart from `README.md`.
-- **Last commit date:** nearly every file reads `2026-12-06`. The local history was squashed or rewritten (141
-  commits in total), so `git log -1 --format=%cs` is useless for ageing a doc. Only four files carry a different
+- **Last commit date:** nearly every file reads `2026-12-06`. This cloud clone is shallow (141
+  commits fetched; the history itself is intact), so `git log -1 --format=%cs` is useless for ageing a doc. Only four files carry a different
   date (all 2026-12-07): `docs/FORK_GUIDE.md`, `docs/fork/STATE.md`, `docs/fork/decisions.md`,
   `docs/fork/releases/v13.1.0.md`. The column is therefore omitted from the group tables below and stated once; per-file dates are in
   the scratch inventory, and the age signal comes from each file's own "Stand"/"Decided" line instead.
@@ -172,9 +172,9 @@ All keep. Upstream-era notes in `docs/releases/` (upstream, 41 files, v7.0.0 to 
 - `docs/releases/` (upstream): v10.0.0.md, v10.1.0.md, v10.5.0.md, v10.6.0.md, v11.0.0.md, v11.1.0.md, v11.5.0.md, v11.6.0.md, v11.7.0.md, v11.8.0.md, v12.0.0.md, v7.0.0.md, v7.0.1.md, v7.0.2.md, v8.0.0.md, v8.0.1.md, v8.1.0.md, v8.2.0.md, v8.2.1.md, v8.2.2.md, v8.3.0.md, v8.3.1.md, v8.3.2.md, v8.3.3.md, v8.3.4.md, v8.4.0.md, v8.5.0.md, v8.5.1.md, v8.5.2.md, v8.6.0.md, v8.6.1.md, v8.6.2.md, v8.7.0.md, v9.0.0.md, v9.0.1.md, v9.0.2.md, v9.1.0.md, v9.2.0.md, v9.2.1.md, v9.3.0.md, v9.3.1.md
 - `docs/fork/releases/` (fork): testing-13.0.0.md, v10.1.0.md, v10.1.1.md, v10.1.2.md, v10.5.0.md, v11.8.1.md, v11.8.2.md, v11.8.3.md, v11.8.4.md, v11.8.5.md, v12.0.1.md, v12.1.0.md, v12.1.1.md, v12.1.2.md, v12.2.0.md, v12.2.1.md, v13.0.0.md, v13.1.0.md, v9.2.1-dx-beta.md, v9.2.2-dx-beta.md, v9.3.0-dx-beta.md, v9.3.1-dx-beta.md, v9.3.2-dx-beta.md, v9.3.3-dx-beta.md
 
-One-line purpose for each: release notes of that version (title line `# NOOP v<version>` upstream, `# NOOP AI/Forge <version>` fork). `docs/fork/releases/testing-13.0.0.md` is the testing-build note, not a release.
+One-line purpose for each: release notes of that version. `docs/fork/releases/testing-13.0.0.md` is the testing-build note, not a release.
 
-### 2.7 `docs/superpowers/` (upstream, 28 files, all 2026-12-06, none fork-edited)
+### 2.7 `docs/superpowers/` (25 upstream files, none fork-edited, plus 1 fork file; all 2026-12-06)
 
 Upstream's dated design specs and implementation plans (June to July 2026). Verdict for every file: **keep in place** (upstream tree; do not touch). They are history and describe the independent Kotlin/Swift twin world, so they are **outdated as current guidance** by definition; `docs/README.md` already files them under "Historical records". One fork-only file sits in the same folder:
 
@@ -182,7 +182,7 @@ Upstream's dated design specs and implementation plans (June to July 2026). Verd
 |---|---|---|---|
 | `docs/superpowers/specs/2026-09-09-body-metrics-and-energy-planning.md` | Body metrics and energy planning — design | fork | keep (a fork-only spec inside upstream's folder: move to `docs/fork/specs/` so `superpowers/` stays pure upstream) |
 
-The other 27, by title:
+The other 25, by title:
 
 - `plans/2026-06-27-oura-live-api-import-1-foundation.md`: Oura Live API Import — Plan 1: Foundation (pure parsers + raw stor
 - `plans/2026-06-27-oura-live-api-import-2-network-auth.md`: Oura Live API Import — Plan 2: Network + Auth (app target)
@@ -209,3 +209,104 @@ The other 27, by title:
 - `specs/2026-07-10-android-sleep-stage-timeline-design.md`: Android Sleep "Stage breakdown" — mirror iOS #988 stage-timeline r
 - `specs/2026-07-10-apple-health-highres-writeback-design.md`: Apple Health high-resolution write-back — design
 - `specs/2026-07-10-predictive-battery-alert-design.md`: Predictive low-battery notification — design
+
+## 3. Proposed target layout (fork-owned docs only)
+
+Principles: upstream paths never move; paths read by code, CI or tests never move; the only moves are finished
+plans and one-off notes into `archive/`, and the one fork spec out of `superpowers/`. One index (`docs/README.md`).
+
+```
+README.md, AGENTS.md, CLAUDE.md, CONTRIBUTING.md, ...      unchanged (upstream paths)
+docs/
+  README.md                       THE index (fork). Banner: "AGENT_RULES.md overrides AGENTS.md"
+  FORK_GUIDE.md                   fork maintenance; its own doc map shrinks to a pointer to README.md
+  AGELESS.md                      stays (linked from upstream FITNESS_AGE.md)
+  <all upstream files>            unchanged; add small "fork note" banners where outdated (section 1.2)
+  releases/  superpowers/         upstream history, untouched
+  fork/
+    AGENT_RULES.md  STATE.md  decisions.md  COPY_GUIDE.md     rules and living state (paths cited by code)
+    COACH.md  DETAILS.md  health-sync.md  opengym-integration.md  LIVE_STRENGTH_WORKOUTS.md
+    MUSCLE_ANALYTICS.md (+ MUSCLE_BALANCE/FATIGUE/STRENGTH)  EXERCISE_CONTENT_AND_MEDIA.md
+    THIRD_PARTY_NOTICES.md  TRAINING_LOAD_PLAN.md  LIQUID_TODAY_REDESIGN.md  SETTINGS_REDESIGN_PLAN.md
+    feature-spec.md               stays (pinned by StrandTests)
+    android/                      PLAN, STATUS, CORE-ONLY-PLAN, INVENTORY, FORGE-PARITY, SETTINGS-PARITY,
+                                  PARITY-2026-12-05, COACH-PARITY, MOMENTUM-UI, TESTING, screen-map.json
+    releases/                     fork release notes (path read by publish workflow)
+    code-health/                  tool output location
+    food-data/  research/         unchanged
+    specs/                        body-metrics-and-energy-planning.md (from docs/superpowers/specs/)
+    agent-runs/<date>/            one folder per supervised run (new, this file)
+    archive/                      NEW, finished plans and one-off notes; each file gets a first-line
+                                  "Archived 2026-12-xx: <reason>" note and a row in archive/README.md
+      plans/    APPLE_WORKOUT_HR_PLAN, old-screens-readiness, redesign-briefing, redesign-prompts,
+                android-PARITY-PLAN, android-SKIP-SPIKE, android-CONNECTION-CHECK (after check)
+      testing/  TESTING-13.0.0
+      notes/    today-ui-fixes-2026-10-03, health-sleep-export-crash, workout-background-test,
+                design/ (design-spec, mockups, weight-tracker-qa, references)
+      i18n/     cardio-i18n, momentum-i18n, plans-i18n, i18n-echo-worklist.txt
+```
+
+Cost of the moves: about 18 files; grep before each (`decisions.md` cites `redesign-prompts.md` and
+`old-screens-readiness.md`; `code-health/2026-10-10.md` cites `redesign-briefing` and `mockup-today`;
+`FORK_GUIDE.md` and `docs/README.md` link `TESTING-13.0.0.md`, the design mockups and the redesign files).
+`i18n-echo-worklist.txt` has no reference at all, check for a tool before moving. Package D touches no gate input
+(`screen-map.json`, `releases/`, `code-health/` stay). Because this is docs-only, "Analysis migration required: no"
+and no `Tools/local-tests.sh` full run is needed; run the Python tests and `i18n_audit.py --ci origin/main`.
+
+Optional later (not for this package): split `decisions.md` (2872 lines) by quarter and `FORK_GUIDE.md` into
+"merge guide" and "docs workflow"; both are cited by line or section from many places.
+
+## 4. Reading order for a new contributor or agent
+
+1. `CLAUDE.md` (6 lines, imports the next two).
+2. `docs/fork/AGENT_RULES.md` (wins over everything below).
+3. `docs/fork/STATE.md` (where the work stands, current release, open packages).
+4. `docs/FORK_GUIDE.md` (commit identity, merge from upstream, CI, docs workflow).
+5. `AGENTS.md`, read with the override in mind: skip the Android-as-Kotlin-reimplementation, parity contract
+   (#1 rule), Room and `.noopbak` byte-identity text; the BLE safety contract, scope limits, design-token and
+   migration rules still hold.
+6. `docs/CROSS_PLATFORM.md` and `docs/ANDROID.md` (targets, shared core), then `docs/fork/android/STATUS.md`
+   if the work touches Android.
+7. By task: `docs/ARCHITECTURE.md`, `docs/LIBRARY.md`, `docs/DATA_MODEL.md`, `docs/ANALYTICS.md`
+   (read the twin/Room statements as history), `docs/CONTRIBUTING.md` (BLE safety, recipes), `docs/fork/COACH.md`,
+   `docs/fork/decisions.md` (search, do not read through), protocol chapters from `docs/PROTOCOL.md`.
+8. Copy changes: `docs/fork/COPY_GUIDE.md`. Release work: `docs/fork/releases/`, `docs/BUILD.md`.
+
+Precedence when docs disagree (already in FORK_GUIDE): code, then `decisions.md`, then topic docs, then the
+working guides, then handoff and chat.
+
+## 5. Broken relative links
+
+Checked every `](target)` in all 197 files (code spans and fenced blocks ignored; reference-style and HTML `src`
+links were not parsed), by resolving the path against the file's folder.
+
+**Missing files: 1**
+
+| Source | Target | Note |
+|---|---|---|
+| `docs/fork/research/ecg-ppg-reference.md` | `../../../Strand/Collect/RawHistoryArchive.swift` | File does not exist. The type moved to `Packages/StrandCore/Sources/StrandCore/RawHistoryArchive.swift` (Android twin `android/app/src/main/java/com/noop/ble/RawHistoryArchive.kt`). Fix: point to the package path. |
+
+**Missing anchors in existing files: 2 confirmed** (heading slugs plus explicit `<a id>` tags considered)
+
+| Source | Target | Note |
+|---|---|---|
+| `docs/ARCHITECTURE.md` | `PRIVACY_SECURITY.md#11-network-paths-canonical-inventory` | No heading or id of that name; the inventory is now spread over sections 1.1a to 1.1h. Upstream* file. |
+| `docs/README.md` | `FEATURES.md#training-strength-and-cardio` | `FEATURES.md` has `## Training` (line 190); the anchor is `#training`. Fork file, trivial fix. |
+
+A first slug-only pass flagged about 30 more anchors in the `PROTOCOL_*` and `BLE_REVERSE_ENGINEERING` files; these
+resolve through explicit `<a id>` tags and are not broken. (If GitHub's renderer treats non-ASCII ids differently,
+`#10-spo₂-on-50--mg--...` in `PROTOCOL_IMPLEMENTATION.md` may still fail; unverified.)
+
+Non-link stale references found on the way: `docs/fork/decisions.md` line 10 names `CLAUDE.md § Documentation &
+session workflow` (now in `docs/FORK_GUIDE.md`); `docs/fork/AGENT_RULES.md` and `docs/FORK_GUIDE.md` are consistent
+on the doc map but `docs/README.md` omits `AGELESS.md`, `COPY_GUIDE.md`, `STATE.md` and `fork/releases/`
+beyond a path mention.
+
+## 6. Suggested execution order (for the next round, not done here)
+
+1. Fix the 3 broken links and the `decisions.md` text reference (fork files, plus one upstream* anchor).
+2. Add `archive/` with its README; move the ~18 files; fix inbound links in `docs/README.md`, `FORK_GUIDE.md`,
+   `decisions.md`, `code-health` reports.
+3. Collapse FORK_GUIDE's doc map into a pointer; add AGELESS, COPY_GUIDE, STATE to `docs/README.md`.
+4. Fork-note banners on the outdated upstream* docs (ANALYTICS, CONTRIBUTING, DATA_MODEL, BUILD, ARCHITECTURE, LIBRARY, FAQ).
+5. Run `cd Tools && python3 -m unittest discover -p 'test_*.py'` and `python3 Tools/i18n_audit.py --ci origin/main`.
