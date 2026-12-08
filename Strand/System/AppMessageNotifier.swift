@@ -46,6 +46,9 @@ enum AppMessageNotifier {
             let content = UNMutableNotificationContent()
             content.title = words.title
             content.body = words.body
+            if kind == .illness {
+                content.subtitle = String(localized: "On-device estimate (approximate), not a diagnosis.")
+            }
             content.sound = .default
             // An urgent one may break through a sleep Focus in the hour before bed, the one time it still helps.
             // Without the time-sensitive entitlement the system treats it as active, so asking is safe.

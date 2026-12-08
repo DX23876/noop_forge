@@ -5430,5 +5430,9 @@
   "Last night is missing": "Нет прошлой ночи",
   "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "С момента пробуждения в NOOP не поступил сон. Если вы носили браслет, держите его рядом с телефоном и откройте NOOP, чтобы он догнал данные.",
   "Strap not worn?": "Браслет не надет?",
-  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Ночей без записи: %lld. Наденьте браслет сегодня ночью, и NOOP продолжит с этого места."
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Ночей без записи: %lld. Наденьте браслет сегодня ночью, и NOOP продолжит с этого места.",
+  "Resting heart rate is up": "Пульс в покое повышен",
+  "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "Выше обычного в %lld из последних 4 ночей, примерно на %lld уд./мин. Так бывает из-за стресса, алкоголя, поздней еды или тяжёлой тренировки; спокойный день поможет.",
+  "Skin temperature is up": "Температура кожи повышена",
+  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "Выше обычного последние 2 ночи. Так бывает из-за тёплой комнаты, алкоголя или тяжёлого дня; спокойный день поможет."
 }

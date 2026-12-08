@@ -3181,6 +3181,26 @@ final class AppModel: ObservableObject {
         // Notifications retain their established copy contract; Home renders the semantic result.
         IllnessNotifier.report(raised: healthAlert != nil,
                                message: output.cycleAdjusted ? result.copy + " " + HeadsUpCard.probablyCycle : result.copy)
+        applyBodySignals(days, illnessRaised: healthAlert != nil, cycle: cycle)
+    }
+
+    /// The body signals the messages page tells on their own (messages page plan B2): a resting heart rate or a skin
+    /// temperature above the usual, one at a time, with one shared pause. Android asks the same rule through
+    /// `health.illness`.
+    private func applyBodySignals(_ days: [DailyMetric], illnessRaised: Bool,
+                                  cycle: IllnessSignalReading.CycleState?) {
+        let defaults = UserDefaults.standard
+        let now = Date()
+        let today = StoreReader.localDayKey(now)
+        guard let finding = BodySignalRule.evaluate(days, today: today, illnessRaised: illnessRaised,
+                                                    cycleSecondHalf: cycle?.inSecondHalf ?? false,
+                                                    lastRaisedDay: defaults.string(forKey: BodySignalRule.lastDayKey))
+        else { return }
+        let message = AppMessageText.message(for: finding, now: Int(now.timeIntervalSince1970))
+        guard let words = AppMessageText.words(message.kind, numbers: message.numbers) else { return }
+        defaults.set(today, forKey: BodySignalRule.lastDayKey)
+        AppMessageNotifier.withdraw(message.kind == .restingHRUp ? .skinTempUp : .restingHRUp)
+        AppMessageNotifier.raise(message.kind, words: words, numbers: message.numbers, id: message.id, now: now)
     }
 
     /// #593: once-a-day "optimal strain reached" nudge. Reads the resolved today-row (the same

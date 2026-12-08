@@ -60,8 +60,12 @@ Last updated: 2026-12-08
   wake time with no night, one urgent "last night is missing" a day; two or more nights in a row, one "strap not
   worn?" for the whole gap; both withdrawn once a night arrives. Asked from the stale-battery wakes, the return
   to the app (iOS) and the Today refresh (Android); never in a demo. Not yet checked against a real strap log
-  (plan assumption 3). Not yet: the other notifiers (illness, inactivity, goals), topic switches, swipe to put
-  away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
+  (plan assumption 3). B2 is built too (`BodySignalRule`, read by `AppModel.applyBodySignals` and by the
+  `health.illness` op for Android): a resting heart rate above the usual on 3 of the last 4 nights or a skin
+  temperature above it on the last 2, one at a time with a shared 7-day pause, silent while the illness heads-up
+  is raised, in the second half of a known cycle and without a trusted baseline; only while the illness watch is
+  on. The illness heads-up itself now goes through the list as an urgent message (own channel and "not a
+  diagnosis" note kept). Not yet: inactivity and goals notifiers, topic switches, swipe to put away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
 
 ## Checked and not checked
 

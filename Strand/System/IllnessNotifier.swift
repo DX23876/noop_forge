@@ -50,22 +50,9 @@ enum IllnessNotifier {
         // notifications or delivery is deferred — the in-app banner stays the live surface either
         // way, and we never re-prompt or retry on every transition.
         d.set(day, forKey: lastDayKey)
-        AlertInbox.post(.illness,
-                        title: String(localized: "Early warning: take it easy"),
-                        message: message)
-        let center = UNUserNotificationCenter.current()
-        // Authorization is requested once via requestAuthorization() when the watch is enabled;
-        // here we only check status (no second system prompt).
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized else { return }
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "Early warning: take it easy")
-            content.subtitle = String(localized: "On-device estimate (approximate), not a diagnosis.")
-            content.body = message
-            content.sound = .default
-            center.add(UNNotificationRequest(identifier: "illness-watch",
-                                             content: content, trigger: nil))
-        }
+        // One list and one budget: the page shows it, and as an urgent message it may notify outside the day's three.
+        AppMessageNotifier.raise(.illness, words: AppMessageText.Words(title: String(localized: "Early warning: take it easy"),
+                                                                       body: message))
     }
 
     private static func dayKey(_ date: Date) -> String { StoreReader.localDayKey(date) }

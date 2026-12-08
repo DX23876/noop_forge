@@ -485,6 +485,7 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
 private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = when {
     message.kind == "night-missing" -> Icons.Outlined.Bedtime
     message.kind == "not-worn" -> Icons.Outlined.Watch
+    message.kind == "resting-hr-up" -> Icons.Outlined.MonitorHeart
     else -> topicIcon(message)
 }
 

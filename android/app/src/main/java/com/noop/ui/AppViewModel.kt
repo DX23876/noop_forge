@@ -1239,7 +1239,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // `previousAlert == null` gate this change arrived with is NOT restored: it is the gate
                 // the persisted edge replaced, and reinstating it would bring the cold start back.
                 // A loading/error emission with fewer than 14 days cannot establish a real clear.
-                if (days.size >= 14) IllnessAlertNotifier.onEvaluated(appContext, _healthAlert.value)
+                if (days.size >= 14) {
+                    val alert = _healthAlert.value
+                    // The heads-up goes through the messages list and the core's budget, a blocking call.
+                    kotlinx.coroutines.withContext(Dispatchers.IO) { IllnessAlertNotifier.onEvaluated(appContext, alert) }
+                }
                 // Training Load plan, phase 2, Q22 rule 1: a raised illness alert turns the morning advice to rest.
                 com.noop.core.TrainingGuidancePrefs.illnessRaised = _healthAlert.value != null
                 com.noop.notif.MorningAdviceNotifier.postIfDue(appContext)
@@ -3684,7 +3688,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // clear the banner here and leave the stored flag raised, so the next genuine transition —
             // possibly months later, after switching the watch back on — would be read as "already raised"
             // and silently suppressed.
-            if (days.size >= 14) IllnessAlertNotifier.onEvaluated(appContext, _healthAlert.value)
+            if (days.size >= 14) {
+                val alert = _healthAlert.value
+                kotlinx.coroutines.withContext(Dispatchers.IO) { IllnessAlertNotifier.onEvaluated(appContext, alert) }
+            }
         }
     }
 

@@ -5453,5 +5453,9 @@
   "Last night is missing": "Falta la noche pasada",
   "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "No ha llegado ningún sueño a NOOP desde que despertaste. Si llevabas la pulsera, mantenla cerca del teléfono y abre NOOP para que se ponga al día.",
   "Strap not worn?": "¿Pulsera sin llevar?",
-  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Noches sin registro: %lld. Ponte la pulsera esta noche y NOOP seguirá desde ahí."
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Noches sin registro: %lld. Ponte la pulsera esta noche y NOOP seguirá desde ahí.",
+  "Resting heart rate is up": "Pulso en reposo elevado",
+  "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "Por encima de lo habitual en %lld de las últimas 4 noches, unos %lld latidos/min. El estrés, el alcohol, las cenas tardías o el entrenamiento duro pueden causarlo; un día más tranquilo ayuda.",
+  "Skin temperature is up": "Temperatura de la piel elevada",
+  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "Por encima de lo habitual en las últimas 2 noches. Una habitación cálida, el alcohol o un día duro pueden causarlo; un día más tranquilo ayuda."
 }

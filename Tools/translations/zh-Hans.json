@@ -5554,5 +5554,9 @@
   "Last night is missing": "缺少昨晚的睡眠",
   "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "自你醒来后，NOOP 还没有收到睡眠数据。如果你戴着手环，请把它放在手机附近并打开 NOOP，让它补上数据。",
   "Strap not worn?": "手环没有佩戴？",
-  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "没有记录的夜晚：%lld。今晚戴上手环，NOOP 就会从这里继续。"
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "没有记录的夜晚：%lld。今晚戴上手环，NOOP 就会从这里继续。",
+  "Resting heart rate is up": "静息心率偏高",
+  "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps.": "最近 4 晚中有 %lld 晚高于你的平常水平，约高 %lld 次/分。压力、酒精、晚餐过晚或高强度训练都可能导致这种情况；轻松一点的一天会有帮助。",
+  "Skin temperature is up": "皮肤温度偏高",
+  "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps.": "最近 2 晚高于你的平常水平。房间太暖、酒精或辛苦的一天都可能导致这种情况；轻松一点的一天会有帮助。"
 }

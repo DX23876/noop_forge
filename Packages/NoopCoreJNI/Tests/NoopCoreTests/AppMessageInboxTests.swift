@@ -32,6 +32,21 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertFalse(AppMessageText.nightMissing().body.localizedCaseInsensitiveContains("whoop"))
     }
 
+    func testABodySignalIsOneMessageADayWithItsFiguresAndTheHeadsUpIsUrgent() {
+        let rhr = AppMessageText.message(for: .restingHRUp(nights: 3, bpm: 6), now: now)
+        XCTAssertEqual(rhr.kind, .restingHRUp)
+        XCTAssertEqual(rhr.id, AppMessageInbox.dayID(.restingHRUp, now: now))
+        XCTAssertEqual(rhr.kind.priority.notificationKind, .appMessage)
+        let words = AppMessageText.words(rhr.kind, numbers: rhr.numbers)
+        XCTAssertTrue(words?.body.contains("3") == true && words?.body.contains("6") == true)
+        let skin = AppMessageText.message(for: .skinTempUp, now: now)
+        XCTAssertEqual(skin.kind.topic, "body")
+        XCTAssertNotNil(AppMessageText.words(skin.kind, numbers: skin.numbers))
+        // The heads-up may notify outside the day's three; its words come with it, not from figures.
+        XCTAssertEqual(AppMessageKind.illness.priority.notificationKind, .urgentMessage)
+        XCTAssertNil(AppMessageText.words(.illness, numbers: [:]))
+    }
+
     func testAPutAwayMessageStaysAwayWhenItRepeats() {
         var inbox = AppMessageInbox()
         inbox.upsert(kind: .illness, id: "i", title: "t", body: "b", now: now)

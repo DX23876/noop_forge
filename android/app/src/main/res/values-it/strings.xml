@@ -1968,6 +1968,7 @@
     <string name="fgs_channel_name">Connessione della fascia</string>
     <string name="fgs_channel_desc">Visualizzata mentre NOOP mantiene il tuo WHOOP collegato in background.</string>
     <string name="illness_alert_title">Avviso precoce: vacci piano</string>
+    <string name="illness_alert_disclaimer">Stima sul dispositivo (approssimativa), non una diagnosi.</string>
     <string name="illness_alert_window">Notti: %1$s, %2$s</string>
     <string name="inactivity_title">Promemoria movimento</string>
     <string name="smart_alarm_title">Buongiorno</string>

@@ -28,8 +28,10 @@ object AppMessageNotifier {
      * Posts [kind] with [numbers] under [id] (default: one per kind and day) to the page and, when it is new and the
      * budget allows, as notification [notifId]. Returns false when the core could not answer.
      */
-    fun raise(context: Context, kind: String, numbers: Map<String, Number>, notifId: Int, id: String? = null): Boolean {
-        val posted = UpdateStore.from(context).postMessage(kind, numbers, id) ?: return false
+    fun raise(context: Context, kind: String, numbers: Map<String, Number>, notifId: Int, id: String? = null,
+              title: String? = null, body: String? = null): Boolean {
+        // A title and body only for a kind whose words the core cannot make from figures (the illness heads-up).
+        val posted = UpdateStore.from(context).postMessage(kind, numbers, id, title, body) ?: return false
         // Only a message new to the list may notify: a check that repeats the same finding refreshes the page.
         if (!posted.isNew) return true
         val budgetKind = posted.notifyKind ?: return true
@@ -73,18 +75,27 @@ object AppMessageNotifier {
         return MESSAGES_CHANNEL
     }
 
-    /** Posts the notification itself, on the battery channel for the battery and the messages channel otherwise. */
+    /**
+     * Posts the notification itself: on the battery channel for the battery, on the illness watch's own channel for
+     * the heads-up (with its note that it is no diagnosis) and on the messages channel otherwise.
+     */
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     internal fun deliver(context: Context, kind: String, title: String, body: String, notifId: Int) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
-            val channel = if (kind.startsWith("battery-")) BatteryAlertNotifier.channel(context) else messagesChannel(context)
-            val urgent = kind == "battery-critical" || kind == "battery-bedtime" || kind == "night-missing"
+            val channel = when {
+                kind.startsWith("battery-") -> BatteryAlertNotifier.channel(context)
+                kind == "illness" -> IllnessAlertNotifier.channel(context)
+                else -> messagesChannel(context)
+            }
+            val urgent = kind == "battery-critical" || kind == "battery-bedtime" || kind == "night-missing" ||
+                kind == "illness"
+            val bigText = if (kind == "illness") "$body\n${context.getString(R.string.illness_alert_disclaimer)}" else body
             val n = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
                 .setContentIntent(BatteryAlertNotifier.openIntent(context))
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -121,6 +132,30 @@ object MissingNightNotifier {
             else AppMessageNotifier.withdraw(context, "night-missing", NOTIF_ID_NIGHT)
             AppMessageNotifier.raise(context, finding.kind, finding.numbers, if (night) NOTIF_ID_NIGHT else NOTIF_ID_NOT_WORN,
                                      finding.id)
+        }
+    }
+}
+
+/**
+ * A resting heart rate or skin temperature above the usual (messages page plan B2), from the core's illness reading:
+ * one at a time, and the family's day recorded so the core keeps its shared pause. Twin of
+ * `AppModel.applyBodySignals`.
+ */
+object BodySignalNotifier {
+    /** The same key the iPhone keeps it under (`BodySignalRule.lastDayKey`). */
+    const val KEY_LAST_DAY = "messages.bodyLastDay"
+    private const val NOTIF_ID_RESTING_HR = 4216
+    private const val NOTIF_ID_SKIN_TEMP = 4217
+
+    fun raise(context: Context, signal: com.noop.core.CoreIllness.BodySignal) {
+        runCatching {
+            com.noop.ui.NoopPrefs.of(context).edit().putString(KEY_LAST_DAY, signal.day).apply()
+            val restingHR = signal.kind == "resting-hr-up"
+            // One body signal on the page at a time.
+            if (restingHR) AppMessageNotifier.withdraw(context, "skin-temp-up", NOTIF_ID_SKIN_TEMP)
+            else AppMessageNotifier.withdraw(context, "resting-hr-up", NOTIF_ID_RESTING_HR)
+            AppMessageNotifier.raise(context, signal.kind, signal.numbers,
+                                     if (restingHR) NOTIF_ID_RESTING_HR else NOTIF_ID_SKIN_TEMP, signal.id)
         }
     }
 }

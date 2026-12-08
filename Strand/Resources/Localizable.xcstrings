@@ -786728,6 +786728,238 @@
           }
         }
       }
+    },
+    "Resting heart rate is up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhepuls erhöht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulso en reposo elevado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque au repos en hausse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca a riposo in aumento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tętno spoczynkowe podwyższone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca em repouso elevada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульс в покое повышен"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静息心率偏高"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靜息心率偏高"
+          }
+        }
+      }
+    },
+    "Above your usual on %lld of the last 4 nights, by about %lld beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %lld der letzten 4 Nächte über deinem üblichen Wert, um etwa %lld Schläge/Min. Stress, Alkohol, spätes Essen oder hartes Training können das bewirken. Ein ruhigerer Tag hilft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima de lo habitual en %lld de las últimas 4 noches, unos %lld latidos/min. El estrés, el alcohol, las cenas tardías o el entrenamiento duro pueden causarlo; un día más tranquilo ayuda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus de votre normale %lld des 4 dernières nuits, d'environ %lld battements/min. Le stress, l'alcool, un repas tardif ou un entraînement intense peuvent en être la cause ; une journée plus calme aide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sopra il tuo solito in %lld delle ultime 4 notti, di circa %lld battiti/min. Stress, alcol, pasti tardivi o allenamenti duri possono causarlo; una giornata più tranquilla aiuta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powyżej zwykłego poziomu w %lld z ostatnich 4 nocy, o około %lld uderzeń/min. Stres, alkohol, późne posiłki lub ciężki trening mogą to powodować; spokojniejszy dzień pomaga."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acima do habitual em %lld das últimas 4 noites, cerca de %lld batimentos/min. Stress, álcool, refeições tardias ou treino intenso podem causar isto; um dia mais calmo ajuda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выше обычного в %lld из последних 4 ночей, примерно на %lld уд./мин. Так бывает из-за стресса, алкоголя, поздней еды или тяжёлой тренировки; спокойный день поможет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 4 晚中有 %lld 晚高于你的平常水平，约高 %lld 次/分。压力、酒精、晚餐过晚或高强度训练都可能导致这种情况；轻松一点的一天会有帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 4 晚中有 %lld 晚高於你的平常水準，約高 %lld 次/分。壓力、酒精、晚餐過晚或高強度訓練都可能導致這種情況；輕鬆一點的一天會有幫助。"
+          }
+        }
+      }
+    },
+    "Skin temperature is up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur erhöht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura de la piel elevada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température cutanée en hausse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea in aumento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura skóry podwyższona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele elevada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Температура кожи повышена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮肤温度偏高"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮膚溫度偏高"
+          }
+        }
+      }
+    },
+    "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den letzten 2 Nächten über deinem üblichen Wert. Ein warmes Zimmer, Alkohol oder ein harter Tag können das bewirken. Ein ruhigerer Tag hilft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima de lo habitual en las últimas 2 noches. Una habitación cálida, el alcohol o un día duro pueden causarlo; un día más tranquilo ayuda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus de votre normale les 2 dernières nuits. Une chambre chaude, l'alcool ou une journée difficile peuvent en être la cause ; une journée plus calme aide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sopra il tuo solito nelle ultime 2 notti. Una stanza calda, l'alcol o una giornata dura possono causarlo; una giornata più tranquilla aiuta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powyżej zwykłego poziomu przez ostatnie 2 noce. Ciepły pokój, alkohol lub ciężki dzień mogą to powodować; spokojniejszy dzień pomaga."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acima do habitual nas últimas 2 noites. Um quarto quente, álcool ou um dia duro podem causar isto; um dia mais calmo ajuda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выше обычного последние 2 ночи. Так бывает из-за тёплой комнаты, алкоголя или тяжёлого дня; спокойный день поможет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 2 晚高于你的平常水平。房间太暖、酒精或辛苦的一天都可能导致这种情况；轻松一点的一天会有帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 2 晚高於你的平常水準。房間太暖、酒精或辛苦的一天都可能導致這種情況；輕鬆一點的一天會有幫助。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -11,9 +11,10 @@ import StrandAnalytics
 
 /// How much a message asks of the wearer, which decides whether it may become a notification at all.
 enum AppMessagePriority: String, Codable, CaseIterable, Sendable {
-    /// Something is lost unless the wearer acts today: the strap stops recording tonight, a night is missing.
+    /// Something is lost unless the wearer acts today: the strap stops recording tonight, a night is missing, an early
+    /// sign of illness.
     case urgent
-    /// Worth knowing today: a strap running low, an early sign of illness.
+    /// Worth knowing today: a strap running low, a resting heart rate above the usual.
     case important
     /// Progress: a goal reached, a week to look back on.
     case progress
@@ -50,11 +51,14 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case backupDeviceOnly = "backup-device-only"
     case nightMissing = "night-missing"
     case notWorn = "not-worn"
+    case restingHRUp = "resting-hr-up"
+    case skinTempUp = "skin-temp-up"
 
     var priority: AppMessagePriority {
         switch self {
-        case .batteryCritical, .batteryBedtime, .nightMissing: return .urgent
-        case .batteryLow, .batteryRuntime, .batteryStale, .illness, .backupDeviceOnly, .notWorn: return .important
+        case .batteryCritical, .batteryBedtime, .nightMissing, .illness: return .urgent
+        case .batteryLow, .batteryRuntime, .batteryStale, .backupDeviceOnly, .notWorn, .restingHRUp, .skinTempUp:
+            return .important
         case .goalAchieved, .goalReview: return .progress
         case .batteryFull, .inactivity, .smartAlarm: return .info
         }
@@ -66,7 +70,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
              .notWorn: return "strap"
         case .nightMissing: return "sleep"
-        case .illness: return "body"
+        case .illness, .restingHRUp, .skinTempUp: return "body"
         case .inactivity: return "activity"
         case .smartAlarm: return "sleep"
         case .goalAchieved, .goalReview: return "goals"
@@ -80,7 +84,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale, .notWorn: return 3 * day
         case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
-        case .illness, .goalAchieved, .goalReview: return 2 * day
+        case .illness, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp: return 2 * day
         case .backupDeviceOnly: return 7 * day
         }
     }
@@ -91,7 +95,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
              .nightMissing, .notWorn: return "devices"
         case .backupDeviceOnly: return "backupSync"
-        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview: return nil
+        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .restingHRUp, .skinTempUp: return nil
         }
     }
 
@@ -100,6 +104,7 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
         switch self {
         case .nightMissing: return "moon.zzz"
         case .notWorn: return "applewatch.slash"
+        case .restingHRUp: return "heart.text.square"
         default: break
         }
         switch topic {
@@ -279,6 +284,8 @@ enum AppMessageText {
         case .batteryFull: return batteryFull()
         case .nightMissing: return nightMissing()
         case .notWorn: return notWorn(nights: int("nights"))
+        case .restingHRUp: return restingHRUp(nights: int("nights"), bpm: int("bpm"))
+        case .skinTempUp: return skinTempUp()
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly: return nil
         }
     }
@@ -304,6 +311,29 @@ enum AppMessageText {
         case .notWorn(let lastNightEnd, let nights):
             return (.notWorn, "\(AppMessageKind.notWorn.rawValue):\(lastNightEnd)",
                     ["nights": Double(nights), "lastNightEnd": Double(lastNightEnd)])
+        }
+    }
+
+    /// Resting heart rate above the wearer's usual on most of the last four nights (`BodySignalRule`).
+    static func restingHRUp(nights: Int, bpm: Int) -> Words {
+        Words(title: String(localized: "Resting heart rate is up"),
+              body: String(localized: "Above your usual on \(nights) of the last 4 nights, by about \(bpm) beats/min. Stress, alcohol, late meals or hard training can do this; an easier day helps."))
+    }
+
+    /// Skin temperature above the wearer's usual on the last two nights (`BodySignalRule`).
+    static func skinTempUp() -> Words {
+        Words(title: String(localized: "Skin temperature is up"),
+              body: String(localized: "Above your usual on the last 2 nights. A warm room, alcohol or a hard day can do this; an easier day helps."))
+    }
+
+    /// A body signal as a message: one per kind and day, the figures kept so the words follow the language.
+    static func message(for finding: BodySignalRule.Finding, now: Int) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        switch finding {
+        case .restingHRUp(let nights, let bpm):
+            return (.restingHRUp, AppMessageInbox.dayID(.restingHRUp, now: now),
+                    ["nights": Double(nights), "bpm": Double(bpm)])
+        case .skinTempUp:
+            return (.skinTempUp, AppMessageInbox.dayID(.skinTempUp, now: now), [:])
         }
     }
 
