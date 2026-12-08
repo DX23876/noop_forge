@@ -32,7 +32,7 @@ class ActiveWorkoutTargetZoneTest {
     }
 
     /** A minimal in-memory SharedPreferences: enough of the read/write contract for the helper above. */
-    private class FakeSharedPreferences : SharedPreferences {
+    internal class FakeSharedPreferences : SharedPreferences {
         val map = HashMap<String, Any?>()
 
         override fun getBoolean(key: String, defValue: Boolean): Boolean = map[key] as? Boolean ?: defValue
