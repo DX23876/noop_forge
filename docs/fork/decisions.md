@@ -2870,3 +2870,17 @@ call reaches neither public method. Keys shared with workout rest or RPE keep th
 renamed. Languages other than English and German were renamed mechanically and still need a review.
 
 **Analysis migration required: no** — names only; no stored or derived value changes.
+
+## 2026-12-08 — Voice messages to the coach may send audio to the chosen provider
+
+The coach chat gets voice messages (owner, 2026-12-08). Where the connected provider accepts audio, the
+recording goes to it as audio; where it does not, the phone transcribes on device as the K4 dictation does
+today and only text is sent. The text the coach understood is shown under every voice message, and the
+recording itself stays on the device.
+
+This lifts the K4 rule that audio never leaves the device, for this one path. Sending audio is on by default
+because it is a comfort feature many people use. A switch under Privacy turns it off, and then the
+voice-message button is not shown. Nothing changes before a provider is connected: the coach is off until the
+wearer adds a key, so the app stays offline by default.
+
+**Analysis migration required: no** — chat input only; nothing stored or derived changes.
