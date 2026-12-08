@@ -76,7 +76,7 @@ of a 50 Hz recording is not a native 25 Hz validation set.
 
 ## Proposed durable reference capture (not implemented)
 
-The current [reject archive](../../../Strand/Collect/RawHistoryArchive.swift) has
+The current [reject archive](../../../Packages/StrandCore/Sources/StrandCore/RawHistoryArchive.swift) has
 a 5 MiB soft cap, version retention floors and value-aware eviction. A floor
 protects a number of records, **not an entire ECG session**. Increasing the cap
 does not give saved readings durable reference signals.

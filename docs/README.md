@@ -62,7 +62,7 @@ website, [dx23876.github.io/forge](https://dx23876.github.io/forge/), has the
 - [Training Load](fork/TRAINING_LOAD_PLAN.md) — strength, cardio and session load lanes.
 - [Lift log program import](LIFT_LOG_PROGRAM_IMPORT.md) — importing a training program spreadsheet.
 - Live cardio recording, GPS handling, voice feedback, auto-pause and interval plans are described in
-  the [feature guide](FEATURES.md#training-strength-and-cardio).
+  the [feature guide](FEATURES.md#training).
 - [Exercise content and media](fork/EXERCISE_CONTENT_AND_MEDIA.md) and
   [third-party notices](fork/THIRD_PARTY_NOTICES.md).
 
