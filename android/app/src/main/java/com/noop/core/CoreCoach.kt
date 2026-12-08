@@ -39,6 +39,8 @@ object CoreCoach {
             .put("customConnected", settings.customConnected)
             .put("enabled", com.noop.ui.NoopPrefs.coachEnabled(context))
             .put("hevyKey", CoreHevyImport.apiKey(context) ?: "")
+            // The joint-pain reports, so the coach reads them as on iOS (the core keeps its own copy from here).
+            .apply { com.noop.ui.NoopPrefs.of(context).getString("training.jointPainReports", null)?.let { put("jointPainReports", it) } }
         return call("coach.configure", args.toString())?.optBoolean("configured") ?: false
     }
 

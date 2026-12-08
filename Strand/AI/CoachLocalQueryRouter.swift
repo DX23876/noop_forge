@@ -75,6 +75,14 @@ struct CoachLocalQueryRouter {
         return phrases.contains { text.contains($0) } || CoachDataInventory.asksWhatCoachKnows(question)
     }
 
+    /// Whether a provider without tools gets the data overview, saved memory included, in this turn's context:
+    /// only for a question about what the coach knows or holds. `requestsDataCatalog` is wider on purpose ("which
+    /// metrics should I watch", "welche Werte") because it only offers a metadata tool; the overview would put the
+    /// wearer's saved facts into an ordinary coaching turn. A long-history question goes to the aggregate router.
+    static func injectsDataOverview(for question: String) -> Bool {
+        explicitHistoryDays(for: question) == nil && CoachDataInventory.asksWhatCoachKnows(question)
+    }
+
     /// Structured diary values can be sensitive even though they are not free-form prose. A direct log
     /// read is therefore exposed only when the question itself names a log topic; ordinary coaching uses
     /// the separate, aggregate-only personal-pattern path instead. `knownQuestions` comes from the local

@@ -317,6 +317,9 @@ public enum CoachDataInventory {
             "welche meiner daten", "welche informationen hast du", "was siehst du von mir", "was kannst du sehen",
             "worauf hast du zugriff", "auf welche daten hast du zugriff", "was hast du fur daten",
         ]
-        return phrases.contains { flat.contains($0) }
+        // Whole words only: padded with spaces, "about me" cannot match the start of "about melatonin" nor
+        // "on me" of "on metformin".
+        let padded = " " + flat + " "
+        return phrases.contains { padded.contains(" " + $0 + " ") }
     }
 }

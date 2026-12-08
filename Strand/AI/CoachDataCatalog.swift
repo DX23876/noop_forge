@@ -68,11 +68,12 @@ struct CoachDataCatalog {
             .joined(separator: "\n")
     }
 
-    /// Removes Lab Book's projected series unless the separate Logs purpose is enabled. Those values are
-    /// stored in the generic metric-series table for charts, but must not become core biometrics merely
-    /// because the coach is querying that table.
-    static func entriesVisibleToCoach(_ entries: [MetricCatalogEntry], includesLabBook: Bool) -> [MetricCatalogEntry] {
-        entries.filter { CoachLocalSourceAccess.permits($0.source, includesLabBook: includesLabBook) }
+    /// Removes the series the app writes from the wearer's own logs or food log unless that purpose is on
+    /// (`CoachLocalSourceAccess`). Those values are stored in the generic metric-series table for charts, but
+    /// must not become core biometrics or an anonymous import merely because the coach is querying that table.
+    static func entriesVisibleToCoach(_ entries: [MetricCatalogEntry],
+                                      access: CoachLocalSourceAccess) -> [MetricCatalogEntry] {
+        entries.filter { access.permits($0.source) }
     }
 
     /// Finds one locally stored key from explicit words in a question. This stays in-process: callers use
@@ -128,6 +129,11 @@ enum CoachLocalSourceLabel {
         case MetricResolver.healthConnectSource: return "Health Connect"
         case WhoopStore.labBookSourceId: return "Lab Book"
         case WhoopStore.noopWeightSourceId: return "Weigh-ins logged in NOOP"
+        case JournalAdoption.moodSource: return "Mood check-ins logged in NOOP"
+        case HydrationRead.sourceId: return "Hydration logged in NOOP"
+        case JournalAdoption.doseSource: return "Journal amounts logged in NOOP"
+        case WhoopStore.foodLogSourceId, NutritionReads.manualIntakeSource: return "Food logged in NOOP"
+        case NutritionReads.csvIntakeSource: return "Nutrition import"
         case "oura-import", "oura-api": return "Oura import"
         case "garmin-import": return "Garmin import"
         case "fitbit-import": return "Fitbit import"
@@ -141,10 +147,33 @@ enum CoachLocalSourceLabel {
     }
 }
 
-/// A single source-level privacy boundary shared by catalog discovery and long-range aggregation.
-/// `lab-book` is a projection implementation detail; its visibility follows the Lab Book/Logs consent.
-enum CoachLocalSourceAccess {
-    static func permits(_ source: String, includesLabBook: Bool) -> Bool {
-        source != WhoopStore.labBookSourceId || includesLabBook
+/// The one source-level privacy boundary shared by catalog discovery, the data overview and long-range
+/// aggregation. Some series in the generic metric-series table are written by the app itself from the wearer's
+/// own entries: Lab Book's projection, the mood check-in the journal mirrors, the hydration log and the journal's
+/// amounts (alcohol, late caffeine) follow the Logs purpose; the food log's day totals and nutrition intake follow
+/// the Food purpose. Every other source is an import or the strap, read under the grant of the tool asking.
+struct CoachLocalSourceAccess: Equatable {
+    static let logSources: Set<String> = [WhoopStore.labBookSourceId, JournalAdoption.moodSource,
+                                          HydrationRead.sourceId, JournalAdoption.doseSource]
+    static let foodSources: Set<String> = [WhoopStore.foodLogSourceId, NutritionReads.manualIntakeSource,
+                                           NutritionReads.csvIntakeSource]
+
+    let includesLogs: Bool
+    let includesFood: Bool
+
+    init(includesLogs: Bool, includesFood: Bool) {
+        self.includesLogs = includesLogs
+        self.includesFood = includesFood
+    }
+
+    /// The access the wearer's purposes grant: Logs opens the log series, Food the food series.
+    init(_ consent: ToolConsent) {
+        self.init(includesLogs: consent.allows(.myLogs), includesFood: consent.allows(.foodLog))
+    }
+
+    func permits(_ source: String) -> Bool {
+        if Self.logSources.contains(source) { return includesLogs }
+        if Self.foodSources.contains(source) { return includesFood }
+        return true
     }
 }

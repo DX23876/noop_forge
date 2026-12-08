@@ -36,6 +36,9 @@ final class CoreCoachData: CoachDataReading {
         self.now = now
     }
 
+    /// The host settings the data was last read with (a test reads them back).
+    var currentSettings: CoreGoals.Settings { settings }
+
     /// Reads everything again as of `now`, with the settings Kotlin handed in for this call. The engine lives as
     /// long as the process, which on Android runs for days beside the strap service; without this the coach kept
     /// the days it read at its first question and answered a brief on Nov 27 from a list ending Nov 23. The goal

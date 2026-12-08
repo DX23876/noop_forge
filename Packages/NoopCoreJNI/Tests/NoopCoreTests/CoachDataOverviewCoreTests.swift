@@ -75,6 +75,32 @@ final class CoachDataOverviewCoreTests: XCTestCase {
         XCTAssertFalse(result.contains("my-whoop"), "no source id reaches the provider")
     }
 
+    func testOverviewCountsJointPainInTheWindowTheStrengthHistoryShows() async throws {
+        let now = Date()
+        let engine = try await seededEngine(now: now)
+        let defaults = UserDefaults.standard
+        let previousPain = defaults.string(forKey: ExerciseSwap.settingsKey)
+        let previousConsent = (engine.dataConsent, engine.toolConsent)
+        // One report three days ago, one twenty days ago: kept in storage, but past the two weeks the strength
+        // history quotes, so the overview must not count it either.
+        defaults.set(ExerciseSwap.encode([
+            .init(exerciseId: "deadlift", day: StoreReader.localDayKey(now.addingTimeInterval(-20 * 86_400))),
+            .init(exerciseId: "bench_press", day: StoreReader.localDayKey(now.addingTimeInterval(-3 * 86_400))),
+        ]), forKey: ExerciseSwap.settingsKey)
+        defer {
+            defaults.set(previousPain, forKey: ExerciseSwap.settingsKey)
+            engine.dataConsent = previousConsent.0
+            engine.toolConsent = previousConsent.1
+            CoreCoach.resetForTesting()
+        }
+        engine.dataConsent = true
+        engine.toolConsent = ToolConsent(enabled: [.coreBiometrics, .workouts])
+
+        let result = await engine.runCoachTool(CoachTool.dataOverview.rawValue, input: [:])
+        XCTAssertTrue(result.contains("  • The user's reports that an exercise hurt a joint (last 14 days): 1 report, "),
+                      result)
+    }
+
     func testWorkoutsCarryTheWearersRatingAndStrengthCarriesMuscleFeel() async throws {
         let now = Date()
         let engine = try await seededEngine(now: now)

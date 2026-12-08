@@ -12,6 +12,18 @@ enum CoreCoach {
     private static var engine: AICoachEngine?
     private static var engineData: CoreCoachData?
     private static var engineDeviceId: String?
+    /// The host settings Kotlin last handed in with `coach.configure` (the profile, the stress lens, the energy,
+    /// hydration and journal choices), its keys left out. A turn carries only its own arguments (`coach.send` is
+    /// `{"text": ...}`, a brief `{}`), so the engine's data is read again with these underneath the call's own
+    /// arguments: replacing them reset the wearer's settings to defaults from the second turn on.
+    private static var hostArgs: [String: Any] = [:]
+    /// What `hostArgs` never keeps: the provider key lives in the secret vault, the Hevy key in its credentials.
+    private static let secretArgs: Set<String> = ["key", "hevyKey"]
+
+    /// The settings for an operation: the configured host settings, overridden by any the call names itself.
+    static func hostSettings(_ args: [String: Any]) -> CoreGoals.Settings {
+        CoreGoalEnergy.settings(hostArgs.merging(args) { _, call in call })
+    }
 
     /// The operations whose answer reads the wearer's days: every turn the coach starts or is asked for, and the
     /// reads that weigh a plan or a meal against them. Each of these reads the store again first (`engine`).
@@ -46,17 +58,22 @@ enum CoreCoach {
         await engine(reader: reader, settings: settings, fresh: freshDataOps.contains(op), now: now)
     }
 
+    static var engineSettingsForTesting: CoreGoals.Settings? { engineData?.currentSettings }
+
     /// Test seam: forget the process's engine, as a fresh process would start.
-    static func resetForTesting() { engine = nil; engineData = nil; engineDeviceId = nil }
+    static func resetForTesting() { engine = nil; engineData = nil; engineDeviceId = nil; hostArgs = [:] }
 
     static func run(_ op: String, args: [String: Any], reader: StoreReader) async -> String {
         await perform(op, args: args, reader: reader)
     }
 
     private static func perform(_ op: String, args: [String: Any], reader: StoreReader) async -> String {
+        if op == "coach.configure" {
+            hostArgs.merge(args.filter { !secretArgs.contains($0.key) }) { _, configured in configured }
+        }
         // The swap sheet's comparison reads the wearer's own history through the engine (`planInputs`).
         if op == "coach.plan.compare" {
-            let coach = await engine(reader: reader, settings: CoreGoalEnergy.settings(args), fresh: true)
+            let coach = await engine(reader: reader, settings: hostSettings(args), fresh: true)
             return CoreRead.json(await CorePlan.compare(coach, args: args))
         }
         // "Ask coach" on a Momentum row: the row's own words and figures as the card the chat starts from
@@ -84,7 +101,7 @@ enum CoreCoach {
         // The daily check-in needs no engine either: the learned wake time and its words.
         if op == "coach.today" { return CoreRead.json(await TodayCoachCard(reader: reader)) }
         if op == "coach.checkin" { return CoreRead.json(await CheckInState(reader: reader, fixedMinutes: args["fixedMinutes"] as? Int ?? 480)) }
-        let coach = await engine(reader: reader, settings: CoreGoalEnergy.settings(args), fresh: freshDataOps.contains(op))
+        let coach = await engine(reader: reader, settings: hostSettings(args), fresh: freshDataOps.contains(op))
         if op == "coach.foodLogCart" {
             // A cart logged with the coach on: the one sequence iOS runs too (`FoodCartLog`), with the coach's
             // gap filling before the save when the wearer asked for it (`fillGaps`) and its classification after
@@ -391,6 +408,9 @@ enum CoreCoach {
         if let hevy = args["hevyKey"] as? String {
             if hevy.isEmpty { HevyCredentials.clear() } else { HevyCredentials.save(hevy) }
         }
+        // The joint-pain reports Android keeps, where the shared coach reads them, so a wearer's reports from
+        // before the core kept its own copy (or restored from a backup) reach the coach too.
+        if let reports = args["jointPainReports"] as? String { CoreJointPain.adopt(reports) }
     }
 
     /// "Edit and ask again": the question taken back, and the chat after its exchange was removed.

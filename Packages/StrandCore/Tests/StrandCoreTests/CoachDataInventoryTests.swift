@@ -156,6 +156,22 @@ final class CoachDataInventoryTests: XCTestCase {
         }
     }
 
+    func testAPhraseMatchesWholeWordsOnlyNotTheStartOfALongerWord() {
+        // "about me" is the start of "about melatonin", "on me" of "on metformin": a substring match opened the
+        // inventory (and the saved memory) for an ordinary knowledge question.
+        for question in [
+            "What do you know about melatonin?", "What do you know about meditation?",
+            "what do you know about meal timing", "What do you have on metformin?",
+            "Was weißt du über Mikronährstoffe?", "Was weißt du von Mirtazapin?",
+            "Welche Daten hast dunkel markiert?",
+        ] {
+            XCTAssertFalse(CoachDataInventory.asksWhatCoachKnows(question), question)
+        }
+        for question in ["What do you have on me?", "what do you know about me", "Was weißt du von mir"] {
+            XCTAssertTrue(CoachDataInventory.asksWhatCoachKnows(question), question)
+        }
+    }
+
     // MARK: - Self reports
 
     func testSessionRatingMatchesExactThenNearestWithinTolerance() {
@@ -172,8 +188,40 @@ final class CoachDataInventoryTests: XCTestCase {
         XCTAssertEqual(CoachSelfReports.ratingPhrase(.init(startTs: 0, rpe: 6.5, ratedAtTs: nil)), "the user rated it 6.5/10")
     }
 
+    func testARatingGoesToItsNearestWorkoutOnly() {
+        // Two sessions 120 s apart (a merge of two sources, or a warm-up logged on its own): the rating stored
+        // against the second one must not be quoted on the first as well.
+        let ratings: [CoachSelfReports.SessionRating] = [.init(startTs: 10_120, rpe: 8, ratedAtTs: nil)]
+        let starts = [10_000, 10_120]
+        XCTAssertEqual(CoachSelfReports.rating(forWorkoutStart: 10_120, in: ratings, workoutStarts: starts)?.rpe, 8)
+        XCTAssertNil(CoachSelfReports.rating(forWorkoutStart: 10_000, in: ratings, workoutStarts: starts))
+        // A rating exactly between two sessions goes to the earlier one, never to both.
+        let between: [CoachSelfReports.SessionRating] = [.init(startTs: 10_060, rpe: 5, ratedAtTs: nil)]
+        XCTAssertEqual(CoachSelfReports.rating(forWorkoutStart: 10_000, in: between, workoutStarts: starts)?.rpe, 5)
+        XCTAssertNil(CoachSelfReports.rating(forWorkoutStart: 10_120, in: between, workoutStarts: starts))
+        // Each of two close sessions keeps its own rating.
+        let both: [CoachSelfReports.SessionRating] = [.init(startTs: 10_000, rpe: 3, ratedAtTs: nil),
+                                                      .init(startTs: 10_120, rpe: 9, ratedAtTs: nil)]
+        XCTAssertEqual(CoachSelfReports.rating(forWorkoutStart: 10_000, in: both, workoutStarts: starts)?.rpe, 3)
+        XCTAssertEqual(CoachSelfReports.rating(forWorkoutStart: 10_120, in: both, workoutStarts: starts)?.rpe, 9)
+    }
+
+    func testMuscleFeelAgeCountsLocalCalendarDaysNotWholeDayBlocks() {
+        let utc = TimeZone(identifier: "UTC")!
+        // 08:00 today; the answer came at 23:00 last night: nine hours ago, but yesterday.
+        let now = 100 * 86_400 + 8 * 3_600
+        let lastNight = MuscleRecoveryFeedback(muscleGroup: .chest, ts: 100 * 86_400 - 3_600, feeling: 1)
+        XCTAssertEqual(CoachSelfReports.muscleFeelLines([lastNight], now: now, timeZone: utc),
+                       ["chest: slightly tired (1 day ago)"])
+        // 01:00 today; the answer came at 23:00 the day before yesterday: 26 hours, but two calendar days.
+        let early = 100 * 86_400 + 3_600
+        let twoNightsAgo = MuscleRecoveryFeedback(muscleGroup: .chest, ts: 99 * 86_400 - 3_600, feeling: 1)
+        XCTAssertEqual(CoachSelfReports.muscleFeelLines([twoNightsAgo], now: early, timeZone: utc),
+                       ["chest: slightly tired (2 days ago)"])
+    }
+
     func testMuscleFeelKeepsTheLatestAnswerPerMuscleInTheWindow() {
-        let now = 100 * 86_400
+        let now = 100 * 86_400 + 12 * 3_600
         let answers = [
             MuscleRecoveryFeedback(muscleGroup: .chest, ts: now - 5 * 86_400, feeling: 3),
             MuscleRecoveryFeedback(muscleGroup: .chest, ts: now - 2 * 86_400, feeling: 2),
@@ -182,7 +230,7 @@ final class CoachDataInventoryTests: XCTestCase {
             MuscleRecoveryFeedback(muscleGroup: .other, ts: now - 3_600, feeling: 1),
             MuscleRecoveryFeedback(muscleGroup: .calves, ts: now - 86_400, feeling: 9),
         ]
-        XCTAssertEqual(CoachSelfReports.muscleFeelLines(answers, now: now),
+        XCTAssertEqual(CoachSelfReports.muscleFeelLines(answers, now: now, timeZone: TimeZone(identifier: "UTC")!),
                        ["upper back: fresh (today)", "chest: clearly tired (2 days ago)"])
         XCTAssertNil(CoachSelfReports.muscleFeelBlock([], now: now))
         XCTAssertTrue(CoachSelfReports.muscleFeelBlock(answers, now: now)?
@@ -201,6 +249,10 @@ final class CoachDataInventoryTests: XCTestCase {
             "Bench Press: 2 reports, latest 2026-12-06, more than once within two weeks",
         ])
         XCTAssertNil(CoachSelfReports.jointPainBlock([], titles: [:], today: "2026-12-08"))
+        // The reports the coach can read are the ones the block shows: one window, named once.
+        XCTAssertEqual(CoachSelfReports.jointPainReportsInWindow(reports, today: "2026-12-08").map(\.day),
+                       ["2026-11-30", "2026-12-06", "2026-12-07"])
+        XCTAssertEqual(CoachSelfReports.jointPainWindowDays, ExerciseSwap.holdDays)
         XCTAssertTrue(CoachSelfReports.jointPainBlock(reports, titles: [:], today: "2026-12-08")?
             .contains("do not diagnose") ?? false)
     }

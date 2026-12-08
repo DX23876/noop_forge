@@ -85,9 +85,9 @@ final class CoachDataCatalogTests: XCTestCase {
                   earliestDay: "2024-01-01", latestDay: "2026-01-01")
         ]
 
-        let hidden = CoachDataCatalog.entriesVisibleToCoach(entries, includesLabBook: false)
+        let hidden = CoachDataCatalog.entriesVisibleToCoach(entries, access: .init(includesLogs: false, includesFood: false))
         XCTAssertEqual(hidden.map(\.key), ["weight"])
-        XCTAssertEqual(CoachDataCatalog.entriesVisibleToCoach(entries, includesLabBook: true).count, 2)
+        XCTAssertEqual(CoachDataCatalog.entriesVisibleToCoach(entries, access: .init(includesLogs: true, includesFood: false)).count, 2)
     }
 
     func testCatalogCanExposeOnlyConsentFilteredStoreMetadataWithoutEntries() {
