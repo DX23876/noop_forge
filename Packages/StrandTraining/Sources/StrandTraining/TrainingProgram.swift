@@ -18,6 +18,12 @@ public struct TrainingProgramTargets: Codable, Equatable, Sendable {
     public var effortHigh: Double?
     /// The goal, its urgency and the if-then plan (Q46, Q61), nil for a plan saved without them.
     public var intent: PlanIntent?
+    /// The first day of a lighter week the wearer took when the app offered one (`LighterWeekOffer`), or nil.
+    /// Seven days from it the plan's weights are eased by the block's usual factor; the stored routine never changes.
+    public var lighterWeekFrom: String?
+    /// The newest session the last answered lighter-week offer read (`LighterWeekOffer.Offer.throughDay`), so the
+    /// offer stays away until a newer session gives it something new to say.
+    public var lighterWeekAnsweredThrough: String?
 
     public var isEmpty: Bool {
         sessionsPerWeek == nil && cardioMinutesPerWeek == nil && effortLow == nil && effortHigh == nil

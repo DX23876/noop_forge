@@ -88,6 +88,21 @@ public enum TrainingBlockState {
                      isFinished: isFinished, loadFactor: deload ? block.deloadFactor : 1)
     }
 
+    /// The state a plan's sessions are prescribed by today: its block's week, with a lighter week the wearer took
+    /// (`TrainingProgramTargets.lighterWeekFrom`) laid over it. A plan without a block gets a one-week state while
+    /// that lighter week lasts and nil otherwise. Every reader that eases a session asks this one funnel.
+    public static func resolve(program: TrainingProgram, today: String) -> State? {
+        let blockState = resolve(block: program.block, today: today)
+        guard let from = program.targets.lighterWeekFrom, let day = dayDifference(from: from, to: today),
+              (0..<7).contains(day) else { return blockState }
+        let factor = program.block?.deloadFactor ?? TrainingProgramBlock().deloadFactor
+        if let blockState, !blockState.isFinished {
+            return State(week: blockState.week, weeks: blockState.weeks, isDeload: true, isFinished: false,
+                         loadFactor: min(blockState.loadFactor, factor))
+        }
+        return State(week: 1, weeks: 1, isDeload: true, isFinished: false, loadFactor: factor)
+    }
+
     /// Whether a given week of a block is a lighter one. Public so a screen naming the NEXT lighter
     /// week reads it from the same rule the state itself uses rather than counting again.
     public static func isDeloadWeek(_ week: Int, block: TrainingProgramBlock) -> Bool {

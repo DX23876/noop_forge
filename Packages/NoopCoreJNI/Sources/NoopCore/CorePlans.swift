@@ -177,6 +177,43 @@ public enum CorePlans {
         public var coachMessage: String?
     }
 
+    /// `plans.lighterWeek`: the "Lighter week?" card for the plan being followed (`LighterWeekReading`), or nil.
+    public struct LighterWeek: Encodable {
+        public var planId: String
+        public var lifts: [String]
+        /// The lifts' names in the wearer's library, for the card's sentence.
+        public var names: [String]
+        public var throughDay: String
+    }
+
+    public static func lighterWeek(store: WhoopStore, reader: StoreReader, today: String,
+                                   dietPlanJSON: String?) async -> LighterWeek? {
+        let programs = (try? await store.trainingPrograms()) ?? []
+        guard let program = programs.first(where: { $0.isActive && $0.kind == .strength }) else { return nil }
+        let now = Int(Date().timeIntervalSince1970)
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 120 * 86_400, to: now + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: store, days: 120, now: now) { fusion }
+        let routines = (try? await store.trainingRoutines(programId: program.id)) ?? []
+        let library = (try? await store.trainingExercises()) ?? []
+        guard let offer = LighterWeekReading.offer(program: program, routines: routines, library: library,
+                                                   workouts: history.workouts, templates: history.templates,
+                                                   dietPlanJSON: dietPlanJSON, today: today,
+                                                   tzOffsetSeconds: TimeZone.current.secondsFromGMT()) else { return nil }
+        let byId = Dictionary(library.map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+        return LighterWeek(planId: program.id.uuidString, lifts: offer.lifts,
+                           names: offer.lifts.map { byId[$0] ?? $0 }, throughDay: offer.throughDay)
+    }
+
+    public static func answerLighterWeek(store: WhoopStore, id: String, throughDay: String, take: Bool,
+                                         today: String) async -> Bool {
+        guard let uuid = UUID(uuidString: id),
+              let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return false }
+        var changed = LighterWeekReading.answered(program, throughDay: throughDay, take: take, today: today)
+        changed.updatedAt = Int(Date().timeIntervalSince1970)
+        return (try? await store.upsertTrainingProgram(changed)) != nil
+    }
+
     public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
         guard let uuid = UUID(uuidString: id),
               let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return nil }

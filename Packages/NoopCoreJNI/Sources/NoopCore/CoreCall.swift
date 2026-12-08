@@ -1080,6 +1080,14 @@ public enum CoreCall {
             guard let preview = await CorePlans.build(store: store, args: args, today: string("day"))
             else { return #"{"error":"noPlan"}"# }
             return CoreRead.json(preview)
+        case "plans.lighterWeek":
+            guard let offer = await CorePlans.lighterWeek(store: store, reader: reader, today: string("day"),
+                                                          dietPlanJSON: args["dietPlan"] as? String)
+            else { return "{}" }
+            return CoreRead.json(offer)
+        case "plans.answerLighterWeek":
+            return ok(await CorePlans.answerLighterWeek(store: store, id: string("id"), throughDay: string("throughDay"),
+                                                        take: args["take"] as? Bool == true, today: string("day")))
         case "plans.reopen":
             guard let reopened = await CorePlans.reopen(
                 store: store, id: string("id"),
