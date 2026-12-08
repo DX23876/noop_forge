@@ -2914,3 +2914,14 @@ Backup page. When an import or restore is refused as damaged, the message names 
 folder.
 
 **Analysis migration required: no** — backup container and restore checks only; nothing derived changes.
+
+### 2026-12-08 — Logging food reuses the wearer's kept copy; a recipe cart is a recipe everywhere
+
+Logging a cart runs one core sequence on both phones (`FoodCartLog`, StrandCore; Android through
+`food.logCart`). Owner, 2026-12-08:
+- An online product the wearer kept before is logged under that kept copy, with any correction the wearer made
+  to it. Before, every log made a new own food with the raw online values.
+- A cart or favourite that holds a recipe is stored with origin `recipe` on Android too, as on the iPhone.
+- Rows already stored with the old origin stay as they are; nothing reads the origin for a value.
+
+**Analysis migration required: no** — no derived value reads the origin; the kept copy changes only new logs.
