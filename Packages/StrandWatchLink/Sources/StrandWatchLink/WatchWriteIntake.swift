@@ -8,6 +8,11 @@ import Foundation
 /// delivery may write. An id already remembered is acknowledged again but not written again, so a retry
 /// after a lost ack stays idempotent.
 ///
+/// The trade: the id is remembered only after `store` returns, so a write can reach the store and the
+/// process end before the id is recorded. The watch then sends the entry again and `store` runs again for
+/// it. The intake cannot close that gap (recording first would drop an entry whose write then failed), so
+/// every `store` must itself be idempotent by the entry id; the phone's writers are (`WatchWriteApplier`).
+///
 /// Main-actor isolated so the check, the wait for the store and the bookkeeping run in one place: a second
 /// delivery of an entry whose first delivery is still waiting on the store writes nothing and is not
 /// acknowledged (`inProgress`); the first delivery's ack settles both on the watch.

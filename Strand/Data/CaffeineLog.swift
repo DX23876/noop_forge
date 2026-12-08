@@ -251,14 +251,19 @@ public final class CaffeineLogStore: ObservableObject {
     }
 
     /// Log a new intake. `mg` is optional — pass nil when the user only logged "I had caffeine".
-    public func log(at date: Date, mg: Double? = nil) {
+    ///
+    /// `id` is the intake's own id when it has one (an entry from the watch carries its write id). An id
+    /// already logged adds nothing, so an entry the watch sends again after the phone stored it, but before
+    /// the phone remembered and acknowledged it, is counted once.
+    public func log(at date: Date, mg: Double? = nil, id: UUID = UUID()) {
+        guard !intakes.contains(where: { $0.id == id }) else { return }
         // Guard a non-finite / negative mg so a fat-fingered field can't poison the estimate; nil it out
         // rather than store garbage (honest: unknown amount > wrong amount).
         let cleanMg: Double? = {
             guard let mg, mg.isFinite, mg > 0 else { return nil }
             return min(mg, 2000)   // a sane upper clamp (no single drink is ~2000 mg)
         }()
-        let intake = CaffeineIntake(at: date, mg: cleanMg)
+        let intake = CaffeineIntake(id: id, at: date, mg: cleanMg)
         intakes = ([intake] + intakes).sorted { $0.at > $1.at }
         Self.journalSink?(.added(intake))
     }
