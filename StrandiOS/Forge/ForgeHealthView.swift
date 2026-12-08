@@ -136,7 +136,7 @@ struct ForgeHealthView: View {
         .task(id: vitalsKey) { await vitals.resolve(repo: repo) }
         .task(id: "\(repo.refreshSeq)|\(healthspanEnabled)") {
             guard healthspanEnabled, let sex = HealthspanEngine.Sex(profileValue: profile.sex) else { healthspan = nil; return }
-            healthspan = await HealthspanSnapshot.load(repo: repo, age: profile.age, sex: sex)?.weeks.last
+            healthspan = await HealthspanSnapshot.latestWeek(repo: repo, age: profile.age, sex: sex)
         }
     }
 

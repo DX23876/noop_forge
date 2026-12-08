@@ -202,22 +202,30 @@ extension Repository {
     @discardableResult
     func logHydration(amountMl: Int, day: String? = nil, at loggedAt: Date = Date()) async -> Double {
         let dayKey = day ?? Repository.localDayKey(Date())
-        guard amountMl > 0, let store = await storeHandle() else { return await hydrationTotal(day: dayKey) }
+        await storeHydration(amountMl: amountMl, day: dayKey, at: loggedAt)
+        // The combined figure (#949), read back from the store: every in-tree caller discards it and
+        // re-reads, but a caller that trusted it sees what is stored, imported water included.
+        return await hydrationTotal(day: dayKey)
+    }
+
+    /// The write behind `logHydration`. True only when the day's manual total reached the store; the
+    /// per-entry row is written only then, so a caller that retries a failed write (an entry from the
+    /// watch) does not leave a second row for one drink. A non-positive amount stores nothing.
+    @discardableResult
+    func storeHydration(amountMl: Int, day dayKey: String, at loggedAt: Date) async -> Bool {
+        guard amountMl > 0, let store = await storeHandle() else { return false }
         // MANUAL total, never the combined one (#949) — see `hydrationManualTotal`.
         let current = await hydrationManualTotal(day: dayKey)
         let next = current + Double(amountMl)
-        _ = try? await store.upsertMetricSeries(
+        guard (try? await store.upsertMetricSeries(
             [MetricPoint(day: dayKey, key: HydrationStore.key, value: next)],
-            deviceId: HydrationStore.sourceId)
+            deviceId: HydrationStore.sourceId)) != nil else { return false }
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
         let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt)
         Self.writeHydrationEntries(entries, day: dayKey)
         // #989: hydration writes never bump refreshSeq, so tell the Today card directly.
         noteHydrationChanged()
-        // `next` is the manual row; callers of this return value display it, so hand back the combined
-        // figure (#949). Every in-tree caller discards it and re-reads, but a caller that trusted it
-        // would otherwise show a total that drops the imported water.
-        return next + (await hydrationImportedTotal(day: dayKey))
+        return true
     }
 
     // MARK: - Per-entry edit/delete (#798)
