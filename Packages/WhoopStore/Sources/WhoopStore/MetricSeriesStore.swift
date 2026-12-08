@@ -112,6 +112,34 @@ extension WhoopStore {
         }
     }
 
+    /// Points for several `keys` under several `deviceIds` on days in [from, to], in one query (in a few, past
+    /// 500 keys, so the statement stays under SQLite's variable limit): by device id, each oldest day first.
+    /// Meant to be served by idx_metricSeries_device_key_day. Empty when either list is.
+    public func metricSeries(deviceIds: [String], keys: [String], from: String, to: String) async throws
+        -> [String: [MetricPoint]] {
+        let ids = Array(Set(deviceIds)), wanted = Array(Set(keys))
+        guard !ids.isEmpty, !wanted.isEmpty else { return [:] }
+        return try syncRead { db in
+            var out: [String: [MetricPoint]] = [:]
+            for start in stride(from: 0, to: wanted.count, by: 500) {
+                let chunk = Array(wanted[start..<min(start + 500, wanted.count)])
+                let rows = try Row.fetchAll(db, sql: """
+                    SELECT deviceId, day, key, value FROM metricSeries
+                    WHERE deviceId IN (\(databaseQuestionMarks(count: ids.count)))
+                      AND key IN (\(databaseQuestionMarks(count: chunk.count)))
+                      AND day >= ? AND day <= ?
+                    """, arguments: StatementArguments(ids + chunk + [from, to]))
+                for row in rows {
+                    out[row["deviceId"], default: []].append(MetricPoint(day: row["day"], key: row["key"], value: row["value"]))
+                }
+            }
+            // Sorted here, not in SQL: an ORDER BY day lets the planner walk the (deviceId, day, key) primary
+            // key, every key of the device, instead of the (deviceId, key, day) index.
+            for id in out.keys { out[id]?.sort { $0.day < $1.day } }
+            return out
+        }
+    }
+
     /// Points for `key` on days in [from, to] under every device id, oldest day first. For wearer input the
     /// platforms write under different ids (the strap's on iOS, "my-whoop" on Android), such as sleep marks.
     public func metricSeriesAnyDevice(key: String, from: String, to: String) async throws -> [MetricPoint] {
