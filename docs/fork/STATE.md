@@ -59,6 +59,14 @@ Last updated: 2026-12-08
 - Branch `claude/practical-allen-32lq19`. Waits on the owner's decisions D1 to D7 (plan §8); P0 needs none of
   them and no recipe bump.
 
+## Translations and test coverage (proposal, not part of 13.1)
+
+- [`I18N_CI_PLAN.md`](I18N_CI_PLAN.md) (German): 476 active catalogue translations are still the English text, the
+  i18n gate hard-checks 5 of 9 languages and not the shared core, and no run shows a screen in another language. On
+  the test side, `NoopCoreJNI` (409 tests) runs in no CI and locally only when its own folder changes, the 42
+  `NOOPiOSTests` run nowhere, and 7 of 14 Android test exclusions name tests that no longer exist. Packages Q0 to Q6,
+  owner decisions E1 to E7. Measurement scripts: `Tools/i18n/measure/`.
+
 ## Checked and not checked
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android
