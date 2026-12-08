@@ -235,8 +235,11 @@ extension Repository {
         } catch {
             return false
         }
-        // Already counted, and its row went in with the water. Not added again here: had the wearer deleted
-        // the drink since, a row brought back without its water would return it on the next edit's re-bank.
+        // Already counted. Its row is written right after the first delivery's add, so it is there unless the
+        // wearer deleted the drink since (or the phone died in the moment between the two). Not added again
+        // here: a row brought back without its water would return a deleted drink on the next edit's re-bank.
+        // Writing the row first would close that moment but open a worse one, an edit's re-bank counting the
+        // row while the add is still in flight, so the narrow kill window is the accepted trade.
         guard added else { return true }
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
         let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt,

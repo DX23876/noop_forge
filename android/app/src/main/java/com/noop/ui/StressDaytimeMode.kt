@@ -140,16 +140,20 @@ internal object StressLensCache {
         runCatching { disk?.save("", "") }
     }
 
-    /** The persisted slot in the app's preferences: one key, one lens, overwritten on each fold. */
-    class PrefsDisk(context: android.content.Context) : Disk {
+    /**
+     * The persisted slot in the app's preferences: one key, one lens, overwritten on each fold. Stamped with the
+     * build, so an update installed during the day folds with its own code instead of serving the old build's lens.
+     */
+    class PrefsDisk(context: android.content.Context, private val build: Int = com.noop.BuildConfig.VERSION_CODE) : Disk {
         private val prefs = context.applicationContext.getSharedPreferences("stress_lens", android.content.Context.MODE_PRIVATE)
         override fun load(): Pair<String, String>? {
+            if (prefs.getInt("build", -1) != build) return null
             val k = prefs.getString("key", null) ?: return null
             val m = prefs.getString("mode", null) ?: return null
             return if (k.isEmpty()) null else k to m
         }
         override fun save(key: String, encoded: String) {
-            prefs.edit().putString("key", key).putString("mode", encoded).apply()
+            prefs.edit().putInt("build", build).putString("key", key).putString("mode", encoded).apply()
         }
     }
 }

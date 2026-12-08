@@ -40,7 +40,8 @@ object CoreCoach {
             .put("enabled", com.noop.ui.NoopPrefs.coachEnabled(context))
             .put("hevyKey", CoreHevyImport.apiKey(context) ?: "")
             // The joint-pain reports, so the coach reads them as on iOS (the core keeps its own copy from here).
-            .apply { com.noop.ui.NoopPrefs.of(context).getString("training.jointPainReports", null)?.let { put("jointPainReports", it) } }
+            // Always sent, "[]" when there are none, so a restore without them cannot leave the core's old copy.
+            .put("jointPainReports", com.noop.ui.NoopPrefs.of(context).getString("training.jointPainReports", null) ?: "[]")
         return call("coach.configure", args.toString())?.optBoolean("configured") ?: false
     }
 
