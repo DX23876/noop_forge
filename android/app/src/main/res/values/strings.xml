@@ -9126,4 +9126,7 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="inbox_unread">%1$d unread</string>
     <string name="inbox_all_caught_up">All caught up</string>
     <string name="inbox_empty_subtitle">What\'s new in the app and your data</string>
+    <string name="hydration_subtitle">Your fluid intake today, on this phone only.</string>
+    <string name="hydration_last_7_days">Last 7 days</string>
+    <string name="hydration_today">Today</string>
 </resources>

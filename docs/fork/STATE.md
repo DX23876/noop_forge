@@ -205,6 +205,27 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
   Android journal list changing after the first answer (A8, recheck on the emulator), planner time vs board
   minutes, plan week dashed days, Health week rings without data, Android planner and Training layout parity.
 
+## Recheck and coach run (2026-12-08 late, `feature/message-inbox`, local commits 3bdf828ab, 3b2389780 and one more)
+
+- Rechecked on the iOS simulator after one build, then a second build for what the recheck found:
+  bell scroll, coach subpages, provider model memory, planner coach gating and new chat, empty
+  workout, headers, weekday letters, drink unit, stress dates and the stale-reading sentence all
+  confirmed fixed.
+- Coach driven through a local stand-in (DEBUG `--coach-openai-base` on loopback, test key only):
+  `propose_strength_plan` fills the planner cards (goal, days, minutes, place, knee); food log and
+  strength history values match the screens and the store. Fixed from this run: e1RM first/latest per
+  session, empty trailing days in the context, "no planned days" beside a weekday programme, chat
+  evidence labels and two German dashes.
+- Android on the emulator: inbox header and relative times German, Du tile hyphenation, "1 Getränk",
+  journal list stays put (A8 gone). Fixed after the APK, compiled only: water page subtitle,
+  "Last 7 days", "Today", the sip line ("Schluck"), "Tagebuch" instead of "Journal".
+- Open for the next round: Android Du small tiles without subtitles and without the sleep need and
+  bedtime cards; Android provider and key live on the chat's setup card, not on "Anbieter und
+  Modell"; Android stress sentence for an older reading (follow-up); "Kopf und Stress" shows a stale
+  stress value without a date; 355 German catalogue values with dashes; F25, F29, F37, F38, F42, F43,
+  F46, A2, A4 to A11 from the photo round list. Android coach not run through the stand-in.
+- Nothing pushed.
+
 ## Checked and not checked
 
 - Not checkable here: anything on a real strap (live heart rate, reconnects, alarms) and on Android

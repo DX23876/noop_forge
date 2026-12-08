@@ -8994,4 +8994,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="inbox_unread">%1$d 条未读</string>
     <string name="inbox_all_caught_up">已全部同步</string>
     <string name="inbox_empty_subtitle">应用和你的数据的最新动态</string>
+    <string name="hydration_subtitle">你今天喝了多少，只保存在这部手机上。</string>
+    <string name="hydration_last_7_days">过去 7 天</string>
+    <string name="hydration_today">今天</string>
 </resources>

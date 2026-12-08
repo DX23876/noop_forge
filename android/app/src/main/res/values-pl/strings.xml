@@ -9194,4 +9194,7 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="inbox_unread">%1$d nieprzeczytany</string>
     <string name="inbox_all_caught_up">Wszystko złapane</string>
     <string name="inbox_empty_subtitle">Co nowego w aplikacji i Twoich danych</string>
+    <string name="hydration_subtitle">Ile wypiłeś dziś, tylko na tym telefonie.</string>
+    <string name="hydration_last_7_days">Ostatnie 7 dni</string>
+    <string name="hydration_today">Dzisiaj</string>
 </resources>

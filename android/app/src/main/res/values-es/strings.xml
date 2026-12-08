@@ -391,7 +391,7 @@
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Aún no hay bebidas registradas. Toca Sorbo, Taza o Botella para empezar.</string>
     <string name="l10n_hydration_screen_no_history_yet_933f417e">Aún no hay historial.</string>
     <string name="l10n_hydration_screen_sip_78cca3e8">Sorbo</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Sip %1$s ml · Copa %2$s ml · Botella %3$s ml</string>
+    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Sorbo %1$s ml · Taza %2$s ml · Botella %3$s ml</string>
     <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
     <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Deshacer último (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">Aquí la “dosis” es el horario (más tarde en el día = más fuerte), no los miligramos.</string>
@@ -9087,4 +9087,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="inbox_unread">%1$d sin leer</string>
     <string name="inbox_all_caught_up">Todo al día</string>
     <string name="inbox_empty_subtitle">Novedades de la app y de tus datos</string>
+    <string name="hydration_subtitle">Lo que has bebido hoy, solo en este teléfono.</string>
+    <string name="hydration_last_7_days">Últimos 7 días</string>
+    <string name="hydration_today">Hoy</string>
 </resources>

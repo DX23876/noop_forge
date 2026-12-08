@@ -9154,4 +9154,7 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="inbox_unread">%1$d непрочитанных</string>
     <string name="inbox_all_caught_up">Всё актуально</string>
     <string name="inbox_empty_subtitle">Что нового в приложении и ваших данных</string>
+    <string name="hydration_subtitle">Сколько вы выпили сегодня, только на этом телефоне.</string>
+    <string name="hydration_last_7_days">Последние 7 дней</string>
+    <string name="hydration_today">Сегодня</string>
 </resources>

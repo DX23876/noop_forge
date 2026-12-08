@@ -409,7 +409,7 @@
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Aucune boisson enregistrée pour l\'instant. Touchez Gorgée, Tasse ou Bouteille pour commencer.</string>
     <string name="l10n_hydration_screen_no_history_yet_933f417e">Aucun historique pour l\'instant.</string>
     <string name="l10n_hydration_screen_sip_78cca3e8">Gorgée</string>
-    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Sip %1$s ml · Coupe %2$s ml · Bouteille %3$s ml</string>
+    <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">Gorgée %1$s ml · Tasse %2$s ml · Bouteille %3$s ml</string>
     <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
     <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">Défaire la dernière (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">Ici, la « dose » est le moment (plus tard dans la journée = plus fort), pas les milligrammes.</string>
@@ -9086,4 +9086,7 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="inbox_unread">%1$d non lues</string>
     <string name="inbox_all_caught_up">Tout est à jour</string>
     <string name="inbox_empty_subtitle">Nouveautés de l\'application et de vos données</string>
+    <string name="hydration_subtitle">Ce que tu as bu aujourd\'hui, uniquement sur ce téléphone.</string>
+    <string name="hydration_last_7_days">7 derniers jours</string>
+    <string name="hydration_today">Aujourd\'hui</string>
 </resources>
