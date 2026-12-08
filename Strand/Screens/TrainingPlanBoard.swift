@@ -1059,9 +1059,9 @@ struct PlanBoardView: View {
                             case .session(let routine, let index):
                                 sessionColumn(column.weekday, routine, draft: draft, index: index)
                             case .endurance(let key):
-                                restColumn(column.weekday, run: true, key: key)
+                                if let day = column.weekday { restColumn(day, run: true, key: key) }
                             case .rest:
-                                restColumn(column.weekday, run: false, key: false)
+                                if let day = column.weekday { restColumn(day, run: false, key: false) }
                             }
                         }
                     }
@@ -1176,8 +1176,10 @@ struct PlanBoardView: View {
                     Text(PlanBoardText.boardTitle.uppercased())
                         .font(StrandFont.caption.weight(.bold)).tracking(1.2)
                         .foregroundStyle(tint)
+                    // A saved plan without a name (an older or imported one) shows its goal instead of nothing.
                     Text(state.template.map { PlanBoardText.session($0.title) }
-                         ?? (state.keepsShape ? draft.program.title : PlanIntentText.goal(state.goal)))
+                         ?? (state.keepsShape && !draft.program.title.trimmingCharacters(in: .whitespaces).isEmpty
+                             ? draft.program.title : PlanIntentText.goal(state.goal)))
                         .font(.system(.title2, design: .rounded).weight(.bold))
                         .foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1263,12 +1265,13 @@ struct PlanBoardView: View {
 
     struct WeekColumn: Identifiable {
         enum Kind { case session(TrainingRoutine, Int), endurance(key: Bool), rest }
-        let weekday: TrainingWeekday
+        /// Nil for a session the saved plan has on no day yet; it stands after the week.
+        let weekday: TrainingWeekday?
         let kind: Kind
         var id: String {
             switch kind {
             case .session(let routine, _): return routine.id.uuidString
-            default: return "day-\(weekday.rawValue)"
+            default: return "day-\(weekday?.rawValue ?? 0)"
             }
         }
     }
@@ -1291,6 +1294,12 @@ struct PlanBoardView: View {
             } else if state.movesDays {
                 out.append(WeekColumn(weekday: day, kind: .rest))
             }
+        }
+        // A saved plan whose sessions have no day yet still shows them, after the week, so it can be adjusted.
+        let placed = Set(draft.program.schedule.values.flatMap { $0 })
+        for routine in draft.routines where !placed.contains(routine.id) {
+            out.append(WeekColumn(weekday: nil, kind: .session(routine, index)))
+            index += 1
         }
         return out
     }
@@ -1329,20 +1338,20 @@ struct PlanBoardView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func sessionColumn(_ day: TrainingWeekday, _ routine: TrainingRoutine, draft: PlanDraft,
+    private func sessionColumn(_ day: TrainingWeekday?, _ routine: TrainingRoutine, draft: PlanDraft,
                                index: Int) -> some View {
         let tint = dayTint(index)
-        let targeted = dropTarget == day
+        let targeted = day != nil && dropTarget == day
         return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             HStack(alignment: .center, spacing: NoopMetrics.space3) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     HStack(spacing: NoopMetrics.space2) {
-                        Text(TrainingFlagshipText.weekdayName(day).uppercased())
+                        Text((day.map(TrainingFlagshipText.weekdayName) ?? String(localized: "No day")).uppercased())
                             .font(StrandFont.caption.weight(.bold)).tracking(1.2)
                             .foregroundStyle(.white)
                             .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
                             .background(Capsule().fill(tint.gradient))
-                        if let key = state.endurance[day] {
+                        if let day, let key = state.endurance[day] {
                             Image(systemName: "figure.run")
                                 .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(key ? StrandPalette.statusWarningForeground : StrandPalette.textTertiary)
@@ -1448,11 +1457,11 @@ private struct PlanDayDrag: ViewModifier {
 
 /// A day that takes a dragged session (`PlanBuilderState.move`); it lights while one hovers over it.
 private struct PlanDayDrop: ViewModifier {
-    let day: TrainingWeekday
+    let day: TrainingWeekday?
     @ObservedObject var state: PlanBuilderState
     @Binding var target: TrainingWeekday?
     func body(content: Content) -> some View {
-        if state.movesDays {
+        if state.movesDays, let day {
             content.dropDestination(for: String.self) { items, _ in
                 guard let raw = items.first, let id = UUID(uuidString: raw) else { return false }
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { state.move(id, to: day) }

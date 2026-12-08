@@ -324,15 +324,17 @@ enum PlanBoardText {
     static func eatingSuggestion(_ goal: String) -> String {
         String(localized: "For this goal most people pick \(goal).")
     }
-    static var restDay: String { String(localized: "Rest") }
+    static var restDay: String { String(localized: "Rest day") }
     static var keyRun: String { String(localized: "Key run") }
     static var run: String { String(localized: "Run or walk") }
     static var moveHint: String { String(localized: "Hold a day and drag it to move it") }
     static var dropHere: String { String(localized: "Move here") }
     static func lastTime(_ text: String) -> String { String(localized: "Last time \(text)") }
     static func target(_ text: String) -> String { String(localized: "Plan \(text)") }
+    /// A plan without a name (an older or imported one) is called the strength plan rather than "".
     static func restsNotice(_ title: String) -> String {
-        String(localized: "Your current plan \u{201C}\(title)\u{201D} rests. You can follow it again any time.")
+        let title = title.trimmingCharacters(in: .whitespaces).isEmpty ? String(localized: "Strength plan") : title
+        return String(localized: "Your current plan \u{201C}\(title)\u{201D} rests. You can follow it again any time.")
     }
     static var adjustTitle: String { String(localized: "Adjust plan") }
     static var saveChanges: String { String(localized: "Save changes") }

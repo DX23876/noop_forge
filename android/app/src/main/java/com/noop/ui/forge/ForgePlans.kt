@@ -802,7 +802,7 @@ internal fun KeepSessionAsRoutineCard(workoutId: String, suggestedTitle: String)
 @Composable
 private fun VolumeBar(sets: Double, range: IntRange) {
     val track = Forge.colors.inset
-    val band = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve().copy(alpha = 0.25f)
+    val band = Forge.colors.charge.copy(alpha = 0.3f)
     val bar = TrainingLane.Strength.color
     androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(10.dp).padding(top = 2.dp)) {
         val top = maxOf(range.last * 1.25, sets)

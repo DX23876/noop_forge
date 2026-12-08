@@ -201,7 +201,8 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
             }
         }
         val plans = core(context) { CorePlans.snapshot() }?.plans.orEmpty()
-        resting = plans.firstOrNull { it.isActive && it.kind == "strength" && it.id != adjusting }?.title
+        resting = plans.firstOrNull { it.isActive && it.kind == "strength" && it.id != adjusting }?.let { p ->
+            p.title.ifBlank { t["strength_plan"] ?: "" } }
         adjustingActive = plans.any { it.id == adjusting && it.isActive }
         answers = next
         revision++
@@ -338,7 +339,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                 val shown = preview
                 shown?.notes?.takeIf { it.isNotEmpty() }?.let { BoardNotes(it, t) }
                 if (shown != null && shown.routines.isNotEmpty()) {
-                    val title = path.templates.firstOrNull { it.id == answers.template }?.title ?: reopened?.title
+                    val title = path.templates.firstOrNull { it.id == answers.template }?.title ?: reopened?.title?.takeIf { it.isNotBlank() }
                     BoardHero(answers, t, shown, title)
                 }
                 val levers = path.levers
@@ -366,6 +367,12 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adj
                                 if (run != null) RestColumn(day, run = true, key = run, t)
                                 else if (movesDays) RestColumn(day, run = false, key = false, t)
                             }
+                        }
+                        // A saved plan whose sessions have no day yet still shows them, after the week.
+                        shown.routines.withIndex().filter { it.value.weekdays.isEmpty() }.forEach { (i, routine) ->
+                            DayColumn(routine, 0, null, fmt("minutes", routine.minutes), t, dayTint(index), lastTimes,
+                                      movable = movesDays, onMove = { moving = i }) { swapping = it }
+                            index++
                         }
                     }
                     if (movesDays) Text(tx("move_hint"), style = Forge.type.caption, color = Forge.colors.textTertiary)
@@ -1256,7 +1263,8 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(boardDayName(weekday, java.time.format.TextStyle.FULL).uppercase(java.util.Locale.getDefault()),
+                    Text((if (weekday == 0) t["no_day"] ?: "" else boardDayName(weekday, java.time.format.TextStyle.FULL))
+                             .uppercase(java.util.Locale.getDefault()),
                          style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Color.White,
                          letterSpacing = 1.5.sp,
                          modifier = Modifier.background(tint.gradient(), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))

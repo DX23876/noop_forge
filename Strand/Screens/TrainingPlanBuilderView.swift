@@ -280,6 +280,7 @@ struct TrainingPlanBuilderView: View {
             Text(PlanIntentText.ifThenNote).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(NoopMetrics.space4)
         .background(StrandPalette.surfaceRaised.opacity(0.5), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }

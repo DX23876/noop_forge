@@ -884,7 +884,7 @@ struct VolumeBar: View {
             let w = geo.size.width
             ZStack(alignment: .leading) {
                 Capsule().fill(StrandPalette.textSecondary.opacity(0.12))
-                Capsule().fill(StrandPalette.forgeTrainingAccent.opacity(0.25))
+                Capsule().fill(StrandPalette.chargeColor.opacity(0.3))
                     .frame(width: w * CGFloat(Double(range.upperBound - range.lowerBound) / top))
                     .offset(x: w * CGFloat(Double(range.lowerBound) / top))
                 Capsule().fill(StrandPalette.strengthColor)
