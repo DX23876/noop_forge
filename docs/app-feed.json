@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 6,
+    "reported": 7,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "German workout start sheet: untranslated section headings and malformed sport labels"
     }
   ],
-  "generated": "2026-12-08T17:12:20Z",
+  "generated": "2026-12-08T18:20:22Z",
   "issues": [
+    {
+      "n": 100,
+      "opened": "2026-12-08",
+      "status": "reported",
+      "title": "Android: Data Sources page is not fully localized in German"
+    },
     {
       "n": 98,
       "opened": "2026-12-08",
