@@ -426,7 +426,7 @@ public enum CoreCall {
             return ok((try? await store.removeImportedWorkout(deviceId: string("deviceId"), startTs: int("startTs", 0))) ?? false)
         }
         if op.hasPrefix("ecg.") { return await CoreEcg.run(op, args: args, store: store) }
-        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes",
+        if op == "sleep.window" || op.hasPrefix("notify.") || op == "food.reminderTimes" || op == "messages.nightCheck",
            let handled = await CoreRhythm.run(op, args: args, reader: reader) { return handled }
         if op.hasPrefix("food.plan") { return await CoreDietPlan.run(op, args: args, store: store, reader: reader) }
         if op.hasPrefix("food.") { return await CoreFood.run(op, args: args, store: store) }

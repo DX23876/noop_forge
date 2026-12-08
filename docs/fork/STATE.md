@@ -56,7 +56,11 @@ Last updated: 2026-12-08
   one message list in the core (`AppMessages.swift`, ops `messages.*`), the strap battery alerts on both
   platforms through it and the shared day budget (`appMessage`, `urgentMessage`), words without the brand and
   with the figure, "fully charged" on the page only, a Messages section on the bell page of both apps.
-  Not yet: B1 "night missing", the other notifiers (illness, inactivity, goals), topic switches, swipe to put
+  B1 is built too (`MissingNightRule`, `MissingNightRead`, op `messages.nightCheck`): two hours past the usual
+  wake time with no night, one urgent "last night is missing" a day; two or more nights in a row, one "strap not
+  worn?" for the whole gap; both withdrawn once a night arrives. Asked from the stale-battery wakes, the return
+  to the app (iOS) and the Today refresh (Android); never in a demo. Not yet checked against a real strap log
+  (plan assumption 3). Not yet: the other notifiers (illness, inactivity, goals), topic switches, swipe to put
   away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
 
 ## Checked and not checked

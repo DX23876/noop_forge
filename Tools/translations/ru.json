@@ -5426,5 +5426,9 @@
   "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "Осталось %lld%%. Браслет перестаёт записывать около 10%%, поэтому эта ночь не запишется, если вы его не зарядите.",
   "MESSAGES": "СООБЩЕНИЯ",
   "Put away": "Скрыть",
-  "The strap is at 100%.": "Заряд браслета 100%."
+  "The strap is at 100%.": "Заряд браслета 100%.",
+  "Last night is missing": "Нет прошлой ночи",
+  "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "С момента пробуждения в NOOP не поступил сон. Если вы носили браслет, держите его рядом с телефоном и откройте NOOP, чтобы он догнал данные.",
+  "Strap not worn?": "Браслет не надет?",
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Ночей без записи: %lld. Наденьте браслет сегодня ночью, и NOOP продолжит с этого места."
 }

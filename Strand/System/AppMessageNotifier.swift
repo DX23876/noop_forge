@@ -7,12 +7,29 @@ import StrandAnalytics
 /// now, waits for the morning or stays on the page only. Android does the same through `messages.post` and
 /// `notify.decide`.
 enum AppMessageNotifier {
+    /// Raises `kind` under `id` (default: one per kind and day). Only a message new to the list may notify: a check
+    /// that repeats the same finding refreshes the page and stays quiet.
     static func raise(_ kind: AppMessageKind, words: AppMessageText.Words, numbers: [String: Double] = [:],
-                      now: Date = Date()) {
-        let id = AppMessageInbox.dayID(kind, now: Int(now.timeIntervalSince1970))
+                      id: String? = nil, now: Date = Date()) {
+        let id = id ?? AppMessageInbox.dayID(kind, now: Int(now.timeIntervalSince1970))
         Task { @MainActor in
-            UpdateStore.shared.postMessage(kind, id: id, title: words.title, body: words.body, numbers: numbers, now: now)
+            let isNew = UpdateStore.shared.postMessage(kind, id: id, title: words.title, body: words.body,
+                                                       numbers: numbers, now: now)
+            guard isNew else { return }
+            notify(kind, words: words, id: id, now: now)
         }
+    }
+
+    /// Takes every message of `kind` back off the page, with its notification, for a fact that stopped being true.
+    @MainActor
+    static func withdraw(_ kind: AppMessageKind) {
+        UpdateStore.shared.removeMessages(kind)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [kind.rawValue])
+        center.removeDeliveredNotifications(withIdentifiers: [kind.rawValue])
+    }
+
+    private static func notify(_ kind: AppMessageKind, words: AppMessageText.Words, id: String, now: Date) {
         guard let budgetKind = kind.priority.notificationKind else { return }
         let decision = TrainingNotificationGate.decide(budgetKind, id: id, at: now)
         let fireAt: Date?

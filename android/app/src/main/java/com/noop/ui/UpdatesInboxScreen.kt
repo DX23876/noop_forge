@@ -27,6 +27,8 @@ import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Thermostat
@@ -480,7 +482,13 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
 }
 
 /** The topic's icon, as the Swift `AppMessageKind.symbol`. */
-private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = when (message.topic) {
+private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = when {
+    message.kind == "night-missing" -> Icons.Outlined.Bedtime
+    message.kind == "not-worn" -> Icons.Outlined.Watch
+    else -> topicIcon(message)
+}
+
+private fun topicIcon(message: com.noop.core.CoreMessages.Row): ImageVector = when (message.topic) {
     "strap" -> if (message.kind == "battery-full") Icons.Outlined.BatteryFull else Icons.Outlined.BatteryAlert
     "body" -> Icons.Outlined.Thermostat
     "activity" -> Icons.AutoMirrored.Outlined.DirectionsWalk

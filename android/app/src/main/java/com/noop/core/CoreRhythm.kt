@@ -164,6 +164,23 @@ object CoreRhythm {
         return id to o.optString("kind")
     }
 
+    /** A message to raise because last night is missing (`messages.nightCheck`, messages page plan B1). */
+    data class NightFinding(val kind: String, val id: String, val numbers: Map<String, Double>)
+
+    /**
+     * Whether last night is missing, as the core reads it from the store against the one sleep window: whether the
+     * core answered, and the message to raise (null when nothing is missing). A caller withdraws an old message only
+     * on an answer, never because the core could not be asked.
+     */
+    fun nightCheck(context: Context): Pair<Boolean, NightFinding?> {
+        CoreRead.open(context)
+        val o = call("messages.nightCheck", args(context)) ?: return false to null
+        if (o.isNull("kind")) return true to null
+        val n = o.optJSONObject("numbers")
+        val numbers = n?.keys()?.asSequence()?.associateWith { n.optDouble(it) } ?: emptyMap()
+        return true to NightFinding(o.optString("kind"), o.optString("id"), numbers)
+    }
+
     /** The food reminders' minutes of the day from the sleep window: (morning, evening, evening allowed). */
     fun foodReminderTimes(context: Context): Triple<Int, Int, Boolean>? {
         CoreRead.open(context)

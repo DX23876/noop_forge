@@ -37,6 +37,17 @@ enum CoreRhythm {
         switch op {
         case "sleep.window":
             return CoreRead.json(WindowWire(await window()))
+        case "messages.nightCheck":
+            // Whether last night is missing (`MissingNightRead`, messages page plan B1), as the message to raise:
+            // its kind, episode id and figures; `kind` null when nothing is missing.
+            struct Wire: Encodable { let kind: String?; let id: String?; let numbers: [String: Double] }
+            let at = now()
+            guard let finding = await MissingNightRead.check(reader: reader, now: at,
+                                                             wakeMinute: await window().wakeMinute) else {
+                return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:]))
+            }
+            let m = AppMessageText.message(for: finding, now: at)
+            return CoreRead.json(Wire(kind: m.kind.rawValue, id: m.id, numbers: m.numbers))
         case "notify.quiet":
             // The quiet hours in force (`enabled` false while they are off) and the times a reader that borrows
             // the night uses whether or not they are on.

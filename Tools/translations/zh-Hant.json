@@ -5604,5 +5604,9 @@
   "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "剩餘 %lld%%。手環電量接近 10%% 時會停止記錄，不充電今晚將無法記錄。",
   "MESSAGES": "訊息",
   "Put away": "隱藏",
-  "The strap is at 100%.": "手環電量為 100%。"
+  "The strap is at 100%.": "手環電量為 100%。",
+  "Last night is missing": "缺少昨晚的睡眠",
+  "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "自你醒來後，NOOP 還沒有收到睡眠資料。如果你戴著手環，請把它放在手機附近並打開 NOOP，讓它補上資料。",
+  "Strap not worn?": "手環沒有佩戴？",
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "沒有記錄的夜晚：%lld。今晚戴上手環，NOOP 就會從這裡繼續。"
 }

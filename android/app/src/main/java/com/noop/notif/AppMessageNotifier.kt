@@ -25,11 +25,13 @@ object AppMessageNotifier {
     private const val HELD_TAG = "noop-held-message"
 
     /**
-     * Posts [kind] with [numbers] to the page and, when the budget allows, as notification [notifId]. Returns false
-     * when the core could not answer, so the caller may keep its old path.
+     * Posts [kind] with [numbers] under [id] (default: one per kind and day) to the page and, when it is new and the
+     * budget allows, as notification [notifId]. Returns false when the core could not answer.
      */
-    fun raise(context: Context, kind: String, numbers: Map<String, Number>, notifId: Int): Boolean {
-        val posted = UpdateStore.from(context).postMessage(kind, numbers) ?: return false
+    fun raise(context: Context, kind: String, numbers: Map<String, Number>, notifId: Int, id: String? = null): Boolean {
+        val posted = UpdateStore.from(context).postMessage(kind, numbers, id) ?: return false
+        // Only a message new to the list may notify: a check that repeats the same finding refreshes the page.
+        if (!posted.isNew) return true
         val budgetKind = posted.notifyKind ?: return true
         val decision = CoreRhythm.decide(context, budgetKind, posted.id)
         val now = System.currentTimeMillis()
@@ -57,13 +59,27 @@ object AppMessageNotifier {
         runCatching { NotificationManagerCompat.from(context).cancel(notifId) }
     }
 
-    /** Posts the notification itself, on the channel of the message's topic (only the strap has messages yet). */
+    private const val MESSAGES_CHANNEL = "noop_messages"
+
+    /** The channel for messages that are not about the strap battery, named like the page's section. */
+    private fun messagesChannel(context: Context): String {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            runCatching {
+                val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                mgr.createNotificationChannel(android.app.NotificationChannel(MESSAGES_CHANNEL,
+                    context.getString(R.string.messages_section_title), android.app.NotificationManager.IMPORTANCE_HIGH))
+            }
+        }
+        return MESSAGES_CHANNEL
+    }
+
+    /** Posts the notification itself, on the battery channel for the battery and the messages channel otherwise. */
     @SuppressLint("MissingPermission") // guarded by areNotificationsEnabled() + runCatching
     internal fun deliver(context: Context, kind: String, title: String, body: String, notifId: Int) {
         runCatching {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
-            val channel = BatteryAlertNotifier.channel(context)
-            val urgent = kind == "battery-critical" || kind == "battery-bedtime"
+            val channel = if (kind.startsWith("battery-")) BatteryAlertNotifier.channel(context) else messagesChannel(context)
+            val urgent = kind == "battery-critical" || kind == "battery-bedtime" || kind == "night-missing"
             val n = NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentTitle(title)
@@ -76,6 +92,35 @@ object AppMessageNotifier {
                 .setPriority(if (urgent) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
                 .build()
             NotificationManagerCompat.from(context).notify(notifId, n)
+        }
+    }
+}
+
+/**
+ * Last night missing, or a strap left off for days (messages page plan B1): asked from the stale-battery worker's
+ * half-hourly wake. Never in the demo build, whose history ends on a fixed day. Twin of `AppModel.checkMissingNight`.
+ */
+object MissingNightNotifier {
+    private const val NOTIF_ID_NIGHT = 4214
+    private const val NOTIF_ID_NOT_WORN = 4215
+
+    fun check(context: Context) {
+        if (com.noop.BuildConfig.TIER == "demo") return
+        runCatching {
+            val (answered, finding) = CoreRhythm.nightCheck(context)
+            if (!answered) return
+            if (finding == null) {
+                // The night is there (or it is too early to tell): a message saying otherwise must not stay.
+                AppMessageNotifier.withdraw(context, "night-missing", NOTIF_ID_NIGHT)
+                AppMessageNotifier.withdraw(context, "not-worn", NOTIF_ID_NOT_WORN)
+                return
+            }
+            val night = finding.kind == "night-missing"
+            // One fact told two ways; only the current one stays.
+            if (night) AppMessageNotifier.withdraw(context, "not-worn", NOTIF_ID_NOT_WORN)
+            else AppMessageNotifier.withdraw(context, "night-missing", NOTIF_ID_NIGHT)
+            AppMessageNotifier.raise(context, finding.kind, finding.numbers, if (night) NOTIF_ID_NIGHT else NOTIF_ID_NOT_WORN,
+                                     finding.id)
         }
     }
 }

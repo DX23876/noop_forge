@@ -48,11 +48,13 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     case goalAchieved = "goal-achieved"
     case goalReview = "goal-review"
     case backupDeviceOnly = "backup-device-only"
+    case nightMissing = "night-missing"
+    case notWorn = "not-worn"
 
     var priority: AppMessagePriority {
         switch self {
-        case .batteryCritical, .batteryBedtime: return .urgent
-        case .batteryLow, .batteryRuntime, .batteryStale, .illness, .backupDeviceOnly: return .important
+        case .batteryCritical, .batteryBedtime, .nightMissing: return .urgent
+        case .batteryLow, .batteryRuntime, .batteryStale, .illness, .backupDeviceOnly, .notWorn: return .important
         case .goalAchieved, .goalReview: return .progress
         case .batteryFull, .inactivity, .smartAlarm: return .info
         }
@@ -61,7 +63,9 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     /// The group a message belongs to on the page and in the settings.
     var topic: String {
         switch self {
-        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull: return "strap"
+        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
+             .notWorn: return "strap"
+        case .nightMissing: return "sleep"
         case .illness: return "body"
         case .inactivity: return "activity"
         case .smartAlarm: return "sleep"
@@ -74,8 +78,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     var lifetime: Int {
         let day = 86_400
         switch self {
-        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale: return 3 * day
-        case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm: return day
+        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale, .notWorn: return 3 * day
+        case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm, .nightMissing: return day
         case .illness, .goalAchieved, .goalReview: return 2 * day
         case .backupDeviceOnly: return 7 * day
         }
@@ -84,7 +88,8 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
     /// Where tapping it leads: a route key both shells resolve (`NavRouter.Destination` on Apple), nil for nowhere.
     var destination: String? {
         switch self {
-        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull: return "devices"
+        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull,
+             .nightMissing, .notWorn: return "devices"
         case .backupDeviceOnly: return "backupSync"
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview: return nil
         }
@@ -92,6 +97,11 @@ enum AppMessageKind: String, Codable, CaseIterable, Sendable {
 
     /// The system symbol the page shows beside it.
     var symbol: String {
+        switch self {
+        case .nightMissing: return "moon.zzz"
+        case .notWorn: return "applewatch.slash"
+        default: break
+        }
         switch topic {
         case "strap": return self == .batteryFull ? "battery.100percent" : "battery.25percent"
         case "body": return "thermometer.medium"
@@ -146,19 +156,22 @@ struct AppMessageInbox: Codable, Equatable, Sendable {
         return (try? encoder.encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? #"{"messages":[]}"#
     }
 
-    /// Adds a message, or refreshes the one with the same id: the words and figures change and it counts as unread
-    /// again, but a message the wearer put away stays away. Returns whether it is new.
+    /// Adds a message, or refreshes the one with the same id: the words and figures change and, when they did, it
+    /// counts as unread again, but a message the wearer put away stays away. Returns whether it is new.
     @discardableResult
     mutating func upsert(kind: AppMessageKind, id: String, title: String, body: String,
                          numbers: [String: Double] = [:], now: Int) -> Bool {
         prune(now: now)
         if let i = messages.firstIndex(where: { $0.id == id }) {
+            // A repeat that says the same thing stays read: a check that runs every half hour must not light the
+            // bell again with news the wearer has seen.
+            let changed = messages[i].title != title || messages[i].body != body || messages[i].numbers != numbers
             messages[i].title = title
             messages[i].body = body
             messages[i].numbers = numbers
             messages[i].updatedAt = now
             messages[i].expiresAt = now + kind.lifetime
-            if messages[i].dismissedAt == nil { messages[i].readAt = nil }
+            if changed, messages[i].dismissedAt == nil { messages[i].readAt = nil }
             return false
         }
         messages.append(AppMessage(id: id, kind: kind, title: title, body: body, numbers: numbers,
@@ -264,7 +277,33 @@ enum AppMessageText {
         case .batteryBedtime: return batteryBedtime(leftLabel: hours("left"), neededLabel: hours("needed"))
         case .batteryStale: return batteryStale(pct: int("pct"), ageLabel: ageLabel(int("ageSeconds")))
         case .batteryFull: return batteryFull()
+        case .nightMissing: return nightMissing()
+        case .notWorn: return notWorn(nights: int("nights"))
         case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly: return nil
+        }
+    }
+
+    /// Two hours past the usual wake time and no night has arrived (`MissingNightRule`).
+    static func nightMissing() -> Words {
+        Words(title: String(localized: "Last night is missing"),
+              body: String(localized: "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up."))
+    }
+
+    /// Several nights in a row without a recording.
+    static func notWorn(nights: Int) -> Words {
+        Words(title: String(localized: "Strap not worn?"),
+              body: String(localized: "Nights without a recording: \(nights). Wear the strap tonight and NOOP picks up from there."))
+    }
+
+    /// The finding as a message: its kind, figures and episode id (one per day for a missing night, one per gap for a
+    /// strap left off).
+    static func message(for finding: MissingNightRule.Finding, now: Int) -> (kind: AppMessageKind, id: String, numbers: [String: Double]) {
+        switch finding {
+        case .nightMissing:
+            return (.nightMissing, AppMessageInbox.dayID(.nightMissing, now: now), [:])
+        case .notWorn(let lastNightEnd, let nights):
+            return (.notWorn, "\(AppMessageKind.notWorn.rawValue):\(lastNightEnd)",
+                    ["nights": Double(nights), "lastNightEnd": Double(lastNightEnd)])
         }
     }
 

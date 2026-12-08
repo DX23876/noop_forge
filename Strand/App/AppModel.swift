@@ -2676,6 +2676,29 @@ final class AppModel: ObservableObject {
             enabled: behavior.batteryAlerts)
     }
 
+    /// Raises "last night is missing" or "strap not worn?" on the page (`MissingNightRead`, messages page plan B1),
+    /// from the same wakes as `checkStrapNotSeen` and the return to the app. Never in a demo, whose history ends
+    /// on a fixed day. Kotlin twin: `StaleBatteryWorker` asking `messages.nightCheck`.
+    @MainActor
+    func checkMissingNight() async {
+        if CommandLine.arguments.contains("--demo-data") || CommandLine.arguments.contains("--demo-seed") { return }
+        guard let store = await repo.storeHandle() else { return }
+        let window = await SleepWindowProvider.refresh(repo: repo)
+        let now = Int(Date().timeIntervalSince1970)
+        guard let finding = await MissingNightRead.check(reader: repo.storeReader(store), now: now,
+                                                         wakeMinute: window.wakeMinute) else {
+            // The night is there (or it is too early to tell): a message saying otherwise must not stay.
+            AppMessageNotifier.withdraw(.nightMissing)
+            AppMessageNotifier.withdraw(.notWorn)
+            return
+        }
+        let m = AppMessageText.message(for: finding, now: now)
+        // A missing night and a strap left off are one fact told two ways; only the current one stays.
+        AppMessageNotifier.withdraw(m.kind == .nightMissing ? .notWorn : .nightMissing)
+        guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
+        AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id)
+    }
+
     func applySmartAlarm() {
         let overrides = WindDownNudge.perDayWakeOverrides
         guard behavior.smartAlarmEnabled else {

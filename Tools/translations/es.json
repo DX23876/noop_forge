@@ -5449,5 +5449,9 @@
   "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "Queda %lld%%. La pulsera deja de registrar cerca del 10%%, así que esta noche no se registrará si no la cargas.",
   "MESSAGES": "MENSAJES",
   "Put away": "Ocultar",
-  "The strap is at 100%.": "La pulsera está al 100%."
+  "The strap is at 100%.": "La pulsera está al 100%.",
+  "Last night is missing": "Falta la noche pasada",
+  "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "No ha llegado ningún sueño a NOOP desde que despertaste. Si llevabas la pulsera, mantenla cerca del teléfono y abre NOOP para que se ponga al día.",
+  "Strap not worn?": "¿Pulsera sin llevar?",
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Noches sin registro: %lld. Ponte la pulsera esta noche y NOOP seguirá desde ahí."
 }

@@ -5543,5 +5543,9 @@
   "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "Resta il %lld%%. La fascia smette di registrare intorno al 10%%, quindi stanotte non verrà registrata se non la ricarichi.",
   "MESSAGES": "MESSAGGI",
   "Put away": "Nascondi",
-  "The strap is at 100%.": "La fascia è al 100%."
+  "The strap is at 100%.": "La fascia è al 100%.",
+  "Last night is missing": "Manca la notte scorsa",
+  "No sleep has reached NOOP since you woke. If you wore the strap, keep it near the phone and open NOOP so it can catch up.": "Da quando ti sei svegliato non è arrivato alcun sonno in NOOP. Se indossavi la fascia, tienila vicino al telefono e apri NOOP perché possa recuperare.",
+  "Strap not worn?": "Fascia non indossata?",
+  "Nights without a recording: %lld. Wear the strap tonight and NOOP picks up from there.": "Notti senza registrazione: %lld. Indossa la fascia stanotte e NOOP riprenderà da lì."
 }

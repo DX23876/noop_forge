@@ -1243,6 +1243,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // Training Load plan, phase 2, Q22 rule 1: a raised illness alert turns the morning advice to rest.
                 com.noop.core.TrainingGuidancePrefs.illnessRaised = _healthAlert.value != null
                 com.noop.notif.MorningAdviceNotifier.postIfDue(appContext)
+                // Last night missing, or a night that just arrived taking that message back (messages page plan B1).
+                kotlinx.coroutines.withContext(Dispatchers.IO) { com.noop.notif.MissingNightNotifier.check(appContext) }
                 // Morning recap (#517) — opt-in, default OFF. Once today's row carries a banked night
                 // (totalSleepMin != null), post a one-per-day Charge + Rest recap. recovery == Charge;
                 // Rest is recomputed from the night's totals via RestScorer (the same single source of

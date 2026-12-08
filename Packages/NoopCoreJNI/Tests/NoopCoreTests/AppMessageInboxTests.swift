@@ -14,6 +14,22 @@ final class AppMessageInboxTests: XCTestCase {
         XCTAssertEqual(inbox.messages.count, 1)
         XCTAssertEqual(inbox.messages[0].body, "10")
         XCTAssertEqual(inbox.unreadCount(now: now + 61), 1)
+        // The same words again stay read.
+        inbox.markRead("b", now: now + 62)
+        XCTAssertFalse(inbox.upsert(kind: .batteryLow, id: "b", title: "t", body: "10", now: now + 120))
+        XCTAssertEqual(inbox.unreadCount(now: now + 121), 0)
+    }
+
+    func testAMissingNightIsOneMessageADayAndAGapIsOneMessage() {
+        let day = AppMessageText.message(for: .nightMissing, now: now)
+        XCTAssertEqual(day.kind, .nightMissing)
+        XCTAssertEqual(day.kind.priority, .urgent)
+        let gap1 = AppMessageText.message(for: .notWorn(lastNightEnd: 500, nights: 2), now: now)
+        let gap2 = AppMessageText.message(for: .notWorn(lastNightEnd: 500, nights: 3), now: now + 86_400)
+        XCTAssertEqual(gap1.id, gap2.id)
+        XCTAssertEqual(gap1.kind.priority, .important)
+        XCTAssertTrue(AppMessageText.notWorn(nights: 3).body.contains("3"))
+        XCTAssertFalse(AppMessageText.nightMissing().body.localizedCaseInsensitiveContains("whoop"))
     }
 
     func testAPutAwayMessageStaysAwayWhenItRepeats() {

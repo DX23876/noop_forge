@@ -229,6 +229,7 @@ final class UpdateStore: ObservableObject {
 
     /// Takes every message of a kind off the list, for a fact that stopped being true.
     func removeMessages(_ kind: AppMessageKind) {
+        guard messageInbox.messages.contains(where: { $0.kind == kind }) else { return }
         var inbox = messageInbox
         inbox.remove(kind: kind)
         messageInbox = inbox
