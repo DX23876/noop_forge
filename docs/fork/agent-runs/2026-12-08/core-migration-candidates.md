@@ -1,6 +1,6 @@
 # Logic that should move into the shared core: candidates (2026-12-08)
 
-Read-only survey of `main` at `e808f5b`. The rules applied are those in `docs/fork/AGENT_RULES.md` ("Android is a
+Read-only survey of branch `claude/sweet-edison-goz7rj` at `a1e30bb32`. The rules applied are those in `docs/fork/AGENT_RULES.md` ("Android is a
 shell around the shared core"), `docs/fork/android/CORE-ONLY-PLAN.md` and `docs/fork/android/STATUS.md`. Every claim
 below comes from reading the code. Nothing was built or run, so a "concrete input" is a worked example traced
 through the source, not an observed output.
