@@ -340,9 +340,13 @@ private struct AppMessageRow: View {
                              format: .relative(presentation: .named))
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.textTertiary)
+                        if message.kind.fromCoach {
+                            Spacer(minLength: 0)
+                            notHelpfulMenu
+                        }
                     }
                     .padding(.top, 1)
-                    if message.kind.fromCoach { coachActions.padding(.top, 6) }
+                    if message.kind == .coachPlan { planActions.padding(.top, 6) }
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 10) {
@@ -375,22 +379,27 @@ private struct AppMessageRow: View {
 }
 
 extension AppMessageRow {
-    /// A plan offer to take or leave, and a thumbs down with its reason on every coach message.
-    @ViewBuilder fileprivate var coachActions: some View {
+    /// A plan offer to take or leave (plan C3).
+    fileprivate var planActions: some View {
         HStack(spacing: 8) {
-            if message.kind == .coachPlan {
-                Button(action: onAccept) {
-                    Text("Adjust plan").font(StrandFont.footnote.weight(.semibold))
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                }
-                .buttonStyle(.noopProminent)
-                Button(action: onDismiss) {
-                    Text("Not now").font(StrandFont.footnote.weight(.semibold))
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                }
-                .buttonStyle(.plain)
+            Button(action: onAccept) {
+                Text("Adjust plan").font(StrandFont.footnote.weight(.semibold))
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, 10).padding(.vertical, 5)
             }
+            .buttonStyle(.noopProminent)
+            Button(action: onDismiss) {
+                Text("Not now").font(StrandFont.footnote.weight(.semibold))
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// A thumbs down with its reason, beside the time on every coach message.
+    fileprivate var notHelpfulMenu: some View {
             Menu {
                 Button("Comes too often") { onAnswer(.annoying) }
                 Button("That's not right") { onAnswer(.notTrue) }
@@ -402,7 +411,6 @@ extension AppMessageRow {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel("Not helpful")
-        }
     }
 }
 

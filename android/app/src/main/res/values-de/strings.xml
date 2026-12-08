@@ -8973,7 +8973,7 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="messages_group_older">Älter</string>
     <string name="messages_origin_app">App</string>
     <string name="messages_origin_coach">Coach</string>
-    <string name="messages_topics_title">Mitteilungen zu</string>
+    <string name="messages_topics_title">Mitteilungen für</string>
     <string name="messages_topics_note">Ein ausgeschaltetes Thema bleibt auf dieser Seite und schickt keine Mitteilungen.</string>
     <string name="messages_topic_strap">Strap</string>
     <string name="messages_topic_sleep">Schlaf</string>

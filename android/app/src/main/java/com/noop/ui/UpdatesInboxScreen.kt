@@ -578,13 +578,18 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(message.title, style = NoopType.headline, color = Palette.textPrimary)
                 Text(message.body, style = NoopType.subhead, color = Palette.textSecondary)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 1.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(top = 1.dp)) {
                     // Where it came from: the app's own reckoning, or the coach's words.
                     Text(stringResource(if (message.coach) R.string.messages_origin_coach else R.string.messages_origin_app),
                          style = NoopType.footnote, color = if (message.coach) Palette.accent else Palette.textTertiary)
                     Text(relativeAgo(message.updatedAt), style = NoopType.footnote, color = Palette.textTertiary)
+                    if (message.coach) {
+                        Spacer(Modifier.weight(1f))
+                        CoachNotHelpfulMenu(onAnswer)
+                    }
                 }
-                if (message.coach) CoachMessageActions(message, onAccept, onDismiss, onAnswer)
+                if (message.kind == "coach-plan") CoachPlanActions(onAccept, onDismiss)
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
                    modifier = Modifier.padding(top = 2.dp)) {
@@ -606,42 +611,42 @@ private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Uni
     }
 }
 
-/**
- * A plan offer to take or leave, and a thumbs down with its reason on every coach message. Twin of the Swift
- * `AppMessageRow.coachActions`.
- */
+/** A plan offer to take or leave. Twin of the Swift `AppMessageRow.planActions`. */
 @Composable
-private fun CoachMessageActions(message: com.noop.core.CoreMessages.Row, onAccept: () -> Unit, onDismiss: () -> Unit,
-                                onAnswer: (String) -> Unit) {
-    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+private fun CoachPlanActions(onAccept: () -> Unit, onDismiss: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = 6.dp)) {
-        if (message.kind == "coach-plan") {
-            androidx.compose.material3.Button(onClick = onAccept) {
-                Text(stringResource(R.string.messages_coach_adjust), style = NoopType.footnote)
-            }
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.messages_coach_not_now), style = NoopType.footnote, color = Palette.textSecondary)
-            }
+        androidx.compose.material3.Button(onClick = onAccept) {
+            Text(stringResource(R.string.messages_coach_adjust), style = NoopType.footnote, maxLines = 1)
         }
-        val notHelpful = stringResource(R.string.messages_coach_not_helpful)
-        Box {
-            Box(
-                modifier = Modifier.size(28.dp).clip(CircleShape).clickable { menu = true }
-                    .semantics { contentDescription = notHelpful },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Outlined.ThumbDown, contentDescription = null, tint = Palette.textTertiary,
-                     modifier = Modifier.size(Metrics.iconSmall))
-            }
-            androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.messages_coach_too_often)) },
-                    onClick = { menu = false; onAnswer("annoying") })
-                androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(stringResource(R.string.messages_coach_not_right)) },
-                    onClick = { menu = false; onAnswer("notTrue") })
-            }
+        androidx.compose.material3.TextButton(onClick = onDismiss) {
+            Text(stringResource(R.string.messages_coach_not_now), style = NoopType.footnote, color = Palette.textSecondary,
+                 maxLines = 1)
+        }
+    }
+}
+
+/** The thumbs down with its reason on every coach message. Twin of the Swift `AppMessageRow.notHelpfulMenu`. */
+@Composable
+private fun CoachNotHelpfulMenu(onAnswer: (String) -> Unit) {
+    var menu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val notHelpful = stringResource(R.string.messages_coach_not_helpful)
+    Box {
+        Box(
+            modifier = Modifier.size(28.dp).clip(CircleShape).clickable { menu = true }
+                .semantics { contentDescription = notHelpful },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.ThumbDown, contentDescription = null, tint = Palette.textTertiary,
+                 modifier = Modifier.size(Metrics.iconSmall))
+        }
+        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.messages_coach_too_often)) },
+                onClick = { menu = false; onAnswer("annoying") })
+            androidx.compose.material3.DropdownMenuItem(
+                text = { Text(stringResource(R.string.messages_coach_not_right)) },
+                onClick = { menu = false; onAnswer("notTrue") })
         }
     }
 }

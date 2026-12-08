@@ -5465,7 +5465,7 @@
   "Days in a row with a recorded night: %lld.": "Tage in Folge mit aufgezeichneter Nacht: %lld.",
   "%@ over %@. Your previous best was %@.": "%1$@ auf %2$@. Deine bisherige Bestzeit war %3$@.",
   "Older": "Älter",
-  "Notify me about": "Mitteilungen zu",
+  "Notify me about": "Mitteilungen für",
   "A topic switched off stays on this page and sends no notifications.": "Ein ausgeschaltetes Thema bleibt auf dieser Seite und schickt keine Mitteilungen.",
   "Your last week": "Deine letzte Woche",
   "Sleep: %@ a night on average, %@ against the week before.": "Schlaf: im Schnitt %1$@ pro Nacht, %2$@ gegenüber der Woche davor.",

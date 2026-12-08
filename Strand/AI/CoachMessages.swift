@@ -207,8 +207,10 @@ enum CoachMessagePlan {
     static func chatText(_ draft: Draft) -> String {
         var text = draft.title + "\n\n" + draft.body
         if !draft.evidence.isEmpty {
-            text += "\n\n" + String(localized: "What this is based on:") + "\n"
-                + draft.evidence.map { "• " + $0 }.joined(separator: "\n")
+            // One paragraph per line: the chat bubble renders Markdown, where a single line break folds
+            // the bullets into one running line.
+            text += "\n\n" + String(localized: "What this is based on:") + "\n\n"
+                + draft.evidence.map { "• " + $0 }.joined(separator: "\n\n")
         }
         return text
     }
@@ -340,6 +342,8 @@ extension AICoachEngine {
         CoachMessagePlan.apply(.opened, id: id, defaults: defaults)
         newConversation()
         messages.append(ChatMessage(role: .assistant, text: CoachMessagePlan.chatText(draft), origin: .nudge))
+        markConversationToday()
+        openChatFullHeight = true
         if accepted {
             let yes = String(localized: "Yes, please adjust my plan like that.")
             Task { @MainActor in await self.send(yes) }

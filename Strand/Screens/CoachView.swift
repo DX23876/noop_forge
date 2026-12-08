@@ -1710,7 +1710,7 @@ extension View {
         #if os(iOS)
         if halfSheet {
             self.sheet(isPresented: isPresented, onDismiss: closed) {
-                content.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+                CoachHalfSheet(coach: coach) { content }
             }
         } else {
             self.fullScreenCover(isPresented: isPresented, onDismiss: closed) { content }
@@ -1720,6 +1720,26 @@ extension View {
         #endif
     }
 }
+
+#if os(iOS)
+/// The chat's half sheet. It opens at half height, except when a coach message opened it: then at full
+/// height, since the message sits above the composer and half a sheet shows only the composer.
+private struct CoachHalfSheet<Content: View>: View {
+    @ObservedObject var coach: AICoachEngine
+    @ViewBuilder var content: () -> Content
+    @State private var detent: PresentationDetent = .medium
+
+    var body: some View {
+        content()
+            .presentationDetents([.medium, .large], selection: $detent)
+            .presentationDragIndicator(.visible)
+            .onAppear {
+                if coach.openChatFullHeight { detent = .large }
+                coach.openChatFullHeight = false
+            }
+    }
+}
+#endif
 
 /// One source of truth for the Coach UI's corner radii, so the chat's bubbles / composer / cards don't
 /// scatter magic numbers. Kept local to Coach rather than added to the shared design system.
