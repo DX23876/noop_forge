@@ -59,23 +59,23 @@ public enum CoachDataInventory {
         /// Generic source labels only (`CoachLocalSourceLabel` on the app side), never a device or file name.
         public let sources: [String]
         /// App-authored detail, for example "12 kinds of measurement" or "today's reading only".
-        public let note: String?
+        public let detail: String?
         /// The tools that read the actual values, already narrowed to the ones the wearer granted.
         public let readWith: [String]
 
         public init(name: String, noun: (String, String) = ("entry", "entries"), coverage: Coverage?,
-                    sources: [String] = [], note: String? = nil, readWith: [String] = []) {
+                    sources: [String] = [], detail: String? = nil, readWith: [String] = []) {
             self.name = name
             self.noun = noun
             self.coverage = coverage
             self.sources = sources
-            self.note = note
+            self.detail = detail
             self.readWith = readWith
         }
 
         public static func == (lhs: Area, rhs: Area) -> Bool {
             lhs.name == rhs.name && lhs.noun == rhs.noun && lhs.coverage == rhs.coverage
-                && lhs.sources == rhs.sources && lhs.note == rhs.note && lhs.readWith == rhs.readWith
+                && lhs.sources == rhs.sources && lhs.detail == rhs.detail && lhs.readWith == rhs.readWith
         }
     }
 
@@ -186,10 +186,10 @@ public enum CoachDataInventory {
         var parts: [String] = []
         if let coverage = area.coverage {
             parts.append("\(countPhrase(coverage, noun: area.noun)), \(spanPhrase(coverage, today: today))")
-        } else if area.note == nil {
+        } else if area.detail == nil {
             parts.append("nothing stored yet")
         }
-        if let note = area.note { parts.append(note) }
+        if let detail = area.detail { parts.append(detail) }
         if !area.sources.isEmpty { parts.append("sources: " + area.sources.joined(separator: ", ")) }
         if !area.readWith.isEmpty { parts.append("read with " + area.readWith.joined(separator: ", ")) }
         return "\(area.name): " + parts.joined(separator: "; ")

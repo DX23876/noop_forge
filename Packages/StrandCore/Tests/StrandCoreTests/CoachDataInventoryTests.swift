@@ -1,4 +1,5 @@
 import XCTest
+import StrandTraining
 import WhoopStore
 @testable import StrandCore
 
@@ -45,7 +46,7 @@ final class CoachDataInventoryTests: XCTestCase {
         XCTAssertTrue(CoachDataInventory.areaLine(yesterday, today: "2026-12-08").hasSuffix("(latest yesterday)"))
         let merged = CoachDataInventory.Area(name: "Apple Health", noun: ("reading", "readings"),
                                              coverage: .init(firstDay: "2019-03-01", lastDay: "2026-12-07", days: nil, entries: 48_210),
-                                             note: "12 kinds of measurement")
+                                             detail: "12 kinds of measurement")
         XCTAssertEqual(CoachDataInventory.areaLine(merged, today: "2026-12-08"),
                        "Apple Health: 48210 readings, 2019-03-01 to 2026-12-07 (latest yesterday); 12 kinds of measurement")
     }
@@ -54,7 +55,7 @@ final class CoachDataInventoryTests: XCTestCase {
         let empty = CoachDataInventory.Area(name: "Food log", coverage: nil, readWith: ["get_food_log"])
         XCTAssertEqual(CoachDataInventory.areaLine(empty, today: "2026-12-08"),
                        "Food log: nothing stored yet; read with get_food_log")
-        let noted = CoachDataInventory.Area(name: "Stress", coverage: nil, note: "today's reading only")
+        let noted = CoachDataInventory.Area(name: "Stress", coverage: nil, detail: "today's reading only")
         XCTAssertEqual(CoachDataInventory.areaLine(noted, today: "2026-12-08"), "Stress: today's reading only")
     }
 
@@ -186,5 +187,21 @@ final class CoachDataInventoryTests: XCTestCase {
         XCTAssertNil(CoachSelfReports.muscleFeelBlock([], now: now))
         XCTAssertTrue(CoachSelfReports.muscleFeelBlock(answers, now: now)?
             .hasPrefix("HOW THE USER SAID THEIR MUSCLES FEEL") ?? false)
+    }
+
+    func testJointPainLinesKeepTheTwoWeekWindowAndNameTheExercise() {
+        let reports = [
+            ExerciseSwap.PainReport(exerciseId: "bench_press", day: "2026-11-30"),
+            ExerciseSwap.PainReport(exerciseId: "bench_press", day: "2026-12-06"),
+            ExerciseSwap.PainReport(exerciseId: "back_squat", day: "2026-12-07"),
+            ExerciseSwap.PainReport(exerciseId: "deadlift", day: "2026-11-01"),
+        ]
+        XCTAssertEqual(CoachSelfReports.jointPainLines(reports, titles: ["bench_press": "Bench Press"], today: "2026-12-08"), [
+            "back squat: 1 report, latest 2026-12-07",
+            "Bench Press: 2 reports, latest 2026-12-06, more than once within two weeks",
+        ])
+        XCTAssertNil(CoachSelfReports.jointPainBlock([], titles: [:], today: "2026-12-08"))
+        XCTAssertTrue(CoachSelfReports.jointPainBlock(reports, titles: [:], today: "2026-12-08")?
+            .contains("do not diagnose") ?? false)
     }
 }

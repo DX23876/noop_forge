@@ -1,12 +1,14 @@
 import Foundation
+import StrandTraining
 import WhoopStore
 
 // MARK: - What the wearer said about their own training, as the coach reads it
 //
-// Two answers NOOP asks for and stores, which the coach could not read before: how hard a whole session felt
-// (session RPE, 1 to 10, `trainingSessionRating`) and how a muscle feels now (0 fresh to 3 still wrecked,
-// `muscleRecoveryFeedback`). Both are the wearer's own words, not a derived value, so the coach quotes them as
-// such and never re-scores them. Pure: the app reads the rows and passes them in.
+// Three answers NOOP asks for and stores, which the coach could not read before: how hard a whole session felt
+// (session RPE, 1 to 10, `trainingSessionRating`), how a muscle feels now (0 fresh to 3 still wrecked,
+// `muscleRecoveryFeedback`) and "this joint hurts" on an exercise (`ExerciseSwap` reports). All are the wearer's own
+// words, not a derived value, so the coach quotes them as such and never re-scores them. Pure: the app reads the
+// rows and passes them in.
 
 public enum CoachSelfReports {
 
@@ -83,6 +85,46 @@ public enum CoachSelfReports {
                 let ago = days == 0 ? "today" : (days == 1 ? "1 day ago" : "\(days) days ago")
                 return "\(muscleName(answer.muscleGroup)): \(word) (\(ago))"
             }
+    }
+
+    /// The joint-pain reports within `ExerciseSwap.holdDays` up to `today`, one line per exercise, most recent first:
+    /// "Barbell Bench Press: 2 reports, latest 2026-12-06, more than once within two weeks". `titles` maps an exercise id to
+    /// its name in the training library; an unknown id is named by its words rather than dropped.
+    public static func jointPainLines(_ reports: [ExerciseSwap.PainReport], titles: [String: String],
+                                      today: String) -> [String] {
+        var byExercise: [String: [String]] = [:]
+        for report in reports {
+            guard let age = CoachDataInventory.daysBetween(report.day, today),
+                  age >= 0, age < ExerciseSwap.holdDays else { continue }
+            byExercise[report.exerciseId, default: []].append(report.day)
+        }
+        let latestFirst: [(id: String, days: [String])] = byExercise
+            .map { (id: $0.key, days: $0.value.sorted()) }
+            .sorted { left, right in
+                let l = left.days.last ?? "", r = right.days.last ?? ""
+                return l == r ? left.id < right.id : l > r
+            }
+        var lines: [String] = []
+        for entry in latestFirst {
+            let name: String = titles[entry.id] ?? entry.id.replacingOccurrences(of: "_", with: " ")
+            let count: String = entry.days.count == 1 ? "1 report" : "\(entry.days.count) reports"
+            let again: String = entry.days.count >= 2 ? ", more than once within two weeks" : ""
+            let latest: String = entry.days.last ?? ""
+            lines.append("\(name): \(count), latest \(latest)\(again)")
+        }
+        return lines
+    }
+
+    /// The joint-pain block the strength history carries, or nil without a report in the window.
+    public static func jointPainBlock(_ reports: [ExerciseSwap.PainReport], titles: [String: String],
+                                      today: String) -> String? {
+        let lines = jointPainLines(reports, titles: titles, today: today)
+        guard !lines.isEmpty else { return nil }
+        return (["EXERCISES THE USER SAID HURT A JOINT (their own reports, last \(ExerciseSwap.holdDays) days; the app "
+                 + "keeps these out of its swap suggestions. Do not prescribe them without asking, do not diagnose, "
+                 + "and suggest having a repeated report looked at):"]
+                + lines.map { "  • " + $0 })
+            .joined(separator: "\n")
     }
 
     /// The block the strength history carries, or nil when the wearer gave no answer in the window.
