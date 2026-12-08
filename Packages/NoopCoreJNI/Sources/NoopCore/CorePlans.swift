@@ -214,6 +214,62 @@ public enum CorePlans {
         return (try? await store.upsertTrainingProgram(changed)) != nil
     }
 
+    /// `plans.testWeek`: the "Did the weights fit?" card of the plan being followed (`TestWeekCheck`).
+    public struct TestWeek: Encodable {
+        public var planId: String
+        public var suggestions: [TestWeekSuggestion]
+    }
+
+    public struct TestWeekSuggestion: Encodable {
+        public var entryId: String
+        public var exerciseId: String
+        public var name: String
+        public var loggedKg: Double
+        public var suggestedKg: Double
+    }
+
+    static func testWeekInputs(store: WhoopStore, today: String, planId: String?) async
+        -> (program: TrainingProgram, routines: [TrainingRoutine], workouts: [NativeWorkout])? {
+        let programs = (try? await store.trainingPrograms()) ?? []
+        let program = planId.flatMap(UUID.init(uuidString:)).flatMap { id in programs.first { $0.id == id } }
+            ?? programs.first { $0.isActive && $0.kind == .strength }
+        guard let program else { return nil }
+        let routines = (try? await store.trainingRoutines(programId: program.id)) ?? []
+        let workouts = (try? await store.nativeWorkouts(from: program.createdAt - 86_400,
+                                                        to: Int(Date().timeIntervalSince1970) + 86_400)) ?? []
+        return (program, routines, workouts)
+    }
+
+    public static func testWeek(store: WhoopStore, today: String, weightStepKg: Double) async -> TestWeek? {
+        guard let inputs = await testWeekInputs(store: store, today: today, planId: nil) else { return nil }
+        let found = TestWeekCheck.suggestions(program: inputs.program, routines: inputs.routines,
+                                              workouts: inputs.workouts, today: today, weightStepKg: weightStepKg)
+        guard !found.isEmpty else { return nil }
+        let names = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.title) },
+                               uniquingKeysWith: { a, _ in a })
+        return TestWeek(planId: inputs.program.id.uuidString, suggestions: found.map {
+            TestWeekSuggestion(entryId: $0.entryId.uuidString, exerciseId: $0.exerciseId,
+                               name: names[$0.exerciseId] ?? $0.exerciseId, loggedKg: $0.loggedKg,
+                               suggestedKg: $0.suggestedKg)
+        })
+    }
+
+    /// Takes the suggestions named in `take` (entry ids, possibly none) and closes the card.
+    public static func answerTestWeek(store: WhoopStore, id: String, take: [String], today: String,
+                                      weightStepKg: Double) async -> Bool {
+        guard let inputs = await testWeekInputs(store: store, today: today, planId: id) else { return false }
+        let now = Int(Date().timeIntervalSince1970)
+        let found = TestWeekCheck.suggestions(program: inputs.program, routines: inputs.routines,
+                                              workouts: inputs.workouts, today: today, weightStepKg: weightStepKg)
+        let chosen = Set(take)
+        let routines = TestWeekCheck.taking(found.filter { chosen.contains($0.entryId.uuidString) },
+                                            in: inputs.routines, now: now)
+        var program = inputs.program
+        program.targets.testWeekAnswered = true
+        program.updatedAt = now
+        return (try? await store.replaceTrainingPlan(program, routines: routines)) != nil
+    }
+
     public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
         guard let uuid = UUID(uuidString: id),
               let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return nil }

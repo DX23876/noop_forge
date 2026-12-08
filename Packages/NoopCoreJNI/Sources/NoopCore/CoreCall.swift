@@ -1088,6 +1088,15 @@ public enum CoreCall {
         case "plans.answerLighterWeek":
             return ok(await CorePlans.answerLighterWeek(store: store, id: string("id"), throughDay: string("throughDay"),
                                                         take: args["take"] as? Bool == true, today: string("day")))
+        case "plans.testWeek":
+            guard let card = await CorePlans.testWeek(
+                store: store, today: string("day"),
+                weightStepKg: (args["weightStepKg"] as? NSNumber)?.doubleValue ?? 2.5) else { return "{}" }
+            return CoreRead.json(card)
+        case "plans.answerTestWeek":
+            return ok(await CorePlans.answerTestWeek(
+                store: store, id: string("id"), take: args["take"] as? [String] ?? [], today: string("day"),
+                weightStepKg: (args["weightStepKg"] as? NSNumber)?.doubleValue ?? 2.5))
         case "plans.reopen":
             guard let reopened = await CorePlans.reopen(
                 store: store, id: string("id"),

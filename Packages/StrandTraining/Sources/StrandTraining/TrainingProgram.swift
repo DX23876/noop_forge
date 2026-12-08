@@ -24,6 +24,8 @@ public struct TrainingProgramTargets: Codable, Equatable, Sendable {
     /// The newest session the last answered lighter-week offer read (`LighterWeekOffer.Offer.throughDay`), so the
     /// offer stays away until a newer session gives it something new to say.
     public var lighterWeekAnsweredThrough: String?
+    /// Whether the wearer answered the test week's "Did the weights fit?" card (`TestWeekCheck`), either way.
+    public var testWeekAnswered: Bool?
 
     public var isEmpty: Bool {
         sessionsPerWeek == nil && cardioMinutesPerWeek == nil && effortLow == nil && effortHigh == nil
