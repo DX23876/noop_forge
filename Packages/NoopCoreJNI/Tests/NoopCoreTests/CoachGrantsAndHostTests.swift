@@ -95,4 +95,41 @@ final class CoachGrantsAndHostTests: XCTestCase {
             XCTAssertTrue(CoachLocalQueryRouter.injectsDataOverview(for: question), question)
         }
     }
+
+    // MARK: - Joint pain reaches the coach on Android
+
+    func testAJointPainReportIsKeptWhereTheSharedCoachReadsIt() async throws {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: ExerciseSwap.settingsKey)
+        defer { defaults.set(previous, forKey: ExerciseSwap.settingsKey) }
+        defaults.removeObject(forKey: ExerciseSwap.settingsKey)
+        let store = try await WhoopStore.inMemory()
+
+        let first = await CoreJointPain.report(store: store, exerciseId: "bench_press", reports: nil, equipment: [],
+                                               today: "2026-12-08")
+        XCTAssertEqual(ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)).map(\.exerciseId),
+                       ["bench_press"])
+        // Android's own copy is the one it passes: the core adopts it, then adds the new report.
+        let androidCopy = ExerciseSwap.encode([.init(exerciseId: "back_squat", day: "2026-12-01")])
+        _ = await CoreJointPain.report(store: store, exerciseId: "deadlift", reports: androidCopy, equipment: [],
+                                       today: "2026-12-08")
+        XCTAssertEqual(ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)).map(\.exerciseId),
+                       ["back_squat", "deadlift"])
+        XCTAssertEqual(ExerciseSwap.decode(first.reports).map(\.exerciseId), ["bench_press"])
+    }
+
+    func testStoredAndroidReportsReachTheCoachWhenItIsConfigured() async throws {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: ExerciseSwap.settingsKey)
+        defer { defaults.set(previous, forKey: ExerciseSwap.settingsKey); CoreCoach.resetForTesting() }
+        defaults.removeObject(forKey: ExerciseSwap.settingsKey)
+        CoreCoach.resetForTesting()
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let stored = ExerciseSwap.encode([.init(exerciseId: "back_squat", day: "2026-12-01")])
+
+        _ = await CoreCoach.run("coach.configure", args: ["jointPainReports": stored], reader: reader)
+        XCTAssertEqual(ExerciseSwap.decode(defaults.string(forKey: ExerciseSwap.settingsKey)).map(\.exerciseId),
+                       ["back_squat"])
+    }
 }

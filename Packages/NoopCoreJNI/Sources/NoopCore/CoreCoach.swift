@@ -391,6 +391,9 @@ enum CoreCoach {
         if let hevy = args["hevyKey"] as? String {
             if hevy.isEmpty { HevyCredentials.clear() } else { HevyCredentials.save(hevy) }
         }
+        // The joint-pain reports Android keeps, where the shared coach reads them, so a wearer's reports from
+        // before the core kept its own copy (or restored from a backup) reach the coach too.
+        if let reports = args["jointPainReports"] as? String { CoreJointPain.adopt(reports) }
     }
 
     /// "Edit and ask again": the question taken back, and the chat after its exchange was removed.
