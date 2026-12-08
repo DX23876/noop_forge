@@ -344,6 +344,88 @@ Four mechanisms, from cheapest to strongest. All of them say in their failure me
 Plus, in writing: a short section in `AGENT_RULES.md` (draft in Appendix C) and two lines in the release
 checklist (`Tools/release.sh` runs `check_help_freshness.py --debt --strict` and the strict coverage test).
 
+### 5.8 H: Gaps found in the review of this plan (2026-12-08)
+
+Checked against the code after the first draft. Each item names the package it joins.
+
+**Must have**
+
+1. **Restore instead of setting up** (O3). Welcome offers "I already use NOOP: restore a backup" for a `.noopbak`
+   (also one from the upstream NOOP app, which the 13.1 sibling import reads). After a restore the wizard
+   shrinks to what a new phone needs: pair the strap again, permissions, the coach key (keys live in the
+   keychain and are not in a backup, on purpose). Today there is no restore path in either onboarding. Note:
+   the Forge Today tile layout and the onboarding answers are not in the backup whitelist
+   (`BackupSettings.swift` carries only `today.hostedCards`), so a restored wearer gets a default Today
+   (decision D13).
+2. **Language first** (O3). The wizard is the most text-heavy part of the app, and neither onboarding offers the
+   in-app language (`AppLanguage`). A language row on Welcome, defaulting to the system language.
+3. **Android permissions that decide whether the strap keeps syncing** (O3). The onboarding asks for Bluetooth,
+   notifications and Health Connect, but not for:
+   - the battery optimisation exemption (`BackgroundHealth.kt` has the intent and the rule to ask only on ROMs
+     that kill background work);
+   - notification access, which wrist alerts for other apps need (`NoopNotificationListener`);
+   - exact alarms, which the smart alarm needs.
+   Each is primed in words first and asked only when the matching feature was chosen. The iOS counterparts
+   are a Background App Refresh hint and Health access.
+4. **The setup flows that already exist are woven in, not rebuilt** (O3, O5): `AddDeviceWizard`,
+   `AppleWatchSetupView`, the goal setup (`CoachGoalOnboardingFlow`, Android `ForgeGoalOnboarding`) and the
+   energy and food setup (`EnergyOnboarding`, Android `ForgeFoodSetup`). Priorities route to them: "Lose weight"
+   offers the energy setup and "Get stronger" or "Build endurance" the goal setup, at the end of the wizard or as
+   a ready list item. The coverage test lists every setup flow and checks that the ready list or the wizard can
+   reach it.
+5. **A device branch, not WHOOP only** (O3): WHOOP 4.0, WHOOP 5.0 or MG, another heart rate belt, an Apple
+   Watch, no device yet (import only). Oura stays behind its experimental switch.
+6. **Sleep schedule for sleep-minded wearers** (O3). With "Sleep better" picked, ask the usual bed and wake
+   time and offer the smart alarm; Tonight, wind-down and the alarm all read them.
+7. **Steps that differ per platform** (O1). Navigation is not always the same on iOS and Android, so an article's
+   steps carry a platform tag (`HelpStep(text:, platforms:)`), and the anchor test checks iOS labels against the
+   String Catalog and Android labels against `strings.xml`.
+8. **"Show me" lands on the control, not just the page** (O1, O5). Arriving at a target scrolls to the section
+   and outlines it briefly. A generic `HelpTarget.settings(SettingsSectionID)` lets every article that covers a
+   section lead there without a new target case each time.
+9. **Measuring whether it works, without telemetry** (O6). NOOP sends nothing home, so none of the research
+   numbers can be measured the usual way. Instead:
+   - a local onboarding log on the device (steps reached, skipped, time per chapter), shown in Test Centre and
+     included only in a bug report the wearer sends themselves;
+   - one tester round with a short questionnaire in a GitHub discussion;
+   - the photo round.
+
+**Should have**
+
+10. **Empty states that teach** (O5). Every screen without data says why and what to do, with a link to its
+    article. Inventory first; 22 Apple files have an empty state today.
+11. **Every failure leads to help** (O3): Bluetooth denied, nothing found by the scan, a failed import, a
+    rejected key. Each gets a "Help" button to the matching article.
+12. **One search** (O1). Settings search also lists matching articles, and Help search also lists Settings
+    sections, each with "Open".
+13. **What's New links to the help** (O1). A changelog entry can name a topic ("How it works"); articles new in
+    a version carry a "New" mark for that version.
+14. **Upstream merges and outside pull requests** (O6). Like the parity gate, the freshness gate skips merge
+    commits, so the upstream merge steps in `FORK_GUIDE.md` gain "run `help_impact.py` over the merge range".
+    Its failure text explains the `Help:` line to an outside contributor, and `CONTRIBUTING.md` points to it.
+15. **The extras are found** (O5): home screen widgets, the Live Activity, the Apple Watch app, Siri, and Android
+    widgets. One ready list item or one tip after the first week, never in the wizard.
+16. **Accessibility** (O3, C):
+    - VoiceOver and TalkBack labels on every wizard page;
+    - the largest text sizes without cut-off;
+    - Reduce Motion (exists);
+    - a text alternative for the Today preview.
+    The photo round includes one pass at the largest text size.
+17. **Photo round by script** (C). Every wizard step and help page can be opened by a launch argument on both
+    platforms (iOS has `--onboarding-step`; Android needs the same) and is added to `Tools/parity_shots.sh`.
+
+**Could have (owner decisions)**
+
+18. **The coach reads and proposes settings** (D14). A read-only tool for non-health preferences (units,
+    language, tiles), so "how do I change X" can say what X is set to now. Later a `propose_settings_change`
+    the wearer confirms, like `propose_plan` ("put sleep first on my Today").
+19. **The Mac** (D15). The help hub is iPhone only today (`ForgeHelpView` is `#if os(iOS)`), though the articles
+    are shared code. Either the Mac gets the hub, or the plan says it stays out.
+20. **Cycle awareness in About you** (D16). Optional, only for the wearer who wants it, since it is sensitive.
+    Otherwise it stays in Settings and is reached through its article.
+21. **No screenshots in articles.** Ten languages on two platforms would go stale with every redesign;
+    "Show me" with the outline does the job. Recorded here so it is not re-proposed.
+
 ## 6. Core and platform split
 
 | Shared (Swift, linked into NoopCore) | iOS draws | Android draws |
@@ -403,6 +485,8 @@ O5, O4a, then O6 strict and C. O4b and O4c follow when their decisions are taken
 - **A longer wizard loses people.** Mitigation: chapters with a time estimate, conditional steps (WHOOP switch
   only for switchers), skip everywhere, resume, and the ready list as the safety net. Count the steps that are
   shown to a new wearer who skips nothing: the aim is no more than today's 15 plus the experience and coach steps.
+  The additions from 5.8 are rows on existing pages (language on Welcome) or shown only when they apply (WHOOP
+  switch, sleep schedule, Android background permissions, the restore branch, which is shorter).
 - **Prompt size.** The app map adds about 2,000 tokens per request, cached. Mitigation: titles only in the map,
   steps through the tool, and the no-tool fallback sends only three articles.
 - **False alarms from the gate.** It looks at inventories, not at every edit; the `Help:` line costs one sentence.
@@ -433,6 +517,10 @@ O5, O4a, then O6 strict and C. O4b and O4c follow when their decisions are taken
 | D10 | First-visit tips beyond Today | Yes, with the existing brake |
 | D11 | Ask OpenAI whether a build-from-source phone app may use the open-source "Sign in with ChatGPT" path (the owner writes; an agent drafts the question) | Yes, before any O4c work |
 | D12 | On-device help assistant (answers about the app with no key, on supported phones) | Yes, after O2 |
+| D13 | Carry the Forge Today tiles and the onboarding answers in the `.noopbak` whitelist, so a restore keeps them | Yes, as new keys |
+| D14 | Coach reads non-health settings, and later proposes settings changes the wearer confirms | Read now, propose later |
+| D15 | Help hub and articles on the Mac too | Yes, the code is shared |
+| D16 | Cycle awareness offered in the About you chapter | No, keep it in Settings with an article |
 
 ## 11. Research notes (2026-12-08)
 
