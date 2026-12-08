@@ -350,7 +350,11 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     Column {
                         PageTitle(null, onBack = { updatesOpen = false })
                         com.noop.ui.UpdatesInboxScreen(store = com.noop.ui.UpdateStore.from(context), onClose = { updatesOpen = false },
-                                                       onDeepLink = { updatesOpen = false }, onRestore = {})
+                                                       onDeepLink = { key ->
+                                                           updatesOpen = false
+                                                           // The message keys ("devices", "backupSync") are help targets.
+                                                           ForgeHelpRequest.target = key
+                                                       }, onRestore = {})
                     }
                 }
             }

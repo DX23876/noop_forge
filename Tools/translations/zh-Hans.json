@@ -5542,5 +5542,13 @@
   "the next morning": "第二天早上",
   "the same day": "当天",
   "unit": "单位",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**全新的日记。** 每个习惯只记一次，用你的语言，带数量和时间。早上会先问昨天，日记会显示哪些情况和你的日子同时出现。"
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**全新的日记。** 每个习惯只记一次，用你的语言，带数量和时间。早上会先问昨天，日记会显示哪些情况和你的日子同时出现。",
+  "Charge the strap now": "请立即为手环充电",
+  "Strap last seen low": "手环上次电量偏低",
+  "The strap is at %lld%%. Charge it before tonight.": "手环电量为 %lld%%。请在今晚之前充电。",
+  "About %@ left on the strap. Charge it tonight.": "手环还剩约 %@。请今晚充电。",
+  "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "剩余 %lld%%。手环电量接近 10%% 时会停止记录，不充电今晚将无法记录。",
+  "MESSAGES": "消息",
+  "Put away": "隐藏",
+  "The strap is at 100%.": "手环电量为 100%。"
 }

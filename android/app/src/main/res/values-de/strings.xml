@@ -1887,22 +1887,10 @@
     </plurals>
 
     <!-- Eskalations-Akkuwarnungen (kritischer Ladestand + Schutz vor dem Schlafengehen). -->
-    <string name="battery_critical_title">Lade dein WHOOP jetzt auf</string>
-    <string name="battery_critical_body">%1$d%% übrig. Das Strap hört bei etwa 10%% auf aufzuzeichnen – ohne Aufladen erfasst es die heutige Nacht nicht.</string>
-    <string name="battery_bedtime_title">Reicht nicht durch die Nacht</string>
-    <string name="battery_bedtime_body">Noch %1$s Aufzeichnung, aber die heutige Nacht braucht etwa %2$s. Lade vor dem Schlafengehen auf.</string>
 
     <!-- #867: the three older battery notifications, previously raw Kotlin literals in
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
-    <string name="battery_runtime_title">Strap-Akku schwach</string>
-    <string name="battery_runtime_body">Noch %1$s auf deinem WHOOP – lade es heute Nacht auf.</string>
-    <string name="battery_stale_title">WHOOP zuletzt mit wenig Akku</string>
-    <string name="battery_stale_body">%1$d%% beim letzten Kontakt von NOOP, vor %2$s. Lade es vor heute Nacht auf.</string>
-    <string name="battery_low_title">Akku schwach</string>
-    <string name="battery_low_body">Lade dein WHOOP vor heute Nacht auf.</string>
-    <string name="battery_full_title">Strap voll geladen</string>
-    <string name="battery_full_body">Dein WHOOP ist bei 100 %.</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
          connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
@@ -8977,4 +8965,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
         <item quantity="one">%1$d Antwort</item>
         <item quantity="other">%1$d Antworten</item>
     </plurals>
+    <string name="messages_section_title">Meldungen</string>
+    <string name="messages_put_away">Ausblenden</string>
 </resources>

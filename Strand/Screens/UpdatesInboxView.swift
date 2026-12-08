@@ -27,7 +27,7 @@ struct UpdatesInboxView: View {
                 .background(NoopChromeSurface())
             Divider().overlay(StrandPalette.hairline)
             content
-            if !updateStore.items.isEmpty {
+            if !updateStore.items.isEmpty || !updateStore.messages.isEmpty {
                 Divider().overlay(StrandPalette.hairline)
                 footer
             }
@@ -74,14 +74,17 @@ struct UpdatesInboxView: View {
 
     private var subtitle: String {
         let n = updateStore.unreadCount
-        if updateStore.items.isEmpty { return String(localized: "What's new in the app and your data") }
+        if updateStore.items.isEmpty, updateStore.messages.isEmpty {
+            return String(localized: "What's new in the app and your data")
+        }
         return n == 0 ? String(localized: "All caught up") : String(localized: "\(n) unread")
     }
 
     // MARK: Content
 
     @ViewBuilder private var content: some View {
-        if updateStore.items.isEmpty, activity.inbox.isEmpty, !YesterdayCheckInboxSection.isShown(repo.trainingGuidance) {
+        if updateStore.items.isEmpty, updateStore.messages.isEmpty, activity.inbox.isEmpty,
+           !YesterdayCheckInboxSection.isShown(repo.trainingGuidance) {
             emptyState
                 .task { await activity.reload() }
         } else {
@@ -95,6 +98,9 @@ struct UpdatesInboxView: View {
                         }
                         YesterdayCheckInboxSection()
                         ActivitySuggestionInboxSection()
+                    }
+                    if !updateStore.messages.isEmpty {
+                        messagesSection
                     }
                     if !unread.isEmpty {
                         section("NEW", items: unread)
@@ -110,6 +116,32 @@ struct UpdatesInboxView: View {
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             #endif
         }
+    }
+
+    /// What the app raised by itself (`AppMessages.swift`): a strap running low, an early sign of illness, a goal.
+    private var messagesSection: some View {
+        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            Text("MESSAGES").font(StrandFont.overline)
+                .tracking(StrandFont.overlineTracking)
+                .foregroundStyle(StrandPalette.textTertiary)
+            ForEach(updateStore.messages) { message in
+                AppMessageRow(message: message,
+                              onTap: { openMessage(message) },
+                              onDismiss: {
+                                  StrandHaptic.selection.play()
+                                  withAnimation(StrandMotion.interactive) { updateStore.dismissMessage(message.id) }
+                              })
+            }
+        }
+    }
+
+    /// Marks it read and goes where it leads, if anywhere.
+    private func openMessage(_ message: AppMessage) {
+        StrandHaptic.selection.play()
+        withAnimation(StrandMotion.interactive) { updateStore.markMessageRead(message.id) }
+        guard let key = message.kind.destination, let dest = NavRouter.Destination(deepLinkKey: key) else { return }
+        router.requestedDestination = dest
+        onClose()
     }
 
     private func section(_ label: LocalizedStringKey, items: [UpdateItem]) -> some View {
@@ -152,7 +184,7 @@ struct UpdatesInboxView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(StrandPalette.textSecondary)
-            .disabled(updateStore.items.isEmpty)
+            .disabled(updateStore.items.isEmpty && updateStore.messages.isEmpty)
 
             Spacer()
 
@@ -192,6 +224,77 @@ struct UpdatesInboxView: View {
         }
         updateStore.requestRestore(item)
         onClose()
+    }
+}
+
+// MARK: - Message row
+
+/// One message from the app's list: its symbol, words, when, an unread dot and a way to put it away.
+private struct AppMessageRow: View {
+    let message: AppMessage
+    let onTap: () -> Void
+    let onDismiss: () -> Void
+
+    private var tint: Color {
+        switch message.kind.priority {
+        case .urgent: return StrandPalette.statusCritical
+        case .important: return StrandPalette.statusWarning
+        case .progress: return StrandPalette.accent
+        case .info: return StrandPalette.textSecondary
+        }
+    }
+
+    var body: some View {
+        NoopCard(tint: message.isRead ? nil : tint) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: message.kind.symbol)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(tint)
+                    .frame(width: 24)
+                    .padding(.top, 1)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(message.shownTitle)
+                        .font(StrandFont.headline.weight(.semibold))
+                        .foregroundStyle(StrandPalette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(message.shownBody)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(Date(timeIntervalSince1970: TimeInterval(message.updatedAt)),
+                         format: .relative(presentation: .named))
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                        .padding(.top, 1)
+                }
+                Spacer(minLength: 0)
+                VStack(spacing: 10) {
+                    if !message.isRead {
+                        Circle().fill(StrandPalette.statusCritical)
+                            .frame(width: 8, height: 8)
+                            .accessibilityHidden(true)
+                    }
+                    Button(action: onDismiss) {
+                        Image(systemName: "xmark")
+                            .font(StrandFont.footnote.weight(.semibold))
+                            .foregroundStyle(StrandPalette.textTertiary)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Put away")
+                }
+                .padding(.top, 2)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { onTap() }
+        .strandPressable()
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(message.isRead ? "\(message.shownTitle). \(message.shownBody)"
+                                           : "Unread. \(message.shownTitle). \(message.shownBody)")
     }
 }
 

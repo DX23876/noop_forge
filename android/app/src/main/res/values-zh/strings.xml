@@ -1777,22 +1777,10 @@
     <string name="settings_disclosure_collapsed">已收起</string>
 
     <!-- 升级电量提醒（临界电量 + 睡前守护）。 -->
-    <string name="battery_critical_title">请立即为 WHOOP 充电</string>
-    <string name="battery_critical_body">剩余 %1$d%%。手环在约 10%% 时就会停止记录——不充电就无法记录今晚。</string>
-    <string name="battery_bedtime_title">撑不过今晚</string>
-    <string name="battery_bedtime_body">还能记录 %1$s，但今晚约需 %2$s。请在睡前充电。</string>
 
     <!-- #867: the three older battery notifications, previously raw Kotlin literals in
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
-    <string name="battery_runtime_title">手环电量低</string>
-    <string name="battery_runtime_body">你的 WHOOP 还剩 %1$s，今晚请充电。</string>
-    <string name="battery_stale_title">WHOOP 上次电量偏低</string>
-    <string name="battery_stale_body">NOOP 上次连接时为 %1$d%%，在 %2$s前。请在今晚之前充电。</string>
-    <string name="battery_low_title">电量低</string>
-    <string name="battery_low_body">今晚之前给你的 WHOOP 充电。</string>
-    <string name="battery_full_title">手环已充满电</string>
-    <string name="battery_full_body">你的 WHOOP 电量为 100%。</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
          connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
@@ -8882,4 +8870,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <plurals name="jb_answers_count">
         <item quantity="other">%1$d 个回答</item>
     </plurals>
+    <string name="messages_section_title">消息</string>
+    <string name="messages_put_away">隐藏</string>
 </resources>

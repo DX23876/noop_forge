@@ -153,6 +153,13 @@ final class UpdateStore: ObservableObject {
     /// shared key, so this is belt-and-braces for an already-mounted Today.)
     @Published var restoreRequest: String?
 
+    /// The app's one message list (`AppMessages.swift`): what the app raised by itself, a strap running low, an
+    /// early sign of illness. Kept beside the updates so the bell counts both, stored under its own key in the
+    /// shape Android stores it.
+    @Published private(set) var messageInbox: AppMessageInbox {
+        didSet { d.set(messageInbox.encoded(), forKey: AppMessageInbox.key) }
+    }
+
     private let d = UserDefaults.standard
     private enum K {
         static let items = "updates.items"
@@ -175,6 +182,7 @@ final class UpdateStore: ObservableObject {
         } else {
             items = []
         }
+        messageInbox = AppMessageInbox.decode(UserDefaults.standard.string(forKey: AppMessageInbox.key))
         pruneExpired()
     }
 
@@ -184,7 +192,47 @@ final class UpdateStore: ObservableObject {
     var sortedItems: [UpdateItem] { items.sorted { $0.date > $1.date } }
 
     /// How many unread — drives the bell badge.
-    var unreadCount: Int { items.lazy.filter { !$0.read }.count }
+    var unreadCount: Int {
+        items.lazy.filter { !$0.read }.count + messageInbox.unreadCount(now: Self.nowSeconds)
+    }
+
+    /// The messages the page shows, newest change first.
+    var messages: [AppMessage] { messageInbox.visible(now: Self.nowSeconds) }
+
+    private static var nowSeconds: Int { Int(Date().timeIntervalSince1970) }
+
+    // MARK: Messages
+
+    /// Adds a message to the list, or refreshes today's one of that kind. Returns whether it is new.
+    @discardableResult
+    func postMessage(_ kind: AppMessageKind, id: String? = nil, title: String, body: String,
+                     numbers: [String: Double] = [:], now: Date = Date()) -> Bool {
+        let at = Int(now.timeIntervalSince1970)
+        var inbox = messageInbox
+        let isNew = inbox.upsert(kind: kind, id: id ?? AppMessageInbox.dayID(kind, now: at), title: title, body: body,
+                                 numbers: numbers, now: at)
+        messageInbox = inbox
+        return isNew
+    }
+
+    func markMessageRead(_ id: String) {
+        var inbox = messageInbox
+        inbox.markRead(id, now: Self.nowSeconds)
+        messageInbox = inbox
+    }
+
+    func dismissMessage(_ id: String) {
+        var inbox = messageInbox
+        inbox.dismiss(id, now: Self.nowSeconds)
+        messageInbox = inbox
+    }
+
+    /// Takes every message of a kind off the list, for a fact that stopped being true.
+    func removeMessages(_ kind: AppMessageKind) {
+        var inbox = messageInbox
+        inbox.remove(kind: kind)
+        messageInbox = inbox
+    }
 
     // MARK: Mutations
 
@@ -270,6 +318,9 @@ final class UpdateStore: ObservableObject {
     /// Refresh expiry on every inbox appearance as well as every post, so a stale alert cannot survive
     /// merely because no new event arrived after it expired.
     func pruneExpired(now: Date = Date()) {
+        var inbox = messageInbox
+        inbox.prune(now: Int(now.timeIntervalSince1970))
+        if inbox != messageInbox { messageInbox = inbox }
         let expired = items.filter { item in
             guard item.category != .actionable, let expiresAt = item.expiresAt else { return false }
             return expiresAt <= now
@@ -297,6 +348,11 @@ final class UpdateStore: ObservableObject {
 
     /// Mark every item read.
     func markAllRead() {
+        if messageInbox.unreadCount(now: Self.nowSeconds) > 0 {
+            var inbox = messageInbox
+            inbox.markAllRead(now: Self.nowSeconds)
+            messageInbox = inbox
+        }
         guard items.contains(where: { !$0.read }) else { return }
         for i in items.indices { items[i].read = true }
     }
@@ -308,6 +364,11 @@ final class UpdateStore: ObservableObject {
 
     /// Empty the inbox.
     func clearAll() {
+        if !messages.isEmpty {
+            var inbox = messageInbox
+            for message in inbox.visible(now: Self.nowSeconds) { inbox.dismiss(message.id, now: Self.nowSeconds) }
+            messageInbox = inbox
+        }
         guard !items.isEmpty else { return }
         items.removeAll()
     }

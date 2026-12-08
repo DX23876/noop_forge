@@ -1994,22 +1994,10 @@
     <!-- Escalation battery alerts (critical SoC crossing + bedtime night-guard). The strap stops
          recording near 10% SoC, so the 15% low alert on its own leaves no second warning before the
          data stops. Twin of the Swift BatteryNotifier copy. -->
-    <string name="battery_critical_title">Charge your WHOOP now</string>
-    <string name="battery_critical_body">%1$d%% left. The strap stops recording near 10%% — it won\'t capture tonight unless you charge it.</string>
-    <string name="battery_bedtime_title">Won\'t last the night</string>
-    <string name="battery_bedtime_body">%1$s of recording left, but tonight needs about %2$s. Charge before bed.</string>
 
     <!-- #867: the three older battery notifications, previously raw Kotlin literals in
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
-    <string name="battery_runtime_title">Strap battery low</string>
-    <string name="battery_runtime_body">%1$s left on your WHOOP — recharge tonight.</string>
-    <string name="battery_stale_title">WHOOP last seen low</string>
-    <string name="battery_stale_body">%1$d%% when NOOP last heard from it, %2$s ago. Charge it before tonight.</string>
-    <string name="battery_low_title">Low battery</string>
-    <string name="battery_low_body">Recharge your WHOOP before tonight.</string>
-    <string name="battery_full_title">Strap fully charged</string>
-    <string name="battery_full_body">Your WHOOP is at 100%.</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
          connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
@@ -9004,4 +8992,6 @@ Plotting each series as change from its own first reading puts them on one scale
         <item quantity="one">%1$d answer</item>
         <item quantity="other">%1$d answers</item>
     </plurals>
+    <string name="messages_section_title">Messages</string>
+    <string name="messages_put_away">Put away</string>
 </resources>

@@ -1,0 +1,276 @@
+import Foundation
+import StrandAnalytics
+
+// AppMessages.swift — the app's one list of messages (backlog plan "Nachrichtenseite", step A). Every message the
+// app raises by itself, on either phone, is one `AppMessageKind` with one priority, one lifetime and one place it
+// leads to; the words are written here, once, so the iPhone and Android say the same thing; the list a phone keeps
+// is one `AppMessageInbox`, stored as JSON under `AppMessageInbox.key` (UserDefaults, SharedPreferences).
+//
+// Shared with the core (`NoopCoreJNI/Sources/NoopCore/Shared`), so it holds no app type: destinations are the plain
+// route keys both shells already know.
+
+/// How much a message asks of the wearer, which decides whether it may become a notification at all.
+enum AppMessagePriority: String, Codable, CaseIterable, Sendable {
+    /// Something is lost unless the wearer acts today: the strap stops recording tonight, a night is missing.
+    case urgent
+    /// Worth knowing today: a strap running low, an early sign of illness.
+    case important
+    /// Progress: a goal reached, a week to look back on.
+    case progress
+    /// For the list only: a strap charged full, a reminder that happened.
+    case info
+
+    /// Whether a message of this priority may go out as a notification. Information never does.
+    var mayNotify: Bool { self != .info }
+
+    /// The budget kind it asks under (`TrainingNotificationPolicy`): urgent ones do not count toward the day's
+    /// three, everything else does; nil for the list only.
+    var notificationKind: TrainingNotificationKind? {
+        switch self {
+        case .urgent: return .urgentMessage
+        case .important, .progress: return .appMessage
+        case .info: return nil
+        }
+    }
+}
+
+/// Every message the app raises by itself.
+enum AppMessageKind: String, Codable, CaseIterable, Sendable {
+    case batteryLow = "battery-low"
+    case batteryRuntime = "battery-runtime"
+    case batteryCritical = "battery-critical"
+    case batteryBedtime = "battery-bedtime"
+    case batteryStale = "battery-stale"
+    case batteryFull = "battery-full"
+    case illness = "illness"
+    case inactivity = "inactivity"
+    case smartAlarm = "smart-alarm"
+    case goalAchieved = "goal-achieved"
+    case goalReview = "goal-review"
+    case backupDeviceOnly = "backup-device-only"
+
+    var priority: AppMessagePriority {
+        switch self {
+        case .batteryCritical, .batteryBedtime: return .urgent
+        case .batteryLow, .batteryRuntime, .batteryStale, .illness, .backupDeviceOnly: return .important
+        case .goalAchieved, .goalReview: return .progress
+        case .batteryFull, .inactivity, .smartAlarm: return .info
+        }
+    }
+
+    /// The group a message belongs to on the page and in the settings.
+    var topic: String {
+        switch self {
+        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull: return "strap"
+        case .illness: return "body"
+        case .inactivity: return "activity"
+        case .smartAlarm: return "sleep"
+        case .goalAchieved, .goalReview: return "goals"
+        case .backupDeviceOnly: return "data"
+        }
+    }
+
+    /// How long it stays on the page after it last changed.
+    var lifetime: Int {
+        let day = 86_400
+        switch self {
+        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryStale: return 3 * day
+        case .batteryFull, .batteryBedtime, .inactivity, .smartAlarm: return day
+        case .illness, .goalAchieved, .goalReview: return 2 * day
+        case .backupDeviceOnly: return 7 * day
+        }
+    }
+
+    /// Where tapping it leads: a route key both shells resolve (`NavRouter.Destination` on Apple), nil for nowhere.
+    var destination: String? {
+        switch self {
+        case .batteryLow, .batteryRuntime, .batteryCritical, .batteryBedtime, .batteryStale, .batteryFull: return "devices"
+        case .backupDeviceOnly: return "backupSync"
+        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview: return nil
+        }
+    }
+
+    /// The system symbol the page shows beside it.
+    var symbol: String {
+        switch topic {
+        case "strap": return self == .batteryFull ? "battery.100percent" : "battery.25percent"
+        case "body": return "thermometer.medium"
+        case "activity": return "figure.walk"
+        case "sleep": return "alarm"
+        case "goals": return "target"
+        default: return "externaldrive"
+        }
+    }
+}
+
+/// One message on the page.
+struct AppMessage: Codable, Equatable, Identifiable, Sendable {
+    /// The dedupe key: one message per kind and episode (`kind:day` unless the caller names the episode).
+    var id: String
+    var kind: AppMessageKind
+    var title: String
+    var body: String
+    /// The figures behind the words, kept so the coach can read the message as numbers and never re-derive them.
+    var numbers: [String: Double]
+    /// Unix seconds.
+    var createdAt: Int
+    var updatedAt: Int
+    var expiresAt: Int
+    var readAt: Int?
+    var dismissedAt: Int?
+
+    var isRead: Bool { readAt != nil }
+
+    /// What the page shows: the strap's words written again from the figures, the stored words otherwise.
+    var shownTitle: String { AppMessageText.words(kind, numbers: numbers)?.title ?? title }
+    var shownBody: String { AppMessageText.words(kind, numbers: numbers)?.body ?? body }
+}
+
+/// The list one phone keeps. Plain value, every change a pure function, stored whole as JSON.
+struct AppMessageInbox: Codable, Equatable, Sendable {
+    static let key = "messages.inbox"
+    /// How long a message is kept at most, read or not.
+    static let keepSeconds = 30 * 86_400
+
+    var messages: [AppMessage] = []
+
+    static func decode(_ json: String?) -> AppMessageInbox {
+        guard let data = json?.data(using: .utf8),
+              let inbox = try? JSONDecoder().decode(AppMessageInbox.self, from: data) else { return AppMessageInbox() }
+        return inbox
+    }
+
+    func encoded() -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? #"{"messages":[]}"#
+    }
+
+    /// Adds a message, or refreshes the one with the same id: the words and figures change and it counts as unread
+    /// again, but a message the wearer put away stays away. Returns whether it is new.
+    @discardableResult
+    mutating func upsert(kind: AppMessageKind, id: String, title: String, body: String,
+                         numbers: [String: Double] = [:], now: Int) -> Bool {
+        prune(now: now)
+        if let i = messages.firstIndex(where: { $0.id == id }) {
+            messages[i].title = title
+            messages[i].body = body
+            messages[i].numbers = numbers
+            messages[i].updatedAt = now
+            messages[i].expiresAt = now + kind.lifetime
+            if messages[i].dismissedAt == nil { messages[i].readAt = nil }
+            return false
+        }
+        messages.append(AppMessage(id: id, kind: kind, title: title, body: body, numbers: numbers,
+                                   createdAt: now, updatedAt: now, expiresAt: now + kind.lifetime))
+        return true
+    }
+
+    mutating func markRead(_ id: String, now: Int) {
+        for i in messages.indices where messages[i].id == id && messages[i].readAt == nil { messages[i].readAt = now }
+    }
+
+    mutating func markAllRead(now: Int) {
+        for i in messages.indices where messages[i].readAt == nil { messages[i].readAt = now }
+    }
+
+    mutating func dismiss(_ id: String, now: Int) {
+        for i in messages.indices where messages[i].id == id {
+            messages[i].dismissedAt = now
+            if messages[i].readAt == nil { messages[i].readAt = now }
+        }
+    }
+
+    /// Takes a message back off the page and out of the store, for a fact that stopped being true (a full strap
+    /// that discharged).
+    mutating func remove(kind: AppMessageKind) {
+        messages.removeAll { $0.kind == kind }
+    }
+
+    /// Drops what expired and what is older than `keepSeconds`.
+    mutating func prune(now: Int) {
+        messages.removeAll { $0.expiresAt <= now || $0.createdAt < now - Self.keepSeconds }
+    }
+
+    /// What the page shows: not expired, not put away, newest change first.
+    func visible(now: Int) -> [AppMessage] {
+        messages.filter { $0.expiresAt > now && $0.dismissedAt == nil }
+            .sorted { $0.updatedAt != $1.updatedAt ? $0.updatedAt > $1.updatedAt : $0.id < $1.id }
+    }
+
+    func unreadCount(now: Int) -> Int {
+        visible(now: now).filter { !$0.isRead }.count
+    }
+
+    /// The default id: one message per kind and local day.
+    static func dayID(_ kind: AppMessageKind, now: Int, calendar: Calendar = .current) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: TimeInterval(now)))
+        return String(format: "%@:%04d-%02d-%02d", kind.rawValue, parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+}
+
+/// The words of the strap messages, written once for both phones. Plain language, the device called "the strap",
+/// a figure wherever there is one.
+enum AppMessageText {
+    struct Words: Equatable { let title: String; let body: String }
+
+    /// Below the low line on a live reading.
+    static func batteryLow(pct: Int) -> Words {
+        Words(title: String(localized: "Strap battery low"),
+              body: String(localized: "The strap is at \(pct)%. Charge it before tonight."))
+    }
+
+    /// The runtime estimate fell under a day.
+    static func batteryRuntime(hoursLabel: String) -> Words {
+        Words(title: String(localized: "Strap battery low"),
+              body: String(localized: "About \(hoursLabel) left on the strap. Charge it tonight."))
+    }
+
+    /// Close to the point where the strap stops recording.
+    static func batteryCritical(pct: Int) -> Words {
+        Words(title: String(localized: "Charge the strap now"),
+              body: String(localized: "\(pct)% left. The strap stops recording near 10%, so tonight goes unrecorded unless you charge it."))
+    }
+
+    /// Before bed, what is left will not cover the night.
+    static func batteryBedtime(leftLabel: String, neededLabel: String) -> Words {
+        Words(title: String(localized: "Won't last the night"),
+              body: String(localized: "\(leftLabel) of recording left, but tonight needs about \(neededLabel). Charge before bed."))
+    }
+
+    /// The last reading was low and the strap has not been heard from since.
+    static func batteryStale(pct: Int, ageLabel: String) -> Words {
+        Words(title: String(localized: "Strap last seen low"),
+              body: String(localized: "\(pct)% when NOOP last heard from it, \(ageLabel) ago. Charge it before tonight."))
+    }
+
+    /// How long ago, compact and plural-free ("6h", "3d"): the age is never under two hours here, and a plural rule
+    /// in every language would buy nothing.
+    static func ageLabel(_ seconds: Int) -> String {
+        let hours = seconds / 3600
+        return hours >= 48 ? "\(hours / 24)d" : "\(hours)h"
+    }
+
+    /// The words of a strap message from its figures (`pct`, `hours`, `left`, `needed`, `ageSeconds`), in the
+    /// language in force now; nil for kinds whose caller writes its own words. The page reads these rather than
+    /// the stored words, so a message raised before a language change reads in the new language.
+    static func words(_ kind: AppMessageKind, numbers: [String: Double]) -> Words? {
+        func int(_ k: String) -> Int { Int((numbers[k] ?? 0).rounded()) }
+        func hours(_ k: String) -> String { BatteryEstimator.label(hours: numbers[k] ?? 0) }
+        switch kind {
+        case .batteryLow: return batteryLow(pct: int("pct"))
+        case .batteryRuntime: return batteryRuntime(hoursLabel: hours("hours"))
+        case .batteryCritical: return batteryCritical(pct: int("pct"))
+        case .batteryBedtime: return batteryBedtime(leftLabel: hours("left"), neededLabel: hours("needed"))
+        case .batteryStale: return batteryStale(pct: int("pct"), ageLabel: ageLabel(int("ageSeconds")))
+        case .batteryFull: return batteryFull()
+        case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview, .backupDeviceOnly: return nil
+        }
+    }
+
+    /// Charged full; for the list only.
+    static func batteryFull() -> Words {
+        Words(title: String(localized: "Strap fully charged"),
+              body: String(localized: "The strap is at 100%."))
+    }
+}

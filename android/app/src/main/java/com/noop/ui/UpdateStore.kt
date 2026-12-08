@@ -164,8 +164,14 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
      *  back. Cleared by the observer once handled. Mirrors the Swift `restoreRequest`. */
     var restoreRequest: String? by mutableStateOf(null)
 
+    /** The app's own messages (`CoreMessages`, messages page step A), newest first, as the page shows them. The
+     *  list itself is the core's JSON under [KEY_MESSAGES]; this is its visible part, snapshot state so the bell
+     *  and the page recompose. Mirrors the Swift `UpdateStore.messages`. */
+    val messages: androidx.compose.runtime.snapshots.SnapshotStateList<com.noop.core.CoreMessages.Row> = mutableStateListOf()
+
     init {
         load()
+        runCatching { refreshMessages() }
     }
 
     // MARK: Derived
@@ -174,7 +180,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     val sortedItems: List<UpdateItem> get() = items.sortedByDescending { it.date }
 
     /** How many unread — drives the bell badge. */
-    val unreadCount: Int get() = items.count { !it.read }
+    val unreadCount: Int get() = items.count { !it.read } + messages.count { !it.read }
 
     // MARK: Mutations
 
@@ -235,8 +241,9 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         persist()
     }
 
-    /** Mark every item read. */
+    /** Mark every item read, the messages with them. */
     fun markAllRead() {
+        if (messages.any { !it.read }) updateMessages(com.noop.core.CoreMessages.readAll(messageInbox()))
         if (items.none { !it.read }) return
         for (i in items.indices) {
             if (!items[i].read) items[i] = items[i].copy(read = true)
@@ -250,11 +257,59 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
         if (removed) persist()
     }
 
-    /** Empty the inbox. */
+    /** Empty the inbox; the messages on it are put away. */
     fun clearAll() {
+        messages.toList().forEach { dismissMessage(it.id) }
         if (items.isEmpty()) return
         items.clear()
         persist()
+    }
+
+    // MARK: Messages
+
+    private fun messageInbox(): String? = prefs.getString(KEY_MESSAGES, null)
+
+    /** Stores the core's new list and redraws what the page shows. */
+    @Synchronized
+    private fun updateMessages(inbox: String?) {
+        if (inbox == null) return
+        prefs.edit().putString(KEY_MESSAGES, inbox).apply()
+        refreshMessages()
+    }
+
+    /** Re-reads the visible messages (expired ones leave). */
+    @Synchronized
+    fun refreshMessages() {
+        val listed = com.noop.core.CoreMessages.list(messageInbox()) ?: return
+        messages.clear()
+        messages.addAll(listed.rows)
+    }
+
+    /**
+     * Adds a message of [kind] to the page, or refreshes today's one; null when the core cannot answer. The answer
+     * carries the words and the budget kind the caller asks `CoreRhythm.decide` with. Mirrors the Swift
+     * `UpdateStore.postMessage`.
+     */
+    @Synchronized
+    fun postMessage(kind: String, numbers: Map<String, Number> = emptyMap(), id: String? = null,
+                    title: String? = null, body: String? = null): com.noop.core.CoreMessages.Posted? {
+        val posted = com.noop.core.CoreMessages.post(messageInbox(), kind, numbers, id, title, body) ?: return null
+        updateMessages(posted.inbox)
+        return posted
+    }
+
+    fun markMessageRead(id: String) {
+        if (messages.none { it.id == id && !it.read }) return
+        updateMessages(com.noop.core.CoreMessages.read(messageInbox(), id))
+    }
+
+    /** Puts a message away: it leaves the page and a repeat the same day stays away. */
+    fun dismissMessage(id: String) = updateMessages(com.noop.core.CoreMessages.dismiss(messageInbox(), id))
+
+    /** Takes every message of [kind] off the page, for a fact that stopped being true (a full strap that drained). */
+    fun removeMessages(kind: String) {
+        if (messages.none { it.kind == kind }) return
+        updateMessages(com.noop.core.CoreMessages.remove(messageInbox(), kind))
     }
 
     // MARK: Seeding
@@ -308,6 +363,8 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     companion object {
         private const val FILE = "noop_updates"
         private const val KEY_ITEMS = "updates.items"
+        /** The core's message list (`AppMessageInbox.key`), the same key the iPhone keeps it under. */
+        private const val KEY_MESSAGES = "messages.inbox"
         private const val KEY_LAST_SEEDED = "updates.lastSeededWhatsNewVersion"
 
         /** Deep-link key a What's New row routes to (#984). `AppRoot`'s `onDeepLink` maps it to the

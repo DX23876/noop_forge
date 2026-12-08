@@ -5440,5 +5440,13 @@
   "the next morning": "na manhã seguinte",
   "the same day": "no mesmo dia",
   "unit": "unidade",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Um diário novo.** Cada hábito uma só vez, na tua língua, com quantidade e hora. De manhã aparece o dia anterior e o diário mostra o que coincidiu com os teus dias."
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Um diário novo.** Cada hábito uma só vez, na tua língua, com quantidade e hora. De manhã aparece o dia anterior e o diário mostra o que coincidiu com os teus dias.",
+  "Charge the strap now": "Carrega a correia agora",
+  "Strap last seen low": "Correia vista pela última vez com pouca bateria",
+  "The strap is at %lld%%. Charge it before tonight.": "A correia está a %lld%%. Carrega-a antes desta noite.",
+  "About %@ left on the strap. Charge it tonight.": "Restam cerca de %@ na correia. Carrega-a esta noite.",
+  "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "Resta %lld%%. A correia deixa de registar perto dos 10%%, por isso esta noite fica sem registo se não a carregares.",
+  "MESSAGES": "MENSAGENS",
+  "Put away": "Ocultar",
+  "The strap is at 100%.": "A correia está a 100%."
 }

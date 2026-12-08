@@ -1,0 +1,78 @@
+import XCTest
+@testable import NoopCore
+
+/// Pins the app's one message list (`AppMessages.swift`) and its core ops.
+final class AppMessageInboxTests: XCTestCase {
+    private let now = 1_764_460_800
+
+    func testARepeatRefreshesOneRowAndCountsAsUnreadAgain() {
+        var inbox = AppMessageInbox()
+        XCTAssertTrue(inbox.upsert(kind: .batteryLow, id: "b", title: "t", body: "12", now: now))
+        inbox.markRead("b", now: now + 1)
+        XCTAssertEqual(inbox.unreadCount(now: now + 2), 0)
+        XCTAssertFalse(inbox.upsert(kind: .batteryLow, id: "b", title: "t", body: "10", now: now + 60))
+        XCTAssertEqual(inbox.messages.count, 1)
+        XCTAssertEqual(inbox.messages[0].body, "10")
+        XCTAssertEqual(inbox.unreadCount(now: now + 61), 1)
+    }
+
+    func testAPutAwayMessageStaysAwayWhenItRepeats() {
+        var inbox = AppMessageInbox()
+        inbox.upsert(kind: .illness, id: "i", title: "t", body: "b", now: now)
+        inbox.dismiss("i", now: now + 1)
+        inbox.upsert(kind: .illness, id: "i", title: "t", body: "b2", now: now + 2)
+        XCTAssertTrue(inbox.visible(now: now + 3).isEmpty)
+    }
+
+    func testExpiredMessagesLeaveAndTheNewestComesFirst() {
+        var inbox = AppMessageInbox()
+        inbox.upsert(kind: .batteryFull, id: "full", title: "t", body: "b", now: now)
+        inbox.upsert(kind: .goalReview, id: "goal", title: "t", body: "b", now: now + 10)
+        XCTAssertEqual(inbox.visible(now: now + 20).map(\.id), ["goal", "full"])
+        // A full strap is news for a day.
+        XCTAssertEqual(inbox.visible(now: now + 86_400 + 1).map(\.id), ["goal"])
+        inbox.prune(now: now + 3 * 86_400)
+        XCTAssertTrue(inbox.messages.isEmpty)
+    }
+
+    func testOnlyInformationStaysOffTheNotifications() {
+        XCTAssertNil(AppMessageKind.batteryFull.priority.notificationKind)
+        XCTAssertEqual(AppMessageKind.batteryCritical.priority.notificationKind, .urgentMessage)
+        XCTAssertEqual(AppMessageKind.batteryLow.priority.notificationKind, .appMessage)
+        XCTAssertEqual(AppMessageKind.goalReview.priority.notificationKind, .appMessage)
+    }
+
+    func testTheStrapWordsNeverNameTheBrandAndCarryTheFigure() {
+        let words = [AppMessageText.batteryLow(pct: 14), AppMessageText.batteryRuntime(hoursLabel: "9 h"),
+                     AppMessageText.batteryCritical(pct: 11), AppMessageText.batteryStale(pct: 12, ageLabel: "6h"),
+                     AppMessageText.batteryBedtime(leftLabel: "4 h", neededLabel: "8 h"), AppMessageText.batteryFull()]
+        for w in words { XCTAssertFalse((w.title + w.body).uppercased().contains("WHOOP"), w.body) }
+        XCTAssertTrue(words[0].body.contains("14%"))
+        XCTAssertTrue(words[2].body.contains("11%"))
+    }
+
+    func testThePostOpAddsAndAnswersTheBudgetKind() throws {
+        let answer = try XCTUnwrap(CoreMessages.run("messages.post", ["kind": "battery-critical", "now": now,
+                                                                       "numbers": ["pct": 11]]))
+        let o = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any])
+        XCTAssertEqual(o["notifyKind"] as? String, "urgentMessage")
+        XCTAssertEqual(o["isNew"] as? Bool, true)
+        XCTAssertTrue((o["body"] as? String ?? "").contains("11%"))
+        let list = try XCTUnwrap(CoreMessages.run("messages.list", ["inbox": o["inbox"] as? String ?? "", "now": now + 1]))
+        let l = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(list.utf8)) as? [String: Any])
+        XCTAssertEqual(l["unread"] as? Int, 1)
+        XCTAssertEqual((l["messages"] as? [[String: Any]])?.first?["destination"] as? String, "devices")
+    }
+
+    /// A strap message stored in one language reads in the language in force: the page writes it again from its figures.
+    func testTheListWritesStrapWordsFromTheFigures() throws {
+        var inbox = AppMessageInbox()
+        inbox.upsert(kind: .batteryLow, id: "battery-low:x", title: "old words", body: "old words",
+                     numbers: ["pct": 12], now: 1_000)
+        let list = try XCTUnwrap(CoreMessages.run("messages.list", ["inbox": inbox.encoded(), "now": 1_001]))
+        let row = try XCTUnwrap((try JSONSerialization.jsonObject(with: Data(list.utf8)) as? [String: Any])?["messages"]
+                                as? [[String: Any]]).first
+        XCTAssertEqual(row?["title"] as? String, AppMessageText.batteryLow(pct: 12).title)
+        XCTAssertTrue((row?["body"] as? String ?? "").contains("12%"))
+    }
+}

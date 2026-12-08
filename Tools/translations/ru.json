@@ -5418,5 +5418,13 @@
   "the next morning": "на следующее утро",
   "the same day": "в тот же день",
   "unit": "единицу",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Новый дневник.** Каждая привычка один раз, на вашем языке, с количеством и временем. Утром появляется вчерашний день, а дневник показывает, что совпадало с вашими днями."
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Новый дневник.** Каждая привычка один раз, на вашем языке, с количеством и временем. Утром появляется вчерашний день, а дневник показывает, что совпадало с вашими днями.",
+  "Charge the strap now": "Зарядите браслет сейчас",
+  "Strap last seen low": "Браслет в последний раз с низким зарядом",
+  "The strap is at %lld%%. Charge it before tonight.": "Заряд браслета %lld%%. Зарядите его до ночи.",
+  "About %@ left on the strap. Charge it tonight.": "На браслете осталось около %@. Зарядите его сегодня вечером.",
+  "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "Осталось %lld%%. Браслет перестаёт записывать около 10%%, поэтому эта ночь не запишется, если вы его не зарядите.",
+  "MESSAGES": "СООБЩЕНИЯ",
+  "Put away": "Скрыть",
+  "The strap is at 100%.": "Заряд браслета 100%."
 }

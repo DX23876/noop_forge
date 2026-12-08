@@ -1858,18 +1858,6 @@
         <item quantity="many">Najdłużej: %1$d dni</item>
         <item quantity="other">Najdłużej: %1$d dnia</item>
     </plurals>
-    <string name="battery_critical_title">Energia teraz Twój WHOOP</string>
-    <string name="battery_critical_body">%1$d%% w lewo. Pasek przestaje nagrywać w pobliżu 10%% — nie będzie nagrywał dzisiaj, chyba że go naładujesz.</string>
-    <string name="battery_bedtime_title">Nie przetrwa nocy</string>
-    <string name="battery_bedtime_body">Pozostało %1$s nagrania, ale dziś wieczorem potrzeba około %2$s. Energia przed snem.</string>
-    <string name="battery_runtime_title">Niski poziom naładowania baterii paska</string>
-    <string name="battery_runtime_body">%1$s pozostało na Twoim WHOOP — doładuj dzisiaj wieczorem.</string>
-    <string name="battery_stale_title">WHOOP ostatnio z niskim poziomem baterii</string>
-    <string name="battery_stale_body">%1$d%% przy ostatnim kontakcie NOOP, %2$s temu. Naładuj go przed wieczorem.</string>
-    <string name="battery_low_title">Niski poziom baterii</string>
-    <string name="battery_low_body">Naładuj swój WHOOP przed wieczorem.</string>
-    <string name="battery_full_title">Pasek w pełni naładowany</string>
-    <string name="battery_full_body">Twój WHOOP jest naładowany w 100%.</string>
     <string name="fgs_title_reconnecting">Ponowne łączenie z WHOOP…</string>
     <string name="fgs_title_syncing">Synchronizowanie historii paska…</string>
     <string name="fgs_title_connected">Połączono z Twoim WHOOP</string>
@@ -9052,4 +9040,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
         <item quantity="many">%1$d odpowiedzi</item>
         <item quantity="other">%1$d odpowiedzi</item>
     </plurals>
+    <string name="messages_section_title">Komunikaty</string>
+    <string name="messages_put_away">Ukryj</string>
 </resources>

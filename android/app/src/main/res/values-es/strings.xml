@@ -1855,22 +1855,10 @@
     </plurals>
 
     <!-- Alertas de batería escaladas (cruce crítico de carga + guardia nocturna antes de dormir). -->
-    <string name="battery_critical_title">Carga tu WHOOP ahora</string>
-    <string name="battery_critical_body">Queda %1$d%%. La correa deja de registrar cerca del 10%% — no captará esta noche si no la cargas.</string>
-    <string name="battery_bedtime_title">No aguantará la noche</string>
-    <string name="battery_bedtime_body">Queda %1$s de registro, pero esta noche necesita alrededor de %2$s. Carga tu WHOOP antes de acostarte.</string>
 
     <!-- #867: the three older battery notifications, previously raw Kotlin literals in
          BatteryAlertNotifier and therefore English in every locale. Wording and translations are the
          Apple catalog's, moved across unchanged. -->
-    <string name="battery_runtime_title">Batería baja de la pulsera</string>
-    <string name="battery_runtime_body">Autonomía restante en tu WHOOP: %1$s. Recárgalo esta noche.</string>
-    <string name="battery_stale_title">WHOOP visto con poca batería</string>
-    <string name="battery_stale_body">%1$d%% en el último contacto de NOOP, hace %2$s. Cárgalo antes de esta noche.</string>
-    <string name="battery_low_title">Batería baja</string>
-    <string name="battery_low_body">Recarga tu WHOOP antes de esta noche.</string>
-    <string name="battery_full_title">Pulsera completamente cargada</string>
-    <string name="battery_full_body">Tu WHOOP está al 100%.</string>
 
     <!-- Foreground-service notification (WhoopConnectionService). Always on screen while the strap is
          connected, and hardcoded English until now: com/noop/ble is outside i18n_audit.py's scan roots,
@@ -8965,4 +8953,6 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
         <item quantity="one">%1$d respuesta</item>
         <item quantity="other">%1$d respuestas</item>
     </plurals>
+    <string name="messages_section_title">Mensajes</string>
+    <string name="messages_put_away">Ocultar</string>
 </resources>

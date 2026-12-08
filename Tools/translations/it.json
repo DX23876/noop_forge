@@ -5535,5 +5535,13 @@
   "the next morning": "la mattina dopo",
   "the same day": "lo stesso giorno",
   "unit": "unità",
-  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Un nuovo diario.** Ogni abitudine una volta sola, nella tua lingua, con quantità e orario. Al mattino compare il giorno prima e il diario mostra cosa è andato insieme ai tuoi giorni."
+  "**A new journal.** Every habit once, in your language, with amount and time. Yesterday comes up in the morning, and the journal shows what went together with your days.": "**Un nuovo diario.** Ogni abitudine una volta sola, nella tua lingua, con quantità e orario. Al mattino compare il giorno prima e il diario mostra cosa è andato insieme ai tuoi giorni.",
+  "Charge the strap now": "Ricarica la fascia adesso",
+  "Strap last seen low": "Fascia vista l'ultima volta con poca batteria",
+  "The strap is at %lld%%. Charge it before tonight.": "La fascia è al %lld%%. Ricaricala prima di stanotte.",
+  "About %@ left on the strap. Charge it tonight.": "Restano circa %@ sulla fascia. Ricaricala stanotte.",
+  "%lld%% left. The strap stops recording near 10%%, so tonight goes unrecorded unless you charge it.": "Resta il %lld%%. La fascia smette di registrare intorno al 10%%, quindi stanotte non verrà registrata se non la ricarichi.",
+  "MESSAGES": "MESSAGGI",
+  "Put away": "Nascondi",
+  "The strap is at 100%.": "La fascia è al 100%."
 }

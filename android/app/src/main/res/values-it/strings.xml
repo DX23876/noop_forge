@@ -1957,18 +1957,6 @@
         <item quantity="one">Record: %1$d giorno</item>
         <item quantity="other">Record: %1$d giorni</item>
     </plurals>
-    <string name="battery_critical_title">Ricarica il tuo WHOOP adesso</string>
-    <string name="battery_critical_body">%1$d%% rimanente. La fascia smette di registrare intorno al 10%% — stanotte non registrerà nulla se non la ricarichi.</string>
-    <string name="battery_bedtime_title">Non durerà tutta la notte</string>
-    <string name="battery_bedtime_body">%1$s di registrazione rimanenti, ma stanotte serve circa %2$s. Ricarica prima di andare a letto.</string>
-    <string name="battery_runtime_title">Batteria scarica della fascia</string>
-    <string name="battery_runtime_body">%1$s rimanenti sul tuo WHOOP — ricaricalo stanotte.</string>
-    <string name="battery_stale_title">WHOOP visto con poca batteria</string>
-    <string name="battery_stale_body">%1$d%% all\'ultimo contatto di NOOP, %2$s fa. Ricaricalo prima di stanotte.</string>
-    <string name="battery_low_title">Batteria scarica</string>
-    <string name="battery_low_body">Ricarica il tuo WHOOP prima di stanotte.</string>
-    <string name="battery_full_title">Fascia completamente carica</string>
-    <string name="battery_full_body">Il tuo WHOOP è al 100%.</string>
     <string name="fgs_title_reconnecting">Riconnessione al tuo WHOOP…</string>
     <string name="fgs_title_syncing">Sincronizzazione della cronologia della fascia…</string>
     <string name="fgs_title_connected">Collegato al tuo WHOOP</string>
@@ -8932,4 +8920,6 @@ Tracciare ogni serie come variazione rispetto alla propria prima misurazione le 
         <item quantity="one">%1$d risposta</item>
         <item quantity="other">%1$d risposte</item>
     </plurals>
+    <string name="messages_section_title">Messaggi</string>
+    <string name="messages_put_away">Nascondi</string>
 </resources>

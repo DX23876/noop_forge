@@ -81,6 +81,24 @@ final class TrainingRhythmTests: XCTestCase {
         XCTAssertEqual(TrainingNotificationMode.stored("stayOnIt"), .stayOnIt)
     }
 
+    /// The app's messages share the day's three with the training notifications; an urgent one does not count and
+    /// still speaks in the two hours before bed, but the night holds it for the morning like everything else.
+    func testAppMessagesShareTheThreeAndUrgentOnesSpeakBeforeBed() {
+        var ledger = TrainingNotificationLedger()
+        ledger.recordSent(id: "a", kind: .strainTarget, at: at(9))
+        ledger.recordSent(id: "b", kind: .appMessage, at: at(10))
+        XCTAssertEqual(decide(.appMessage, at: at(11), ledger: ledger), .send)
+        ledger.recordSent(id: "c", kind: .appMessage, at: at(11))
+        XCTAssertEqual(decide(.appMessage, at: at(12), ledger: ledger), .drop(.budget))
+        XCTAssertEqual(decide(.strainTarget, at: at(12), ledger: ledger), .drop(.budget))
+        // Urgent: past the budget, and at 22:00 inside the wind-down.
+        XCTAssertEqual(decide(.urgentMessage, at: at(12), ledger: ledger), .send)
+        XCTAssertEqual(decide(.urgentMessage, at: at(22), ledger: ledger), .send)
+        XCTAssertEqual(decide(.appMessage, at: at(22, day: 1)), .hold(until: at(7, 30, day: 2)))
+        // Inside the night it waits for half past seven.
+        XCTAssertEqual(decide(.urgentMessage, at: at(2), ledger: ledger), .hold(until: at(7, 30)))
+    }
+
     func testAtMostThreeADayAndUrgencyNeverChangesTheCount() {
         var ledger = TrainingNotificationLedger()
         for (i, hour) in [9, 11, 13].enumerated() {

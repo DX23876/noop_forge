@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Release
 
@@ -47,6 +47,17 @@ Last updated: 2026-12-07
 - Not merged on purpose: `feature/training-load-instruments` (colours rejected). Worktrees `core-fix-a`, `-b`,
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
+
+## Messages page (2026-12-08, not merged)
+
+- Plan: `backlog/plans/NACHRICHTENSEITE_PLAN.md` (owner chose A, then B, then C; at most 3 notifications a day,
+  urgent ones once a day per kind outside the three, information never as a notification).
+- Step A is built on `feature/message-inbox` (worktree `.claude/worktrees/coach-chat`), local commit only:
+  one message list in the core (`AppMessages.swift`, ops `messages.*`), the strap battery alerts on both
+  platforms through it and the shared day budget (`appMessage`, `urgentMessage`), words without the brand and
+  with the figure, "fully charged" on the page only, a Messages section on the bell page of both apps.
+  Not yet: B1 "night missing", the other notifiers (illness, inactivity, goals), topic switches, swipe to put
+  away. The coach chat restyle sits on `feature/coach-chat` (iOS only, Android follow-up).
 
 ## Checked and not checked
 

@@ -22,7 +22,15 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Thermostat
+import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Done
@@ -111,7 +119,11 @@ fun UpdatesInboxScreen(
         // Activity-detection suggestions of the last two weeks lead the inbox (decision 2026-10-31).
         com.noop.ui.forge.ForgeActivityInboxSection()
         com.noop.ui.forge.ForgeYesterdayCheckInboxSection()
-        if (store.items.isEmpty()) {
+        // What the app raised by itself (the core's message list): a strap running low, a goal.
+        if (store.messages.isNotEmpty()) {
+            MessagesSection(store, onDeepLink, onClose)
+        }
+        if (store.items.isEmpty() && store.messages.isEmpty()) {
             EmptyInboxState()
         } else {
             if (unread.isNotEmpty()) {
@@ -142,7 +154,7 @@ fun UpdatesInboxScreen(
             ) {
                 TextButton(
                     onClick = { store.clearAll() },
-                    enabled = store.items.isNotEmpty(),
+                    enabled = store.items.isNotEmpty() || store.messages.isNotEmpty(),
                 ) {
                     Icon(
                         Icons.Outlined.DeleteSweep,
@@ -182,7 +194,7 @@ fun UpdatesInboxScreen(
 }
 
 private fun subtitle(store: UpdateStore): String {
-    if (store.items.isEmpty()) return "What's new in the app and your data"
+    if (store.items.isEmpty() && store.messages.isEmpty()) return "What's new in the app and your data"
     val n = store.unreadCount
     return if (n == 0) "All caught up" else "$n unread"
 }
@@ -401,6 +413,80 @@ private fun EmptyInboxState() {
             color = Palette.textSecondary,
         )
     }
+}
+
+/** The app's own messages, newest first, each with a way to put it away. Twin of the Swift `messagesSection`. */
+@Composable
+private fun MessagesSection(store: UpdateStore, onDeepLink: (String) -> Unit, onClose: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
+        Overline(stringResource(R.string.messages_section_title), color = Palette.textTertiary)
+        store.messages.toList().forEach { message ->
+            key(message.id) {
+                MessageRow(
+                    message = message,
+                    onTap = {
+                        store.markMessageRead(message.id)
+                        message.destination?.let { onDeepLink(it); onClose() }
+                    },
+                    onDismiss = { store.dismissMessage(message.id) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MessageRow(message: com.noop.core.CoreMessages.Row, onTap: () -> Unit, onDismiss: () -> Unit) {
+    val tint = when (message.priority) {
+        "urgent" -> Palette.statusCritical
+        "important" -> Palette.statusWarning
+        "progress" -> Palette.accent
+        else -> Palette.textSecondary
+    }
+    NoopCard(
+        tint = if (message.read) null else tint,
+        modifier = Modifier
+            .clip(RoundedCornerShape(Metrics.cardRadius))
+            // No own description: a reader speaks the title and the words as they stand.
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+            Icon(messageIcon(message), contentDescription = null, tint = tint,
+                 modifier = Modifier.size(24.dp).padding(top = 1.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(message.title, style = NoopType.headline, color = Palette.textPrimary)
+                Text(message.body, style = NoopType.subhead, color = Palette.textSecondary)
+                Text(relativeAgo(message.updatedAt), style = NoopType.footnote, color = Palette.textTertiary,
+                     modifier = Modifier.padding(top = 1.dp))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
+                   modifier = Modifier.padding(top = 2.dp)) {
+                if (!message.read) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(Palette.statusCritical))
+                }
+                val putAway = stringResource(R.string.messages_put_away)
+                Box(
+                    modifier = Modifier.size(28.dp).clip(CircleShape)
+                        .clickable(onClick = onDismiss)
+                        .semantics { contentDescription = putAway },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Outlined.Close, contentDescription = null, tint = Palette.textTertiary,
+                         modifier = Modifier.size(Metrics.iconSmall))
+                }
+            }
+        }
+    }
+}
+
+/** The topic's icon, as the Swift `AppMessageKind.symbol`. */
+private fun messageIcon(message: com.noop.core.CoreMessages.Row): ImageVector = when (message.topic) {
+    "strap" -> if (message.kind == "battery-full") Icons.Outlined.BatteryFull else Icons.Outlined.BatteryAlert
+    "body" -> Icons.Outlined.Thermostat
+    "activity" -> Icons.AutoMirrored.Outlined.DirectionsWalk
+    "sleep" -> Icons.Outlined.Alarm
+    "goals" -> Icons.Outlined.TrackChanges
+    else -> Icons.Outlined.Storage
 }
 
 /** The per-kind icon — mirrors the Swift SF Symbol → Material mapping in the spec. */

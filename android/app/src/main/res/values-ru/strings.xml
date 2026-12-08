@@ -1867,18 +1867,6 @@
     <string name="l10n_data_sources_screen_sharing_paused_health_connect_permission_was_e8950315">Выгрузка приостановлена — разрешение Health Connect отозвано. Нажмите, чтобы выдать снова.</string>
     <string name="l10n_data_sources_screen_last_share_didn_t_finish_noop_0d6c27f0">Последняя отправка не завершилась — NOOP повторит автоматически.</string>
     <string name="settings_streak_title">Серия</string>
-    <string name="battery_critical_title">Зарядите WHOOP сейчас</string>
-    <string name="battery_critical_body">Осталось %1$d%%. Браслет прекращает запись около 10%% — без зарядки он не запишет эту ночь.</string>
-    <string name="battery_bedtime_title">Не хватит на ночь</string>
-    <string name="battery_bedtime_body">Осталось записи на %1$s, а на ночь нужно около %2$s. Зарядите перед сном.</string>
-    <string name="battery_runtime_title">Низкий заряд браслета</string>
-    <string name="battery_runtime_body">На вашем WHOOP осталось %1$s — зарядите сегодня вечером.</string>
-    <string name="battery_stale_title">WHOOP был с низким зарядом</string>
-    <string name="battery_stale_body">%1$d%% при последнем контакте NOOP, %2$s назад. Зарядите его до ночи.</string>
-    <string name="battery_low_title">Низкий заряд</string>
-    <string name="battery_low_body">Зарядите WHOOP до наступления ночи.</string>
-    <string name="battery_full_title">Браслет полностью заряжен</string>
-    <string name="battery_full_body">Ваш WHOOP заряжен на 100%.</string>
     <string name="fgs_title_reconnecting">Переподключение к вашему WHOOP…</string>
     <string name="fgs_title_syncing">Синхронизирую историю браслета…</string>
     <string name="fgs_title_connected">Подключено к вашему WHOOP</string>
@@ -9012,4 +9000,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
         <item quantity="many">%1$d ответов</item>
         <item quantity="other">%1$d ответа</item>
     </plurals>
+    <string name="messages_section_title">Сообщения</string>
+    <string name="messages_put_away">Скрыть</string>
 </resources>
