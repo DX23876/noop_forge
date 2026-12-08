@@ -55,7 +55,14 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     /// Locale used by SwiftUI format styles for the language that the currently-running bundles chose.
     /// This deliberately follows `Bundle`, not the pending picker value, so changing the setting cannot
     /// produce a half-new/half-old UI before the requested reopen.
-    static var activeLocale: Locale {
+    ///
+    /// Memoised in `AppClock`, which drops it when the device locale changes. Built afresh it cost a bundle
+    /// lookup and a new `Locale` on every read, and the root views and hundreds of formatters read it on every
+    /// pass while live heart rate redraws them.
+    static var activeLocale: Locale { AppClock.activeLocale }
+
+    /// `activeLocale` built afresh; only `AppClock`'s memo calls it.
+    static func bundleLocale() -> Locale {
         let bundleLanguage = Bundle.main.preferredLocalizations.first ?? "en"
         let language = bundleLanguage.split(separator: "-").first.map(String.init) ?? bundleLanguage
         // Preserve the device's regional conventions (24-hour clock, date order, decimal separator) while
