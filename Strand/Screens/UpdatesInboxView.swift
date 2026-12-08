@@ -17,6 +17,8 @@ struct UpdatesInboxView: View {
     @ObservedObject private var activity = ActivitySuggestionCenter.shared
     @EnvironmentObject private var repo: Repository
     let onClose: () -> Void
+    /// The followed plan's questions (strength planner): a lighter week, new weights, a sore spot.
+    @State private var planChecks = PlanChecks()
 
     private var unread: [UpdateItem] { updateStore.sortedItems.filter { !$0.read } }
     private var read: [UpdateItem] { updateStore.sortedItems.filter { $0.read } }
@@ -81,20 +83,28 @@ struct UpdatesInboxView: View {
     // MARK: Content
 
     @ViewBuilder private var content: some View {
-        if updateStore.items.isEmpty, activity.inbox.isEmpty, !YesterdayCheckInboxSection.isShown(repo.trainingGuidance) {
+        if updateStore.items.isEmpty, activity.inbox.isEmpty, planChecks.isEmpty,
+           !YesterdayCheckInboxSection.isShown(repo.trainingGuidance) {
             emptyState
-                .task { await activity.reload() }
+                .task {
+                    await activity.reload()
+                    planChecks = await PlanChecks.load(repo: repo)
+                }
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                        if YesterdayCheckInboxSection.isShown(repo.trainingGuidance) || !activity.inbox.isEmpty {
+                        if YesterdayCheckInboxSection.isShown(repo.trainingGuidance) || !activity.inbox.isEmpty
+                            || !planChecks.isEmpty {
                             Text("WAITING FOR YOU").font(StrandFont.overline)
                                 .tracking(StrandFont.overlineTracking)
                                 .foregroundStyle(StrandPalette.textTertiary)
                         }
                         YesterdayCheckInboxSection()
                         ActivitySuggestionInboxSection()
+                        if !planChecks.isEmpty {
+                            PlanChecksView(checks: planChecks) { planChecks = await PlanChecks.load(repo: repo) }
+                        }
                     }
                     if !unread.isEmpty {
                         section("NEW", items: unread)
@@ -105,6 +115,7 @@ struct UpdatesInboxView: View {
                 }
                 .padding(20)
             }
+            .task { planChecks = await PlanChecks.load(repo: repo) }
             #if os(iOS)
             // #697/#horizontal-swipe parity, see ScreenScaffold.
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)

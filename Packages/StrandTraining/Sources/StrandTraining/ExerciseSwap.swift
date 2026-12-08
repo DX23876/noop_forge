@@ -69,6 +69,16 @@ public enum ExerciseSwap {
             guard hasGear else { return nil }
             return (other, (samePattern ? 100 : 0) + shared * 10 + (other.mode == exercise.mode ? 1 : 0))
         }
-        return scored.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.title < $1.0.title }.prefix(limit).map(\.0)
+        // Two catalogues can hold the same exercise under two ids (`ExerciseIdentity`): an exercise already
+        // offered, or the exercise itself, is offered once at most, as its preferred entry, since two rows saying
+        // the same thing are no choice.
+        var seen: Set<String> = [ExerciseIdentity.key(exercise)]
+        return scored.sorted {
+            if $0.1 != $1.1 { return $0.1 > $1.1 }
+            if $0.0.title != $1.0.title { return $0.0.title < $1.0.title }
+            return ExerciseIdentity.preferred($0.0, over: $1.0)
+        }
+            .filter { seen.insert(ExerciseIdentity.key($0.0)).inserted }
+            .prefix(limit).map(\.0)
     }
 }

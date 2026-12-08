@@ -146,12 +146,335 @@ public enum CorePlans {
         /// naming it, when the builder knows the experience.
         public var volumeRange: [Int]? = nil
         public var volumeNote: String? = nil
+        /// The safety layer's lines above the plan (`PlanNote` raw values); "stopped" comes with no routines.
+        public var notes: [String] = []
+        /// The plan's id once `save` wrote it, nil for a preview.
+        public var savedId: String? = nil
+    }
+
+    /// `plans.reopen`: the answers a saved plan opens the board with (`PlanBoardMemory.request`). The spared parts
+    /// are not here: they come from body care, which Android already holds.
+    public struct Reopened: Encodable {
+        public var planId: String
+        public var title: String
+        /// False for a plan the board can only swap exercises in: a ready-made programme, one written by hand, an
+        /// import. Changing its days makes it the wearer's own plan, which the board says first.
+        public var rebuilds: Bool
+        public var daysPerWeek: Int
+        public var minutes: Int
+        public var experience: String
+        public var emphasis: String
+        public var weightStepKg: Double
+        public var focus: [String]
+        public var pins: [[String: String]]
+        public var templateId: String?
+        public var goal: String?
+        public var place: String?
+        public var cue: String?
+        public var dueDay: String?
+        public var important: Bool
+        public var blockWeeks: Int?
+        public var coachMessage: String?
+        /// The weekdays the wearer moved sessions to (Monday 1), in session order, or nil.
+        public var weekdays: [Int]?
+    }
+
+    /// `plans.lighterWeek`: the "Lighter week?" card for the plan being followed (`LighterWeekReading`), or nil.
+    public struct LighterWeek: Encodable {
+        public var planId: String
+        public var lifts: [String]
+        /// The lifts' names in the wearer's library, for the card's sentence.
+        public var names: [String]
+        public var throughDay: String
+    }
+
+    public static func lighterWeek(store: WhoopStore, reader: StoreReader, today: String,
+                                   dietPlanJSON: String?) async -> LighterWeek? {
+        let programs = (try? await store.trainingPrograms()) ?? []
+        guard let program = programs.first(where: { $0.isActive && $0.kind == .strength }) else { return nil }
+        let now = Int(Date().timeIntervalSince1970)
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 120 * 86_400, to: now + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: store, days: 120, now: now) { fusion }
+        let routines = (try? await store.trainingRoutines(programId: program.id)) ?? []
+        let library = (try? await store.trainingExercises()) ?? []
+        guard let offer = LighterWeekReading.offer(program: program, routines: routines, library: library,
+                                                   workouts: history.workouts, templates: history.templates,
+                                                   dietPlanJSON: dietPlanJSON, today: today,
+                                                   tzOffsetSeconds: TimeZone.current.secondsFromGMT()) else { return nil }
+        let byId = Dictionary(library.map { ($0.id, $0.title) }, uniquingKeysWith: { a, _ in a })
+        return LighterWeek(planId: program.id.uuidString, lifts: offer.lifts,
+                           names: offer.lifts.map { byId[$0] ?? $0 }, throughDay: offer.throughDay)
+    }
+
+    public static func answerLighterWeek(store: WhoopStore, id: String, throughDay: String, take: Bool,
+                                         today: String) async -> Bool {
+        guard let uuid = UUID(uuidString: id),
+              let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return false }
+        var changed = LighterWeekReading.answered(program, throughDay: throughDay, take: take, today: today)
+        changed.updatedAt = Int(Date().timeIntervalSince1970)
+        return (try? await store.upsertTrainingProgram(changed)) != nil
+    }
+
+    /// `plans.testWeek`: the "Did the weights fit?" card of the plan being followed (`TestWeekCheck`).
+    public struct TestWeek: Encodable {
+        public var planId: String
+        public var suggestions: [TestWeekSuggestion]
+    }
+
+    public struct TestWeekSuggestion: Encodable {
+        public var entryId: String
+        public var exerciseId: String
+        public var name: String
+        public var loggedKg: Double
+        public var suggestedKg: Double
+    }
+
+    static func testWeekInputs(store: WhoopStore, today: String, planId: String?) async
+        -> (program: TrainingProgram, routines: [TrainingRoutine], workouts: [NativeWorkout])? {
+        let programs = (try? await store.trainingPrograms()) ?? []
+        let program = planId.flatMap(UUID.init(uuidString:)).flatMap { id in programs.first { $0.id == id } }
+            ?? programs.first { $0.isActive && $0.kind == .strength }
+        guard let program else { return nil }
+        let routines = (try? await store.trainingRoutines(programId: program.id)) ?? []
+        let workouts = (try? await store.nativeWorkouts(from: program.createdAt - 86_400,
+                                                        to: Int(Date().timeIntervalSince1970) + 86_400)) ?? []
+        return (program, routines, workouts)
+    }
+
+    public static func testWeek(store: WhoopStore, today: String, weightStepKg: Double) async -> TestWeek? {
+        guard let inputs = await testWeekInputs(store: store, today: today, planId: nil) else { return nil }
+        let found = TestWeekCheck.suggestions(program: inputs.program, routines: inputs.routines,
+                                              workouts: inputs.workouts, today: today, weightStepKg: weightStepKg)
+        guard !found.isEmpty else { return nil }
+        let names = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.title) },
+                               uniquingKeysWith: { a, _ in a })
+        return TestWeek(planId: inputs.program.id.uuidString, suggestions: found.map {
+            TestWeekSuggestion(entryId: $0.entryId.uuidString, exerciseId: $0.exerciseId,
+                               name: names[$0.exerciseId] ?? $0.exerciseId, loggedKg: $0.loggedKg,
+                               suggestedKg: $0.suggestedKg)
+        })
+    }
+
+    /// Takes the suggestions named in `take` (entry ids, possibly none) and closes the card.
+    public static func answerTestWeek(store: WhoopStore, id: String, take: [String], today: String,
+                                      weightStepKg: Double) async -> Bool {
+        guard let inputs = await testWeekInputs(store: store, today: today, planId: id) else { return false }
+        let now = Int(Date().timeIntervalSince1970)
+        let found = TestWeekCheck.suggestions(program: inputs.program, routines: inputs.routines,
+                                              workouts: inputs.workouts, today: today, weightStepKg: weightStepKg)
+        let chosen = Set(take)
+        let routines = TestWeekCheck.taking(found.filter { chosen.contains($0.entryId.uuidString) },
+                                            in: inputs.routines, now: now)
+        var program = inputs.program
+        program.targets.testWeekAnswered = true
+        program.updatedAt = now
+        return (try? await store.replaceTrainingPlan(program, routines: routines)) != nil
+    }
+
+    /// `plans.lastTimes`: the board's "last time" for each exercise asked about (L4), read once per board rather
+    /// than on every lever: exercise id to the top working set of its newest performance.
+    public struct LastTime: Encodable {
+        public var weightKg: Double?
+        public var reps: Int?
+        public var durationS: Int?
+    }
+
+    public static func lastTimes(reader: StoreReader, exerciseIds: [String], dismissedWorkouts: [String],
+                                 now: Int = Int(Date().timeIntervalSince1970)) async -> [String: LastTime] {
+        guard !exerciseIds.isEmpty, let exercises = try? await reader.store.trainingExercises() else { return [:] }
+        let from = now - TrainingHistoryWindow.allDays * 86_400
+        async let native = StrengthHistoryReader.pagedNativeWorkouts(store: reader.store, from: from, to: now + 86_400)
+        let history = await StrengthHistoryReader.read(store: reader.store, days: TrainingHistoryWindow.allDays,
+                                                       now: now) {
+            await TrainingSessionResolver.read(reader: reader, from: from, to: now + 86_400,
+                                               dismissedDetectedSpans: dismissedWorkouts)
+        }
+        let performance = await TrainingPerformanceHistory(native: native, resolved: history, exercises: exercises)
+        var out: [String: LastTime] = [:]
+        for id in Set(exerciseIds) {
+            guard let set = performance.lastTime(for: id) else { continue }
+            out[id] = LastTime(weightKg: set.weightKg, reps: set.completedReps, durationS: set.durationS)
+        }
+        return out
+    }
+
+    /// `plans.skipDay`: a plan's session on a day will not happen or did not, with an optional reason (L6), stored
+    /// as the mark `PlannedWeek.skipMark` lays over the derived day. `reason` empty keeps no reason; `undo` removes
+    /// the mark.
+    public static func skipDay(store: WhoopStore, day: String, routineId: String, reason: String?, undo: Bool,
+                               weekStart: TrainingWeekStart, today: String) async -> Bool {
+        guard let id = UUID(uuidString: routineId) else { return false }
+        return await PlanSkipping.mark(store: store, day: day, routineId: id,
+                                       reason: reason.flatMap(PlanSkipReason.init(rawValue:)), undo: undo,
+                                       weekStart: weekStart, today: today)
+    }
+
+    /// `plans.coachBrief`: the coach's brief waiting for the planner, with the health card's answers as the brief
+    /// would suggest them (only when it suggests something new, for the wearer to confirm).
+    public struct CoachBrief: Encodable {
+        public var brief: PlanCoachBrief
+        public var suggestedHealth: String?
+    }
+
+    public static func coachBrief(safetyJSON: String?, today: String) -> CoachBrief? {
+        guard let brief = PlanCoachBrief.decode(UserDefaults.standard.string(forKey: PlanCoachBrief.storageKey))
+        else { return nil }
+        let settings = TrainingSafety.Settings.decode(safetyJSON)
+        let suggested = brief.healthSuggestion(over: settings, today: today)
+            .flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) }
+        return CoachBrief(brief: brief, suggestedHealth: suggested)
+    }
+
+    public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
+        guard let uuid = UUID(uuidString: id),
+              let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return nil }
+        let request = PlanBoardMemory.request(for: program, spare: [], equipment: [], fallbackStepKg: weightStepKg)
+        let intent = program.targets.intent
+        return Reopened(planId: id, title: program.title, rebuilds: PlanBoardMemory.rebuilds(program),
+                        daysPerWeek: request.daysPerWeek, minutes: request.minutesPerSession,
+                        experience: request.experience.rawValue, emphasis: request.emphasis.rawValue,
+                        weightStepKg: request.weightStepKg, focus: request.focus.map(\.rawValue),
+                        pins: request.pins.map { ["pattern": $0.pattern.rawValue, "occurrence": "\($0.occurrence)",
+                                                  "exerciseId": $0.exerciseId] },
+                        templateId: program.origin.board?.templateId, goal: intent?.goal.rawValue,
+                        place: intent?.place?.rawValue, cue: intent?.cue?.rawValue, dueDay: intent?.dueDay,
+                        important: intent?.important ?? false, blockWeeks: program.block?.weeks,
+                        coachMessage: program.origin.board?.coachMessage,
+                        weekdays: request.weekdays?.map(\.rawValue))
     }
 
     public struct PreviewRoutine: Encodable {
         public var title: String
+        /// The title in the wearer's language, for the board (`PlanBoardText.session`).
+        public var shownTitle: String = ""
         public var minutes: Int
         public var lines: [String]
+        /// The board's cards, one per exercise (strength planner): what it is, why it is there and the slot a swap
+        /// pins it to.
+        public var entries: [PreviewEntry] = []
+        /// The routine's id, for moving its day on the board, and the weekdays it falls on (Monday 1), from the plan's
+        /// schedule: the board lays its week out from these rather than guessing a shape.
+        public var id: String = ""
+        public var weekdays: [Int] = []
+    }
+
+    public struct PreviewEntry: Encodable {
+        public var exerciseId: String
+        public var name: String
+        public var sets: String
+        /// "focus:back", "spares:knee", "chosen" or nil (`PlanReason`).
+        public var reason: String?
+        public var pattern: String?
+        public var occurrence: Int?
+        /// The muscles the exercise works, for the card's picture as on the iPhone.
+        public var primary: [String] = []
+        public var secondary: [String] = []
+        /// The weight the plan itself carries for the first working set, when it carries one (L4).
+        public var targetKg: Double? = nil
+    }
+
+    /// `plans.intake`: the guided path (`PlanIntake`) from what the store and Android's settings already know.
+    public struct Intake: Encodable {
+        public var cards: [String]
+        public var planVisibleAfter: Int
+        public var daysPerWeek: Int
+        public var minutes: Int
+        public var experience: String
+        public var levers: [String]
+        /// The region each muscle id Android asked about belongs to (`TrainingBodyRegion.forMuscle`), so the body
+        /// card lights and toggles whole regions by the core's own rule.
+        public var regions: [String: String]
+        /// The goal card asks how long the wearer has trained (no log yet).
+        public var asksExperience: Bool = false
+        /// Parts the wearer already spares (`BodyCare`), shown marked on the body card.
+        public var spared: [String] = []
+        /// The ready-made programmes the goal card offers, those the safety layer holds back left out.
+        public var templates: [OfferedTemplate] = []
+        /// The run and walk plans' days this week (weekday number, Monday 1, to key run), grey on the board and
+        /// passed back to `plans.build` as `endurance`.
+        public var endurance: [String: Bool] = [:]
+    }
+
+    public struct OfferedTemplate: Encodable {
+        public var id: String
+        public var title: String
+        public var summary: String
+        public var daysPerWeek: Int
+        public var sourceName: String?
+        /// Equipment the programme needs that the chosen place lacks; the place card warns.
+        public var missing: [String]
+    }
+
+    public static func intake(store: WhoopStore, reader: StoreReader, args: [String: Any], today: String) async -> Intake {
+        let now = Int(Date().timeIntervalSince1970)
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - 3 * 366 * 86_400, to: now + 86_400,
+                                                        dismissedDetectedSpans: [])
+        let history = await StrengthHistoryReader.read(store: store, days: 3 * 366, now: now) { fusion }
+        let known = PlanIntake.Known(
+            experience: ExperienceCheck.suggest(sessionDays: history.sessionDays, today: today),
+            typicalDays: PlanIntake.typicalDays(sessionDays: history.sessionDays, today: today),
+            equipmentKnown: args["equipmentKnown"] as? Bool ?? false,
+            healthAnswered: args["healthAnswered"] as? Bool ?? false,
+            hasEatingPlan: args["hasEatingPlan"] as? Bool ?? false)
+        let fromTemplate = !(args["template"] as? String ?? "").isEmpty
+        let path = PlanIntake.path(known, fromTemplate: fromTemplate)
+        var intake = Intake(cards: path.cards.map(\.rawValue), planVisibleAfter: path.planVisibleAfter,
+                            daysPerWeek: path.prefill.daysPerWeek, minutes: path.prefill.minutes,
+                            experience: path.prefill.experience.rawValue,
+                            levers: PlanIntake.levers(detailed: args["detailed"] as? Bool ?? false,
+                                                      fromTemplate: fromTemplate).map(\.rawValue),
+                            regions: Dictionary((args["muscleIds"] as? [String] ?? []).map {
+                                ($0, TrainingBodyRegion.forMuscle($0).rawValue)
+                            }, uniquingKeysWith: { a, _ in a }))
+        intake.asksExperience = path.asksExperience
+        intake.endurance = await enduranceDays(store: store, today: today,
+                                               weekStart: args["firstWeekday"] as? NSNumber == 1 ? .sunday : .monday)
+        intake.spared = BodyCare.active(BodyCare.decode(args["bodyCare"] as? String), today: today).map(\.part.rawValue)
+        let limits = PlanSafety.limits(settingsJSON: args["safety"] as? String, age: (args["age"] as? NSNumber)?.intValue)
+        let exercises = (try? await store.trainingExercises()) ?? []
+        // The chosen place's equipment when there is one (the place card warns about what it lacks), else the usual.
+        var equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
+        if let place = PlanIntent.Place(rawValue: args["place"] as? String ?? "") {
+            equipment = PlanIntake.equipment(for: place, profiles: EquipmentProfiles.decode(args["profiles"] as? String))
+        }
+        intake.templates = TrainingProgramCatalog.templates(exercises: exercises)
+            .filter { PlanSafety.offers($0, limits: limits) }
+            .map { OfferedTemplate(id: $0.id, title: $0.title, summary: $0.summary, daysPerWeek: $0.daysPerWeek,
+                                   sourceName: $0.origin.name, missing: $0.missingEquipment(available: equipment)) }
+        return intake
+    }
+
+    /// Android's run and walk days, weekday number (Monday 1) to whether it is a key run.
+    static func endurance(_ raw: Any?) -> [TrainingWeekday: Bool] {
+        var out: [TrainingWeekday: Bool] = [:]
+        for (key, value) in raw as? [String: Any] ?? [:] {
+            guard let day = Int(key).flatMap(TrainingWeekday.init(rawValue:)) else { continue }
+            out[day] = (value as? Bool ?? false) || out[day] == true
+        }
+        return out
+    }
+
+    /// The run and walk plans' days in the week holding `today` (`PlanEndurance.days`), weekday number to key run,
+    /// for the planner and the board's grey days.
+    static func enduranceDays(store: WhoopStore, today: String, weekStart: TrainingWeekStart) async -> [String: Bool] {
+        let first = PlannedWeek.weekStart(containing: today, weekStart: weekStart)
+        var days: [PlannedDay] = []
+        for source in [PlannedDay.Source.runPlan, .walkPlan] {
+            days += ((try? await store.plannedDays(from: first, to: PlannedWeek.addDays(first, 6), source: source)) ?? [])
+        }
+        return Dictionary(PlanEndurance.days(days).map { ("\($0.key.rawValue)", $0.value) },
+                          uniquingKeysWith: { $0 || $1 })
+    }
+
+    /// The wire form of a `PlanReason`, the same words the iPhone's chips switch on.
+    static func reasonKey(_ reason: PlanReason?) -> String? {
+        switch reason {
+        case .focus(let region)?: return "focus:\(region.rawValue)"
+        case .spares(let spot)?: return "spares:\(spot.rawValue)"
+        case .chosen?: return "chosen"
+        case nil: return nil
+        }
     }
 
     // MARK: - Reads
@@ -432,17 +755,88 @@ public enum CorePlans {
         if let weeks = (args["blockWeeks"] as? NSNumber)?.intValue, weeks > 0 {
             request.block = TrainingProgramBlock(weeks: weeks)
         }
+        // A place picked on the planner's card brings its own equipment, by the same rule the iPhone uses.
+        if args["usePlace"] as? Bool == true, let place = PlanIntent.Place(rawValue: args["place"] as? String ?? "") {
+            request.equipment = PlanIntake.equipment(for: place,
+                                                     profiles: EquipmentProfiles.decode(args["profiles"] as? String))
+        }
+        request.focus = (args["focus"] as? [String] ?? []).compactMap(TrainingBodyRegion.init(rawValue:))
+        request.spare = Set((args["spare"] as? [String] ?? []).compactMap(BodyCare.Part.init(rawValue:)))
+        request.limits = PlanSafety.limits(settingsJSON: args["safety"] as? String,
+                                           age: (args["age"] as? NSNumber)?.intValue)
+        request.endurance = endurance(args["endurance"])
+        if let days = args["weekdays"] as? [NSNumber] {
+            request.weekdays = days.compactMap { TrainingWeekday(rawValue: $0.intValue) }
+        }
+        request.pins = (args["pins"] as? [[String: Any]] ?? []).compactMap { pin in
+            guard let pattern = (pin["pattern"] as? String).flatMap(TrainingMovementPattern.init(rawValue:)),
+                  let exerciseId = pin["exerciseId"] as? String else { return nil }
+            return PlanPin(pattern: pattern, occurrence: (pin["occurrence"] as? NSNumber)?.intValue ?? 0,
+                           exerciseId: exerciseId)
+        }
+        // The coach's brief (K1 to K7): its answers over the cards, the critiques the wearer switched to the coach's
+        // recommendation. The safety limits above stay.
+        let brief = args["coachBrief"] as? Bool == true
+            ? PlanCoachBrief.decode(UserDefaults.standard.string(forKey: PlanCoachBrief.storageKey)) : nil
+        if let brief {
+            request = brief.request(over: request, library: exercises,
+                                    recommended: Set(args["recommended"] as? [String] ?? []))
+        }
         let now = Int(Date().timeIntervalSince1970)
-        let built = PlanBuilder.build(request, exercises: exercises, now: now)
+        // "Adjust" on a saved plan: the board edits that plan. One the builder made is built again from the answers;
+        // any other (a ready-made programme, a plan written by hand, an import) keeps its shape and only swaps.
+        var existing: (program: TrainingProgram, routines: [TrainingRoutine])?
+        if let raw = args["planId"] as? String, let id = UUID(uuidString: raw),
+           let program = (try? await store.trainingPrograms())?.first(where: { $0.id == id }) {
+            existing = (args["makeOwn"] as? Bool == true ? PlanBoardMemory.madeOwn(program) : program,
+                        (try? await store.trainingRoutines(programId: id)) ?? [])
+        }
+        let templateId = existing == nil ? (args["template"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            : existing?.program.origin.board?.templateId
+        let built: PlanDraft
+        if let existing, !PlanBoardMemory.rebuilds(existing.program) {
+            built = PlanBuilder.draft(template: existing, request: request, exercises: exercises)
+        } else if let id = templateId,
+           let template = TrainingProgramCatalog.templates(exercises: exercises).first(where: { $0.id == id }) {
+            built = PlanBuilder.draft(template: template.make(now, request.weightStepKg), request: request,
+                                      exercises: exercises)
+        } else {
+            built = PlanBuilder.draft(request, exercises: exercises, now: now)
+        }
+        if built.notes.contains(.stopped) {
+            var stopped = preview(built.program, routines: [], exercises: exercises,
+                                  askedMinutes: request.minutesPerSession, store: store, draft: built)
+            stopped.notes = built.notes.map(\.rawValue)
+            return stopped
+        }
         guard !built.routines.isEmpty else { return nil }
+        var savedId: String?
         if args["save"] as? Bool == true {
-            _ = await write(built.program, routines: built.routines, store: store,
-                            activate: args["activate"] as? Bool == true, day: today)
+            let coachMessage = (args["coachMessage"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                ?? brief?.message ?? existing?.program.origin.board?.coachMessage
+            let memory = PlanBoardMemory.of(request, draft: built, templateId: templateId, coachMessage: coachMessage)
+            if let existing {
+                let replaced = PlanBuilder.replacing(existing.program, routines: existing.routines, with: built,
+                                                     memory: memory, now: now)
+                if (try? await store.replaceTrainingPlan(replaced.program, routines: replaced.routines)) != nil {
+                    savedId = replaced.program.id.uuidString
+                    if args["activate"] as? Bool == true, !replaced.program.isActive {
+                        _ = await activate(store: store, id: replaced.program.id.uuidString, day: today)
+                    }
+                }
+            } else {
+                var program = built.program
+                program.origin.board = memory
+                savedId = await write(program, routines: built.routines, store: store,
+                                      activate: args["activate"] as? Bool == true, day: today)
+            }
         }
         var shown = preview(built.program, routines: built.routines, exercises: exercises,
-                            askedMinutes: request.minutesPerSession, store: store)
+                            askedMinutes: request.minutesPerSession, store: store, draft: built)
         let range = VolumeTargets.range(request.experience)
         shown.volumeRange = [range.lowerBound, range.upperBound]
+        shown.notes = built.notes.map(\.rawValue)
+        shown.savedId = savedId
         shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
         return shown
     }
@@ -459,14 +853,15 @@ public enum CorePlans {
 
     static func preview(_ program: TrainingProgram, routines: [TrainingRoutine],
                         exercises: [TrainingExercise], askedMinutes: Int,
-                        store: WhoopStore) -> Preview {
+                        store: WhoopStore, draft: PlanDraft? = nil) -> Preview {
         let byId = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let review = PlanReview.evaluate(program: program, routines: routines, exercises: byId,
                                          askedMinutesPerSession: askedMinutes)
         return Preview(
             title: program.title,
             routines: routines.map { routine in
-                PreviewRoutine(title: routine.title, minutes: SessionEstimate.minutes(routine),
+                PreviewRoutine(title: routine.title, shownTitle: PlanBoardText.session(routine.title),
+                               minutes: SessionEstimate.minutes(routine),
                                lines: routine.exercises.map { entry in
                                    let name = byId[entry.exerciseId]?.title ?? entry.exerciseId
                                    let work = entry.sets.filter { $0.phase == .work }
@@ -479,7 +874,28 @@ public enum CorePlans {
                                        return "\(name): \(work.count) × \(seconds)s"
                                    }
                                    return "\(name): \(work.count)"
-                               })
+                               },
+                               entries: routine.exercises.map { entry in
+                                   let work = entry.sets.filter { $0.phase == .work }
+                                   var sets = "\(work.count)"
+                                   if let low = work.first?.repsMin {
+                                       let high = work.first?.repsMax.map { $0 == low ? "\($0)" : "\(low)–\($0)" } ?? "\(low)+"
+                                       sets = "\(work.count) × \(high)"
+                                   } else if let seconds = work.first?.targetDurationS {
+                                       sets = "\(work.count) × \(seconds) s"
+                                   }
+                                   let slot = draft?.slots[entry.id]
+                                   return PreviewEntry(exerciseId: entry.exerciseId,
+                                                       name: byId[entry.exerciseId]?.title ?? entry.exerciseId,
+                                                       sets: sets, reason: reasonKey(draft?.reasons[entry.id]),
+                                                       pattern: slot?.pattern.rawValue, occurrence: slot?.occurrence,
+                                                       primary: byId[entry.exerciseId]?.primaryMuscleId.map { [$0] } ?? [],
+                                                       secondary: byId[entry.exerciseId]?.secondaryMuscleIds ?? [],
+                                                       targetKg: work.first?.targetWeightKg)
+                               },
+                               id: routine.id.uuidString,
+                               weekdays: TrainingWeekday.allCases.filter { program.schedule[$0]?.contains(routine.id) == true }
+                                   .map(\.rawValue))
             },
             review: encode(review))
     }
@@ -753,5 +1169,100 @@ extension CorePlans {
             failuresBeforeDeload: (args["failuresBeforeDeload"] as? NSNumber)?.intValue ?? current.failuresBeforeDeload,
             deloadFactor: current.deloadFactor, bodyweightMaxSets: current.bodyweightMaxSets,
             targetEffort: current.targetEffort)
+    }
+}
+
+/// `plans.boardTexts`: the guided way's and the board's words for Android, from the one catalogue the iPhone reads
+/// (`PlanBoardText`), so a translation is written once. A text with numbers carries 9001 and 9002 where Android
+/// puts its own (`%lld` never groups digits, so the markers survive every language).
+enum CorePlanBoardTexts {
+    static func all() -> [String: String] {
+        var t: [String: String] = [:]
+        for card in PlanIntake.Card.allCases {
+            t["card.\(card.rawValue).title"] = PlanBoardText.title(card)
+            t["card.\(card.rawValue).line"] = PlanBoardText.line(card)
+        }
+        for place in PlanIntent.Place.allCases {
+            t["place.\(place.rawValue)"] = PlanBoardText.placeTitle(place)
+            t["place.\(place.rawValue).caption"] = PlanBoardText.placeCaption(place)
+        }
+        for goal in PlanIntent.Goal.allCases { t["goal.\(goal.rawValue)"] = PlanIntentText.goal(goal) }
+        for cue in PlanIntent.Cue.allCases { t["cue.\(cue.rawValue)"] = PlanIntentText.cue(cue) }
+        for region in TrainingBodyRegion.allCases { t["region.\(region.rawValue)"] = PlanBoardText.region(region) }
+        for part in BodyCare.Part.allCases {
+            t["part.\(part.rawValue)"] = PlanBoardText.part(part)
+            t["reason.spares.\(part.rawValue)"] = PlanBoardText.reason(.spares(part))
+        }
+        for note in PlanNote.allCases {
+            t["note.\(note.rawValue)"] = PlanBoardText.note(note)
+        }
+        for region in TrainingBodyRegion.allCases { t["reason.focus.\(region.rawValue)"] = PlanBoardText.reason(.focus(region)) }
+        t["reason.chosen"] = PlanBoardText.reason(.chosen)
+        for goal in PlanIntake.EatingGoal.allCases { t["eating.\(goal.rawValue)"] = PlanBoardText.eating(goal) }
+        for e in TrainingExperience.allCases { t["experience.\(e.rawValue)"] = PlanBoardText.experience(e) }
+        for e in TrainingEmphasis.allCases { t["emphasis.\(e.rawValue)"] = PlanBoardText.emphasis(e) }
+        for lever in PlanIntake.Lever.allCases { t["lever.\(lever.rawValue).title"] = PlanBoardText.leverTitle(lever) }
+        // A plural in the catalogue: one ready line per choice, since a template number would pick the wrong form.
+        for n in 1...7 { t["days_a_week.\(n)"] = PlanBoardText.daysAWeek(n) }
+        t["minutes_each"] = PlanBoardText.minutesEach(9001)
+        t["minutes"] = PlanBoardText.minutes(9001)
+        t["plan_so_far"] = PlanBoardText.planSoFar(days: 9001, exercises: 9002)
+        t["step_of"] = PlanBoardText.stepOf(9001, 9002)
+        t["body_marked"] = PlanBoardText.bodyMarked(9001)
+        t["weeks"] = PlanBoardText.weeks(9001)
+        for (key, value) in [
+            ("grow_prompt", PlanBoardText.growPrompt), ("hurt_prompt", PlanBoardText.hurtPrompt),
+            ("hurt_note", PlanBoardText.hurtNote), ("front", PlanBoardText.front), ("back", PlanBoardText.back),
+            ("not_now", PlanBoardText.notNow), ("eating_note", PlanBoardText.eatingNote),
+            ("next", PlanBoardText.next), ("show_plan", PlanBoardText.showPlan), ("back_button", PlanBoardText.backButton),
+            ("board_title", PlanBoardText.boardTitle), ("save_and_start", PlanBoardText.saveAndStart),
+            ("save_only", PlanBoardText.saveOnly), ("save_note", PlanBoardText.saveNote), ("no_plan", PlanBoardText.noPlan),
+            ("my_equipment", PlanBoardText.myEquipment), ("body_lever", PlanBoardText.bodyLever),
+            ("no_end", PlanBoardText.noEnd), ("when_lever", PlanBoardText.whenLever), ("no_date", PlanBoardText.noDate),
+            ("swap_title", PlanBoardText.swapTitle), ("keep_note", PlanBoardText.keepNote),
+            ("other_exercises", PlanBoardText.otherExercises),
+            ("known_condition", TrainingFlagshipText.knownCondition),
+            ("known_condition_caption", TrainingFlagshipText.knownConditionCaption),
+            ("pulse_question", TrainingFlagshipText.pulseQuestionTitle), ("pulse_caption", TrainingFlagshipText.pulseCaption),
+            ("yes", TrainingFlagshipText.yes), ("no", TrainingFlagshipText.no), ("done", TrainingFlagshipText.markDone),
+            ("if_then_note", PlanIntentText.ifThenNote), ("not_yet", String(localized: "Not yet")),
+            ("lean_note", String(localized: "A lean adds to the plan rather than taking anything out.")),
+            ("run_for_weeks", String(localized: "Run for a set number of weeks")),
+            ("weeks_last_lighter", String(localized: "\(9001) weeks, the last one lighter")),
+            ("by_date", String(localized: "By a date")), ("date_matters", String(localized: "The date matters to me")),
+            ("urgency_note", String(localized: "A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.")),
+            ("build_title", String(localized: "Build a plan")),
+            // Rounds 2 and 3 (2026-12-08). "{0}" and "{1}" stand where Android puts the words in.
+            ("experience_title", PlanBoardText.experienceTitle), ("import_hint", PlanBoardText.importHint),
+            ("proven_system", PlanBoardText.provenSystem), ("proven_system_caption", PlanBoardText.provenSystemCaption),
+            ("templates_title", PlanBoardText.templatesTitle), ("templates_note", PlanBoardText.templatesNote),
+            ("needs", PlanBoardText.needs("{0}")), ("missing_at_place", PlanBoardText.missingAtPlace("{0}")),
+            ("own_plan_title", PlanBoardText.ownPlanTitle), ("own_plan_message", PlanBoardText.ownPlanMessage),
+            ("own_plan_confirm", PlanBoardText.ownPlanConfirm), ("drop_template", PlanBoardText.dropTemplate),
+            ("life_state_title", PlanBoardText.lifeStateTitle), ("life_state_caption", PlanBoardText.lifeStateCaption),
+            ("pregnant", TrainingFlagshipText.pregnant), ("after_birth", TrainingFlagshipText.afterBirth),
+            ("coach_heard", PlanBoardText.coachHeard("{0}")), ("coach_heard_caption", PlanBoardText.coachHeardCaption),
+            ("eating_suggestion", PlanBoardText.eatingSuggestion("{0}")),
+            ("rest_day", PlanBoardText.restDay), ("key_run", PlanBoardText.keyRun), ("run", PlanBoardText.run),
+            ("move_hint", PlanBoardText.moveHint), ("drop_here", PlanBoardText.dropHere),
+            ("last_time", PlanBoardText.lastTime("{0}")), ("target", PlanBoardText.target("{0}")),
+            ("rests_notice", PlanBoardText.restsNotice("{0}")), ("strength_plan", String(localized: "Strength plan")), ("adjust_title", PlanBoardText.adjustTitle),
+            ("save_changes", PlanBoardText.saveChanges), ("adjust_note", PlanBoardText.adjustNote), ("no_day", String(localized: "No day")),
+            ("tell_coach", PlanBoardText.tellCoach), ("tell_coach_caption", PlanBoardText.tellCoachCaption),
+            ("tell_coach_prompt", PlanBoardText.tellCoachPrompt), ("coach_data_line", PlanBoardText.coachDataLine),
+            ("coach_title", PlanBoardText.coachTitle), ("my_wish", PlanBoardText.myWish),
+            ("coach_recommendation", PlanBoardText.coachRecommendation), ("coach_filled", PlanBoardText.coachFilled),
+            ("lighter_title", PlanBoardText.lighterTitle), ("lighter_body", PlanBoardText.lighterBody("{0}")),
+            ("lighter_take", PlanBoardText.lighterTake), ("test_title", PlanBoardText.testTitle),
+            ("test_body", PlanBoardText.testBody), ("test_change", PlanBoardText.testChange("{0}", "{1}")),
+            ("test_take", PlanBoardText.testTake), ("test_keep", PlanBoardText.testKeep),
+            ("still_hurts_title", PlanBoardText.stillHurtsTitle("{0}")), ("still_hurts_body", PlanBoardText.stillHurtsBody),
+            ("still_hurts_yes", PlanBoardText.stillHurtsYes), ("still_hurts_no", PlanBoardText.stillHurtsNo),
+            ("adjust_plan", PlanBoardText.adjustPlan), ("not_today", PlanBoardText.notToday),
+            ("no_reason", PlanBoardText.noReason), ("if_then_title", PlanBoardText.leverTitle(.ifThen)),
+        ] { t[key] = value }
+        for reason in PlanSkipReason.allCases { t["skip.\(reason.rawValue)"] = PlanBoardText.skipReason(reason) }
+        for sign in TrainingSafety.WarningSign.allCases { t["sign.\(sign.rawValue)"] = TrainingFlagshipText.warningSign(sign) }
+        return t
     }
 }

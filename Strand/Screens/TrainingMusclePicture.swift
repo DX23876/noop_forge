@@ -100,6 +100,8 @@ struct TrainingMusclePicture: View {
 struct TrainingExercisePicture: View {
     let exercise: TrainingExercise
     var side: CGFloat = CoachPictureSize.small
+    /// The thin line round the plate; the plan builder's cards go without it.
+    var outlined = true
     @ObservedObject private var media = ExerciseMediaStore.shared
 
     var body: some View {
@@ -114,7 +116,7 @@ struct TrainingExercisePicture: View {
                     // A plate a step lighter than the row holds the figure; without it the body floats
                     // on the card and reads as a smudge.
                     .background(StrandPalette.surfaceRaised, in: shape)
-                    .overlay(shape.strokeBorder(StrandPalette.hairline, lineWidth: 0.5))
+                    .overlay(shape.strokeBorder(outlined ? StrandPalette.hairline : .clear, lineWidth: 0.5))
             }
         }
         .accessibilityHidden(true)
@@ -132,6 +134,10 @@ struct TrainingWeekStrip: View {
     /// The sessions in the order the week runs them, shown under the strip where there is room.
     var titles: [String] = []
     var height: CGFloat = TrainingWeekStrip.tall
+    /// The colour of a training day; the training accent unless a card has its own.
+    var tint: Color = TrainingMuscleMapAppearance.accent
+    /// Training days as solid pills with white letters, for the plan builder's bolder cards.
+    var filled = false
     /// Two heights, not five: a card's own strip, and a compact one inside a list row.
     static let tall: CGFloat = NoopMetrics.space10
     static let compact: CGFloat = NoopMetrics.space8
@@ -153,16 +159,15 @@ struct TrainingWeekStrip: View {
 
     private func pill(_ day: TrainingWeekday) -> some View {
         let trains = days.contains(day)
-        let tint = TrainingMuscleMapAppearance.accent
+        let shape = RoundedRectangle(cornerRadius: Self.pillRadius, style: .continuous)
         return Text(Self.letter(day))
             .font(StrandFont.caption.weight(trains ? .bold : .medium))
-            .foregroundStyle(trains ? tint : StrandPalette.textTertiary)
+            .foregroundStyle(trains ? (filled ? .white : tint) : StrandPalette.textTertiary)
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .background(trains ? tint.opacity(0.16) : StrandPalette.surfaceRaised,
-                        in: RoundedRectangle(cornerRadius: Self.pillRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Self.pillRadius, style: .continuous)
-                .strokeBorder(trains ? tint.opacity(0.55) : .clear, lineWidth: 1))
+            .background(trains ? (filled ? AnyShapeStyle(tint.gradient) : AnyShapeStyle(tint.opacity(0.16)))
+                               : AnyShapeStyle(StrandPalette.surfaceRaised), in: shape)
+            .overlay(shape.strokeBorder(trains && !filled ? tint.opacity(0.55) : .clear, lineWidth: 1))
     }
 
     private static let pillRadius = NoopMetrics.space3

@@ -160,14 +160,19 @@ public struct PlannedWeek: Equatable, Sendable {
             let restOverride = plan.overrides.last(where: { $0.day == key })?.isRest ?? false
             let routineIds = plan.effectiveRoutineIds(day: key, weekday: weekday)
             let open = Set(PlannedToday.openRoutineIds(routineIds, day: key, workouts: workouts))
+            let marks = Dictionary(entries.filter { $0.day == key && $0.source == .routine && $0.status == .skipped }
+                .map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
             let routines: [PlannedDay] = routineIds.compactMap { id in
                 guard let routine = byId[id] else { return nil }
                 let kind = routine.programId.flatMap { programKinds[$0] } ?? .strength
-                return PlannedDay(id: "routine:\(key):\(id.uuidString)", day: key, source: .routine,
+                let itemId = routineItemId(day: key, routineId: id)
+                let mark = open.contains(id) ? marks[itemId] : nil
+                return PlannedDay(id: itemId, day: key, source: .routine,
                                   intent: kind == .mobility ? .mobility : .moderate,
                                   family: Self.family(of: kind), title: routine.title, routineId: id,
-                                  status: open.contains(id) ? (key < today ? .skipped : .planned) : .done,
-                                  createdAt: routine.createdAt, updatedAt: routine.updatedAt)
+                                  status: open.contains(id) ? (key < today || mark != nil ? .skipped : .planned) : .done,
+                                  skipReason: mark?.skipReason,
+                                  createdAt: routine.createdAt, updatedAt: mark?.updatedAt ?? routine.updatedAt)
             }
             let dated = entries.filter { $0.day == key && $0.source != .routine && $0.status != .proposed
                 && $0.status != .declined }
@@ -183,6 +188,21 @@ public struct PlannedWeek: Equatable, Sendable {
             return Day(day: key, weekday: weekday, items: items, isRestOverride: restOverride)
         }
         return PlannedWeek(start: start, weekStart: weekStart, days: days)
+    }
+
+    /// The id a routine's entry on a day has, the one a stored skip mark carries.
+    public static func routineItemId(day: String, routineId: UUID) -> String {
+        "routine:\(day):\(routineId.uuidString)"
+    }
+
+    /// The stored mark that says a plan's session on a day will not happen or did not, with the wearer's reason
+    /// (L6: every plan, not only the coach's). Routine days are derived and never stored; only this mark is, under
+    /// the derived entry's id, and `resolve` lays it over the day. Deleting it by that id undoes it. A session done
+    /// after all reads as done whatever the mark says.
+    public static func skipMark(_ item: PlannedDay, reason: PlanSkipReason?, now: Int) -> PlannedDay {
+        PlannedDay(id: item.id, day: item.day, source: .routine, intent: item.intent, family: item.family,
+                   title: item.title, routineId: item.routineId, status: .skipped, skipReason: reason?.rawValue,
+                   createdAt: now, updatedAt: now)
     }
 
     /// The family a plan kind's routines belong to.

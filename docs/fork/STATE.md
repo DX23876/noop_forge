@@ -3,7 +3,7 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Release
 
@@ -48,6 +48,37 @@ Last updated: 2026-12-07
 - Not merged on purpose: `feature/training-load-instruments` (colours rejected). Worktrees `core-fix-a`, `-b`,
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
+
+## Strength planner (`feature/strength-planner`, local, not pushed)
+
+- "Build a plan" is a guided card flow (goal, week, place, body, health, eating) that grows a live week
+  board: levers rebuild the plan, a swap pins an exercise, sore spots get gentler exercises, wanted regions get
+  more work. Logic in `StrandTraining` (`PlanIntake`, `PlanDraft`, `PlanRequest.focus/spare`), Android through
+  `plans.intake`, `plans.build`, `plans.swapOptions`, `plans.weekShape`, `plans.boardTexts`.
+- 2026-12-08: photographed on iOS (demo seed) and Android (emulator, empty store, German) side by side; the
+  difference list (week strip, equal tiles, compact yes/no, weekday heads, muscle pictures, lever icons,
+  plural line, figure turns to the back) fixed in one pass. Screens in the untracked `artifacts/planner-shots/`.
+- 2026-12-08: `Tools/local-tests.sh` was red on six StrandTests that main had left behind (score rename,
+  SpO2 caption, inbox only waiting spans, Momentum symbol). 1e7962c52 catches them up and fixes two real
+  readouts: the readiness word said "Sleep" (own key `readiness.rest` now, Android string too) and training
+  advice shared the running symbol with training suggestions.
+- 2026-12-08: design round on both platforms. Every card, goal, place and eating goal has its own colour; a
+  glowing symbol beside "Step n of m", large rounded titles, tiles with a check, sliding tracks for days, minutes and
+  the figure's side, a round back button and a coloured Next capsule. The board opens with a plan card (goal,
+  what it leans towards or spares, the week's muscles front and back, the training days); day columns and reason
+  pills are coloured. Photographed on iOS (demo seed) and Android (emulator, German), `artifacts/planner-shots/*-v2-*`.
+- 2026-12-08: the gap list was settled in three rounds (decisions and build plan in the git-ignored
+  `backlog/plans/kraftplaner-*-2026-12-08.md`); the planner ships in 13.1 and merges into `feature/ui-night-polish`.
+  Core round done, 0b4f31595 to 88d40baa2: one exercise under two ids is one, the safety layer and `BodyCare` in the
+  builder, programmes on the board, A/B turns (`TrainingRotation`), "Adjust" saves over a plan (`PlanBoardMemory`,
+  `replaceTrainingPlan`), "Lighter week?" (`LighterWeekOffer`), test week (`TestWeekCheck`), strength days around
+  the run plan (`PlanRequest.endurance`, moved weekdays), skip reasons for every plan (`PlannedWeek.skipMark`), last
+  time on the board, week start order, and the coach tool `propose_strength_plan` (`PlanCoachBrief`). Every core
+  door for Android is in `CorePlans`. Package tests and Tools tests green. Next: iOS round (cards, board, plan page
+  cards, coach entry), then the Android round, photo round, `local-tests.sh`.
+- Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
+- Checked: every other `String(localized: "Rest")` names the sleep score, where "Sleep" is meant.
+- Analysis migration required: no.
 
 ## Checked and not checked
 

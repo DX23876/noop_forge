@@ -168,7 +168,8 @@ enum TrainingFlagshipText {
         case .knee: return String(localized: "Knee")
         case .hip: return String(localized: "Hip")
         case .ankle: return String(localized: "Ankle")
-        case .back: return String(localized: "Back")
+        // Its own key: plain "Back" is the navigation action ("Zurück").
+        case .back: return String(localized: "body.region.back", defaultValue: "Back")
         case .shoulder: return String(localized: "Shoulder")
         case .elbow: return String(localized: "Elbow")
         case .wrist: return String(localized: "Wrist")

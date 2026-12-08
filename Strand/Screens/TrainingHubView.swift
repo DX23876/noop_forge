@@ -659,8 +659,13 @@ struct TrainingHubView: View {
     private var coachContext: CoachCardContext? {
         guard !model.plan.routines.isEmpty else { return nil }
         let scheduled = TrainingWeekday.allCases.compactMap { weekday -> String? in
-            let names = (model.plan.schedule[weekday] ?? []).compactMap { id in
-                model.plan.routines.first { $0.id == id }?.title
+            // A session that takes turns (A/B, L7) names every routine of its turn, not just the first.
+            let names = (model.plan.schedule[weekday] ?? []).compactMap { id -> String? in
+                if let rotation = model.plan.rotations?.first(where: { $0.routineIds.contains(id) }) {
+                    let titles = rotation.routineIds.compactMap { r in model.plan.routines.first { $0.id == r }?.title }
+                    return titles.isEmpty ? nil : titles.joined(separator: " / ")
+                }
+                return model.plan.routines.first { $0.id == id }?.title
             }
             guard !names.isEmpty else { return nil }
             return "\(weekday.title): \(names.joined(separator: " + "))"
@@ -3268,7 +3273,7 @@ private extension View {
 /// One line of measured work, in the units the movement is logged in. The summary, the workout
 /// detail, the logger's "last time" line and the in-workout history read the same function, so the
 /// same set can never be written three different ways.
-private enum TrainingSetText {
+enum TrainingSetText {
     static func summary(_ set: TrainingPerformanceHistory.PerformedSet,
                         mode: TrainingMeasurementMode, unilateral: Bool,
                         unit: TrainingWeightUnit = TrainingPreferences.weightUnit) -> String {
@@ -4504,7 +4509,8 @@ private struct TrainingDayEditorView: View {
         let dayKey = TrainingHubModel.dayString(date)
         day = dayKey
         let existing = plan.overrides.last { $0.day == dayKey }
-        let weekly = plan.schedule[TrainingHubModel.weekday(date)] ?? []
+        // The day as it stands, a rotation's turn included (L7), not the weekday's first routine.
+        let weekly = plan.effectiveRoutineIds(day: dayKey, weekday: TrainingHubModel.weekday(date))
         _selected = State(initialValue: Set(existing?.routineIds ?? weekly))
         _isRest = State(initialValue: existing?.isRest ?? false)
     }

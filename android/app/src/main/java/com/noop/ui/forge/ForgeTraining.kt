@@ -171,6 +171,7 @@ private sealed interface TrainingPage {
     data object Plans : TrainingPage
     data class PlanDetail(val id: String) : TrainingPage
     data object PlanBuilder : TrainingPage
+    data class PlanAdjust(val id: String) : TrainingPage
     data object PlanTemplates : TrainingPage
     data class PlanEditor(val plan: com.noop.core.CorePlans.Plan?) : TrainingPage
     /** The new design's "This week's plan" (iOS `ForgeWeekPlanView`). */
@@ -312,7 +313,16 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             // Only what is still to do: a routine already run today no longer offers its Start.
             val todayIds = s.week.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
             val planned = s.routines.firstOrNull { it.id in todayIds }
-            if (planned != null) TrainingPlannedToday(planned, onStart = { start(listOf(planned.id)) }, onAsk = askCoach)
+            if (planned != null) TrainingPlannedToday(planned, onStart = { start(listOf(planned.id)) }, onAsk = askCoach,
+                                                      onSkip = { reason ->
+                                                          scope.launch {
+                                                              core(context) {
+                                                                  com.noop.core.CorePlans.skipDay(LocalDate.now().toString(), planned.id, reason,
+                                                                                    firstWeekday = if (NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday") 1 else 2)
+                                                              }
+                                                              revision++
+                                                          }
+                                                      })
             else if (askCoach != null) {
                 // With nothing planned, the coach offers to plan today, as iOS's prominent chip.
                 val prompt = stringResource(R.string.forge_tr_coach_plan_prompt)
@@ -546,10 +556,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     is TrainingPage.PlanDetail -> ForgePlanDetail(
                         open.id, onBack = { page = TrainingPage.Plans },
                         onEdit = { page = TrainingPage.PlanEditor(it) },
-                        onNewGoal = { page = TrainingPage.PlanBuilder })
+                        onNewGoal = { page = TrainingPage.PlanBuilder },
+                        onAdjust = { page = TrainingPage.PlanAdjust(it) })
                     TrainingPage.PlanBuilder -> ForgePlanBuilder(
                         onBack = { page = TrainingPage.Plans },
                         onSaved = { page = TrainingPage.PlanDetail(it) })
+                    is TrainingPage.PlanAdjust -> ForgePlanBuilder(
+                        onBack = { page = TrainingPage.PlanDetail(open.id) },
+                        onSaved = { page = TrainingPage.PlanDetail(it) }, adjusting = open.id)
                     TrainingPage.PlanTemplates -> ForgePlanTemplates(
                         onBack = { page = TrainingPage.Plans },
                         onSaved = { page = TrainingPage.PlanDetail(it) })

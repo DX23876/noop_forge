@@ -35,7 +35,40 @@ public enum BodyCare {
     public struct Mark: Codable, Equatable, Sendable {
         public let part: Part
         public let until: String?
-        public init(part: Part, until: String?) { self.part = part; self.until = until }
+        /// Ask "does it still hurt?" once the end day has passed (a mark the strength planner set). Nil for a mark
+        /// the wearer set with their own end date, which simply runs out.
+        public let ask: Bool?
+        public init(part: Part, until: String?, ask: Bool? = nil) {
+            self.part = part; self.until = until; self.ask = ask
+        }
+    }
+
+    /// How long a part marked on the strength planner's body card is spared before the app asks again.
+    public static let plannerDays = 14
+
+    /// The marks after the strength planner's body card: the parts it shows as spared are `parts`. A part already
+    /// spared keeps its own mark and end day; a newly marked part is spared for `plannerDays` and asked about after;
+    /// a part the card no longer shows is no longer spared.
+    public static func marking(_ parts: Set<Part>, in marks: [Mark], today: String) -> [Mark] {
+        let current = active(marks, today: today)
+        var result = marks.filter { mark in
+            !current.contains(mark) || parts.contains(mark.part)
+        }
+        for part in Part.allCases where parts.contains(part) && !current.contains(where: { $0.part == part }) {
+            result = setting(result, Mark(part: part, until: PlannedWeek.addDays(today, plannerDays - 1), ask: true))
+        }
+        return result
+    }
+
+    /// Parts whose planner mark ran out and that wait for "does it still hurt?" (the Updates inbox asks).
+    public static func toAsk(_ marks: [Mark], today: String) -> [Part] {
+        marks.filter { $0.ask == true && ($0.until.map { $0 < today } ?? false) }.map(\.part)
+    }
+
+    /// The answer to "does it still hurt?": yes spares it for another `plannerDays`, no ends the mark.
+    public static func answer(_ marks: [Mark], part: Part, stillHurts: Bool, today: String) -> [Mark] {
+        guard stillHurts else { return marks.filter { $0.part != part } }
+        return setting(marks, Mark(part: part, until: PlannedWeek.addDays(today, plannerDays - 1), ask: true))
     }
 
     /// The stored setting both platforms keep the marks under.

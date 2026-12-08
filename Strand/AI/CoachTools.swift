@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandTraining
 #if canImport(FoundationNetworking)
@@ -104,6 +105,8 @@ enum CoachTool: String, CaseIterable {
     case proposeHevyWorkout = "propose_hevy_workout"
     /// A change to the diet plan, waiting on the plan page until the wearer confirms it (owner, 2026-11-10).
     case proposeDietChange = "propose_diet_change"
+    /// The wearer's wishes for a strength plan in the planner's own answers, waiting in the planner (K1 to K7).
+    case proposeStrengthPlan = "propose_strength_plan"
     /// The food log with its notes, goals, nutrient gaps and badges (owner, 2026-11-21).
     case foodLog = "get_food_log"
 
@@ -266,6 +269,15 @@ enum CoachTool: String, CaseIterable {
                 + "the plan and keeps its safety lines (no crash diets, no deficit under 18, in pregnancy or when "
                 + "underweight), so never name calories as if you set them. Only propose what the user asked about "
                 + "or what their week shows, and give the reason in rationale."
+        case .proposeStrengthPlan:
+            return "Prepare a REVIEW-ONLY strength plan brief for the app's planner when the user tells you about "
+                + "themselves or asks you to build a strength plan. Fill only what the user said or their data "
+                + "shows: goal, days, minutes, place, experience, emphasis, focus regions, body parts to spare, "
+                + "exercises they want or do not want. The app builds the plan itself under its safety rules; you "
+                + "never list exercises or weights as a plan. Where you would advise against a wish, add a "
+                + "critique: the wish, your recommendation and why, in one short sentence each. The wish stays "
+                + "unless the user picks your recommendation. Health details go in health only as suggestions; "
+                + "the user confirms them. Say the plan is waiting in the planner, never that it was made."
         case .proposeGoalSetup:
             // OpenAI rejects the WHOLE request (HTTP 400 on every message) when any tool description exceeds
             // 1024 characters, so the per-template rules live in the `template` parameter's description.
@@ -774,6 +786,48 @@ enum CoachTool: String, CaseIterable {
                     "entries": ["type": "boolean",
                                 "description": "List the single entries too (only for spans of at most 14 logged days)."]
                 ]
+            ]
+        case .proposeStrengthPlan:
+            let critique: [String: Any] = [
+                "type": "object",
+                "properties": [
+                    "lever": ["type": "string", "enum": PlanCoachBrief.Lever.allCases.map(\.rawValue)],
+                    "wish": ["type": "string", "description": "The user's wish in a few words."],
+                    "recommendation": ["type": "string", "description": "What you recommend instead, a few words."],
+                    "why": ["type": "string", "description": "One short sentence."],
+                    "wish_value": ["type": "string", "description": "The wish as the lever's value: a number, an enum value, an exercise name, or comma-separated regions."],
+                    "recommended_value": ["type": "string", "description": "Your recommendation as the lever's value, same form; for exercise another exercise name or none."],
+                ],
+                "required": ["lever", "wish", "recommendation", "why"],
+            ]
+            return [
+                "type": "object",
+                "properties": [
+                    "goal": ["type": "string", "enum": PlanIntent.Goal.allCases.map(\.rawValue)],
+                    "days_per_week": ["type": "integer", "description": "1 to 6."],
+                    "minutes": ["type": "integer", "description": "Minutes a session, 15 to 120."],
+                    "place": ["type": "string", "enum": PlanIntent.Place.allCases.map(\.rawValue)],
+                    "experience": ["type": "string", "enum": TrainingExperience.allCases.map(\.rawValue)],
+                    "emphasis": ["type": "string", "enum": TrainingEmphasis.allCases.map(\.rawValue)],
+                    "focus": ["type": "array", "items": ["type": "string", "enum": TrainingBodyRegion.allCases.map(\.rawValue)]],
+                    "spare": ["type": "array", "items": ["type": "string", "enum": BodyCare.Part.allCases.map(\.rawValue)],
+                              "description": "Body parts that hurt, to be confirmed by the user."],
+                    "health": ["type": "object", "description": "Only what the user said; a suggestion they confirm.",
+                               "properties": [
+                                   "warning_signs": ["type": "array", "items": ["type": "string", "enum": TrainingSafety.WarningSign.allCases.map(\.rawValue)]],
+                                   "life_state": ["type": "string", "enum": TrainingSafety.LifeState.allCases.map(\.rawValue)],
+                                   "known_condition": ["type": "boolean"],
+                                   "pulse_medication": ["type": "boolean"],
+                               ]],
+                    "wishes": ["type": "array", "items": [
+                        "type": "object",
+                        "properties": ["exercise": ["type": "string", "description": "Exercise name as the user said it."],
+                                       "avoid": ["type": "boolean", "description": "true when the user does not want it."]],
+                        "required": ["exercise"]]],
+                    "critiques": ["type": "array", "items": critique],
+                    "rationale": ["type": "string", "description": "One or two sentences on the plan's idea."],
+                ],
+                "required": ["rationale"],
             ]
         case .proposeDietChange:
             return [
@@ -1424,6 +1478,8 @@ extension AICoachEngine {
             return await proposeGoalSetupTool(input: input)
         case .proposeDietChange:
             return proposeDietChangeTool(input: input)
+        case .proposeStrengthPlan:
+            return proposeStrengthPlanTool(input: input)
         case .foodLog:
             return await foodLogTool(from: input["from"] as? String, to: input["to"] as? String,
                                      entries: input["entries"] as? Bool ?? false)

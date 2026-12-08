@@ -34,6 +34,25 @@ public struct PlanRequest: Equatable, Sendable {
     public var block: TrainingProgramBlock?
     /// The goal, its urgency and the if-then plan, kept with the plan (Q46).
     public var intent: PlanIntent?
+    /// Regions the wearer wants stronger or bigger: each gets one more accessory in the sessions that train it.
+    public var focus: [TrainingBodyRegion] = []
+    /// Parts the wearer spares (`BodyCare`, the same marks every planner reads): their accessories are left out and
+    /// nearby main movements are made gentler.
+    public var spare: Set<BodyCare.Part> = []
+    /// What the safety layer holds back (Q67), mapped from `TrainingSafety.Constraints` by the caller.
+    public var limits = PlanLimits()
+    /// Exercises the wearer chose on the board, kept through every rebuild while they still fit.
+    public var pins: [PlanPin] = []
+    /// The running and walking plans' days this week, true for a key run (the long run or a harder one). Strength
+    /// days keep off them and a leg-heavy session keeps two days clear before a key run (`HybridWeek`, Q73). The
+    /// run plan is never changed.
+    public var endurance: [TrainingWeekday: Bool] = [:]
+    /// The weekday of each session, in session order, when the wearer moved sessions on the board. Nil lets the
+    /// builder place them.
+    public var weekdays: [TrainingWeekday]?
+    /// Exercises the wearer does not want (`ExerciseIdentity` keys), for example from a wish to the coach. The
+    /// builder takes the next exercise for the movement instead.
+    public var avoided: Set<String> = []
 
     public init(daysPerWeek: Int = 3, equipment: Set<String> = [],
                 experience: TrainingExperience = .beginner,
@@ -50,6 +69,45 @@ public struct PlanRequest: Equatable, Sendable {
         self.title = title
         self.block = block
     }
+}
+
+/// What the safety layer (Q67, `TrainingSafety` in StrandAnalytics, which this package does not import) holds back
+/// when a plan is built. The caller maps the constraints once (`PlanSafety` in StrandCore); the builder only reads
+/// these flags.
+public struct PlanLimits: Equatable, Sendable {
+    /// Warning signs are open: no plan is built, the doctor note shows instead.
+    public var stop: Bool
+    /// No weight increases while this lasts (pregnancy, postpartum). The plan is built as usual; the sessions hold
+    /// the weight at run time through `TrainingProgressionEngine.limited`, so the plan steps up again by itself once
+    /// the state ends.
+    public var holdWeights: Bool
+    /// No maximal-strength work (under 18, pregnancy, postpartum): no set below `minimumReps` repetitions.
+    public var noMaxStrength: Bool
+    /// Suggest a doctor's clearance before starting (a known condition, after the birth). A note, never a block.
+    public var clearance: Bool
+
+    /// The fewest repetitions a working set may ask for while maximal-strength work is held back.
+    public static let minimumReps = 6
+
+    public init(stop: Bool = false, holdWeights: Bool = false, noMaxStrength: Bool = false, clearance: Bool = false) {
+        self.stop = stop; self.holdWeights = holdWeights; self.noMaxStrength = noMaxStrength
+        self.clearance = clearance
+    }
+}
+
+/// A line the board shows above the plan because of what the plan was built under.
+public enum PlanNote: String, Codable, Equatable, CaseIterable, Sendable {
+    /// No plan: warning signs are open and want a doctor first.
+    case stopped
+    /// The weights hold while the safety layer says so.
+    case holdingWeights
+    /// No sets below six repetitions.
+    case noMaxStrength
+    /// A doctor's clearance is worth having before starting.
+    case clearance
+    /// A leg-heavy session still sits in the two days before a key run (the wearer put it there, or no day was
+    /// free); the board says so and leaves the run plan alone.
+    case legsBeforeKeyRun
 }
 
 /// Builds a whole plan from a handful of answers: its routines, their exercises, sets, repetitions,
@@ -74,6 +132,8 @@ public enum PlanBuilder {
     struct Slot {
         let pattern: TrainingMovementPattern
         let isCompound: Bool
+        /// The region this slot was added for, when it is a focus accessory.
+        var focus: TrainingBodyRegion? = nil
 
         static func main(_ p: TrainingMovementPattern) -> Slot { Slot(pattern: p, isCompound: true) }
         static func extra(_ p: TrainingMovementPattern) -> Slot { Slot(pattern: p, isCompound: false) }
@@ -179,6 +239,13 @@ public enum PlanBuilder {
     /// lean higher. Beginners get fewer sets, since the first weeks add strength without needing
     /// volume and a shorter session is one that actually happens.
     static func prescription(_ slot: Slot, request: PlanRequest) -> (sets: Int, low: Int, high: Int) {
+        let shape = usualPrescription(slot, request: request)
+        guard request.limits.noMaxStrength, shape.low < PlanLimits.minimumReps else { return shape }
+        let low = PlanLimits.minimumReps
+        return (shape.sets, low, max(shape.high, low + 2))
+    }
+
+    private static func usualPrescription(_ slot: Slot, request: PlanRequest) -> (sets: Int, low: Int, high: Int) {
         switch (slot.isCompound, request.experience, request.emphasis) {
         case (true, .beginner, .strength):      return (3, 4, 6)
         case (true, .beginner, _):              return (3, 6, 8)
@@ -216,21 +283,29 @@ public enum PlanBuilder {
 
     /// The exercises that can fill a pattern, best first, out of the wearer's own library.
     ///
-    /// Only the equipment they have, and never an exercise this plan already uses, so a session does
-    /// not prescribe the same movement twice under two names. Reviewed anatomy comes first because a
+    /// Only the equipment they have, and never an exercise this plan already uses: `used` holds
+    /// `ExerciseIdentity` keys, so a session does not prescribe the same exercise twice under two
+    /// catalogue ids. Reviewed anatomy comes first because a
     /// guessed pattern is a guessed session, and the order is fully determined so that building the
     /// same plan twice gives the same plan.
     static func candidates(for pattern: TrainingMovementPattern, slot: Slot,
                            from library: [(TrainingExercise, ExerciseAnatomy)],
-                           equipment: Set<String>, used: Set<String>) -> [TrainingExercise] {
+                           equipment: Set<String>, used: Set<String>,
+                           gentle: Bool = false) -> [TrainingExercise] {
         library
             .filter { $0.1.movementPattern == pattern }
-            .filter { !used.contains($0.0.id) }
+            .filter { !used.contains(ExerciseIdentity.key($0.0, anatomy: $0.1)) }
             .filter { equipment.isEmpty || TrainingEquipmentCatalog.matches($0.0.equipmentIds, available: equipment) }
+            .filter { !gentle || gentleRank($0.0) != nil }
             .sorted { left, right in
-                let (a, b) = (rank(left, slot: slot), rank(right, slot: slot))
+                let (a, b) = gentle
+                    ? ((gentleRank(left.0) ?? 9) * 1000 + rank(left, slot: slot),
+                       (gentleRank(right.0) ?? 9) * 1000 + rank(right, slot: slot))
+                    : (rank(left, slot: slot), rank(right, slot: slot))
                 if a != b { return a < b }
-                return left.0.title.localizedCaseInsensitiveCompare(right.0.title) == .orderedAscending
+                let byTitle = left.0.title.localizedCaseInsensitiveCompare(right.0.title)
+                if byTitle != .orderedSame { return byTitle == .orderedAscending }
+                return ExerciseIdentity.preferred(left.0, over: right.0)
             }
             .map(\.0)
     }
@@ -258,12 +333,27 @@ public enum PlanBuilder {
     /// equipment given, which a caller should say out loud rather than saving an empty plan.
     public static func build(_ request: PlanRequest, exercises: [TrainingExercise],
                              now: Int) -> (program: TrainingProgram, routines: [TrainingRoutine]) {
+        let built = draft(request, exercises: exercises, now: now)
+        return (built.program, built.routines)
+    }
+
+    /// The plan with the reason each exercise is there and the slot it fills, which the board needs for its chips
+    /// and to keep a swap through the next rebuild. The same plan `build` returns.
+    public static func draft(_ request: PlanRequest, exercises: [TrainingExercise], now: Int) -> PlanDraft {
+        var notes = notes(request.limits)
+        if request.limits.stop {
+            let program = TrainingProgram(title: request.title ?? defaultTitle(request), kind: .strength,
+                                          isActive: false, origin: .builder, createdAt: now, updatedAt: now)
+            return PlanDraft(program: program, routines: [], reasons: [:], slots: [:], notes: notes)
+        }
         let library: [(TrainingExercise, ExerciseAnatomy)] = exercises.compactMap { exercise in
             guard let anatomy = TrainingMuscleProjection.anatomy(for: exercise) else { return nil }
             return (exercise, anatomy)
         }
         let templates = split(days: request.daysPerWeek, emphasis: request.emphasis)
-        let days = weekShape(daysPerWeek: request.daysPerWeek, emphasis: request.emphasis).map(\.weekday)
+        let days = placement(templates, endurance: request.endurance, chosen: request.weekdays)
+        if legsBeforeKeyRun(templates, days: days, endurance: request.endurance) { notes.append(.legsBeforeKeyRun) }
+        let avoided = request.spare.reduce(into: Set<TrainingMovementPattern>()) { $0.formUnion($1.avoided) }
 
         var program = TrainingProgram(
             title: request.title ?? defaultTitle(request),
@@ -272,24 +362,57 @@ public enum PlanBuilder {
             block: request.block, isActive: false, origin: .builder,
             createdAt: now, updatedAt: now)
         var routines: [TrainingRoutine] = []
-        var used = Set<String>()
+        var used = request.avoided
         var schedule: [TrainingWeekday: [UUID]] = [:]
+        var reasons: [UUID: PlanReason] = [:]
+        var slotsById: [UUID: PlanPinSlot] = [:]
+        var seen: [TrainingMovementPattern: Int] = [:]
 
         for (index, template) in templates.enumerated() {
             var entries: [RoutineExercise] = []
+            // The exercises already in this session, by `ExerciseIdentity`: one exercise under two catalogue ids
+            // is still one exercise, and a session holds it once.
+            var sessionKeys = request.avoided
             // How many of the entries are main lifts. They are added first, so they are the first
             // `mains` of the list, and `trim` must never cut into them.
             var mains = 0
-            for slot in template.slots {
+            for slot in shaped(template.slots, request: request, avoided: avoided) {
+                let occurrence = seen[slot.pattern, default: 0]
+                seen[slot.pattern] = occurrence + 1
+                let spot = request.spare.sorted { $0.rawValue < $1.rawValue }
+                    .first { $0.gentle.contains(slot.pattern) || $0.avoided.contains(slot.pattern) }
+                let pinned = request.pins.first { $0.pattern == slot.pattern && $0.occurrence == occurrence }
+                    .flatMap { pin in library.first { $0.0.id == pin.exerciseId }?.0 }
+                    .flatMap { exercise -> TrainingExercise? in
+                        guard request.equipment.isEmpty
+                                || TrainingEquipmentCatalog.matches(exercise.equipmentIds, available: request.equipment)
+                        else { return nil }
+                        return exercise
+                    }
                 // A pattern nothing can fill is skipped rather than substituted: a session with one
                 // movement missing is honest, a session with a movement that does not belong is not.
-                guard let exercise = candidates(for: slot.pattern, slot: slot, from: library,
-                                                equipment: request.equipment, used: used).first
+                guard let exercise = pinned
                       ?? candidates(for: slot.pattern, slot: slot, from: library,
-                                    equipment: request.equipment, used: []).first
+                                    equipment: request.equipment, used: used, gentle: spot != nil).first
+                      // Repeating another day's exercise is fine; repeating one in the same session is not.
+                      ?? candidates(for: slot.pattern, slot: slot, from: library,
+                                    equipment: request.equipment, used: sessionKeys,
+                                    gentle: spot != nil).first
+                      // A main lift with no gentler implement at hand keeps its usual one: dropping it would
+                      // be a different plan. Its chip then says nothing, since nothing about it is gentler.
+                      ?? (slot.isCompound && spot != nil
+                          ? candidates(for: slot.pattern, slot: slot, from: library,
+                                       equipment: request.equipment, used: used).first : nil)
                 else { continue }
-                used.insert(exercise.id)
-                entries.append(entry(exercise, slot: slot, request: request))
+                let identity = ExerciseIdentity.key(exercise)
+                used.insert(identity)
+                sessionKeys.insert(identity)
+                let made = entry(exercise, slot: slot, request: request)
+                entries.append(made)
+                slotsById[made.id] = PlanPinSlot(pattern: slot.pattern, occurrence: occurrence)
+                if pinned != nil { reasons[made.id] = .chosen }
+                else if let region = slot.focus { reasons[made.id] = .focus(region) }
+                else if let spot, gentleRank(exercise) != nil { reasons[made.id] = .spares(spot) }
                 if slot.isCompound { mains += 1 }
             }
             guard !entries.isEmpty else { continue }
@@ -302,7 +425,37 @@ public enum PlanBuilder {
             if index < days.count { schedule[days[index], default: []].append(routine.id) }
         }
         program.schedule = schedule
-        return (program, routines)
+        let kept = Set(routines.flatMap { $0.exercises.map(\.id) })
+        return PlanDraft(program: program, routines: routines,
+                         reasons: reasons.filter { kept.contains($0.key) },
+                         slots: slotsById.filter { kept.contains($0.key) }, notes: notes)
+    }
+
+    /// The board's lines for what the plan was built under, most important first.
+    static func notes(_ limits: PlanLimits) -> [PlanNote] {
+        if limits.stop { return [.stopped] }
+        var notes: [PlanNote] = []
+        if limits.clearance { notes.append(.clearance) }
+        if limits.holdWeights { notes.append(.holdingWeights) }
+        if limits.noMaxStrength { notes.append(.noMaxStrength) }
+        return notes
+    }
+
+    /// A session's slots in the order the builder fills them: main lifts, then the focus accessories, then the
+    /// rest. Trimming to the time drops from the end, so what the wearer asked for outlasts the ordinary extras.
+    /// Accessories that load a sore spot are left out; main lifts never are.
+    static func shaped(_ slots: [Slot], request: PlanRequest, avoided: Set<TrainingMovementPattern>) -> [Slot] {
+        let mains = slots.filter(\.isCompound)
+        let extras = slots.filter { !$0.isCompound && !avoided.contains($0.pattern) }
+        var focus: [Slot] = []
+        for region in request.focus {
+            guard trainsHalf(of: region, in: slots), let pattern = focusPattern(region),
+                  !avoided.contains(pattern) else { continue }
+            var slot = Slot.extra(pattern)
+            slot.focus = region
+            focus.append(slot)
+        }
+        return mains + focus + extras
     }
 
     private static func entry(_ exercise: TrainingExercise, slot: Slot,
@@ -358,6 +511,66 @@ public enum PlanBuilder {
     public static func weekShape(daysPerWeek: Int, emphasis: TrainingEmphasis) -> [PlannedDay] {
         zip(weekdays(for: daysPerWeek), split(days: daysPerWeek, emphasis: emphasis))
             .map { PlannedDay(weekday: $0, title: $1.title) }
+    }
+
+    /// The shape of the week with the wearer's runs and moved sessions taken into account, as `draft` places it.
+    public static func weekShape(_ request: PlanRequest) -> [PlannedDay] {
+        let templates = split(days: request.daysPerWeek, emphasis: request.emphasis)
+        return zip(placement(templates, endurance: request.endurance, chosen: request.weekdays), templates)
+            .map { PlannedDay(weekday: $0, title: $1.title) }
+    }
+
+    /// The weekday of each session. Days the wearer chose stand as given. Without runs the usual spread. With runs,
+    /// the set of days and the order of sessions on them that keep off the runs, keep a leg-heavy session out of the
+    /// two days before a key run, put one the day after a key run where that is free, and leave rest between
+    /// sessions, nearest the usual spread when several are as good.
+    static func placement(_ templates: [DayTemplate], endurance: [TrainingWeekday: Bool],
+                          chosen: [TrainingWeekday]?) -> [TrainingWeekday] {
+        let count = templates.count
+        if let chosen, chosen.count == count, Set(chosen).count == count { return chosen }
+        let usual = weekdays(for: count)
+        guard !endurance.isEmpty, count > 0, count < 7 else { return usual }
+        let keyRuns = endurance.filter(\.value).map(\.key)
+        let heavy = templates.map(leansOnLegs)
+        var best = usual
+        var bestScore = Double.infinity
+        for combo in combinations(TrainingWeekday.allCases, count) {
+            for shift in 0..<count {
+                let days = (0..<count).map { combo[($0 + shift) % count] }
+                var score = 0.0
+                for day in combo {
+                    if let key = endurance[day] { score += key ? 20 : 10 }
+                    if combo.contains(TrainingWeekday(rawValue: day.rawValue % 7 + 1)!) { score += 1 }
+                }
+                for (index, day) in days.enumerated() where heavy[index] {
+                    if HybridWeek.tooClose(day, keyRuns: keyRuns) != nil { score += 15 }
+                    if keyRuns.contains(where: { HybridWeek.daysForward($0, day) == 1 }) { score -= 1 }
+                }
+                score += 0.01 * Double(days.enumerated().filter { $0.element != usual[$0.offset] }.count)
+                if score < bestScore { bestScore = score; best = days }
+            }
+        }
+        return best
+    }
+
+    /// Whether a leg-heavy session still sits in the two days before a key run.
+    static func legsBeforeKeyRun(_ templates: [DayTemplate], days: [TrainingWeekday],
+                                 endurance: [TrainingWeekday: Bool]) -> Bool {
+        let keyRuns = endurance.filter(\.value).map(\.key)
+        return zip(templates, days).contains { leansOnLegs($0) && HybridWeek.tooClose($1, keyRuns: keyRuns) != nil }
+    }
+
+    /// A session template that leans on the legs: more than half its slots are leg movements.
+    static func leansOnLegs(_ template: DayTemplate) -> Bool {
+        let legs: Set<TrainingMovementPattern> = [.squat, .hinge, .lunge, .kneeFlexion, .kneeExtension, .calfRaise]
+        return template.slots.filter { legs.contains($0.pattern) }.count * 2 > template.slots.count
+    }
+
+    static func combinations<T>(_ items: [T], _ k: Int) -> [[T]] {
+        guard k > 0 else { return [[]] }
+        guard items.count >= k else { return [] }
+        let head = items[0], tail = Array(items.dropFirst())
+        return combinations(tail, k - 1).map { [head] + $0 } + combinations(tail, k)
     }
 
     /// Training days spread through the week with rest between them where the number allows it.

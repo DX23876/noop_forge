@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.setValue
@@ -115,8 +116,14 @@ internal fun TrainingSectionHead(title: String, link: String?, onLink: () -> Uni
 
 /** Today's routine from the plan with its Start, as iOS's `todayPlan`; nothing when no routine is planned today. */
 @Composable
-internal fun TrainingPlannedToday(routine: CoreTraining.Routine, onStart: () -> Unit, onAsk: ((String) -> Unit)? = null) {
+internal fun TrainingPlannedToday(routine: CoreTraining.Routine, onStart: () -> Unit, onAsk: ((String) -> Unit)? = null,
+                                  onSkip: ((String?) -> Unit)? = null) {
     val colors = Forge.colors
+    // "Not today", with a reason or none (L6): the words are the board's, from the core.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var texts by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Map<String, String>>(emptyMap()) }
+    var skipMenu by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (onSkip != null) androidx.compose.runtime.LaunchedEffect(Unit) { texts = core(context) { com.noop.core.CorePlans.boardTexts() } }
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = colors.effort, modifier = Modifier.size(16.dp))
@@ -136,6 +143,26 @@ internal fun TrainingPlannedToday(routine: CoreTraining.Routine, onStart: () -> 
                      maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseIds.size, routine.exerciseIds.size),
                      style = Forge.type.caption, color = colors.textSecondary)
+            }
+            if (onSkip != null) {
+                Box {
+                    Box(Modifier.size(40.dp).clickable(role = Role.Button) { skipMenu = true }
+                            .semantics { contentDescription = texts["not_today"] ?: "" },
+                        contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.MoreHoriz, contentDescription = null, tint = colors.textSecondary)
+                    }
+                    androidx.compose.material3.DropdownMenu(skipMenu, { skipMenu = false }) {
+                        Text(texts["not_today"] ?: "", style = Forge.type.caption, color = colors.textSecondary,
+                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                        listOf("noTime", "tired", "pain", "notFeelingIt", "ill", "travel").forEach { reason ->
+                            androidx.compose.material3.DropdownMenuItem(text = { Text(texts["skip.$reason"] ?: reason) },
+                                                                         onClick = { skipMenu = false; onSkip(reason) })
+                        }
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(texts["no_reason"] ?: "") },
+                                                                     onClick = { skipMenu = false; onSkip(null) })
+                    }
+                }
+                Spacer(Modifier.width(ForgeMetrics.space2))
             }
             Row(Modifier.heightIn(min = 40.dp).background(colors.effort, CircleShape)
                     .clickable(role = Role.Button, onClick = onStart).padding(horizontal = 16.dp),

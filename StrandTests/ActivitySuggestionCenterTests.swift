@@ -65,7 +65,9 @@ final class ActivitySuggestionCenterTests: XCTestCase {
             let walkRows = try await store.workouts(deviceId: deviceId, from: start + 7_000, to: start + 9_000, limit: 10)
             XCTAssertTrue(walkRows.isEmpty, "Not training never writes a workout")
 
-            let confirmed = try XCTUnwrap(center.inbox.first { $0.track == .heartRate })
+            // The inbox keeps only spans that still wait (2026-12-07); an answered one is reached through `all`.
+            XCTAssertFalse(center.inbox.contains { $0.track == .heartRate })
+            let confirmed = try XCTUnwrap(center.all.first { $0.track == .heartRate })
             await center.undo(confirmed)
             answers = try await store.activitySuggestionAnswers(from: start - 1, to: start + 86_400)
             XCTAssertEqual(answers.map(\.answer), [.everyday])
