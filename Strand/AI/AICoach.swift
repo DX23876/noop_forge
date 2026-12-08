@@ -3878,8 +3878,7 @@ final class AICoachEngine: ObservableObject {
         }
         // "What do you know about me?" gets the same inventory the tool returns, under the same grant. A
         // long-history question is answered by the aggregate router instead and never reaches this.
-        if toolConsent.allows(.dataOverview), CoachLocalQueryRouter.explicitHistoryDays(for: question) == nil,
-           CoachLocalQueryRouter.requestsDataCatalog(for: question) {
+        if toolConsent.allows(.dataOverview), CoachLocalQueryRouter.injectsDataOverview(for: question) {
             blocks.append(await dataOverviewTool())
             categories.append(.dataOverview)
         }

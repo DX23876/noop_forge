@@ -83,4 +83,16 @@ final class CoachGrantsAndHostTests: XCTestCase {
         XCTAssertTrue(logsOnly.permits(JournalAdoption.moodSource))
         XCTAssertFalse(logsOnly.permits(WhoopStore.foodLogSourceId))
     }
+
+    // MARK: - The non-tool context's inventory
+
+    func testOnlyAQuestionAboutTheCoachsKnowledgeOpensTheInventory() {
+        for question in ["Which metrics should I watch?", "What data matters most for recovery?",
+                         "Welche Werte sind wichtig?", "What do you know about melatonin?"] {
+            XCTAssertFalse(CoachLocalQueryRouter.injectsDataOverview(for: question), question)
+        }
+        for question in ["What do you know about me?", "Welche Daten hast du?", "Was weißt du über mich?"] {
+            XCTAssertTrue(CoachLocalQueryRouter.injectsDataOverview(for: question), question)
+        }
+    }
 }
