@@ -550,28 +550,15 @@ private fun DashboardCardRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // A 30dp mini GlowRing filled to this card's fraction, tinted its domain colour — the
-        // "small ring per icon" iOS shows. Static (GlowRing starts empty, springs to target once).
-        // Ring or vessel per the Today gauge preference. Static either way: the many small gauges
-        // cost nothing per frame, which is what the vessel's animated=false bought here too.
-        val cardGaugeCtx = LocalContext.current
-        if (remember { NoopPrefs.todayRingGauges(cardGaugeCtx) }) {
-            GlowRing(
-                fraction = (fraction ?: 0.0).coerceIn(0.0, 1.0).toFloat(),
-                value = 0.0,
-                color = tint,
-                diameter = 30.dp,
-                lineWidth = 3.dp,
-                showsLabel = false,
-            )
-        } else {
-            LiquidVessel(
-                value = fraction,
-                tint = tint,
-                animated = false,
-                modifier = Modifier.size(30.dp),
-            )
-        }
+        // A ring per card, as iOS draws it. The liquid vessels and their switch left with the old settings (2026-12-08).
+        GlowRing(
+            fraction = (fraction ?: 0.0).coerceIn(0.0, 1.0).toFloat(),
+            value = 0.0,
+            color = tint,
+            diameter = 30.dp,
+            lineWidth = 3.dp,
+            showsLabel = false,
+        )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(1.dp),
@@ -636,25 +623,15 @@ private fun HeroVitalRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Metrics.space12),
     ) {
-        // Ring or vessel per the Today gauge preference; both are static here.
-        val gaugeCtx = LocalContext.current
-        if (remember { NoopPrefs.todayRingGauges(gaugeCtx) }) {
-            GlowRing(
-                fraction = (fraction ?: 0.0).coerceIn(0.0, 1.0).toFloat(),
-                value = 0.0,
-                color = tint,
-                diameter = 26.dp,
-                lineWidth = 2.6.dp,
-                showsLabel = false,
-            )
-        } else {
-            LiquidVessel(
-                value = fraction,
-                tint = tint,
-                animated = false,
-                modifier = Modifier.size(26.dp),
-            )
-        }
+        // A ring per card, as iOS draws it. The liquid vessels and their switch left with the old settings (2026-12-08).
+        GlowRing(
+            fraction = (fraction ?: 0.0).coerceIn(0.0, 1.0).toFloat(),
+            value = 0.0,
+            color = tint,
+            diameter = 26.dp,
+            lineWidth = 2.6.dp,
+            showsLabel = false,
+        )
         Text(label, style = NoopType.subhead, color = Palette.textSecondary, modifier = Modifier.weight(1f))
         Text(
             displayValue,

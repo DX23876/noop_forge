@@ -381,28 +381,12 @@ object NoopPrefs {
      *  derived-biosignal rule (CLAUDE.md). Mirrors iOS `PuffinExperiment.stressPersonalBaselineKey`. */
     const val KEY_STRESS_PERSONAL_BASELINE = "noop.stressPersonalBaseline"
 
-    /** Opt-in "Banister Effort" (#1545): score Effort with Banister's EXPONENTIAL TRIMP instead of the
-     *  default Edwards 5-zone summation.
-     *
-     *  Edwards is time-in-zone and pays NOTHING below 50% HRR. A reporter's weightlifting session scored
-     *  1.7 while a walk scored higher — working that back gives a TRIMP of about 1, i.e. the model saw
-     *  essentially no time above the floor for the whole session. An hour held at 45% HRR scores 0.00
-     *  under Edwards and about 43 under Banister: the difference between under-rating intermittent work
-     *  and not seeing it at all.
-     *
-     *  Default OFF and it must stay a choice, not become the default — it re-scores every day in the
-     *  window against a different recipe, so flipping it silently would move a headline metric's whole
-     *  history. Each method maps a theoretical maximum day to exactly 100 via its own log denominator
-     *  ([StrainScorer.logMapDenominator]), so the two share an axis. Mirrors iOS
-     *  `PuffinExperiment.banisterEffortKey`. */
-    const val KEY_BANISTER_EFFORT = "noop.banisterEffort"
 
-    fun banisterEffort(context: Context): Boolean = of(context).getBoolean(KEY_BANISTER_EFFORT, false)
-
-    /** The TRIMP recipe every Effort computation on this device should use. */
-    fun effortMethod(context: Context): com.noop.analytics.StrainScorer.Method =
-        if (banisterEffort(context)) com.noop.analytics.StrainScorer.Method.BANISTER
-        else com.noop.analytics.StrainScorer.Method.EDWARDS
+    /** The TRIMP recipe every Kotlin Effort computation on this device uses. Banister's exponential
+     *  recipe left Apple and the core with AI-32 (2026-10-28); its Android switch went with the old
+     *  settings on 2026-12-08, so a stored `true` no longer counts. */
+    fun effortMethod(@Suppress("UNUSED_PARAMETER") context: Context): com.noop.analytics.StrainScorer.Method =
+        com.noop.analytics.StrainScorer.Method.EDWARDS
 
     /** The calendar day (yyyy-MM-dd) on which the morning-journal nudge was last shown, keeps the
      *  Sleep screen's "Good morning" sheet to at most once per day. */
@@ -739,9 +723,6 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_STRESS_PERSONAL_BASELINE, enabled).apply()
     }
 
-    fun setBanisterEffort(context: Context, enabled: Boolean) {
-        of(context).edit().putBoolean(KEY_BANISTER_EFFORT, enabled).apply()
-    }
 
     /** Whether the strap log is mirrored to logcat. Default false (normal users don't log to adb). */
     fun debugLogging(context: Context): Boolean =
@@ -1263,26 +1244,7 @@ object NoopPrefs {
         of(context).edit().putBoolean(KEY_QUIET_MOTION, enabled).apply()
     }
 
-    /** Which gauge Today draws: the GlowRing arc (default) or the liquid vessel it replaced (#2311).
-     *
-     *  Android-only, and deliberately NOT Apple's `noop.liquidTodayEnabled`. That key switches between two
-     *  whole Today SCREENS on iOS and macOS, `LiquidTodayView` (the default there) and the classic
-     *  `TodayView`. Android has a single Today screen, so this chooses a gauge inside it and nothing else.
-     *
-     *  Sharing the key would also INVERT it: `true` means liquid on Apple and rings (not liquid) here, so
-     *  one stored value would drive two opposite looks. Two unrelated meanings on one setting, and a future
-     *  divergence on either platform silently wrong.
-     *
-     *  Defaults to the rings, which is what #2311 shipped; the vessels stay available for anyone who
-     *  preferred them. */
-    const val KEY_TODAY_RING_GAUGES = "noop.todayRingGauges"
 
-    fun todayRingGauges(context: Context): Boolean =
-        of(context).getBoolean(KEY_TODAY_RING_GAUGES, true)
-
-    fun setTodayRingGauges(context: Context, enabled: Boolean) {
-        of(context).edit().putBoolean(KEY_TODAY_RING_GAUGES, enabled).apply()
-    }
 
     /**
      * When the live /models catalogue was last pulled for a provider, epoch millis, keyed per

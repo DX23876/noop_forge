@@ -2511,8 +2511,6 @@
     <string name="workout_action_paused">Paused</string>
     <string name="workout_delete_title">Delete this workout?</string>
     <string name="workout_delete_message">This stops recording and permanently discards the workout.</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">Strain: exponential intensity scale</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Scores Strain on an exponential intensity curve (Banister TRIMP) instead of the default heart-rate zones (Edwards). The default earns nothing below half of your heart-rate reserve, so an hour of lifting — where hard sets average out against the rests — can score close to zero. The exponential curve has no floor and weights short, hard efforts far more heavily. Re-scores your history, and both scales reach the same maximum. Off by default.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">An Effort scale you choose, a ring that gets to sleep, and far fewer wasted re-scores</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">This vital needs at least two historical readings before NOOP can chart it.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">The blood oxygen estimate is turned off</string>
@@ -2710,8 +2708,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">Connected, waiting for live heart rate.</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">Live heart rate is flowing from the ring.</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">Reconnect drops the current link, if any, and connects to the ring again. To pair or switch bands, open Devices.</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">Ring gauges on Today</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">Off returns the liquid vessels.</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">Low confidence</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">This night scored high efficiency but very little deep or REM, more likely a staging estimate miss than a real restorative shortfall. The totals are kept as-is; read the split with care.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Over-reports R-R, so no value is shown</string>
@@ -2732,9 +2728,6 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">Gauge numbers</string>
-    <string name="l10n_settings_screen_bold_19e07430">Bold</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">Softer</string>
     <string name="oura_notify_mask_full_title">Oura notification mask ff (experimental)</string>
     <string name="oura_notify_mask_full_desc">Sends the official app’s SetNotification mask (1c 01 ff) instead of NOOP’s 3f at the next connect. The ring packs ~10 packets per notification for the official app and one for NOOP (9× slower drains); this is the first candidate switch. Off by default; the next connect after turning it off is back on 3f. Watch the strap log for “-> notify_all(ff)” and compare notification sizes in the raw capture.</string>
     <string name="data_sources_whoop_live_subtitle">Pairs directly with your strap over Bluetooth: no WHOOP app, no cloud. The strap can also advertise its heart rate as a standard Bluetooth sensor.</string>
@@ -2908,8 +2901,6 @@
     <string name="forge_settings_help_subtitle">Guides, Test Centre and bug reports</string>
     <string name="forge_settings_lab">Lab</string>
     <string name="forge_settings_lab_subtitle">Experimental features</string>
-    <string name="forge_settings_all">All settings</string>
-    <string name="forge_settings_all_detail">Every Android setting on one page, as in the classic app.</string>
     <string name="forge_settings_add">Add</string>
     <string name="forge_settings_steps_detail">How the strap\'s step estimate is calibrated</string>
     <string name="forge_settings_scores">Scores</string>
@@ -6905,7 +6896,6 @@ Plotting each series as change from its own first reading puts them on one scale
     <string name="cx_scaling">Scaling</string>
     <string name="cx_searching">Searching…</string>
     <string name="cx_show_custom_background">Show custom background</string>
-    <string name="cx_sleep_chart">Sleep chart</string>
     <string name="cx_transparent_cards">Transparent cards</string>
     <string name="cx_plan_a_trip_or_shift">Plan a trip or shift</string>
     <string name="cx_view_the_full_plan">View the full plan</string>

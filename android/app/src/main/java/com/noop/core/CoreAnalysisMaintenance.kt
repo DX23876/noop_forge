@@ -118,7 +118,7 @@ object CoreAnalysisMaintenance {
                 return Request(
                     age = profile.age.toInt(), sex = profile.sex, weightKg = profile.weightKg,
                     heightCm = profile.heightCm, hrMaxOverride = store.hrMaxOverride,
-                    effortBanister = NoopPrefs.banisterEffort(context),
+                    effortBanister = false,
                     sleepStagerV2 = experiment.experimentalSleepV2, motionAwareWake = experiment.motionAwareWake,
                     deepHrvWindow = UnitPrefs.hrvWindow(context) == HrvWindow.DEEP_SLEEP,
                     dayCycleMode = NoopPrefs.dayCycleMode(context).persistedValue,

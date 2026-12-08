@@ -2488,8 +2488,6 @@
     <string name="workout_action_paused">Pausiert</string>
     <string name="workout_delete_title">Dieses Workout löschen?</string>
     <string name="workout_delete_message">Dadurch wird die Aufzeichnung beendet und das Workout endgültig verworfen.</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">Strain: exponentielle Intensitätsskala</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Bewertet den Strain mit einer exponentiellen Intensitätskurve (Banister-TRIMP) statt der voreingestellten Herzfrequenzzonen (Edwards). Die Voreinstellung zählt nichts unter der Hälfte deiner Herzfrequenzreserve, sodass eine Stunde Krafttraining – bei der sich harte Sätze mit den Pausen ausmitteln – nahezu null ergeben kann. Die exponentielle Kurve hat keine Untergrenze und gewichtet kurze, intensive Belastungen deutlich stärker. Bewertet deine Historie neu; beide Skalen erreichen dasselbe Maximum. Standardmäßig aus.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Eine Effort-Skala nach Wahl, ein Ring, der schlafen darf, und weit weniger vergebliche Neuberechnungen</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">Für dieses Vitalzeichen braucht NOOP mindestens zwei historische Messwerte, um es darzustellen.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">Die Sauerstoffsättigungs-Schätzung ist deaktiviert</string>
@@ -2694,8 +2692,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">Verbunden, warte auf Live-Herzfrequenz.</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">Live-Herzfrequenz kommt vom Ring.</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">„Neu verbinden“ trennt die aktuelle Verbindung, falls vorhanden, und verbindet den Ring erneut. Zum Koppeln oder Wechseln von Bändern öffne „Geräte“.</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">Ring-Anzeigen auf Heute</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">Aus zeigt wieder die Liquid-Anzeigen.</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">Geringe Konfidenz</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Diese Nacht erreichte eine hohe Effizienz, aber sehr wenig Tief- oder REM-Schlaf. Das ist eher ein Schätzfehler der Schlafphasen als ein echtes Erholungsdefizit. Die Werte bleiben unverändert, lies die Aufteilung mit Bedacht.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Meldet zu viele RR-Intervalle, daher kein Wert</string>
@@ -2716,9 +2712,6 @@
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">Zahlen auf den Anzeigen</string>
-    <string name="l10n_settings_screen_bold_19e07430">Fett</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">Weicher</string>
     <string name="oura_notify_mask_full_title">Oura-Benachrichtigungsmaske ff (experimentell)</string>
     <string name="oura_notify_mask_full_desc">Sendet beim nächsten Verbinden die SetNotification-Maske der offiziellen App (1c 01 ff) statt NOOPs 3f. Der Ring packt für die offizielle App ~10 Pakete in eine Benachrichtigung, für NOOP nur eines (9× langsameres Auslesen); das ist der erste Kandidat für den Schalter. Standardmäßig aus; die erste Verbindung nach dem Ausschalten läuft wieder mit 3f. Im Strap-Protokoll auf „-> notify_all(ff)“ achten und die Benachrichtigungsgrößen in der Rohaufzeichnung vergleichen.</string>
     <string name="data_sources_whoop_live_subtitle">Koppelt sich direkt über Bluetooth mit deinem Strap: keine WHOOP-App, keine Cloud. Der Strap kann seine Herzfrequenz außerdem als Standard-Bluetooth-Sensor senden.</string>
@@ -2892,8 +2885,6 @@
     <string name="forge_settings_help_subtitle">Anleitungen, Testzentrum und Fehlerberichte</string>
     <string name="forge_settings_lab">Labor</string>
     <string name="forge_settings_lab_subtitle">Experimentelle Funktionen</string>
-    <string name="forge_settings_all">Alle Einstellungen</string>
-    <string name="forge_settings_all_detail">Jede Android-Einstellung auf einer Seite, wie in der klassischen App.</string>
     <string name="forge_settings_add">Hinzufügen</string>
     <string name="forge_settings_steps_detail">Wie die Schrittschätzung des Straps kalibriert wird</string>
     <string name="forge_settings_scores">Scores</string>
@@ -6849,7 +6840,6 @@ Jede Reihe als Veränderung gegenüber ihrer eigenen ersten Messung zu zeichnen 
     <string name="cx_scaling">Skalierung</string>
     <string name="cx_searching">Wird gesucht…</string>
     <string name="cx_show_custom_background">Eigenen Hintergrund anzeigen</string>
-    <string name="cx_sleep_chart">Schlafdiagramm</string>
     <string name="cx_transparent_cards">Transparente Karten</string>
     <string name="cx_plan_a_trip_or_shift">Reise oder Schicht planen</string>
     <string name="cx_view_the_full_plan">Den vollständigen Plan anzeigen</string>

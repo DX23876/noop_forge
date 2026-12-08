@@ -396,7 +396,6 @@ fun SettingsScreen(
     val distanceUnitSystem = UnitPrefs.resolveDistance(unitSystem, distanceSystemRaw)
     var clockFormat by remember { mutableStateOf(ClockPrefs.preference(context)) }   // #1821
     // #2346: gauge numeral weight, mirrored locally so the pill is live; AppearancePrefs is the store.
-    var gaugeNumerals by remember { mutableStateOf(AppearancePrefs.gaugeNumerals) }
     var temperatureRaw by remember {
         mutableStateOf(NoopPrefs.of(context).getString(NoopPrefs.KEY_TEMPERATURE_UNIT, "") ?: "")
     }
@@ -425,13 +424,11 @@ fun SettingsScreen(
     // Trend charts (Line / Bar) — flips the Trends tab between the gradient line and value-ramp bars.
     // Display-only; SharedPreferences isn't reactive, so mirror into local state and persist on select.
     var trendChartStyle by remember { mutableStateOf(UnitPrefs.trendChartStyle(context)) }
-    var sleepChartStyle by remember { mutableStateOf(UnitPrefs.sleepChartStyle(context)) }
     // In-app quiet motion (#941), default OFF. The process-wide preference observer in NoopMotion makes
     // this take effect on every currently composed looping surface as soon as the switch is flipped.
     var quietMotion by remember { mutableStateOf(NoopPrefs.quietMotion(context)) }
     // Ring vs vessel gauges on Today (#2311 follow-up), default ON (rings). Unlike quietMotion directly
     // above, this one is NOT live: Today reads it on entry, like the other Today-screen display toggles.
-    var todayRingGauges by remember { mutableStateOf(NoopPrefs.todayRingGauges(context)) }
     // HRV window (#141) — whole-night vs deep-sleep (WHOOP-style). NOT display-only: it changes the computed
     // avgHrv, so a switch clears the analyze watermark to force a re-score + re-baseline on the next pass.
     var hrvWindow by remember { mutableStateOf(UnitPrefs.hrvWindow(context)) }
@@ -1070,49 +1067,6 @@ fun SettingsScreen(
                         },
                     )
                 }
-                // #1545: sits directly under the Effort SCALE row on purpose. It shipped in the
-                // experimental block beside the sleep-staging toggles, where @dofimn could not find it —
-                // a setting built for a specific report is no use if the person who asked for it cannot
-                // locate it. The two rows are different concepts (that one is the display AXIS, this one
-                // is the computation RECIPE) but a user asking "how is my Effort worked out" reaches for
-                // the same place for both, and each row's own caption separates them.
-                // #1545: Effort on Banister's EXPONENTIAL TRIMP instead of Edwards' heart-rate zones.
-                // Edwards pays nothing below 50% HRR, so an hour of lifting — hard sets averaged against
-                // the rests — can score near zero. Default OFF: it re-scores the whole window against a
-                // different recipe. Both scales top out at 100 via their own log denominator. Mirrors iOS.
-                SettingsRowDivider()
-                var banisterEffort by remember { mutableStateOf(NoopPrefs.banisterEffort(context)) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Text(
-                        uiString(R.string.l10n_settings_screen_effort_exponential_scale),
-                        style = NoopType.subhead,
-                        color = Palette.textPrimary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = banisterEffort,
-                        onCheckedChange = {
-                            banisterEffort = it
-                            vm.setBanisterEffort(it)
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Palette.surfaceBase,
-                            checkedTrackColor = Palette.accent,
-                            uncheckedThumbColor = Palette.textSecondary,
-                            uncheckedTrackColor = Palette.surfaceInset,
-                            uncheckedBorderColor = Palette.hairline,
-                        ),
-                    )
-                }
-                Text(
-                    uiString(R.string.l10n_settings_screen_effort_exponential_scale_desc),
-                    style = NoopType.caption,
-                    color = Palette.textTertiary,
-                )
             }
         }
 
@@ -1170,27 +1124,6 @@ fun SettingsScreen(
                     onSelect = {
                         clockFormat = it
                         ClockPrefs.setPreference(context, it)
-                    },
-                )
-            }
-            SettingsRowDivider()
-            // #2346: how heavy the numeral over a gauge is drawn. A reporter found the Today gauges "too
-            // much in your face"; bold display numerals are the house style on BOTH platforms, so this is
-            // a preference rather than a defect and Bold stays the default. Only the WEIGHT is offered:
-            // the size is pinned to the iOS ratio and is not a per-platform knob. Twin of the Apple row.
-            SettingsFormRow(label = uiString(R.string.l10n_settings_screen_gauge_numbers_db0d45e3)) {
-                SegmentedPillControl(
-                    items = listOf(GaugeNumeralStyle.BOLD, GaugeNumeralStyle.SOFT),
-                    selection = gaugeNumerals,
-                    label = {
-                        when (it) {
-                            GaugeNumeralStyle.BOLD -> uiString(R.string.l10n_settings_screen_bold_19e07430)
-                            GaugeNumeralStyle.SOFT -> uiString(R.string.l10n_settings_screen_softer_9edfeba1)
-                        }
-                    },
-                    onSelect = {
-                        gaugeNumerals = it
-                        AppearancePrefs.setGaugeNumerals(context, it)
                     },
                 )
             }
@@ -1299,43 +1232,6 @@ fun SettingsScreen(
                     },
                 )
             }
-            SettingsRowDivider()
-            // Sleep chart style (#sleep-chart-style). Display-only: "Classic" keeps the per-stage-rows
-            // timeline; "Filled" swaps the Sleep tab's stage chart for a single stepped hypnogram with the
-            // stages stacked by depth and each column filled to the baseline. Same data either way; this only
-            // changes the drawing, and it falls back to Classic on a night with no timestamped segments.
-            // A full-width (adaptsToAvailableWidth) control can't share a SettingsFormRow's single line with
-            // a beside-label: it fills the width and starves the weighted label to a tall wrapped sliver,
-            // ballooning the row (the #1129 gap). Stack it — label on its own line, equal-width segments
-            // below — which is how a full-width segmented control is meant to be laid out.
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(uiString(R.string.cx_sleep_chart), style = NoopType.body, color = Palette.textPrimary)
-                SegmentedPillControl(
-                    items = listOf(SleepChartStyle.CLASSIC, SleepChartStyle.FILLED,
-                                   SleepChartStyle.GARMIN_FILLED, SleepChartStyle.RIBBON),
-                    selection = sleepChartStyle,
-                    label = {
-                        when (it) {
-                            SleepChartStyle.FILLED -> "Fill"
-                            // "Garmin" not "Garmin Fill": four equal-width segments ellipsis-truncate a long
-                            // label on a normal-width phone (iOS keeps "Garmin Fill" — it's a menu, not a pill).
-                            SleepChartStyle.GARMIN_FILLED -> "Garmin"
-                            SleepChartStyle.RIBBON -> "Ribbon"
-                            else -> "Classic"
-                        }
-                    },
-                    onSelect = { style ->
-                        sleepChartStyle = style
-                        UnitPrefs.setSleepChartStyle(context, style)
-                    },
-                    // Three segments share the row width equally so the labels can't widen the card past
-                    // the screen (the component's own guidance for longer option sets).
-                    adaptsToAvailableWidth = true,
-                )
-            }
             // In-app "Reduce motion in NOOP" (#941) — parity with the Apple quiet-motion toggle. Poses every
             // looping surface still via the third rememberPoseStill() signal. (SettingsRowDivider, not the
             // file-private RowDivider used elsewhere, which isn't visible here.)
@@ -1347,20 +1243,6 @@ fun SettingsScreen(
                 onCheckedChange = {
                     quietMotion = it
                     NoopPrefs.setQuietMotion(context, it)
-                },
-            )
-
-            // Which gauge Today draws (#2311 follow-up). Sits with the display toggles rather than in an
-            // experimental section: neither option is a prototype, one replaced the other. Like the
-            // day-cycle background below, the pref is read when Today is entered.
-            SettingsRowDivider()
-            SettingsToggleRow(
-                title = uiString(R.string.l10n_settings_screen_ring_gauges_on_today_7a532de2),
-                detail = uiString(R.string.l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e),
-                checked = todayRingGauges,
-                onCheckedChange = {
-                    todayRingGauges = it
-                    NoopPrefs.setTodayRingGauges(context, it)
                 },
             )
 

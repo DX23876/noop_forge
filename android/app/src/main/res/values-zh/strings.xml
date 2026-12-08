@@ -2381,8 +2381,6 @@
     <string name="workout_action_paused">已暂停</string>
     <string name="workout_delete_title">删除此次锻炼？</string>
     <string name="workout_delete_message">这将停止记录并永久丢弃此次锻炼。</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">负荷：指数强度曲线</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">以指数强度曲线（Banister TRIMP）计算负荷，而不是默认的心率区间（Edwards）。默认方式对低于心率储备一半的部分完全不计分，因此一小时力量训练——组间Sleep拉低了平均强度——可能几乎得零分。指数曲线没有下限，会大幅提高短时高强度努力的权重。会重新计算你的历史数据，两种标度的最高值相同。默认关闭。</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">可自选的 Effort 计分方式、能安心睡觉的戒指，以及大幅减少的无谓重算</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">该项体征需要至少两条历史读数，NOOP 才能绘制图表。</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">血氧估算已关闭</string>
@@ -2654,8 +2652,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">已连接，等待实时心率。</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">实时心率正从戒指传来。</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">重新连接会断开当前连接（如果有）并再次连接戒指。要配对或切换手环，请打开「设备」。</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">今天页面的环形仪表</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">关闭后恢复为液态仪表。</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">置信度低</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">这一晚睡眠效率很高，但深睡和快速眼动睡眠极少。这更可能是睡眠阶段判定的误差，而非真正的恢复不足。总计数值保持不变，请谨慎解读各阶段占比。</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">R-R 间期计数偏多，因此不显示数值</string>
@@ -2673,9 +2669,6 @@
     <plurals name="alarm_countdown_minutes">
         <item quantity="other">%1$d 分钟</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">仪表数字</string>
-    <string name="l10n_settings_screen_bold_19e07430">粗体</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">更柔和</string>
     <string name="oura_notify_mask_full_title">Oura 通知掩码 ff（实验性）</string>
     <string name="oura_notify_mask_full_desc">下次连接时发送官方应用的 SetNotification 掩码（1c 01 ff），而不是 NOOP 的 3f。戒指为官方应用把约 10 个数据包打包进一条通知，为 NOOP 只发一个（读取慢 9 倍）；这是第一个候选开关。默认关闭；关闭后的下一次连接恢复为 3f。请在腕带日志中查看“-> notify_all(ff)”，并在原始捕获中比较通知大小。</string>
     <string name="data_sources_whoop_live_subtitle">通过 Bluetooth 直接连接手环：无需 WHOOP 应用，也无需云端。手环还可以将心率作为标准 Bluetooth 传感器进行广播。</string>
@@ -2849,8 +2842,6 @@
     <string name="forge_settings_help_subtitle">指南、测试中心与错误报告</string>
     <string name="forge_settings_lab">实验室</string>
     <string name="forge_settings_lab_subtitle">实验性功能</string>
-    <string name="forge_settings_all">全部设置</string>
-    <string name="forge_settings_all_detail">所有 Android 设置集中在一页，与经典版应用相同。</string>
     <string name="forge_settings_add">添加</string>
     <string name="forge_settings_steps_detail">手环步数估算的校准方式</string>
     <string name="forge_settings_scores">评分</string>
@@ -6787,7 +6778,6 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="cx_scaling">缩放</string>
     <string name="cx_searching">搜索中…</string>
     <string name="cx_show_custom_background">显示自定义背景</string>
-    <string name="cx_sleep_chart">睡眠图表</string>
     <string name="cx_transparent_cards">透明卡片</string>
     <string name="cx_plan_a_trip_or_shift">计划一次旅行或作息调整</string>
     <string name="cx_view_the_full_plan">查看完整计划</string>

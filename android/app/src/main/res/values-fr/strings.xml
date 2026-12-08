@@ -2474,8 +2474,6 @@
     <string name="workout_action_paused">En pause</string>
     <string name="workout_delete_title">Supprimer cet entraînement ?</string>
     <string name="workout_delete_message">Cela arrête l\'enregistrement et supprime définitivement l\'entraînement.</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">Strain : échelle d’intensité exponentielle</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Calcule l’Strain selon une courbe d’intensité exponentielle (TRIMP de Banister) au lieu des zones de fréquence cardiaque par défaut (Edwards). Le réglage par défaut ne compte rien en dessous de la moitié de votre réserve de fréquence cardiaque : une heure de musculation — où les séries dures se compensent avec les temps de repos — peut donc être notée presque zéro. La courbe exponentielle n’a pas de seuil et pondère bien davantage les efforts courts et intenses. Recalcule votre historique, et les deux échelles atteignent le même maximum. Désactivé par défaut.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Une échelle d\'Effort au choix, une bague qui peut dormir, et bien moins de recalculs inutiles</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">Cette constante nécessite au moins deux relevés historiques avant que NOOP puisse la tracer.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">L\'estimation de l\'oxygène sanguin est désactivée</string>
@@ -2680,8 +2678,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">Connecté, en attente de la fréquence cardiaque en direct.</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">La fréquence cardiaque en direct arrive de l\'anneau.</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">Reconnecter coupe le lien actuel, s\'il existe, et se reconnecte à l\'anneau. Pour associer ou changer de bande, ouvrez Appareils.</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">Jauges en anneau sur Aujourd\'hui</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">Désactivé rétablit les jauges liquides.</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">Confiance faible</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Cette nuit a obtenu une efficacité élevée mais très peu de sommeil profond ou paradoxal. C\'est plus probablement une erreur d\'estimation des phases qu\'un vrai déficit de récupération. Les totaux sont conservés, lisez la répartition avec prudence.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Surestime les intervalles R-R, donc aucune valeur</string>
@@ -2702,9 +2698,6 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">Chiffres des jauges</string>
-    <string name="l10n_settings_screen_bold_19e07430">Gras</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">Plus douce</string>
     <string name="oura_notify_mask_full_title">Masque de notification Oura ff (expérimental)</string>
     <string name="oura_notify_mask_full_desc">Envoie le masque SetNotification de l’application officielle (1c 01 ff) au lieu du 3f de NOOP à la prochaine connexion. La bague regroupe ~10 paquets par notification pour l’application officielle et un seul pour NOOP (vidage 9× plus lent) ; c’est le premier commutateur candidat. Désactivé par défaut ; la connexion suivant la désactivation repasse en 3f. Surveillez « -> notify_all(ff) » dans le journal du bracelet et comparez la taille des notifications dans la capture brute.</string>
     <string name="data_sources_whoop_live_subtitle">S\'associe directement à votre bracelet par Bluetooth : pas d\'app WHOOP, pas de cloud. Le bracelet peut aussi annoncer sa fréquence cardiaque comme capteur Bluetooth standard.</string>
@@ -2878,8 +2871,6 @@
     <string name="forge_settings_help_subtitle">Guides, centre de test et rapports de bug</string>
     <string name="forge_settings_lab">Labo</string>
     <string name="forge_settings_lab_subtitle">Fonctions expérimentales</string>
-    <string name="forge_settings_all">Tous les réglages</string>
-    <string name="forge_settings_all_detail">Tous les réglages Android sur une seule page, comme dans l\'app classique.</string>
     <string name="forge_settings_add">Ajouter</string>
     <string name="forge_settings_steps_detail">Comment l\'estimation des pas du bracelet est calibrée</string>
     <string name="forge_settings_scores">Scores</string>
@@ -6833,7 +6824,6 @@ Tracer chaque série comme évolution par rapport à sa propre première mesure 
     <string name="cx_scaling">Mise à l\'échelle</string>
     <string name="cx_searching">Recherche en cours…</string>
     <string name="cx_show_custom_background">Afficher l\'arrière-plan personnalisé</string>
-    <string name="cx_sleep_chart">Graphique du sommeil</string>
     <string name="cx_transparent_cards">Cartes transparentes</string>
     <string name="cx_plan_a_trip_or_shift">Planifier un voyage ou un décalage</string>
     <string name="cx_view_the_full_plan">Voir le plan complet</string>

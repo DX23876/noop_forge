@@ -2467,8 +2467,6 @@
     <string name="workout_action_paused">Em pausa</string>
     <string name="workout_delete_title">Eliminar este treino?</string>
     <string name="workout_delete_message">Isto interrompe a gravação e elimina permanentemente o treino.</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">Strain: escala de intensidade exponencial</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Pontua o Strain numa curva de intensidade exponencial (TRIMP de Banister) em vez das zonas de frequência cardíaca predefinidas (Edwards). A predefinição não conta nada abaixo de metade da tua reserva de frequência cardíaca, por isso uma hora de musculação — em que as séries duras se compensam com os descansos — pode pontuar quase zero. A curva exponencial não tem limiar e pondera muito mais os esforços curtos e intensos. Volta a pontuar o teu histórico e ambas as escalas atingem o mesmo máximo. Desativado por predefinição.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Uma escala de Effort à sua escolha, um anel que pode dormir e muito menos recálculos em vão</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">Este sinal vital precisa de pelo menos duas leituras históricas antes de o NOOP o poder representar.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">A estimativa de oxigénio no sangue está desligada</string>
@@ -2673,8 +2671,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">Ligado, aguardando a frequência cardíaca em direto.</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">A frequência cardíaca em direto está a chegar do anel.</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">Voltar a ligar termina a ligação atual, se existir, e liga-se novamente ao anel. Para emparelhar ou mudar de banda, abra Dispositivos.</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">Indicadores em anel no Hoje</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">Desligado repõe os indicadores líquidos.</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">Confiança baixa</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Esta noite obteve uma eficiência alta mas muito pouco sono profundo ou REM. É mais provável que seja uma falha de estimativa das fases do que um défice real de sono reparador. Os totais mantêm-se; leia a distribuição com cuidado.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Conta intervalos R-R a mais, por isso não há valor</string>
@@ -2695,9 +2691,6 @@
         <item quantity="one">%1$d minuto</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">Números dos indicadores</string>
-    <string name="l10n_settings_screen_bold_19e07430">Negrito</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">Mais suave</string>
     <string name="oura_notify_mask_full_title">Máscara de notificação Oura ff (experimental)</string>
     <string name="oura_notify_mask_full_desc">Envia a máscara SetNotification da aplicação oficial (1c 01 ff) em vez do 3f do NOOP na próxima ligação. O anel agrupa ~10 pacotes por notificação para a aplicação oficial e um para o NOOP (descarga 9× mais lenta); este é o primeiro candidato a interruptor. Desligado por predefinição; a ligação seguinte após desligar volta a 3f. Procure «-> notify_all(ff)» no registo da pulseira e compare os tamanhos das notificações na captura em bruto.</string>
     <string name="data_sources_whoop_live_subtitle">Emparelha diretamente com a tua bracelete via Bluetooth: sem aplicação WHOOP, sem cloud. A bracelete também pode anunciar a frequência cardíaca como um sensor Bluetooth padrão.</string>
@@ -2871,8 +2864,6 @@
     <string name="forge_settings_help_subtitle">Guias, centro de testes e relatórios de erros</string>
     <string name="forge_settings_lab">Laboratório</string>
     <string name="forge_settings_lab_subtitle">Funcionalidades experimentais</string>
-    <string name="forge_settings_all">Todas as definições</string>
-    <string name="forge_settings_all_detail">Todas as definições Android numa página, como na app clássica.</string>
     <string name="forge_settings_add">Adicionar</string>
     <string name="forge_settings_steps_detail">Como é calibrada a estimativa de passos da alça</string>
     <string name="forge_settings_scores">Pontuações</string>
@@ -6827,7 +6818,6 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="cx_scaling">Escala</string>
     <string name="cx_searching">A procurar…</string>
     <string name="cx_show_custom_background">Mostrar fundo personalizado</string>
-    <string name="cx_sleep_chart">Gráfico do sono</string>
     <string name="cx_transparent_cards">Cartões transparentes</string>
     <string name="cx_plan_a_trip_or_shift">Planeie uma viagem ou turno</string>
     <string name="cx_view_the_full_plan">Veja o plano completo</string>

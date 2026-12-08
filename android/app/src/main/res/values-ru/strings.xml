@@ -2334,8 +2334,6 @@
     <string name="workout_action_paused">На паузе</string>
     <string name="workout_delete_title">Удалить эту тренировку?</string>
     <string name="workout_delete_message">Это остановит запись и безвозвратно удалит тренировку.</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">Strain: экспоненциальная шкала интенсивности</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Оценивает Strain по экспоненциальной кривой интенсивности (TRIMP Банистера) вместо стандартных пульсовых зон (Эдвардс). Стандартный вариант не засчитывает ничего ниже половины резерва пульса, поэтому час силовой тренировки — где тяжёлые подходы усредняются с отдыхом — может дать почти ноль. У экспоненциальной кривой нет порога, и она гораздо сильнее учитывает короткие интенсивные усилия. Пересчитывает историю, и обе шкалы достигают одного максимума. По умолчанию выключено.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Шкала Усилия на ваш выбор, кольцо, которое засыпает, и намного меньше лишних пересчётов</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">Этому показателю нужно минимум два измерения в истории, прежде чем NOOP сможет построить график.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">Оценка насыщения крови кислородом отключена</string>
@@ -2585,8 +2583,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">Подключено, ожидание пульса в реальном времени.</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">Пульс в реальном времени поступает с кольца.</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">«Переподключить» разрывает текущее соединение, если оно есть, и снова подключается к кольцу. Чтобы выполнить сопряжение или сменить браслет, откройте раздел «Устройства».</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">Кольцевые шкалы в «Сегодня»</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">Выключено возвращает жидкие шкалы.</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">Низкая достоверность</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Этой ночью эффективность высокая, но глубокого сна и REM очень мало. Скорее всего, это ошибка определения фаз, а не реальная нехватка восстановительного сна. Итоги сохранены, читайте распределение с осторожностью.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Завышает число интервалов R-R, поэтому значение не показано</string>
@@ -2613,9 +2609,6 @@
         <item quantity="many">%1$d минут</item>
         <item quantity="other">%1$d минуты</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">Цифры на шкалах</string>
-    <string name="l10n_settings_screen_bold_19e07430">Жирные</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">Мягче</string>
     <string name="oura_notify_mask_full_title">Маска уведомлений Oura ff (экспериментально)</string>
     <string name="oura_notify_mask_full_desc">При следующем подключении отправляет маску SetNotification официального приложения (1c 01 ff) вместо 3f, которую использует NOOP. Для официального приложения кольцо упаковывает ~10 пакетов в одно уведомление, для NOOP — только один (выгрузка в 9× медленнее); это первый кандидат на переключатель. По умолчанию выключено; первое подключение после выключения снова использует 3f. Ищите «-> notify_all(ff)» в журнале браслета и сравните размеры уведомлений в сырой записи.</string>
     <string name="data_sources_whoop_live_subtitle">Подключается к браслету напрямую по Bluetooth: без приложения WHOOP и без облака. Браслет также может передавать пульс как стандартный Bluetooth-датчик.</string>
@@ -2789,8 +2782,6 @@
     <string name="forge_settings_help_subtitle">Руководства, тестовый центр и отчёты об ошибках</string>
     <string name="forge_settings_lab">Лаборатория</string>
     <string name="forge_settings_lab_subtitle">Экспериментальные функции</string>
-    <string name="forge_settings_all">Все настройки</string>
-    <string name="forge_settings_all_detail">Все настройки Android на одной странице, как в классическом приложении.</string>
     <string name="forge_settings_add">Добавить</string>
     <string name="forge_settings_steps_detail">Как калибруется оценка шагов браслета</string>
     <string name="forge_settings_scores">Оценки</string>
@@ -6830,7 +6821,6 @@ NOOP не задаёт фиксированный порог, а берёт ег
     <string name="cx_scaling">Масштабирование</string>
     <string name="cx_searching">Поиск…</string>
     <string name="cx_show_custom_background">Показывать свой фон</string>
-    <string name="cx_sleep_chart">График сна</string>
     <string name="cx_transparent_cards">Прозрачные карточки</string>
     <string name="cx_plan_a_trip_or_shift">Спланировать поездку или смену</string>
     <string name="cx_view_the_full_plan">Просмотреть весь план</string>

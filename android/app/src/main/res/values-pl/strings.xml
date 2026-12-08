@@ -2485,8 +2485,6 @@
     <string name="workout_action_paused">Wstrzymano</string>
     <string name="workout_delete_title">Usunąć ten trening?</string>
     <string name="workout_delete_message">Spowoduje to zatrzymanie nagrywania i trwałe odrzucenie treningu.</string>
-    <string name="l10n_settings_screen_effort_exponential_scale">Strain: wykładnicza skala intensywności</string>
-    <string name="l10n_settings_screen_effort_exponential_scale_desc">Ocenia Strain według wykładniczej krzywej intensywności (TRIMP Banistera) zamiast domyślnych stref tętna (Edwards). Ustawienie domyślne nie liczy niczego poniżej połowy rezerwy tętna, więc godzina treningu siłowego — gdzie ciężkie serie uśredniają się z przerwami — może dać wynik bliski zeru. Krzywa wykładnicza nie ma progu i znacznie mocniej waży krótkie, intensywne wysiłki. Przelicza historię, a obie skale osiągają to samo maksimum. Domyślnie wyłączone.</string>
     <string name="l10n_app_changelog_an_effort_scale_you_choose_a_a7c2478d">Wybierana skala Effort, pierścień, który może spać, i znacznie mniej zbędnych przeliczeń</string>
     <string name="l10n_health_screen_this_vital_needs_at_least_two_0e41b8b0">Ten parametr wymaga co najmniej dwóch historycznych odczytów, zanim NOOP go wykreśli.</string>
     <string name="l10n_health_screen_the_blood_oxygen_estimate_is_turned_4c403ab2">Szacowanie natlenienia krwi jest wyłączone</string>
@@ -2691,8 +2689,6 @@
     <string name="l10n_live_screen_connected_waiting_for_live_heart_rate_01d216bb">Połączono, czekam na tętno na żywo.</string>
     <string name="l10n_live_screen_live_heart_rate_is_flowing_from_f7f6c4fe">Tętno na żywo płynie z pierścienia.</string>
     <string name="l10n_live_screen_reconnect_drops_the_current_link_if_afc27801">Połącz ponownie zrywa bieżące połączenie, jeśli istnieje, i ponownie łączy się z pierścieniem. Aby sparować lub przełączyć pasma, otwórz Urządzenia.</string>
-    <string name="l10n_settings_screen_ring_gauges_on_today_7a532de2">Wskaźniki pierścieniowe w Dzisiaj</string>
-    <string name="l10n_settings_screen_off_returns_the_liquid_vessels_6bb9236e">Wyłączone przywraca wskaźniki płynne.</string>
     <string name="l10n_sleep_screen_low_confidence_99d4ceae">Niska pewność</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Ta noc uzyskała wysoką wydajność, ale bardzo mało snu głębokiego lub REM. To raczej błąd oszacowania faz niż rzeczywisty niedobór snu regeneracyjnego. Sumy pozostają bez zmian, czytaj podział ostrożnie.</string>
     <string name="l10n_health_screen_over_reports_r_r_so_no_9d050d53">Zawyża liczbę interwałów R-R, więc nie pokazujemy wartości</string>
@@ -2719,9 +2715,6 @@
         <item quantity="many">%1$d minut</item>
         <item quantity="other">%1$d minuty</item>
     </plurals>
-    <string name="l10n_settings_screen_gauge_numbers_db0d45e3">Liczby na wskaźnikach</string>
-    <string name="l10n_settings_screen_bold_19e07430">Pogrubione</string>
-    <string name="l10n_settings_screen_softer_9edfeba1">Łagodniejsze</string>
     <string name="oura_notify_mask_full_title">Maska powiadomień Oura ff (eksperymentalne)</string>
     <string name="oura_notify_mask_full_desc">Przy następnym połączeniu wysyła maskę SetNotification oficjalnej aplikacji (1c 01 ff) zamiast 3f używanego przez NOOP. Pierścień pakuje ~10 pakietów w jedno powiadomienie dla oficjalnej aplikacji, a dla NOOP tylko jeden (9× wolniejsze zrzuty); to pierwszy kandydat na przełącznik. Domyślnie wyłączone; pierwsze połączenie po wyłączeniu wraca do 3f. Szukaj „-> notify_all(ff)” w dzienniku opaski i porównaj rozmiary powiadomień w surowym przechwyceniu.</string>
     <string name="data_sources_whoop_live_subtitle">Łączy się bezpośrednio z paskiem przez Bluetooth: bez aplikacji WHOOP i bez chmury. Pasek może też nadawać tętno jako standardowy czujnik Bluetooth.</string>
@@ -2895,8 +2888,6 @@
     <string name="forge_settings_help_subtitle">Poradniki, centrum testowe i zgłoszenia błędów</string>
     <string name="forge_settings_lab">Laboratorium</string>
     <string name="forge_settings_lab_subtitle">Funkcje eksperymentalne</string>
-    <string name="forge_settings_all">Wszystkie ustawienia</string>
-    <string name="forge_settings_all_detail">Wszystkie ustawienia Androida na jednej stronie, jak w klasycznej aplikacji.</string>
     <string name="forge_settings_add">Dodaj</string>
     <string name="forge_settings_steps_detail">Jak kalibrowane jest szacowanie kroków paska</string>
     <string name="forge_settings_scores">Wyniki</string>
@@ -6862,7 +6853,6 @@ Wykreślenie każdej serii jako zmiany względem jej własnego pierwszego pomiar
     <string name="cx_scaling">Ułuskowienie</string>
     <string name="cx_searching">Badawczy…</string>
     <string name="cx_show_custom_background">Pokaż niestandardowe tło</string>
-    <string name="cx_sleep_chart">Wykres snu</string>
     <string name="cx_transparent_cards">Przezroczyste karty</string>
     <string name="cx_plan_a_trip_or_shift">Zaplanuj podróż lub zmianę</string>
     <string name="cx_view_the_full_plan">Zobacz pełny plan</string>

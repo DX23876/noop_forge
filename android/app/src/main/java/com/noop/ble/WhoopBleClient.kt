@@ -3461,7 +3461,7 @@ class WhoopBleClient(
                 if (newData) {
                     com.noop.core.CoreShadow.analyze(profile.age.toInt(), profile.sex, profile.weightKg,
                         profile.heightCm, profileStore.hrMaxOverride,
-                        effortBanister = NoopPrefs.banisterEffort(context),
+                        effortBanister = false,
                         sleepStagerV2 = puffinExperiment.experimentalSleepV2,
                         motionAwareWake = puffinExperiment.motionAwareWake,
                         deepHrvWindow = com.noop.ui.UnitPrefs.hrvWindow(context) == com.noop.ui.HrvWindow.DEEP_SLEEP,
