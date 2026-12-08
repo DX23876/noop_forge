@@ -76,7 +76,7 @@
     <string name="l10n_automations_screen_notify_on_low_and_full_battery_d1903bb8">Avisar con batería baja y llena</string>
     <string name="l10n_automations_screen_only_during_active_hours_29c53fc9">Solo durante las horas activas</string>
     <string name="l10n_automations_screen_per_day_wake_time_873c81e1">Hora de despertar del día</string>
-    <string name="l10n_automations_screen_predictive_runtime_warning_4d85f5a6">Predictive runtime warning</string>
+    <string name="l10n_automations_screen_predictive_runtime_warning_4d85f5a6">Aviso predictivo de autonomía</string>
     <string name="l10n_automations_screen_re_nudge_every_646023cd">Repetir aviso cada</string>
     <string name="l10n_automations_screen_recovery_buzz_1abc9a51">Recuperación zumbido</string>
     <string name="l10n_automations_screen_reset_44c57abd">Restablecer</string>
@@ -119,7 +119,7 @@
     <string name="l10n_breathe_screen_everyone_has_a_breathing_pace_usually_ad6ea0b4">Todo el mundo tiene un ritmo de respiración (normalmente entre 4.5 y 7 respiraciones por minuto) en el que el ritmo del corazón oscila más con cada respiración. Te guiamos por varios ritmos candidatos, medimos cómo responde tu VFC y fijamos el que mejor resuena contigo.</string>
     <string name="l10n_breathe_screen_full_sweep_13_min_08e01d2c">Barrido completo · ~13 min</string>
     <string name="l10n_breathe_screen_heart_rate_410aa15c">Frecuencia cardíaca</string>
-    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">HRV (RMSSD)</string>
+    <string name="l10n_breathe_screen_hrv_rmssd_51014f87">VFC (RMSSD)</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_paces_drift_re_8ebec15b">Cierre %1$s · velocidades deriva, re-medida en cualquier momento.</string>
     <string name="l10n_breathe_screen_locked_formatday_datems_switch_to_breathe_3efc52c6">Cerrado %1$s. Cambia a Respirar para usarlo, o re-medir arriba.</string>
     <string name="l10n_breathe_screen_not_enough_clean_beat_data_to_865a1260">No hay suficientes latidos limpios para fijar un ritmo hoy. Vuelve a intentarlo descansado, sentado y quieto con la pulsera bien ajustada. Por ahora te marcaremos un ritmo de 5.5 resp/min (coherencia).</string>
@@ -127,7 +127,7 @@
     <string name="l10n_breathe_screen_pace_7a9a6226">Ritmo</string>
     <string name="l10n_breathe_screen_quick_sweep_7_min_5d58f88d">Barrido rápido · ~7 min</string>
     <string name="l10n_breathe_screen_relaxation_guidance_from_your_own_numbers_16ee0ba1">Guía de relajación a partir de tus propios números: no es una alerta de salud ni un diagnóstico. Las tendencias importan más que cualquier número aislado.</string>
-    <string name="l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899">%1$s%2$s%% HRV</string>
+    <string name="l10n_breathe_screen_sign_kotlin_math_abs_trend_hrv_e9362899">%1$s%2$s%% VFC</string>
     <string name="l10n_breathe_screen_sit_still_and_breathe_with_the_b7c53c40">Quédate quieto y respira con la vibración. Puedes parar cuando quieras; un barrido detenido no fija un ritmo.</string>
     <string name="l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284">tono suave en cada fase · honores modo silencioso</string>
     <string name="l10n_breathe_screen_started_at_it_bpm_the_rhythm_dda6a573">Comenzó en %1$s bpm · el ritmo recorre su corazón hacia abajo.</string>
@@ -146,7 +146,7 @@
     <string name="l10n_caffeine_log_flag_drinks_late_enough_to_still_af311272">Bandera bebe lo suficientemente tarde para seguir activo en la hora de acostarse.</string>
     <string name="l10n_caffeine_log_had_it_8576ac66">La tuve</string>
     <string name="l10n_caffeine_log_have_your_last_caffeine_by_about_16b09033">Tenga su última cafeína por alrededor de %1$s para limpiar la mayoría de ella by %2$s. A rough guide from a typical 5 to 6 hour half-life, not a rule.</string>
-    <string name="l10n_caffeine_log_late_caffeine_nudge_6b2ff690">Late-caffeine nudge</string>
+    <string name="l10n_caffeine_log_late_caffeine_nudge_6b2ff690">Aviso de cafeína tardía</string>
     <string name="l10n_caffeine_log_log_a_coffee_tea_or_energy_982bde5b">Registra un café, un té o una bebida energética y NOOP muestra una estimación aproximada de cuánta cafeína puede seguir activa. Es una guía basada en una semivida típica de 5 a 6 horas, no una medición.</string>
     <string name="l10n_caffeine_log_logged_today_0071a46c">Registrado hoy</string>
     <string name="l10n_caffeine_log_remove_e963907d">Eliminar</string>
@@ -196,7 +196,7 @@
     <string name="l10n_coupled_screen_no_effort_yet_f622f99d">Aún no hay esfuerzo.</string>
     <string name="l10n_coupled_screen_no_sleep_tracked_last_night_cd0dd79e">No hay sueño rastreado anoche</string>
     <string name="l10n_coupled_screen_recovery_b668d988">RECOVERY</string>
-    <string name="l10n_coupled_screen_sleep_performance_4611539f">SLEEP PERFORMANCE</string>
+    <string name="l10n_coupled_screen_sleep_performance_4611539f">RENDIMIENTO DEL SUEÑO</string>
     <string name="l10n_data_sources_screen_acts_as_a_standard_bluetooth_heart_f8d13439">Actúa como una banda de frecuencia cardíaca Bluetooth estándar. Empareja NOOP desde tu cinta, bici o app para ver ahí la frecuencia cardíaca de tu pulsera.</string>
     <string name="l10n_data_sources_screen_apple_health_b19b87da">Apple Health</string>
     <string name="l10n_data_sources_screen_auto_sync_health_connect_periodically_6f3f4d92">Auto-sync Health Connect periodic</string>
@@ -387,7 +387,7 @@
     <string name="l10n_hydration_screen_log_8bf95ea3">Diario</string>
     <string name="l10n_hydration_screen_logged_today_0071a46c">Registrado hoy</string>
     <string name="l10n_hydration_screen_from_health_connect_4ad037a3">Desde Health Connect</string>
-    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Millilitres (ml)</string>
+    <string name="l10n_hydration_screen_millilitres_ml_0fb0d2a4">Mililitros (ml)</string>
     <string name="l10n_hydration_screen_no_drinks_logged_yet_tap_sip_cc0d2f72">Aún no hay bebidas registradas. Toca Sorbo, Taza o Botella para empezar.</string>
     <string name="l10n_hydration_screen_no_history_yet_933f417e">Aún no hay historial.</string>
     <string name="l10n_hydration_screen_sip_78cca3e8">Sorbo</string>
@@ -424,7 +424,7 @@
     <string name="l10n_insights_screen_rest_baseline_b3ac52a5">Línea base de Sleep</string>
     <string name="l10n_insights_screen_run_a_clean_personal_test_4da69781">Haz una prueba personal limpia</string>
     <string name="l10n_insights_screen_sessions_e11e37a9">Sesiones</string>
-    <string name="l10n_insights_screen_skip_3da47453">Skip</string>
+    <string name="l10n_insights_screen_skip_3da47453">Omitir</string>
     <string name="l10n_insights_screen_skip_today_ed6a16a5">Omitir hoy</string>
     <string name="l10n_insights_screen_snapshot_dayselapsed_of_snapshot_durationdays_days_9a611f12">%1$s de %2$s días</string>
     <string name="l10n_insights_screen_start_experiment_45a4b379">Iniciar experimento</string>
@@ -461,7 +461,7 @@
     <string name="l10n_journal_log_history_stays_under_the_original_question_dc91ce89">La historia se mantiene bajo la pregunta original así que las importaciones WHOOP todavía se alinean.</string>
     <string name="l10n_journal_log_items_size_f76ab912">%1$s</string>
     <string name="l10n_journal_log_rename_94ac9a58">Renombre...</string>
-    <string name="l10n_journal_log_rename_item_3d21d6ca">Rename item</string>
+    <string name="l10n_journal_log_rename_item_3d21d6ca">Renombrar elemento</string>
     <string name="l10n_journal_log_save_efc007a3">Guardar</string>
     <string name="l10n_lab_book_screen_a_private_notebook_not_a_medical_f63242cb">Un cuaderno privado, no un servicio médico.</string>
     <string name="l10n_lab_book_screen_about_lab_book_37bf2691">Acerca de Lab Book</string>
@@ -495,12 +495,12 @@
     <string name="l10n_live_screen_signal_trust_4a91fe00">Confianza de la señal</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">Iniciar una transmisión en vivo</string>
     <string name="l10n_live_screen_top_zone_282d0f66">Zona superior</string>
-    <string name="l10n_live_screen_zone_zone_b8e9c0f9">ZONE %1$s</string>
+    <string name="l10n_live_screen_zone_zone_b8e9c0f9">ZONA %1$s</string>
     <string name="l10n_live_session_screen_above_6370c271">Arriba</string>
     <string name="l10n_live_session_screen_below_5ba07a31">A continuación</string>
     <string name="l10n_live_session_screen_done_e9b450d1">Listo</string>
     <string name="l10n_live_session_screen_end_session_8c0f4c33">Finalizar sesión</string>
-    <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Guarded for %1$s</string>
+    <string name="l10n_live_session_screen_guarded_for_elapsedclock_snap_elapsedsec_tolong_a61f2d32">Protegido durante %1$s</string>
     <string name="l10n_live_session_screen_guardianbreath_f76a0607">tutor</string>
     <string name="l10n_live_session_screen_guardianbreathscale_38b62ee7">guardianBreathScale</string>
     <string name="l10n_live_session_screen_guardianringcolor_f20ad757">guardianRingColor</string>
@@ -511,7 +511,7 @@
     <string name="l10n_live_session_screen_session_summary_f9418e16">Resumen de la sesión</string>
     <string name="l10n_live_session_screen_the_strap_signal_was_gone_for_57a2fead">La señal de correa se fue durante 10 minutos, así que la sesión terminó.</string>
     <string name="l10n_live_workout_screen_avg_cdc93143">Prom</string>
-    <string name="l10n_live_workout_screen_cadence_68af11f0">Cadence</string>
+    <string name="l10n_live_workout_screen_cadence_68af11f0">Cadencia</string>
     <string name="l10n_live_workout_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_live_workout_screen_effort_8c974bc6">Strain</string>
     <string name="l10n_live_workout_screen_of_c5e92da0">de %1$d</string>
@@ -519,7 +519,7 @@
     <string name="l10n_live_workout_screen_end_workout_3e8d6238">Finalizar entrenamiento</string>
     <string name="l10n_live_workout_screen_peak_c83dbbd3">Pico</string>
     <string name="l10n_live_workout_screen_power_7548ab52">Poder</string>
-    <string name="l10n_live_workout_screen_speed_2d2cb022">Speed</string>
+    <string name="l10n_live_workout_screen_speed_2d2cb022">Velocidad</string>
     <string name="l10n_live_workout_screen_this_stops_recording_and_saves_what_3e17a23e">Esto detiene la grabación y guarda lo registrado hasta ahora. No se puede reanudar.</string>
     <string name="l10n_live_workout_screen_z_z_d3991a28">Z%1$s</string>
     <string name="l10n_marker_editor_screen_add_a_reading_ed7708ee">Añadir una lectura</string>
@@ -565,7 +565,7 @@
     <string name="l10n_notifications_settings_screen_phone_permission_was_denied_so_phone_db0ebdd8">Se denegó el permiso del teléfono, así que el zumbido del teléfono está apagado.</string>
     <string name="l10n_notifications_settings_screen_post_workout_summary_13e488f5">Resumen posterior al ejercicio</string>
     <string name="l10n_notifications_settings_screen_quiet_hours_706b24d0">Horas de silencio</string>
-    <string name="l10n_notifications_settings_screen_set_448ab73b">Set</string>
+    <string name="l10n_notifications_settings_screen_set_448ab73b">Serie</string>
     <string name="l10n_notifications_settings_screen_test_appname_buzz_dbae5be3">Prueba %1$s buzz</string>
     <string name="l10n_notifications_settings_screen_test_buzz_deeab5ae">Vibración de prueba</string>
     <string name="l10n_notifications_settings_screen_uses_the_same_quiet_hours_and_03badcac">Usa las mismas horas tranquilas y reglas sencillas.</string>
@@ -611,8 +611,8 @@
     <string name="l10n_onboarding_screen_what_to_expect_ed98f851">Qué esperar</string>
     <string name="l10n_onboarding_screen_you_re_connected_7e06aee0">Estás conectado.</string>
     <string name="l10n_onboarding_screen_your_thread_starts_here_acdccf92">Tu hilo empieza aquí.</string>
-    <string name="l10n_rhythm_screen_beat_to_beat_34a3a652">Beat-to-beat</string>
-    <string name="l10n_rhythm_screen_beats_read_15da45e3">Beats read</string>
+    <string name="l10n_rhythm_screen_beat_to_beat_34a3a652">Latido a latido</string>
+    <string name="l10n_rhythm_screen_beats_read_15da45e3">Latidos leídos</string>
     <string name="l10n_rhythm_screen_close_rhythm_e0239fa8">Cerrar Ritmo</string>
     <string name="l10n_rhythm_screen_cloud_shape_2a745ff0">Forma de nube</string>
     <string name="l10n_rhythm_screen_during_quiet_still_resting_windows_noop_45488969">Durante ventanas de reposo tranquilas y sin movimiento, NOOP observa el tiempo entre tus latidos (intervalos R-R) y dibuja su diagrama de dispersión de Poincaré. A partir de la nube de puntos calcula sus ejes corto y largo (SD1, SD2) y algunos números sencillos de regularidad. Las ventanas con movimiento o ruido se omiten, no se muestran. Son estadísticas descriptivas transparentes y publicadas: una imagen de tu ritmo, nunca una medición clínica.</string>
@@ -667,7 +667,7 @@
     <string name="l10n_sleep_screen_log_going_to_sleep_6c2b519d">Registrar que te vas a dormir</string>
     <string name="l10n_sleep_screen_log_waking_up_2f9c230e">Registrar que te despiertas</string>
     <string name="l10n_sleep_screen_logged_as_a_nap_wrong_tap_4285d23e">Registrado como siesta. ¿No es correcto? Toca Editar para ajustar tus horas de sueño y despertar.</string>
-    <string name="l10n_sleep_screen_nap_window_durationtext_durmin_bbc35167">Nap %1$s, %2$s</string>
+    <string name="l10n_sleep_screen_nap_window_durationtext_durmin_bbc35167">Siesta %1$s, %2$s</string>
     <string name="l10n_sleep_screen_night_detail_8f271bcf">Detalle de la noche</string>
     <string name="l10n_sleep_screen_no_movement_detail_for_this_night_a6f9736a">No hay detalle de movimiento para esta noche.</string>
     <string name="l10n_sleep_screen_move_relative_to_tonight_fd71d87b">Movimiento, en relación con esta noche</string>
@@ -697,7 +697,7 @@
     <string name="l10n_sleep_screen_stages_vs_typical_28463f24">Fases vs lo habitual</string>
     <string name="l10n_sleep_screen_tap_when_you_re_heading_to_1f401690">Toca cuando te vayas a la cama o cuando despiertes. Cada toque se registra con la hora. No cambia el sueño detectado esta noche.</string>
     <string name="l10n_sleep_screen_this_metric_needs_at_least_two_2de1d37a">Esta métrica necesita al menos dos noches de datos.</string>
-    <string name="l10n_sleep_screen_undo_39fc7212">Undo</string>
+    <string name="l10n_sleep_screen_undo_39fc7212">Deshacer</string>
     <string name="l10n_sleep_screen_undo_sleep_deletion_1774a23c">Eliminación del sueño</string>
     <string name="l10n_sleep_screen_why_this_is_logged_as_a_83ed7c06">Por qué esto se registra como siesta</string>
     <string name="l10n_sleep_screen_why_this_is_your_main_sleep_71efd756">Por qué este es tu sueño principal</string>
@@ -705,7 +705,7 @@
     <string name="l10n_sleep_screen_woke_cfbb59a8">Despertó</string>
     <string name="l10n_smart_alarm_screen_a_backup_alarm_is_set_for_cf8b94fb">Se establece una alarma de respaldo para %1$s. Se dispara incluso si gotas Bluetooth, la correa no se usa, o NOOP está cerrado.</string>
     <string name="l10n_smart_alarm_screen_alarms_131dd3d6">Alarmas</string>
-    <string name="l10n_smart_alarm_screen_buzz_strapname_813772f4">Buzz %1$s</string>
+    <string name="l10n_smart_alarm_screen_buzz_strapname_813772f4">Vibración %1$s</string>
     <string name="l10n_smart_alarm_screen_how_the_smart_wake_works_8cf34930">Cómo funciona la vela inteligente</string>
     <string name="l10n_smart_alarm_screen_lengthen_window_c947ea1d">ventana de longitud</string>
     <string name="l10n_smart_alarm_screen_noop_doesn_t_have_permission_to_5b67cef0">NOOP no tiene permiso para establecer alarmas exactas, así que tu velada no está garantizada. Tap to allow it in system settings.</string>
@@ -752,7 +752,7 @@
     <string name="l10n_steps_calibration_screen_whoop_4_0_motion_steps_a63239dc">WHOOP 4.0 · movimiento → pasos</string>
     <string name="l10n_strand_components_next_day_38f859dd">Día siguiente</string>
     <string name="l10n_strand_components_previous_day_e2b6b0a1">Día anterior</string>
-    <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s hours</string>
+    <string name="l10n_stress_screen_band_title_hours_hours_f9779fd3">%1$s %2$s horas</string>
     <string name="l10n_stress_screen_calm_time_fa546d52">Tiempo de calma</string>
     <string name="l10n_stress_screen_hourlabel_pt_hour_tenths_10_tenths_cd4c9c16">%1$s · %2$s.%3$s</string>
     <string name="l10n_stress_screen_hours_h_7610ac7c">%1$sh</string>
@@ -769,7 +769,7 @@
     <string name="l10n_test_centre_screen_calibrating_validcount_hrvreadiness_min_nights_nights_c5b21706">Calibración (noches %1$s/%2$s)</string>
     <string name="l10n_test_centre_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_test_centre_screen_daily_auto_export_02ed9f75">Autoexportación diaria</string>
-    <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Debug logging</string>
+    <string name="l10n_test_centre_screen_debug_logging_daaa7d74">Registro de depuración</string>
     <string name="l10n_test_centre_screen_diagnostic_tools_04ba4d3f">Herramientas de diagnóstico</string>
     <string name="l10n_test_centre_screen_experimental_algorithms_e09581e2">algoritmos experimentales</string>
     <string name="l10n_test_centre_screen_export_f3e4fadb">Exportar</string>
@@ -780,7 +780,7 @@
     <string name="l10n_test_centre_screen_clear_scheduled_exports_36e93dd0">¿Borrar exportaciones programadas?</string>
     <string name="l10n_test_centre_screen_this_deletes_every_scheduled_strap_ea52c535">Esto elimina todos los archivos de registro de la correa y de captura en bruto programados que NOOP ha guardado. Esto no se puede deshacer.</string>
     <string name="l10n_test_centre_screen_heads_up_this_test_mode_is_8b82ed69">Cabeza arriba: este modo de prueba está apagado, por lo que el informe no tiene captura para él. Para un useful report, turn the mode on, reproduce the problem while wearing the strap, then report again.</string>
-    <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">HR-from-PPG sub-lag interpolation (v26 gap-fill)</string>
+    <string name="l10n_test_centre_screen_hr_from_ppg_sub_lag_interpolation_a3ed1536">Interpolación de subretardo de FC a partir de PPG (relleno de huecos v26)</string>
     <string name="l10n_test_centre_screen_hrv_readiness_experimental_924f61bc">HRV preparedness (experimental)</string>
     <string name="l10n_test_centre_screen_hrv_readiness_experimental_word_a471930e">HRV preparedness (experimental): %1$s</string>
     <string name="l10n_test_centre_screen_hrv_readiness_plews_altini_bce6578f">HRV preparedness (Plews/Altini)</string>
@@ -855,7 +855,7 @@
     <string name="l10n_whats_new_sheet_release_notes_cd5af734">Notas de la versión</string>
     <string name="l10n_wheel_picker_cancel_77dfd213">Cancelar</string>
     <string name="l10n_wheel_picker_done_e9b450d1">Listo</string>
-    <string name="l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02">4.0 vs 5.0/MG</string>
+    <string name="l10n_whoop_model_comparison_screen_4_0_vs_5_0_mg_56099a02">4.0 frente a 5.0/MG</string>
     <string name="l10n_whoop_model_comparison_screen_5_mg_62eaa522">5/MG</string>
     <string name="l10n_whoop_model_comparison_screen_both_straps_are_supported_8545557a">Ambas correas son compatibles</string>
     <string name="l10n_whoop_model_comparison_screen_cap_feature_whoop_4_0_cap_bc142cb8">%1$s. WHOOP 4.0: %2$s. WHOOP 5 o MG: %3$s.</string>
@@ -900,7 +900,7 @@
     <string name="l10n_workouts_screen_g_count_247d8c10">%1$s</string>
     <string name="l10n_workouts_screen_gps_124667d8">· GPS</string>
     <string name="l10n_workouts_screen_hr_zones_293d7175">Zonas de FC</string>
-    <string name="l10n_workouts_screen_merge_ea8f0d02">Merge</string>
+    <string name="l10n_workouts_screen_merge_ea8f0d02">Fusionar</string>
     <string name="l10n_workouts_screen_most_active_cf01766b">Más activo</string>
     <string name="l10n_workouts_screen_name_the_merged_session_031b0d8b">Nombre del período de sesiones fusionado</string>
     <string name="l10n_workouts_screen_no_workouts_yet_85a92042">Aún no hay entrenamientos</string>
@@ -964,7 +964,7 @@
     <string name="l10n_app_changelog_android_today_clearer_empty_states_39ad5d2c">Android Today: estados vacíos más claros</string>
     <string name="l10n_app_changelog_android_whoop_4_on_newer_firmware_383314db">Android: WHOOP 4 en firmware más reciente ahora registra datos</string>
     <string name="l10n_app_changelog_apple_health_export_sleep_nights_recovered_1fc04ee2">Apple Health export, noches de sueño recuperadas y Effort importado</string>
-    <string name="l10n_app_changelog_auto_sync_health_connect_android_698f0129">Auto-sync Health Connect (Android)</string>
+    <string name="l10n_app_changelog_auto_sync_health_connect_android_698f0129">Sincronización automática con Health Connect (Android)</string>
     <string name="l10n_app_changelog_background_gps_sleep_time_editing_log_7baa5d7a">GPS de fondo, edición del sueño, cabeza de tronco y una baldosa de descanso más afilada</string>
     <string name="l10n_app_changelog_backup_controls_and_a_lighter_app_a08f0fe4">Controles de respaldo y una aplicación más ligera</string>
     <string name="l10n_app_changelog_backup_restore_fixed_plus_appearance_controls_d0b9c0fe">Reparación de respaldo fijo, más controles de apariencia</string>
@@ -1010,7 +1010,7 @@
     <string name="l10n_app_changelog_dynamic_island_toggle_now_actually_turns_df387ee6">Dinero Isla ahora en realidad apagado</string>
     <string name="l10n_app_changelog_editable_naps_a_richer_trends_report_471c1a69">Naps editables, un informe de Trends más rico, y una mejor exportación de depuración</string>
     <string name="l10n_app_changelog_effort_explains_a_calm_day_zero_08bd9936">Effort explica un día de calma cero - y puntua en el 5.0/MG</string>
-    <string name="l10n_app_changelog_effort_scale_fix_for_imported_data_aad0344d">Effort scale fix for imported data</string>
+    <string name="l10n_app_changelog_effort_scale_fix_for_imported_data_aad0344d">Corrección de la escala de Effort para datos importados</string>
     <string name="l10n_app_changelog_estimated_steps_for_your_whoop_4_e961cade">Pasos estimados para su WHOOP 4.0</string>
     <string name="l10n_app_changelog_everything_a_whole_new_look_hydration_0f648fc3">Todo: un aspecto completamente nuevo, hidratación, detección automática de ejercicios y sueño más inteligente</string>
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Todo se queda en tu dispositivo</string>
@@ -1100,7 +1100,7 @@
     <string name="l10n_app_changelog_readiness_shows_its_evidence_and_a_90cf0076">La lectura muestra su evidencia, y una solución de distancia Health Connect</string>
     <string name="l10n_app_changelog_reading_more_from_your_whoop_5_1412164a">Leer más de su WHOOP 5.0 (Mac)</string>
     <string name="l10n_app_changelog_reconnect_help_for_whoop_5_0_acc779b6">Reconectar ayuda para WHOOP 5.0 / MG después de una actualización de firmware</string>
-    <string name="l10n_app_changelog_reconnects_automatically_after_an_update_android_b4965179">Reconnects automatically after an update (Android)</string>
+    <string name="l10n_app_changelog_reconnects_automatically_after_an_update_android_b4965179">Se reconecta automáticamente tras una actualización (Android)</string>
     <string name="l10n_app_changelog_recovery_builds_from_your_strap_alone_d83dbd67">Recuperación construye de su correa sola (Android)</string>
     <string name="l10n_app_changelog_respiratory_rate_skin_temp_in_the_bfe3f4f9">Tasa respiratoria &amp;quot; temperatura de la piel en el informe Trends</string>
     <string name="l10n_app_changelog_restart_your_strap_lighter_on_battery_2ccbef88">Reinicie su correa, más ligero en la batería, y Health Connect en Android 13</string>
@@ -1127,7 +1127,7 @@
     <string name="l10n_app_changelog_smart_alarm_actually_works_on_android_c9bbf50a">La alarma inteligente realmente funciona en Android</string>
     <string name="l10n_app_changelog_smart_alarm_the_time_you_set_6f5d260e">alarma inteligente: el tiempo que estableces es el tiempo que dispara</string>
     <string name="l10n_app_changelog_smoother_an_oura_live_hr_fix_e820bfb4">Smoother, una solución en vivo de Oura, y una gran pila de mejoras</string>
-    <string name="l10n_app_changelog_smoother_during_long_history_syncs_mac_b31b616c">Smoother during long history syncs (Mac)</string>
+    <string name="l10n_app_changelog_smoother_during_long_history_syncs_mac_b31b616c">Más fluido durante sincronizaciones largas del historial (Mac)</string>
     <string name="l10n_app_changelog_smoother_explore_charts_and_a_clearer_9598655d">Smoother Explore gráficos, y una manera más clara de conectar un WHOOP 5.0/MG</string>
     <string name="l10n_app_changelog_spanish_whoop_exports_now_import_6351a8c6">Exportaciones WHOOP españolas importan ahora</string>
     <string name="l10n_app_changelog_split_sleep_every_block_counted_one_3106596d">Dividir el sueño: cada bloque cuenta, una noche al día</string>
@@ -1163,12 +1163,12 @@
     <string name="l10n_app_changelog_today_tiles_no_longer_cut_their_3c167cc1">Hoy las fichas ya no cortan su valor a "10..."</string>
     <string name="l10n_app_changelog_today_tiles_no_longer_truncate_their_2959ce81">Hoy en día las fichas ya no trunquen su valor (Android)</string>
     <string name="l10n_app_changelog_today_trends_stay_within_their_window_ba2e4c57">Las tendencias actuales permanecen dentro de su ventana (Mac)</string>
-    <string name="l10n_app_changelog_toggle_the_live_hr_dynamic_island_d3bd70cb">Toggle the live-HR Dynamic Island</string>
+    <string name="l10n_app_changelog_toggle_the_live_hr_dynamic_island_d3bd70cb">Activar o desactivar la Dynamic Island con la FC en vivo</string>
     <string name="l10n_app_changelog_track_a_workout_manually_2eb43402">Realizar un entrenamiento manualmente</string>
     <string name="l10n_app_changelog_trends_report_explains_its_scores_e338d1ee">Informe de tendencias explica sus resultados</string>
     <string name="l10n_app_changelog_true_battery_a_sync_indicator_and_89037fc3">Porcentaje de batería verdadera, un indicador de sincronización y RRH sobre ejercicios importados</string>
     <string name="l10n_app_changelog_two_quick_fixes_the_blue_titanium_4c021d78">Dos correcciones rápidas: el icono de Titanio Azul, y Mac "Tus tarjetas"</string>
-    <string name="l10n_app_changelog_under_the_hood_current_api_migration_672da037">Under-the-hood: current-API migration (no behaviour change)</string>
+    <string name="l10n_app_changelog_under_the_hood_current_api_migration_672da037">Por debajo del capó: migración a la API actual (sin cambios de comportamiento)</string>
     <string name="l10n_app_changelog_universal_mac_build_iphone_import_fix_363425a0">Construcción universal de Mac + solución de importación de iPhone</string>
     <string name="l10n_app_changelog_update_check_shows_what_s_new_6779c2e3">El cheque de actualización muestra lo nuevo</string>
     <string name="l10n_app_changelog_updates_check_github_again_1e00ced1">Actualizaciones cheque GitHub de nuevo</string>
@@ -1182,7 +1182,7 @@
     <string name="l10n_app_changelog_whoop_5_0_mg_history_offload_76f5af44">Descarga de la historia de WHOOP 5.0/MG (Android)</string>
     <string name="l10n_app_changelog_whoop_5_mg_deep_data_live_2612bf3d">WHOOP 5/MG datos profundos: confirmación en vivo que está funcionando</string>
     <string name="l10n_app_changelog_whoop_5_mg_deep_sync_decode_652c34d2">WHOOP 5/MG de código profundo sincronía + solución de entrenamiento sueño</string>
-    <string name="l10n_app_changelog_whoop_5_mg_frame_capture_mac_9e84ee52">WHOOP 5/MG frame capture (Mac)</string>
+    <string name="l10n_app_changelog_whoop_5_mg_frame_capture_mac_9e84ee52">Captura de tramas de WHOOP 5/MG (Mac)</string>
     <string name="l10n_app_changelog_whoop_5_mg_heart_rate_on_11816e98">WHOOP 5/MG ritmo cardíaco en Android</string>
     <string name="l10n_app_changelog_whoop_5_mg_heart_rate_on_b66c6752">WHOOP 5/MG de frecuencia cardíaca en Mac + una solución de Readiness</string>
     <string name="l10n_app_changelog_whoop_5_mg_history_the_missing_b4d5db99">WHOOP 5/MG historia: el reloj perdido</string>
@@ -1283,7 +1283,7 @@
     <string name="l10n_liquid_primitives_liquidpressalpha_2c4048a8">líquidoPressAlpha</string>
     <string name="l10n_liquid_primitives_liquidpressscale_7520ddb3">líquidoPresiónScale</string>
     <string name="l10n_live_screen_avg_cdc93143">Prom</string>
-    <string name="l10n_live_screen_buzz_edbd47b2">Buzz</string>
+    <string name="l10n_live_screen_buzz_edbd47b2">Vibración</string>
     <string name="l10n_live_screen_can_t_connect_your_strap_s_cf78be83">No se puede conectar - el emparejamiento de la correa fue reajustado</string>
     <string name="l10n_live_screen_charging_5f99fe21">Cargando</string>
     <string name="l10n_live_screen_distance_42320809">Distancia</string>
@@ -1367,8 +1367,8 @@
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">Cómo funcionan tus puntuaciones</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">Ventana HRV</string>
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">Seguimiento de hidratación</string>
-    <string name="l10n_settings_screen_icon_716f63b9">Icon</string>
-    <string name="l10n_settings_screen_illness_heads_up_97e10035">Illness heads-up</string>
+    <string name="l10n_settings_screen_icon_716f63b9">Icono</string>
+    <string name="l10n_settings_screen_illness_heads_up_97e10035">Aviso de posible enfermedad</string>
     <string name="l10n_settings_screen_import_4834caf8">Importar…</string>
     <string name="l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae">Importar sobreescribir todo actualmente en este teléfono. Sus datos antiguos se guardan en un archivo lateral por si acaso. NOOP necesita un relanzamiento para que una importación surta efecto. Export CSV writes a WHOOP-format zip of your days, sleeps, workouts and journal that re-imports into NOOP on Android or Mac. On-device computed rows are marked APPROXIMATE in its Source column; the .noopbak backup stays the lossless restore path.</string>
     <string name="l10n_settings_screen_keep_connected_in_the_background_44499d45">Mantener conectado en el fondo</string>
@@ -1378,11 +1378,11 @@
     <string name="l10n_settings_screen_keeps_streaming_from_your_strap_with_d31b4af9">Sigue fluyendo de tu correa con una notificación continua, incluso después de cerrar NOOP. Apaga para desconectar cuando la aplicación esté cerrada.</string>
     <string name="l10n_settings_screen_keeps_the_detailed_beat_to_beat_87b78edd">Mantiene el flujo de ritmo a calor detallado funcionando todo el día y la noche, no sólo mientras una pantalla en vivo está abierta, por lo que NOOP captura mucho más para la noche a la noche HRV, recuperación y sueño. Usa más batería (su correa fluye frecuencia cardíaca continuamente). Necesita "Mantener conectado en el fondo" en.</string>
     <string name="l10n_settings_screen_live_deeppacketsthissession_type_0x2f_historical_offload_8fef3d84">%1$s tipo-0x2F marco de descarga histórica(s) visto fuera de nuestra sincronización. Estos son historia (por ejemplo, otra aplicación que tira del atraso de la correa), no un flujo R22 vivo (#494).</string>
-    <string name="l10n_settings_screen_live_sessions_beta_2ca3a97f">Live Sessions (beta)</string>
+    <string name="l10n_settings_screen_live_sessions_beta_2ca3a97f">Sesiones en vivo (beta)</string>
     <string name="l10n_settings_screen_makes_your_whoop_5_0_mg_b26b94c7">Hace que su WHOOP 5.0/MG anuncie su frecuencia cardíaca como un sensor Bluetooth HR estándar, por lo que un Garmin (Edge/watch), Zwift o equipo de gimnasio pueden utilizarlo durante un entrenamiento. Aplicado en la siguiente conexión (y inmediatamente si está conectado); escribe la bandera whoop live hr in adv ind pkt de la correa. Reversible. 5/MG solamente.</string>
     <string name="l10n_settings_screen_max_heart_rate_3d4ed858">Frecuencia cardíaca máxima</string>
     <string name="l10n_settings_screen_measurement_system_701d765d">Sistema de medidas</string>
-    <string name="l10n_settings_screen_motion_aware_wake_refinement_67a91e47">Motion-aware wake refinement</string>
+    <string name="l10n_settings_screen_motion_aware_wake_refinement_67a91e47">Ajuste del despertar según el movimiento</string>
     <string name="l10n_settings_screen_noop_is_not_a_medical_device_ab32ef7e">NOOP no es un dispositivo médico. Es solo para fines informativos y de conocimiento personal, y no está destinado a diagnosticar, tratar, curar ni prevenir ninguna afección. Consulta a un profesional médico para obtener consejo médico.</string>
     <string name="l10n_settings_screen_offer_a_breath_automatically_6c709dee">Ofrezca un aliento automáticamente</string>
     <string name="l10n_settings_screen_on_a_5_mg_connection_noop_4557c8f8">En una conexión 5/MG, NOOP enviará una solicitud de transmisión en tiempo real «puffin» tras el handshake y registrará lo que reciba. Si tienes una correa 5/MG, activar esto y compartir el registro de tu correa ayuda a mapear el protocolo. No afecta a la WHOOP 4.0.</string>
@@ -1406,7 +1406,7 @@
     <string name="l10n_settings_screen_rename_your_strap_s_bluetooth_name_6032668b">Renombra el nombre Bluetooth de tu correa, útil para una banda de segunda mano. La correa reboots to apply, then reconnects with the new name.</string>
     <string name="l10n_settings_screen_restarts_the_roughly_4_night_build_84f9f8d0">Reinicia desde esta noche la acumulación de unas 4 noches para la Recovery y tu línea base de VFC. Úsalo si una mala primera semana desajustó tu línea base. Tu historial se conserva.</string>
     <string name="l10n_settings_screen_reviews_each_scored_wake_block_for_537924ea">Reseña cada bloque de vela puntuado para evidencia real de levantarse (cadencia caminante, un change in body position) instead of just a heart-rate rise. A wake block with no locomotion and a stable posture -- a hot night, a brief turn-over -- is folded back into light sleep; a real get-up is left alone. Self-checks how much motion detail your strap actually recorded and stays off on a night that\'s too sparse to trust (older WHOOP 4.0 firmware, mainly). Off by default; takes effect on the next nights staged.</string>
-    <string name="l10n_settings_screen_rhythm_experimental_12d357da">Rhythm (experimental)</string>
+    <string name="l10n_settings_screen_rhythm_experimental_12d357da">Ritmo (experimental)</string>
     <string name="l10n_settings_screen_runs_the_continuous_hrv_stream_only_3fed47c5">Ejecuta el flujo continuo de HRV sólo durante su ventana de horas tranquilas (22:00–07:00 por defecto), agitando aproximadamente el costo de la batería. Las lecturas de estrés diurno serán escasas. Note: continuous background HRV capture (including daytime naps) is paused outside this window. For on-demand daytime HRV readings (including naps), use the \"Take an HRV reading\" button on the Live screen.</string>
     <string name="l10n_settings_screen_saves_the_last_24h_of_decoded_f7026f47">Guarda las últimas 24h de muestras de sensores descodificadas (tasa de corazón, R-R, movimiento, pasos y cualquier flujos profundos de 5/MG que hayas desbloqueado) como un CSV que puedes compartir, para el tinkering con tus propios datos. Nada deja el teléfono a menos que lo compartas.</string>
     <string name="l10n_settings_screen_send_enable_sequence_to_strap_04ff8a22">Enviar secuencia de activación a la pulsera</string>
@@ -1453,7 +1453,7 @@
     <string name="l10n_settings_screen_what_s_new_in_noop_appchangelog_d26fb453">Lo nuevo en NOOP %1$s</string>
     <string name="l10n_settings_screen_whole_night_is_noop_s_default_fbfff434">Toda la noche es la medida predeterminada de NOOP; Piscinas de sueño profundo HRV sobre el sueño de onda lenta solamente, lectura inferior y compatible con WHOOP. Cambia de nuevo las noches recientes sobre la nueva ventana y toma efecto inmediatamente una vez que tenga algunas noches de datos.</string>
     <string name="l10n_settings_screen_whoop_4_0_versus_5_0_a54c5504">WHOOP 4.0 versus 5.0: lo que cada uno puede leer y por qué</string>
-    <string name="l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a">WHOOP 4.0 vs 5.0/MG</string>
+    <string name="l10n_settings_screen_whoop_4_0_vs_5_0_2babb05a">WHOOP 4.0 frente a 5.0/MG</string>
     <string name="l10n_settings_screen_whoop_5_mg_straps_hand_a_b8b239e6">Experimento antiguo con los indicadores de función R22. La correa acepta estas escrituras, pero NOOP no ha observado que activen un flujo en directo aparte. No hace falta para el funcionamiento normal de un WHOOP 5/MG ni para el Recopilador de datos en bruto. Escribe ajustes permanentes en la correa y puede que no haga nada en tu firmware.</string>
     <string name="l10n_settings_screen_whoop_a3650379">WHOOP</string>
     <string name="l10n_settings_screen_working_13b7bfca">Trabajando…</string>
@@ -1470,7 +1470,7 @@
     <string name="l10n_sleep_screen_adjust_sleep_times_1e325561">Tiempos de sueño ajustables</string>
     <string name="l10n_sleep_screen_cancel_77dfd213">Cancelar</string>
     <string name="l10n_sleep_screen_save_efc007a3">Guardar</string>
-    <string name="l10n_sleep_screen_daytime_sleep_871c03ca">DAYTIME SLEEP</string>
+    <string name="l10n_sleep_screen_daytime_sleep_871c03ca">SUEÑO DIURNO</string>
     <string name="l10n_sleep_screen_delete_f6fdbe48">Eliminar</string>
     <string name="l10n_sleep_screen_delete_this_sleep_session_6932e931">Suprímase esta sesión de sueño</string>
     <string name="l10n_sleep_screen_delete_this_sleep_session_c347b909">¿Eliminar esta sesión de sueño?</string>
@@ -1492,7 +1492,7 @@
     <string name="l10n_sleep_screen_no_naps_recorded_for_this_day_b17c148f">No hay siestas registradas para este día.</string>
     <string name="l10n_sleep_screen_no_stage_breakdown_for_this_night_b74bf9c3">No hay desglose de escenarios para esta noche.</string>
     <string name="l10n_sleep_screen_no_stage_data_recorded_for_this_93a86806">No se registraron datos de fases para esta noche.</string>
-    <string name="l10n_sleep_screen_open_journal_4bf0daee">Open Journal</string>
+    <string name="l10n_sleep_screen_open_journal_4bf0daee">Abrir el diario</string>
     <string name="l10n_sleep_screen_previous_night_9f339047">Noche anterior</string>
     <string name="l10n_sleep_screen_recompute_a_night_to_clear_its_fd9e15c3">Vuelve a calcular una noche para borrar su marcador de eliminación y analizar de nuevo los datos sin procesar disponibles.</string>
     <string name="l10n_sleep_screen_recompute_this_deleted_sleep_night_2d2f46f6">Volver a calcular esta noche de sueño eliminada</string>
@@ -1504,7 +1504,7 @@
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Esto mueve la noche a un tiempo sin datos registrados. Las etapas no se pueden derivar allí, por lo que puede mostrar como vacía hasta que los datos lo cubren.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Tus datos nocturnos están dentro. Logging how you felt helps NOOP learn what drives your best recovery.</string>
     <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Balance autonómico (LF/HF)</string>
-    <string name="l10n_stress_screen_avg_a178769d">avg</string>
+    <string name="l10n_stress_screen_avg_a178769d">prom.</string>
     <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Índice de estrés de Baevsky</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Proxy diario 0-3</string>
     <string name="l10n_stress_screen_hf_power_3a9fd8c9">Potencia HF</string>
@@ -1534,7 +1534,7 @@
     <string name="l10n_today_screen_edit_key_metrics_f95e61a4">Editar métricas clave</string>
     <string name="l10n_today_screen_heart_rate_variability_a137586d">Variabilidad de la frecuencia cardíaca</string>
     <string name="l10n_today_screen_how_domain_label_is_calculated_8897768c">Cómo se calcula %1$s</string>
-    <string name="l10n_today_screen_latest_bpm_e7bec767">%1$s bpm</string>
+    <string name="l10n_today_screen_latest_bpm_e7bec767">%1$s ppm</string>
     <string name="l10n_today_screen_live_now_your_scores_are_building_cb05a4e8">En vivo ahora. Tus puntuaciones se están construyendo.</string>
     <string name="l10n_today_screen_move_item_metric_title_down_890afe60">Mover %1$s abajo</string>
     <string name="l10n_today_screen_move_item_metric_title_up_52d2104c">Mover %1$s</string>
@@ -1572,7 +1572,7 @@
     <string name="l10n_today_screen_synced_from_2aa7258b">Sincronizado desde</string>
     <string name="l10n_today_screen_synthesis_876bc749">SÍNTESIS</string>
     <string name="l10n_today_screen_unitformatter_effortdisplay_strain_effortscale_effort_53dbd951">%1$s Strain</string>
-    <string name="l10n_today_screen_value_bpm_8f3a90c3">%1$s bpm</string>
+    <string name="l10n_today_screen_value_bpm_8f3a90c3">%1$s ppm</string>
     <string name="l10n_today_screen_visavg_8c9a4746">%1$s</string>
     <string name="l10n_today_screen_vismax_80b2c2fc">%1$s</string>
     <string name="l10n_today_screen_vismin_5d665ceb">%1$s</string>
@@ -1736,7 +1736,7 @@
     <string name="explore_summary">Resumen</string>
     <string name="explore_over_visible_window">Sobre la ventana visible</string>
     <string name="explore_n_pts">%1$d pts</string>
-    <string name="explore_vs_prev_window">vs prev %1$s</string>
+    <string name="explore_vs_prev_window">vs. anterior %1$s</string>
     <string name="explore_all_history">todo el historial</string>
     <string name="explore_no_prior_window">no previa %1$s</string>
     <string name="explore_empty_metric">Todavía no se ha registrado %1$s. Sincronice su correa para popular esta tendencia.</string>
@@ -2124,7 +2124,7 @@
     <string name="breath_proto_coherence_5_5_subtitle">Respiración igualada · coherencia de ~5.5 resp/min</string>
     <string name="breath_proto_coherence_5_5_edu">Inhalación y exhalación iguales a unas 5,5 respiraciones por minuto — un punto de partida habitual de coherencia / resonancia. Ritmo estable y equilibrado para asentar la variabilidad de la frecuencia cardíaca en la sesión.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Prueba unos 10 minutos.</string>
-    <string name="breath_proto_box_4_4_4_4_title">Box 4-4-4-4</string>
+    <string name="breath_proto_box_4_4_4_4_title">Cuadrada 4-4-4-4</string>
     <string name="breath_proto_box_4_4_4_4_subtitle">Respiración cuadrada · enfoque constante</string>
     <string name="breath_proto_box_4_4_4_4_edu">Respiración en caja (cuadrada): inhala, mantén, exhala, mantén — 4 segundos cada uno. Ritmo estructurado para foco y calma bajo estrés. Siéntate cómodo y mantén los conteos parejos.</string>
     <string name="breath_proto_box_4_4_4_4_session_hint">Unos 5 minutos por sesión; repite si hace falta.</string>
@@ -2139,7 +2139,7 @@
     <string name="breath_proto_nadi_shodhana_title">Fosa alterna</string>
     <string name="breath_proto_nadi_shodhana_subtitle">Nadi Shodhana · ciclo izq/der</string>
     <string name="breath_proto_nadi_shodhana_edu">Respiración por fosas alternas: inhala izquierda, mantén, exhala derecha, inhala derecha, mantén, exhala izquierda — unos 4 s por paso. Cierra suavemente una fosa con un dedo. Las etiquetas indican el lado; ve con calma.</string>
-    <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutes.</string>
+    <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutos.</string>
     <string name="breath_proto_four_seven_eight_title">4-7-8</string>
     <string name="breath_proto_four_seven_eight_subtitle">Inhala 4 · mantén 7 · exhala 8</string>
     <string name="breath_proto_four_seven_eight_edu">Clásico 4-7-8: inhalación nasal quieta 4, retención 7, exhalación larga por la boca 8. Suele usarse para bajar revoluciones. Empieza con pocos ciclos; para si te mareas.</string>
@@ -2158,7 +2158,7 @@
     <string name="breath_proto_ujjayi_title">Ujjayi</string>
     <string name="breath_proto_ujjayi_subtitle">Respiración océano · garganta suave</string>
     <string name="breath_proto_ujjayi_edu">Respiración Ujjayi (océano): estrecha un poco la garganta para que el aliento suene como olas lejanas. Inhala y exhala iguales y lentos por la nariz (~4,5 s cada uno).</string>
-    <string name="breath_proto_ujjayi_session_hint">5–15 minutes.</string>
+    <string name="breath_proto_ujjayi_session_hint">5–15 minutos.</string>
     <string name="breath_proto_bhastrika_title">Bhastrika</string>
     <string name="breath_proto_bhastrika_subtitle">Fuerte 1 s in · 1 s out</string>
     <string name="breath_proto_bhastrika_edu">Bhastrika (fuelle): inhalación y exhalación nasal forzadas de 1 segundo. Energizante e intensa. Mantén rondas cortas y descansa entre ellas.</string>
@@ -2314,7 +2314,7 @@
     <string name="today_metric_charge">Recovery</string>
     <string name="today_metric_effort">Strain</string>
     <string name="today_metric_rest">Sleep</string>
-    <string name="today_metric_hrv">HRV</string>
+    <string name="today_metric_hrv">VFC</string>
     <string name="today_metric_resting_hr">FC en reposo</string>
     <string name="today_metric_blood_oxygen">Oxígeno en sangre</string>
     <string name="today_metric_respiratory">Respiración</string>
@@ -2323,7 +2323,7 @@
     <string name="today_metric_calories">Calorías</string>
     <string name="today_readiness_title">Disposición</string>
     <string name="today_readiness_wear_for_nights">Lleva la pulsera varias noches y aquí aparecerá tu lectura de disposición.</string>
-    <string name="today_readiness_signal_hrv">HRV</string>
+    <string name="today_readiness_signal_hrv">VFC</string>
     <string name="today_readiness_hrv_good">por encima de tu referencia: buena recuperación</string>
     <string name="today_readiness_normal_range">Dentro de tu rango normal</string>
     <string name="today_readiness_hrv_watch">ligeramente por debajo de la referencia</string>
@@ -2880,10 +2880,10 @@
     <string name="whoop4_direct_broadcast_explainer">Tu WHOOP 4.0 puede transmitir la frecuencia cardíaca directamente. Abre Fuentes de datos y usa «Transmitir frecuencia cardíaca desde la pulsera» para Zwift, Peloton, Garmin o equipos de gimnasio. También puedes usar «Transmitir FC desde este teléfono» cuando sea necesario.</string>
     <string name="sleep_edit_bedtime_date">Fecha de la hora de acostarse</string>
     <string name="trends_complete_04771532">Pico %1$s · %2$s</string>
-    <string name="l10n_stress_screen_avg_complete_9c906427">avg %1$s</string>
-    <string name="l10n_stress_screen_avg_complete_c26cee27">avg %1$s · %2$s</string>
+    <string name="l10n_stress_screen_avg_complete_9c906427">prom. %1$s</string>
+    <string name="l10n_stress_screen_avg_complete_c26cee27">prom. %1$s · %2$s</string>
     <string name="l10n_today_screen_pending_sync_complete_5940c589">Sincronización pendiente · %1$s</string>
-    <string name="l10n_today_screen_value_bpm_complete_ab58df4e">%1$s bpm%2$s</string>
+    <string name="l10n_today_screen_value_bpm_complete_ab58df4e">%1$s ppm%2$s</string>
     <string name="fused_record_contribution_in_use">%1$s, %2$s, en uso</string>
     <string name="smart_alarm_5mg_armed_experimental">La alarma se activó en la pulsera con un comando experimental 5/MG. Se han comunicado despertares desde pulseras 5.0 y MG, pero no están garantizados. Mantén una alarma de respaldo para lo que no puedas perderte.</string>
     <string name="raw_diag_protocol_probes_detail">Envía consultas de protocolo experimentales y habilita la alarma de la pulsera 5/MG. No se necesita para la sincronización, el sueño, la recuperación ni los pasos normales.</string>
@@ -2999,7 +2999,7 @@
     <string name="forge_about_section">Acerca de</string>
     <string name="forge_version">Versión %1$s</string>
     <string name="forge_privacy">Todo se queda en este dispositivo. Sin cuenta ni servidor.</string>
-    <string name="forge_strap_section">Strap</string>
+    <string name="forge_strap_section">Pulsera</string>
     <string name="forge_strap_connected">Conectado</string>
     <string name="forge_strap_searching">Buscando…</string>
     <string name="forge_strap_syncing">Sincronizando el historial…</string>
@@ -4331,16 +4331,16 @@
     <string name="forge_lj_made_it_text">Este objetivo está cerrado como logrado. Todo lo de abajo es su historia — define uno nuevo cuando quieras.</string>
     <string name="forge_lj_set_aside">Este objetivo se dejó a un lado</string>
     <string name="forge_lj_set_aside_text">Su historia abajo sigue siendo tuya. Un nuevo objetivo está a un toque en los ajustes del Coach.</string>
-    <string name="forge_lj_appears">Your measured target appears reached</string>
-    <string name="forge_lj_appears_text">NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you.</string>
+    <string name="forge_lj_appears">Parece que se alcanzó tu objetivo medido</string>
+    <string name="forge_lj_appears_text">NOOP no cerrará el objetivo por ti. Confírmalo solo si, para ti, esta medición significa que el objetivo está cumplido.</string>
     <string name="forge_lj_mark">Marcar como logrado</string>
-    <string name="forge_lj_keep_working">Keep working</string>
+    <string name="forge_lj_keep_working">Sigue así</string>
     <string name="forge_lj_date_passed">Tu fecha objetivo ha pasado</string>
     <string name="forge_lj_date_passed_text">¿Cómo fue? Ciérralo, dale más tiempo o déjalo a un lado — tú decides.</string>
     <string name="forge_lj_reached_it">Lo logré</string>
     <string name="forge_lj_extend">Ampliar la fecha</string>
-    <string name="forge_lj_activities">Supporting activities</string>
-    <string name="forge_lj_activities_text">These show execution, not proof that the outcome itself was reached.</string>
+    <string name="forge_lj_activities">Actividades de apoyo</string>
+    <string name="forge_lj_activities_text">Esto muestra la ejecución, no que se haya alcanzado el resultado en sí.</string>
     <string name="forge_lj_changes">Cambios en este objetivo</string>
     <string name="forge_lj_pace_ack">Ritmo confirmado: «%1$s»</string>
     <string name="forge_tc_skin_backfill">Rellenar temperaturas absolutas de la piel</string>
@@ -5017,8 +5017,8 @@
     <string name="forge_cb_how_sub">El método detrás de la puntuación, no los valores de hoy.</string>
     <string name="forge_cb_none">Aún no hay desglose de Recovery</string>
     <string name="forge_cb_done">Listo</string>
-    <string name="forge_cb_pt_plus">+%1$d pt</string>
-    <string name="forge_cb_pt">%1$d pt</string>
+    <string name="forge_cb_pt_plus">+%1$d pto</string>
+    <string name="forge_cb_pt">%1$d pto</string>
     <string name="forge_cb_zero">0 pts</string>
     <string name="forge_cb_skin">Temperatura de la piel</string>
     <string name="forge_cb_vs_normal">%1$s frente a tu valor normal</string>
@@ -5110,10 +5110,10 @@
     <string name="today_card_weight_subtitle">Peso actual</string>
     <string name="forge_db_style_liquid">Fluido</string>
     <string name="forge_db_style_trends">Panel de tendencias.</string>
-    <string name="forge_db_slot1">Slot 1</string>
-    <string name="forge_db_slot2">Slot 2</string>
-    <string name="forge_db_slot3">Slot 3</string>
-    <string name="forge_db_slot4">Slot 4</string>
+    <string name="forge_db_slot1">Ranura 1</string>
+    <string name="forge_db_slot2">Ranura 2</string>
+    <string name="forge_db_slot3">Ranura 3</string>
+    <string name="forge_db_slot4">Ranura 4</string>
     <string name="forge_db_hint_title">Reorganiza esta pantalla de seguimiento</string>
     <string name="forge_db_hint_body">Mantén presionado el logotipo de NOOP en la parte superior para cambiar el orden de las secciones o para mostrar y ocultarlas.</string>
     <string name="forge_db_hint_settings">También puedes acceder a ello en Configuración, bajo Estilo de tablero.</string>
@@ -5216,7 +5216,7 @@
     <string name="forge_w_live_heart">Frecuencia cardíaca en vivo</string>
     <string name="forge_w_live_heart_sub">Pequeño · un corazón que late con tu pulso</string>
     <string name="forge_th_tools">Herramientas</string>
-    <string name="forge_th_interval_timer">Interval timer</string>
+    <string name="forge_th_interval_timer">Temporizador de intervalos</string>
     <string name="forge_th_interval_timer_sub">Rondas y descansos</string>
     <string name="forge_th_breathe_sub">Respiración guiada</string>
     <string name="forge_sleep_naps">Siestas</string>
@@ -5768,7 +5768,7 @@
     <string name="diet_week_raised">Tu peso cambió más rápido de lo previsto, así que tu objetivo sube %1$s kcal desde hoy.</string>
     <string name="diet_week_lower_q">Tu peso cambió más despacio de lo previsto. ¿Bajar tu objetivo %1$s kcal?</string>
     <string name="diet_week_raise_q">Tu peso cambió más rápido de lo previsto. ¿Subir tu objetivo %1$s kcal?</string>
-    <string name="diet_undo">Undo</string>
+    <string name="diet_undo">Deshacer</string>
     <string name="diet_change_it">Cambiarlo</string>
     <string name="diet_keep_goal">Mantener mi objetivo</string>
     <string name="diet_heading">Hacia dónde va</string>
@@ -5877,7 +5877,7 @@
     <string name="forge_se_deleted_suppressed">Sueño eliminado. NOOP no volverá a buscar sueño entre las %1$s y las %2$s.</string>
     <string name="forge_sl_edit_partial">No se pudo acceder a todas las partes de esta noche. El resto queda igual.</string>
     <string name="forge_sl_undo_failed">No se pudo recuperar esta noche.</string>
-    <string name="forge_se_undo">Undo</string>
+    <string name="forge_se_undo">Deshacer</string>
     <string name="forge_se_windows">Periodos de sueño eliminados</string>
     <string name="forge_se_windows_sub">Recalcular elimina la marca de borrado y analiza los últimos 21 días.</string>
     <string name="forge_se_hide">Ocultar</string>
@@ -6670,9 +6670,9 @@
     <string name="forge_ch_how_text">Recovery compara la variabilidad de la frecuencia cardíaca, la frecuencia en reposo, la respiración, la temperatura de la piel y el sueño de anoche con tus valores habituales.</string>
     <string name="forge_ch_usually">normalmente %1$s</string>
     <string name="forge_ch_span">del %1$s al %2$s</string>
-    <string name="forge_cband_depleted">Depleted</string>
+    <string name="forge_cband_depleted">Agotado</string>
     <string name="forge_cband_low">Bajo</string>
-    <string name="forge_cband_moderate">Moderate</string>
+    <string name="forge_cband_moderate">Moderado</string>
     <string name="forge_cband_primed">Primera</string>
     <string name="forge_cband_peak">Pico</string>
     <string name="forge_ch_temp_vs_usual">%1$s frente a lo habitual</string>
@@ -6889,7 +6889,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="wv_auto_pause_note">Solo carrera y ciclismo con GPS. Pausa tras cinco segundos parado y continúa tras tres segundos en movimiento. Una pausa manual no se reanuda sola.</string>
     <string name="body_site_edit">Editar</string>
     <string name="forge_ap_accent">Acento</string>
-    <string name="forge_ap_mint">Mint</string>
+    <string name="forge_ap_mint">Menta</string>
     <string name="forge_ap_whoop_blue">WHOOP Blue</string>
     <string name="forge_ap_custom">Personalizado</string>
     <string name="body_edit_title">Editar medición</string>
@@ -7787,7 +7787,7 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp1_hz_blurb_bpm">Defines las frecuencias cardíacas en sí, que es lo que da una prueba de umbral o de lactato. No se mueven cuando cambia tu máximo.</string>
     <string name="fsp1_hz_zone">Zona %1$d</string>
     <string name="fsp1_hz_percent_range">%1$s–%2$s %% del máximo</string>
-    <string name="fsp1_hz_bpm_range">%1$d–%2$d bpm</string>
+    <string name="fsp1_hz_bpm_range">%1$d–%2$d ppm</string>
     <string name="fsp1_hz_invalid_bpm">Cada zona tiene que empezar por encima de la anterior, y la zona 5 tiene que empezar por debajo de tu máximo de %1$d ppm.</string>
     <string name="fsp1_hz_invalid_percent">Cada zona tiene que empezar por encima de la anterior. Ajusta las bandas para que suban en orden.</string>
     <string name="fsp1_hz_use_standard">Usar las bandas estándar</string>
@@ -7961,9 +7961,9 @@ Trazar cada serie como cambio respecto a su propia primera medición los pone en
     <string name="fsp4_week_start_note">Se usa en entrenamiento, el resumen semanal, Tendencias y el calendario de objetivos.</string>
     <string name="fsp4_preset">Preajuste</string>
     <string name="fsp4_preset_health">Apple Health</string>
-    <string name="fsp4_preset_ocean">Ocean</string>
+    <string name="fsp4_preset_ocean">Océano</string>
     <string name="fsp4_preset_midnight">Medianoche</string>
-    <string name="fsp4_preset_frosted">Frosted</string>
+    <string name="fsp4_preset_frosted">Escarchado</string>
     <string name="fsp4_custom_colour">Color personalizado</string>
     <string name="fsp4_today_transparency">Transparencia en Hoy</string>
     <string name="fsp4_today_transparency_note">Cuánto de la imagen del día se ve a través de los mosaicos y notas en Hoy. Izquierda = opaco, derecha = transparente.</string>

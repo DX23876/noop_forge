@@ -209,7 +209,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld days ago"
+            "value" : "hace %1$lld días"
           }
         },
         "fr" : {
@@ -361,7 +361,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld minutes"
+            "value" : "%1$lld minutos"
           }
         },
         "fr" : {
@@ -425,7 +425,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld points, mean %2$@, range %3$@ to %4$@"
+            "value" : "%1$lld puntos, media %2$@, rango de %3$@ a %4$@"
           }
         },
         "fr" : {
@@ -641,7 +641,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldd ago"
+            "value" : "hace %1$lldd"
           }
         },
         "fr" : {
@@ -769,7 +769,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldm ago"
+            "value" : "hace %1$lldm"
           }
         },
         "fr" : {
@@ -1138,7 +1138,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "51 bpm"
+            "value" : "51 ppm"
           }
         },
         "fr" : {
@@ -1197,13 +1197,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "87% · streaming"
+            "value" : "87% · transmitiendo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "87% · streaming"
+            "value" : "87 % · diffusion"
           }
         },
         "pl" : {
@@ -1215,7 +1215,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "87% · streaming"
+            "value" : "87% · a transmitir"
           }
         },
         "ru" : {
@@ -2749,13 +2749,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COUNT-UP SCORE"
+            "value" : "PUNTUACIÓN CON CONTEO"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COUNT-UP SCORE"
+            "value" : "SCORE CROISSANT"
           }
         },
         "pl" : {
@@ -2767,7 +2767,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COUNT-UP SCORE"
+            "value" : "PONTUAÇÃO COM CONTAGEM"
           }
         },
         "ru" : {
@@ -3122,7 +3122,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DEPLETED"
+            "value" : "AGOTADO"
           }
         },
         "fr" : {
@@ -3716,19 +3716,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Mattglas"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Escarchado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Givré"
           }
         },
         "it" : {
@@ -3746,25 +3746,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Fosco"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Матовый"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "磨砂"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "霧面"
           }
         }
       }
@@ -4260,7 +4260,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hover a cell: ring + date, score and recovery-state tooltip."
+            "value" : "Pasa el cursor sobre una celda: anillo, fecha, puntuación y estado de recuperación."
           }
         },
         "fr" : {
@@ -5215,25 +5215,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "Mitternacht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "Medianoche"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "Minuit"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "Mezzanotte"
           }
         },
         "pl" : {
@@ -5245,25 +5245,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "Meia-noite"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "Полночь"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "午夜"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Midnight"
+            "value" : "午夜"
           }
         }
       }
@@ -5273,19 +5273,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Minze"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Menta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Menthe"
           }
         },
         "it" : {
@@ -5303,25 +5303,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Menta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Мятный"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "薄荷"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "薄荷"
           }
         }
       }
@@ -5343,7 +5343,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MODERATE"
+            "value" : "MODERADO"
           }
         },
         "fr" : {
@@ -5813,19 +5813,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Ozean"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Océano"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Océan"
           }
         },
         "it" : {
@@ -5843,25 +5843,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Oceano"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Океан"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "海洋"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "海洋"
           }
         }
       }
@@ -6672,7 +6672,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RECOVERY GRADIENT"
+            "value" : "DEGRADADO DE RECOVERY"
           }
         },
         "fr" : {
@@ -7562,7 +7562,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signature"
+            "value" : "Signatur"
           }
         },
         "es" : {
@@ -8046,7 +8046,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SOFT CARD TRANSITION"
+            "value" : "WEICHER KARTENÜBERGANG"
           }
         },
         "es" : {
@@ -8292,7 +8292,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STRAIN RAMP"
+            "value" : "RAMPA DE STRAIN"
           }
         },
         "fr" : {
@@ -8356,7 +8356,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STRENUOUS"
+            "value" : "MUY INTENSO"
           }
         },
         "fr" : {

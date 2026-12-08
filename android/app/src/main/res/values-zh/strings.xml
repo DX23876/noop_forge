@@ -34,7 +34,7 @@
     <string name="nav_vital_signs">体征</string>
     <string name="nav_lab_book">实验室</string>
     <string name="nav_rhythm">节律</string>
-    <string name="nav_apple_health">Apple Health</string>
+    <string name="nav_apple_health">Apple 健康</string>
     <string name="nav_automations">自动化</string>
     <string name="nav_alarms">智能闹钟</string>
     <string name="nav_devices">设备管理</string>
@@ -216,7 +216,7 @@
     <string name="l10n_add_device_wizard_whoop_is_noop_s_primary_fully_ac6fa33b">WHOOP 是 NOOP 首要且完全支持的核心设备。其他心率带只能提供基础的实时心率流。</string>
     <string name="l10n_app_root_more_4bab2d8f">更多</string>
     <string name="l10n_app_root_moregroupchevron_b2b36ec6">更多</string>
-    <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
+    <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple 健康</string>
     <string name="l10n_apple_health_screen_no_readings_recorded_05018b26">未记录到任何读数。</string>
     <string name="l10n_apple_health_screen_nothing_imported_yet_f457cdbe">暂无导入记录</string>
     <string name="l10n_apple_health_screen_reading_your_apple_health_history_1a3bf76d">正在读取您的 Apple Health 历史数据…</string>
@@ -365,7 +365,7 @@
     <string name="l10n_coupled_screen_recovery_b668d988">身体恢复</string>
     <string name="l10n_coupled_screen_sleep_performance_4611539f">睡眠表现</string>
     <string name="l10n_data_sources_screen_acts_as_a_standard_bluetooth_heart_f8d13439">作为标准的蓝牙心率手环使用。从你的跑步机、单车或应用中配对 NOOP，即可在那里看到手环的心率。</string>
-    <string name="l10n_data_sources_screen_apple_health_b19b87da">Apple Health</string>
+    <string name="l10n_data_sources_screen_apple_health_b19b87da">Apple 健康</string>
     <string name="l10n_data_sources_screen_auto_sync_health_connect_periodically_6f3f4d92">定期自动同步 Health Connect</string>
     <string name="l10n_data_sources_screen_auto_sync_periodically_5f3041e8">定期自动同步</string>
     <string name="l10n_data_sources_screen_broadcast_heart_rate_as_a_bluetooth_6a44fdb4">作为蓝牙心率传感器广播心率</string>
@@ -544,7 +544,7 @@
     <string name="l10n_hydration_screen_no_history_yet_933f417e">暂无记录。</string>
     <string name="l10n_hydration_screen_sip_78cca3e8">一口</string>
     <string name="l10n_hydration_screen_sip_hydrationgoal_sip_ml_ml_cup_287647f5">一口 %1$s ml · 水杯 %2$s ml · 水壶 %3$s ml</string>
-    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s ml</string>
+    <string name="l10n_hydration_screen_totalml_toint_ml_522b262a">%1$s 毫升</string>
     <string name="l10n_hydration_screen_undo_last_last_ml_330befc5">撤销上一笔 (%1$s ml)</string>
     <string name="l10n_insights_hub_screen_dose_here_is_timing_later_in_1b1e9326">这里的“剂量 (Dose)”指的是时间效应（越晚摄入，残余剂量越大），而不是指毫克数。</string>
     <string name="l10n_insights_hub_screen_everything_here_is_a_pattern_in_ed2162a6">这里的每一项都是从您填写的日志中总结出的规律，展示了某个习惯与结果之间的相关性。 effect size and confidence, never a cause or a diagnosis. Population patterns are shown as “typical” and are always overridden by your own data once you have enough of it. Approximations, not WHOOP’s scores; not a medical device.</string>
@@ -642,7 +642,7 @@
     <string name="l10n_live_screen_manage_devices_e5c277ff">管理设备</string>
     <string name="l10n_live_screen_max_hr_6acd9e07">最大心率</string>
     <string name="l10n_live_screen_rmssd_e240fd3c">RMSSD</string>
-    <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s ms</string>
+    <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s 毫秒</string>
     <string name="l10n_live_screen_scan_and_connect_to_start_a_3e27b47b">扫描并连接设备，即可开始实时数据流传输。</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">信号可信度</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">开启实时监测流</string>
@@ -1507,7 +1507,7 @@
     <string name="l10n_settings_screen_health_wellness_93475778">健康与身心状态</string>
     <string name="l10n_settings_screen_height_3f608b49">身高</string>
     <string name="l10n_settings_screen_how_noop_works_3396b27a">了解 NOOP 的工作原理</string>
-    <string name="l10n_settings_screen_how_see_through_the_cards_heart_436105b9">How see-through the cards (Heart Rate, Key Metrics, Recovery Vitals, …) are. Left = solid, right = clear.</string>
+    <string name="l10n_settings_screen_how_see_through_the_cards_heart_436105b9">卡片（心率、关键指标、Recovery 体征……）的透明程度。左 = 不透明，右 = 透明。</string>
     <string name="l10n_settings_screen_how_your_scores_work_21a0e2be">这些分数是如何计算出来的</string>
     <string name="l10n_settings_screen_hrv_window_e74320b8">HRV 计算窗口</string>
     <string name="l10n_settings_screen_hydration_tracking_579a2b32">饮水追踪</string>
@@ -2044,7 +2044,7 @@
     <string name="breath_proto_coherence_5_5_subtitle">均衡呼吸 · 约 5.5 次/分钟 共振</string>
     <string name="breath_proto_coherence_5_5_edu">吸呼均等，约每分钟 5.5 次——常见的相干/共振起点。稳定均衡，利于会话中安顿心率变异。</string>
     <string name="breath_proto_coherence_5_5_session_hint">试着做大约 10 分钟。</string>
-    <string name="breath_proto_box_4_4_4_4_title">Box 4-4-4-4</string>
+    <string name="breath_proto_box_4_4_4_4_title">方形呼吸 4-4-4-4</string>
     <string name="breath_proto_box_4_4_4_4_subtitle">方块呼吸 · 稳定专注</string>
     <string name="breath_proto_box_4_4_4_4_edu">方盒呼吸：吸、屏、呼、屏——各 4 秒。结构清晰，常用于专注与压力下安顿。坐稳，计数保持均匀。</string>
     <string name="breath_proto_box_4_4_4_4_session_hint">每次约 5 分钟；按需重复。</string>
@@ -2059,7 +2059,7 @@
     <string name="breath_proto_nadi_shodhana_title">交替鼻孔</string>
     <string name="breath_proto_nadi_shodhana_subtitle">Nadi Shodhana · 左右循环</string>
     <string name="breath_proto_nadi_shodhana_edu">交替鼻孔呼吸：左吸、屏、右呼、右吸、屏、左呼——每步约 4 秒。用手指轻关一侧鼻孔。标签提示左右；保持平静节奏。</string>
-    <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutes.</string>
+    <string name="breath_proto_nadi_shodhana_session_hint">5–10 分钟。</string>
     <string name="breath_proto_four_seven_eight_title">4-7-8</string>
     <string name="breath_proto_four_seven_eight_subtitle">吸 4 · 屏 7 · 呼 8</string>
     <string name="breath_proto_four_seven_eight_edu">经典 4-7-8：安静鼻吸 4、屏 7、长口呼 8。常用于放松。先做几轮；头晕即停。</string>
@@ -2078,7 +2078,7 @@
     <string name="breath_proto_ujjayi_title">Ujjayi</string>
     <string name="breath_proto_ujjayi_subtitle">海洋呼吸 · 柔喉</string>
     <string name="breath_proto_ujjayi_edu">Ujjayi（海洋）呼吸：略收喉，使气息如远浪。鼻吸鼻呼均等缓慢（各约 4.5 秒）。</string>
-    <string name="breath_proto_ujjayi_session_hint">5–15 minutes.</string>
+    <string name="breath_proto_ujjayi_session_hint">5–15 分钟。</string>
     <string name="breath_proto_bhastrika_title">Bhastrika</string>
     <string name="breath_proto_bhastrika_subtitle">用力 1 秒吸 · 1 秒呼</string>
     <string name="breath_proto_bhastrika_edu">Bhastrika（风箱）：用力鼻吸与鼻呼各约 1 秒。提神且强度高。轮次宜短，中间休息。</string>
@@ -2969,7 +2969,7 @@
     <string name="forge_about_section">关于</string>
     <string name="forge_version">版本 %1$s</string>
     <string name="forge_privacy">所有数据都留在此设备上。无需账户，没有服务器。</string>
-    <string name="forge_strap_section">Strap</string>
+    <string name="forge_strap_section">手环</string>
     <string name="forge_strap_connected">已连接</string>
     <string name="forge_strap_searching">正在搜索…</string>
     <string name="forge_strap_syncing">正在同步历史…</string>
@@ -4259,9 +4259,9 @@
     <string name="forge_body_delete">删除</string>
     <string name="forge_body_height">身高</string>
     <string name="forge_body_cm">%1$s 厘米</string>
-    <string name="forge_body_kg">%1$s kg</string>
-    <string name="forge_body_lb">%1$s lb</string>
-    <string name="forge_body_in">%1$s in</string>
+    <string name="forge_body_kg">%1$s 公斤</string>
+    <string name="forge_body_lb">%1$s 磅</string>
+    <string name="forge_body_in">%1$s 英寸</string>
     <string name="forge_body_no_tape">尚无皮尺测量。点按“测量”记录一次。</string>
     <string name="forge_body_cancel">取消</string>
     <string name="forge_body_weigh_ins">称重记录</string>
@@ -4288,16 +4288,16 @@
     <string name="forge_lj_made_it_text">该目标已实现。下面的一切都是它的故事——只要你准备好了，就可以设置一个新的故事。</string>
     <string name="forge_lj_set_aside">这个目标被搁置了</string>
     <string name="forge_lj_set_aside_text">下面的故事就留给你了。只需在 Coach 设置中轻按一下即可设定新目标。</string>
-    <string name="forge_lj_appears">Your measured target appears reached</string>
-    <string name="forge_lj_appears_text">NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you.</string>
+    <string name="forge_lj_appears">你的测量目标似乎已达成</string>
+    <string name="forge_lj_appears_text">NOOP 不会替你关闭目标。只有当这项测量对你来说意味着目标已完成时，才请确认。</string>
     <string name="forge_lj_mark">标记为已实现</string>
-    <string name="forge_lj_keep_working">Keep working</string>
+    <string name="forge_lj_keep_working">继续努力</string>
     <string name="forge_lj_date_passed">您的目标日期已过</string>
     <string name="forge_lj_date_passed_text">进展如何？关闭它，给它更多时间，或者把它放在一边——你的决定。</string>
     <string name="forge_lj_reached_it">我达到了</string>
     <string name="forge_lj_extend">延长日期</string>
-    <string name="forge_lj_activities">Supporting activities</string>
-    <string name="forge_lj_activities_text">These show execution, not proof that the outcome itself was reached.</string>
+    <string name="forge_lj_activities">支持性活动</string>
+    <string name="forge_lj_activities_text">这些显示的是执行情况，并不能证明结果本身已经达成。</string>
     <string name="forge_lj_changes">此目标的改变</string>
     <string name="forge_lj_pace_ack">佩斯确认：“%1$s”</string>
     <string name="forge_tc_skin_backfill">补充皮肤温度绝对值。</string>
@@ -4403,7 +4403,7 @@
     <string name="forge_ed_rate">消耗速率</string>
     <string name="forge_ed_compare">比较对象</string>
     <string name="forge_join_range">%1$s–%2$s</string>
-    <string name="forge_ed_kcal">%1$s kcal</string>
+    <string name="forge_ed_kcal">%1$s 千卡</string>
     <string name="forge_ed_pct">%1$d %%</string>
     <string name="forge_bp_title">照片</string>
     <string name="forge_bp_front">正面</string>
@@ -4480,7 +4480,7 @@
     <string name="forge_ecg_capture_title">WHOOP MG 心电图</string>
     <string name="forge_ecg_capture_blurb">使用 WHOOP MG 表扣中的电极记录心电图。只有 MG 支持，WHOOP 5.0 没有电极。每次测量都由你自己在已保存的心电图或设备屏幕中开始。</string>
     <string name="forge_ecg_percent">%1$d %%</string>
-    <string name="forge_ecg_s">%1$d s</string>
+    <string name="forge_ecg_s">%1$d 秒</string>
     <string name="forge_ecg_title">已保存的心电图</string>
     <string name="forge_ecg_page_title">已保存的心电图（Beta）</string>
     <string name="forge_ecg_reading">心电图测量</string>
@@ -4742,7 +4742,7 @@
     <string name="forge_tr_no_readings">本周无读数</string>
     <string name="forge_tr_no_readings_note">用上方的箭头切换到另一周以查看其回顾。</string>
     <string name="forge_tr_w">周</string>
-    <string name="forge_tr_m">M</string>
+    <string name="forge_tr_m">月</string>
     <string name="forge_tr_3m">3月</string>
     <string name="forge_tr_6m">6月</string>
     <string name="forge_tr_1y">1年</string>
@@ -5171,7 +5171,7 @@
     <string name="forge_w_live_heart">实时心率</string>
     <string name="forge_w_live_heart_sub">小 · 随脉搏跳动的心形</string>
     <string name="forge_th_tools">工具</string>
-    <string name="forge_th_interval_timer">Interval timer</string>
+    <string name="forge_th_interval_timer">间歇计时器</string>
     <string name="forge_th_interval_timer_sub">回合与休息</string>
     <string name="forge_th_breathe_sub">引导式呼吸</string>
     <string name="forge_sleep_naps">小睡</string>
@@ -5817,7 +5817,7 @@
     <string name="forge_tl_show_all">显示全部</string>
     <string name="forge_tl_walks">%1$d 次步行</string>
     <string name="forge_tl_h_walked">小时步行</string>
-    <string name="forge_tl_ecg">ECG</string>
+    <string name="forge_tl_ecg">心电图</string>
     <string name="forge_th_running_pace">跑步配速</string>
     <string name="forge_th_walking_pace">步行配速</string>
     <string name="forge_se_blurb">修正你的就寝和起床时间。各阶段会根据你的数据重新推导；该编辑会在下次手环同步后保留。</string>
@@ -5944,7 +5944,7 @@
     <string name="forge_fl_alarm_sub">唤醒窗口与放松</string>
     <string name="forge_fl_hr">心率</string>
     <string name="forge_fl_hr_sub">全天，逐次心跳</string>
-    <string name="forge_fl_ecg">ECG</string>
+    <string name="forge_fl_ecg">心电图</string>
     <string name="forge_fl_ecg_sub">已保存的读数</string>
     <string name="forge_fl_rhythm">心律</string>
     <string name="forge_fl_rhythm_sub">逐次心跳，实验性</string>
@@ -6841,7 +6841,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="wv_auto_pause_note">仅适用于GPS跑步和骑行。静止五秒后暂停，移动三秒后继续。手动暂停不会自动恢复。</string>
     <string name="body_site_edit">编辑</string>
     <string name="forge_ap_accent">强调色</string>
-    <string name="forge_ap_mint">Mint</string>
+    <string name="forge_ap_mint">薄荷</string>
     <string name="forge_ap_whoop_blue">WHOOP Blue</string>
     <string name="forge_ap_custom">自定义</string>
     <string name="body_edit_title">编辑测量</string>
@@ -6908,7 +6908,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="lw_band">区间 %1$d：%2$d-%3$d 次/分（最大心率的 %4$d-%5$d%%）</string>
     <string name="lw_target_marker">目标区间</string>
     <string name="forge_body_change_cm">%1$s → %2$s cm</string>
-    <string name="forge_body_change_in">%1$s → %2$s in</string>
+    <string name="forge_body_change_in">%1$s → %2$s 英寸</string>
     <string name="forge_percent_value">%1$s %%</string>
     <string name="diet_goal_in_one">大约 1 周后达成目标。</string>
     <string name="lw_sensor">传感器</string>
@@ -7342,25 +7342,25 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_roadmap_vote">投票支持</string>
     <string name="forge_roadmap_unvote">收回您的投票</string>
     <string name="ground_truth_40_unconfirmed">在 WHOOP 4.0 上，这从未在真实硬件上得到确认。如果没有录到任何内容，这个结果本身值得连同表带日志一起报告。</string>
-    <string name="donation_what_title">What this is</string>
-    <string name="donation_what">A hundred times a second, the strap measures how your arm moves in six directions. During a workout you ticked, NOOP records three stretches of two minutes of that, and nothing else.</string>
-    <string name="donation_not_in_it">Not in it: no name, no mail address, no device identifier, no location, no route, no heart data. Times are counted from the start of the recording, not the time of day.</string>
-    <string name="donation_no_link">Nothing is stored that could tie a recording to a person.</string>
-    <string name="donation_what_for">Teaching the app to tell walking from cycling on its own, so a workout no longer has to be started by hand. The manufacturer put millions into labs for this. There are no labs here. There are people who share their recordings.</string>
-    <string name="donation_promise">A detector built from this works for everyone, including people who sent nothing. Nobody promises when, or whether, it arrives. Recordings are kept for 24 months.</string>
-    <string name="donation_sports_title">Record during these sports</string>
-    <string name="donation_sports_note">Nothing is ticked to begin with. A recording still waits for you to send it.</string>
-    <string name="donation_keep_copy">Keep my own copy after sending</string>
-    <string name="donation_yours_title">Your recordings</string>
-    <string name="donation_none">Nothing recorded yet. Tick a sport, then wear the strap through a workout.</string>
-    <string name="donation_summary">%1$d min recorded, about %2$d kB</string>
-    <string name="donation_sent">Sent</string>
-    <string name="donation_send">Send</string>
-    <string name="donation_delete">Delete</string>
-    <string name="donation_no_service">Sending is not set up yet. The recordings stay on your phone until it is.</string>
-    <string name="donation_caveat">Recording raw motion during a workout has not been measured against live heart rate and history sync yet. If something behaves oddly while it records, that is worth a bug report.</string>
-    <string name="donation_title">Help teach the app</string>
-    <string name="donation_subtitle">Short recordings of how you move, so NOOP can learn to spot a workout</string>
+    <string name="donation_what_title">这是什么</string>
+    <string name="donation_what">手环每秒 100 次测量你的手臂在六个方向上的运动。在你勾选的训练期间，NOOP 会录制其中三段、每段两分钟的数据，除此之外不录制任何内容。</string>
+    <string name="donation_not_in_it">不包含：姓名、邮箱地址、设备标识符、位置、路线、心脏数据。时间从录制开始起算，而不是一天中的时刻。</string>
+    <string name="donation_no_link">不会保存任何能把录制内容与个人关联的信息。</string>
+    <string name="donation_what_for">教会 App 自己区分步行和骑行，这样就不必再手动开始训练。厂商为此投入了数百万建设实验室。这里没有实验室，只有分享录制内容的人。</string>
+    <string name="donation_promise">据此构建的检测器对所有人都有效，包括没有发送任何内容的人。不承诺它何时上线，也不承诺一定上线。录制内容保留 24 个月。</string>
+    <string name="donation_sports_title">在这些运动期间录制</string>
+    <string name="donation_sports_note">一开始不会勾选任何项目。录制内容仍会等你来发送。</string>
+    <string name="donation_keep_copy">发送后保留我自己的副本</string>
+    <string name="donation_yours_title">你的录制内容</string>
+    <string name="donation_none">尚无录制内容。勾选一项运动，然后佩戴手环完成一次训练。</string>
+    <string name="donation_summary">已录制 %1$d 分钟，约 %2$d kB</string>
+    <string name="donation_sent">已发送</string>
+    <string name="donation_send">发送</string>
+    <string name="donation_delete">删除</string>
+    <string name="donation_no_service">发送功能尚未设置。在设置完成之前，录制内容会保留在你的手机上。</string>
+    <string name="donation_caveat">训练期间录制原始运动数据，尚未与实时心率和历史同步一起测量过。如果录制时出现异常，值得提交错误报告。</string>
+    <string name="donation_title">帮助教会 App</string>
+    <string name="donation_subtitle">录制你运动方式的简短片段，让 NOOP 学会识别训练</string>
     <string name="project_page_title">项目</string>
     <string name="project_page_subtitle">计划中的、出问题的，以及你想要的</string>
     <string name="project_card_roadmap_line">正在做什么，接下来做什么</string>
@@ -7457,7 +7457,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_strip_count">%1$d / %2$d</string>
     <string name="forge_strip_over_90_days">90 天内</string>
     <string name="forge_tile_over_90_days">90 天内 %1$s</string>
-    <string name="forge_unit_kcal">kcal</string>
+    <string name="forge_unit_kcal">千卡</string>
     <string name="forge_sec_heart">心脏</string>
     <string name="forge_sec_body">身体</string>
     <string name="forge_sec_food">饮食</string>
@@ -7486,8 +7486,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_nut_macros_goal">蛋白 %1$d/%2$d · 碳水 %3$d/%4$d · 脂肪 %5$d/%6$d 克</string>
     <string name="forge_nut_week">本周</string>
     <string name="forge_g_nutrition_sub">小 · 今天还剩多少</string>
-    <string name="forge_nut_grams">%1$d g</string>
-    <string name="forge_nut_grams_of">%1$d / %2$d g</string>
+    <string name="forge_nut_grams">%1$d 克</string>
+    <string name="forge_nut_grams_of">%1$d / %2$d 克</string>
     <string name="forge_as_end">结束</string>
     <string name="forge_as_holds_today">仅限今天</string>
     <string name="forge_as_holds_until_changed">直到你更改</string>
@@ -7895,9 +7895,9 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp4_week_start_note">用于训练、每周回顾、趋势和目标日历。</string>
     <string name="fsp4_preset">预设</string>
     <string name="fsp4_preset_health">Apple 健康</string>
-    <string name="fsp4_preset_ocean">Ocean</string>
+    <string name="fsp4_preset_ocean">海洋</string>
     <string name="fsp4_preset_midnight">午夜</string>
-    <string name="fsp4_preset_frosted">Frosted</string>
+    <string name="fsp4_preset_frosted">磨砂</string>
     <string name="fsp4_custom_colour">自定义颜色</string>
     <string name="fsp4_today_transparency">“今日”页透明度</string>
     <string name="fsp4_today_transparency_note">“今日”页上当日图片透过卡片和笔记显现的程度。左 = 不透明，右 = 透明。</string>
@@ -7994,7 +7994,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fsp6_help_diag_blurb">对 NOOP 已存储的已解码传感器数据流进行只读导出。适用于任何手环，不会向你的设备写入任何内容，也不会上传任何内容。</string>
     <string name="fsp6_coach_conn">连接方式及型号</string>
     <string name="fsp6_coach_conn_detail">提供商、API 密钥以及对应的型号。</string>
-    <string name="fsp6_coach_coaching">Coaching</string>
+    <string name="fsp6_coach_coaching">Coach 指导</string>
     <string name="fsp6_coach_coaching_detail">风格、打开 Coach 的方式以及每日签到。</string>
     <string name="fsp6_coach_privacy">隐私和数据</string>
     <string name="fsp6_coach_privacy_detail">分享的内容以及教练的指示。</string>
@@ -8374,8 +8374,8 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="fw_weight_change">%1$s%2$s %3$s（30 天内）</string>
     <string name="fw_carbs">碳水</string>
     <string name="fw_fat">脂肪</string>
-    <string name="fw_grams">%1$s g</string>
-    <string name="fw_grams_of">%1$s / %2$s g</string>
+    <string name="fw_grams">%1$s 克</string>
+    <string name="fw_grams_of">%1$s / %2$s 克</string>
     <string name="forge_help_title">快速指南</string>
     <string name="forge_help_subtitle">各功能在哪里、怎么用</string>
     <string name="food_part_free_sugar">添加糖和果汁</string>
@@ -8724,7 +8724,7 @@ NOOP 不设定固定阈值，而是从你自己的序列中读取该部位连续
     <string name="forge_log_water_today">今日饮水</string>
     <string name="forge_log_plus_cup">+ 一杯</string>
     <string name="forge_log_plus_bottle">+ 一瓶</string>
-    <string name="forge_log_water_litres">%1$s L</string>
+    <string name="forge_log_water_litres">%1$s 升</string>
     <!-- Fork: the Sleep head as on iOS -->
     <string name="forge_sh_asleep_last_night">昨晚入睡</string>
     <string name="forge_sh_asleep_days">睡眠，%1$s</string>

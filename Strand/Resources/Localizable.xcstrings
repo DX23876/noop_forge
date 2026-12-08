@@ -60768,7 +60768,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coach · %@"
+            "value" : "Trener · %@"
           }
         },
         "pt-PT" : {
@@ -78571,13 +78571,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%.0f / %.0fs"
+            "value" : "%.0f / %.0f 秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%.0f / %.0fs"
+            "value" : "%.0f / %.0f 秒"
           }
         }
       }
@@ -79061,13 +79061,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %lld kcal"
+            "value" : "%@ · %lld 千卡"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · %lld kcal"
+            "value" : "%@ · %lld 千卡"
           }
         }
       }
@@ -79455,7 +79455,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · Beta"
+            "value" : "%@ · bêta"
           }
         },
         "it" : {
@@ -80061,7 +80061,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (Beta)"
+            "value" : "%@ (bêta)"
           }
         },
         "it" : {
@@ -81756,7 +81756,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ br/min"
+            "value" : "%@ resp/min"
           }
         },
         "ru" : {
@@ -82129,7 +82129,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Cohen's d %2$@. %3$@"
+            "value" : "%1$@ d de Cohen %2$@. %3$@"
           }
         },
         "ru" : {
@@ -83860,13 +83860,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open"
+            "value" : "%@ ist noch offen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open"
+            "value" : "%@ sigue abierto"
           }
         },
         "fr" : {
@@ -83890,25 +83890,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open"
+            "value" : "%@ ainda está em aberto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open"
+            "value" : "%@ ещё открыто"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open"
+            "value" : "%@ 仍未完成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open"
+            "value" : "%@ 仍未完成"
           }
         }
       }
@@ -83918,25 +83918,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ ist noch offen. Sag NOOP, ob es stattgefunden hat, verschoben wurde oder ausgefallen ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ sigue abierto. Dile a NOOP si ocurrió, se movió o no ocurrió."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ est toujours en attente. Dites à NOOP si c’est arrivé, a été déplacé ou n’a pas eu lieu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ è ancora aperto. Dì a NOOP se è avvenuto, è stato spostato o non è avvenuto."
           }
         },
         "pl" : {
@@ -83948,25 +83948,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ ainda está em aberto. Diz ao NOOP se aconteceu, foi adiado ou não aconteceu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ ещё открыто. Сообщите NOOP, состоялось ли это, перенесено или не состоялось."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ 仍未完成。请告诉 NOOP 它是已发生、已改期还是没有发生。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is still open. Tell NOOP whether it happened, moved, or did not happen."
+            "value" : "%@ 仍未完成。請告訴 NOOP 它是已發生、已改期還是沒有發生。"
           }
         }
       }
@@ -84378,13 +84378,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kg"
+            "value" : "%@ 公斤"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kg"
+            "value" : "%@ 公斤"
           }
         }
       }
@@ -88462,7 +88462,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@–%@ %% of max"
+            "value" : "%@–%@ %% du max"
           }
         },
         "it" : {
@@ -92462,7 +92462,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$@ vs typ"
+            "value" : "%1$@%2$@ vs zwykle"
           }
         },
         "pt-PT" : {
@@ -92572,13 +92572,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%lld vs base"
+            "value" : "%1$@%2$lld frente a la base"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld vs base"
+            "value" : "%1$@%2$lld par rapport à la base"
           }
         },
         "it" : {
@@ -92596,7 +92596,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@%2$lld vs base"
+            "value" : "%1$@%2$lld face à base"
           }
         },
         "ru" : {
@@ -98877,7 +98877,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld min · %.1f effort"
+            "value" : "%lld min · effort %.1f"
           }
         },
         "it" : {
@@ -103000,7 +103000,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld points, mean %2$@, range %3$@ to %4$@"
+            "value" : "%1$lld puntos, media %2$@, rango de %3$@ a %4$@"
           }
         },
         "fr" : {
@@ -103058,7 +103058,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld pt"
+            "value" : "%lld pto"
           }
         },
         "fr" : {
@@ -104425,13 +104425,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld s"
+            "value" : "%lld 秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld s"
+            "value" : "%lld 秒"
           }
         }
       }
@@ -106375,7 +106375,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld total"
+            "value" : "%lld no total"
           }
         },
         "ru" : {
@@ -106549,7 +106549,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld unchanged"
+            "value" : "%lld bez zmian"
           }
         },
         "pt-PT" : {
@@ -108565,7 +108565,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld–%2$lld bpm"
+            "value" : "%1$lld–%2$lld ppm"
           }
         },
         "fr" : {
@@ -109471,7 +109471,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldd ago"
+            "value" : "hace %1$lldd"
           }
         },
         "fr" : {
@@ -109611,7 +109611,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldh %2$lldm"
+            "value" : "%1$lld h %2$lld min"
           }
         },
         "pt-PT" : {
@@ -109843,7 +109843,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldm"
+            "value" : "%lld min"
           }
         },
         "pt-PT" : {
@@ -109889,7 +109889,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldm ago"
+            "value" : "hace %1$lldm"
           }
         },
         "fr" : {
@@ -110371,7 +110371,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "+%lld pt"
+            "value" : "+%lld pto"
           }
         },
         "fr" : {
@@ -112564,7 +112564,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "0m"
+            "value" : "0 Min."
           }
         },
         "es" : {
@@ -116467,7 +116467,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2W"
+            "value" : "2 Wo."
           }
         },
         "en" : {
@@ -116479,13 +116479,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2W"
+            "value" : "2S"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2W"
+            "value" : "2S"
           }
         },
         "it" : {
@@ -116503,7 +116503,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2W"
+            "value" : "2S"
           }
         },
         "ru" : {
@@ -116515,13 +116515,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2W"
+            "value" : "2 周"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2W"
+            "value" : "2 週"
           }
         }
       }
@@ -116833,7 +116833,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3M"
+            "value" : "3 Mon."
           }
         },
         "es" : {
@@ -116891,7 +116891,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3W"
+            "value" : "3 Wo."
           }
         },
         "en" : {
@@ -116903,13 +116903,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3W"
+            "value" : "3S"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3W"
+            "value" : "3S"
           }
         },
         "it" : {
@@ -116927,7 +116927,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3W"
+            "value" : "3S"
           }
         },
         "ru" : {
@@ -116939,13 +116939,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3W"
+            "value" : "3 周"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3W"
+            "value" : "3 週"
           }
         }
       }
@@ -117081,7 +117081,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4W"
+            "value" : "4 Wo."
           }
         },
         "en" : {
@@ -117684,7 +117684,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "5m"
+            "value" : "5 Min."
           }
         },
         "en" : {
@@ -117714,7 +117714,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "5m"
+            "value" : "5 min"
           }
         },
         "pt-PT" : {
@@ -117987,7 +117987,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6M"
+            "value" : "6 Mon."
           }
         },
         "es" : {
@@ -118113,7 +118113,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 d"
+            "value" : "7 T"
           }
         },
         "es" : {
@@ -118131,7 +118131,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 d"
+            "value" : "7 g"
           }
         },
         "pl" : {
@@ -118839,7 +118839,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10m"
+            "value" : "10 Min."
           }
         },
         "en" : {
@@ -118869,7 +118869,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10m"
+            "value" : "10 min"
           }
         },
         "pt-PT" : {
@@ -118967,7 +118967,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "12W"
+            "value" : "12 Wo."
           }
         },
         "en" : {
@@ -119465,7 +119465,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15m"
+            "value" : "15 Min."
           }
         },
         "en" : {
@@ -119495,7 +119495,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15m"
+            "value" : "15 min"
           }
         },
         "pt-PT" : {
@@ -119837,7 +119837,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 d"
+            "value" : "30 T"
           }
         },
         "es" : {
@@ -120314,7 +120314,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "51 bpm"
+            "value" : "51 ppm"
           }
         },
         "fr" : {
@@ -120635,13 +120635,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "87% · streaming"
+            "value" : "87% · transmitiendo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "87% · streaming"
+            "value" : "87 % · diffusion"
           }
         },
         "it" : {
@@ -120659,7 +120659,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "87% · streaming"
+            "value" : "87% · a transmitir"
           }
         },
         "ru" : {
@@ -121790,7 +121790,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A buzz confirms a workout starting and saving."
+            "value" : "Una vibrazione conferma l'avvio e il salvataggio di un allenamento."
           }
         },
         "pl" : {
@@ -121808,19 +121808,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A buzz confirms a workout starting and saving."
+            "value" : "Вибрация подтверждает начало и сохранение тренировки."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A buzz confirms a workout starting and saving."
+            "value" : "震动会确认训练的开始与保存。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A buzz confirms a workout starting and saving."
+            "value" : "震動會確認訓練的開始與儲存。"
           }
         }
       }
@@ -123863,7 +123863,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A goal and routines prepared for your review"
+            "value" : "Ein Ziel und Routinen, bereit zu deiner Prüfung"
           }
         },
         "es" : {
@@ -123881,7 +123881,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A goal and routines prepared for your review"
+            "value" : "Un obiettivo e delle routine pronti per la tua revisione"
           }
         },
         "pl" : {
@@ -123893,25 +123893,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A goal and routines prepared for your review"
+            "value" : "Um objetivo e rotinas preparados para a tua revisão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A goal and routines prepared for your review"
+            "value" : "Цель и рутины, подготовленные для вашей проверки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A goal and routines prepared for your review"
+            "value" : "已准备好供你查看的目标与例行安排"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A goal and routines prepared for your review"
+            "value" : "已準備好供你檢視的目標與例行安排"
           }
         }
       }
@@ -127245,7 +127245,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recorded workout may belong to this plan."
+            "value" : "Ein aufgezeichnetes Workout könnte zu diesem Plan gehören."
           }
         },
         "es" : {
@@ -127263,7 +127263,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recorded workout may belong to this plan."
+            "value" : "Un allenamento registrato potrebbe appartenere a questo piano."
           }
         },
         "pl" : {
@@ -127281,19 +127281,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recorded workout may belong to this plan."
+            "value" : "Записанная тренировка может относиться к этому плану."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recorded workout may belong to this plan."
+            "value" : "某次已记录的训练可能属于此计划。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A recorded workout may belong to this plan."
+            "value" : "某次已記錄的訓練可能屬於此計畫。"
           }
         }
       }
@@ -130577,7 +130577,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abdomen"
+            "value" : "Bauch"
           }
         },
         "es" : {
@@ -133983,7 +133983,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "active"
+            "value" : "ativo"
           }
         },
         "ru" : {
@@ -149532,7 +149532,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apr"
+            "value" : "Apr."
           }
         },
         "es" : {
@@ -154035,7 +154035,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aug"
+            "value" : "Aug."
           }
         },
         "es" : {
@@ -154576,7 +154576,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automation"
+            "value" : "Automatisierung"
           }
         },
         "es" : {
@@ -156725,7 +156725,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AVG"
+            "value" : "MÉD"
           }
         },
         "ru" : {
@@ -159506,7 +159506,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "balanced"
+            "value" : "equilibrado"
           }
         },
         "ru" : {
@@ -164896,25 +164896,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "Bestwert %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "Mejor %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "Meilleur : %lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "Migliore %lld"
           }
         },
         "pl" : {
@@ -164926,25 +164926,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "Melhor %lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "Лучший результат: %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "最佳 %lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Best %lld"
+            "value" : "最佳 %lld"
           }
         }
       }
@@ -170152,7 +170152,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Box 4-4-4-4"
+            "value" : "Cuadrada 4-4-4-4"
           }
         },
         "fr" : {
@@ -170176,25 +170176,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Box 4-4-4-4"
+            "value" : "Caixa 4-4-4-4"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Box 4-4-4-4"
+            "value" : "Квадрат 4-4-4-4"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Box 4-4-4-4"
+            "value" : "方形呼吸 4-4-4-4"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Box 4-4-4-4"
+            "value" : "方形呼吸 4-4-4-4"
           }
         }
       }
@@ -170362,7 +170362,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "br/min"
+            "value" : "resp/min"
           }
         },
         "ru" : {
@@ -171156,19 +171156,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "Marcador de respiración"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "Guide de respiration"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "Guida al respiro"
           }
         },
         "pl" : {
@@ -171180,25 +171180,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "Ritmo de respiração"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "Темп дыхания"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "呼吸节拍器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Breathing pacer"
+            "value" : "呼吸節拍器"
           }
         }
       }
@@ -172675,7 +172675,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "building"
+            "value" : "em construção"
           }
         },
         "ru" : {
@@ -174638,19 +174638,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "Vibra en cada inhalación y exhalación durante una sesión de respiración o resonancia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "Vibre à chaque inspiration et expiration pendant une séance de respiration ou de résonance."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "Vibra a ogni inspirazione ed espirazione durante una sessione di respirazione o di risonanza."
           }
         },
         "pl" : {
@@ -174662,25 +174662,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "Vibra a cada inspiração e expiração durante uma sessão de respiração ou ressonância."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "Вибрация на каждый вдох и выдох во время дыхательной сессии или сессии резонанса."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "在呼吸或共振练习中，每次吸气和呼气时震动。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz each inhale and exhale during a breathing or resonance session."
+            "value" : "在呼吸或共振練習中，每次吸氣和呼氣時震動。"
           }
         }
       }
@@ -174696,19 +174696,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "Vibra en cada cambio de intervalo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "Vibre à chaque changement d’intervalle."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "Vibra a ogni cambio di intervallo."
           }
         },
         "pl" : {
@@ -174720,25 +174720,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "Vibra a cada mudança de intervalo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "Вибрация при каждой смене интервала."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "每次间歇切换时震动。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buzz on each interval change."
+            "value" : "每次間歇切換時震動。"
           }
         }
       }
@@ -181902,7 +181902,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery %1$lld · %2$lld bpm%3$@"
+            "value" : "Recovery %1$lld · %2$lld ppm%3$@"
           }
         },
         "fr" : {
@@ -188431,19 +188431,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "Elige qué avisos durante la sesión hacen vibrar tu muñeca en una sesión de respiración, un temporizador o un entrenamiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "Choisissez quels signaux en séance font vibrer votre poignet pendant une séance de respiration, un minuteur ou un entraînement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "Scegli quali segnali durante la sessione fanno vibrare il polso in una sessione di respirazione, un timer o un allenamento."
           }
         },
         "pl" : {
@@ -188455,25 +188455,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "Escolhe que avisos durante a sessão fazem vibrar o teu pulso numa sessão de respiração, temporizador ou treino."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "Выберите, какие сигналы во время сессии вибрируют на запястье при дыхательной сессии, таймере или тренировке."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "选择在呼吸练习、计时器或训练期间，哪些提示会震动你的手腕。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose which in-session cues buzz your wrist during a breathing session, timer, or workout."
+            "value" : "選擇在呼吸練習、計時器或訓練期間，哪些提示會震動你的手腕。"
           }
         }
       }
@@ -192701,13 +192701,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching"
+            "value" : "Coach 指导"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching"
+            "value" : "Coach 指導"
           }
         }
       }
@@ -192723,19 +192723,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "Vibraciones de coaching durante una sesión de entrenamiento en vivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "Vibrations de coaching pendant une séance d’entraînement en direct."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "Vibrazioni di coaching durante una sessione di allenamento in diretta."
           }
         },
         "pl" : {
@@ -192747,25 +192747,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "Vibrações de coaching durante uma sessão de treino ao vivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "Вибрация-подсказки во время тренировки в реальном времени."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "实时训练期间的 Coach 指导震动。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coaching buzzes during a live workout session."
+            "value" : "即時訓練期間的 Coach 指導震動。"
           }
         }
       }
@@ -203418,13 +203418,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COUNT-UP SCORE"
+            "value" : "PUNTUACIÓN CON CONTEO"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COUNT-UP SCORE"
+            "value" : "SCORE CROISSANT"
           }
         },
         "it" : {
@@ -203442,7 +203442,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COUNT-UP SCORE"
+            "value" : "PONTUAÇÃO COM CONTAGEM"
           }
         },
         "ru" : {
@@ -204382,7 +204382,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "covered"
+            "value" : "coberto"
           }
         },
         "ru" : {
@@ -208041,25 +208041,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "Tägliche Aktionen %lld/%lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "Acciones diarias %lld/%lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "Actions du jour %lld/%lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "Azioni giornaliere %lld/%lld"
           }
         },
         "pl" : {
@@ -208071,25 +208071,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "Ações diárias %lld/%lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "Ежедневные действия %lld/%lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "每日行动 %lld/%lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily actions %lld/%lld"
+            "value" : "每日行動 %lld/%lld"
           }
         }
       }
@@ -216285,7 +216285,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DEPLETED"
+            "value" : "AGOTADO"
           }
         },
         "fr" : {
@@ -223843,7 +223843,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "drink"
+            "value" : "bebida"
           }
         },
         "ru" : {
@@ -224023,7 +224023,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "drop"
+            "value" : "queda"
           }
         },
         "ru" : {
@@ -224783,7 +224783,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DUR"
+            "value" : "DURÉE"
           }
         },
         "it" : {
@@ -228655,7 +228655,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECG"
+            "value" : "EKG"
           }
         },
         "es" : {
@@ -228691,19 +228691,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECG"
+            "value" : "ЭКГ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECG"
+            "value" : "心电图"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ECG"
+            "value" : "心電圖"
           }
         }
       }
@@ -235014,7 +235014,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EST."
+            "value" : "Ningún borrador pendiente"
           }
         },
         "fr" : {
@@ -241972,7 +241972,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "EXPERIMENTAL ALGORITHMS"
+            "value" : "ЭКСПЕРИМЕНТАЛЬНЫЕ АЛГОРИТМЫ"
           }
         },
         "zh-Hans" : {
@@ -242460,7 +242460,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expert"
+            "value" : "Experte"
           }
         },
         "en" : {
@@ -246493,7 +246493,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feb"
+            "value" : "Feb."
           }
         },
         "es" : {
@@ -250121,7 +250121,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "flat"
+            "value" : "plano"
           }
         },
         "ru" : {
@@ -255196,7 +255196,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Mattglas"
           }
         },
         "en" : {
@@ -255208,13 +255208,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Escarchado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Givré"
           }
         },
         "it" : {
@@ -255232,25 +255232,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Fosco"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "Матовый"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "磨砂"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Frosted"
+            "value" : "霧面"
           }
         }
       }
@@ -258122,25 +258122,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Entwurf für Ziel und Routinen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Borrador de objetivo y rutina"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Brouillon d’objectif et de routine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Bozza di obiettivo e routine"
           }
         },
         "pl" : {
@@ -258152,25 +258152,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Rascunho de objetivo e rotina"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "Черновик цели и рутины"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "目标与例行安排草稿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal and routine draft"
+            "value" : "目標與例行安排草稿"
           }
         }
       }
@@ -258874,7 +258874,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal weeks"
+            "value" : "Semanas do objetivo"
           }
         },
         "ru" : {
@@ -258886,13 +258886,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal weeks"
+            "value" : "目标周数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal weeks"
+            "value" : "目標週數"
           }
         }
       }
@@ -258902,25 +258902,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "Die Zielwochen-Auswertung wird geladen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "Se está cargando el seguimiento de las semanas del objetivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "Le suivi de la semaine d’objectif se charge."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "Il monitoraggio della settimana dell'obiettivo si sta caricando."
           }
         },
         "pl" : {
@@ -258932,25 +258932,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "A carregar o acompanhamento das semanas do objetivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "Отслеживание недели цели загружается."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "正在载入目标周追踪。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Goal-week tracking is loading."
+            "value" : "正在載入目標週追蹤。"
           }
         }
       }
@@ -262094,13 +262094,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "Háptica"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "Retour haptique"
           }
         },
         "it" : {
@@ -262118,25 +262118,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "Háptica"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "Тактильные сигналы"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "触感反馈"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptics"
+            "value" : "觸感回饋"
           }
         }
       }
@@ -267768,7 +267768,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hide"
+            "value" : "ocultar"
           }
         },
         "ru" : {
@@ -268518,7 +268518,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "high"
+            "value" : "alto"
           }
         },
         "ru" : {
@@ -270966,7 +270966,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HOURS OF SLEEP"
+            "value" : "HORAS DE SUEÑO"
           }
         },
         "fr" : {
@@ -271282,7 +271282,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hover a cell: ring + date, score and recovery-state tooltip."
+            "value" : "Pasa el cursor sobre una celda: anillo, fecha, puntuación y estado de recuperación."
           }
         },
         "fr" : {
@@ -277487,7 +277487,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HR-from-PPG sub-lag interpolation (v26 gap-fill)"
+            "value" : "Interpolación de subretardo de FC a partir de PPG (relleno de huecos v26)"
           }
         },
         "fr" : {
@@ -277575,7 +277575,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV"
+            "value" : "VFC"
           }
         },
         "ru" : {
@@ -277744,7 +277744,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (RMSSD)"
+            "value" : "VFC (RMSSD)"
           }
         },
         "fr" : {
@@ -280806,7 +280806,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ill"
+            "value" : "Malattia"
           }
         },
         "pl" : {
@@ -283990,7 +283990,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "in"
+            "value" : "po"
           }
         },
         "it" : {
@@ -287880,19 +287880,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "Temporizador de intervalos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "Minuteur d’intervalles"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "Timer a intervalli"
           }
         },
         "pl" : {
@@ -287904,25 +287904,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "Temporizador de intervalos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "Интервальный таймер"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "间歇计时器"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Interval timer"
+            "value" : "間歇計時器"
           }
         }
       }
@@ -288118,7 +288118,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intraday"
+            "value" : "Tagesverlauf"
           }
         },
         "es" : {
@@ -289914,7 +289914,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jan"
+            "value" : "Jan."
           }
         },
         "es" : {
@@ -290210,7 +290210,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jul"
+            "value" : "Jul."
           }
         },
         "es" : {
@@ -290326,7 +290326,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jun"
+            "value" : "Jun."
           }
         },
         "es" : {
@@ -290840,19 +290840,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kcal"
+            "value" : "ккал"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kcal"
+            "value" : "千卡"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kcal"
+            "value" : "千卡"
           }
         }
       }
@@ -292568,19 +292568,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "Sigue así"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "Continuez"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "Continua a lavorarci"
           }
         },
         "pl" : {
@@ -292592,25 +292592,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "Continua assim"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "Продолжайте"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "继续努力"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep working"
+            "value" : "繼續努力"
           }
         }
       }
@@ -294157,7 +294157,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "large"
+            "value" : "grande"
           }
         },
         "ru" : {
@@ -298675,7 +298675,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "latest"
+            "value" : "último"
           }
         },
         "ru" : {
@@ -303547,25 +303547,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "Aktivität verknüpfen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "Vincular actividad"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "Lier l’activité"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "Collega attività"
           }
         },
         "pl" : {
@@ -303577,25 +303577,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "Associar atividade"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "Связать активность"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "关联活动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Link activity"
+            "value" : "連結活動"
           }
         }
       }
@@ -303699,7 +303699,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liquid"
+            "value" : "Жидкий"
           }
         },
         "zh-Hans" : {
@@ -305494,19 +305494,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "Avisos de la sesión en vivo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "Signaux de séance en direct"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "Segnali della sessione in diretta"
           }
         },
         "pl" : {
@@ -305518,25 +305518,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "Avisos da sessão em direto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "Сигналы сессии в реальном времени"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "实时训练提示"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Session cues"
+            "value" : "即時訓練提示"
           }
         }
       }
@@ -305552,7 +305552,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Sessions (beta)"
+            "value" : "Sesiones en vivo (beta)"
           }
         },
         "fr" : {
@@ -344838,7 +344838,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "low"
+            "value" : "baixo"
           }
         },
         "ru" : {
@@ -346035,13 +346035,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "M"
+            "value" : "月"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "M"
+            "value" : "月"
           }
         }
       }
@@ -349386,7 +349386,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marker"
+            "value" : "Markierung"
           }
         },
         "es" : {
@@ -349636,7 +349636,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marker: %@"
+            "value" : "Markierung: %@"
           }
         },
         "en" : {
@@ -349945,7 +349945,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "%1$@ wurde %2$@ zugeordnet."
           }
         },
         "en" : {
@@ -349957,19 +349957,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "%1$@ emparejado con %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "%1$@ associé à %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "%1$@ associato a %2$@."
           }
         },
         "pl" : {
@@ -349981,25 +349981,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "%1$@ associado a %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "%1$@ сопоставлено с %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "已将 %1$@ 与 %2$@ 匹配。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Matched %@ to %@."
+            "value" : "已將 %1$@ 與 %2$@ 配對。"
           }
         }
       }
@@ -354038,7 +354038,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mid"
+            "value" : "médio"
           }
         },
         "ru" : {
@@ -354067,7 +354067,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Mittel"
           }
         },
         "en" : {
@@ -354079,19 +354079,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Medio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Milieu"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Medio"
           }
         },
         "pl" : {
@@ -354103,13 +354103,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Médio"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mid"
+            "value" : "Средний"
           }
         },
         "zh-Hans" : {
@@ -355357,7 +355357,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Minze"
           }
         },
         "en" : {
@@ -355369,13 +355369,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Menta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Menthe"
           }
         },
         "it" : {
@@ -355393,25 +355393,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Menta"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "Мятный"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "薄荷"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mint"
+            "value" : "薄荷"
           }
         }
       }
@@ -355818,7 +355818,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "missing"
+            "value" : "em falta"
           }
         },
         "ru" : {
@@ -356686,7 +356686,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "moderate"
+            "value" : "moderado"
           }
         },
         "ru" : {
@@ -356786,7 +356786,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MODERATE"
+            "value" : "MODERADO"
           }
         },
         "fr" : {
@@ -357762,7 +357762,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "month"
+            "value" : "mês"
           }
         },
         "ru" : {
@@ -358911,25 +358911,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "Mehr, %lld Zielentwurf wartet auf Prüfung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "Más, %lld borrador de objetivo pendiente de revisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "Plus, %lld brouillon d’objectif en attente de validation"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "Altro, bozze di obiettivo in attesa di revisione: %lld"
           }
         },
         "pl" : {
@@ -358941,25 +358941,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "Mais, %lld rascunho de objetivo à espera de revisão"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "Ещё: %lld черновик цели ждёт проверки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "更多，%lld 个目标草稿等待查看"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More, %lld goal draft waiting for review"
+            "value" : "更多，%lld 個目標草稿等待檢視"
           }
         }
       }
@@ -360213,7 +360213,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Motion-aware wake refinement"
+            "value" : "Ajuste del despertar según el movimiento"
           }
         },
         "fr" : {
@@ -363073,7 +363073,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "n.s."
+            "value" : "n.i."
           }
         },
         "pt-PT" : {
@@ -363091,13 +363091,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "n.s."
+            "value" : "不显著"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "n.s."
+            "value" : "不顯著"
           }
         }
       }
@@ -363468,7 +363468,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Navy"
+            "value" : "Marine"
           }
         },
         "es" : {
@@ -364848,25 +364848,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "Braucht die vollständige verschlüsselte Kopplung: Schließe die offizielle WHOOP-App und koppele den Strap zuerst mit NOOP (eine Verbindung nur für Live-Herzfrequenz kann keinen Konfigurationsschreibvorgang übertragen)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "Requiere el vínculo cifrado completo: cierra la App oficial de WHOOP y vincula primero la pulsera con NOOP (un enlace solo de FC en vivo no puede llevar una escritura de configuración)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "Nécessite le jumelage chiffré complet : fermez l’App WHOOP officielle et associez d’abord le bracelet à NOOP (une liaison FC en direct seule ne peut pas transmettre une écriture de configuration)."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "Richiede l'associazione crittografata completa: chiudi l'app WHOOP ufficiale e associa prima la fascia a NOOP (un collegamento solo FC in diretta non può trasportare una scrittura di configurazione)."
           }
         },
         "pl" : {
@@ -364878,25 +364878,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "Requer a ligação cifrada completa: fecha a App oficial da WHOOP e emparelha primeiro a pulseira com o NOOP (uma ligação só de FC ao vivo não consegue enviar uma escrita de configuração)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "Нужна полная зашифрованная привязка: закройте официальное приложение WHOOP и сначала сопрягите браслет с NOOP (канал только для пульса в реальном времени не может передать запись конфигурации)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "需要完整的加密配对：请先关闭官方 WHOOP App，并将手环与 NOOP 配对（仅实时心率的连接无法写入配置）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs the full encrypted bond: close the official WHOOP app and pair the strap to NOOP first (a live-HR-only link can't carry a config write)."
+            "value" : "需要完整的加密配對：請先關閉官方 WHOOP App，並將手環與 NOOP 配對（僅即時心率的連線無法寫入設定）。"
           }
         }
       }
@@ -365362,7 +365362,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "negative"
+            "value" : "negativo"
           }
         },
         "ru" : {
@@ -365420,7 +365420,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "negligible"
+            "value" : "desprezável"
           }
         },
         "ru" : {
@@ -365904,7 +365904,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "new"
+            "value" : "novo"
           }
         },
         "ru" : {
@@ -368897,7 +368897,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "no"
+            "value" : "não"
           }
         },
         "ru" : {
@@ -371653,25 +371653,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "Kein Entwurf wartet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "Ningún borrador pendiente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "Aucun brouillon en attente"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "Nessuna bozza in attesa"
           }
         },
         "pl" : {
@@ -371683,25 +371683,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "Nenhum rascunho à espera"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "Нет черновиков, ожидающих проверки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "没有待处理的草稿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No draft waiting"
+            "value" : "沒有待處理的草稿"
           }
         }
       }
@@ -385601,19 +385601,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "NOOP no cerrará el objetivo por ti. Confírmalo solo si, para ti, esta medición significa que el objetivo está cumplido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "NOOP ne clôturera pas l’objectif à votre place. Confirmez uniquement si cette mesure signifie pour vous que l’objectif est atteint."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "NOOP non chiuderà l'obiettivo al posto tuo. Confermalo solo se per te questa misurazione significa che l'obiettivo è completo."
           }
         },
         "pl" : {
@@ -385625,25 +385625,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "O NOOP não vai encerrar o objetivo por ti. Confirma apenas se, para ti, esta medição significa que o objetivo está concluído."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "NOOP не закроет цель за вас. Подтвердите её, только если это измерение означает для вас, что цель выполнена."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "NOOP 不会替你关闭目标。只有当这项测量对你来说意味着目标已完成时，才请确认。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you."
+            "value" : "NOOP 不會替你關閉目標。只有當這項測量對你來說代表目標已完成時，才請確認。"
           }
         }
       }
@@ -395651,7 +395651,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nov"
+            "value" : "Nov."
           }
         },
         "es" : {
@@ -395663,7 +395663,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nov"
+            "value" : "nov."
           }
         },
         "it" : {
@@ -396181,7 +396181,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Ozean"
           }
         },
         "en" : {
@@ -396193,13 +396193,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Océano"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Océan"
           }
         },
         "it" : {
@@ -396217,25 +396217,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Oceano"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "Океан"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "海洋"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ocean"
+            "value" : "海洋"
           }
         }
       }
@@ -396322,7 +396322,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oct"
+            "value" : "oct."
           }
         },
         "it" : {
@@ -398602,7 +398602,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "old"
+            "value" : "antigo"
           }
         },
         "ru" : {
@@ -398822,7 +398822,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On %@"
+            "value" : "Il %@"
           }
         },
         "pl" : {
@@ -401374,25 +401374,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "Eine Aktivität kann mehrere Ziele unterstützen. Bestätige die Vorschläge vor dem Speichern."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "Una actividad puede apoyar varios objetivos. Confirma las sugerencias antes de guardar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "Une activité peut soutenir plusieurs objectifs. Confirmez les suggestions avant d’enregistrer."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "Un'attività può supportare più obiettivi. Conferma i suggerimenti prima di salvare."
           }
         },
         "pl" : {
@@ -401404,25 +401404,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "Uma atividade pode apoiar vários objetivos. Confirma as sugestões antes de guardar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "Одна активность может поддерживать несколько целей. Подтвердите предложения перед сохранением."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "一项活动可以支持多个目标。保存前请确认建议。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One activity can support several goals. Confirm the suggestions before saving."
+            "value" : "一項活動可以支援多個目標。儲存前請確認建議。"
           }
         }
       }
@@ -402402,25 +402402,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "Ein Tippen schreibt den Schlüssel; NOOP liest ihn danach vom Strap zurück und meldet den Wert, der tatsächlich gespeichert ist – das „Erfolg“ des Schreibvorgangs selbst gilt nicht als Beweis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "Un toque escribe la clave; NOOP la vuelve a leer de la pulsera e informa del valor que realmente guarda: el «éxito» de la propia escritura no se toma como prueba."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "Une pression écrit la clé ; NOOP la relit ensuite sur le bracelet et indique la valeur réellement enregistrée — le « succès » de l’écriture elle-même n’est pas considéré comme une preuve."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "Un tocco scrive la chiave; NOOP la rilegge poi dalla fascia e indica il valore effettivamente memorizzato: il «successo» della scrittura stessa non è considerato una prova."
           }
         },
         "pl" : {
@@ -402432,25 +402432,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "Um toque escreve a chave; o NOOP lê-a depois da pulseira e indica o valor que realmente guarda — o «sucesso» da própria escrita não é tido como prova."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "Одно нажатие записывает ключ; затем NOOP считывает его обратно с браслета и сообщает значение, которое там действительно хранится — «успех» самой записи не считается доказательством."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "轻点一下即可写入密钥；随后 NOOP 会从手环读回，并报告它实际保存的值——写入本身的“成功”不会被视为证明。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One tap writes the key; NOOP then reads it back off the strap and reports the value it actually stores — the write's own \"success\" is not treated as proof."
+            "value" : "輕點一下即可寫入金鑰；隨後 NOOP 會從手環讀回，並回報它實際儲存的值——寫入本身的「成功」不會被視為證明。"
           }
         }
       }
@@ -407431,7 +407431,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OPTIMAL"
+            "value" : "ÓPTIMO"
           }
         },
         "fr" : {
@@ -407629,7 +407629,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "optional"
+            "value" : "opcional"
           }
         },
         "ru" : {
@@ -412874,7 +412874,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partial"
+            "value" : "parcial"
           }
         },
         "ru" : {
@@ -412966,19 +412966,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "parcial"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "en partie"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "in parte"
           }
         },
         "pl" : {
@@ -412990,25 +412990,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "em parte"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "частично"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "部分"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "partly"
+            "value" : "部分"
           }
         }
       }
@@ -413507,13 +413507,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Past goals"
+            "value" : "Objetivos pasados"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Past goals"
+            "value" : "Objectifs passés"
           }
         },
         "it" : {
@@ -413531,7 +413531,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Past goals"
+            "value" : "Objetivos anteriores"
           }
         },
         "ru" : {
@@ -413543,13 +413543,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Past goals"
+            "value" : "过往目标"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Past goals"
+            "value" : "過往目標"
           }
         }
       }
@@ -418738,7 +418738,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan %lld/%lld"
+            "value" : "Piano %lld/%lld"
           }
         },
         "pl" : {
@@ -418750,25 +418750,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan %lld/%lld"
+            "value" : "Plano %lld/%lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan %lld/%lld"
+            "value" : "План %lld/%lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan %lld/%lld"
+            "value" : "计划 %lld/%lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan %lld/%lld"
+            "value" : "計畫 %lld/%lld"
           }
         }
       }
@@ -419022,25 +419022,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "Plan braucht deine Prüfung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "El plan necesita tu revisión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "Le plan demande votre vérification"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "Il piano richiede un tuo controllo"
           }
         },
         "pl" : {
@@ -419052,25 +419052,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "O plano precisa da tua verificação"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "План требует вашей проверки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "计划需要你确认"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check"
+            "value" : "計畫需要你確認"
           }
         }
       }
@@ -419080,25 +419080,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "Plan braucht deine Prüfung. Öffnet deinen Plan."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "El plan necesita tu revisión. Abre tu plan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "Le plan demande votre vérification. Ouvre votre plan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "Il piano richiede un tuo controllo. Apre il tuo piano."
           }
         },
         "pl" : {
@@ -419110,25 +419110,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "O plano precisa da tua verificação. Abre o teu plano."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "План требует вашей проверки. Открывает ваш план."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "计划需要你确认。将打开你的计划。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan needs your check. Opens your plan."
+            "value" : "計畫需要你確認。將開啟你的計畫。"
           }
         }
       }
@@ -419901,25 +419901,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "Plan aktualisiert"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "Plan actualizado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "Plan mis à jour"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "Piano aggiornato"
           }
         },
         "pl" : {
@@ -419931,25 +419931,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "Plano atualizado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "План обновлён"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "计划已更新"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan updated"
+            "value" : "計畫已更新"
           }
         }
       }
@@ -420325,25 +420325,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "Bitte prüfe den Entwurf."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "Revisa el borrador, por favor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "Veuillez relire le brouillon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "Controlla la bozza."
           }
         },
         "pl" : {
@@ -420355,25 +420355,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "Revê o rascunho, por favor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "Пожалуйста, проверьте черновик."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "请查看草稿。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please review the draft."
+            "value" : "請檢視草稿。"
           }
         }
       }
@@ -421033,13 +421033,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pose"
+            "value" : "Postura"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pose"
+            "value" : "Posture"
           }
         },
         "it" : {
@@ -421057,7 +421057,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pose"
+            "value" : "Postura"
           }
         },
         "ru" : {
@@ -421179,7 +421179,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "positive"
+            "value" : "positivo"
           }
         },
         "ru" : {
@@ -421207,25 +421207,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "Mögliches Workout für %@ gefunden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "Posible entrenamiento encontrado para %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "Entraînement possible trouvé pour %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "Possibile allenamento trovato per %@"
           }
         },
         "pl" : {
@@ -421237,25 +421237,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "Possível treino encontrado para %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "Найдена возможная тренировка: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "为 %@ 找到可能的训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Possible workout found for %@"
+            "value" : "為 %@ 找到可能的訓練"
           }
         }
       }
@@ -427372,7 +427372,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "quarter"
+            "value" : "trimestre"
           }
         },
         "ru" : {
@@ -431386,19 +431386,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "Leído en vivo desde la pulsera"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "Lu en direct sur le bracelet"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "Letto in diretta dalla fascia"
           }
         },
         "pl" : {
@@ -431410,25 +431410,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "Lido ao vivo a partir da pulseira"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "Считывается с браслета в реальном времени"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "从手环实时读取"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read live off the strap"
+            "value" : "從手環即時讀取"
           }
         }
       }
@@ -431746,7 +431746,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readiness: %@"
+            "value" : "Bereitschaft: %@"
           }
         },
         "es" : {
@@ -431804,7 +431804,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Readiness: %1$@. %2$@"
+            "value" : "Bereitschaft: %1$@. %2$@"
           }
         },
         "en" : {
@@ -433804,7 +433804,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ready"
+            "value" : "pronto"
           }
         },
         "ru" : {
@@ -439153,7 +439153,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "recovery"
+            "value" : "recuperação"
           }
         },
         "ru" : {
@@ -439891,7 +439891,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RECOVERY GRADIENT"
+            "value" : "DEGRADADO DE RECOVERY"
           }
         },
         "fr" : {
@@ -445595,7 +445595,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rename item"
+            "value" : "Renombrar elemento"
           }
         },
         "fr" : {
@@ -448677,7 +448677,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rest %llds"
+            "value" : "Pause %lld s"
           }
         },
         "es" : {
@@ -452922,25 +452922,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "Entwurf prüfen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "Revisar borrador"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "Relire le brouillon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "Rivedi la bozza"
           }
         },
         "pl" : {
@@ -452952,25 +452952,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "Rever rascunho"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "Проверить черновик"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "查看草稿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review draft"
+            "value" : "檢視草稿"
           }
         }
       }
@@ -456302,25 +456302,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "Routine einrichten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "Configuración de rutina"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "Configuration de la routine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "Configurazione routine"
           }
         },
         "pl" : {
@@ -456332,25 +456332,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "Configuração da rotina"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "Настройка рутины"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "例行安排设置"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Routine setup"
+            "value" : "例行安排設定"
           }
         }
       }
@@ -459071,19 +459071,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sauna"
+            "value" : "Сауна"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sauna"
+            "value" : "桑拿"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sauna"
+            "value" : "三溫暖"
           }
         }
       }
@@ -463717,7 +463717,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sec"
+            "value" : "seg"
           }
         },
         "ru" : {
@@ -463776,7 +463776,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SEC"
+            "value" : "SEG"
           }
         },
         "ru" : {
@@ -466506,7 +466506,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sep"
+            "value" : "Sep."
           }
         },
         "es" : {
@@ -466680,7 +466680,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "Serie %1$lld · Bestwert %2$lld"
           }
         },
         "en" : {
@@ -466692,19 +466692,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "Serie %1$lld · mejor %2$lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "Série %1$lld · meilleure %2$lld"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "Serie %1$lld · migliore %2$lld"
           }
         },
         "pl" : {
@@ -466716,25 +466716,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "Série %1$lld · melhor %2$lld"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "Серия %1$lld · лучший результат %2$lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "连续 %1$lld · 最佳 %2$lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Series %lld · best %lld"
+            "value" : "連續 %1$lld · 最佳 %2$lld"
           }
         }
       }
@@ -473473,7 +473473,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "show"
+            "value" : "mostrar"
           }
         },
         "ru" : {
@@ -475773,7 +475773,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Signature"
+            "value" : "Signatur"
           }
         },
         "en" : {
@@ -481297,7 +481297,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "slight"
+            "value" : "ligeiro"
           }
         },
         "ru" : {
@@ -481799,7 +481799,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slot 1"
+            "value" : "Ranura 1"
           }
         },
         "fr" : {
@@ -481857,7 +481857,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slot 2"
+            "value" : "Ranura 2"
           }
         },
         "fr" : {
@@ -481915,7 +481915,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slot 3"
+            "value" : "Ranura 3"
           }
         },
         "fr" : {
@@ -481973,7 +481973,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slot 4"
+            "value" : "Ranura 4"
           }
         },
         "fr" : {
@@ -482423,7 +482423,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "small"
+            "value" : "pequeno"
           }
         },
         "ru" : {
@@ -482870,7 +482870,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SOFT CARD TRANSITION"
+            "value" : "WEICHER KARTENÜBERGANG"
           }
         },
         "en" : {
@@ -483022,7 +483022,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "solid"
+            "value" : "sólido"
           }
         },
         "ru" : {
@@ -491450,7 +491450,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "stale"
+            "value" : "obsoleto"
           }
         },
         "fr" : {
@@ -491474,7 +491474,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "stale"
+            "value" : "desatualizado"
           }
         },
         "ru" : {
@@ -495111,7 +495111,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "steady"
+            "value" : "estável"
           }
         },
         "ru" : {
@@ -497168,7 +497168,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Still"
+            "value" : "Ruhig"
           }
         },
         "es" : {
@@ -499182,7 +499182,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STRAIN RAMP"
+            "value" : "RAMPA DE STRAIN"
           }
         },
         "fr" : {
@@ -503168,7 +503168,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "STRENUOUS"
+            "value" : "MUY INTENSO"
           }
         },
         "fr" : {
@@ -504305,7 +504305,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "strong"
+            "value" : "forte"
           }
         },
         "ru" : {
@@ -506067,7 +506067,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Superset %lld"
+            "value" : "Superserie %lld"
           }
         },
         "fr" : {
@@ -506311,19 +506311,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "Actividades de apoyo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "Activités associées"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "Attività di supporto"
           }
         },
         "pl" : {
@@ -506335,25 +506335,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "Atividades de apoio"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "Поддерживающие активности"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "支持性活动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supporting activities"
+            "value" : "支援性活動"
           }
         }
       }
@@ -506639,7 +506639,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "surplus"
+            "value" : "excedente"
           }
         },
         "ru" : {
@@ -511915,7 +511915,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "target"
+            "value" : "objetivo"
           }
         },
         "ru" : {
@@ -524422,19 +524422,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "Esto muestra la ejecución, no que se haya alcanzado el resultado en sí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "Cela montre l’exécution, pas la preuve que le résultat lui-même a été atteint."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "Questi dati mostrano l'esecuzione, non la prova che il risultato stesso sia stato raggiunto."
           }
         },
         "pl" : {
@@ -524446,25 +524446,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "Isto mostra a execução, não prova de que o resultado em si foi alcançado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "Они показывают выполнение, а не доказательство того, что сам результат достигнут."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "这些显示的是执行情况，并不能证明结果本身已经达成。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These show execution, not proof that the outcome itself was reached."
+            "value" : "這些顯示的是執行情況，並不能證明結果本身已經達成。"
           }
         }
       }
@@ -525247,25 +525247,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "Diese Aktivität unterstützt keines davon"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "Esta actividad no apoya ninguno de estos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "Cette activité n’en soutient aucun"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "Questa attività non ne supporta nessuno"
           }
         },
         "pl" : {
@@ -525277,25 +525277,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "Esta atividade não apoia nenhum destes"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "Эта активность не поддерживает ни одну из них"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "此活动不支持其中任何一项"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This activity supports none of these"
+            "value" : "此活動不支援其中任何一項"
           }
         }
       }
@@ -525619,25 +525619,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "Dieses Datum ist verstrichen, aber es wurde nichts angenommen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "Esta fecha ya pasó, pero no se ha asumido nada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "Cette date est passée, mais rien n’a été supposé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "Questa data è passata, ma non è stato dato nulla per scontato."
           }
         },
         "pl" : {
@@ -525649,25 +525649,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "Esta data já passou, mas nada foi presumido."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "Эта дата прошла, но ничего не предполагалось."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "这个日期已过，但不会做任何假设。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This date has passed, but nothing has been assumed."
+            "value" : "這個日期已過，但不會做任何假設。"
           }
         }
       }
@@ -526141,25 +526141,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "Über diesen Entwurf für Ziel und Routinen wurde bereits entschieden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "Este borrador de objetivo y rutina ya se ha resuelto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "Ce brouillon d’objectif et de routine a déjà été tranché."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "Questa bozza di obiettivo e routine è già stata decisa."
           }
         },
         "pl" : {
@@ -526171,25 +526171,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "Este rascunho de objetivo e rotina já foi decidido."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "Этот черновик цели и рутины уже обработан."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "这份目标与例行安排草稿已处理完毕。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This goal and routine draft has already been decided."
+            "value" : "這份目標與例行安排草稿已處理完畢。"
           }
         }
       }
@@ -534112,7 +534112,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "to"
+            "value" : "a"
           }
         },
         "ru" : {
@@ -534717,7 +534717,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "today"
+            "value" : "hoje"
           }
         },
         "ru" : {
@@ -539126,7 +539126,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tracker"
+            "value" : "Suivi"
           }
         },
         "it" : {
@@ -545879,7 +545879,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "typical"
+            "value" : "típico"
           }
         },
         "ru" : {
@@ -547079,7 +547079,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Undo"
+            "value" : "Deshacer"
           }
         },
         "fr" : {
@@ -548133,7 +548133,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "unscored"
+            "value" : "sem pontuação"
           }
         },
         "ru" : {
@@ -551193,7 +551193,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "used"
+            "value" : "usado"
           }
         },
         "ru" : {
@@ -556224,7 +556224,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W"
+            "value" : "Р"
           }
         },
         "zh-Hans" : {
@@ -556236,7 +556236,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W"
+            "value" : "熱"
           }
         }
       }
@@ -557583,25 +557583,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "Warte darauf, dass sich dein Strap als MG zu erkennen gibt. Nur ein WHOOP MG hat EKG-Elektroden, daher schreibt NOOP diesen Schlüssel auf nichts anderes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "Esperando a que tu pulsera se identifique como MG. Solo una WHOOP MG tiene electrodos de ECG, así que NOOP no escribirá esta clave en ninguna otra."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "En attente que votre bracelet s’identifie comme un MG. Seul un WHOOP MG possède des électrodes ECG, donc NOOP n’écrira cette clé sur aucun autre modèle."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "In attesa che la fascia si identifichi come MG. Solo un WHOOP MG ha elettrodi ECG, quindi NOOP non scriverà questa chiave su nient'altro."
           }
         },
         "pl" : {
@@ -557613,25 +557613,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "À espera de que a tua pulseira se identifique como MG. Só uma WHOOP MG tem elétrodos de ECG, por isso o NOOP não vai escrever esta chave em mais nenhuma."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "Ожидаем, пока браслет определится как MG. Только у WHOOP MG есть электроды ЭКГ, поэтому NOOP не запишет этот ключ ни на какое другое устройство."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "正在等待手环表明自己是 MG。只有 WHOOP MG 配有心电图电极，因此 NOOP 不会把此密钥写入其他任何设备。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so NOOP won't write this key to anything else."
+            "value" : "正在等待手環表明自己是 MG。只有 WHOOP MG 配有心電圖電極，因此 NOOP 不會把此金鑰寫入其他任何裝置。"
           }
         }
       }
@@ -559615,25 +559615,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "Wir haben ein mögliches Workout für %@ gefunden. Bitte bestätige die Verknüpfung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "Hemos encontrado un posible entrenamiento para %@. Confirma el vínculo, por favor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "Nous avons trouvé un entraînement possible pour %@. Veuillez confirmer le lien."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "Abbiamo trovato un possibile allenamento per %@. Conferma il collegamento."
           }
         },
         "pl" : {
@@ -559645,25 +559645,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "Encontrámos um possível treino para %@. Confirma a associação, por favor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "Мы нашли возможную тренировку для %@. Подтвердите связь."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "我们为 %@ 找到了一次可能的训练。请确认关联。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We found a possible workout for %@. Please confirm the link."
+            "value" : "我們為 %@ 找到了一次可能的訓練。請確認連結。"
           }
         }
       }
@@ -559819,7 +559819,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "weak"
+            "value" : "fraco"
           }
         },
         "ru" : {
@@ -560399,7 +560399,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "week"
+            "value" : "semana"
           }
         },
         "ru" : {
@@ -570728,25 +570728,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "Welche Ziele unterstützt das?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "¿A qué objetivos contribuye esto?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "Quels objectifs cela soutient-il ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "Quali obiettivi supporta?"
           }
         },
         "pl" : {
@@ -570758,25 +570758,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "Que objetivos apoia isto?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "Какие цели это поддерживает?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "这支持哪些目标？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Which goals does this support?"
+            "value" : "這支援哪些目標？"
           }
         }
       }
@@ -576643,19 +576643,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "Detección de entrenamientos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "Détection d’entraînement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "Rilevamento allenamento"
           }
         },
         "pl" : {
@@ -576667,25 +576667,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "Deteção de treinos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "Обнаружение тренировок"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "训练检测"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout detection"
+            "value" : "訓練偵測"
           }
         }
       }
@@ -577483,19 +577483,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "Inicio y fin del entrenamiento"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "Début et fin d’entraînement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "Inizio e fine allenamento"
           }
         },
         "pl" : {
@@ -577507,25 +577507,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "Início e fim do treino"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "Начало и конец тренировки"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "训练开始与结束"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout start & end"
+            "value" : "訓練開始與結束"
           }
         }
       }
@@ -578990,7 +578990,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "year"
+            "value" : "ano"
           }
         },
         "ru" : {
@@ -579024,19 +579024,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "sí"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "oui"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "sì"
           }
         },
         "pl" : {
@@ -579048,25 +579048,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "sim"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "да"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "是"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yes"
+            "value" : "是"
           }
         }
       }
@@ -588642,19 +588642,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "Parece que se alcanzó tu objetivo medido"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "Votre cible mesurée semble atteinte"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "Il tuo obiettivo misurato sembra raggiunto"
           }
         },
         "pl" : {
@@ -588666,25 +588666,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "O teu objetivo medido parece ter sido alcançado"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "Измеренная цель, похоже, достигнута"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "你的测量目标似乎已达成"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured target appears reached"
+            "value" : "你的測量目標似乎已達成"
           }
         }
       }
@@ -595088,7 +595088,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone %1$lld: %2$lld-%3$lld bpm (%4$lld-%5$lld%% max HR)"
+            "value" : "Zone %1$lld: %2$lld-%3$lld bpm (%4$lld-%5$lld%% max. Herzfrequenz)"
           }
         },
         "es" : {
@@ -595100,7 +595100,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone %1$lld: %2$lld-%3$lld bpm (%4$lld-%5$lld%% max HR)"
+            "value" : "Zone %1$lld : %2$lld-%3$lld bpm (%4$lld-%5$lld %% de la FC max)"
           }
         },
         "it" : {
@@ -644482,7 +644482,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spotting"
+            "value" : "Assistance"
           }
         },
         "it" : {
@@ -706779,7 +706779,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1M"
+            "value" : "1 Mon."
           }
         }
       }
@@ -710471,7 +710471,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record"
+            "value" : "Registra"
           }
         },
         "pl" : {

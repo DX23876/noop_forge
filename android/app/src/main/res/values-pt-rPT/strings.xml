@@ -163,7 +163,7 @@
     <string name="timeline_lane_heart">Pulso</string>
     <string name="timeline_lane_workouts">Treinos</string>
     <string name="timeline_min">MIN</string>
-    <string name="timeline_avg">AVG</string>
+    <string name="timeline_avg">MÉD</string>
     <string name="timeline_max">MAX</string>
     <string name="timeline_empty_metric">Não %1$s aqui</string>
     <string name="timeline_nothing_offloaded">Ainda não foi descarregado nada para esta janela.</string>
@@ -366,7 +366,7 @@
     <string name="l10n_coupled_screen_no_effort_yet_f622f99d">Nenhum esforço ainda</string>
     <string name="l10n_coupled_screen_no_sleep_tracked_last_night_cd0dd79e">Nenhum sono monitorizado na noite passada</string>
     <string name="l10n_coupled_screen_recovery_b668d988">RECOVERY</string>
-    <string name="l10n_coupled_screen_sleep_performance_4611539f">SLEEP PERFORMANCE</string>
+    <string name="l10n_coupled_screen_sleep_performance_4611539f">DESEMPENHO DO SONO</string>
     <string name="l10n_data_sources_screen_acts_as_a_standard_bluetooth_heart_f8d13439">Atua como uma bracelete de frequência cardíaca Bluetooth padrão. Emparelhe o NOOP da tua passadeira, bicicleta ou aplicação para ver o frequência cardíaca da tua bracelete.</string>
     <string name="l10n_data_sources_screen_apple_health_b19b87da">Apple Health</string>
     <string name="l10n_data_sources_screen_auto_sync_health_connect_periodically_6f3f4d92">Sincronizar automaticamente o Health Connect periodicamente</string>
@@ -1672,7 +1672,7 @@
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Isto move a noite para um horário sem dados registados. Os estágios não podem ser derivados aí, pelo que pode aparecer como vazio até que os dados o cubram.</string>
     <string name="l10n_sleep_screen_your_night_data_is_in_logging_ec461720">Os teus dados noturnos estão disponíveis. Registar como se sentiu ajuda o NOOP a aprender o que impulsiona a tua melhor recuperação.</string>
     <string name="l10n_stress_screen_autonomic_balance_lf_hf_776cb6f7">Equilíbrio autónomo (LF/HF)</string>
-    <string name="l10n_stress_screen_avg_a178769d">avg</string>
+    <string name="l10n_stress_screen_avg_a178769d">méd.</string>
     <string name="l10n_stress_screen_baevsky_stress_index_296cf7c0">Índice de Stress Baevsky</string>
     <string name="l10n_stress_screen_daily_0_3_proxy_63247929">Procuração diária 0-3</string>
     <string name="l10n_stress_screen_hf_power_3a9fd8c9">Potência de alta frequência</string>
@@ -2116,7 +2116,7 @@
     <string name="breath_proto_coherence_5_5_subtitle">Respiração igual · ~5,5 br/min de coerência</string>
     <string name="breath_proto_coherence_5_5_edu">Inspiração e expiração iguais a cerca de 5,5 respirações por minuto — um ponto de partida comum de coerência / ressonância. Ritmo estável e equilibrado para assentar a variabilidade da frequência cardíaca na sessão.</string>
     <string name="breath_proto_coherence_5_5_session_hint">Experimenta cerca de 10 minutos.</string>
-    <string name="breath_proto_box_4_4_4_4_title">Box 4-4-4-4</string>
+    <string name="breath_proto_box_4_4_4_4_title">Caixa 4-4-4-4</string>
     <string name="breath_proto_box_4_4_4_4_subtitle">Respiração quadrada · foco constante</string>
     <string name="breath_proto_box_4_4_4_4_edu">Respiração em caixa (quadrada): inspira, segura, expira, segura — 4 segundos cada. Ritmo estruturado para foco e acalmar sob stress. Senta-te confortável e mantém as contagens iguais.</string>
     <string name="breath_proto_box_4_4_4_4_session_hint">Cerca de 5 minutos por sessão; repete se precisares.</string>
@@ -2131,7 +2131,7 @@
     <string name="breath_proto_nadi_shodhana_title">Narina alternada</string>
     <string name="breath_proto_nadi_shodhana_subtitle">Nadi Shodhana · ciclo esq/dir</string>
     <string name="breath_proto_nadi_shodhana_edu">Respiração de narina alternada: inspira esquerda, segura, expira direita, inspira direita, segura, expira esquerda — cerca de 4 s por passo. Fecha suavemente uma narina com um dedo. As etiquetas indicam o lado; ritmo calmo.</string>
-    <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutes.</string>
+    <string name="breath_proto_nadi_shodhana_session_hint">5–10 minutos.</string>
     <string name="breath_proto_four_seven_eight_title">4-7-8</string>
     <string name="breath_proto_four_seven_eight_subtitle">Inspira 4 · segura 7 · expira 8</string>
     <string name="breath_proto_four_seven_eight_edu">Clássico 4-7-8: inspiração nasal calma 4, retenção 7, expiração longa pela boca 8. Muitas vezes para abrandar. Começa com poucos ciclos; para se te sentires leve na cabeça.</string>
@@ -2150,7 +2150,7 @@
     <string name="breath_proto_ujjayi_title">Ujjayi</string>
     <string name="breath_proto_ujjayi_subtitle">Respiração oceano · garganta suave</string>
     <string name="breath_proto_ujjayi_edu">Respiração Ujjayi (oceano): aperta ligeiramente a garganta para o fôlego soar como ondas distantes. Inspiração e expiração iguais e lentas pelo nariz (~4,5 s cada).</string>
-    <string name="breath_proto_ujjayi_session_hint">5–15 minutes.</string>
+    <string name="breath_proto_ujjayi_session_hint">5–15 minutos.</string>
     <string name="breath_proto_bhastrika_title">Bhastrika</string>
     <string name="breath_proto_bhastrika_subtitle">Forte 1 s in · 1 s out</string>
     <string name="breath_proto_bhastrika_edu">Bhastrika (fole): inspiração e expiração nasal forçadas de 1 segundo. Energizante e intensa. Mantém rondas curtas e descansa entre elas.</string>
@@ -2306,7 +2306,7 @@
     <string name="today_metric_charge">Energia</string>
     <string name="today_metric_effort">Strain</string>
     <string name="today_metric_rest">Sleep</string>
-    <string name="today_metric_hrv">HRV</string>
+    <string name="today_metric_hrv">VFC</string>
     <string name="today_metric_resting_hr">FC em repouso</string>
     <string name="today_metric_blood_oxygen">Oxigénio no sangue</string>
     <string name="today_metric_respiratory">Respiração</string>
@@ -2315,7 +2315,7 @@
     <string name="today_metric_calories">Calorias</string>
     <string name="today_readiness_title">Prontidão</string>
     <string name="today_readiness_wear_for_nights">Use a pulseira durante algumas noites e a sua leitura de prontidão aparecerá aqui.</string>
-    <string name="today_readiness_signal_hrv">HRV</string>
+    <string name="today_readiness_signal_hrv">VFC</string>
     <string name="today_readiness_hrv_good">acima da sua referência - boa recuperação</string>
     <string name="today_readiness_normal_range">Dentro do seu intervalo normal</string>
     <string name="today_readiness_hrv_watch">ligeiramente abaixo da referência</string>
@@ -2872,8 +2872,8 @@
     <string name="whoop4_direct_broadcast_explainer">O teu WHOOP 4.0 pode transmitir a frequência cardíaca diretamente. Abre Fontes de dados e utiliza «Transmitir frequência cardíaca da bracelete» para Zwift, Peloton, Garmin ou equipamento de ginásio. Em alternativa, podes utilizar «Transmitir FC deste telemóvel» quando necessário.</string>
     <string name="sleep_edit_bedtime_date">Data da hora de deitar</string>
     <string name="trends_complete_04771532">Pico %1$s · %2$s</string>
-    <string name="l10n_stress_screen_avg_complete_9c906427">avg %1$s</string>
-    <string name="l10n_stress_screen_avg_complete_c26cee27">avg %1$s · %2$s</string>
+    <string name="l10n_stress_screen_avg_complete_9c906427">méd. %1$s</string>
+    <string name="l10n_stress_screen_avg_complete_c26cee27">méd. %1$s · %2$s</string>
     <string name="l10n_today_screen_pending_sync_complete_5940c589">Sincronização pendente · %1$s</string>
     <string name="l10n_today_screen_value_bpm_complete_ab58df4e">%1$s bpm%2$s</string>
     <string name="fused_record_contribution_in_use">%1$s, %2$s, em uso</string>
@@ -2894,7 +2894,7 @@
     <string name="forge_effort">Strain</string>
     <string name="forge_rest">Sleep</string>
     <string name="forge_key_metrics">Métricas principais</string>
-    <string name="forge_hrv">HRV</string>
+    <string name="forge_hrv">VFC</string>
     <string name="forge_resting_hr">FC repouso</string>
     <string name="forge_blood_oxygen">SpO₂</string>
     <string name="forge_breathing">Respiração</string>
@@ -2991,7 +2991,7 @@
     <string name="forge_about_section">Sobre</string>
     <string name="forge_version">Versão %1$s</string>
     <string name="forge_privacy">Tudo fica neste dispositivo. Sem conta, sem servidor.</string>
-    <string name="forge_strap_section">Strap</string>
+    <string name="forge_strap_section">Pulseira</string>
     <string name="forge_strap_connected">Ligado</string>
     <string name="forge_strap_searching">A procurar…</string>
     <string name="forge_strap_syncing">A sincronizar o histórico…</string>
@@ -3288,7 +3288,7 @@
     <string name="forge_tl_history_caption">Cada semana é avaliada com os seus próprios dados, como o ecrã a teria mostrado na altura.</string>
     <string name="forge_tl_how_comparison">Como funciona a comparação</string>
     <string name="forge_tl_how_it_works">Como funciona</string>
-    <string name="forge_tl_hrv">HRV</string>
+    <string name="forge_tl_hrv">VFC</string>
     <string name="forge_tl_improving">a melhorar</string>
     <string name="forge_tl_last_8_weeks">Últimas 8 semanas</string>
     <string name="forge_tl_last_seven_nights">Últimas sete noites</string>
@@ -4323,16 +4323,16 @@
     <string name="forge_lj_made_it_text">Este objetivo é fechado como alcançado. Tudo abaixo é a sua história – defina uma nova quando estiver pronto.</string>
     <string name="forge_lj_set_aside">Este objetivo foi deixado de lado</string>
     <string name="forge_lj_set_aside_text">A história abaixo permanece sua. Uma nova meta está a um toque de distância nas configurações de Coach.</string>
-    <string name="forge_lj_appears">Your measured target appears reached</string>
-    <string name="forge_lj_appears_text">NOOP will not close the goal for you. Confirm it only if this measurement means the goal is complete to you.</string>
+    <string name="forge_lj_appears">O teu objetivo medido parece ter sido alcançado</string>
+    <string name="forge_lj_appears_text">O NOOP não vai encerrar o objetivo por ti. Confirma apenas se, para ti, esta medição significa que o objetivo está concluído.</string>
     <string name="forge_lj_mark">Marcar como alcançado</string>
-    <string name="forge_lj_keep_working">Keep working</string>
+    <string name="forge_lj_keep_working">Continua assim</string>
     <string name="forge_lj_date_passed">Sua data prevista já passou</string>
     <string name="forge_lj_date_passed_text">Como foi? Encerre, dê mais tempo ou deixe de lado - você decide.</string>
     <string name="forge_lj_reached_it">eu alcancei</string>
     <string name="forge_lj_extend">Prolongue a data</string>
-    <string name="forge_lj_activities">Supporting activities</string>
-    <string name="forge_lj_activities_text">These show execution, not proof that the outcome itself was reached.</string>
+    <string name="forge_lj_activities">Atividades de apoio</string>
+    <string name="forge_lj_activities_text">Isto mostra a execução, não prova de que o resultado em si foi alcançado.</string>
     <string name="forge_lj_changes">Mudanças nesta meta</string>
     <string name="forge_lj_pace_ack">Ritmo reconhecido: \"%1$s\"</string>
     <string name="forge_tc_skin_backfill">Preencher temperaturas absolutas da pele</string>
@@ -4523,7 +4523,7 @@
     <string name="forge_ecg_limits">Limites e utilização prevista</string>
     <string name="forge_ecg_experimental">Experimental</string>
     <string name="forge_ecg_hr">Frequência cardíaca</string>
-    <string name="forge_ecg_hrv">HRV</string>
+    <string name="forge_ecg_hrv">VFC</string>
     <string name="forge_ecg_length">Duração</string>
     <string name="forge_ecg_scale">25 mm/s, 10 mm/mV nominais: a escala de amplitude da bracelete não está calibrada.</string>
     <string name="forge_ecg_rhythm">Ritmo</string>
@@ -4790,18 +4790,18 @@
         <item quantity="other">Últimos %1$d dias</item>
     </plurals>
     <string name="forge_tr_one_reading">1 leitura · %1$s</string>
-    <string name="forge_tr_week">week</string>
-    <string name="forge_tr_month">month</string>
+    <string name="forge_tr_week">semana</string>
+    <string name="forge_tr_month">mês</string>
     <string name="forge_tr_3months">3 meses</string>
     <string name="forge_tr_6months">6 meses</string>
-    <string name="forge_tr_year">year</string>
+    <string name="forge_tr_year">ano</string>
     <string name="forge_tr_all_lower">toda a histórico</string>
     <string name="forge_tr_daily_signals">Sinais diários</string>
     <string name="forge_tr_hrv">Variabilidade da frequência cardíaca</string>
     <string name="forge_tr_rhr">Frequência cardíaca em repouso</string>
     <string name="forge_tr_trend">Tendência</string>
     <string name="forge_tr_no_change">Sem mudança real. Estável é bom quando o nível é o que queres.</string>
-    <string name="forge_tr_steady_word">steady</string>
+    <string name="forge_tr_steady_word">estável</string>
     <string name="forge_tr_worse">pior</string>
     <string name="forge_tr_better">melhor</string>
     <string name="forge_tr_moved_most">%1$s foi o que mais mudou.</string>
@@ -5070,7 +5070,7 @@
     <string name="forge_db_no_sleep">Sem sono registrado.</string>
     <string name="forge_db_good">bom</string>
     <string name="forge_db_limited">limitado.</string>
-    <string name="forge_db_unscored">unscored</string>
+    <string name="forge_db_unscored">sem pontuação</string>
     <string name="forge_db_regen_ok">A regeneração está a bombar.</string>
     <string name="forge_db_regen_catching">A regeneração ainda está a recuperar.</string>
     <string name="forge_db_all_green">Tudo em verde</string>
@@ -5208,7 +5208,7 @@
     <string name="forge_w_live_heart">Frequência cardíaca em direto</string>
     <string name="forge_w_live_heart_sub">Pequeno · um coração que bate com o teu pulso</string>
     <string name="forge_th_tools">Ferramentas</string>
-    <string name="forge_th_interval_timer">Interval timer</string>
+    <string name="forge_th_interval_timer">Temporizador de intervalos</string>
     <string name="forge_th_interval_timer_sub">Rondas e pausas</string>
     <string name="forge_th_breathe_sub">Respiração guiada</string>
     <string name="forge_sleep_naps">Cochilos</string>
@@ -5295,7 +5295,7 @@
     <string name="forge_ch_steady_d">Sem mudança real. Estável é bom quando o nível é o que queres.</string>
     <string name="forge_ch_better">melhor</string>
     <string name="forge_ch_worse">pior</string>
-    <string name="forge_ch_held">steady</string>
+    <string name="forge_ch_held">estável</string>
     <string name="forge_ch_count">%1$d %2$s</string>
     <string name="forge_ch_from_to">%1$s → %2$s</string>
     <string name="forge_w_what_works">O que ajuda o teu Recovery</string>
@@ -5793,7 +5793,7 @@
     <string name="forge_sl_n_of">%1$d de %2$d</string>
     <string name="forge_sl_wakeups">Despertares</string>
     <string name="forge_sl_rhr_night">FC em repouso à noite</string>
-    <string name="forge_sl_hrv">HRV</string>
+    <string name="forge_sl_hrv">VFC</string>
     <string name="forge_sl_skin_temp">Temperatura da pele</string>
     <string name="forge_sl_breaths">Resp./min</string>
     <string name="forge_sl_history">Histórico</string>
@@ -6050,7 +6050,7 @@
     <string name="forge_wp_done_effort">feito · Strain %1$s</string>
     <string name="forge_wp_target">Strain alvo de cerca de %1$s</string>
     <string name="forge_wp_done">feito</string>
-    <string name="forge_wp_today">today</string>
+    <string name="forge_wp_today">hoje</string>
     <string name="forge_wp_no_effort">Ainda sem Strain</string>
     <string name="forge_st_off_wrist">Fora do pulso</string>
     <string name="forge_ch_consistency">Consistência do sono</string>
@@ -6489,7 +6489,7 @@
     <string name="forge_mt_cycle">Ciclo</string>
     <string name="forge_mt_battery">Bateria</string>
     <string name="forge_mt_alert">Alerta</string>
-    <string name="forge_mt_hrv">HRV</string>
+    <string name="forge_mt_hrv">VFC</string>
     <string name="forge_mt_streak">Sequência</string>
     <string name="forge_mt_sleep">Sono</string>
     <string name="forge_mt_steps">Passos</string>
@@ -6613,13 +6613,13 @@
     <string name="forge_md_vs_prev">versus anterior %1$s</string>
     <string name="forge_md_all_history">toda a histórico</string>
     <string name="forge_md_no_prior">sem %1$s anterior</string>
-    <string name="forge_md_week">week</string>
+    <string name="forge_md_week">semana</string>
     <string name="forge_md_two_weeks">2 semanas</string>
     <string name="forge_md_three_weeks">3 semanas</string>
-    <string name="forge_md_month">month</string>
-    <string name="forge_md_quarter">quarter</string>
+    <string name="forge_md_month">mês</string>
+    <string name="forge_md_quarter">trimestre</string>
     <string name="forge_md_six_months">6 meses</string>
-    <string name="forge_md_year">year</string>
+    <string name="forge_md_year">ano</string>
     <string name="forge_md_all_time">o tempo todo</string>
     <string name="forge_md_one_day">1 dia</string>
     <string name="forge_md_ask_coach_about">Pergunte ao treinador sobre %1$s</string>
@@ -6640,7 +6640,7 @@
     <string name="forge_dir_raises">sobe</string>
     <string name="forge_dir_lowers">desce</string>
     <string name="forge_dir_neutral">neutro</string>
-    <string name="forge_ex_in_hrv">HRV</string>
+    <string name="forge_ex_in_hrv">VFC</string>
     <string name="forge_ex_in_rhr">Frequência cardíaca em repouso</string>
     <string name="forge_ex_in_sleep">Sono</string>
     <string name="forge_ex_in_breathing">Respiração</string>
@@ -6881,7 +6881,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="wv_auto_pause_note">Apenas corrida e ciclismo com GPS. Pausa após cinco segundos parado e retoma após três segundos em movimento. Uma pausa manual mantém-se.</string>
     <string name="body_site_edit">Editar</string>
     <string name="forge_ap_accent">Destaque</string>
-    <string name="forge_ap_mint">Mint</string>
+    <string name="forge_ap_mint">Menta</string>
     <string name="forge_ap_whoop_blue">WHOOP Blue</string>
     <string name="forge_ap_custom">Personalizado</string>
     <string name="body_edit_title">Editar medição</string>
@@ -7953,9 +7953,9 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="fsp4_week_start_note">Usado pelo treino, pelo resumo semanal, por Tendências e pelo calendário de objetivos.</string>
     <string name="fsp4_preset">Predefinição</string>
     <string name="fsp4_preset_health">Apple Health</string>
-    <string name="fsp4_preset_ocean">Ocean</string>
+    <string name="fsp4_preset_ocean">Oceano</string>
     <string name="fsp4_preset_midnight">Meia-noite</string>
-    <string name="fsp4_preset_frosted">Frosted</string>
+    <string name="fsp4_preset_frosted">Fosco</string>
     <string name="fsp4_custom_colour">Cor personalizada</string>
     <string name="fsp4_today_transparency">Transparência em Hoje</string>
     <string name="fsp4_today_transparency_note">Quanto da imagem do dia transparece pelos mosaicos e notas em Hoje. Esquerda = opaco, direita = transparente.</string>
@@ -8358,7 +8358,7 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <!-- 2026-11-28: the fitness and day widgets, in the iPhone catalogue's words. -->
     <string name="fw_name_sleep">Sono</string>
     <string name="fw_desc_sleep">A última noite face à tua necessidade de sono, com as fases e a última semana.</string>
-    <string name="fw_name_hrv">HRV</string>
+    <string name="fw_name_hrv">VFC</string>
     <string name="fw_desc_hrv">A variabilidade da frequência cardíaca de hoje face ao teu intervalo habitual.</string>
     <string name="fw_name_rhr">FC em repouso</string>
     <string name="fw_desc_rhr">A frequência cardíaca em repouso de hoje face ao teu intervalo habitual.</string>
@@ -8747,8 +8747,8 @@ Traçar cada série como variação face à sua própria primeira medição colo
     <string name="forge_goals_last_months">Últimos meses</string>
     <string name="forge_goals_sel_detail">%1$s: %2$s de %3$s · %4$s</string>
     <string name="forge_goals_plan_title">Plano até ao fim do %1$s</string>
-    <string name="forge_goals_word_week">week</string>
-    <string name="forge_goals_word_month">month</string>
+    <string name="forge_goals_word_week">semana</string>
+    <string name="forge_goals_word_month">mês</string>
     <string name="forge_goals_plan_suggested">Sugerido: %1$s</string>
     <string name="forge_goals_plan_every_day">Cada dia que falta conta: %1$s</string>
     <string name="forge_goals_plan_rest">Dias de descanso: %1$s</string>

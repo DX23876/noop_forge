@@ -594,7 +594,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recovery %1$lld · %2$lld bpm%3$@"
+            "value" : "Recovery %1$lld · %2$lld ppm%3$@"
           }
         },
         "fr" : {
@@ -1634,7 +1634,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "old"
+            "value" : "antigo"
           }
         },
         "ru" : {
@@ -1750,7 +1750,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open NOOP"
+            "value" : "Abrir NOOP"
           }
         },
         "fr" : {
@@ -1878,7 +1878,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "stale"
+            "value" : "obsoleto"
           }
         },
         "fr" : {
@@ -1890,7 +1890,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "stale"
+            "value" : "desatualizado"
           }
         },
         "ru" : {

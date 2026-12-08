@@ -729,7 +729,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Active"
+            "value" : "Actif"
           }
         },
         "it" : {
@@ -2996,7 +2996,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bpm"
+            "value" : "ppm"
           }
         },
         "fr" : {
@@ -3026,7 +3026,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "bpm"
+            "value" : "уд/мин"
           }
         },
         "zh-Hans" : {
@@ -6633,7 +6633,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV"
+            "value" : "VFC"
           }
         },
         "ru" : {
