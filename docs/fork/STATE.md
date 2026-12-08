@@ -57,7 +57,10 @@ Owner's call: spend the day on everyday value, agents on separate branches, test
 - Store (`feature/opt-dbsize`, owner yes for 13.1): `ppgHrSample`, `v18AuxSample`, `sleepStateSample`,
   `stepSample` WITHOUT ROWID (migrations v100 to v103, only when the disk has room, `rawStreamCounter`
   trigger replaces `MAX(rowid)`). About 0.9 GB on the owner's store, but the file shrinks only after a VACUUM.
-  The other four raw tables wait for a push cursor that is not the rowid.
+- Store part two (`feature/opt-dbsize2`, not merged): the eight push-paged raw streams WITHOUT ROWID too
+  (v104 to v111, same room rule), the self-hosted push pages by a key sweep over the new `rawStreamBucket`
+  insert log (`RawPushCursor`, WhoopStore) with saved rowid cursors carried over; Android push mirrors it,
+  not compiled yet. About 1.2 GB more on the owner's store after a VACUUM (estimate from a 7-day copy).
 - Coach (`feature/opt-coach`): `get_data_overview` answers "what do you know about me"; session ratings, muscle
   feel and joint-pain reports are readable. Gap list in `COACH.md`.
 - Workout (`feature/opt-workout`): the live workout snapshot is a header plus append-only log

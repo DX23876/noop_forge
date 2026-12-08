@@ -1,9 +1,9 @@
 import Foundation
 import GRDB
 
-/// The compact storage layout for the per-second raw streams that no reader addresses by rowid.
+/// The compact storage layout for the per-second raw streams.
 ///
-/// Every raw stream table is keyed `(deviceId, ts)`. Declared as an ordinary rowid table, SQLite stores
+/// Every raw stream table is keyed by `(deviceId, ts)` or a key that starts with it. Declared as an ordinary rowid table, SQLite stores
 /// that key twice: once in the table (beside a hidden rowid) and once more in the `sqlite_autoindex_…`
 /// it builds to enforce the PRIMARY KEY. On a 5.3 GB store from a WHOOP MG (2026-11-28) each of those
 /// autoindexes was 264 to 422 MB, about 2 GB in all, and raw strap history is never pruned. A
@@ -24,7 +24,8 @@ import GRDB
 /// (`analysisFingerprint`) and "about how many rows" (`storageRowEstimates`) — is answered by
 /// `rawStreamCounter`: one row per converted table, seeded with the table's old highest rowid by the
 /// migration (so the persisted fingerprint does not move across it), and raised by an `AFTER INSERT`
-/// trigger. A trigger rather than the writers: Swift's
+/// trigger (for the pushed streams also by an `AFTER UPDATE` of `deviceId` or `ts`, the one-WHOOP fold's
+/// move, so the moved rows reach the push under their new device). A trigger rather than the writers: Swift's
 /// `StreamStore`, Android's generated `CoreWhoopDao` (SQL through `CoreSql`), Room adoption and the
 /// importers all insert here, and a counter the schema keeps cannot be forgotten by a new writer. An
 /// ignored duplicate inserts no row, so it fires nothing, exactly as it never raised `MAX(rowid)`.
