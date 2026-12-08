@@ -90,11 +90,40 @@ extension WhoopStore {
     /// awaited between the two, so both writers read the same old total and the second write erased the
     /// first drink while both reported success. A failed write throws; nothing is read on this path, so a
     /// failed read can no longer be taken as an empty day and stored back over it.
-    public func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String) async throws {
+    ///
+    /// `onceFor` names the entry the amount belongs to (a watch write's id). The id is recorded in the same
+    /// transaction as the add, and an id already recorded adds nothing: an entry stored once and sent again
+    /// (the phone was killed after this commit and before it acknowledged) is not counted twice. Ids are
+    /// kept for `appliedAddRetention`, as long as the watch link remembers its own.
+    ///
+    /// - Returns: true when the amount was added, false when `onceFor` had already been applied.
+    @discardableResult
+    public func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String,
+                                  onceFor entryId: String? = nil, now: Date = Date()) async throws -> Bool {
         try syncWrite { db in
+            if let entryId {
+                let name = Self.appliedAddPrefix + entryId
+                let stamp = Int(now.timeIntervalSince1970)
+                try db.execute(sql: "INSERT INTO cursors (name, value) VALUES (?, ?) ON CONFLICT(name) DO NOTHING",
+                               arguments: [name, stamp])
+                guard db.changesCount > 0 else { return false }
+                try db.execute(sql: """
+                    DELETE FROM cursors WHERE name >= ? AND name < ? AND value < ?
+                    """, arguments: [Self.appliedAddPrefix, Self.appliedAddPrefixEnd,
+                                     stamp - Int(Self.appliedAddRetention)])
+            }
             try Self.addToMetricSeries(amount, day: day, key: key, deviceId: deviceId, in: db)
+            return true
         }
     }
+
+    /// How long an applied entry id is remembered: the watch link's own registry window (30 days).
+    public static let appliedAddRetention: TimeInterval = 30 * 86_400
+
+    /// `cursors` rows `applied-add:<entry id>` = epoch seconds of the add. A plain cursors row, so the
+    /// record needs no migration; the range bounds keep the prune on the primary key.
+    static let appliedAddPrefix = "applied-add:"
+    static let appliedAddPrefixEnd = "applied-add;"
 
     static func addToMetricSeries(_ amount: Double, day: String, key: String, deviceId: String,
                                   in db: Database) throws {

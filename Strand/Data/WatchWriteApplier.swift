@@ -13,6 +13,11 @@ import WhoopStore
 /// the watch's outbox sends it again; a write that arrives twice after a success (a retry after a lost ack)
 /// is acknowledged again but stored once.
 ///
+/// The id is remembered after the store write returns, so a phone killed in between gets the entry again
+/// with an id it never recorded. Each write below is therefore idempotent in its own store: water records
+/// the id in the transaction that adds it (`addToMetricSeries(onceFor:)`), caffeine keys the intake on it,
+/// a weigh-in upserts on its instant, and the journal, mood, status and sport list set a value.
+///
 /// The entries keep their own day and time: water lands on the day the wearer drank it, a caffeine
 /// intake at the minute it was logged on the wrist, however late the phone hears about it.
 @MainActor
@@ -65,9 +70,10 @@ final class WatchWriteApplier {
     private static func persist(_ write: WatchWrite, repo: Repository) async -> Bool {
         switch write.kind {
         case .hydration(let ml):
-            return await repo.storeHydration(amountMl: Int(ml.rounded()), day: write.day, at: write.loggedAt)
+            return await repo.storeHydration(amountMl: Int(ml.rounded()), day: write.day, at: write.loggedAt,
+                                             entryId: write.id)
         case .caffeine(_, let mg):
-            CaffeineLogStore.shared.log(at: write.loggedAt, mg: mg)
+            CaffeineLogStore.shared.log(at: write.loggedAt, mg: mg, id: write.id)
             return true
         case .journal(let question, let yes, let value):
             return await journal(id: question, yes: yes, value: value, day: write.day, repo: repo)
@@ -78,6 +84,8 @@ final class WatchWriteApplier {
             ActivityStatusStore.save(status(state, at: write.loggedAt))
             return true
         case .weight(let kg):
+            // Idempotent by the store's natural key (device, instant to the second, source): a resend
+            // carries the same `loggedAt`, so it updates the first row instead of adding one.
             return await repo.logWeight(kg: kg, at: write.loggedAt, note: nil, source: .manual) != nil
         case .sportList(let ids):
             // The newer edit wins; a stale one is still acknowledged, so the watch stops resending it,

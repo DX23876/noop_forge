@@ -80,9 +80,12 @@ struct HydrationEntry: Identifiable, Equatable, Codable {
 enum HydrationEntries {
     /// Append a new entry. A non-positive amount is rejected (returns the list unchanged) so a stray 0/negative
     /// can never enter the list, matching `logHydration`'s no-op-on-non-positive contract.
-    static func adding(_ entries: [HydrationEntry], amountMl: Int, at date: Date = Date()) -> [HydrationEntry] {
-        guard amountMl > 0 else { return entries }
-        return entries + [HydrationEntry(amountMl: amountMl, loggedAt: date)]
+    /// `id` is the entry's own id when it has one (a drink from the watch carries its write id); an id
+    /// already in the list adds nothing, so one drink never shows as two rows.
+    static func adding(_ entries: [HydrationEntry], amountMl: Int, at date: Date = Date(),
+                       id: UUID = UUID()) -> [HydrationEntry] {
+        guard amountMl > 0, !entries.contains(where: { $0.id == id }) else { return entries }
+        return entries + [HydrationEntry(id: id, amountMl: amountMl, loggedAt: date)]
     }
 
     /// Remove the entry with `id` (a no-op if absent).
@@ -216,17 +219,28 @@ extension Repository {
     /// the same old total across the awaits, so one drink was lost while both were acknowledged. Nothing is
     /// read here any more, so a failed read can no longer stand in for an empty day either. The MANUAL row
     /// only (#949), never the imported one; see `hydrationManualTotal`.
+    ///
+    /// `entryId` (a watch write's id) makes the write idempotent: the store records the id in the same
+    /// transaction as the add and adds nothing for an id it has seen, and the per-entry row takes that id.
+    /// A drink stored once and sent again, because the phone was killed before it acknowledged, still
+    /// counts once; the second delivery reports true, since the drink is in the store.
     @discardableResult
-    func storeHydration(amountMl: Int, day dayKey: String, at loggedAt: Date) async -> Bool {
+    func storeHydration(amountMl: Int, day dayKey: String, at loggedAt: Date, entryId: UUID? = nil) async -> Bool {
         guard amountMl > 0, let store = await storeHandle() else { return false }
+        let added: Bool
         do {
-            try await store.addToMetricSeries(Double(amountMl), day: dayKey, key: HydrationStore.key,
-                                              deviceId: HydrationStore.sourceId)
+            added = try await store.addToMetricSeries(Double(amountMl), day: dayKey, key: HydrationStore.key,
+                                                      deviceId: HydrationStore.sourceId,
+                                                      onceFor: entryId?.uuidString)
         } catch {
             return false
         }
+        // Already counted, and its row went in with the water. Not added again here: had the wearer deleted
+        // the drink since, a row brought back without its water would return it on the next edit's re-bank.
+        guard added else { return true }
         // #798 - also record the per-entry row so the detail can show, edit and delete this exact drink.
-        let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt)
+        let entries = HydrationEntries.adding(Self.hydrationEntries(day: dayKey), amountMl: amountMl, at: loggedAt,
+                                              id: entryId ?? UUID())
         Self.writeHydrationEntries(entries, day: dayKey)
         // #989: hydration writes never bump refreshSeq, so tell the Today card directly.
         noteHydrationChanged()
