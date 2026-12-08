@@ -1,23 +1,27 @@
 import Foundation
 import WhoopProtocol
 
-// DaytimeStress.swift — an intraday (hour-by-hour) read of the SAME autonomic stress
-// proxy the daily Stress monitor shows, computed from the day's banked HR + R-R.
+// DaytimeStress.swift — an intraday (hour-by-hour) read of the autonomic stress proxy the
+// daily Stress monitor shows, computed from the day's banked HR (+ R-R for display).
 //
-// The daily Stress score (StressView / StressScreen) maps "resting HR up + HRV down vs
-// a personal baseline" onto a 0–3 logistic. This helper applies that SAME math at the
-// per-hour grain so the Stress screen can show *when* in the day stress ran high — not
-// a new score. For each waking hour it computes:
+// Each waking hour is read as ADDITIONAL HEART RATE: the hour's mean HR minus a calm daytime
+// floor, in bpm. The floor is the wearer's personal one (the P10 of waking-hour means, folded
+// across past days, `.baselineRelative`) or, before that history exists, the day's own P10
+// (`.dayRelative`). The excess goes onto the shared 0–3 scale through ONE fixed-bpm logistic
+// (`level(excessBPM:)`): at the floor ≈ 0.6 (calm), `calmExcessBPM` above it = 1.0 (the calm/medium
+// edge), `baselineRelativeHighMarginBPM` above it = 2.0 (the HIGH edge). Same bands as the daily
+// score, so 0 calm · 3 high.
 //
-//   • mean HR over the hour                    (HR up   = stress, like daily RHR)
-//   • RMSSD over the hour's clean R-R          (HRV down = stress, like daily avgHRV)
+// Why bpm and not a z-score (2026-12 rework): the earlier day-relative read centred on the day's
+// own calm quartile and DIVIDED BY THE DAY'S OWN SPREAD, so a typical hour landed near 2.4 whatever
+// the pulse (a flat 55–57 bpm day read 88 % high, real days 58 % high), and the personal lens put
+// its calm floor at 1.5, so calm needed a pulse 15 bpm UNDER the floor (0 % calm on real data).
+// A fixed bpm scale cannot inflate a flat day, and it tracks a varying input: a day 10 bpm warmer
+// against the same floor reads higher, not the same. Plausible on real data, never validated: there
+// is no independent hourly stress reference.
 //
-// and z-scores each against the day's OWN quiet reference (the calm-hour median + the
-// spread across hours), then squashes the z-sum onto 0–3 with the identical logistic
-//   stress = 3 / (1 + e^(−raw)). 0 calm · 1.5 baseline · 3 high — same bands as the daily
-// score. The day is its own baseline: a desk day with one tense afternoon reads that
-// afternoon as elevated *relative to that person's own calm hours*, no cloud, no history
-// needed beyond the day itself.
+// Daytime RMSSD does not enter the day-relative read (see `daytimeRMSSDScoringEnabled` for why it
+// is artifact-dominated off the wrist); it is still reported per hour for display.
 //
 // "Sustained high stress" is an honest, conservative flag: the most recent
 // `sustainedHours` covered hours must ALL sit in the HIGH band (≥ highBandFloor). It
@@ -50,6 +54,14 @@ public enum DaytimeStress {
     public static let timelineStepSeconds: Int = 1_800
     /// Band floor for "high" on the shared 0–3 scale (matches StressBand .high).
     public static let highBandFloor: Double = 2.0
+    /// Band floor for "medium" on the shared 0–3 scale (matches StressBand .medium and `calmShare`).
+    public static let calmBandCeiling: Double = 1.0
+    /// Additional heart rate (bpm above the calm daytime floor) at which an hour leaves the calm band.
+    /// With `baselineRelativeHighMarginBPM` it fixes the one excess→level curve every mode uses: at the
+    /// floor itself an hour reads ≈ 0.6, so an hour as calm as the wearer's calm floor reads calm. A
+    /// CALIBRATION CHOICE (2026-12), not a validated figure: chosen so the floor reads calm and the
+    /// medium band spans the ten bpm below the one externally compared figure (15).
+    public static let calmExcessBPM: Double = 5.0
     /// Consecutive most-recent covered hours that must all be HIGH to flag sustained stress.
     public static let sustainedHours: Int = 3
     /// First/last local hour-of-day treated as "waking" for the timeline (06:00–22:00).
@@ -60,7 +72,10 @@ public enum DaytimeStress {
     //
     // Cardiac signals alone cannot separate psychological stress from EXERTION: a brisk walk and a
     // tense meeting both raise HR and suppress HRV. Without a motion channel an ambulatory hour is
-    // scored as "stress". When the caller supplies the day's gravity (wrist accelerometer), an hour
+    // scored as "stress". The gate reads the SMOOTHED activity intensity (`WorkoutDetector`'s
+    // `motionSmoothS` trailing mean), the series `motionThreshold` is calibrated on; per-record raw
+    // intensity crossed that floor in only about a fifth of the records of a fully walked hour on
+    // real data, so walks went unmasked and read as stress. When the caller supplies the day's gravity (wrist accelerometer), an hour
     // that was substantially ambulatory is MASKED (`level == nil`, `HourPoint.maskedForActivity ==
     // true`) rather than scored, and it is excluded from the calm reference and the coverage totals.
     // No gravity → no masking → byte-identical prior behaviour, so the gate only applies when motion
@@ -68,7 +83,7 @@ public enum DaytimeStress {
     // the mode decides WHAT reference they score against.
 
     /// An hour whose gravity-derived activity is ambulatory for at least this fraction of its records
-    /// is EXERTION, not stress — masked, not scored. "Ambulatory" = a per-record activity intensity
+    /// is EXERTION, not stress — masked, not scored. "Ambulatory" = a SMOOTHED activity intensity
     /// above `WorkoutDetector.motionThreshold` (0.20 L2-g, the codebase's calibrated walk floor: desk
     /// ≈ 0.05–0.10 g, walking ≈ 0.2–0.4 g). 0.30 means "at least 30 % of the hour was walking or
     /// moving"; below it, a stray reach or one trip to the kitchen does not mask a desk hour. An
@@ -84,28 +99,27 @@ public enum DaytimeStress {
     /// away. Range ≥ 0.
     public static let postActivityShadowBPM: Double = 8.0
 
-    /// VALIDATED (26-day Oura-reference correlation, HR-only): a personal daytime-HR elevation
-    /// of ~15 bpm over a POOLED/ROLLING baseline — the 10th-percentile daytime HR pooled across
-    /// days, ~65 bpm in the reference set — is where elevated HR starts reading as
+    /// Compared once (26-day Oura-reference correlation, HR-only, one person): a personal daytime-HR
+    /// elevation of ~15 bpm over a POOLED/ROLLING baseline — the 10th-percentile daytime HR pooled
+    /// across days, ~65 bpm in the reference set — is where elevated HR starts reading as
     /// Oura-comparable "high" stress (r≈0.6 against Oura's own stress signal). A PER-DAY
     /// (day-relative) baseline scored WORSE in the same comparison (r 0.43–0.53): an all-day
     /// elevated day pulls its own floor up and masks the stress, which is exactly why
     /// `.baselineRelative` leans on `Baselines`' cross-day rolling EWMA instead of a day-local
-    /// reference. TUNING SEAM: this is HR-only; HR+HRV (WHOOP-era, RMSSD included) is expected
-    /// to beat this r≈0.6 ceiling — re-validate this margin once that comparison exists. See
-    /// `marginToSigma` for how it's translated onto the shared 0–3 squash curve.
+    /// reference. It is the HIGH edge of `level(excessBPM:)` in every mode. TUNING SEAM: HR-only;
+    /// re-check it once an HR+HRV comparison exists.
     public static let baselineRelativeHighMarginBPM: Double = 15.0
 
     /// Gate for whether the personal daytime-RMSSD baseline feeds the live 0–3 score. `false`:
     /// `.baselineRelative` scores HR-only, exactly the channel the r≈0.6 margin above was validated
     /// on. The RMSSD half of the pipeline — `dayDaytimeAggregate`, `foldDaytimeBaselines`, the
-    /// `daytime_rmssd` config, and `rawScore`'s HRV term — is built and unit-tested, but stays OUT
+    /// `daytime_rmssd` config, and the hourly RMSSD z-term — is built and unit-tested, but stays OUT
     /// of the live score until it has its OWN Oura-reference validation pass.
     ///
     /// WHY OFF (validated against real WHOOP data, 2026-07): daytime RMSSD off the wrist is
     /// artifact-dominated — hourly values swing ~40→430 ms as posture / motion / talking break the
     /// R-R stream, an order of magnitude noisier than the overnight recumbent HRV the nightly
-    /// baselines use. `rawScore` sums the HRV z EQUAL-WEIGHT with the HR z, so an artifact hour can
+    /// baselines use. The RMSSD z-term adds to the HR logit at full weight, so an artifact hour can
     /// swing the combined score by ±3 (the full band) on noise alone. Enabling it before it is shown
     /// to IMPROVE the correlation risks pushing the combined score BELOW the HR-only r≈0.6 ceiling —
     /// the exact regression `baselineRelativeHighMarginBPM`'s comment warns against. Flip to `true`
@@ -130,11 +144,12 @@ public enum DaytimeStress {
     /// ones would systematically over-read stress. The three surfaces are complementary lenses
     /// on the same underlying autonomic signal, not competing implementations of one baseline.
     public enum ScoringMode: Equatable, Sendable {
-        /// DEFAULT — unchanged from before this mode existed. Each hour is z-scored against
-        /// THIS DAY's own calm-hour reference (`calmReference`): the lower quartile of the
-        /// day's own waking-hour mean HR, the upper quartile of its own waking-hour RMSSD. No
-        /// personal history needed — the day is its own baseline. Byte-identical output to the
-        /// pre-existing single-mode `analyze` for the same hr/rr/tzOffsetSeconds.
+        /// DEFAULT, and the cold-start fallback of the personal lens. Each hour's additional heart
+        /// rate is read against THIS DAY's own calm floor: the `daytimeHRAggregatePercentile` (P10)
+        /// of the day's still waking-hour means, the same quantity the personal baseline folds per
+        /// day. No personal history needed, so it cannot tell a warm day from a cool one; it does
+        /// show which hours of the day ran above the day's calm floor, in bpm, through the same
+        /// curve as `.baselineRelative`.
         case dayRelative
 
         /// Oura-style — each hour is z-scored against the PERSONAL rolling baseline for daytime
@@ -147,17 +162,17 @@ public enum DaytimeStress {
         /// "how low does my HR run when I'm calm and awake" floor), the same way the nightly
         /// baselines are folded from past nights.
         ///
-        /// The HR reference point is `hr.baseline`, but the HIGH-band threshold does NOT scale
-        /// with this person's own day-to-day `hr.spread` — see `baselineRelativeHighMarginBPM`:
-        /// the validated model is a roughly FIXED bpm margin over the personal floor, not a
-        /// variability-scaled one. `hr.spread` still rides along on the passed-in state for
-        /// other consumers; this mode simply doesn't read it for the HR term.
+        /// The HR reference point is `hr.baseline`, the calm FLOOR: an hour at it reads calm (≈ 0.6),
+        /// and the HIGH band starts `baselineRelativeHighMarginBPM` above it. The band edges do NOT
+        /// scale with this person's own day-to-day `hr.spread`: the compared model is a roughly
+        /// FIXED bpm margin over the personal floor. `hr.spread` still rides along on the passed-in
+        /// state for other consumers; this mode simply doesn't read it for the HR term.
         ///
         /// `rmssd` is `nil` when no personal RMSSD baseline exists yet — e.g. an imported,
         /// Oura-era day with no R-R stream, so there is no history to fold one from. The
         /// stressor then honestly falls back to HR-only scoring for the whole read and flags
         /// `Result.hrOnlyFallback`; this mirrors the per-hour graceful-nil already in
-        /// `rawScore`, just at the whole-baseline grain instead of the single-hour grain. The
+        /// per-hour RMSSD term, just at the whole-baseline grain instead of the single-hour grain. The
         /// RMSSD term (when present) DOES still scale by `rmssd.spread` via `Baselines.sigma` —
         /// only the HR term has a validated fixed-margin figure so far.
         case baselineRelative(hr: BaselineState, rmssd: BaselineState?)
@@ -225,8 +240,8 @@ public enum DaytimeStress {
         /// ADDITIVE — true when `.baselineRelative` mode was requested but had no personal RMSSD
         /// baseline to score against (e.g. an imported Oura-era day with no R-R history), so the
         /// whole read honestly fell back to HR-only scoring. Always false in `.dayRelative` mode
-        /// (there, a missing RMSSD is already handled per-hour by `rawScore`, not flagged
-        /// day-wide) and false for `.empty`.
+        /// (there RMSSD never enters the score, so there is nothing to fall back from) and false
+        /// for `.empty`.
         public let hrOnlyFallback: Bool
 
         /// DISPLAY-ONLY sliding read of the same day: `hours` plus a point every
@@ -263,32 +278,11 @@ public enum DaytimeStress {
                                          highStressMinutes: 0, hrOnlyFallback: false)
     }
 
-    // MARK: - Shared stress math (identical formula to the daily StressModel)
+    // MARK: - Shared stress math (the daily StressModel's squash, an hourly bpm curve)
 
     static func mean(_ xs: [Double]) -> Double? {
         guard !xs.isEmpty else { return nil }
         return xs.reduce(0, +) / Double(xs.count)
-    }
-
-    /// Population standard deviation; 0 when there's no spread. (Matches StressMath.std.)
-    static func std(_ xs: [Double], mean m: Double?) -> Double {
-        guard let m, xs.count > 1 else { return 0 }
-        let v = xs.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(xs.count)
-        return v.squareRoot()
-    }
-
-    /// Combined autonomic z-score. HR-up and HRV-down both push it positive — the SAME
-    /// directionality as the daily score (RHR up = stress, HRV down = stress).
-    static func rawScore(hr: Double?, meanHR: Double?, sdHR: Double,
-                         rmssd: Double?, meanRMSSD: Double?, sdRMSSD: Double) -> Double {
-        var sum = 0.0
-        if let h = hr, let m = meanHR, sdHR > 0.0001 {
-            sum += (h - m) / sdHR              // HR up = stress
-        }
-        if let r = rmssd, let m = meanRMSSD, sdRMSSD > 0.0001 {
-            sum += (m - r) / sdRMSSD           // HRV (RMSSD) down = stress
-        }
-        return sum
     }
 
     /// Logistic squash of the raw z-sum onto 0–3 (baseline 0 → 1.5). Identical to
@@ -298,17 +292,20 @@ public enum DaytimeStress {
         return min(max(s, 0), 3)
     }
 
-    /// Solve for the z-score spread `sd` such that a raw elevation of exactly `marginBPM` (or any
-    /// unit — this is unit-agnostic) squashes to exactly `band` on the shared 0–3 curve:
-    /// `band = 3 / (1 + e^(−marginBPM/sd))`. Used to translate `baselineRelativeHighMarginBPM`'s
-    /// validated bpm figure into the `sd` the shared `squash` curve expects, so "baseline +
-    /// margin" lands exactly on `band` by construction rather than by a second, separate
-    /// threshold check. Defensive fallback (never divides by zero/negative-log) if `band` is
-    /// ever configured at or outside the curve's open range (0, 3).
-    static func marginToSigma(marginBPM: Double, atBand band: Double) -> Double {
-        let ratio = 3.0 / band - 1.0
-        guard ratio > 0, marginBPM > 0 else { return max(marginBPM, 1e-9) }
-        return marginBPM / (-log(ratio))
+    /// The logit an hour's additional heart rate (bpm above the calm floor) feeds `squash`: centred
+    /// midway between `calmExcessBPM` and `baselineRelativeHighMarginBPM`, scaled so those two land
+    /// exactly on `calmBandCeiling` (1.0) and `highBandFloor` (2.0). `3 / (1 + e^(∓ln 2))` is 1 and 2,
+    /// so the half-width of the medium band is `ln 2` logit units.
+    static func excessLogit(_ excessBPM: Double) -> Double {
+        let mid = (calmExcessBPM + baselineRelativeHighMarginBPM) / 2
+        let scale = (baselineRelativeHighMarginBPM - calmExcessBPM) / (2 * log(2.0))
+        return (excessBPM - mid) / scale
+    }
+
+    /// The 0–3 level of an hour whose mean HR runs `excessBPM` above the calm daytime floor. The ONE
+    /// curve both scoring modes use; only where the floor comes from differs.
+    public static func level(excessBPM: Double) -> Double {
+        squash(excessLogit(excessBPM))
     }
 
     /// The bucket a local timestamp falls in for a grid offset by `phase`.
@@ -352,7 +349,7 @@ public enum DaytimeStress {
     public static func calmShare(_ hours: [HourPoint]) -> Double? {
         let scored = hours.filter { $0.level != nil && !$0.maskedForActivity }
         guard !scored.isEmpty else { return nil }
-        let calm = scored.filter { ($0.level ?? 0) < 1 }.count
+        let calm = scored.filter { ($0.level ?? 0) < calmBandCeiling }.count
         return Double(calm) / Double(scored.count)
     }
 
@@ -462,15 +459,19 @@ public enum DaytimeStress {
         // recomputing it for the second grid would have doubled the most expensive part of the motion
         // gate to answer the same question about the same samples.
         let activity = gravity.isEmpty ? [] : WorkoutDetector.activitySeries(gravity)
+        // Thresholded on the SMOOTHED intensity, as `WorkoutDetector.detect` does: the walk floor is
+        // calibrated on that series, not on single records (see the motion-gate note above).
+        let smoothed = activity.isEmpty ? []
+            : WorkoutDetector.smoothedIntensity(activity, windowS: WorkoutDetector.motionSmoothS)
         func activeFractions(_ phase: Int) -> [Int: Double] {
             var out: [Int: Double] = [:]
             guard !activity.isEmpty else { return out }
             var counts: [Int: (active: Int, total: Int)] = [:]
-            for p in activity {
+            for (p, intensity) in zip(activity, smoothed) {
                 let bucket = bucketOf(p.ts + tzOffsetSeconds, phase: phase)
                 var e = counts[bucket] ?? (0, 0)
                 e.total += 1
-                if p.intensity > WorkoutDetector.motionThreshold { e.active += 1 }
+                if intensity > WorkoutDetector.motionThreshold { e.active += 1 }
                 counts[bucket] = e
             }
             for (b, e) in counts where e.total > 0 {
@@ -488,17 +489,15 @@ public enum DaytimeStress {
         //    filter, the squash curve, sustained-high, high-stress-minutes below) is identical
         //    between modes; only the reference differs.
         let refHR: Double?
-        let sdHR: Double
         let refRMSSD: Double?
         let sdRMSSD: Double
         let hrOnlyFallback: Bool
         switch mode {
         case .dayRelative:
-            // The day's OWN quiet reference: centre on the CALM end (the lower quartile of
-            // hourly mean HR, the upper quartile of hourly RMSSD), and spread from the
-            // across-hour SD. This makes a flat day read ~baseline and a spiky day surface
-            // its tense hours — without any cross-day history. Falls back to the plain mean
-            // when there are too few scored hours for a quartile.
+            // The day's OWN calm floor: the P10 of its still waking-hour mean HRs, the same
+            // quantity `dayDaytimeAggregate` folds into the personal baseline. No spread is read:
+            // the excess is scored in bpm (`level(excessBPM:)`), so a flat day cannot be inflated
+            // by dividing by its own tiny spread. RMSSD does not enter (see the file header).
             //
             // Built from the WAKING hours only — the same hours scored in step 4. Sleep is the
             // calmest, lowest-HR / highest-HRV stretch of the day, and the analysis window
@@ -511,11 +510,9 @@ public enum DaytimeStress {
             // anchor up or inflate the across-hour spread the z-scores divide by.
             let referenceAggs = aggs.filter { isWakingHour($0.bucket) && !isAmbulatory($0.bucket) }
             let hrMeans = referenceAggs.compactMap { $0.meanHR }
-            let rmssdVals = referenceAggs.compactMap { $0.rmssd }
-            refHR = calmReference(hrMeans, calmIsLow: true)         // calm HR is LOW
-            refRMSSD = calmReference(rmssdVals, calmIsLow: false)   // calm HRV is HIGH
-            sdHR = std(hrMeans, mean: mean(hrMeans))
-            sdRMSSD = std(rmssdVals, mean: mean(rmssdVals))
+            refHR = hrMeans.isEmpty ? nil : quantile(hrMeans.sorted(), daytimeHRAggregatePercentile)
+            refRMSSD = nil
+            sdRMSSD = 0
             hrOnlyFallback = false
 
         case .baselineRelative(let hrBaseline, let rmssdBaseline):
@@ -523,14 +520,11 @@ public enum DaytimeStress {
             // aggregates via `Baselines.update`/`foldHistory` (see the `ScoringMode` doc).
             // Ambulatory hours are still masked out of the SCORE in step 4 (the motion gate),
             // but the reference itself is external, so it needs no ambulatory exclusion here.
-            refHR = hrBaseline.baseline
-            // VALIDATED tuning, not `Baselines.sigma(hrBaseline)`: the correlation study behind
+            // The personal calm floor. Not `Baselines.sigma(hrBaseline)`: the correlation study behind
             // `baselineRelativeHighMarginBPM` found a roughly FIXED bpm margin over the personal
-            // floor — not one scaled by this person's own day-to-day spread — best matched
-            // Oura's stress signal. `marginToSigma` solves for the sd that makes exactly
-            // `refHR + baselineRelativeHighMarginBPM` land on `highBandFloor` on the shared
-            // squash curve, so the validated margin IS the "high" cutoff by construction.
-            sdHR = Self.marginToSigma(marginBPM: baselineRelativeHighMarginBPM, atBand: highBandFloor)
+            // floor, not one scaled by this person's own day-to-day spread, so the HR term is the
+            // shared bpm curve `level(excessBPM:)`.
+            refHR = hrBaseline.baseline
             if let rmssdBaseline {
                 refRMSSD = rmssdBaseline.baseline
                 // No independently validated RMSSD margin yet (see the constant's doc) — this
@@ -539,7 +533,7 @@ public enum DaytimeStress {
                 hrOnlyFallback = false
             } else {
                 // No personal RMSSD baseline exists (e.g. an Oura-era day with no R-R history to
-                // fold one from). `rawScore` already treats a nil meanRMSSD as "skip this term",
+                // fold one from). The scorer treats a nil RMSSD reference as "skip this term",
                 // so passing nil here gracefully degrades to HR-only scoring — flagged honestly
                 // in the output rather than silently.
                 refRMSSD = nil
@@ -576,10 +570,17 @@ public enum DaytimeStress {
             let masked = a.meanHR != nil && (ambulatory(a.bucket) || shadow)
             // Score only when at least one signal is present AND HR cleared the count gate AND the
             // hour was not motion-masked (HR is the always-available anchor; RMSSD enriches it).
-            let level: Double? = (a.meanHR != nil && !masked)
-                ? squash(rawScore(hr: a.meanHR, meanHR: refHR, sdHR: sdHR,
-                                  rmssd: a.rmssd, meanRMSSD: refRMSSD, sdRMSSD: sdRMSSD))
-                : nil
+            // HR is the score: its excess over the calm floor through the one bpm curve. An RMSSD
+            // z-term joins only when a caller supplied a personal RMSSD baseline (never the live
+            // path while `daytimeRMSSDScoringEnabled` is off); its sign matches the daily score.
+            let level: Double? = {
+                guard let hrMean = a.meanHR, let ref = refHR, !masked else { return nil }
+                var logit = excessLogit(hrMean - ref)
+                if let r = a.rmssd, let m = refRMSSD, sdRMSSD > 0.0001 {
+                    logit += (m - r) / sdRMSSD          // HRV (RMSSD) down = stress
+                }
+                return squash(logit)
+            }()
             points.append(HourPoint(hour: hourOfDay, startTs: wallStart,
                                     level: level, meanHR: a.meanHR, rmssd: a.rmssd,
                                     maskedForActivity: masked))
@@ -651,16 +652,6 @@ public enum DaytimeStress {
     static func isWakingHour(_ bucket: Int) -> Bool {
         let hourOfDay = floorDiv(bucket, bucketSeconds) % 24
         return hourOfDay >= wakingStartHour && hourOfDay < wakingEndHour
-    }
-
-    /// The day's "calm" reference for a signal: the quartile toward the calm end (lower
-    /// quartile when calm is LOW, e.g. HR; upper quartile when calm is HIGH, e.g. RMSSD).
-    /// Falls back to the plain mean below 4 values, and to nil when empty.
-    static func calmReference(_ xs: [Double], calmIsLow: Bool) -> Double? {
-        guard !xs.isEmpty else { return nil }
-        guard xs.count >= 4 else { return mean(xs) }
-        let s = xs.sorted()
-        return calmIsLow ? quantile(s, 0.25) : quantile(s, 0.75)
     }
 
     /// Linear-interpolated quantile of an already-sorted, non-empty array.
