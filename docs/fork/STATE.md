@@ -33,7 +33,7 @@ Last updated: 2026-12-08
 | 5 | GitHub answers (drafts, posted on the owner's yes), suggestions, Inbox app idea | open |
 | D | Documentation layout | open |
 | C3 | `Tools/local-tests.sh`, gates, release notes, push, CI | open |
-| O | Onboarding, help centre and the coach's app guide, kept current by a test, a commit gate and an agent skill ([`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md)) | plan written 2026-12-08, nothing built; owner decisions D1 to D10 open; not part of 13.1 unless the owner says so |
+| O | Onboarding, help centre and the coach's app guide, kept current by a test, a commit gate and an agent skill ([`ONBOARDING_PLAN.md`](ONBOARDING_PLAN.md)) | plan written 2026-12-08, nothing built; owner decisions D1 to D12 open; not part of 13.1 unless the owner says so |
 
 ## Since the last checkpoint (2026-12-07)
 

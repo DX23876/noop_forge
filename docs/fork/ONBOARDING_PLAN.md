@@ -242,16 +242,29 @@ The coach step is one page with an honest choice and a skip:
 
 1. **What the coach is**, in three lines: it answers about your data and about the app, it runs on a provider
    you choose, and NOOP sends only what the privacy level you pick allows.
-2. **How to connect** (choices, in this order where available):
-   - **On this device** (no key, nothing leaves the phone), where the system offers a model. See the research
-     note below; this is a new provider and its own sub-package (O4b), not part of the first round.
-   - **Sign in with OpenRouter** (one tap, no copying): OAuth PKCE, the app receives a key the wearer controls
-     and can revoke on OpenRouter; billed to their OpenRouter credit. See research note.
+2. **How to connect** (choices, in this order where available; section 11 has the sources):
+   - **Sign in with ChatGPT** (use the wearer's ChatGPT plan, no key): OpenAI opened this in October 2026,
+     including a path for open-source, locally run apps with no client secret and no server (the app registers
+     itself per user, PKCE, a loopback redirect to `127.0.0.1`). Go, Plus, Pro and Business plans can spend
+     their allowance in the app, with a weekly cap the wearer sets. **Not yet confirmed for phone apps**: the
+     owner asks OpenAI first (decision D11). Until then this is its own sub-package (O4c) behind that answer; it
+     also needs a Responses API path in the OpenAI provider (`/v1/responses`, `store: false`, streaming).
+   - **Sign in with OpenRouter** (one tap, no copying): OAuth PKCE with no client registration; the app gets a
+     key the wearer controls and can revoke, billed to their OpenRouter credit. The sign-in can carry a spending
+     limit and a label ("NOOP Forge on this iPhone"), so the onboarding asks for a monthly cap. OpenRouter accepts
+     only https or `localhost`/`127.0.0.1` callbacks, so the app listens on a loopback port during the sign-in,
+     with the one-time code (valid ten minutes) as the fallback.
+   - **On this device** (no key, nothing leaves the phone) where the system offers a model: Apple's Foundation
+     Models on recent iPhones, Gemini Nano on some Android phones. Their window is about 4,000 tokens, too
+     small for the coach's data work but enough to answer questions about the app from one or two articles.
+     So the first use is an **on-device help assistant** (O4b, decision D12); a light on-device coach is a
+     later question.
    - **I have an API key**: provider picker (OpenAI, Anthropic, Gemini, OpenRouter, Custom); "Get a key" opens the
      provider's key page in the browser; the key field offers the clipboard when it holds something key-shaped;
      "Test connection" sends one tiny request and shows the result in plain words (wrong key, no credit, works).
-   - **I pay for ChatGPT**: an explanation, not a dead end. See research note on what a ChatGPT subscription
-     can and cannot do for a third-party app; the page leads to the paths that work.
+     Two honest lines: a Claude subscription cannot be used by other apps (Anthropic forbids it; an Anthropic
+     API key works), and Gemini's free tier lets Google use and have people review prompts, so health questions
+     belong on a paid key or another provider.
    - **Later**: the ready list keeps "Connect a coach".
 3. **Privacy level** (Essentials, Personal, Deep insights; Expert stays in Settings) with "Personal"
    recommended and one line each on what is shared.
@@ -259,11 +272,11 @@ The coach step is one page with an honest choice and a skip:
 5. **First hello**: the coach writes one short greeting that names the wearer's priorities, which proves the
    connection works. Only then is `CoachFeaturePrefs` switched on.
 
-All logic (option list per platform, key shape check, test request, OAuth URL and code exchange, the greeting
-prompt) lives in shared code; the two apps draw the page and open the browser session
-(`ASWebAuthenticationSession` on iOS, Custom Tabs on Android).
-
-Research note: see section 11 (filled from the web research of 2026-12-08).
+All logic (option list per platform, key shape check, test request, PKCE verifier and challenge, the sign-in
+URLs and code exchanges, the greeting prompt) lives in shared code; the two apps draw the page, open the
+browser session (`ASWebAuthenticationSession` on iOS, Custom Tabs on Android) and run the short-lived loopback
+listener (`NWListener` on iOS, a `ServerSocket` on Android) that receives the redirect. A spike on a real phone
+comes first: whether the app still receives the loopback redirect while the sign-in sheet is in front.
 
 ### 5.6 F: After setup
 
@@ -272,11 +285,20 @@ Research note: see section 11 (filled from the web research of 2026-12-08).
   folder set, coach connected or declined, reminders decided, first night recorded, first goal set, Help opened.
   Each item: title, one sentence why, a target (a `HelpTarget` or a wizard chapter), and "Not for me". Shown as
   a card on Today under the status line until everything is done or dismissed or 21 days have passed; always
-  visible in Help as "Your setup".
+  visible in Help as "Your setup". Kept short (at most seven open items shown, the rest behind "More"), because
+  setup lists are finished by only about one person in five on average; what the wizard already did shows as
+  ticked from the start ("Strap paired"), which measurably helps people finish the rest.
+- **Import as the shortcut past the learning days.** Athlytic needs no calibration period because it reads the
+  wearer's history first. If NOOP's baselines already use imported HRV and resting heart rate (to be checked in
+  `StrandAnalytics` before the copy says so), the import step says it plainly: with your history, your values
+  are known from day one.
 - **Tour**: stays four steps (it works), its texts come from the articles' summaries.
 - **First-visit tips per screen**: `HelpTips` already brakes to one a day, first 14 days, never twice. It learns
   the other main screens: each screen names its visible topics, the first visit shows one tip with "More" to the
-  article. Off with the existing Tips switch.
+  article. Off with the existing Tips switch. One rule taken from Apple's TipKit: a tip is spent as soon as the
+  wearer has done what it explains, wherever they did it (as the tour already counts its steps), so nobody is
+  taught a thing they already use. The shared `HelpTips` stays instead of TipKit itself, because Android needs
+  the same brake.
 - **First week**: `FirstWeekLine` stays; the ready list shows "First nights: 2 of 4 for a first Charge" while the
   baseline is learning, so the wearer knows why numbers are missing.
 
@@ -329,7 +351,8 @@ checklist (`Tools/release.sh` runs `check_help_freshness.py --debt --strict` and
 | `HelpArticles.swift`, `SettingsMap.swift`, `HelpCatalog` search and coach clause, `AppGuide` (map, tool body) | `ForgeHelpView` (hub), new `ForgeHelpArticleView`, "?" buttons | `ForgeHelpPage.kt` (hub), new article page, "?" buttons |
 | `OnboardingProgress` (step, picks, experience; save, resume), `OnboardingVersion`, reminder suggestions per priority | `OnboardingWizard` chapters, Today preview, coach step | `OnboardingScreen.kt` the same |
 | `SetupChecklist` (items from state) | Today card, Help section | Today card, Help section |
-| `CoachConnect` (options, key check, test request, OpenRouter PKCE URL and exchange, greeting prompt) | `ASWebAuthenticationSession`, key field | Custom Tabs, key field |
+| `CoachConnect` (options, key check, test request, PKCE, OpenRouter and ChatGPT sign-in URLs and exchanges, greeting prompt) | `ASWebAuthenticationSession`, loopback `NWListener`, key field | Custom Tabs, loopback `ServerSocket`, key field |
+| On-device help assistant prompt and retrieval (top articles for a question) | Foundation Models session | ML Kit Prompt API (Gemini Nano) |
 | `CoachTool.appHelp` and its handler | (none) | (none) |
 
 New JNI ops: `help.article`, `help.map`, `setup.checklist`, `setup.dismiss`, `onboarding.progress.get/set`,
@@ -347,13 +370,15 @@ the owner's Mac, both platforms before it counts as done, photo round at the end
 | O1 | Article model, `SettingsMap` move, ~70 English articles, help hub and article page on both platforms, coverage test in report mode | Python test, article texts, Kotlin | Swift build, StrandTests, photo |
 | O2 | Coach app map, `get_app_help`, no-tool fallback, local answer, `COACH.md` | Swift written blind, NoopCore tests run on the Mac | `swift test`, a real chat |
 | O3 | Wizard v2: chapters, resume, skip, experience, WHOOP switch, Today preview, reminders, done step, set up again, `OnboardingVersion` | Kotlin side, texts | Swift build, simulator walk-through |
-| O4 | Coach connect step: key helper, test request, OpenRouter sign-in; O4b on-device provider (separate decision) | shared logic, Kotlin | iOS auth session, real keys |
+| O4a | Coach connect step: key helper, test request, privacy level, style, first hello, OpenRouter sign-in | shared logic, Kotlin | iOS auth session, loopback spike, real keys |
+| O4b | On-device help assistant (Foundation Models, Gemini Nano), after D12 | shared retrieval and prompt | a supported iPhone; testers with a supported Android phone |
+| O4c | Sign in with ChatGPT and the Responses API path, only after OpenAI confirms a phone app may use the open-source path (D11) | shared logic | a ChatGPT account, real phone |
 | O5 | Ready list, per-screen tips, "?" buttons, first-week line in the list | Kotlin, shared logic | Swift build, photo |
 | O6 | Translations of everything above (nine languages), coverage test strict, label anchors, change gate, skill, AGENT_RULES section, release lines, `docs/HELP.md` generator | yes, all of it | final `Tools/local-tests.sh` |
 | C | Photo round of every onboarding page and the help hub on iOS and Android, one fix pass, `local-tests.sh`, push on the owner's yes | no | yes |
 
 Order: O0, then O1 and O6's test in report mode together (the test shows what O1 must write), then O2, O3,
-O5, O4, then O6 strict and C. O4 last because it depends on the research answers and touches credentials.
+O5, O4a, then O6 strict and C. O4b and O4c follow when their decisions are taken; neither blocks the rest.
 
 ## 8. Verification
 
@@ -383,6 +408,12 @@ O5, O4, then O6 strict and C. O4 last because it depends on the research answers
 - **False alarms from the gate.** It looks at inventories, not at every edit; the `Help:` line costs one sentence.
 - **Credentials.** OAuth and key handling go through the existing key store; nothing is logged; the test request
   sends no health data.
+- **Sign-in programmes move.** Sign in with ChatGPT is a preview with its own limits, and the terms of every
+  provider can change. Mitigation: each path is one option among several, behind its own package, and the
+  pasted key always remains.
+- **Loopback redirects on phones.** Both sign-ins redirect to `127.0.0.1`; whether the app receives that while
+  the sign-in sheet is in front is unproven on iOS and Android. Mitigation: a spike before O4a's sign-in, and
+  OpenRouter's one-time code as the fallback.
 - **Trademark and tone** on the WHOOP switch page: names WHOOP's terms only to explain NOOP's own, no logos, in
   the voice of the existing `whoopApp` warning (owner decision D4).
 
@@ -394,17 +425,98 @@ O5, O4, then O6 strict and C. O4 last because it depends on the research answers
 | D2 | Merge Quick guide, Guides and FAQ into one Help page | Yes |
 | D3 | Experience question with three answers, changing how much is explained | Yes |
 | D4 | WHOOP switch page for people coming from the WHOOP app | Yes, text only |
-| D5 | Coach step in the onboarding, and which connection paths (see section 11) | Yes: key helper and OpenRouter sign-in first, on-device as its own package |
+| D5 | Coach step in the onboarding, and which connection paths (see section 11) | Yes: key helper and OpenRouter sign-in first (O4a); on-device and ChatGPT as their own packages |
 | D6 | Ready list as a card on Today (how long: until done, dismissed, or 21 days) | Yes |
 | D7 | Existing wearers see new setup chapters once in the ready list, never as a forced wizard | Yes |
 | D8 | Label anchors strict on Android translations from the start, or report first | Report first |
 | D9 | Change gate blocking in the commit hook, or CI only | Hook and CI, as the parity gate |
 | D10 | First-visit tips beyond Today | Yes, with the existing brake |
+| D11 | Ask OpenAI whether a build-from-source phone app may use the open-source "Sign in with ChatGPT" path (the owner writes; an agent drafts the question) | Yes, before any O4c work |
+| D12 | On-device help assistant (answers about the app with no key, on supported phones) | Yes, after O2 |
 
 ## 11. Research notes (2026-12-08)
 
-To be filled from the web research run alongside this plan: onboarding patterns and evidence from comparable
-apps, and which AI sign-in options exist for a no-server app.
+Web research run alongside this plan. Vendor case studies and benchmark reports are marked as such; nothing
+here is a controlled study of this app's audience.
+
+**Onboarding patterns and evidence**
+
+- Apple's onboarding guidance: keep it brief, put off setup that is not essential, ship sensible defaults, prefer
+  context-specific tips near the feature over one long flow, and never present a skipped step again on launch
+  but keep it easy to find later
+  ([HIG Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)). That is the shape
+  of this plan: a wizard that sets things, a ready list for what was skipped, tips in place.
+- Health and fitness apps have the longest onboarding of any category, 35.8 screens on average in a study of
+  1,460 flows (descriptive, not performance data)
+  ([Mobbin](https://mobbin.com/blog/the-long-onboarding-a-study-of-1-460-flows)). The 16 to 17 steps planned
+  here are well under that.
+- A short quiz that made Headspace's first course feel chosen for the person doubled course starts (about 31 %
+  to 63 %), although everybody got the same course
+  ([Irrational Labs](https://irrationallabs.com/case-studies/headspace-doubled-course-starts/)). Supports the
+  priorities and experience questions, as long as each answer visibly changes something.
+- Calm asked for a daily reminder right after the first session: about 40 % set one, against under 1 % who
+  found it in Settings, and those users stayed about three times as often (vendor case study,
+  [Amplitude](https://www.amplitude.com/case-studies/calm)). Supports the reminders chapter.
+- Duolingo: skippable soft walls did better than hard walls, and moving sign-up later raised daily users by
+  about 20 % ([First Round](https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker)).
+  Supports "skip anything".
+- Product tours: average completion 33.5 %, tours started by the person from a checklist 64 %
+  ([Chameleon 2024](https://www.chameleon.io/benchmark-report-24)); seven or more steps finish markedly less
+  often than four to six ([UserGuiding](https://www.userguiding.com/blog/user-onboarding-stats/)). Keep the tour
+  at four steps and offer it from the ready list and Help.
+- Setup checklists are finished by about 19 % on average, median 10 %
+  ([Userpilot](https://userpilot.com/blog/?p=197841)); a card that starts partly filled is finished more often
+  (endowed progress, [Nunes and Drèze 2006](https://ideas.repec.org/a/oup/jconrs/v32y2006i4p504-512.html)).
+  Hence a short ready list, computed from state, with what the wizard did already ticked.
+- Apple's Health Checklist and the "Finish setting up" banner in iOS Settings are the same idea at system level
+  ([Apple](https://support.apple.com/104997)).
+- Baseline messaging elsewhere: WHOOP calibrates for a few days, Oura 2 to 4 weeks, Garmin's HRV status 3 weeks,
+  Bevel 2 to 6 weeks ([Oura](https://support.ouraring.com/hc/en-us/articles/360058599753),
+  [Garmin](https://www8.garmin.com/manuals/webhelp/GUID-5D183A14-BB43-4A9B-B441-5F824214CE40/EN-US/GUID-9282196F-D969-404D-B678-F48A13D8D0CB.html),
+  [Bevel](https://help.bevel.health/en/articles/11257601)). Athlytic skips it by reading the history from Apple
+  Health first ([Athlytic](https://athlyticapp.helpscoutdocs.com/article/13-getting-started)).
+- Assistants grounded on their own help: Amplitude's answers from its docs, links the articles it used and can
+  start in-app guides ([Amplitude](https://amplitude.com/docs/assistant)); Microsoft's Assist answers only from
+  its support articles ([Microsoft](https://support.microsoft.com/en-us/topic/assist-service-responsible-ai-faq-8a441a12-563c-4d66-bb1c-b43b904804b3)).
+  The coach's "Show me" and the article it names are the same pattern. No mobile health app with an offline,
+  searchable help centre was found; this would be a first.
+
+**Connecting an AI provider**
+
+- **Sign in with ChatGPT**: launched around 2 October 2026. Go, Plus, Pro and Business plans can spend their
+  allowance in other apps with a weekly cap per app; the app sees none of the person's conversations
+  ([OpenAI help](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)).
+  Commercial apps go through an interest form and review
+  ([client id](https://developers.openai.com/siwc/request-client-id)); open-source, locally run apps have their
+  own path: the app registers itself per user, PKCE with no secret, a loopback redirect to `127.0.0.1`, calls to
+  `/v1/responses` with `store: false` and streaming, preview limits
+  ([overview](https://developers.openai.com/siwc/token-sharing-open-source),
+  [sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in),
+  [inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference),
+  [limits](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)). The mobile guide
+  covers sign-in for identity only ([native mobile](https://developers.openai.com/siwc/native-mobile)); whether a
+  phone app may use the open-source plan path is **not confirmed** (decision D11). Reusing the Codex command
+  line's client id is undocumented and unnecessary now.
+- **Claude subscriptions**: Anthropic forbids third-party apps from offering a Claude.ai login or using Free,
+  Pro, Max or Ultra plan credentials ([Anthropic](https://code.claude.com/docs/en/legal-and-compliance)). API
+  keys only.
+- **Google**: no official way for an app to use a person's Google AI subscription (forum answer, not confirmed
+  as Google staff); Gemini API OAuth needs a Cloud project and review
+  ([AI Studio OAuth](https://aistudio.google.com/docs/oauth)); the free tier allows Google to use prompts with
+  human review ([terms](https://ai.google.dev/terms)).
+- **OpenRouter**: OAuth PKCE with no client registration, returning a key the person controls, with optional
+  spending limit, expiry and label; callbacks must be https or `localhost`/`127.0.0.1`, and a one-time code works
+  without a callback ([OAuth](https://openrouter.ai/docs/guides/overview/auth/oauth),
+  [API](https://openrouter.ai/docs/api/api-reference/oauth/create-authorization-code)).
+- **On the device**: Apple Foundation Models on iPhone 15 Pro, iPhone 16 and later (16 languages, about 4,000
+  tokens in iOS 26, 4,000 to 8,000 in iOS 27, tool calling)
+  ([Apple](https://support.apple.com/en-gb/121115),
+  [WWDC26](https://developer.apple.com/videos/play/wwdc2026/241/)); Apple's larger cloud model needs an App
+  Store entitlement and does not fit a sideloaded build
+  ([PCC](https://developer.apple.com/private-cloud-compute/)). Gemini Nano through the ML Kit Prompt API is
+  still beta, about 4,000 tokens, foreground only, on Pixel 9 and later, recent Galaxy, OnePlus and Xiaomi
+  phones, not with an unlocked bootloader
+  ([ML Kit](https://developers.google.com/ml-kit/genai/prompt/android)).
 
 ## Appendix A: article outline (about 70)
 
