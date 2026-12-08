@@ -36,12 +36,16 @@ extension Repository {
     }
 
     /// Save (or overwrite) the day's mood. One row per local day — the upsert's
-    /// (deviceId, day, key) conflict target makes an edit replace the earlier tap.
-    func saveMood(day: String, value: Int) async {
+    /// (deviceId, day, key) conflict target makes an edit replace the earlier tap. True when the mood
+    /// reached the store; a value off the scale, a store not open yet or a refused write give false.
+    @discardableResult
+    func saveMood(day: String, value: Int) async -> Bool {
         guard MoodStore.scale.contains(value),
-              let store = await storeHandle() else { return }
+              let store = await storeHandle() else { return false }
         // The journal's day check is the one place a mood is stored; it keeps the `noop-mood` series in step.
-        try? await JournalBook.answer(store: store, day: day, id: "mood", answer: true, scale: value)
+        guard (try? await JournalBook.answer(store: store, day: day, id: "mood", answer: true, scale: value)) != nil
+        else { return false }
         JournalReminder.noteLogged(day: day)
+        return true
     }
 }
