@@ -22,7 +22,11 @@ import core_op_names as ops
 
 # Sites whose operation name is not literal text in the source, keyed by `file:function`, with why the
 # names they can produce are still covered. Must match the parser's unresolved list exactly.
-DYNAMIC_SITES: dict[str, str] = {}
+DYNAMIC_SITES: dict[str, str] = {
+    "android/app/src/main/java/com/noop/ui/ActiveWorkoutStore.kt:shared":
+        "the journal's transport lambda; ActiveWorkoutJournal calls it only with the literals "
+        "workout.journal.store, workout.journal.load and workout.journal.clear, which the census reads",
+}
 
 # Kotlin names that no case spells out but a prefix handler in the core answers on purpose.
 # Each is the "read the state, change nothing" form of a family whose actions are cases: the family's
