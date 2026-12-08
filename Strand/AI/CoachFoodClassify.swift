@@ -207,3 +207,21 @@ extension AICoachEngine {
             .filter { $0.classification != nil && !before.contains($0.id) }.count
     }
 }
+
+extension AICoachEngine {
+    /// The coach's part in logging a cart (`FoodCartLog`), the same on iOS and in the Android core: missing
+    /// vitamins and minerals before the save when the wearer asked for that, what each product is made of after it.
+    func foodCartLogCoach(store: WhoopStore, fillGaps: Bool) -> FoodCartLog.Coach {
+        let coach = self
+        var gaps: (@Sendable ([FoodItem]) async -> [FoodItem])?
+        if fillGaps {
+            gaps = { @Sendable (items: [FoodItem]) async -> [FoodItem] in
+                await coach.enriching(items, store: store, fillGaps: true, classify: false)
+            }
+        }
+        let classify = { @Sendable (kept: [FoodItem], originals: [FoodItem]) async -> Int in
+            await coach.classifyingLogged(kept, originals: originals, store: store)
+        }
+        return FoodCartLog.Coach(fillGaps: gaps, classify: classify)
+    }
+}
