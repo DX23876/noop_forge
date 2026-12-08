@@ -63,6 +63,9 @@ public struct TrainingProgramOrigin: Codable, Equatable, Sendable {
     /// Sessions that take turns instead of keeping a weekday (`TrainingRotation`), in their order. Kept here
     /// because it is part of what the programme is and travels with it, through an export file too.
     public var rotation: [UUID]?
+    /// What the strength planner's board knew when it built the plan (`PlanBoardMemory`), so the board can open the
+    /// plan again with its reasons and the wearer's choices. Nil for a plan the board never saw.
+    public var board: PlanBoardMemory?
 
     public static let own = TrainingProgramOrigin(kind: .own)
     public static let builder = TrainingProgramOrigin(kind: .builder)

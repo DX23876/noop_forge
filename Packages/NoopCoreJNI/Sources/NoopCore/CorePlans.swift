@@ -148,6 +148,50 @@ public enum CorePlans {
         public var volumeNote: String? = nil
         /// The safety layer's lines above the plan (`PlanNote` raw values); "stopped" comes with no routines.
         public var notes: [String] = []
+        /// The plan's id once `save` wrote it, nil for a preview.
+        public var savedId: String? = nil
+    }
+
+    /// `plans.reopen`: the answers a saved plan opens the board with (`PlanBoardMemory.request`). The spared parts
+    /// are not here: they come from body care, which Android already holds.
+    public struct Reopened: Encodable {
+        public var planId: String
+        public var title: String
+        /// False for a plan the board can only swap exercises in: a ready-made programme, one written by hand, an
+        /// import. Changing its days makes it the wearer's own plan, which the board says first.
+        public var rebuilds: Bool
+        public var daysPerWeek: Int
+        public var minutes: Int
+        public var experience: String
+        public var emphasis: String
+        public var weightStepKg: Double
+        public var focus: [String]
+        public var pins: [[String: String]]
+        public var templateId: String?
+        public var goal: String?
+        public var place: String?
+        public var cue: String?
+        public var dueDay: String?
+        public var important: Bool
+        public var blockWeeks: Int?
+        public var coachMessage: String?
+    }
+
+    public static func reopen(store: WhoopStore, id: String, weightStepKg: Double) async -> Reopened? {
+        guard let uuid = UUID(uuidString: id),
+              let program = (try? await store.trainingPrograms())?.first(where: { $0.id == uuid }) else { return nil }
+        let request = PlanBoardMemory.request(for: program, spare: [], equipment: [], fallbackStepKg: weightStepKg)
+        let intent = program.targets.intent
+        return Reopened(planId: id, title: program.title, rebuilds: PlanBoardMemory.rebuilds(program),
+                        daysPerWeek: request.daysPerWeek, minutes: request.minutesPerSession,
+                        experience: request.experience.rawValue, emphasis: request.emphasis.rawValue,
+                        weightStepKg: request.weightStepKg, focus: request.focus.map(\.rawValue),
+                        pins: request.pins.map { ["pattern": $0.pattern.rawValue, "occurrence": "\($0.occurrence)",
+                                                  "exerciseId": $0.exerciseId] },
+                        templateId: program.origin.board?.templateId, goal: intent?.goal.rawValue,
+                        place: intent?.place?.rawValue, cue: intent?.cue?.rawValue, dueDay: intent?.dueDay,
+                        important: intent?.important ?? false, blockWeeks: program.block?.weeks,
+                        coachMessage: program.origin.board?.coachMessage)
     }
 
     public struct PreviewRoutine: Encodable {
@@ -540,8 +584,20 @@ public enum CorePlans {
                            exerciseId: exerciseId)
         }
         let now = Int(Date().timeIntervalSince1970)
+        // "Adjust" on a saved plan: the board edits that plan. One the builder made is built again from the answers;
+        // any other (a ready-made programme, a plan written by hand, an import) keeps its shape and only swaps.
+        var existing: (program: TrainingProgram, routines: [TrainingRoutine])?
+        if let raw = args["planId"] as? String, let id = UUID(uuidString: raw),
+           let program = (try? await store.trainingPrograms())?.first(where: { $0.id == id }) {
+            existing = (args["makeOwn"] as? Bool == true ? PlanBoardMemory.madeOwn(program) : program,
+                        (try? await store.trainingRoutines(programId: id)) ?? [])
+        }
+        let templateId = existing == nil ? (args["template"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            : existing?.program.origin.board?.templateId
         let built: PlanDraft
-        if let id = args["template"] as? String, !id.isEmpty,
+        if let existing, !PlanBoardMemory.rebuilds(existing.program) {
+            built = PlanBuilder.draft(template: existing, request: request, exercises: exercises)
+        } else if let id = templateId,
            let template = TrainingProgramCatalog.templates(exercises: exercises).first(where: { $0.id == id }) {
             built = PlanBuilder.draft(template: template.make(now, request.weightStepKg), request: request,
                                       exercises: exercises)
@@ -555,15 +611,33 @@ public enum CorePlans {
             return stopped
         }
         guard !built.routines.isEmpty else { return nil }
+        var savedId: String?
         if args["save"] as? Bool == true {
-            _ = await write(built.program, routines: built.routines, store: store,
-                            activate: args["activate"] as? Bool == true, day: today)
+            let coachMessage = (args["coachMessage"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                ?? existing?.program.origin.board?.coachMessage
+            let memory = PlanBoardMemory.of(request, draft: built, templateId: templateId, coachMessage: coachMessage)
+            if let existing {
+                let replaced = PlanBuilder.replacing(existing.program, routines: existing.routines, with: built,
+                                                     memory: memory, now: now)
+                if (try? await store.replaceTrainingPlan(replaced.program, routines: replaced.routines)) != nil {
+                    savedId = replaced.program.id.uuidString
+                    if args["activate"] as? Bool == true, !replaced.program.isActive {
+                        _ = await activate(store: store, id: replaced.program.id.uuidString, day: today)
+                    }
+                }
+            } else {
+                var program = built.program
+                program.origin.board = memory
+                savedId = await write(program, routines: built.routines, store: store,
+                                      activate: args["activate"] as? Bool == true, day: today)
+            }
         }
         var shown = preview(built.program, routines: built.routines, exercises: exercises,
                             askedMinutes: request.minutesPerSession, store: store, draft: built)
         let range = VolumeTargets.range(request.experience)
         shown.volumeRange = [range.lowerBound, range.upperBound]
         shown.notes = built.notes.map(\.rawValue)
+        shown.savedId = savedId
         shown.volumeNote = String(localized: "The green band is \(range.lowerBound) to \(range.upperBound) hard sets a week, the usual range for your experience.")
         return shown
     }

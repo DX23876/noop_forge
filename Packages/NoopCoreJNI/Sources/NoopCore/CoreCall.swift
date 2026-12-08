@@ -1080,6 +1080,12 @@ public enum CoreCall {
             guard let preview = await CorePlans.build(store: store, args: args, today: string("day"))
             else { return #"{"error":"noPlan"}"# }
             return CoreRead.json(preview)
+        case "plans.reopen":
+            guard let reopened = await CorePlans.reopen(
+                store: store, id: string("id"),
+                weightStepKg: (args["weightStepKg"] as? NSNumber)?.doubleValue ?? 2.5)
+            else { return #"{"error":"noPlan"}"# }
+            return CoreRead.json(reopened)
         case "plans.useTemplate":
             guard let id = await CorePlans.useTemplate(
                 store: store, id: string("id"),
