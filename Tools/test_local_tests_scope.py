@@ -8,7 +8,7 @@ build too (code-health report 2026-12-08, item 1: 21 of 183 commits changed one 
 import os
 import unittest
 
-from local_tests_scope import scope, shared_core_targets
+from local_tests_scope import assignments, core_test_targets, scope, shared_core_targets
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -32,13 +32,32 @@ class LocalTestsScopeTests(unittest.TestCase):
 
     def test_app_file_shared_into_the_core_starts_android_too(self):
         self.assertEqual(scope(["Strand/AI/AICoach.swift"], {"Strand/AI/AICoach.swift"}),
-                         (True, True, []))
+                         (True, True, ["NoopCoreJNI"]))
 
     def test_shared_targets_come_from_the_symlinks(self):
         targets = shared_core_targets(REPO)
         self.assertIn("Strand/AI/AICoach+Context.swift", targets)
         missing = [t for t in targets if t.startswith("..") or not os.path.isfile(os.path.join(REPO, t))]
         self.assertEqual(missing, [])
+
+    def test_app_file_shared_into_the_core_runs_the_core_package_tests(self):
+        # The core's own `swift test` compiles that file too; a green stamp without it says nothing about it.
+        self.assertEqual(scope(["Strand/App/AppClock.swift"], {"Strand/App/AppClock.swift"}),
+                         (True, True, ["NoopCoreJNI"]))
+
+    def test_app_test_linked_into_the_core_tests_runs_the_core_package_tests(self):
+        self.assertEqual(scope(["StrandTests/GoalCatalogModelTests.swift"], set(),
+                               {"StrandTests/GoalCatalogModelTests.swift"}),
+                         (True, False, ["NoopCoreJNI"]))
+
+    def test_core_test_links_come_from_the_symlinks(self):
+        targets = core_test_targets(REPO)
+        self.assertTrue(targets)
+        self.assertTrue(all(t.startswith("StrandTests/") for t in targets), targets)
+
+    def test_package_names_are_quoted_for_the_shell(self):
+        out = assignments(False, False, ["A B", "$(x)"])
+        self.assertIn("PACKAGES=('A B' '$(x)')", out)
 
 
 if __name__ == "__main__":
