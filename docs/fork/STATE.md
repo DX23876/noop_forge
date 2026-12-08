@@ -49,6 +49,26 @@ Last updated: 2026-12-08
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
 
+## Optimisation day 2026-12-08 (merged into `feature/ui-night-polish`, not pushed)
+
+Owner's call: spend the day on everyday value, agents on separate branches, test-driven from the afternoon on.
+- Speed (`feature/opt-speed`): zone coaching republishes only on change; the stress check-in write rule
+  (`ThrottledPersistence`, StrandCore) on iOS and a Kotlin mirror on Android; the app locale built once.
+- Store (`feature/opt-dbsize`, owner yes for 13.1): `ppgHrSample`, `v18AuxSample`, `sleepStateSample`,
+  `stepSample` WITHOUT ROWID (migrations v100 to v103, only when the disk has room, `rawStreamCounter`
+  trigger replaces `MAX(rowid)`). About 0.9 GB on the owner's store, but the file shrinks only after a VACUUM.
+  The other four raw tables wait for a push cursor that is not the rowid.
+- Coach (`feature/opt-coach`): `get_data_overview` answers "what do you know about me"; session ratings, muscle
+  feel and joint-pain reports are readable. Gap list in `COACH.md`.
+- Workout (`feature/opt-workout`): the live workout snapshot is a header plus append-only log
+  (`ActiveWorkoutJournal`) instead of a growing UserDefaults blob. Android follow-up in progress.
+- Stress (`feature/opt-stress`, rides on AI-40): hourly stress as additional heart rate, daily score divided by
+  its correlated spread, one lens for screen, widget and coach. Not validated (no reference).
+- Code-health report `docs/fork/code-health/2026-12-08.md`; item 1 fixed (`Tools/local_tests_scope.py`).
+- Running at this checkpoint: backups via `VACUUM INTO`, Android workout journal plus the daily stress fallback
+  through the core, Watch entries acknowledged only after the write, AgeLess latest-week read.
+- Not verified: no app target, watch target or Android compile of any of it yet; nothing on a device.
+
 ## Strength planner (merged into `feature/ui-night-polish` 2026-12-08, not pushed)
 
 - "Build a plan" is a guided card flow (goal, week, place, body, health, eating) that grows a live week
