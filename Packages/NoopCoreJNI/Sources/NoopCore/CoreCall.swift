@@ -171,6 +171,11 @@ public enum CoreCall {
         }
         if op.hasPrefix("storage."), let answer = await CoreStorage.run(op, args) { return answer }
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
+        // The Backup page's checked list and its words (`BackupChecks`); no store needed.
+        if op.hasPrefix("backup.") {
+            if let answer = CoreBackupChecks.run(op, args) { return answer }
+            if let answer = await CoreBackupChecks.runAsync(op, args) { return answer }
+        }
         func string(_ k: String) -> String { args[k] as? String ?? "" }
         func int(_ k: String, _ fallback: Int) -> Int { (args[k] as? NSNumber)?.intValue ?? fallback }
         func ok(_ done: Bool) -> String { done ? #"{"ok":true}"# : #"{"ok":false}"# }

@@ -2885,7 +2885,8 @@ The container check alone (`verifyWritten`) only opened the ZIP directory, so on
 compressed database passed it and surfaced months later as a failed restore. Both platforms write through the
 core, so Android gets the same check.
 
-Decided with the owner the same day (13.1 is the core part above; 13.2 the screen):
+Decided with the owner the same day; on the owner's word the screen ships in 13.1 as well, not in 13.2 as first
+planned:
 
 - One "Backup" page replaces "Backup & restore" and "Backup & Sync" on both platforms; the daily backup and
   "Back up now" are the same full file and say so. Export and import of a file outside the folder stay as two
@@ -2902,5 +2903,14 @@ Decided with the owner the same day (13.1 is the core part above; 13.2 the scree
   for a rare case), and a built-in iCloud or Google Drive connection (needs an iCloud container that free and
   sideloaded signing does not get, or a Google app registration under someone's name; the folder route already
   works with any sync client).
+
+How it is built: the list's states live in the core (`BackupChecks` in StrandCore: one record per file name and
+size in the core's defaults, the weekly choice, the newest usable backup, the run counter for the bell, the test
+restore with its space estimate), so both phones answer from one rule. Android reaches it through the
+`backup.checks.*` ops and copies a folder file into its cache before the core reads it; the Android page takes its
+words from the core (`backup.texts`), out of the same catalogue. A write that fails its read-back counts as two
+failed attempts and rings at once; a folder out of reach counts one. The bell has a two-day lifetime and opens the
+Backup page. When an import or restore is refused as damaged, the message names the newest checked backup in the
+folder.
 
 **Analysis migration required: no** — backup container and restore checks only; nothing derived changes.

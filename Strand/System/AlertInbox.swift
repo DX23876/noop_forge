@@ -18,6 +18,8 @@ enum AlertInbox {
         case goalReview = "goal-review"
         /// The backups sit in NOOP's own folder, which iOS deletes with the app.
         case backupDeviceOnly = "backup-device-only"
+        /// Backups into the folder failed twice in a row (`BackupChecks.noteRun`).
+        case backupFailing = "backup-failing"
 
         var lifetime: TimeInterval {
             switch self {
@@ -27,6 +29,7 @@ enum AlertInbox {
             case .inactivity, .smartAlarm:     return 24 * 60 * 60
             case .goalAchieved, .goalReview:   return 2 * 24 * 60 * 60
             case .backupDeviceOnly:            return 7 * 24 * 60 * 60
+            case .backupFailing:               return 2 * 24 * 60 * 60
             }
         }
 
@@ -34,7 +37,7 @@ enum AlertInbox {
             switch self {
             case .batteryLow, .batteryRuntime, .batteryFull, .batteryCritical, .batteryBedtime:
                 return NavRouter.Destination.devices.rawValue
-            case .backupDeviceOnly: return NavRouter.Destination.backupSync.rawValue
+            case .backupDeviceOnly, .backupFailing: return NavRouter.Destination.backupSync.rawValue
             case .illness, .inactivity, .smartAlarm, .goalAchieved, .goalReview: return nil
             }
         }

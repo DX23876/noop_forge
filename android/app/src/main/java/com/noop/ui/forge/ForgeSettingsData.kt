@@ -2,6 +2,7 @@ package com.noop.ui.forge
 
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import com.noop.core.CoreBackupChecks
 import com.noop.ingest.WhoopCsvExporter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -242,44 +243,19 @@ internal fun CalculationsSection(viewModel: AppViewModel, change: (() -> Unit) -
 
 @Composable
 internal fun DataBackupSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> Unit) {
-    val backup = rememberBackupActions()
-    // The WHOOP-format CSV export, moved here from the classic Backup card, which All settings no longer shows:
-    // this card is the one place for backups (CORE-ONLY-PLAN).
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val csvExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { WhoopCsvExporter.exportZip(context, uri, viewModel.repo, viewModel.activeStrapId) }
-            }
-            result.fold(
-                onSuccess = { msg ->
-                    Toast.makeText(context, "$msg Re-import it via Data sources → WHOOP import, on Android or Mac.",
-                                   Toast.LENGTH_LONG).show()
-                },
-                onFailure = { e -> Toast.makeText(context, "CSV export problem: ${e.message}", Toast.LENGTH_LONG).show() },
-            )
-        }
+    // One way to the Backup page (decision 2026-12-08): the folder, the checked list, and export, import and the CSV all
+    // live there now, as on the iPhone. The row says when backups keep failing.
+    var words by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var failing by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val (texts, failed) = withContext(Dispatchers.IO) { CoreBackupChecks.texts() to CoreBackupChecks.failing() }
+        words = texts
+        failing = failed
     }
-    // The group headers and the three actions as iOS `backupCard` draws them: each action a row with its symbol in the
-    // accent colour; the two notes (what an import does, the archive is not encrypted) keep their marks and sit as the
-    // footer under the card.
-    SettingsCard(title = stringResource(R.string.fsw4_backup_group), blurb = null, footer = {
-        MarkedNote(stringResource(R.string.l10n_settings_screen_importing_overwrites_everything_currently_on_this_297b76ae),
-                   warning = false)
-        MarkedNote(stringResource(R.string.l10n_settings_screen_this_is_a_plain_unencrypted_archive_b0dfe63d), warning = true)
-    }) {
-        ActionRow(Icons.Rounded.IosShare, stringResource(R.string.fsw4_export), onClick = backup.export)
-        RowDivider()
-        ActionRow(Icons.Rounded.Download, stringResource(R.string.fsw4_import), onClick = backup.import)
-        RowDivider()
-        ActionRow(Icons.Rounded.TableChart, stringResource(R.string.fsw4_csv)) {
-            csvExport.launch("noop-export-${java.time.LocalDate.now()}.zip")
-        }
-        RowDivider()
-        TileLinkRow(Icons.Rounded.CloudSync, ForgeTokens.Color.systemIndigo.resolve(), stringResource(R.string.fsw4_backup_sync),
-                    stringResource(R.string.forge_settings_auto_backup_detail)) { onOpen(ForgeSettingsSub.BackupSync) }
+    SettingsCard(title = stringResource(R.string.fsw4_backup_group), blurb = words["subtitle"]) {
+        TileLinkRow(Icons.Rounded.CloudSync, ForgeTokens.Color.systemIndigo.resolve(),
+                    words["title"] ?: stringResource(R.string.fsw4_backup_sync),
+                    if (failing) words["settingsFailing"] else words["settingsDetail"]) { onOpen(ForgeSettingsSub.BackupSync) }
     }
     SettingsCard(title = stringResource(R.string.fsw4_imports_group), blurb = stringResource(R.string.fsw4_imports_blurb)) {
         // Where the space goes and a one-tap clean-up (iOS `StorageView`), after Data sources as on iOS.

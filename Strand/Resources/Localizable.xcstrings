@@ -65,6 +65,70 @@
         }
       }
     },
+    "%@ is larger than the %@ NOOP restores without asking. You can still restore it with Import… at the bottom of this page, which will ask you to confirm." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is larger than the %2$@ NOOP restores without asking. You can still restore it with Import… at the bottom of this page, which will ask you to confirm."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist größer als die %2$@, die NOOP ohne Nachfrage wiederherstellt. Du kannst die Datei trotzdem mit „Importieren…“ unten auf dieser Seite wiederherstellen, dort wirst du um Bestätigung gebeten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ supera los %2$@ que NOOP restaura sin preguntar. Aún puedes restaurarla con Importar… al final de esta página, que te pedirá confirmación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dépasse les %2$@ que NOOP restaure sans demander. Tu peux encore la restaurer avec Importer… en bas de cette page, qui te demandera de confirmer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ supera i %2$@ che NOOP ripristina senza chiedere. Puoi comunque ripristinarlo con Importa… in fondo a questa pagina, che ti chiederà conferma."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ jest większy niż %2$@, które NOOP przywraca bez pytania. Nadal możesz go przywrócić przez Import… na dole tej strony, który poprosi o potwierdzenie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ é maior do que os %2$@ que o NOOP restaura sem perguntar. Ainda podes restaurá-lo com Importar… no fundo desta página, que te pedirá confirmação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ больше %2$@, которые NOOP восстанавливает без вопросов. Её всё равно можно восстановить через «Импортировать…» внизу этой страницы, там нужно будет подтвердить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 超过了 NOOP 无需询问即可还原的 %2$@。你仍可用本页底部的“导入…”还原它，届时会请你确认。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 超過了 NOOP 無需詢問即可還原的 %2$@。你仍可用本頁底部的「匯入…」還原它，屆時會請你確認。"
+          }
+        }
+      }
+    },
     "%@ is lower than 8 weeks ago" : {
       "localizations" : {
         "en" : {
@@ -2553,6 +2617,70 @@
         }
       }
     },
+    "A backup in your list is damaged. The others are not affected by it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A backup in your list is damaged. The others are not affected by it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Sicherung in deiner Liste ist beschädigt. Die anderen sind davon nicht betroffen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia de tu lista está dañada. Las demás no se ven afectadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sauvegarde de ta liste est endommagée. Les autres ne sont pas concernées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un backup nella tua lista è danneggiato. Gli altri non ne sono toccati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedna kopia na liście jest uszkodzona. Pozostałych to nie dotyczy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma cópia da tua lista está danificada. As outras não são afetadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна копия в списке повреждена. Остальные это не затрагивает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表中有一个备份已损坏。其他备份不受影响。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清單中有一個備份已損壞。其他備份不受影響。"
+          }
+        }
+      }
+    },
     "A known heart, metabolic or kidney condition" : {
       "localizations" : {
         "en" : {
@@ -4857,6 +4985,198 @@
         }
       }
     },
+    "Backing up" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backing up"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarder"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tworzenie kopii"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервное копирование"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份方式"
+          }
+        }
+      }
+    },
+    "Backup checked thoroughly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup checked thoroughly"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung gründlich geprüft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia comprobada a fondo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde vérifiée en profondeur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup verificato a fondo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia sprawdzona dokładnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópia verificada a fundo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия тщательно проверена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份已彻底检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份已徹底檢查"
+          }
+        }
+      }
+    },
+    "Backups are failing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups are failing"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherungen schlagen fehl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las copias están fallando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sauvegardes échouent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I backup non riescono"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie zapasowe się nie udają"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As cópias estão a falhar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии не создаются"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份一直失败"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份一直失敗"
+          }
+        }
+      }
+    },
     "Bars" : {
       "localizations" : {
         "de" : {
@@ -6061,6 +6381,390 @@
         }
       }
     },
+    "Check thoroughly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check thoroughly"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gründlich prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar a fondo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier en profondeur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica a fondo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź dokładnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar a fundo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить тщательно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "彻底检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "徹底檢查"
+          }
+        }
+      }
+    },
+    "Check thoroughly restores the backup into a throwaway copy and opens it. Your data is not touched." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check thoroughly restores the backup into a throwaway copy and opens it. Your data is not touched."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Gründlich prüfen“ stellt die Sicherung in eine Wegwerfkopie wieder her und öffnet sie. Deine Daten bleiben unberührt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar a fondo restaura la copia en una copia desechable y la abre. Tus datos no se tocan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier en profondeur restaure la sauvegarde dans une copie jetable et l’ouvre. Tes données ne sont pas touchées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica a fondo ripristina il backup in una copia usa e getta e la apre. I tuoi dati non vengono toccati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź dokładnie przywraca kopię do jednorazowej kopii i ją otwiera. Twoje dane pozostają nietknięte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar a fundo restaura a cópia numa cópia descartável e abre-a. Os teus dados não são tocados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Проверить тщательно» восстанавливает копию во временную копию и открывает её. Ваши данные не затрагиваются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“彻底检查”会把备份还原到一个临时副本并打开它。你的数据不会被动到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「徹底檢查」會把備份還原到一個臨時副本並開啟它。你的資料不會被動到。"
+          }
+        }
+      }
+    },
+    "Checked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprüft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已檢查"
+          }
+        }
+      }
+    },
+    "Checked: read back in full after it was written, and again once a week while it is on %@. Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked: read back in full after it was written, and again once a week while it is on %@. Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprüft: nach dem Schreiben vollständig zurückgelesen und einmal pro Woche erneut, solange sie auf %@ liegt. Gründlich geprüft: einmal in eine Wegwerfkopie wiederhergestellt, die sich fehlerfrei öffnen ließ. Noch nicht geprüft: entstanden, bevor NOOP Sicherungen geprüft hat, oder noch nicht zurückgelesen. Beschädigt: der Inhalt ist nicht mehr der, der gespeichert wurde, deshalb lässt sie sich nicht wiederherstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobada: leída entera tras escribirse y de nuevo una vez por semana mientras esté en %@. Comprobada a fondo: restaurada una vez en una copia desechable que se abrió sin fallos. Sin comprobar: hecha antes de que NOOP comprobara las copias, o aún no releída. Dañada: su contenido ya no es el que se guardó, así que no se puede restaurar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiée : relue entièrement après l’écriture, puis une fois par semaine tant qu’elle est sur %@. Vérifiée en profondeur : restaurée une fois dans une copie jetable qui s’est ouverte sans erreur. Pas encore vérifiée : faite avant que NOOP vérifie les sauvegardes, ou pas encore relue. Endommagée : son contenu n’est plus celui enregistré, elle ne peut donc pas être restaurée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificato: riletto per intero dopo la scrittura e di nuovo una volta a settimana finché è su %@. Verificato a fondo: ripristinato una volta in una copia usa e getta che si è aperta senza errori. Non ancora verificato: creato prima che NOOP verificasse i backup, o non ancora riletto. Danneggiato: il contenuto non è più quello salvato, quindi non si può ripristinare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzona: odczytana w całości po zapisaniu i ponownie raz w tygodniu, póki jest na %@. Sprawdzona dokładnie: raz przywrócona do jednorazowej kopii, która otworzyła się bez błędu. Jeszcze niesprawdzona: zrobiona, zanim NOOP sprawdzał kopie, albo jeszcze nie odczytana. Uszkodzona: jej zawartość nie jest już tą zapisaną, więc nie da się jej przywrócić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificada: lida por inteiro depois de escrita e de novo uma vez por semana enquanto estiver n%@. Verificada a fundo: restaurada uma vez numa cópia descartável que abriu sem falhas. Ainda não verificada: feita antes de o NOOP verificar cópias, ou ainda não relida. Danificada: o conteúdo já não é o que foi guardado, por isso não pode ser restaurada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверена: полностью прочитана после записи и снова раз в неделю, пока лежит на %@. Тщательно проверена: один раз восстановлена во временную копию, которая открылась без ошибок. Ещё не проверена: создана до того, как NOOP стал проверять копии, или ещё не перечитана. Повреждена: её содержимое уже не то, что было сохранено, поэтому восстановить её нельзя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已检查：写入后完整读回，并在它位于%@期间每周再读一次。已彻底检查：曾还原到一个临时副本，并且无故障打开。尚未检查：在 NOOP 开始检查备份之前创建，或尚未读回。已损坏：内容已不是当初保存的内容，因此无法还原。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已檢查：寫入後完整讀回，並在它位於%@期間每週再讀一次。已徹底檢查：曾還原到一個臨時副本，並且無故障開啟。尚未檢查：在 NOOP 開始檢查備份之前建立，或尚未讀回。已損壞：內容已不是當初儲存的內容，因此無法還原。"
+          }
+        }
+      }
+    },
+    "Checked: read back in full after it was written, and again once a week while it is on this phone. Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked: read back in full after it was written, and again once a week while it is on this phone. Thoroughly checked: restored once into a throwaway copy that opened without a fault. Not yet checked: made before NOOP checked backups, or not read back yet. Damaged: its contents are no longer what was saved, so it cannot be restored."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprüft: nach dem Schreiben vollständig zurückgelesen und einmal pro Woche erneut, solange sie auf diesem Handy liegt. Gründlich geprüft: einmal in eine Wegwerfkopie wiederhergestellt, die sich fehlerfrei öffnen ließ. Noch nicht geprüft: entstanden, bevor NOOP Sicherungen geprüft hat, oder noch nicht zurückgelesen. Beschädigt: der Inhalt ist nicht mehr der, der gespeichert wurde, deshalb lässt sie sich nicht wiederherstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobada: leída entera tras escribirse y de nuevo una vez por semana mientras esté en este teléfono. Comprobada a fondo: restaurada una vez en una copia desechable que se abrió sin fallos. Sin comprobar: hecha antes de que NOOP comprobara las copias, o aún no releída. Dañada: su contenido ya no es el que se guardó, así que no se puede restaurar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiée : relue entièrement après l’écriture, puis une fois par semaine tant qu’elle est sur ce téléphone. Vérifiée en profondeur : restaurée une fois dans une copie jetable qui s’est ouverte sans erreur. Pas encore vérifiée : faite avant que NOOP vérifie les sauvegardes, ou pas encore relue. Endommagée : son contenu n’est plus celui enregistré, elle ne peut donc pas être restaurée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificato: riletto per intero dopo la scrittura e di nuovo una volta a settimana finché è su questo telefono. Verificato a fondo: ripristinato una volta in una copia usa e getta che si è aperta senza errori. Non ancora verificato: creato prima che NOOP verificasse i backup, o non ancora riletto. Danneggiato: il contenuto non è più quello salvato, quindi non si può ripristinare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzona: odczytana w całości po zapisaniu i ponownie raz w tygodniu, póki jest na tym telefonie. Sprawdzona dokładnie: raz przywrócona do jednorazowej kopii, która otworzyła się bez błędu. Jeszcze niesprawdzona: zrobiona, zanim NOOP sprawdzał kopie, albo jeszcze nie odczytana. Uszkodzona: jej zawartość nie jest już tą zapisaną, więc nie da się jej przywrócić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificada: lida por inteiro depois de escrita e de novo uma vez por semana enquanto estiver neste telemóvel. Verificada a fundo: restaurada uma vez numa cópia descartável que abriu sem falhas. Ainda não verificada: feita antes de o NOOP verificar cópias, ou ainda não relida. Danificada: o conteúdo já não é o que foi guardado, por isso não pode ser restaurada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверена: полностью прочитана после записи и снова раз в неделю, пока лежит на этом телефоне. Тщательно проверена: один раз восстановлена во временную копию, которая открылась без ошибок. Ещё не проверена: создана до того, как NOOP стал проверять копии, или ещё не перечитана. Повреждена: её содержимое уже не то, что было сохранено, поэтому восстановить её нельзя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已检查：写入后完整读回，并在它位于这部手机期间每周再读一次。已彻底检查：曾还原到一个临时副本，并且无故障打开。尚未检查：在 NOOP 开始检查备份之前创建，或尚未读回。已损坏：内容已不是当初保存的内容，因此无法还原。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已檢查：寫入後完整讀回，並在它位於這支手機期間每週再讀一次。已徹底檢查：曾還原到一個臨時副本，並且無故障開啟。尚未檢查：在 NOOP 開始檢查備份之前建立，或尚未讀回。已損壞：內容已不是當初儲存的內容，因此無法還原。"
+          }
+        }
+      }
+    },
+    "Checking this backup thoroughly needs %@ free for a moment. %@ is free now. Nothing was checked." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking this backup thoroughly needs %1$@ free for a moment. %2$@ is free now. Nothing was checked."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gründliche Prüfung braucht kurz %1$@ freien Speicher. Gerade sind %2$@ frei. Es wurde nichts geprüft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar esta copia a fondo necesita %1$@ libres un momento. Ahora hay %2$@ libres. No se comprobó nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vérification en profondeur a besoin de %1$@ libres un instant. %2$@ sont libres maintenant. Rien n’a été vérifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verifica a fondo richiede per un momento %1$@ liberi. Ora sono liberi %2$@. Non è stato verificato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokładne sprawdzenie tej kopii potrzebuje na chwilę %1$@ wolnego miejsca. Teraz wolne jest %2$@. Nic nie sprawdzono."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar esta cópia a fundo precisa de %1$@ livres por um momento. Agora estão livres %2$@. Nada foi verificado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для тщательной проверки ненадолго нужно %1$@ свободного места. Сейчас свободно %2$@. Ничего не проверено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "彻底检查此备份需要临时占用 %1$@ 可用空间。目前可用 %2$@。未进行任何检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "徹底檢查此備份需要暫時佔用 %1$@ 可用空間。目前可用 %2$@。未進行任何檢查。"
+          }
+        }
+      }
+    },
     "Chest pain or pressure" : {
       "localizations" : {
         "en" : {
@@ -6619,6 +7323,70 @@
         }
       }
     },
+    "Couldn't check this backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check this backup"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung konnte nicht geprüft werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar esta copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier cette sauvegarde"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile verificare questo backup"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić tej kopii"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar esta cópia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить копию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查此备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查此備份"
+          }
+        }
+      }
+    },
     "Count clean push-ups until your form breaks. Knees on the floor is fine; keep the same way next time." : {
       "localizations" : {
         "en" : {
@@ -6743,6 +7511,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前計入：有 %lld，無 %lld。每一側至少需要 8 個。"
+          }
+        }
+      }
+    },
+    "Damaged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damaged"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschädigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dañada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endommagée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danneggiato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uszkodzona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danificada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повреждена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已损坏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已損壞"
+          }
+        }
+      }
+    },
+    "Deleting NOOP deletes them too. Open Backup to move them to iCloud Drive." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting NOOP deletes them too. Open Backup to move them to iCloud Drive."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du NOOP löschst, sind sie auch weg. Öffne Backup, um sie in iCloud Drive zu verschieben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si borras NOOP, también se borran. Abre Copia de seguridad para moverlas a iCloud Drive."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer NOOP les supprime aussi. Ouvre Sauvegarde pour les déplacer vers iCloud Drive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando NOOP vengono eliminati anche loro. Apri Backup per spostarli su iCloud Drive."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięcie NOOP usuwa też je. Otwórz Kopię zapasową, aby przenieść je do iCloud Drive."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar o NOOP também as apaga. Abre Cópia de segurança para as mover para o iCloud Drive."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При удалении NOOP они тоже удалятся. Откройте «Резервная копия», чтобы перенести их в iCloud Drive."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 NOOP 会把它们一起删除。打开“备份”把它们移到 iCloud 云盘。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除 NOOP 會把它們一起刪除。開啟「備份」把它們移到 iCloud 雲碟。"
           }
         }
       }
@@ -8149,6 +9045,70 @@
         }
       }
     },
+    "Every backup is one full file with everything NOOP holds. NOOP reads each one back after writing it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every backup is one full file with everything NOOP holds. NOOP reads each one back after writing it."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Sicherung ist eine vollständige Datei mit allem, was NOOP gespeichert hat. NOOP liest jede nach dem Schreiben zurück."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada copia es un archivo completo con todo lo que guarda NOOP. NOOP relee cada una después de escribirla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque sauvegarde est un fichier complet avec tout ce que NOOP contient. NOOP relit chacune après l’avoir écrite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni backup è un file completo con tutto ciò che NOOP contiene. NOOP rilegge ognuno dopo averlo scritto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każda kopia to jeden pełny plik ze wszystkim, co przechowuje NOOP. NOOP odczytuje każdą po zapisaniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada cópia é um ficheiro completo com tudo o que o NOOP guarda. O NOOP relê cada uma depois de a escrever."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая копия — один полный файл со всем, что хранит NOOP. NOOP перечитывает каждую после записи."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个备份都是一个完整文件，包含 NOOP 保存的全部内容。NOOP 写入后会把每个备份读回检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個備份都是一個完整檔案，包含 NOOP 儲存的全部內容。NOOP 寫入後會把每個備份讀回檢查。"
+          }
+        }
+      }
+    },
     "Every six to eight weeks, if you like. Each test is compared only with your own last time." : {
       "localizations" : {
         "en" : {
@@ -8273,6 +9233,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日常活動"
+          }
+        }
+      }
+    },
+    "Everything NOOP stores stays on this phone. Choose a backup folder under Backup so a lost or new phone does not mean lost data." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything NOOP stores stays on this phone. Choose a backup folder under Backup so a lost or new phone does not mean lost data."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was NOOP speichert, bleibt auf diesem Handy. Wähle unter Backup einen Sicherungsordner, damit ein verlorenes oder neues Handy keine verlorenen Daten bedeutet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que guarda NOOP se queda en este teléfono. Elige una carpeta en Copia de seguridad para que perder o cambiar de teléfono no signifique perder datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que NOOP enregistre reste sur ce téléphone. Choisis un dossier dans Sauvegarde pour qu’un téléphone perdu ou neuf ne signifie pas des données perdues."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che NOOP salva resta su questo telefono. Scegli una cartella in Backup perché un telefono perso o nuovo non significhi dati persi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko, co zapisuje NOOP, zostaje na tym telefonie. Wybierz folder w Kopii zapasowej, aby zgubiony lub nowy telefon nie oznaczał utraty danych."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que o NOOP guarda fica neste telemóvel. Escolhe uma pasta em Cópia de segurança para que um telemóvel perdido ou novo não signifique dados perdidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё, что хранит NOOP, остаётся на этом телефоне. Выберите папку в разделе «Резервная копия», чтобы потеря или смена телефона не означала потерю данных."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 保存的一切都只在这部手机上。在“备份”中选择一个备份文件夹，手机丢了或换新也不会丢数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 儲存的一切都只在這支手機上。在「備份」中選擇一個備份資料夾，手機遺失或換新也不會遺失資料。"
           }
         }
       }
@@ -8977,6 +10001,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重點、檢視、脈搏和健康"
+          }
+        }
+      }
+    },
+    "Folder, daily backup, checks, export and import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder, daily backup, checks, export and import"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner, tägliche Sicherung, Prüfungen, Export und Import"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carpeta, copia diaria, comprobaciones, exportar e importar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dossier, sauvegarde quotidienne, vérifications, export et import"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartella, backup giornaliero, verifiche, esportazione e importazione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder, codzienna kopia, sprawdzanie, eksport i import"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta, cópia diária, verificações, exportar e importar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папка, ежедневная копия, проверки, экспорт и импорт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹、每日备份、检查、导出和导入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料夾、每日備份、檢查、匯出和匯入"
           }
         }
       }
@@ -11477,6 +12565,134 @@
         }
       }
     },
+    "Import replaces everything on this phone. The file is not encrypted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import replaces everything on this phone. The file is not encrypted."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Import ersetzt alles auf diesem Handy. Die Datei ist nicht verschlüsselt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar reemplaza todo en este teléfono. El archivo no está cifrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer remplace tout sur ce téléphone. Le fichier n’est pas chiffré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’importazione sostituisce tutto su questo telefono. Il file non è cifrato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import zastępuje wszystko na tym telefonie. Plik nie jest szyfrowany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar substitui tudo neste telemóvel. O ficheiro não está encriptado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт заменяет всё на этом телефоне. Файл не зашифрован."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入会替换这部手机上的全部内容。文件未加密。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入會取代這支手機上的全部內容。檔案未加密。"
+          }
+        }
+      }
+    },
+    "in iCloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in iCloud"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in der iCloud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en iCloud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dans iCloud"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "su iCloud"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "w iCloud"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no iCloud"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "в iCloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iCloud 中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iCloud 中"
+          }
+        }
+      }
+    },
     "In my lunch break" : {
       "localizations" : {
         "en" : {
@@ -11665,6 +12881,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "週期不規律"
+          }
+        }
+      }
+    },
+    "It cannot be restored. Your current data was not touched." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It cannot be restored. Your current data was not touched."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie lässt sich nicht wiederherstellen. Deine aktuellen Daten wurden nicht angefasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede restaurar. Tus datos actuales no se tocaron."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne peut pas être restaurée. Tes données actuelles n’ont pas été touchées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non si può ripristinare. I tuoi dati attuali non sono stati toccati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie da się jej przywrócić. Twoje obecne dane pozostały nietknięte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não pode ser restaurada. Os teus dados atuais não foram tocados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Её нельзя восстановить. Ваши текущие данные не затронуты."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它无法还原。你当前的数据没有被动到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它無法還原。你目前的資料沒有被動到。"
           }
         }
       }
@@ -14735,6 +16015,70 @@
         }
       }
     },
+    "No backups in this folder yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No backups in this folder yet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Ordner liegt noch keine Sicherung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay copias en esta carpeta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de sauvegarde dans ce dossier."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun backup in questa cartella."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym folderze nie ma jeszcze kopii."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há cópias nesta pasta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой папке пока нет копий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件夹中还没有备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此資料夾中還沒有備份。"
+          }
+        }
+      }
+    },
     "No clear difference yet" : {
       "localizations" : {
         "en" : {
@@ -15631,6 +16975,198 @@
         }
       }
     },
+    "NOOP could not save a working backup to your folder. Open Backup to see what is wrong." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP could not save a working backup to your folder. Open Backup to see what is wrong."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte keine funktionierende Sicherung in deinem Ordner speichern. Öffne Backup, um zu sehen, woran es liegt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no pudo guardar una copia que funcione en tu carpeta. Abre Copia de seguridad para ver qué pasa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n’a pas pu enregistrer une sauvegarde valide dans ton dossier. Ouvre Sauvegarde pour voir ce qui ne va pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito a salvare un backup valido nella tua cartella. Apri Backup per vedere cosa non va."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie zdołał zapisać działającej kopii w twoim folderze. Otwórz Kopię zapasową, aby zobaczyć, co jest nie tak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu guardar uma cópia válida na tua pasta. Abre Cópia de segurança para ver o que se passa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не смог сохранить рабочую копию в вашу папку. Откройте «Резервная копия», чтобы узнать причину."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法把可用的备份保存到你的文件夹。打开“备份”查看原因。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法把可用的備份儲存到你的資料夾。開啟「備份」查看原因。"
+          }
+        }
+      }
+    },
+    "NOOP couldn't read the file. Check that the backup folder is still there, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP couldn't read the file. Check that the backup folder is still there, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte die Datei nicht lesen. Prüfe, ob der Sicherungsordner noch da ist, und versuche es dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no pudo leer el archivo. Comprueba que la carpeta de copias sigue ahí y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n’a pas pu lire le fichier. Vérifie que le dossier de sauvegarde existe encore, puis réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito a leggere il file. Controlla che la cartella di backup ci sia ancora, poi riprova."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie mógł odczytać pliku. Sprawdź, czy folder kopii nadal istnieje, i spróbuj ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu ler o ficheiro. Verifica se a pasta de cópias ainda existe e tenta de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не смог прочитать файл. Проверьте, что папка резервных копий на месте, и попробуйте снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法读取该文件。请确认备份文件夹仍在，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法讀取該檔案。請確認備份資料夾仍在，然後重試。"
+          }
+        }
+      }
+    },
+    "NOOP couldn't read the file. If it is in iCloud, open the folder in Files once so it downloads, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP couldn't read the file. If it is in iCloud, open the folder in Files once so it downloads, then try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP konnte die Datei nicht lesen. Liegt sie in iCloud, öffne den Ordner einmal in der Dateien-App, damit sie geladen wird, und versuche es dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP no pudo leer el archivo. Si está en iCloud, abre la carpeta una vez en Archivos para que se descargue y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP n’a pas pu lire le fichier. S’il est dans iCloud, ouvre une fois le dossier dans Fichiers pour qu’il se télécharge, puis réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP non è riuscito a leggere il file. Se è su iCloud, apri una volta la cartella in File perché venga scaricato, poi riprova."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP nie mógł odczytać pliku. Jeśli jest w iCloud, otwórz raz folder w aplikacji Pliki, aby się pobrał, i spróbuj ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O NOOP não conseguiu ler o ficheiro. Se estiver no iCloud, abre a pasta uma vez na app Ficheiros para que seja descarregado e tenta de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP не смог прочитать файл. Если он в iCloud, один раз откройте папку в приложении «Файлы», чтобы он загрузился, и попробуйте снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 无法读取该文件。如果它在 iCloud 中，请在“文件”中打开一次该文件夹让它下载，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NOOP 無法讀取該檔案。如果它在 iCloud 中，請在「檔案」中開啟一次該資料夾讓它下載，然後重試。"
+          }
+        }
+      }
+    },
     "NOOP is not a medical device. These numbers are estimates and no diagnosis." : {
       "localizations" : {
         "de" : {
@@ -15813,6 +17349,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚不確定。"
+          }
+        }
+      }
+    },
+    "Not enough free space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough free space"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht genug freier Speicher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay suficiente espacio libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas assez d’espace libre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio libero insufficiente"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało wolnego miejsca"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espaço livre insuficiente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недостаточно свободного места"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用空间不足"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用空間不足"
           }
         }
       }
@@ -16133,6 +17733,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫不"
+          }
+        }
+      }
+    },
+    "Not yet checked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet checked"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht geprüft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin comprobar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore vérifiée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora verificato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze niesprawdzona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não verificada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не проверена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未檢查"
           }
         }
       }
@@ -16585,6 +18249,70 @@
         }
       }
     },
+    "Open Backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Backup"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir copia de seguridad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Sauvegarde"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Backup"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz kopię zapasową"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir cópia de segurança"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть резервную копию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟備份"
+          }
+        }
+      }
+    },
     "Open the whole plan" : {
       "localizations" : {
         "en" : {
@@ -16645,6 +18373,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開完整計畫"
+          }
+        }
+      }
+    },
+    "Other files" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other files"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Dateien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros archivos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres fichiers"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri file"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne pliki"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros ficheiros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие файлы"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他檔案"
           }
         }
       }
@@ -18295,6 +20087,70 @@
         }
       }
     },
+    "Restore this backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore this backup"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung wiederherstellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar esta copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer cette sauvegarde"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina questo backup"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywróć tę kopię"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar esta cópia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить эту копию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原此备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原此備份"
+          }
+        }
+      }
+    },
     "Run 12 minutes" : {
       "localizations" : {
         "en" : {
@@ -18931,6 +20787,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為每個地點儲存你的選擇。今天的選擇到午夜失效；計畫、替換和動作列表都會照此調整。"
+          }
+        }
+      }
+    },
+    "Saved a backup to your folder and read it back in full: it is whole." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved a backup to your folder and read it back in full: it is whole."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sicherung im Ordner gespeichert und vollständig zurückgelesen: Sie ist heil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia guardada en tu carpeta y releída entera: está intacta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarde enregistrée dans ton dossier et relue entièrement : elle est intacte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup salvato nella tua cartella e riletto per intero: è integro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia zapisana w folderze i odczytana w całości: jest cała."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópia guardada na tua pasta e relida por inteiro: está intacta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия сохранена в папку и полностью перечитана: она цела."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将备份保存到你的文件夹并完整读回：它是完好的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已將備份儲存到你的資料夾並完整讀回：它是完好的。"
           }
         }
       }
@@ -24003,6 +25923,70 @@
         }
       }
     },
+    "The daily backup and Back up now write the same full file: strap history, sleeps, workouts, journal and settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The daily backup and Back up now write the same full file: strap history, sleeps, workouts, journal and settings."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die tägliche Sicherung und „Jetzt sichern“ schreiben dieselbe vollständige Datei: Strap-Verlauf, Schlaf, Trainings, Journal und Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia diaria y Hacer copia ahora escriben el mismo archivo completo: historial de la pulsera, sueño, entrenamientos, diario y ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde quotidienne et Sauvegarder maintenant écrivent le même fichier complet : historique du bracelet, sommeils, entraînements, journal et réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il backup giornaliero e Esegui il backup ora scrivono lo stesso file completo: storico della fascia, sonni, allenamenti, diario e impostazioni."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codzienna kopia i Utwórz kopię teraz zapisują ten sam pełny plik: historię opaski, sen, treningi, dziennik i ustawienia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cópia diária e Faça cópia de segurança agora escrevem o mesmo ficheiro completo: histórico da pulseira, sonos, treinos, diário e definições."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневная копия и «Создать резервную копию сейчас» пишут один и тот же полный файл: историю браслета, сон, тренировки, дневник и настройки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日备份和“立即备份”写入的是同一个完整文件：手环记录、睡眠、训练、日志和设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日備份和「立即備份」寫入的是同一個完整檔案：手環紀錄、睡眠、訓練、日誌和設定。"
+          }
+        }
+      }
+    },
     "The date matters to me" : {
       "localizations" : {
         "en" : {
@@ -24127,6 +26111,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "綠色區間為每週 %1$lld 到 %2$lld 組高強度組，是你這個經驗水平的常見範圍。"
+          }
+        }
+      }
+    },
+    "The last backups failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last backups failed"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzten Sicherungen sind fehlgeschlagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las últimas copias fallaron"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dernières sauvegardes ont échoué"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli ultimi backup non sono riusciti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie kopie się nie udały"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As últimas cópias falharam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние копии не удались"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近的备份失败了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近的備份失敗了"
+          }
+        }
+      }
+    },
+    "The last backups failed. Check that the backup folder is still there, then tap Back up now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last backups failed. Check that the backup folder is still there, then tap Back up now."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzten Sicherungen sind fehlgeschlagen. Prüfe, ob der Sicherungsordner noch da ist, und tippe dann auf „Jetzt sichern“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las últimas copias fallaron. Comprueba que la carpeta de copias sigue ahí y toca Hacer copia ahora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dernières sauvegardes ont échoué. Vérifie que le dossier de sauvegarde existe encore, puis touche Sauvegarder maintenant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli ultimi backup non sono riusciti. Controlla che la cartella di backup ci sia ancora, poi tocca Esegui il backup ora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie kopie się nie udały. Sprawdź, czy folder kopii nadal istnieje, i dotknij Utwórz kopię teraz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As últimas cópias falharam. Verifica se a pasta de cópias ainda existe e toca em Faça cópia de segurança agora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние копии не удались. Проверьте, что папка резервных копий на месте, и нажмите «Создать резервную копию сейчас»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近的备份失败了。请确认备份文件夹仍在，然后轻点“立即备份”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近的備份失敗了。請確認備份資料夾仍在，然後輕點「立即備份」。"
           }
         }
       }
@@ -24753,6 +26865,134 @@
         }
       }
     },
+    "This backup is damaged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup is damaged"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung ist beschädigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia está dañada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde est endommagée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo backup è danneggiato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kopia jest uszkodzona"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cópia está danificada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия повреждена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份已损坏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此備份已損壞"
+          }
+        }
+      }
+    },
+    "This backup restored into a throwaway copy without a fault. Your data was not touched." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup restored into a throwaway copy without a fault. Your data was not touched."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Sicherung ließ sich fehlerfrei in eine Wegwerfkopie wiederherstellen. Deine Daten wurden nicht angefasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia se restauró sin fallos en una copia desechable. Tus datos no se tocaron."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde s’est restaurée sans erreur dans une copie jetable. Tes données n’ont pas été touchées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo backup è stato ripristinato senza errori in una copia usa e getta. I tuoi dati non sono stati toccati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kopia przywróciła się bez błędu do jednorazowej kopii. Twoje dane pozostały nietknięte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cópia foi restaurada sem falhas numa cópia descartável. Os teus dados não foram tocados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия без ошибок восстановилась во временную копию. Ваши данные не затронуты."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此备份已无故障地还原到临时副本。你的数据没有被动到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此備份已無故障地還原到臨時副本。你的資料沒有被動到。"
+          }
+        }
+      }
+    },
     "This has held for four weeks." : {
       "localizations" : {
         "en" : {
@@ -25191,6 +27431,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本週負荷"
+          }
+        }
+      }
+    },
+    "Thoroughly checked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoroughly checked"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gründlich geprüft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobada a fondo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiée en profondeur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificato a fondo"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzona dokładnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificada a fundo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тщательно проверена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已彻底检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已徹底檢查"
           }
         }
       }
@@ -29447,6 +31751,70 @@
         }
       }
     },
+    "Your backups" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your backups"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Sicherungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus copias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes sauvegardes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi backup"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje kopie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas cópias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши копии"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的備份"
+          }
+        }
+      }
+    },
     "Your body" : {
       "localizations" : {
         "en" : {
@@ -32049,6 +34417,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的力量動作在變弱"
+          }
+        }
+      }
+    },
+    "Your newest checked backup is %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your newest checked backup is %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine neueste geprüfte Sicherung ist %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu copia comprobada más reciente es %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sauvegarde vérifiée la plus récente est %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo backup verificato più recente è %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja najnowsza sprawdzona kopia to %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua cópia verificada mais recente é %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша самая новая проверенная копия: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最新的已检查备份是 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最新的已檢查備份是 %@。"
+          }
+        }
+      }
+    },
+    "Your newest checked backup is from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your newest checked backup is from %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine neueste geprüfte Sicherung ist vom %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu copia comprobada más reciente es del %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta sauvegarde vérifiée la plus récente date du %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo backup verificato più recente è del %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja najnowsza sprawdzona kopia jest z %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua cópia verificada mais recente é de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша самая новая проверенная копия от %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最新的已检查备份来自 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最新的已檢查備份來自 %@。"
           }
         }
       }
