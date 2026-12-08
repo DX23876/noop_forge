@@ -156,6 +156,9 @@ public enum CoreCall {
         CoreFitness.sync(args)
         if op.hasPrefix("math."), let answer = CoreMath.run(op, args) { return answer }
         if op.hasPrefix("workout.voice."), let answer = CoreWorkoutVoice.run(op, args) { return answer }
+        // The running workout's journal (#529) and the daily stress score need no store: a workout is kept, and a
+        // day scored, even while the database is closed.
+        if op.hasPrefix("workout.journal."), let answer = CoreWorkoutJournal.run(op, args) { return answer }
         // The Roadmap page needs no store and no session: it reads two files from the repository.
         if op.hasPrefix("project."), let answer = await CoreProject.run(op, args) { return answer }
         if op.hasPrefix("donation."), let answer = await CoreDonation.run(op, args) { return answer }
