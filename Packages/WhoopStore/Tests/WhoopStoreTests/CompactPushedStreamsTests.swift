@@ -205,4 +205,54 @@ final class CompactPushedStreamsTests: XCTestCase {
             XCTAssertGreaterThan(afterMove ?? 0, counter ?? 0)
         }
     }
+
+    /// The one-WHOOP fold moves a compact stream with a wider key (several R-R rows on one timestamp) in
+    /// key chunks, the canonical row wins a clash, and the push of the canonical device delivers the moved
+    /// rows even though it had completed a sweep over those hours before the fold.
+    func testFoldMovesAWideKeyStreamAndThePushDeliversTheMovedRows() throws {
+        let queue = try DatabaseQueue()
+        try WhoopStore.makeMigrator().migrate(queue)
+        let spec = RawPushCursor.spec(for: "rrInterval")!
+        let completed: RawPushCursor.Sweep = try queue.write { db in
+            XCTAssertTrue(try CompactSampleLayout.isWithoutRowid(db, table: "rrInterval"))
+            try db.execute(sql: "INSERT INTO rrInterval (deviceId, ts, rrMs, seq, ord) VALUES ('my-whoop', 100, 800, 0, 9)")
+            for (ts, rrMs, seq) in [(100, 800, 0), (100, 810, 1), (101, 700, 0), (101, 720, 1), (102, 650, 0)] {
+                try db.execute(sql: "INSERT INTO rrInterval (deviceId, ts, rrMs, seq, ord) VALUES ('whoop-OLD', ?, ?, ?, 1)",
+                               arguments: [ts, rrMs, seq])
+            }
+            // The canonical device's push is up to date before the fold.
+            var sweep = RawPushCursor.Sweep.start
+            while true {
+                let page = try RawPushCursor.page(db, spec: spec, deviceId: "my-whoop", sweep: sweep, limit: 10)
+                sweep = page.sweep
+                if page.rows.isEmpty { break }
+            }
+            return sweep
+        }
+        var moved: [Int] = []
+        while true {
+            let n = try WhoopRowFold.moveChunk(writer: queue, table: "rrInterval", from: "whoop-OLD", to: "my-whoop", chunkSize: 2)
+            if n == 0 { break }
+            moved.append(n)
+            XCTAssertLessThan(moved.count, 10, "the fold does not terminate")
+        }
+        try queue.read { db in
+            let rows = try Row.fetchAll(db, sql: "SELECT deviceId, ts, rrMs, seq, ord FROM rrInterval ORDER BY ts, rrMs, seq")
+            XCTAssertEqual(Set(rows.map { $0["deviceId"] as String }), ["my-whoop"])
+            XCTAssertEqual(rows.count, 5)
+            XCTAssertEqual(try Int.fetchOne(db, sql: "SELECT ord FROM rrInterval WHERE ts = 100 AND rrMs = 800"), 9,
+                           "the canonical row wins the clash")
+            var delivered: [[DatabaseValue]] = []
+            var sweep = completed
+            while true {
+                let page = try RawPushCursor.page(db, spec: spec, deviceId: "my-whoop", sweep: sweep, limit: 2)
+                sweep = page.sweep
+                if page.rows.isEmpty { break }
+                delivered += page.rows.map { row in spec.keyColumns.map { row[$0] } }
+            }
+            for key in [[100, 810, 1], [101, 700, 0], [101, 720, 1], [102, 650, 0]] {
+                XCTAssertTrue(delivered.contains(key.map { $0.databaseValue }), "moved row \(key) not delivered")
+            }
+        }
+    }
 }
