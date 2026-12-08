@@ -675,7 +675,7 @@ Does not touch: pages owned by packages 1 to 5.
 | `Packages/NoopCoreJNI/Sources/NoopCore/CoreCall.swift` (the operation switch) | Every new core operation needs a `case` | P0 adds all new `case` lines up front, each calling `run(args:)` of a new per-package stub enum (`CoreAlerts`, `CoreStorage`, `CoreAnalysisMaintenance`, `CoreAcknowledgements`) that answers `{"error":"unimplemented"}`. Packages fill only their own file. This file has uncommitted edits in the main checkout (5.4). |
 | `Packages/NoopCoreJNI/Sources/NoopCore/CorePrefs.swift` and `C/CorePrefs.kt` | New whitelisted keys (`training.weightIncrementKg`, `training.weightIncrementLbKg`, `training.restPauseSeconds`, `training.weekStartsOn`, `training.availableEquipment`) | Decide in P0 which of these the core must read, add them with type and range and a test line, and leave the files alone afterwards. |
 | `U/SettingsScreen.kt` (classic, 4,500 lines, also holds `ProfileStore`) | Strap card (package 2), `ProfileStore` fields (package 1) | P0 moves `ProfileStore` and its small helpers (`waistCmStep`, `waistInchesStep`, `StepsCalibrationFormat`) into `U/ProfileStore.kt`. Afterwards only package 2 edits `SettingsScreen.kt`; no package edits the General, Charge, Backup, About or Health & wellness cards. |
-| `Tools/i18n_audit_baseline.json`, `Tools/i18n_extra_locale_baseline.txt` | Hardcoded-literal and locale baselines | Do not add literals (every string through `stringResource`). Run `python3 Tools/i18n_audit.py --ci origin/main` before each push. |
+| `Tools/i18n_audit_baseline.json`, `Tools/i18n_backlog.json` | Hardcoded-literal baseline and the per-key translation backlog (both only shrink) | Do not add literals (every string through `stringResource`). Run `python3 Tools/i18n_audit.py --ci origin/main` before each push. |
 | `docs/fork/android/SETTINGS-PARITY.md`, `FORGE-PARITY.md`, `STATUS.md` | Each package should update the status of its rows | Edit only your own page tables in this file; leave `FORGE-PARITY.md` and `STATUS.md` to one integrator commit at the end. |
 | `android/app/src/test/java/com/noop/ui/forge/` | Tests | One new test file per package, named after the package's new file. |
 
@@ -742,7 +742,7 @@ Forge composables use `stringResource`; classic ones use `uiString` (same resour
 **Where new strings go.** Base English in `values/strings.xml`; the same key in all eight other files. Packages use the
 anchored blocks and key prefixes of section 5.2. Rules the audit enforces (`Tools/i18n_audit.py --ci`):
 - no new hardcoded UI literal in Kotlin (`Text("…")`, `title = "…"`): the baseline `Tools/i18n_audit_baseline.json` only shrinks; many classic screens still carry old literals, do not copy that style;
-- the focus locales `de, es, fr, pt-rPT, pl` must be complete (zero tolerance); `it, ru, zh` are ratcheted by `Tools/i18n_extra_locale_baseline.txt`, so a key missing there widens the gap and fails the ratchet: add all eight;
+- every offered locale must be complete and no value may read as its English value unless the glossary, `Tools/i18n_allow.json` or the shrinking `Tools/i18n_backlog.json` names it (since 2026-12-08): add all eight, translated;
 - positional placeholders `%1$s`, `%2$d` in anything with two or more arguments, same placeholders in every locale; apostrophes escaped (`\'`); no leading or trailing whitespace differences.
 
 **Reuse iOS translations.** The iOS strings are in `Strand/Resources/Localizable.xcstrings` (11,394 keys; the key is the English text; locales
