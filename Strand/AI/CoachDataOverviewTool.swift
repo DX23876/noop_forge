@@ -12,19 +12,20 @@ import WhoopStore
 // counted, so withholding a purpose also withholds whether any such data exists.
 
 extension CoachPurpose {
-    /// The purpose as the Data access page names it, in English for the model (`CoachSettingsView.previewName`).
+    /// The purpose as the Data access page's switch names it, with what it covers, in English for the model: the
+    /// coach can then tell the user which switch to turn on (`CoachSettingsView`, the Android rows in `CoreCoach`).
     var inventoryName: String {
         switch self {
-        case .coreBiometrics: return "Charge, sleep and today's readings"
-        case .longHistory: return "Long-term trends, as short summaries"
-        case .workouts: return "Workouts and heart rate zones"
-        case .planning: return "Training plans and goals"
-        case .stress: return "Today's stress level"
-        case .logs: return "Journal, caffeine and health records"
-        case .sensitiveLogs: return "Sensitive journal entries"
-        case .memory: return "Facts you asked it to remember"
-        case .patterns: return "Your personal patterns"
-        case .food: return "Your food log"
+        case .coreBiometrics: return "Core biometrics (Charge, sleep, readiness and today's readings)"
+        case .longHistory: return "Long-term trend (months or years, as short summaries)"
+        case .workouts: return "Workouts (sessions, heart rate zones, strength, the user's own ratings)"
+        case .planning: return "Planning (training plans and goals)"
+        case .stress: return "Stress (today's stress level)"
+        case .logs: return "Logging (journal, caffeine, hydration, mood and Lab Book)"
+        case .sensitiveLogs: return "Sensitive journal (separately approved journal entries)"
+        case .memory: return "Memory tools (facts the coach saved about the user, past chats)"
+        case .patterns: return "Patterns (the user's strongest personal patterns)"
+        case .food: return "Food (the food log)"
         }
     }
 }

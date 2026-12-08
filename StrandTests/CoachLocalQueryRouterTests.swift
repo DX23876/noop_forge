@@ -157,8 +157,8 @@ final class CoachLocalQueryRouterTests: XCTestCase {
         XCTAssertTrue(result.hasPrefix("WHAT I KNOW ABOUT THE USER"))
         XCTAssertTrue(result.contains("  • Sleep: nothing stored yet"))
         XCTAssertTrue(result.contains("NOT SHARED WITH ME"))
-        XCTAssertTrue(result.contains("  • Facts you asked it to remember"))
-        XCTAssertTrue(result.contains("  • Your food log"))
+        XCTAssertTrue(result.contains("  • Memory tools (facts the coach saved about the user, past chats)"))
+        XCTAssertTrue(result.contains("  • Food (the food log)"))
         XCTAssertFalse(result.contains("MY SAVED MEMORY"))
         XCTAssertFalse(result.contains("Food log:"), "a purpose that is off is named, never counted")
     }
