@@ -269,6 +269,8 @@ enum PlanBoardText {
             return String(localized: "No very heavy sets: every set has at least six repetitions.")
         case .clearance:
             return String(localized: "With your health answer, a quick check with a doctor before you start is a good idea.")
+        case .legsBeforeKeyRun:
+            return String(localized: "A leg day sits in the two days before a key run. Move it after the run if you can; the run plan stays as it is.")
         }
     }
 
@@ -278,6 +280,7 @@ enum PlanBoardText {
         case .holdingWeights: return "pause.circle.fill"
         case .noMaxStrength: return "gauge.with.dots.needle.33percent"
         case .clearance: return "stethoscope"
+        case .legsBeforeKeyRun: return "figure.run"
         }
     }
 

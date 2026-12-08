@@ -21,13 +21,16 @@ public struct PlanBoardMemory: Codable, Equatable, Sendable {
     public var templateId: String?
     /// What the wearer told the coach to build the plan from (stage "coach builds with"), kept on the device.
     public var coachMessage: String?
+    /// The weekdays the wearer moved sessions to on the board, in session order.
+    public var weekdays: [TrainingWeekday]?
 
     public init(minutes: Int? = nil, experience: TrainingExperience? = nil, emphasis: TrainingEmphasis? = nil,
                 weightStepKg: Double? = nil, focus: [TrainingBodyRegion] = [], pins: [PlanPin] = [],
-                reasons: [String: PlanReason] = [:], templateId: String? = nil, coachMessage: String? = nil) {
+                reasons: [String: PlanReason] = [:], templateId: String? = nil, coachMessage: String? = nil,
+                weekdays: [TrainingWeekday]? = nil) {
         self.minutes = minutes; self.experience = experience; self.emphasis = emphasis
         self.weightStepKg = weightStepKg; self.focus = focus; self.pins = pins; self.reasons = reasons
-        self.templateId = templateId; self.coachMessage = coachMessage
+        self.templateId = templateId; self.coachMessage = coachMessage; self.weekdays = weekdays
     }
 
     /// The memory of a board about to save `draft`, built from `request`.
@@ -36,7 +39,7 @@ public struct PlanBoardMemory: Codable, Equatable, Sendable {
         PlanBoardMemory(minutes: request.minutesPerSession, experience: request.experience, emphasis: request.emphasis,
                         weightStepKg: request.weightStepKg, focus: request.focus, pins: request.pins,
                         reasons: Dictionary(uniqueKeysWithValues: draft.reasons.map { ($0.key.uuidString, $0.value) }),
-                        templateId: templateId, coachMessage: coachMessage)
+                        templateId: templateId, coachMessage: coachMessage, weekdays: request.weekdays)
     }
 
     /// The request a saved plan is reopened with: its memory where there is one, the plan itself for the rest.
@@ -52,6 +55,7 @@ public struct PlanBoardMemory: Codable, Equatable, Sendable {
                                   block: program.block, intent: program.targets.intent)
         request.focus = memory?.focus ?? []
         request.pins = memory?.pins ?? []
+        request.weekdays = memory?.weekdays
         request.spare = spare
         return request
     }

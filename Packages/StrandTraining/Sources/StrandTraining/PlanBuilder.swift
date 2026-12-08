@@ -43,6 +43,13 @@ public struct PlanRequest: Equatable, Sendable {
     public var limits = PlanLimits()
     /// Exercises the wearer chose on the board, kept through every rebuild while they still fit.
     public var pins: [PlanPin] = []
+    /// The running and walking plans' days this week, true for a key run (the long run or a harder one). Strength
+    /// days keep off them and a leg-heavy session keeps two days clear before a key run (`HybridWeek`, Q73). The
+    /// run plan is never changed.
+    public var endurance: [TrainingWeekday: Bool] = [:]
+    /// The weekday of each session, in session order, when the wearer moved sessions on the board. Nil lets the
+    /// builder place them.
+    public var weekdays: [TrainingWeekday]?
 
     public init(daysPerWeek: Int = 3, equipment: Set<String> = [],
                 experience: TrainingExperience = .beginner,
@@ -86,7 +93,7 @@ public struct PlanLimits: Equatable, Sendable {
 }
 
 /// A line the board shows above the plan because of what the plan was built under.
-public enum PlanNote: String, Codable, Equatable, Sendable {
+public enum PlanNote: String, Codable, Equatable, CaseIterable, Sendable {
     /// No plan: warning signs are open and want a doctor first.
     case stopped
     /// The weights hold while the safety layer says so.
@@ -95,6 +102,9 @@ public enum PlanNote: String, Codable, Equatable, Sendable {
     case noMaxStrength
     /// A doctor's clearance is worth having before starting.
     case clearance
+    /// A leg-heavy session still sits in the two days before a key run (the wearer put it there, or no day was
+    /// free); the board says so and leaves the run plan alone.
+    case legsBeforeKeyRun
 }
 
 /// Builds a whole plan from a handful of answers: its routines, their exercises, sets, repetitions,
@@ -327,7 +337,7 @@ public enum PlanBuilder {
     /// The plan with the reason each exercise is there and the slot it fills, which the board needs for its chips
     /// and to keep a swap through the next rebuild. The same plan `build` returns.
     public static func draft(_ request: PlanRequest, exercises: [TrainingExercise], now: Int) -> PlanDraft {
-        let notes = notes(request.limits)
+        var notes = notes(request.limits)
         if request.limits.stop {
             let program = TrainingProgram(title: request.title ?? defaultTitle(request), kind: .strength,
                                           isActive: false, origin: .builder, createdAt: now, updatedAt: now)
@@ -338,7 +348,8 @@ public enum PlanBuilder {
             return (exercise, anatomy)
         }
         let templates = split(days: request.daysPerWeek, emphasis: request.emphasis)
-        let days = weekShape(daysPerWeek: request.daysPerWeek, emphasis: request.emphasis).map(\.weekday)
+        let days = placement(templates, endurance: request.endurance, chosen: request.weekdays)
+        if legsBeforeKeyRun(templates, days: days, endurance: request.endurance) { notes.append(.legsBeforeKeyRun) }
         let avoided = request.spare.reduce(into: Set<TrainingMovementPattern>()) { $0.formUnion($1.avoided) }
 
         var program = TrainingProgram(
@@ -497,6 +508,66 @@ public enum PlanBuilder {
     public static func weekShape(daysPerWeek: Int, emphasis: TrainingEmphasis) -> [PlannedDay] {
         zip(weekdays(for: daysPerWeek), split(days: daysPerWeek, emphasis: emphasis))
             .map { PlannedDay(weekday: $0, title: $1.title) }
+    }
+
+    /// The shape of the week with the wearer's runs and moved sessions taken into account, as `draft` places it.
+    public static func weekShape(_ request: PlanRequest) -> [PlannedDay] {
+        let templates = split(days: request.daysPerWeek, emphasis: request.emphasis)
+        return zip(placement(templates, endurance: request.endurance, chosen: request.weekdays), templates)
+            .map { PlannedDay(weekday: $0, title: $1.title) }
+    }
+
+    /// The weekday of each session. Days the wearer chose stand as given. Without runs the usual spread. With runs,
+    /// the set of days and the order of sessions on them that keep off the runs, keep a leg-heavy session out of the
+    /// two days before a key run, put one the day after a key run where that is free, and leave rest between
+    /// sessions, nearest the usual spread when several are as good.
+    static func placement(_ templates: [DayTemplate], endurance: [TrainingWeekday: Bool],
+                          chosen: [TrainingWeekday]?) -> [TrainingWeekday] {
+        let count = templates.count
+        if let chosen, chosen.count == count, Set(chosen).count == count { return chosen }
+        let usual = weekdays(for: count)
+        guard !endurance.isEmpty, count > 0, count < 7 else { return usual }
+        let keyRuns = endurance.filter(\.value).map(\.key)
+        let heavy = templates.map(leansOnLegs)
+        var best = usual
+        var bestScore = Double.infinity
+        for combo in combinations(TrainingWeekday.allCases, count) {
+            for shift in 0..<count {
+                let days = (0..<count).map { combo[($0 + shift) % count] }
+                var score = 0.0
+                for day in combo {
+                    if let key = endurance[day] { score += key ? 20 : 10 }
+                    if combo.contains(TrainingWeekday(rawValue: day.rawValue % 7 + 1)!) { score += 1 }
+                }
+                for (index, day) in days.enumerated() where heavy[index] {
+                    if HybridWeek.tooClose(day, keyRuns: keyRuns) != nil { score += 15 }
+                    if keyRuns.contains(where: { HybridWeek.daysForward($0, day) == 1 }) { score -= 1 }
+                }
+                score += 0.01 * Double(days.enumerated().filter { $0.element != usual[$0.offset] }.count)
+                if score < bestScore { bestScore = score; best = days }
+            }
+        }
+        return best
+    }
+
+    /// Whether a leg-heavy session still sits in the two days before a key run.
+    static func legsBeforeKeyRun(_ templates: [DayTemplate], days: [TrainingWeekday],
+                                 endurance: [TrainingWeekday: Bool]) -> Bool {
+        let keyRuns = endurance.filter(\.value).map(\.key)
+        return zip(templates, days).contains { leansOnLegs($0) && HybridWeek.tooClose($1, keyRuns: keyRuns) != nil }
+    }
+
+    /// A session template that leans on the legs: more than half its slots are leg movements.
+    static func leansOnLegs(_ template: DayTemplate) -> Bool {
+        let legs: Set<TrainingMovementPattern> = [.squat, .hinge, .lunge, .kneeFlexion, .kneeExtension, .calfRaise]
+        return template.slots.filter { legs.contains($0.pattern) }.count * 2 > template.slots.count
+    }
+
+    static func combinations<T>(_ items: [T], _ k: Int) -> [[T]] {
+        guard k > 0 else { return [[]] }
+        guard items.count >= k else { return [] }
+        let head = items[0], tail = Array(items.dropFirst())
+        return combinations(tail, k - 1).map { [head] + $0 } + combinations(tail, k)
     }
 
     /// Training days spread through the week with rest between them where the number allows it.

@@ -175,6 +175,8 @@ public enum CorePlans {
         public var important: Bool
         public var blockWeeks: Int?
         public var coachMessage: String?
+        /// The weekdays the wearer moved sessions to (Monday 1), in session order, or nil.
+        public var weekdays: [Int]?
     }
 
     /// `plans.lighterWeek`: the "Lighter week?" card for the plan being followed (`LighterWeekReading`), or nil.
@@ -284,7 +286,8 @@ public enum CorePlans {
                         templateId: program.origin.board?.templateId, goal: intent?.goal.rawValue,
                         place: intent?.place?.rawValue, cue: intent?.cue?.rawValue, dueDay: intent?.dueDay,
                         important: intent?.important ?? false, blockWeeks: program.block?.weeks,
-                        coachMessage: program.origin.board?.coachMessage)
+                        coachMessage: program.origin.board?.coachMessage,
+                        weekdays: request.weekdays?.map(\.rawValue))
     }
 
     public struct PreviewRoutine: Encodable {
@@ -328,6 +331,9 @@ public enum CorePlans {
         public var spared: [String] = []
         /// The ready-made programmes the goal card offers, those the safety layer holds back left out.
         public var templates: [OfferedTemplate] = []
+        /// The run and walk plans' days this week (weekday number, Monday 1, to key run), grey on the board and
+        /// passed back to `plans.build` as `endurance`.
+        public var endurance: [String: Bool] = [:]
     }
 
     public struct OfferedTemplate: Encodable {
@@ -362,6 +368,8 @@ public enum CorePlans {
                                 ($0, TrainingBodyRegion.forMuscle($0).rawValue)
                             }, uniquingKeysWith: { a, _ in a }))
         intake.asksExperience = path.asksExperience
+        intake.endurance = await enduranceDays(store: store, today: today,
+                                               weekStart: args["firstWeekday"] as? NSNumber == 1 ? .sunday : .monday)
         intake.spared = BodyCare.active(BodyCare.decode(args["bodyCare"] as? String), today: today).map(\.part.rawValue)
         let limits = PlanSafety.limits(settingsJSON: args["safety"] as? String, age: (args["age"] as? NSNumber)?.intValue)
         let exercises = (try? await store.trainingExercises()) ?? []
@@ -371,6 +379,28 @@ public enum CorePlans {
             .map { OfferedTemplate(id: $0.id, title: $0.title, summary: $0.summary, daysPerWeek: $0.daysPerWeek,
                                    sourceName: $0.origin.name, missing: $0.missingEquipment(available: equipment)) }
         return intake
+    }
+
+    /// Android's run and walk days, weekday number (Monday 1) to whether it is a key run.
+    static func endurance(_ raw: Any?) -> [TrainingWeekday: Bool] {
+        var out: [TrainingWeekday: Bool] = [:]
+        for (key, value) in raw as? [String: Any] ?? [:] {
+            guard let day = Int(key).flatMap(TrainingWeekday.init(rawValue:)) else { continue }
+            out[day] = (value as? Bool ?? false) || out[day] == true
+        }
+        return out
+    }
+
+    /// The run and walk plans' days in the week holding `today` (`PlanEndurance.days`), weekday number to key run,
+    /// for the planner and the board's grey days.
+    static func enduranceDays(store: WhoopStore, today: String, weekStart: TrainingWeekStart) async -> [String: Bool] {
+        let first = PlannedWeek.weekStart(containing: today, weekStart: weekStart)
+        var days: [PlannedDay] = []
+        for source in [PlannedDay.Source.runPlan, .walkPlan] {
+            days += ((try? await store.plannedDays(from: first, to: PlannedWeek.addDays(first, 6), source: source)) ?? [])
+        }
+        return Dictionary(PlanEndurance.days(days).map { ("\($0.key.rawValue)", $0.value) },
+                          uniquingKeysWith: { $0 || $1 })
     }
 
     /// The wire form of a `PlanReason`, the same words the iPhone's chips switch on.
@@ -670,6 +700,10 @@ public enum CorePlans {
         request.spare = Set((args["spare"] as? [String] ?? []).compactMap(BodyCare.Part.init(rawValue:)))
         request.limits = PlanSafety.limits(settingsJSON: args["safety"] as? String,
                                            age: (args["age"] as? NSNumber)?.intValue)
+        request.endurance = endurance(args["endurance"])
+        if let days = args["weekdays"] as? [NSNumber] {
+            request.weekdays = days.compactMap { TrainingWeekday(rawValue: $0.intValue) }
+        }
         request.pins = (args["pins"] as? [[String: Any]] ?? []).compactMap { pin in
             guard let pattern = (pin["pattern"] as? String).flatMap(TrainingMovementPattern.init(rawValue:)),
                   let exerciseId = pin["exerciseId"] as? String else { return nil }
@@ -1083,7 +1117,7 @@ enum CorePlanBoardTexts {
             t["part.\(part.rawValue)"] = PlanBoardText.part(part)
             t["reason.spares.\(part.rawValue)"] = PlanBoardText.reason(.spares(part))
         }
-        for note in [PlanNote.stopped, .holdingWeights, .noMaxStrength, .clearance] {
+        for note in PlanNote.allCases {
             t["note.\(note.rawValue)"] = PlanBoardText.note(note)
         }
         for region in TrainingBodyRegion.allCases { t["reason.focus.\(region.rawValue)"] = PlanBoardText.reason(.focus(region)) }
