@@ -61,4 +61,34 @@ public enum CoreStress {
                hrOnlyFallback: r.hrOnlyFallback, usesPersonalBaseline: personal,
                calmShare: DaytimeStress.calmShare(r.hours))
     }
+
+    // MARK: - The daily score
+
+    /// `stress.daily`: the Stress screen's reading (`StressMath.daily`) from the days Android holds, so a day without
+    /// a stored row reads the one daily formula and the recalibration cut Apple's screen reads. Pure, no store.
+    /// `days` [{day, restingHr?, avgHrv?}] oldest first, `stored` {day: value}, the two recalibration epochs in
+    /// seconds (0 when never recalibrated). "null" when there is no usable signal.
+    struct DailyWire: Encodable {
+        struct Point: Encodable { let day: String; let value: Double }
+        let day: String, score: Double, usingStored: Bool
+        let rhrToday: Int?, hrvToday: Double?, rhrDelta: Double?, hrvDelta: Double?
+        let trend: [Point]
+    }
+
+    static func daily(_ args: [String: Any]) -> String {
+        let days = ((args["days"] as? [[String: Any]]) ?? []).compactMap { o -> DailyMetric? in
+            guard let day = o["day"] as? String else { return nil }
+            return DailyMetric(day: day, totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
+                               disturbances: nil, restingHr: (o["restingHr"] as? NSNumber)?.intValue,
+                               avgHrv: (o["avgHrv"] as? NSNumber)?.doubleValue, recovery: nil, strain: nil,
+                               exerciseCount: nil)
+        }
+        let stored = ((args["stored"] as? [String: Any]) ?? [:]).compactMapValues { ($0 as? NSNumber)?.doubleValue }
+        let cut = StressMath.Cut(hrvBaselineEpoch: (args["hrvBaselineEpoch"] as? NSNumber)?.doubleValue ?? 0,
+                                 recoveryBaselineEpoch: (args["recoveryBaselineEpoch"] as? NSNumber)?.doubleValue ?? 0)
+        guard let r = StressMath.daily(days: days, stored: stored, cut: cut) else { return "null" }
+        return CoreRead.json(DailyWire(day: r.day, score: r.score, usingStored: r.usingStored, rhrToday: r.rhrToday,
+                                       hrvToday: r.hrvToday, rhrDelta: r.rhrDelta, hrvDelta: r.hrvDelta,
+                                       trend: r.trend.map { DailyWire.Point(day: $0.day, value: $0.value) }))
+    }
 }
