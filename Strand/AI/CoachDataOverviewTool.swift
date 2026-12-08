@@ -80,7 +80,7 @@ extension AICoachEngine {
             storedOnly.append(.init(name: "ECG recordings", coverage: .of(dayKeys: ecg.map { day($0.startTs) }),
                                     noun: "recordings"))
         }
-        await appendTrainingAreas(to: &areas, store: store, tools: tools, day: day)
+        await appendTrainingAreas(to: &areas, store: store, today: today, tools: tools, day: day)
         await appendLogAreas(to: &areas, store: store, today: today, tools: tools, day: day)
 
         if granted.contains(.stress) {
@@ -126,7 +126,7 @@ extension AICoachEngine {
         }
     }
 
-    private func appendTrainingAreas(to areas: inout [CoachDataInventory.Area], store: WhoopStore?,
+    private func appendTrainingAreas(to areas: inout [CoachDataInventory.Area], store: WhoopStore?, today: String,
                                      tools: ([CoachTool]) -> [String], day: (Int) -> String) async {
         let granted = toolConsent.enabled
         if granted.contains(.workouts) {
@@ -150,8 +150,12 @@ extension AICoachEngine {
                                    coverage: .of(dayKeys: feel.map { day($0.ts) }),
                                    readWith: tools([.strengthHistory])))
             }
-            let pain = ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey))
-            areas.append(.init(name: "The user's reports that an exercise hurt a joint (kept 60 days)",
+            // The window the strength history quotes them in, so the overview never counts a report the read
+            // tool will not show.
+            let pain = CoachSelfReports.jointPainReportsInWindow(
+                ExerciseSwap.decode(UserDefaults.standard.string(forKey: ExerciseSwap.settingsKey)), today: today)
+            areas.append(.init(name: "The user's reports that an exercise hurt a joint "
+                                   + "(last \(CoachSelfReports.jointPainWindowDays) days)",
                                noun: ("report", "reports"), coverage: .of(dayKeys: pain.map(\.day)),
                                readWith: tools([.strengthHistory])))
         }

@@ -295,7 +295,8 @@ extension AICoachEngine {
             if let dist = w.distanceM {
                 parts.append(UnitFormatter.distanceFromMeters(dist, system: distanceSystem))
             }
-            if let rating = CoachSelfReports.rating(forWorkoutStart: w.startTs, in: ratings) {
+            if let rating = CoachSelfReports.rating(forWorkoutStart: w.startTs, in: ratings,
+                                                    workoutStarts: quoted.map(\.startTs)) {
                 parts.append(CoachSelfReports.ratingPhrase(rating))
             }
             lines.append(parts.joined(separator: ", "))

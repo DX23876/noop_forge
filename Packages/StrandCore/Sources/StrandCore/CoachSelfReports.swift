@@ -31,14 +31,28 @@ public enum CoachSelfReports {
 
     /// The wearer's rating of the workout that started at `workoutStartTs`, or nil. An exact start wins; otherwise
     /// the nearest rating within `ratingMatchToleranceS`; between equals, the one given last.
-    public static func rating(forWorkoutStart workoutStartTs: Int, in ratings: [SessionRating]) -> SessionRating? {
+    ///
+    /// `workoutStarts` are the starts of every workout being quoted beside this one. A rating belongs only to the
+    /// workout nearest its own start (the earlier one when two are equally near), so two sessions a minute or two
+    /// apart never both carry the one rating.
+    public static func rating(forWorkoutStart workoutStartTs: Int, in ratings: [SessionRating],
+                              workoutStarts: [Int] = []) -> SessionRating? {
         let near = ratings.filter {
             $0.rpe.isFinite && abs($0.startTs - workoutStartTs) <= ratingMatchToleranceS
+                && nearestStart(to: $0.startTs, among: workoutStarts + [workoutStartTs]) == workoutStartTs
         }
         return near.min { left, right in
             let l = abs(left.startTs - workoutStartTs), r = abs(right.startTs - workoutStartTs)
             if l != r { return l < r }
             return (left.ratedAtTs ?? left.startTs) > (right.ratedAtTs ?? right.startTs)
+        }
+    }
+
+    /// The start nearest `ts`; between two equally near, the earlier.
+    static func nearestStart(to ts: Int, among starts: [Int]) -> Int? {
+        starts.min { left, right in
+            let l = abs(left - ts), r = abs(right - ts)
+            return l == r ? left < right : l < r
         }
     }
 
@@ -67,7 +81,8 @@ public enum CoachSelfReports {
     /// The latest answer per muscle within `windowDays` before `now`, freshest first, as one line each:
     /// "chest: clearly tired (2 days ago)". Answers with an unknown feeling, or for `other`, are skipped; ties on
     /// time keep the later row, the order the store returns answers in.
-    public static func muscleFeelLines(_ answers: [MuscleRecoveryFeedback], now: Int, windowDays: Int = 14) -> [String] {
+    public static func muscleFeelLines(_ answers: [MuscleRecoveryFeedback], now: Int, windowDays: Int = 14,
+                                       timeZone: TimeZone = .current) -> [String] {
         let from = now - max(1, windowDays) * 86_400
         var latest: [HevyMuscleGroup: MuscleRecoveryFeedback] = [:]
         for answer in answers where answer.ts >= from && answer.ts <= now && answer.muscleGroup != .other {
@@ -81,21 +96,36 @@ public enum CoachSelfReports {
             }
             .compactMap { answer in
                 guard let word = feelingWord(answer.feeling) else { return nil }
-                let days = max(0, (now - answer.ts) / 86_400)
+                // Local calendar days, as the wearer counts them: last night at 23:00 is "1 day ago" at 08:00.
+                let days = max(0, CoachDataInventory.daysBetween(CoachDataInventory.dayKey(answer.ts, timeZone: timeZone),
+                                                                 CoachDataInventory.dayKey(now, timeZone: timeZone)) ?? 0)
                 let ago = days == 0 ? "today" : (days == 1 ? "1 day ago" : "\(days) days ago")
                 return "\(muscleName(answer.muscleGroup)): \(word) (\(ago))"
             }
     }
 
-    /// The joint-pain reports within `ExerciseSwap.holdDays` up to `today`, one line per exercise, most recent first:
+    /// How far back the coach reads joint-pain reports: the days the app keeps a reported exercise out of its
+    /// swap suggestions. The strength history and the data overview both count within this one window, so the
+    /// overview never promises a report the read tool will not show. (The app stores reports longer, 60 days,
+    /// only so a repeat can be recognised.)
+    public static let jointPainWindowDays = ExerciseSwap.holdDays
+
+    /// The reports from the last `jointPainWindowDays` up to `today`, in their stored order.
+    public static func jointPainReportsInWindow(_ reports: [ExerciseSwap.PainReport],
+                                                today: String) -> [ExerciseSwap.PainReport] {
+        reports.filter { report in
+            guard let age = CoachDataInventory.daysBetween(report.day, today) else { return false }
+            return age >= 0 && age < jointPainWindowDays
+        }
+    }
+
+    /// The joint-pain reports within `jointPainWindowDays` up to `today`, one line per exercise, most recent first:
     /// "Barbell Bench Press: 2 reports, latest 2026-12-06, more than once within two weeks". `titles` maps an exercise id to
     /// its name in the training library; an unknown id is named by its words rather than dropped.
     public static func jointPainLines(_ reports: [ExerciseSwap.PainReport], titles: [String: String],
                                       today: String) -> [String] {
         var byExercise: [String: [String]] = [:]
-        for report in reports {
-            guard let age = CoachDataInventory.daysBetween(report.day, today),
-                  age >= 0, age < ExerciseSwap.holdDays else { continue }
+        for report in jointPainReportsInWindow(reports, today: today) {
             byExercise[report.exerciseId, default: []].append(report.day)
         }
         let latestFirst: [(id: String, days: [String])] = byExercise
@@ -120,7 +150,7 @@ public enum CoachSelfReports {
                                       today: String) -> String? {
         let lines = jointPainLines(reports, titles: titles, today: today)
         guard !lines.isEmpty else { return nil }
-        return (["EXERCISES THE USER SAID HURT A JOINT (their own reports, last \(ExerciseSwap.holdDays) days; the app "
+        return (["EXERCISES THE USER SAID HURT A JOINT (their own reports, last \(jointPainWindowDays) days; the app "
                  + "keeps these out of its swap suggestions. Do not prescribe them without asking, do not diagnose, "
                  + "and suggest having a repeated report looked at):"]
                 + lines.map { "  • " + $0 })
@@ -128,8 +158,9 @@ public enum CoachSelfReports {
     }
 
     /// The block the strength history carries, or nil when the wearer gave no answer in the window.
-    public static func muscleFeelBlock(_ answers: [MuscleRecoveryFeedback], now: Int, windowDays: Int = 14) -> String? {
-        let lines = muscleFeelLines(answers, now: now, windowDays: windowDays)
+    public static func muscleFeelBlock(_ answers: [MuscleRecoveryFeedback], now: Int, windowDays: Int = 14,
+                                       timeZone: TimeZone = .current) -> String? {
+        let lines = muscleFeelLines(answers, now: now, windowDays: windowDays, timeZone: timeZone)
         guard !lines.isEmpty else { return nil }
         return (["HOW THE USER SAID THEIR MUSCLES FEEL (their own answers, latest per muscle, last \(windowDays) days; "
                  + "0 fresh to 3 still wrecked; quote them as the user's words, never re-score them):"]
