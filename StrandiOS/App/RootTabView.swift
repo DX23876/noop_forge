@@ -154,15 +154,22 @@ struct RootTabView: View {
         // Same for the redesign's pushed pages and sheets, which the board comparison captures one by one.
         if let i = args.firstIndex(of: "--demo-route"), i + 1 < args.count {
             // Effort and Rest take Today's values, so they are opened from the rings instead.
-            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd]
+            let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd, "fitnessprogress": .fitnessProgress]
             // The cycle demo turns cycle tracking on; the seeder adds the cycle with `--demo-cycle`.
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
             }
             switch args[i + 1].lowercased() {
-            case "settings": _showAllFeatures = State(initialValue: true)
-            case "settings-strap", "settings-devices", "settings-scores":
-                let sub: [String: ForgeSettingsRoute] = ["settings-strap": .strap, "settings-devices": .devicesSources, "settings-scores": .scoringGuide]
+            // "settings" is the You page here and the Settings hub on Android; "you" and "settings-hub" name
+            // each page the same way on both (docs/fork/pages.json).
+            case "settings", "you": _showAllFeatures = State(initialValue: true)
+            case "settings-hub":
+                var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
+                paths[4].append(ForgeYouRoute.settings)
+                _tabPaths = State(initialValue: paths)
+                _showAllFeatures = State(initialValue: true)
+            case "settings-strap", "settings-devices", "settings-scores", "allfeatures":
+                let sub: [String: ForgeSettingsRoute] = ["settings-strap": .strap, "settings-devices": .devicesSources, "settings-scores": .scoringGuide, "allfeatures": .allFeatures]
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let route = sub[args[i + 1].lowercased()] { paths[4].append(route) }
                 _tabPaths = State(initialValue: paths)
@@ -214,7 +221,8 @@ struct RootTabView: View {
                     "focus-vitals": (1, { $0.append(ForgeRoute.focus(.vitals)) }), "focus-body": (1, { $0.append(ForgeRoute.focus(.body)) }),
                     "focus-mind": (1, { $0.append(ForgeRoute.focus(.mind)) }), "focus-more": (1, { $0.append(ForgeRoute.focus(.more)) }), "fullday": (1, { $0.append(TabRoute.fullDayChart) }), "food": (1, { $0.append(ForgeRoute.food) }),
                     "alarms": (3, { $0.append(MoreDestination.alarms) }), "devices": (0, { $0.append(MoreDestination.devices) }), "backup": (0, { $0.append(MoreDestination.backupSync) }),
-                    "datasources": (0, { $0.append(MoreDestination.dataSources) }), "automations": (0, { $0.append(MoreDestination.automations) })]
+                    "datasources": (0, { $0.append(MoreDestination.dataSources) }), "automations": (0, { $0.append(MoreDestination.automations) }),
+                    "howitworks": (0, { $0.append(MoreDestination.howItWorks) })]
                 var paths = Array(repeating: NavigationPath(), count: Self.tabPathCount)
                 if let route = routes[key] {
                     paths[0].append(route)

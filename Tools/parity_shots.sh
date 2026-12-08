@@ -6,16 +6,20 @@
 # route both apps read (iOS `--demo-tab` / `--demo-route`, Android Intent extras `demo_tab` / `demo_route`),
 # photographed on each device, and the pair is written next to each other to artifacts/parity/<name>.png.
 #
-# Usage: Tools/parity_shots.sh [--routes "tab:today route:goals ..."] [--appearance light|dark|both]
-#          [--udid UDID] [--bundle BUNDLE_ID] [--package ANDROID_APPLICATION_ID] [--activity CLASS]
-#          [--wait SECONDS] [--out DIR] [--list]
+# Usage: Tools/parity_shots.sh [--pages "tab:today goals ..." | --tier core|extended|all | --routes "..."]
+#          [--appearance light|dark|both] [--udid UDID] [--bundle BUNDLE_ID] [--package ANDROID_APPLICATION_ID]
+#          [--activity CLASS] [--wait SECONDS] [--out DIR] [--list]
 #
-# An item is "tab:<name>" (iOS --demo-tab) or "route:<name>" (iOS --demo-route); a bare name is a route.
-# Output files are tab-<name>.png and <name>.png, with -dark appended for the dark pass.
+# --pages and --tier take page ids from docs/fork/pages.json, which knows how each platform opens a page (the
+# names differ for some: "settings" is the You page on iOS and the Settings hub on Android). Only pages that
+# open on both platforms are photographed. --routes keeps the old form: "tab:<name>" or "route:<name>", the
+# same name sent to both apps. Output files are named after the page folder (tab_today.png, goals.png), with
+# -dark appended for the dark pass. The screen review (Tools/screens, .claude/skills/screen-review) covers
+# every page with scrolling; this script is the quick side-by-side look.
 set -euo pipefail
 
-DEFAULT_TABS="today trends health sleep training nutrition"
-DEFAULT_ROUTES="insights trends goals applehealth settings ageless forgecycle weight energy stress"
+# Page ids from docs/fork/pages.json; Tools/test_parity_shots.py checks they open on both platforms.
+DEFAULT_PAGES="tab:today tab:health tab:sleep tab:training tab:nutrition insights trends goals sub-applehealth settings-hub you ageless forgecycle weight energy stress"
 
 UDID="6CA5E90A-C0CC-4208-B35C-EE3FE1DE70C2"
 # The iOS bundle id follows BUNDLE_ID_PREFIX (project.yml): the private prefix from the ignored
@@ -32,20 +36,22 @@ ACTIVITY="com.noop.ui.MainActivity"
 WAIT=6
 APPEARANCE="light"
 ITEMS=""
+PAGES=""
+TIER=""
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 OUT="$ROOT/artifacts/parity"
 
-default_items() {
-  local t r out=""
-  for t in $DEFAULT_TABS; do out+="tab:$t "; done
-  for r in $DEFAULT_ROUTES; do out+="route:$r "; done
-  echo "$out"
+# One line per page: folder, iOS launch arguments, Android am-start extras (tab-separated), from the registry.
+pairs() {
+  (cd "$HERE" && python3 -m screens.registry --pairs "$@")
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --routes) ITEMS="$2"; shift 2 ;;
+    --pages) PAGES="$2"; shift 2 ;;
+    --tier) TIER="$2"; shift 2 ;;
     --appearance) APPEARANCE="$2"; shift 2 ;;
     --udid) UDID="$2"; shift 2 ;;
     --bundle) BUNDLE="$2"; shift 2 ;;
@@ -53,12 +59,11 @@ while [ $# -gt 0 ]; do
     --activity) ACTIVITY="$2"; shift 2 ;;
     --wait) WAIT="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
-    --list) default_items; exit 0 ;;
-    -h|--help) sed -n 2,14p "$0"; exit 0 ;;
+    --list) pairs --ids "$DEFAULT_PAGES" | cut -f1; exit 0 ;;
+    -h|--help) sed -n 2,19p "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
-[ -n "$ITEMS" ] || ITEMS="$(default_items)"
 case "$APPEARANCE" in light|dark|both) ;; *) echo "--appearance must be light, dark or both" >&2; exit 2 ;; esac
 
 # --- devices -----------------------------------------------------------------------------------------------
@@ -84,23 +89,40 @@ mkdir -p "$OUT"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-shoot_pass() {
-  local suffix="$1" item kind name arg ios_args android_args base
+# The plan: one line per page, "folder<TAB>iOS arguments<TAB>Android extras".
+if [ -n "$ITEMS" ]; then
+  PLAN=""
   for item in $ITEMS; do
     case "$item" in
-      tab:*) kind=tab; name="${item#tab:}"; arg="--demo-tab" ; android_args=(--es demo_tab "$name"); base="tab-$name" ;;
-      route:*) kind=route; name="${item#route:}"; arg="--demo-route"; android_args=(--es demo_route "$name"); base="$name" ;;
-      *) kind=route; name="$item"; arg="--demo-route"; android_args=(--es demo_route "$name"); base="$name" ;;
+      tab:*) name="${item#tab:}"; PLAN+="tab-$name"$'\t'"--demo-seed --demo-tab $name"$'\t'"--es demo_tab $name"$'\n' ;;
+      route:*) name="${item#route:}"; PLAN+="$name"$'\t'"--demo-seed --demo-route $name"$'\t'"--es demo_route $name"$'\n' ;;
+      *) PLAN+="$item"$'\t'"--demo-seed --demo-route $item"$'\t'"--es demo_route $item"$'\n' ;;
     esac
-    echo "[$kind $name$suffix]"
-    xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed "$arg" "$name" >/dev/null
-    # -S stops the app first, so the start route is read on a cold start.
-    "$ADB" shell am start -S -W -n "$PACKAGE/$ACTIVITY" "${android_args[@]}" >/dev/null
-    sleep "$WAIT"
-    xcrun simctl io "$UDID" screenshot "$TMP/ios.png" >/dev/null 2>&1
-    "$ADB" exec-out screencap -p > "$TMP/android.png"
-    python3 -I "$HERE/parity_compose.py" "$TMP/ios.png" "$TMP/android.png" "$OUT/$base$suffix.png"
   done
+elif [ -n "$TIER" ]; then
+  PLAN="$(pairs --tier "$TIER")"
+else
+  PLAN="$(pairs --ids "${PAGES:-$DEFAULT_PAGES}")"
+fi
+[ -n "$PLAN" ] || { echo "no page opens on both platforms in this selection" >&2; exit 1; }
+
+shoot_pass() {
+  local suffix="$1" base ios android
+  while IFS=$'\t' read -r base ios android; do
+    [ -n "$base" ] || continue
+    echo "[$base$suffix]"
+    # Word splitting is wanted here: both fields are space-separated argument lists without spaces inside.
+    # shellcheck disable=SC2086
+    # Every device command reads /dev/null: adb would otherwise swallow the rest of the plan from stdin.
+    xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" $ios >/dev/null </dev/null
+    # -S stops the app first, so the start route is read on a cold start.
+    # shellcheck disable=SC2086
+    "$ADB" shell am start -S -W -n "$PACKAGE/$ACTIVITY" $android >/dev/null </dev/null
+    sleep "$WAIT"
+    xcrun simctl io "$UDID" screenshot "$TMP/ios.png" >/dev/null 2>&1 </dev/null
+    "$ADB" exec-out screencap -p > "$TMP/android.png" </dev/null
+    python3 -I "$HERE/parity_compose.py" "$TMP/ios.png" "$TMP/android.png" "$OUT/$base$suffix.png"
+  done <<< "$PLAN"
 }
 
 if [ "$APPEARANCE" = light ] || [ "$APPEARANCE" = both ]; then

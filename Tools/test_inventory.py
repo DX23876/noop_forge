@@ -65,7 +65,12 @@ MANUAL_ONLY = {
     "gradle:android/app/src/androidTest":
         "Needs an emulator or a device. Every Android leg builds it (assembleFullDebugAndroidTest), none can "
         "run it; `Tools/android-core-replay.sh` does, by hand. An emulator job is planned (I18N_CI_PLAN §5 "
-        "item 5, owner decision E3).",
+        "item 5, owner decision E3); .github/workflows/android-screens.yml runs it on dispatch until its first "
+        "runs are green.",
+    "xcode:NOOPiOSUITests":
+        "The page capture (NOOPiOSScreens scheme), not a correctness suite: it records texts and screenshots of "
+        "every page for Tools/i18n_screen_scan.py and the screen-review skill. Run by Tools/screens/run_ios.sh "
+        "on a named simulator before a release (I18N_CI_PLAN §3.3, owner decision E4).",
     "script:Tools/test-gps-recorder.sh":
         "Fast standalone loop (swiftc + XCTest, macOS) over app files and a StrandTests file that the Strand "
         "scheme runs anyway (local-tests.sh, app-build.yml).",
