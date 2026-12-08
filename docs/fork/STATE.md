@@ -49,7 +49,7 @@ Last updated: 2026-12-08
   `-c` belong to package 2's sessions; check before removing them.
 - Open owner question: should Momentum messages land in the inbox when the Momentum tile is not on Today?
 
-## Strength planner (`feature/strength-planner`, local, not pushed)
+## Strength planner (merged into `feature/ui-night-polish` 2026-12-08, not pushed)
 
 - "Build a plan" is a guided card flow (goal, week, place, body, health, eating) that grows a live week
   board: levers rebuild the plan, a swap pins an exercise, sore spots get gentler exercises, wanted regions get
@@ -74,8 +74,17 @@ Last updated: 2026-12-08
   `replaceTrainingPlan`), "Lighter week?" (`LighterWeekOffer`), test week (`TestWeekCheck`), strength days around
   the run plan (`PlanRequest.endurance`, moved weekdays), skip reasons for every plan (`PlannedWeek.skipMark`), last
   time on the board, week start order, and the coach tool `propose_strength_plan` (`PlanCoachBrief`). Every core
-  door for Android is in `CorePlans`. Package tests and Tools tests green. Next: iOS round (cards, board, plan page
-  cards, coach entry), then the Android round, photo round, `local-tests.sh`.
+  door for Android is in `CorePlans`. Package tests and Tools tests green.
+- 2026-12-08: iOS and Android rounds done (00f682cd2): plan page cards (Adjust, lighter week, test week, still
+  hurts), the checks in the Updates inbox, the skip menu with reasons, the coach entry on the first card (iOS).
+  Photo round on both platforms (iOS demo seed, Android emulator), one difference list fixed in 57276f9d6 and
+  b617bc6e8: sessions without a day stand on the board, a nameless plan shows its goal, rest days say "Rest day",
+  the volume band is green again, "Time a session" was mistranslated in nine languages as an instruction, the
+  Android save capsules and swap symbol follow the iPhone. Screens in `artifacts/planner-shots/v3-*`.
+- Merged into `feature/ui-night-polish` (32be4b866); `Tools/local-tests.sh` the first run failed only on the coach tool census pin (39 → 40 for `propose_strength_plan`), fixed in a9862bc60 and merged as 091d6cdf5; the run on the final tree follows this entry.
+- Android follow-up debt: the coach entry and the coach's critique cards (the Android coach has no tool use).
+- Android gap from before the planner (package 4): the Training tab's "Your plans" section with "New plan" and the
+  plan chooser (iOS ea1a67665); Android reaches the planner through Tools › Plans.
 - Not checked: the planner on real data (pulled store) and the eating goal write with a stored weight.
 - Checked: every other `String(localized: "Rest")` names the sleep score, where "Sleep" is meant.
 - Analysis migration required: no.
