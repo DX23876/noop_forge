@@ -49,4 +49,19 @@ final class EcgReadingStoreTests: XCTestCase {
         let orphans = try await store.ecgReadingPackets(id: "ecg_1")
         XCTAssertTrue(orphans.isEmpty)
     }
+
+    /// The Today page asks only for the readings of its last days: the bound is on the reading's end, inclusive,
+    /// and the rows come newest first exactly as the full list has them.
+    func testReadingsEndingFromABoundKeepTheFullListsOrderAndStopAtTheBound() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.saveEcgReading(reading(id: "before", start: 100), packets: packets)  // ends 140
+        try await store.saveEcgReading(reading(id: "at", start: 160), packets: packets)      // ends 200
+        try await store.saveEcgReading(reading(id: "after", start: 300), packets: packets)   // ends 340
+        let bounded = try await store.ecgReadings(endingFrom: 200)
+        XCTAssertEqual(bounded.map(\.id), ["after", "at"])
+        let all = try await store.ecgReadings()
+        XCTAssertEqual(bounded, all.filter { $0.endTs >= 200 })
+        let none = try await store.ecgReadings(endingFrom: 341)
+        XCTAssertTrue(none.isEmpty)
+    }
 }
