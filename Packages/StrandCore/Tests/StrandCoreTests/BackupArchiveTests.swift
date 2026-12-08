@@ -260,6 +260,36 @@ final class BackupArchiveTests: XCTestCase {
         XCTAssertEqual(days.map(\.day), ["2026-10-01"])
     }
 
+    /// Whether a restore asks before it extracts depends on the database INSIDE the backup (the decompressed
+    /// entry, `maxSQLiteBytes`), and since that copy is compacted it can be well under the live file. The export
+    /// that warns "restoring it will ask you to confirm" reads the same figure from the archive it wrote, so
+    /// the warning and the restore cannot disagree.
+    func testTheRestoreCeilingIsReadFromTheDatabaseTheBackupHolds() async throws {
+        let source = try await store(at: "ceiling.sqlite", day: "2026-10-05")
+        let live = try await WhoopStore(path: source.path)
+        let payload = Data(repeating: 0x5A, count: 4_096)
+        try await live.registryWriter.write { db in
+            try db.execute(sql: "CREATE TABLE padding (id INTEGER PRIMARY KEY, blob BLOB)")
+            for _ in 0..<1_000 { try db.execute(sql: "INSERT INTO padding (blob) VALUES (?)", arguments: [payload]) }
+            try db.execute(sql: "DELETE FROM padding")
+        }
+        try await live.checkpointWAL()
+        let backup = dir.appendingPathComponent("ceiling.noopbak")
+        try BackupArchive.writeVerified(dbURL: source, to: backup, settingsJSON: nil,
+                                        manifestJSON: BackupArchive.manifestJSON(appVersion: "1", appBuild: "1",
+                                                                                 platform: "test"),
+                                        scratchRoot: dir)
+
+        let measured = try XCTUnwrap(BackupArchive.databaseBytes(inBackupAt: backup))
+        XCTAssertEqual(measured, try databaseEntryBytes(in: backup), "the figure is the entry the restore counts")
+        XCTAssertLessThan(measured, try fileBytes(source), "the compacted entry, not the live file")
+
+        let junk = dir.appendingPathComponent("junk.noopbak")
+        try Data("not a backup".utf8).write(to: junk)
+        XCTAssertNil(BackupArchive.databaseBytes(inBackupAt: junk))
+        XCTAssertNil(BackupArchive.databaseBytes(inBackupAt: dir.appendingPathComponent("missing.noopbak")))
+    }
+
     /// A backup written before the copy was compacted holds the store page for page, free pages included.
     /// Such a file still verifies against its fingerprint and restores as it always did.
     func testABackupWrittenPageForPageStillVerifiesAndRestores() async throws {

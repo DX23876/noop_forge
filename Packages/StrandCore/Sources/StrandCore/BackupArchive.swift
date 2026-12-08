@@ -61,6 +61,17 @@ public enum BackupArchive {
         return .intact
     }
 
+    /// The size of the database a `.noopbak` holds, decompressed, read from its central directory; nil when the
+    /// file does not open as an archive or holds no database entry. This is the figure a restore counts against
+    /// `maxSQLiteBytes`, and since the copy inside a backup is compacted it can be well under the live store's
+    /// file, so an export that warns about the ceiling reads it here rather than from the store.
+    public static func databaseBytes(inBackupAt url: URL) -> Int64? {
+        guard let archive = try? Archive(url: url, accessMode: .read, pathEncoding: nil),
+              let entry = archive.first(where: { ($0.path as NSString).lastPathComponent == entryName })
+        else { return nil }
+        return Int64(clamping: entry.uncompressedSize)
+    }
+
     /// The manifest field that carries the SHA-256 of the database entry, as 64 lowercase hex digits. It is
     /// computed from the snapshot that passed `quick_check`, so a file whose database still hashes to it
     /// holds exactly that checked database. Readers that do not know the field skip it, which keeps a
