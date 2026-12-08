@@ -154,7 +154,7 @@ private fun CheckButton(label: String, tint: Color, filled: Boolean, enabled: Bo
             .padding(horizontal = ForgeMetrics.space4),
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = Forge.type.subhead, fontWeight = FontWeight.SemiBold,
-             color = if (filled) Color.White else Forge.colors.text)
+             color = if (filled) Forge.colors.onAccent else Forge.colors.text)
     }
 }
 

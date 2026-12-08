@@ -278,6 +278,8 @@ final class PlanBuilderState: ObservableObject {
         if existing != nil {
             if let days = existing?.targets.sessionsPerWeek { daysPerWeek = days }
             weekdays = nil
+            // The programme it came from no longer shapes it: without this the board kept rebuilding the programme.
+            templateId = nil
             makeOwn = true
         } else if let template {
             daysPerWeek = min(6, max(2, template.daysPerWeek))
@@ -318,21 +320,11 @@ final class PlanBuilderState: ObservableObject {
                                in: pins)
     }
 
-    /// The day each session of the draft falls on, in the builder's session order (`PlanRequest.weekdays`).
-    private var sessionDays: [TrainingWeekday] {
-        guard let draft else { return [] }
-        return draft.routines.compactMap { routine in
-            draft.program.schedule.first { $0.value.contains(routine.id) }?.key
-        }
-    }
-
-    /// Moves one session to another day for good; a session already on that day takes the freed one.
+    /// Moves one session to another day for good; a session already on that day takes the freed one
+    /// (`PlanBuilder.moving`, the same rule Android's board follows).
     func move(_ routineId: UUID, to day: TrainingWeekday) {
-        guard movesDays, let draft, let index = draft.routines.firstIndex(where: { $0.id == routineId }) else { return }
-        var days = sessionDays
-        guard days.count == draft.routines.count, days[index] != day else { return }
-        if let other = days.firstIndex(of: day) { days[other] = days[index] }
-        days[index] = day
+        guard movesDays, let from = draft?.program.schedule.first(where: { $0.value.contains(routineId) })?.key,
+              let days = PlanBuilder.moving(request, from: from, to: day) else { return }
         weekdays = days
     }
 
@@ -340,7 +332,7 @@ final class PlanBuilderState: ObservableObject {
     var memory: PlanBoardMemory? {
         guard let draft else { return nil }
         return PlanBoardMemory.of(request, draft: draft,
-                                  templateId: existing == nil ? templateId : existing?.origin.board?.templateId,
+                                  templateId: existing == nil || makeOwn ? templateId : existing?.origin.board?.templateId,
                                   coachMessage: brief?.message ?? existing?.origin.board?.coachMessage)
     }
 
@@ -420,7 +412,7 @@ struct PlanOrb: View {
                 .frame(width: size, height: size)
             Image(systemName: symbol)
                 .font(.system(size: size * 0.42, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(StrandPalette.onDarkPrimary)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -1348,7 +1340,7 @@ struct PlanBoardView: View {
                     HStack(spacing: NoopMetrics.space2) {
                         Text((day.map(TrainingFlagshipText.weekdayName) ?? String(localized: "No day")).uppercased())
                             .font(StrandFont.caption.weight(.bold)).tracking(1.2)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(StrandPalette.onDarkPrimary)
                             .padding(.horizontal, NoopMetrics.space2).padding(.vertical, NoopMetrics.space1)
                             .background(Capsule().fill(tint.gradient))
                         if let day, let key = state.endurance[day] {

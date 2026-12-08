@@ -68,6 +68,64 @@ final class PlanShapingTests: XCTestCase {
         XCTAssertTrue(rebuilt.reasons.values.contains(.chosen))
     }
 
+    /// A swap stays on its slot when the body card changes: a focus region adds its own slots and a spared part
+    /// drops accessories, and neither renumbers the slots that were there.
+    func testAPinStaysOnItsSlotWhenFocusOrSparingChanges() {
+        let anatomy = library.compactMap { e in TrainingMuscleProjection.anatomy(for: e).map { (e, $0) } }
+        let first = draft(PlanRequest(daysPerWeek: 4))
+        // The last session holding a main horizontal push: the slot most likely to be renumbered.
+        guard let routine = first.routines.last(where: { r in
+                  r.exercises.contains { first.slots[$0.id]?.pattern == .horizontalPush }
+              }),
+              let entry = routine.exercises.first(where: { first.slots[$0.id]?.pattern == .horizontalPush }),
+              let slot = first.slots[entry.id],
+              let other = PlanBuilder.candidates(for: .horizontalPush, slot: .main(.horizontalPush), from: anatomy,
+                                                 equipment: [], used: Set(routine.exercises.map(\.exerciseId))).first
+        else { return XCTFail("no horizontal push to swap") }
+        for change in 0..<2 {
+            var request = PlanRequest(daysPerWeek: 4)
+            request.pins = [PlanPin(pattern: slot.pattern, occurrence: slot.occurrence, exerciseId: other.id)]
+            if change == 0 { request.focus = [.chest] } else { request.spare = [.elbow] }
+            let rebuilt = draft(request)
+            let sameSession = rebuilt.routines.first { $0.title == routine.title }
+            XCTAssertTrue(sameSession?.exercises.contains { $0.exerciseId == other.id } == true,
+                          "change \(change): the swap left its session")
+            XCTAssertEqual(rebuilt.reasons.values.filter { $0 == .chosen }.count, 1, "change \(change)")
+        }
+    }
+
+    /// Moving a session counts every session of the split, also one that found no exercises and is not on the
+    /// board, so the move is not dropped for a short list.
+    func testAMoveKeepsEverySessionOfTheSplit() {
+        var request = PlanRequest(daysPerWeek: 4)
+        let usual = PlanBuilder.weekShape(request).map(\.weekday)
+        guard let from = usual.first, let to = TrainingWeekday.allCases.first(where: { !usual.contains($0) }),
+              let moved = PlanBuilder.moving(request, from: from, to: to) else { return XCTFail("nothing to move") }
+        XCTAssertEqual(moved.count, usual.count)
+        XCTAssertEqual(moved.first, to)
+        request.weekdays = moved
+        XCTAssertEqual(PlanBuilder.weekShape(request).map(\.weekday), moved)
+        // Onto a day another session holds: the two swap.
+        let swapped = PlanBuilder.moving(PlanRequest(daysPerWeek: 4), from: usual[0], to: usual[1])
+        XCTAssertEqual(swapped?[0], usual[1])
+        XCTAssertEqual(swapped?[1], usual[0])
+        XCTAssertNil(PlanBuilder.moving(PlanRequest(daysPerWeek: 4), from: usual[0], to: usual[0]))
+    }
+
+    /// A pin never puts an exercise into a session that already holds it.
+    func testAPinNeverDoublesAnExerciseInASession() {
+        let first = draft(PlanRequest(daysPerWeek: 3, minutesPerSession: 120))
+        guard let routine = first.routines.first, routine.exercises.count > 1,
+              let main = routine.exercises.first, let extra = routine.exercises.last,
+              let slot = first.slots[extra.id] else { return XCTFail("no session to test") }
+        var request = PlanRequest(daysPerWeek: 3, minutesPerSession: 120)
+        request.pins = [PlanPin(pattern: slot.pattern, occurrence: slot.occurrence, exerciseId: main.exerciseId)]
+        for routine in draft(request).routines {
+            let ids = routine.exercises.map(\.exerciseId)
+            XCTAssertEqual(ids.count, Set(ids).count, "\(ids)")
+        }
+    }
+
     /// A pin for equipment the wearer no longer has gives way to what they have.
     func testAPinNeedsTheEquipment() {
         let barbell = library.first { $0.equipmentIds.map(TrainingEquipmentCatalog.canonical).contains("barbell")

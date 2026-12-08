@@ -188,6 +188,7 @@ struct TrainingProgramDetailView: View {
                 if let review = weekReview { reviewCard(review) }
                 if let intent = current.targets.intent { intentCard(intent) }
                 if let state = blockState { blockCard(state) }
+                lighterWeekCard
                 runningBlockCard
                 targetsCard
                 if !routines.isEmpty {
@@ -392,7 +393,19 @@ struct TrainingProgramDetailView: View {
     }
 
     private var blockState: TrainingBlockState.State? {
-        TrainingBlockState.resolve(block: current.block, today: Repository.localDayKey(Date()))
+        TrainingBlockState.shown(program: current, today: Repository.localDayKey(Date()))
+    }
+
+    /// A lighter week the wearer took on a plan without a block: its sessions are eased, and the page says so.
+    @ViewBuilder private var lighterWeekCard: some View {
+        if current.block == nil,
+           let factor = TrainingBlockState.lighterWeekFactor(program: current, today: Repository.localDayKey(Date())) {
+            NoopCard {
+                Text("A lighter week: this week's sessions are prescribed at \(Int((factor * 100).rounded())) % of their load.")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 
     private func blockCard(_ state: TrainingBlockState.State) -> some View {
