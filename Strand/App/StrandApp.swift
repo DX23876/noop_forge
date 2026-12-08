@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import StrandDesign
 import UserNotifications
@@ -110,6 +111,11 @@ struct StrandApp: App {
                 // a safe no-op on rapid re-focusing. Mirrors the iOS scenePhase == .active handler.
                 // Single-param form (not the two-param `{ _, phase in }`) — that overload needs macOS 14,
                 // this target is macOS 13.
+                // Quitting a Mac app need not pass through `.background`, so the stress check-in's outstanding
+                // state is also written as the process ends (it is otherwise written at most once a minute).
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                    model.saveStressState()
+                }
                 .onChange(of: scenePhase) { phase in
                     if phase == .background { model.saveStressState() }
                     if phase == .active {
