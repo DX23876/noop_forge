@@ -24,8 +24,16 @@ import core_op_names as ops
 # names they can produce are still covered. Must match the parser's unresolved list exactly.
 DYNAMIC_SITES: dict[str, str] = {
     "android/app/src/main/java/com/noop/ui/ActiveWorkoutStore.kt:shared":
-        "the journal's transport lambda; ActiveWorkoutJournal calls it only with the literals "
-        "workout.journal.store, workout.journal.load and workout.journal.clear, which the census reads",
+        "the journal's transport lambda; ActiveWorkoutJournal calls it only with the literals in "
+        "DYNAMIC_SITE_NAMES, which RepositoryTest checks against the file and the core",
+}
+
+# The names each dynamic site sends, written out, because the census cannot follow them (a constructor
+# lambda). Each must appear as a quoted literal in the site's file and be a case the core answers, so a
+# rename on either side still fails here (review 2026-12-08).
+DYNAMIC_SITE_NAMES: dict[str, set[str]] = {
+    "android/app/src/main/java/com/noop/ui/ActiveWorkoutStore.kt:shared":
+        {"workout.journal.store", "workout.journal.load", "workout.journal.clear"},
 }
 
 # Kotlin names that no case spells out but a prefix handler in the core answers on purpose.
@@ -199,6 +207,16 @@ class RepositoryTest(unittest.TestCase):
         kotlin, swift = ops.repository_sources()
         problems = ops.check(kotlin, swift, dynamic_sites=DYNAMIC_SITES, prefix_handled=PREFIX_HANDLED)
         self.assertEqual([], problems, "\n" + "\n".join(problems))
+
+    def test_dynamic_site_names_are_sent_and_answered(self):
+        kotlin, swift = ops.repository_sources()
+        known = ops.core_cases(swift)
+        self.assertEqual(set(DYNAMIC_SITES), set(DYNAMIC_SITE_NAMES), "every dynamic site lists its names")
+        for site, names in DYNAMIC_SITE_NAMES.items():
+            source = kotlin[site.split(":")[0]]
+            for name in sorted(names):
+                self.assertTrue(f'"{name}"' in source, f"{site} no longer sends {name}")
+                self.assertIn(name, known, f"{site} sends {name}, which no core case answers")
 
     def test_reverse_direction_is_information_only(self):
         kotlin, swift = ops.repository_sources()
