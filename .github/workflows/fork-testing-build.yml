@@ -64,6 +64,37 @@ jobs:
           # so the word is always there and its absence means a build nobody's CI made.
           echo "stamp=testing $SHA $DATE" >> "$GITHUB_OUTPUT"
 
+  # The cheap Linux checks, before anything is built for the testers (I18N_CI_PLAN §5 item 9). A testing
+  # build used to require nothing: a tree whose Tools suites, translations, Android core or Android unit
+  # tests were red still replaced the build the testers had. `publish`, the one job that recreates
+  # `testing-latest`, waits on all three below, so a red check leaves the previous build where it is
+  # (AGENT_RULES: a leg that fails must never leave that release empty). The macOS legs wait only on
+  # `checks` (about a minute), so the scarce macOS runners are not asked for on a tree already known red,
+  # while the two longer Linux jobs run beside them.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PyYAML (the Tools suites read the workflows)
+        run: pip install pyyaml
+      - name: Translation audit
+        run: python3 Tools/i18n_audit.py --ci origin/main
+      - name: Tools Python suites
+        run: cd Tools && python3 -m unittest discover -p 'test_*.py'
+
+  # The Android core on Linux (`swift test` over the core packages, NoopCoreJNI included) and the Android
+  # unit tests, on the commit under test. Both workflows keep a `workflow_call` trigger for this.
+  core-linux:
+    uses: ./.github/workflows/core-linux.yml
+
+  android-ci:
+    uses: ./.github/workflows/android.yml
+
   # macos-26, not macos-15: macos-15's Xcode 16.4 (Swift 6.1.2) crashes swift-frontend compiling the
   # Strand module (x86_64 module emission, then SILGen on the arm64 slice under whole-module mode). The
   # macos-26 toolchain builds the same sources cleanly (matches app-build.yml's fix, ee8fd84f2).
@@ -75,7 +106,7 @@ jobs:
   # a runner to itself, so the critical path is one compile, not two sharing a CPU. The compiler flags and
   # configuration are exactly what the single universal invocation used: only the scheduling changed.
   macos-slice:
-    needs: meta
+    needs: [meta, checks]
     runs-on: macos-26
     # 60, the same allowance the iOS leg has: both build the whole app from a cold runner, and the two
     # should not differ in how long they may take. NOTE what this does NOT cover: on 2026-11-18 the arm64
@@ -291,7 +322,7 @@ jobs:
   # 14th had been perfectly good. Now a dropped leg costs a retry and nothing else — the previous build
   # stays where it is until a complete one is ready to replace it.
   publish:
-    needs: [meta, macos, ios]
+    needs: [meta, macos, ios, checks, core-linux, android-ci]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

@@ -44,8 +44,37 @@ jobs:
   verify:
     uses: ./.github/workflows/app-build.yml
 
+  # The Linux-side gates (I18N_CI_PLAN §5 item 9), run on the dispatched commit itself rather than looked
+  # up as runs of an earlier push: a run that exists for some other commit, or a path filter that skipped
+  # this one, would prove nothing about what ships. Before this a release required only `verify`, so the
+  # Android core, the Android unit tests and the full translation audit could all be red on the release
+  # commit. Both called workflows must keep their `workflow_call` trigger (Tools/test_inventory.py fails
+  # when a `uses:` points at a workflow that is missing or not callable).
+  core-linux:
+    uses: ./.github/workflows/core-linux.yml
+
+  android-ci:
+    uses: ./.github/workflows/android.yml
+
+  # Seconds on ubuntu. `--strict` audits the whole tree in every offered language (I18N_CI_PLAN §3.4),
+  # not just what a push added; the Tools suites include the test inventory, which fails when a suite
+  # runs nowhere or TEST_MATRIX.md is stale.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+      - name: Full translation audit
+        run: python3 Tools/i18n_audit.py --strict
+      - name: Tools Python suites
+        run: |
+          set -o pipefail
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --user --break-system-packages pyyaml==6.0.2
+          cd Tools && python3 -m unittest discover -p 'test_*.py'
+
   bump:
-    needs: verify
+    needs: [verify, core-linux, android-ci, checks]
     runs-on: ubuntu-latest
     # Pushes the version-bump commit to the dispatched branch and creates the GitHub release.
     permissions:

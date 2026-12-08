@@ -42,15 +42,9 @@ final class RawDataCollectorParityTests: XCTestCase {
         }
     }
 
-    /// Fork (DX23876): skipped. android/ is back (Android plan D-1) but holds ryanbr's Kotlin collector until the
-    /// deep core replaces it (D-5); the cross-platform parity this guarded is retired (docs/fork/AGENT_RULES.md).
-    /// The Kotlin side of the same comparison is excluded in android/app/build.gradle.kts.
-    func testAndroidAndAppleOracleCopiesAreByteIdentical() throws {
-        throw XCTSkip("the cross-platform collector parity is retired in this fork; see the doc comment")
-        let android = repoRoot.appendingPathComponent("android/app/src/test/resources/raw_data_collector_parity.json")
-        XCTAssertEqual(try oracleData(), try Data(contentsOf: android),
-                       "Raw-data collector parity oracle copies must change together")
-    }
+    // Fork (DX23876): the byte comparison with the Android copy of the oracle is gone. It always skipped,
+    // because the cross-platform collector parity it guarded is retired here (docs/fork/AGENT_RULES.md),
+    // and a test that can only skip is dead code (I18N_CI_PLAN T12). The Apple markers above still run.
 
     func testAppleKeepsTheOffSessionRealtimeImuFailSafe() throws {
         let source = try String(contentsOf: repoRoot.appendingPathComponent("Strand/BLE/BLEManager.swift"))
