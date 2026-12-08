@@ -1,6 +1,7 @@
 import SwiftUI
 import MarkdownUI
 import StrandDesign
+import StrandTraining
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -167,6 +168,10 @@ struct CoachView: View {
         if strengthToday { context.trainedToday = true }
         context.hasPendingDraft = !goalSetupStore.pending.isEmpty || !hevyRoutineStore.pending.isEmpty
             || !hevyWorkoutStore.pending.isEmpty
+        if let repo = coach.repo as? Repository {
+            context.noStrengthPlan = !(await repo.nativeTrainingPrograms())
+                .contains { $0.isActive && $0.kind == .strength }
+        }
         promptContext = context
     }
 
@@ -303,6 +308,11 @@ struct CoachView: View {
         // task's id, and SwiftUI cancels a `.task(id:)` whose id changes, so an awaited send was cancelled before
         // its request left. The question then sat in the chat with no answer (found 2026-11-22: every "ask the
         // coach" button on a page).
+        .task(id: coach.pendingComposerText) {
+            guard let text = coach.pendingComposerText else { return }
+            coach.pendingComposerText = nil
+            draft = text
+        }
         .task(id: coach.pendingPrompt) {
             guard let prompt = coach.pendingPrompt, !prompt.isEmpty else { return }
             coach.pendingPrompt = nil

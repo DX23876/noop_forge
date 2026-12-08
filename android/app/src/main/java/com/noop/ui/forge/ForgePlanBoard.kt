@@ -63,6 +63,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.ArrowOutward
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.LibraryBooks
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Whatshot
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.rounded.EventRepeat
@@ -122,55 +132,105 @@ import org.json.JSONObject
 /**
  * "Build a plan" (strength planner, 2026-12-07): a few cards, then the plan as a board that every answer rebuilds,
  * the iPhone's `TrainingPlanBuilderView`. The path, the plan, the reasons and the words all come from the core
- * (`plans.intake`, `plans.build`, `plans.boardTexts`); this file only draws them.
+ * (`plans.intake`, `plans.build`, `plans.boardTexts`); this file only draws them. With [adjusting] the board opens on
+ * that saved plan with the answers it was made from (`plans.reopen`) and saving changes it in place.
  */
 @Composable
-internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
+internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit, adjusting: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { NoopPrefs.of(context) }
     val usualEquipment = remember { com.noop.core.CoreTraining.effectiveEquipment(context).toList() }
     val profiles = remember { prefs.getString("training.equipmentProfiles", null) }
     val detailed = remember { (prefs.getString("training.detailMode", null) ?: "detailed") == "detailed" }
+    val firstWeekday = remember { if (prefs.getString("training.weekStartsOn", null) == "sunday") 1 else 2 }
+    val weekOrder = remember(firstWeekday) { if (firstWeekday == 1) listOf(7, 1, 2, 3, 4, 5, 6) else (1..7).toList() }
+    val age = remember { com.noop.ui.ProfileStore.from(context).age.takeIf { it > 0 } }
     val accent = ForgeTokens.StrandPalette.forgeTrainingAccent.resolve()
 
     var t by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var intake by remember { mutableStateOf<CorePlans.Intake?>(null) }
     var step by remember { mutableIntStateOf(0) }
-    val a = remember { BoardAnswers() }
-    var answers by remember { mutableStateOf(a) }
+    var answers by remember { mutableStateOf(BoardAnswers()) }
+    var reopened by remember { mutableStateOf<CorePlans.Reopened?>(null) }
+    var resting by remember { mutableStateOf<String?>(null) }
+    var adjustingActive by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<CorePlans.Preview?>(null) }
+    var lastTimes by remember { mutableStateOf<Map<String, CorePlans.LastTime>>(emptyMap()) }
     var revision by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var lever by remember { mutableStateOf<String?>(null) }
+    var confirming by remember { mutableStateOf<String?>(null) }
     var swapping by remember { mutableStateOf<CorePlans.PreviewEntry?>(null) }
+    var moving by remember { mutableStateOf<Int?>(null) }
+
+    // A ready-made programme, or a saved plan the board cannot build again, keeps its shape and only swaps.
+    val keepsShape = answers.template != null || (reopened?.let { !it.rebuilds && !answers.makeOwn } ?: false)
+    val movesDays = !keepsShape
+
+    suspend fun loadIntake(template: String?, place: String?) = core(context) {
+        val safety = CoreTrainingFlagship.safetyAnswers(context)
+        CorePlans.intake(equipmentKnown = usualEquipment.isNotEmpty(), healthAnswered = safety.knownCondition != null,
+                         hasEatingPlan = prefs.getString("food.plan", null) != null, detailed = detailed,
+                         muscleIds = BOARD_MUSCLE_IDS, bodyCare = CoreTrainingFlagship.bodyCare(context),
+                         safety = CoreTrainingFlagship.safetyJSON(context), age = age, equipment = usualEquipment,
+                         firstWeekday = firstWeekday, template = template, place = place, profiles = profiles ?: "{}")
+    }
 
     LaunchedEffect(Unit) {
         t = core(context) { CorePlans.boardTexts() }
         val safety = CoreTrainingFlagship.safetyAnswers(context)
-        val path = core(context) {
-            CorePlans.intake(equipmentKnown = usualEquipment.isNotEmpty(), healthAnswered = safety.knownCondition != null,
-                             hasEatingPlan = prefs.getString("food.plan", null) != null, detailed = detailed,
-                             muscleIds = BOARD_MUSCLE_IDS)
-        }
+        val path = loadIntake(null, null)
         intake = path
+        var next = answers
         path?.let {
-            answers = answers.copy(days = it.daysPerWeek, minutes = it.minutes, experience = it.experience,
-                                   knownCondition = safety.knownCondition, pulseMedication = safety.pulseMedication)
+            next = next.copy(days = it.daysPerWeek, minutes = it.minutes, experience = it.experience,
+                             knownCondition = safety.knownCondition, pulseMedication = safety.pulseMedication,
+                             spare = it.spared.toSet())
         }
+        if (adjusting != null) {
+            val r = core(context) { CorePlans.reopen(adjusting, TrainingStepPrefs.weightIncrementKg(context)) }
+            if (r != null) {
+                reopened = r
+                next = next.copy(days = r.daysPerWeek, minutes = r.minutes, experience = r.experience, emphasis = r.emphasis,
+                                 weightStepKg = r.weightStepKg, focus = r.focus, pins = r.pins, template = r.templateId,
+                                 goal = r.goal ?: next.goal, place = r.place, cue = r.cue,
+                                 dueDay = r.dueDay?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
+                                 important = r.important, blockWeeks = r.blockWeeks, weekdays = r.weekdays)
+                step = Int.MAX_VALUE / 2
+            }
+        }
+        val plans = core(context) { CorePlans.snapshot() }?.plans.orEmpty()
+        resting = plans.firstOrNull { it.isActive && it.kind == "strength" && it.id != adjusting }?.title
+        adjustingActive = plans.any { it.id == adjusting && it.isActive }
+        answers = next
         revision++
+    }
+    // A programme skips the week card, and a place says which programmes it lacks equipment for: the path follows.
+    LaunchedEffect(answers.template, answers.place, keepsShape) {
+        if (intake == null) return@LaunchedEffect
+        loadIntake(answers.template ?: if (keepsShape) "kept" else null, answers.place)?.let { intake = it }
     }
     // Every answer rebuilds the plan through the core.
     LaunchedEffect(revision, answers) {
-        if (intake == null) return@LaunchedEffect
+        val path = intake ?: return@LaunchedEffect
         val x = answers
         preview = core(context) {
             CorePlans.build(x.days, equipment = usualEquipment, experience = x.experience, emphasis = x.emphasis,
                             minutes = x.minutes, weightStepKg = x.weightStepKg ?: TrainingStepPrefs.weightIncrementKg(context),
                             blockWeeks = x.blockWeeks, goal = x.goal, dueDay = x.dueDay?.toString(),
                             important = x.important, cue = x.cue, place = x.place, focus = x.focus,
-                            spare = x.spare.toList(), pins = x.pins, equipmentProfiles = profiles ?: "{}")
+                            spare = x.spare.toList(), pins = x.pins, equipmentProfiles = profiles ?: "{}",
+                            safety = CoreTrainingFlagship.safetyWith(context, x.knownCondition, x.pulseMedication, x.lifeState),
+                            age = age, endurance = path.endurance, weekdays = if (movesDays) x.weekdays else null,
+                            template = x.template, planId = adjusting, makeOwn = x.makeOwn)
         }
+    }
+    // The board's "last time", read once per set of exercises rather than on every lever.
+    val shownIds = preview?.routines?.flatMap { r -> r.entries.map { it.exerciseId } }?.toSet().orEmpty()
+    LaunchedEffect(shownIds) {
+        val missing = shownIds - lastTimes.keys
+        if (missing.isNotEmpty()) lastTimes = lastTimes + core(context) { CorePlans.lastTimes(missing.toList()) }
     }
 
     val path = intake
@@ -183,13 +243,35 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
         when {
             lever != null -> lever = null
             swapping != null -> swapping = null
-            step > 0 -> step--
+            moving != null -> moving = null
+            reopened != null && onBoard -> onBack()
+            step > 0 -> step = minOf(step, cards.size) - 1
             else -> onBack()
         }
     }
 
+    /** The programme or the saved plan becomes the wearer's own: built from the answers from now on. */
+    fun makeItOwn() {
+        val r = reopened
+        answers = if (r != null) answers.copy(makeOwn = true, weekdays = null)
+        else answers.copy(days = (path?.templates?.firstOrNull { it.id == answers.template }?.daysPerWeek ?: answers.days)
+                              .coerceIn(2, 6), template = null)
+    }
+
+    /** A session moved to [day]: a session already there takes the moved one's old day (`PlanBuilderState.move`). */
+    fun move(index: Int, day: Int) {
+        val routines = preview?.routines ?: return
+        val days = (answers.weekdays ?: routines.map { it.weekdays.firstOrNull() ?: 0 }).toMutableList()
+        if (days.size != routines.size || days[index] == day) return
+        val other = days.indexOf(day)
+        if (other >= 0) days[other] = days[index]
+        days[index] = day
+        answers = answers.copy(weekdays = days)
+    }
+
     fun save(follow: Boolean) {
         val x = answers
+        val endurance = path?.endurance.orEmpty()
         scope.launch {
             busy = true
             val result = core(context) {
@@ -198,15 +280,19 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                                 blockWeeks = x.blockWeeks, goal = x.goal, dueDay = x.dueDay?.toString(),
                                 important = x.important, cue = x.cue, place = x.place, focus = x.focus,
                                 spare = x.spare.toList(), pins = x.pins, equipmentProfiles = profiles ?: "{}",
+                                safety = CoreTrainingFlagship.safetyWith(context, x.knownCondition, x.pulseMedication, x.lifeState),
+                                age = age, endurance = endurance, weekdays = if (movesDays) x.weekdays else null,
+                                template = x.template, planId = adjusting, makeOwn = x.makeOwn,
                                 save = true, activate = follow)
             }
-            if (result != null) {
-                // Health answers and the eating goal are written only now, as on the iPhone.
-                x.knownCondition?.let { v ->
-                    core(context) { CoreTrainingFlagship.updateSafety(context, JSONObject().put("action", "knownCondition").put("value", v)) }
-                }
-                x.pulseMedication?.let { v ->
-                    core(context) { CoreTrainingFlagship.updateSafety(context, JSONObject().put("action", "pulseMedication").put("value", v)) }
+            val id = result?.savedId
+            if (id != null) {
+                // The health answers go to the safety record, the sore spots to the body marks, the eating goal to the
+                // eating plan: all only now, so leaving the builder without saving changes nothing (as on the iPhone).
+                core(context) {
+                    CoreTrainingFlagship.storeSafety(context, CoreTrainingFlagship.safetyWith(context, x.knownCondition,
+                                                                                              x.pulseMedication, x.lifeState))
+                    CoreTrainingFlagship.markBodyCare(context, x.spare)
                 }
                 val eat = x.eating
                 if (eat != null && cards.contains("nutrition")) {
@@ -214,9 +300,8 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                     core(context) { CorePlans.eatingGoal(eat, prefs.getString("food.plan", null), weight) }
                         ?.let { prefs.edit().putString("food.plan", it).apply() }
                 }
-                val id = core(context) { CorePlans.snapshot() }?.plans?.lastOrNull { it.title == result.title }?.id
                 busy = false
-                if (id != null) onSaved(id) else onBack()
+                onSaved(id)
             } else busy = false
         }
     }
@@ -225,7 +310,7 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
         Column(Modifier.weight(1f).fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState())
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-            PageTitle(if (onBoard) tx("board_title") else tx("build_title"), onBack)
+            PageTitle(when { reopened != null -> tx("adjust_title"); onBoard -> tx("board_title"); else -> tx("build_title") }, onBack)
             if (path == null) return@Column
             if (!onBoard) {
                 // One segment per card in that card's own colour; the current one a little taller.
@@ -251,13 +336,15 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                 }
             } else {
                 val shown = preview
-                if (shown != null && shown.routines.isNotEmpty()) BoardHero(answers, t, shown)
-                Levers(path.levers, answers, t, accent) { lever = it }
-                // The weekday each session falls on, as the iPhone's column heads show it.
-                var weekdays by remember { mutableStateOf<List<Int>>(emptyList()) }
-                LaunchedEffect(shown?.routines?.size, answers.emphasis) {
-                    val n = shown?.routines?.size ?: 0
-                    weekdays = if (n == 0) emptyList() else core(context) { CorePlans.weekShape(n, answers.emphasis) }.map { it.first }
+                shown?.notes?.takeIf { it.isNotEmpty() }?.let { BoardNotes(it, t) }
+                if (shown != null && shown.routines.isNotEmpty()) {
+                    val title = path.templates.firstOrNull { it.id == answers.template }?.title ?: reopened?.title
+                    BoardHero(answers, t, shown, title)
+                }
+                val levers = path.levers
+                Levers(levers, answers, t, accent) { l ->
+                    // Changing a programme's days (or any lever but the body) makes it the wearer's own: say so first.
+                    if (keepsShape && l != "body") confirming = l else lever = l
                 }
                 if (shown == null || shown.routines.isEmpty()) {
                     if (shown == null && revision > 0) Text(tx("no_plan"), style = Forge.type.subhead,
@@ -265,14 +352,37 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
                 } else {
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        shown.routines.forEachIndexed { i, routine ->
-                            DayColumn(routine, weekdays.getOrNull(i), fmt("minutes", routine.minutes), t, dayTint(i)) { swapping = it }
+                        var index = 0
+                        weekOrder.forEach { day ->
+                            val sessions = shown.routines.withIndex().filter { day in it.value.weekdays }
+                            sessions.forEach { (i, routine) ->
+                                DayColumn(routine, day, path.endurance[day], fmt("minutes", routine.minutes), t,
+                                          dayTint(index), lastTimes, movable = movesDays,
+                                          onMove = { moving = i }) { swapping = it }
+                                index++
+                            }
+                            if (sessions.isEmpty()) {
+                                val run = path.endurance[day]
+                                if (run != null) RestColumn(day, run = true, key = run, t)
+                                else if (movesDays) RestColumn(day, run = false, key = false, t)
+                            }
                         }
                     }
+                    if (movesDays) Text(tx("move_hint"), style = Forge.type.caption, color = Forge.colors.textTertiary)
                     PlanReviewCard(shown.review, emptyMap(), shown.volumeRange, shown.volumeNote)
-                    PanelButton(tx("save_and_start"), Icons.Rounded.Check) { if (!busy) save(true) }
-                    PanelButton(tx("save_only"), Icons.Rounded.PushPin) { if (!busy) save(false) }
-                    Text(tx("save_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    IfThenCard(answers, t, accent) { answers = it }
+                    if (reopened != null) {
+                        PanelButton(tx("save_changes"), Icons.Rounded.Check) { if (!busy) save(adjustingActive) }
+                        Text(tx("adjust_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    } else {
+                        PanelButton(tx("save_and_start"), Icons.Rounded.Check) { if (!busy) save(true) }
+                        resting?.let {
+                            Text(tx("rests_notice").replace("{0}", it), style = Forge.type.caption,
+                                 color = Forge.colors.textSecondary)
+                        }
+                        PanelButton(tx("save_only"), Icons.Rounded.PushPin) { if (!busy) save(false) }
+                        Text(tx("save_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    }
                 }
             }
         }
@@ -320,6 +430,15 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
             LeverEditor(l, answers, t, path, accent) { answers = it }
         }
     }
+    confirming?.let { l ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirming = null },
+            title = { Text(tx("own_plan_title")) },
+            text = { Text(tx("own_plan_message")) },
+            confirmButton = { TextButton(onClick = { confirming = null; makeItOwn(); lever = l }) { Text(tx("own_plan_confirm")) } },
+            dismissButton = { TextButton(onClick = { confirming = null }) { Text(androidx.compose.ui.res.stringResource(android.R.string.cancel)) } },
+            containerColor = Forge.colors.canvas)
+    }
     swapping?.let { entry ->
         ForgeSheet(onDismiss = { swapping = null }, title = tx("swap_title")) {
             SwapList(entry, usualEquipment, t, accent) { chosen ->
@@ -333,6 +452,75 @@ internal fun ForgePlanBuilder(onBack: () -> Unit, onSaved: (String) -> Unit) {
             }
         }
     }
+    moving?.let { i ->
+        val routine = preview?.routines?.getOrNull(i)
+        ForgeSheet(onDismiss = { moving = null }, title = routine?.shownTitle ?: "") {
+            Text(tx("move_hint"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+            weekOrder.forEach { day ->
+                val taken = preview?.routines?.withIndex()?.firstOrNull { it.index != i && day in it.value.weekdays }?.value
+                val run = path?.endurance?.get(day)
+                ChoiceTile(if (run != null) Icons.Rounded.DirectionsRun else Icons.Rounded.CalendarMonth,
+                           boardDayName(day, java.time.format.TextStyle.FULL),
+                           taken?.shownTitle ?: run?.let { if (it) tx("key_run") else tx("run") } ?: tx("rest_day"),
+                           routine?.weekdays?.contains(day) == true, accent, Modifier.fillMaxWidth(), compact = true) {
+                    move(i, day)
+                    moving = null
+                }
+            }
+        }
+    }
+}
+
+private fun boardDayName(day: Int, style: java.time.format.TextStyle): String =
+    java.time.DayOfWeek.of(day).getDisplayName(style, java.util.Locale.getDefault())
+
+/** What the plan was built under (`PlanNote`): the safety layer's holds and a leg day before a key run. */
+@Composable
+private fun BoardNotes(notes: List<String>, t: Map<String, String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        notes.forEach { note ->
+            val tint = if (note == "stopped") ForgeTokens.StrandPalette.statusCritical.resolve()
+                       else ForgeTokens.StrandPalette.metricAmber.resolve()
+            Row(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.12f), RoundedCornerShape(18.dp)).padding(ForgeMetrics.space4),
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Icon(if (note == "stopped") Icons.Rounded.MonitorHeart else Icons.Rounded.Flag, contentDescription = null,
+                     tint = tint, modifier = Modifier.size(20.dp))
+                Text(t["note.$note"] ?: "", style = Forge.type.subhead, color = Forge.colors.text)
+            }
+        }
+    }
+}
+
+/** The if-then plan (Q61) on the save screen, where the plan is about to become a week. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IfThenCard(a: BoardAnswers, t: Map<String, String>, accent: Color, change: (BoardAnswers) -> Unit) {
+    Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+               .padding(ForgeMetrics.space4),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        SectionTitle(t["if_then_title"] ?: "", Icons.Rounded.EventRepeat, accent)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
+                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            CUES.forEach { c -> Chip(t["cue.$c"] ?: "", a.cue == c, accent) { change(a.copy(cue = if (a.cue == c) null else c)) } }
+        }
+        Text(t["if_then_note"] ?: "", style = Forge.type.caption, color = Forge.colors.textSecondary)
+    }
+}
+
+/** A day without strength: a run or walk day in grey, else a rest day a session can be moved to. */
+@Composable
+private fun RestColumn(day: Int, run: Boolean, key: Boolean, t: Map<String, String>) {
+    Column(Modifier.width(112.dp).heightIn(min = 160.dp).clip(RoundedCornerShape(24.dp))
+               .background(Forge.colors.surface.copy(alpha = 0.35f)).padding(ForgeMetrics.space4),
+           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Text(boardDayName(day, java.time.format.TextStyle.SHORT).uppercase(java.util.Locale.getDefault()),
+             style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.textSecondary,
+             letterSpacing = 1.2.sp)
+        Icon(if (run) Icons.Rounded.DirectionsRun else Icons.Rounded.Bedtime, contentDescription = null,
+             tint = Forge.colors.textTertiary, modifier = Modifier.padding(vertical = ForgeMetrics.space2).size(24.dp))
+        Text(if (run) (if (key) t["key_run"] else t["run"]) ?: "" else t["rest_day"] ?: "",
+             style = Forge.type.caption, fontWeight = FontWeight.SemiBold, color = Forge.colors.textSecondary)
+    }
 }
 
 /** The answers the board is built from, the iPhone's `PlanBuilderState`. */
@@ -342,7 +530,17 @@ internal data class BoardAnswers(
     val dueDay: java.time.LocalDate? = null, val important: Boolean = false, val cue: String? = null,
     val place: String? = null, val focus: List<String> = emptyList(), val spare: Set<String> = emptySet(),
     val pins: List<CorePlans.Pin> = emptyList(), val knownCondition: Boolean? = null,
-    val pulseMedication: Boolean? = null, val eating: String? = "maintain",
+    val pulseMedication: Boolean? = null,
+    /** "Not now" until the wearer picks one: the eating plan is a second decision, never a side effect. */
+    val eating: String? = null,
+    /** Pregnancy or the months after a birth, as the health card sets it; null keeps the stored answer. */
+    val lifeState: String? = null,
+    /** A ready-made programme (`TrainingProgramCatalog`), which keeps its shape and only swaps. */
+    val template: String? = null,
+    /** The weekday each session was moved to (Monday 1), in session order; null keeps the builder's shape. */
+    val weekdays: List<Int>? = null,
+    /** The saved plan being adjusted becomes the wearer's own and is built from the answers. */
+    val makeOwn: Boolean = false,
 )
 
 /** The muscle ids the figure draws; the core says which region each belongs to (`plans.intake`). */
@@ -356,7 +554,9 @@ private val BOARD_MUSCLE_IDS = listOf(
 private val GOALS = listOf("stronger", "muscle", "healthy", "sport", "everyday")
 private val PLACES = listOf("gym", "home", "outside")
 private val REGIONS = listOf("chest", "back", "shoulders", "arms", "core", "legs")
-private val SPOTS = listOf("shoulder", "elbow", "wrist", "lowerBack", "hip", "knee", "ankle")
+/** The parts the body card can spare, the core's `BodyCare.Part`. */
+private val SPOTS = listOf("shoulder", "elbow", "wrist", "neck", "back", "hip", "knee", "ankle")
+private val CUES = listOf("beforeWork", "lunchBreak", "afterWork", "evening", "weekendMorning")
 private val EATING = listOf("lose", "maintain", "gain", "recomp")
 private val MINUTE_STEPS = listOf(20, 30, 45, 60, 75, 90, 120)
 
@@ -526,12 +726,7 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
     fun tx(key: String) = t[key] ?: ""
     fun fmt(key: String, n: Int) = tx(key).replace("9001", "$n")
     when (card) {
-        "goal" -> TileGrid(GOALS) { g ->
-            ChoiceTile(goalIcon(g), tx("goal.$g"), null, a.goal == g, goalTint(g), Modifier.weight(1f)) {
-                change(a.copy(goal = g, emphasis = when (g) { "stronger" -> "strength"; "muscle" -> "hypertrophy"; else -> "balanced" },
-                              eating = if (g == "muscle") "gain" else "maintain"))
-            }
-        }
+        "goal" -> GoalCard(a, t, path, tint, change)
         "week" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space5)) {
             SectionTitle(tx("days_a_week." + a.days), Icons.Rounded.CalendarMonth, tint)
             PlanTrack((2..6).toList(), a.days, tint, large = true, label = { "$it" }) { change(a.copy(days = it)) }
@@ -546,6 +741,15 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
                     change(a.copy(place = p))
                 }
             }
+            // A programme that needs what this place lacks says so here, before the plan is built without it.
+            path.templates.firstOrNull { it.id == a.template }?.missing?.takeIf { it.isNotEmpty() }?.let { missing ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Icon(Icons.Rounded.Warning, contentDescription = null, tint = ForgeTokens.StrandPalette.metricAmber.resolve(),
+                         modifier = Modifier.size(18.dp))
+                    Text(tx("missing_at_place").replace("{0}", missing.joinToString(", ")), style = Forge.type.caption,
+                         color = ForgeTokens.StrandPalette.metricAmber.resolve())
+                }
+            }
         }
         "body" -> BodyCard(a, t, path, tint, change)
         "health" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
@@ -554,6 +758,25 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
             }
             YesNo(tx("pulse_question"), tx("pulse_caption"), Icons.Rounded.Medication, a.pulseMedication, t, tint) {
                 change(a.copy(pulseMedication = it))
+            }
+            // Pregnancy and the months after a birth shape the plan at once (the safety layer); asked unless the
+            // profile says male, as on the iPhone.
+            val context = LocalContext.current
+            val sex = remember { com.noop.ui.ProfileStore.from(context).sex }
+            if (sex == "female" || sex.isEmpty()) {
+                val stored = remember { CoreTrainingFlagship.safetyAnswers(context).lifeState }
+                Column(Modifier.fillMaxWidth().background(Forge.colors.surface.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                           .padding(ForgeMetrics.space4),
+                       verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    SectionTitle(tx("life_state_title"), Icons.Rounded.ChildCare, tint)
+                    listOf("none" to tx("no"), "pregnant" to tx("pregnant"), "postpartum" to tx("after_birth")).forEach { (v, label) ->
+                        ChoiceTile(if (v == "none") Icons.Rounded.Close else if (v == "pregnant") Icons.Rounded.Favorite else Icons.Rounded.ChildCare,
+                                   label, null, (a.lifeState ?: stored) == v, tint, Modifier.fillMaxWidth(), compact = true) {
+                            change(a.copy(lifeState = v))
+                        }
+                    }
+                    Text(tx("life_state_caption"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
             }
         }
         else -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
@@ -564,7 +787,76 @@ private fun CardContent(card: String, a: BoardAnswers, t: Map<String, String>, p
                        Modifier.fillMaxWidth(), compact = true) {
                 change(a.copy(eating = null))
             }
+            // The goal's usual eating plan, one tap away but never picked for the wearer.
+            val suggested = if (a.goal == "muscle") "gain" else "maintain"
+            if (a.eating == null) {
+                Chip(tx("eating_suggestion").replace("{0}", tx("eating.$suggested")), false, eatingTint(suggested),
+                     icon = Icons.Rounded.AutoAwesome) { change(a.copy(eating = suggested)) }
+            }
             Text(tx("eating_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
+    }
+}
+
+/** The goals as tiles, a ready-made programme as the sixth, and how long the wearer has trained when no log says. */
+@Composable
+private fun GoalCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.Intake, tint: Color, change: (BoardAnswers) -> Unit) {
+    fun tx(key: String) = t[key] ?: ""
+    var picking by remember { mutableStateOf(false) }
+    val template = path.templates.firstOrNull { it.id == a.template }
+    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space6)) {
+        TileGrid(GOALS + "template") { g ->
+            if (g == "template") {
+                ChoiceTile(Icons.Rounded.LibraryBooks, template?.title ?: tx("proven_system"),
+                           if (template == null) tx("proven_system_caption") else null, a.template != null,
+                           ForgeTokens.StrandPalette.metricPurple.resolve(), Modifier.weight(1f)) { picking = true }
+            } else {
+                ChoiceTile(goalIcon(g), tx("goal.$g"), null, a.goal == g && a.template == null, goalTint(g), Modifier.weight(1f)) {
+                    change(a.copy(goal = g, template = null,
+                                  emphasis = when (g) { "stronger" -> "strength"; "muscle" -> "hypertrophy"; else -> "balanced" }))
+                }
+            }
+        }
+        if (path.asksExperience) {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                SectionTitle(tx("experience_title"), Icons.Rounded.Schedule, tint)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    listOf("beginner" to Icons.Rounded.Spa, "intermediate" to Icons.Rounded.Whatshot,
+                           "advanced" to Icons.Rounded.EmojiEvents).forEach { (e, icon) ->
+                        ChoiceTile(icon, tx("experience.$e"), null, a.experience == e, tint, Modifier.weight(1f), compact = true) {
+                            change(a.copy(experience = e))
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Icon(Icons.Rounded.FileDownload, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(16.dp))
+                    Text(tx("import_hint"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+            }
+        }
+    }
+    if (picking) {
+        ForgeSheet(onDismiss = { picking = false }, title = tx("templates_title")) {
+            path.templates.forEach { p ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Forge.colors.surface)
+                        .clickable { picking = false; change(a.copy(template = p.id)) }
+                        .padding(ForgeMetrics.space4),
+                    verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                        Text(p.title, style = Forge.type.headline, color = Forge.colors.text)
+                        Text(p.summary, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                        Text(listOfNotNull(tx("days_a_week." + p.daysPerWeek), p.sourceName).joinToString(" · "),
+                             style = Forge.type.caption, color = Forge.colors.textTertiary)
+                        if (p.missing.isNotEmpty()) Text(tx("needs").replace("{0}", p.missing.joinToString(", ")),
+                                                         style = Forge.type.caption, color = ForgeTokens.StrandPalette.metricAmber.resolve())
+                    }
+                    if (a.template == p.id) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = tint)
+                }
+            }
+            Text(tx("templates_note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+            if (a.template != null) {
+                SwapRow(tx("drop_template"), chosen = false, tint) { picking = false; change(a.copy(template = null)) }
+            }
         }
     }
 }
@@ -612,7 +904,7 @@ private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
             FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                     verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 SPOTS.forEach { s ->
-                    Chip(tx("spot.$s"), s in a.spare, hurt) {
+                    Chip(tx("part.$s"), s in a.spare, hurt) {
                         change(a.copy(spare = if (s in a.spare) a.spare - s else a.spare + s))
                     }
                 }
@@ -643,11 +935,13 @@ private fun YesNo(title: String, caption: String, icon: ImageVector, value: Bool
 
 /** The training days of the chosen week and what each session is called, as iOS's `TrainingWeekStrip`. */
 @Composable
-private fun WeekDaysStrip(days: Int, emphasis: String, tint: Color, filled: Boolean = false, compact: Boolean = false) {
+private fun WeekDaysStrip(days: Int, emphasis: String, tint: Color, filled: Boolean = false, compact: Boolean = false,
+                          placed: Set<Int>? = null) {
     val context = LocalContext.current
     var shape by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
     LaunchedEffect(days, emphasis) { shape = core(context) { CorePlans.weekShape(days, emphasis) } }
-    val chosen = shape.map { it.first }.toSet()
+    // The days the plan really falls on when it is built (moved sessions, a programme's own week), else its shape.
+    val chosen = placed ?: shape.map { it.first }.toSet()
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             java.time.DayOfWeek.entries.forEach { d ->
@@ -785,13 +1079,13 @@ private fun BodyPair(fills: Map<String, Color>, height: Dp) {
 /** The plan at a glance on top of the board: the goal, what it leans towards or spares, the week's muscles and days. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.Preview) {
+private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.Preview, title: String? = null) {
     fun tx(key: String) = t[key] ?: ""
     val context = LocalContext.current
     val tint = goalTint(a.goal)
     val hurt = hurtTint()
     val fills = remember(shown, tint) { workedMuscles(context, shown.routines.flatMap { it.entries }, tint) }
-    val goalTitle = tx("goal.${a.goal}")
+    val goalTitle = title ?: tx("goal.${a.goal}")
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.22f), Forge.colors.surface.copy(alpha = 0.7f))))
                .padding(ForgeMetrics.space5),
@@ -813,7 +1107,8 @@ private fun BoardHero(a: BoardAnswers, t: Map<String, String>, shown: CorePlans.
                 BodyPair(fills, 132.dp)
             }
         }
-        WeekDaysStrip(shown.routines.size, a.emphasis, tint, filled = true, compact = true)
+        WeekDaysStrip(shown.routines.size, a.emphasis, tint, filled = true, compact = true,
+                      placed = shown.routines.flatMap { it.weekdays }.toSet().takeIf { it.isNotEmpty() })
     }
 }
 
@@ -905,7 +1200,7 @@ private fun LeverEditor(lever: String, a: BoardAnswers, t: Map<String, String>, 
                 }
             }
             "ifThen" -> {
-                val cues = listOf("beforeWork", "lunchBreak", "afterWork", "evening", "weekendMorning")
+                val cues = CUES
                 ChoiceTile(Icons.Rounded.Schedule, tx("not_yet"), null, a.cue == null, accent, Modifier.fillMaxWidth()) { change(a.copy(cue = null)) }
                 cues.forEach { c ->
                     ChoiceTile(Icons.Rounded.Schedule, tx("cue.$c"), null, a.cue == c, accent, Modifier.fillMaxWidth()) { change(a.copy(cue = c)) }
@@ -938,11 +1233,17 @@ private fun LeverEditor(lever: String, a: BoardAnswers, t: Map<String, String>, 
     }
 }
 
-/** One training day: a coloured head with its day, title and minutes, then a card per exercise with why it is there. */
+/**
+ * One training day: a coloured head with its day, title and minutes, then a card per exercise with why it is there,
+ * what the plan asks for and what the wearer did last time. Holding the head moves the session to another day.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int?, minutes: String, t: Map<String, String>,
-                      tint: Color, swap: (CorePlans.PreviewEntry) -> Unit) {
+private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int, endurance: Boolean?, minutes: String,
+                      t: Map<String, String>, tint: Color, lastTimes: Map<String, CorePlans.LastTime>,
+                      movable: Boolean, onMove: () -> Unit, swap: (CorePlans.PreviewEntry) -> Unit) {
     val context = LocalContext.current
+    val units = strengthUnits()
     val fills = remember(routine, tint) { workedMuscles(context, routine.entries, tint) }
     Column(Modifier.width(316.dp).clip(RoundedCornerShape(24.dp))
                .background(Brush.verticalGradient(0f to tint.copy(alpha = 0.18f), 0.35f to Forge.colors.surface.copy(alpha = 0.6f),
@@ -950,14 +1251,20 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int?, minutes:
                .padding(ForgeMetrics.space4)
                .animateContentSize(),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.then(if (movable) Modifier.combinedClickable(onClickLabel = t["move_hint"], onLongClick = onMove, onClick = onMove)
+                          else Modifier),
+            verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                weekday?.let { d ->
-                    Text(java.time.DayOfWeek.of(d).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault())
-                             .uppercase(java.util.Locale.getDefault()),
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                    Text(boardDayName(weekday, java.time.format.TextStyle.FULL).uppercase(java.util.Locale.getDefault()),
                          style = Forge.type.caption.merge(rounded), fontWeight = FontWeight.Bold, color = Color.White,
                          letterSpacing = 1.5.sp,
                          modifier = Modifier.background(tint.gradient(), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
+                    endurance?.let { key ->
+                        Icon(Icons.Rounded.DirectionsRun, contentDescription = if (key) t["key_run"] else t["run"],
+                             tint = if (key) ForgeTokens.StrandPalette.metricAmber.resolve() else Forge.colors.textTertiary,
+                             modifier = Modifier.size(16.dp))
+                    }
                 }
                 Text(routine.shownTitle, style = Forge.type.title2.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.text)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
@@ -980,6 +1287,19 @@ private fun DayColumn(routine: CorePlans.PreviewRoutine, weekday: Int?, minutes:
                     Text(e.name, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.Bold, color = Forge.colors.text,
                          maxLines = 2)
                     Text(e.sets, style = Forge.type.subhead.merge(rounded), fontWeight = FontWeight.SemiBold, color = tint)
+                    // What the plan asks for and what the wearer did last time, in the wearer's unit.
+                    e.targetKg?.takeIf { it > 0 }?.let { kg ->
+                        Text((t["target"] ?: "").replace("{0}", com.noop.ui.UnitFormatter.massFromKilograms(kg, units)),
+                             style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    }
+                    lastTimes[e.exerciseId]?.let { last ->
+                        val summary = listOfNotNull(
+                            last.weightKg?.takeIf { it > 0 }?.let { com.noop.ui.UnitFormatter.massFromKilograms(it, units) },
+                            last.reps?.let { "× $it" },
+                            last.durationS?.let { "$it s" }).joinToString(" ")
+                        if (summary.isNotEmpty()) Text((t["last_time"] ?: "").replace("{0}", summary), style = Forge.type.caption,
+                                                       color = Forge.colors.textTertiary, maxLines = 1)
+                    }
                     e.reason?.let { r ->
                         val key = "reason." + r.replace(':', '.')
                         val reasonTint = when {

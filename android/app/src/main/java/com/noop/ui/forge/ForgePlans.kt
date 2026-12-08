@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -154,7 +155,7 @@ private fun planSubtitle(plan: CorePlans.Plan): String {
 
 @Composable
 internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePlans.Plan) -> Unit,
-                             onNewGoal: () -> Unit = {}) {
+                             onNewGoal: () -> Unit = {}, onAdjust: (String) -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<CorePlans.Plan?>(null) }
@@ -163,8 +164,13 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
     var replaced by remember { mutableStateOf<String?>(null) }
     var confirmingDelete by remember { mutableStateOf(false) }
     var reload by remember { mutableStateOf(0) }
+    // The board's words, for "Adjust plan" and the plan's waiting questions (strength planner).
+    var boardTexts by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var checks by remember { mutableStateOf<PlanChecks?>(null) }
 
     LaunchedEffect(planId, reload) {
+        if (boardTexts.isEmpty()) boardTexts = core(context) { CorePlans.boardTexts() }
+        checks = core(context) { PlanChecks.load(context) }
         val snapshot = core(context) { CorePlans.snapshot() }
         plan = snapshot?.plans?.firstOrNull { it.id == planId }
         replaced = snapshot?.plans?.firstOrNull {
@@ -223,6 +229,15 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                          color = Forge.colors.textTertiary)
                 }
             }
+            // A strength plan opens on the board with the answers it was made from (L1).
+            if (current.kind == "strength") {
+                Spacer(Modifier.height(ForgeMetrics.space2))
+                PanelButton(boardTexts["adjust_plan"] ?: "", Icons.Rounded.Tune) { onAdjust(planId) }
+            }
+        }
+        // The questions the plan being followed waits on: a lighter week, the first week's weights, sore spots.
+        checks?.takeIf { current.isActive && current.kind == "strength" && !it.isEmpty }?.let {
+            PlanChecksCards(it, boardTexts) { reload++ }
         }
 
         if (current.weekReview.isNotEmpty()) {

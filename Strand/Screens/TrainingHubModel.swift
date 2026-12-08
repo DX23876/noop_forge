@@ -1,7 +1,9 @@
 import Foundation
 import Combine
 import StrandDesign
+import StrandCore
 import StrandTraining
+import WhoopStore
 import UserNotifications
 
 @MainActor
@@ -39,6 +41,8 @@ final class TrainingHubModel: ObservableObject {
     @Published private(set) var performanceHistory = TrainingPerformanceHistory.empty
     /// Days of the past year with minutes logged, computed once per load rather than in a view body.
     @Published private(set) var activityDays: [TrainingActivityDay] = []
+    /// Today's routines the wearer marked as not happening (`PlanSkipping`), with or without a reason.
+    @Published private(set) var skippedToday: Set<UUID> = []
     @Published var historyImportPreview: HistoryImportPreview?
     @Published var routineImportPreview: RoutineImportPreview?
     @Published private(set) var loadingHevyRoutines = false
@@ -64,6 +68,9 @@ final class TrainingHubModel: ObservableObject {
         self.trackers = await trackers
         self.resolvedHistory = await resolved
         refreshPerformanceHistory()
+        if let store = await repo.storeHandle() {
+            skippedToday = await PlanSkipping.skipped(store: store, day: Repository.localDayKey(Date()))
+        }
         activityDays = TrainingActivityDay.pastYear(sessions: resolvedHistory.sessions,
                                                     weekStart: weekStartsOn)
         loaded = true
@@ -90,7 +97,20 @@ final class TrainingHubModel: ObservableObject {
     func openRoutines(on date: Date) -> [TrainingRoutine] {
         let planned = routines(on: date)
         let open = Set(PlannedToday.openRoutineIds(planned.map(\.id), day: Self.dayString(date), workouts: workouts))
-        return planned.filter { open.contains($0.id) }
+        let skipped = Self.dayString(date) == Repository.localDayKey(Date()) ? skippedToday : []
+        return planned.filter { open.contains($0.id) && !skipped.contains($0.id) }
+    }
+
+    /// Today's routine will not happen, with the wearer's reason (L6). The mark is the one the planned week and
+    /// Android read; the routine leaves today's open sessions.
+    func skipToday(_ routine: TrainingRoutine, reason: PlanSkipReason?, repo: Repository) async {
+        guard let store = await repo.storeHandle() else { return }
+        let today = Repository.localDayKey(Date())
+        if await PlanSkipping.mark(store: store, day: today, routineId: routine.id, reason: reason, undo: false,
+                                   weekStart: plan.weekStartsOn, today: today) {
+            skippedToday.insert(routine.id)
+            await repo.refreshTrainingGuidance()
+        }
     }
 
     /// The routines `plan` holds for `date`: its own day first, then its weekday. Shared with Today's
@@ -107,6 +127,9 @@ final class TrainingHubModel: ObservableObject {
         _ = try? await repo.restartNativeTrainingBlock(programId: program.id, day: Repository.localDayKey(Date()))
         await refreshPlans(repo: repo)
     }
+
+    /// The plans read again after a write made elsewhere (a check answered on the plan page).
+    func reloadPlans(repo: Repository) async { await refreshPlans(repo: repo) }
 
     /// What is followed and what is held, read again after any write that can change either. One
     /// helper rather than two lines at every call site, so a mutator cannot refresh one and forget
@@ -220,6 +243,33 @@ final class TrainingHubModel: ObservableObject {
             errorMessage = String(localized: "The plan could not be saved.")
             await refreshPlans(repo: repo)
             return false
+        }
+    }
+
+    /// The board's plan saved with what it was built from (`PlanBoardMemory`), so "Adjust" can open it again. With
+    /// `replacing`, it is saved over that plan: same id, same sessions in week order, the history still pointing at
+    /// them (`PlanBuilder.replacing`). Returns the saved plan, nil when nothing was written.
+    func saveBoardPlan(_ draft: PlanDraft, memory: PlanBoardMemory,
+                       replacing: (program: TrainingProgram, routines: [TrainingRoutine])?,
+                       activate: Bool, repo: Repository) async -> TrainingProgram? {
+        guard let replacing else {
+            var program = draft.program
+            program.origin.board = memory
+            return await saveBuiltPlan(program, routines: draft.routines, activate: activate, repo: repo)
+                ? program : nil
+        }
+        let replaced = PlanBuilder.replacing(replacing.program, routines: replacing.routines, with: draft,
+                                             memory: memory, now: Int(Date().timeIntervalSince1970))
+        do {
+            guard let store = await repo.storeHandle() else { throw CancellationError() }
+            try await store.replaceTrainingPlan(replaced.program, routines: replaced.routines)
+            if activate, !replaced.program.isActive { try await repo.activateNativeTrainingProgram(replaced.program.id) }
+            await refreshPlans(repo: repo)
+            return replaced.program
+        } catch {
+            errorMessage = String(localized: "The plan could not be saved.")
+            await refreshPlans(repo: repo)
+            return nil
         }
     }
 

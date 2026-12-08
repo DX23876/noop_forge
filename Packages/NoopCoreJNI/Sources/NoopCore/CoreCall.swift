@@ -1194,6 +1194,23 @@ public enum CoreCall {
                 }
             }
             return BodyCare.encode(marks)
+        case "bodycare.marking":
+            // The planner's sore spots on saving (`BodyCare.marking`): `parts` spared for the next two weeks, a mark
+            // the planner set and the wearer took off removed. Returns the new list as Android stores it.
+            let parts = Set((args["parts"] as? [String] ?? []).compactMap(BodyCare.Part.init(rawValue:)))
+            return BodyCare.encode(BodyCare.marking(parts, in: BodyCare.decode(args["current"] as? String),
+                                                    today: StoreReader.localDayKey(Date())))
+        case "bodycare.toAsk":
+            // The parts whose planner mark ran out, for the Updates inbox's "Does it still hurt?".
+            return CoreRead.json(BodyCare.toAsk(BodyCare.decode(args["current"] as? String),
+                                                today: StoreReader.localDayKey(Date())).map(\.rawValue))
+        case "bodycare.answer":
+            guard let part = (args["part"] as? String).flatMap(BodyCare.Part.init(rawValue:)) else {
+                return (args["current"] as? String) ?? "[]"
+            }
+            return BodyCare.encode(BodyCare.answer(BodyCare.decode(args["current"] as? String), part: part,
+                                                   stillHurts: args["stillHurts"] as? Bool ?? false,
+                                                   today: StoreReader.localDayKey(Date())))
         case "training.texts":
             return CoreRead.json(CoreTrainingSafety.texts())
         case "ladder.make":

@@ -432,6 +432,9 @@ final class AICoachEngine: ObservableObject {
     /// which already has all of that, consumes it exactly once and clears it. Nil is the normal state, and
     /// setting it performs NO network work by itself.
     @Published var pendingPrompt: String?
+    /// Text put into the chat's composer for the wearer to finish and send themselves (the strength planner's
+    /// "Tell the coach about you"). Nothing is sent by setting it.
+    @Published var pendingComposerText: String?
 
     @Published var provider: AIProvider {
         didSet {

@@ -288,4 +288,113 @@ enum PlanBoardText {
     static var swapHint: String { String(localized: "Shows other exercises for this movement") }
     static var keepNote: String { String(localized: "Tap it to keep it, even when you change the plan.") }
     static var otherExercises: String { String(localized: "Same movement") }
+
+    // MARK: Round 2 and 3 (2026-12-08)
+
+    static var experienceTitle: String { String(localized: "How long have you trained?") }
+    static var importHint: String {
+        String(localized: "Logged in Hevy or Strong before? Import it under Training, and the plan starts where you are.")
+    }
+    static var provenSystem: String { String(localized: "A proven system") }
+    static var provenSystemCaption: String { String(localized: "A published programme, as written") }
+    static var templatesTitle: String { String(localized: "Proven systems") }
+    static var templatesNote: String {
+        String(localized: "A programme keeps its own days and exercises. Spots that hurt still get a gentler swap.")
+    }
+    static func needs(_ list: String) -> String { String(localized: "Needs \(list)") }
+    static func missingAtPlace(_ list: String) -> String {
+        String(localized: "This programme needs \(list), which this place does not have. Those exercises are swapped where they can be.")
+    }
+    static var ownPlanTitle: String { String(localized: "Make it your own plan?") }
+    static var ownPlanMessage: String {
+        String(localized: "Changing this builds a plan of your own from your answers. The programme's own sessions and order go.")
+    }
+    static var ownPlanConfirm: String { String(localized: "Make it mine") }
+    static var dropTemplate: String { String(localized: "Back to my own plan") }
+    static var lifeStateTitle: String { String(localized: "Pregnant, or had a baby in the last year?") }
+    static var lifeStateCaption: String {
+        String(localized: "Then the plan holds the weights and leaves out very heavy sets.")
+    }
+    static func coachHeard(_ signs: String) -> String {
+        String(localized: "You told the coach about: \(signs). Is that still going on?")
+    }
+    static var coachHeardCaption: String {
+        String(localized: "If yes, the plan waits until a doctor has had a look. Nothing is saved until you save the plan.")
+    }
+    static func eatingSuggestion(_ goal: String) -> String {
+        String(localized: "For this goal most people pick \(goal).")
+    }
+    static var restDay: String { String(localized: "Rest") }
+    static var keyRun: String { String(localized: "Key run") }
+    static var run: String { String(localized: "Run or walk") }
+    static var moveHint: String { String(localized: "Hold a day and drag it to move it") }
+    static var dropHere: String { String(localized: "Move here") }
+    static func lastTime(_ text: String) -> String { String(localized: "Last time \(text)") }
+    static func target(_ text: String) -> String { String(localized: "Plan \(text)") }
+    static func restsNotice(_ title: String) -> String {
+        String(localized: "Your current plan \u{201C}\(title)\u{201D} rests. You can follow it again any time.")
+    }
+    static var adjustTitle: String { String(localized: "Adjust plan") }
+    static var saveChanges: String { String(localized: "Save changes") }
+    static var adjustNote: String {
+        String(localized: "Sessions you already did stay as you logged them. The change starts with your next session.")
+    }
+    // The coach
+    static var tellCoach: String { String(localized: "Tell the coach about you") }
+    static var tellCoachCaption: String {
+        String(localized: "Say what you want, what you have and what hurts. The coach fills in the cards.")
+    }
+    static var tellCoachPrompt: String {
+        String(localized: "Build me a strength plan. Here is what I want:")
+    }
+    static var coachDataLine: String {
+        String(localized: "What you say goes as text to your coach provider. A voice recording stays on this device.")
+    }
+    static var coachTitle: String { String(localized: "From your talk with the coach") }
+    static var myWish: String { String(localized: "My wish") }
+    static var coachRecommendation: String { String(localized: "Your recommendation") }
+    static var coachFilled: String { String(localized: "The coach filled in your answers. Check them as you go.") }
+    // The plan's checks (round 3)
+    static var lighterTitle: String { String(localized: "A lighter week?") }
+    static func lighterBody(_ lifts: String) -> String {
+        String(localized: "Your last sessions of \(lifts) were below your usual. A lighter week often brings the numbers back.")
+    }
+    static var lighterTake: String { String(localized: "Take a lighter week") }
+    static var testTitle: String { String(localized: "Did the weights fit?") }
+    static var testBody: String {
+        String(localized: "Your first sessions show some planned weights are off. Take the new ones?")
+    }
+    static func testChange(_ from: String, _ to: String) -> String { String(localized: "\(from) to \(to)") }
+    static var testTake: String { String(localized: "Take the checked weights") }
+    static var testKeep: String { String(localized: "Keep them as they are") }
+    static func stillHurtsTitle(_ part: String) -> String { String(localized: "Does it still hurt? \(part)") }
+    static var stillHurtsBody: String {
+        String(localized: "Two weeks ago the plan started sparing it. If it is fine now, the plan uses it again.")
+    }
+    static var stillHurtsYes: String { String(localized: "Still hurts") }
+    static var stillHurtsNo: String { String(localized: "It is fine") }
+    static var adjustPlan: String { String(localized: "Adjust plan") }
+    // Skipping a planned session (L6)
+    static var notToday: String { String(localized: "Not today") }
+    static func skipReason(_ r: PlanSkipReason) -> String {
+        switch r {
+        case .noTime: return String(localized: "No time")
+        case .tired: return String(localized: "Too tired")
+        case .pain: return String(localized: "Something hurts")
+        case .notFeelingIt: return String(localized: "Not feeling it")
+        case .ill: return String(localized: "Ill")
+        case .travel: return String(localized: "Travelling")
+        }
+    }
+    static func symbol(_ r: PlanSkipReason) -> String {
+        switch r {
+        case .noTime: return "clock.badge.xmark"
+        case .tired: return "battery.25percent"
+        case .pain: return "bandage"
+        case .notFeelingIt: return "cloud"
+        case .ill: return "thermometer.medium"
+        case .travel: return "airplane"
+        }
+    }
+    static var noReason: String { String(localized: "Just skip it") }
 }

@@ -305,15 +305,9 @@ public enum CorePlans {
     public static func skipDay(store: WhoopStore, day: String, routineId: String, reason: String?, undo: Bool,
                                weekStart: TrainingWeekStart, today: String) async -> Bool {
         guard let id = UUID(uuidString: routineId) else { return false }
-        let itemId = PlannedWeek.routineItemId(day: day, routineId: id)
-        if undo { return (try? await store.deletePlannedDays(ids: [itemId])) != nil }
-        guard let plan = try? await store.trainingPlan(weekStartsOn: weekStart) else { return false }
-        let week = PlannedWeek.resolve(containing: day, weekStart: weekStart, plan: plan, entries: [], today: today)
-        guard let item = week.days.first(where: { $0.day == day })?.items.first(where: { $0.id == itemId })
-        else { return false }
-        let mark = PlannedWeek.skipMark(item, reason: reason.flatMap(PlanSkipReason.init(rawValue:)),
-                                        now: Int(Date().timeIntervalSince1970))
-        return (try? await store.upsertPlannedDays([mark])) != nil
+        return await PlanSkipping.mark(store: store, day: day, routineId: id,
+                                       reason: reason.flatMap(PlanSkipReason.init(rawValue:)), undo: undo,
+                                       weekStart: weekStart, today: today)
     }
 
     /// `plans.coachBrief`: the coach's brief waiting for the planner, with the health card's answers as the brief
@@ -359,6 +353,10 @@ public enum CorePlans {
         /// The board's cards, one per exercise (strength planner): what it is, why it is there and the slot a swap
         /// pins it to.
         public var entries: [PreviewEntry] = []
+        /// The routine's id, for moving its day on the board, and the weekdays it falls on (Monday 1), from the plan's
+        /// schedule: the board lays its week out from these rather than guessing a shape.
+        public var id: String = ""
+        public var weekdays: [Int] = []
     }
 
     public struct PreviewEntry: Encodable {
@@ -435,7 +433,11 @@ public enum CorePlans {
         intake.spared = BodyCare.active(BodyCare.decode(args["bodyCare"] as? String), today: today).map(\.part.rawValue)
         let limits = PlanSafety.limits(settingsJSON: args["safety"] as? String, age: (args["age"] as? NSNumber)?.intValue)
         let exercises = (try? await store.trainingExercises()) ?? []
-        let equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
+        // The chosen place's equipment when there is one (the place card warns about what it lacks), else the usual.
+        var equipment = Set((args["equipment"] as? [String] ?? []).map { $0.lowercased() })
+        if let place = PlanIntent.Place(rawValue: args["place"] as? String ?? "") {
+            equipment = PlanIntake.equipment(for: place, profiles: EquipmentProfiles.decode(args["profiles"] as? String))
+        }
         intake.templates = TrainingProgramCatalog.templates(exercises: exercises)
             .filter { PlanSafety.offers($0, limits: limits) }
             .map { OfferedTemplate(id: $0.id, title: $0.title, summary: $0.summary, daysPerWeek: $0.daysPerWeek,
@@ -890,7 +892,10 @@ public enum CorePlans {
                                                        primary: byId[entry.exerciseId]?.primaryMuscleId.map { [$0] } ?? [],
                                                        secondary: byId[entry.exerciseId]?.secondaryMuscleIds ?? [],
                                                        targetKg: work.first?.targetWeightKg)
-                               })
+                               },
+                               id: routine.id.uuidString,
+                               weekdays: TrainingWeekday.allCases.filter { program.schedule[$0]?.contains(routine.id) == true }
+                                   .map(\.rawValue))
             },
             review: encode(review))
     }
@@ -1227,7 +1232,37 @@ enum CorePlanBoardTexts {
             ("by_date", String(localized: "By a date")), ("date_matters", String(localized: "The date matters to me")),
             ("urgency_note", String(localized: "A long-term goal keeps a calm pace. A date that matters makes the plan say more often how it is going.")),
             ("build_title", String(localized: "Build a plan")),
+            // Rounds 2 and 3 (2026-12-08). "{0}" and "{1}" stand where Android puts the words in.
+            ("experience_title", PlanBoardText.experienceTitle), ("import_hint", PlanBoardText.importHint),
+            ("proven_system", PlanBoardText.provenSystem), ("proven_system_caption", PlanBoardText.provenSystemCaption),
+            ("templates_title", PlanBoardText.templatesTitle), ("templates_note", PlanBoardText.templatesNote),
+            ("needs", PlanBoardText.needs("{0}")), ("missing_at_place", PlanBoardText.missingAtPlace("{0}")),
+            ("own_plan_title", PlanBoardText.ownPlanTitle), ("own_plan_message", PlanBoardText.ownPlanMessage),
+            ("own_plan_confirm", PlanBoardText.ownPlanConfirm), ("drop_template", PlanBoardText.dropTemplate),
+            ("life_state_title", PlanBoardText.lifeStateTitle), ("life_state_caption", PlanBoardText.lifeStateCaption),
+            ("pregnant", TrainingFlagshipText.pregnant), ("after_birth", TrainingFlagshipText.afterBirth),
+            ("coach_heard", PlanBoardText.coachHeard("{0}")), ("coach_heard_caption", PlanBoardText.coachHeardCaption),
+            ("eating_suggestion", PlanBoardText.eatingSuggestion("{0}")),
+            ("rest_day", PlanBoardText.restDay), ("key_run", PlanBoardText.keyRun), ("run", PlanBoardText.run),
+            ("move_hint", PlanBoardText.moveHint), ("drop_here", PlanBoardText.dropHere),
+            ("last_time", PlanBoardText.lastTime("{0}")), ("target", PlanBoardText.target("{0}")),
+            ("rests_notice", PlanBoardText.restsNotice("{0}")), ("adjust_title", PlanBoardText.adjustTitle),
+            ("save_changes", PlanBoardText.saveChanges), ("adjust_note", PlanBoardText.adjustNote),
+            ("tell_coach", PlanBoardText.tellCoach), ("tell_coach_caption", PlanBoardText.tellCoachCaption),
+            ("tell_coach_prompt", PlanBoardText.tellCoachPrompt), ("coach_data_line", PlanBoardText.coachDataLine),
+            ("coach_title", PlanBoardText.coachTitle), ("my_wish", PlanBoardText.myWish),
+            ("coach_recommendation", PlanBoardText.coachRecommendation), ("coach_filled", PlanBoardText.coachFilled),
+            ("lighter_title", PlanBoardText.lighterTitle), ("lighter_body", PlanBoardText.lighterBody("{0}")),
+            ("lighter_take", PlanBoardText.lighterTake), ("test_title", PlanBoardText.testTitle),
+            ("test_body", PlanBoardText.testBody), ("test_change", PlanBoardText.testChange("{0}", "{1}")),
+            ("test_take", PlanBoardText.testTake), ("test_keep", PlanBoardText.testKeep),
+            ("still_hurts_title", PlanBoardText.stillHurtsTitle("{0}")), ("still_hurts_body", PlanBoardText.stillHurtsBody),
+            ("still_hurts_yes", PlanBoardText.stillHurtsYes), ("still_hurts_no", PlanBoardText.stillHurtsNo),
+            ("adjust_plan", PlanBoardText.adjustPlan), ("not_today", PlanBoardText.notToday),
+            ("no_reason", PlanBoardText.noReason), ("if_then_title", PlanBoardText.leverTitle(.ifThen)),
         ] { t[key] = value }
+        for reason in PlanSkipReason.allCases { t["skip.\(reason.rawValue)"] = PlanBoardText.skipReason(reason) }
+        for sign in TrainingSafety.WarningSign.allCases { t["sign.\(sign.rawValue)"] = TrainingFlagshipText.warningSign(sign) }
         return t
     }
 }

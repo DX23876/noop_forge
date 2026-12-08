@@ -87,24 +87,61 @@ object CorePlans {
     }
 
     data class PreviewRoutine(val title: String, val minutes: Int, val lines: List<String>,
-                              val entries: List<PreviewEntry> = emptyList(), val shownTitle: String = title)
+                              val entries: List<PreviewEntry> = emptyList(), val shownTitle: String = title,
+                              /** The routine's id and the weekdays it falls on (Monday 1), from the plan's schedule. */
+                              val id: String = "", val weekdays: List<Int> = emptyList())
 
     /** One exercise card on the board: why it is there and the slot a swap pins (`PlanReason`, `PlanPin`). */
     data class PreviewEntry(val exerciseId: String, val name: String, val sets: String, val reason: String?,
                             val pattern: String?, val occurrence: Int?,
-                            val primary: List<String> = emptyList(), val secondary: List<String> = emptyList())
+                            val primary: List<String> = emptyList(), val secondary: List<String> = emptyList(),
+                            /** The weight the plan carries for the first working set, when it carries one (L4). */
+                            val targetKg: Double? = null)
 
     /** An exercise the wearer chose on the board, kept through every rebuild (`PlanPin`). */
     data class Pin(val pattern: String, val occurrence: Int, val exerciseId: String)
 
     /** The guided way (`PlanIntake`): the cards still to ask, when the plan shows, the prefill and the levers. */
     data class Intake(val cards: List<String>, val planVisibleAfter: Int, val daysPerWeek: Int, val minutes: Int,
-                      val experience: String, val levers: List<String>, val regions: Map<String, String>)
+                      val experience: String, val levers: List<String>, val regions: Map<String, String>,
+                      /** The goal card asks how long the wearer has trained (no log yet). */
+                      val asksExperience: Boolean = false,
+                      /** Parts the wearer already spares (`BodyCare`). */
+                      val spared: List<String> = emptyList(),
+                      /** The ready-made programmes the goal card offers, the ones the safety layer holds back left out. */
+                      val templates: List<OfferedTemplate> = emptyList(),
+                      /** The run and walk plans' days this week: weekday (Monday 1) to whether it is a key run. */
+                      val endurance: Map<Int, Boolean> = emptyMap())
+
+    /** A ready-made programme on the goal card, with the equipment the chosen place lacks for it. */
+    data class OfferedTemplate(val id: String, val title: String, val summary: String, val daysPerWeek: Int,
+                               val sourceName: String?, val missing: List<String>)
+
+    /** A saved plan's answers, to open the board on it ("Adjust", `plans.reopen`). */
+    data class Reopened(val planId: String, val title: String, val rebuilds: Boolean, val daysPerWeek: Int,
+                        val minutes: Int, val experience: String, val emphasis: String, val weightStepKg: Double,
+                        val focus: List<String>, val pins: List<Pin>, val templateId: String?, val goal: String?,
+                        val place: String?, val cue: String?, val dueDay: String?, val important: Boolean,
+                        val blockWeeks: Int?, val weekdays: List<Int>?)
+
+    /** "Lighter week?" for the plan being followed (`plans.lighterWeek`). */
+    data class LighterWeek(val planId: String, val names: List<String>, val throughDay: String)
+
+    /** "Did the weights fit?" (`plans.testWeek`): one suggestion per lift whose logged weight differs. */
+    data class TestWeek(val planId: String, val suggestions: List<TestSuggestion>)
+    data class TestSuggestion(val entryId: String, val name: String, val loggedKg: Double, val suggestedKg: Double)
+
+    /** The newest top working set of one exercise, for the board's "last time" (`plans.lastTimes`). */
+    data class LastTime(val weightKg: Double?, val reps: Int?, val durationS: Int?)
 
     /** A plan the builder produced that nobody has saved yet. */
     data class Preview(val title: String, val routines: List<PreviewRoutine>, val review: Review,
                        /** The weekly hard-set range for the plan's experience and its sentence (Q21, Q22). */
-                       val volumeRange: IntRange? = null, val volumeNote: String? = null)
+                       val volumeRange: IntRange? = null, val volumeNote: String? = null,
+                       /** The safety layer's lines above the plan (`PlanNote`); "stopped" comes with no routines. */
+                       val notes: List<String> = emptyList(),
+                       /** The plan's id once saving wrote it. */
+                       val savedId: String? = null)
 
     private fun call(op: String, args: JSONObject = JSONObject()): String? =
         if (SwiftCore.available) SwiftCore.call(op, args.toString()) else null
@@ -196,7 +233,9 @@ object CorePlans {
               save: Boolean = false, activate: Boolean = false, goal: String? = null, dueDay: String? = null,
               important: Boolean = false, cue: String? = null, place: String? = null,
               focus: List<String> = emptyList(), spare: List<String> = emptyList(),
-              pins: List<Pin> = emptyList(), equipmentProfiles: String? = null): Preview? {
+              pins: List<Pin> = emptyList(), equipmentProfiles: String? = null, safety: String? = null,
+              age: Int? = null, endurance: Map<Int, Boolean> = emptyMap(), weekdays: List<Int>? = null,
+              template: String? = null, planId: String? = null, makeOwn: Boolean = false): Preview? {
         val args = JSONObject()
             .put("daysPerWeek", daysPerWeek).put("equipment", JSONArray(equipment))
             .put("experience", experience).put("emphasis", emphasis)
@@ -214,6 +253,13 @@ object CorePlans {
         args.put("pins", JSONArray(pins.map {
             JSONObject().put("pattern", it.pattern).put("occurrence", it.occurrence).put("exerciseId", it.exerciseId)
         }))
+        // The safety record with the health card's answers over it, so the board shows what they change at once.
+        safety?.let { args.put("safety", it) }
+        age?.let { args.put("age", it) }
+        args.put("endurance", JSONObject().apply { endurance.forEach { (d, key) -> put("$d", key) } })
+        weekdays?.let { args.put("weekdays", JSONArray(it)) }
+        template?.let { args.put("template", it) }
+        planId?.let { args.put("planId", it).put("makeOwn", makeOwn) }
         return call("plans.build", args)?.let { json ->
             runCatching {
                 val o = JSONObject(json)
@@ -227,13 +273,16 @@ object CorePlans {
                                                             e.optString("sets"), e.optStringOrNull("reason"),
                                                             e.optStringOrNull("pattern"), e.optIntOrNull("occurrence"),
                                                             e.optJSONArray("primary").strings(),
-                                                            e.optJSONArray("secondary").strings())
+                                                            e.optJSONArray("secondary").strings(),
+                                                            e.optDoubleOrNull("targetKg"))
                                            },
-                                           it.optString("shownTitle").ifEmpty { it.optString("title") })
+                                           it.optString("shownTitle").ifEmpty { it.optString("title") },
+                                           it.optString("id"), it.optJSONArray("weekdays").ints())
                         },
                         parseReview(o.getJSONObject("review")),
                         o.optJSONArray("volumeRange")?.takeIf { it.length() == 2 }?.let { it.getInt(0)..it.getInt(1) },
-                        o.optString("volumeNote").takeIf { o.has("volumeNote") && !o.isNull("volumeNote") })
+                        o.optString("volumeNote").takeIf { o.has("volumeNote") && !o.isNull("volumeNote") },
+                        o.optJSONArray("notes").strings(), o.optStringOrNull("savedId"))
             }.getOrNull()
         }
     }
@@ -246,18 +295,106 @@ object CorePlans {
 
     /** The guided way from what the store knows plus Android's own settings (`plans.intake`). */
     fun intake(equipmentKnown: Boolean, healthAnswered: Boolean, hasEatingPlan: Boolean, detailed: Boolean,
-               muscleIds: List<String>): Intake? =
+               muscleIds: List<String>, bodyCare: String? = null, safety: String? = null, age: Int? = null,
+               equipment: List<String> = emptyList(), firstWeekday: Int = 2, template: String? = null,
+               place: String? = null, profiles: String? = null): Intake? =
         call("plans.intake", JSONObject().put("day", today()).put("equipmentKnown", equipmentKnown)
             .put("healthAnswered", healthAnswered).put("hasEatingPlan", hasEatingPlan).put("detailed", detailed)
-            .put("muscleIds", JSONArray(muscleIds)))?.let { json ->
+            .put("muscleIds", JSONArray(muscleIds)).put("equipment", JSONArray(equipment))
+            .put("firstWeekday", firstWeekday).put("template", template ?: "")
+            .apply {
+                bodyCare?.let { put("bodyCare", it) }; safety?.let { put("safety", it) }; age?.let { put("age", it) }
+                place?.let { put("place", it) }; profiles?.let { put("profiles", it) }
+            }
+        )?.let { json ->
             runCatching {
                 val o = JSONObject(json)
                 val regions = o.optJSONObject("regions")
+                val endurance = o.optJSONObject("endurance")
                 Intake(o.optJSONArray("cards").strings(), o.optInt("planVisibleAfter"), o.optInt("daysPerWeek", 3),
                        o.optInt("minutes", 60), o.optString("experience", "beginner"), o.optJSONArray("levers").strings(),
-                       regions?.keys()?.asSequence()?.associateWith { regions.optString(it) }.orEmpty())
+                       regions?.keys()?.asSequence()?.associateWith { regions.optString(it) }.orEmpty(),
+                       o.optBoolean("asksExperience"), o.optJSONArray("spared").strings(),
+                       o.optJSONArray("templates").objects().map {
+                           OfferedTemplate(it.optString("id"), it.optString("title"), it.optString("summary"),
+                                           it.optInt("daysPerWeek"), it.optStringOrNull("sourceName"),
+                                           it.optJSONArray("missing").strings())
+                       },
+                       endurance?.keys()?.asSequence()?.mapNotNull { k -> k.toIntOrNull()?.let { it to endurance.optBoolean(k) } }
+                           ?.toMap().orEmpty())
             }.getOrNull()
         }
+
+    /** A saved plan's answers, to open the board on it ("Adjust"). */
+    fun reopen(id: String, weightStepKg: Double): Reopened? =
+        call("plans.reopen", JSONObject().put("id", id).put("weightStepKg", weightStepKg))?.let { json ->
+            runCatching {
+                val o = JSONObject(json)
+                if (o.has("error")) return@runCatching null
+                Reopened(o.optString("planId"), o.optString("title"), o.optBoolean("rebuilds"), o.optInt("daysPerWeek", 3),
+                         o.optInt("minutes", 60), o.optString("experience", "beginner"), o.optString("emphasis", "balanced"),
+                         o.optDouble("weightStepKg", 2.5), o.optJSONArray("focus").strings(),
+                         o.optJSONArray("pins").objects().mapNotNull { p ->
+                             val occurrence = p.optString("occurrence").toIntOrNull() ?: return@mapNotNull null
+                             Pin(p.optString("pattern"), occurrence, p.optString("exerciseId"))
+                         },
+                         o.optStringOrNull("templateId"), o.optStringOrNull("goal"), o.optStringOrNull("place"),
+                         o.optStringOrNull("cue"), o.optStringOrNull("dueDay"), o.optBoolean("important"),
+                         o.optIntOrNull("blockWeeks"), o.optJSONArray("weekdays")?.ints())
+            }.getOrNull()
+        }
+
+    /** "Lighter week?" for the plan being followed, or null when there is nothing to offer. */
+    fun lighterWeek(dietPlan: String?): LighterWeek? =
+        call("plans.lighterWeek", JSONObject().put("day", today()).apply { dietPlan?.let { put("dietPlan", it) } })
+            ?.let { json ->
+                runCatching {
+                    val o = JSONObject(json)
+                    if (!o.has("planId")) return@runCatching null
+                    LighterWeek(o.optString("planId"), o.optJSONArray("names").strings(), o.optString("throughDay"))
+                }.getOrNull()
+            }
+
+    fun answerLighterWeek(id: String, throughDay: String, take: Boolean): Boolean =
+        call("plans.answerLighterWeek", JSONObject().put("id", id).put("throughDay", throughDay).put("take", take)
+            .put("day", today()))?.contains("true") == true
+
+    /** "Did the weights fit?" after the plan's first week, or null. */
+    fun testWeek(weightStepKg: Double): TestWeek? =
+        call("plans.testWeek", JSONObject().put("day", today()).put("weightStepKg", weightStepKg))?.let { json ->
+            runCatching {
+                val o = JSONObject(json)
+                if (!o.has("planId")) return@runCatching null
+                TestWeek(o.optString("planId"), o.optJSONArray("suggestions").objects().map {
+                    TestSuggestion(it.optString("entryId"), it.optString("name"), it.optDouble("loggedKg"),
+                                   it.optDouble("suggestedKg"))
+                })
+            }.getOrNull()
+        }
+
+    /** Takes the suggestions named in [take] (entry ids, possibly none) and closes the card. */
+    fun answerTestWeek(id: String, take: List<String>, weightStepKg: Double): Boolean =
+        call("plans.answerTestWeek", JSONObject().put("id", id).put("take", JSONArray(take)).put("day", today())
+            .put("weightStepKg", weightStepKg))?.contains("true") == true
+
+    /** The newest top working set of each exercise, for the board's "last time". */
+    fun lastTimes(exerciseIds: List<String>, dismissed: List<String> = emptyList()): Map<String, LastTime> =
+        call("plans.lastTimes", JSONObject().put("exerciseIds", JSONArray(exerciseIds)).put("dismissed", JSONArray(dismissed)))
+            ?.let { json ->
+                runCatching {
+                    val o = JSONObject(json)
+                    o.keys().asSequence().associateWith { k ->
+                        val v = o.getJSONObject(k)
+                        LastTime(v.optDoubleOrNull("weightKg"), v.optIntOrNull("reps"), v.optIntOrNull("durationS"))
+                    }
+                }.getOrNull()
+            }.orEmpty()
+
+    /** A plan's session on [plannedDay] will not happen, with an optional reason ([reason] null keeps none). */
+    fun skipDay(plannedDay: String, routineId: String, reason: String?, undo: Boolean = false, firstWeekday: Int = 2): Boolean =
+        call("plans.skipDay", JSONObject().put("plannedDay", plannedDay).put("routineId", routineId).put("undo", undo)
+            .put("firstWeekday", firstWeekday).put("day", today()).apply { reason?.let { put("reason", it) } })
+            ?.contains("true") == true
 
     /** The eating plan after the planner's eating card, to store under `food.plan`; null without a weight. */
     fun eatingGoal(goal: String, currentPlan: String?, weightKg: Double?): String? =
