@@ -113,3 +113,81 @@ object BiofeedbackPrefs {
     /** The coherence fallback pace, re-exported so UI code reads it from one place. */
     val fallbackBpm: Double get() = ResonanceEngine.FALLBACK_BPM
 }
+
+/**
+ * The stress check-in's detector state, held in memory between evaluations, and the rule for when it reaches
+ * [BiofeedbackPrefs]: a changed state at most once a minute, one that carries a new nudge at once (so a relaunch
+ * cannot repeat it), and whatever is outstanding when the app leaves the foreground or the strap service ends.
+ * The owner's rule of 2026-12-03 (Q14), the same on both platforms.
+ *
+ * A Kotlin mirror of the core's `ThrottledPersistence` (Packages/StrandCore, ThrottledPersistence.swift), which
+ * carries the tests. Not called through the core on purpose: this runs on every stress evaluation, and a JNI
+ * round trip with JSON for three comparisons would cost more than the write it saves.
+ *
+ * The baseline is kept at the precision the preferences store it in (a Float), so the detector sees exactly the
+ * values it saw when it read the preferences on every evaluation.
+ */
+object StressStateStore {
+    const val INTERVAL_MS = 60_000L
+
+    private val lock = Any()
+    private var appContext: Context? = null
+    private var value: StressOnsetDetector.State? = null
+    private var persisted: StressOnsetDetector.State? = null
+    /** When the current minute began; null until the first state after a launch. */
+    private var windowStartMs: Long? = null
+
+    init {
+        com.noop.core.CoreForeground.addBackgroundListener { flush() }
+    }
+
+    /** The latest state, written or not; the detector reads this one. */
+    fun current(context: Context): StressOnsetDetector.State = synchronized(lock) { loadedLocked(context) }
+
+    /** Takes the detector's next state and writes it when the rule says so. */
+    fun advance(context: Context, next: StressOnsetDetector.State, nowMs: Long = System.currentTimeMillis()) {
+        val due = synchronized(lock) {
+            loadedLocked(context)
+            val kept = next.copy(baselineRMSSD = next.baselineRMSSD.toFloat().toDouble())
+            value = kept
+            val urgent = kept.lastFireAt != persisted?.lastFireAt
+            val start = windowStartMs
+            if (start == null) {
+                // The first state after a launch starts the minute rather than writing.
+                windowStartMs = nowMs
+                if (urgent) flushLocked(nowMs) else null
+            } else if (urgent || kotlin.math.abs(nowMs - start) >= INTERVAL_MS) {
+                // `abs`: a clock set back must not hold the next write off until it has caught up.
+                flushLocked(nowMs)
+            } else {
+                null
+            }
+        }
+        due?.let { appContext?.let { c -> BiofeedbackPrefs.saveStressState(c, it) } }
+    }
+
+    /** Writes whatever is outstanding; for leaving the foreground and for the strap service ending. */
+    fun flush(nowMs: Long = System.currentTimeMillis()) {
+        val due = synchronized(lock) { flushLocked(nowMs) }
+        due?.let { appContext?.let { c -> BiofeedbackPrefs.saveStressState(c, it) } }
+    }
+
+    private fun loadedLocked(context: Context): StressOnsetDetector.State {
+        value?.let { return it }
+        val app = context.applicationContext
+        appContext = app
+        val stored = BiofeedbackPrefs.loadStressState(app)
+        value = stored
+        persisted = stored
+        return stored
+    }
+
+    /** The state to write now, or null when the preferences already hold it. Starts a new minute. */
+    private fun flushLocked(nowMs: Long): StressOnsetDetector.State? {
+        windowStartMs = nowMs
+        val v = value ?: return null
+        if (v == persisted) return null
+        persisted = v
+        return v
+    }
+}

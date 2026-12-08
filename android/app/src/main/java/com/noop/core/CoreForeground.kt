@@ -15,9 +15,16 @@ object CoreForeground : Application.ActivityLifecycleCallbacks {
     /** One thread, so the core hears the changes in the order they happened, off the main thread. */
     private val calls = Executors.newSingleThreadExecutor { r -> Thread(r, "core-foreground").apply { isDaemon = true } }
     private var started = 0
+    /** Called on the main thread when the last NOOP screen leaves the foreground. */
+    private val backgroundListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     fun install(app: Application) {
         app.registerActivityLifecycleCallbacks(this)
+    }
+
+    /** Runs [listener] each time the app leaves the foreground, e.g. to write state held in memory. */
+    fun addBackgroundListener(listener: () -> Unit) {
+        backgroundListeners.add(listener)
     }
 
     override fun onActivityStarted(activity: Activity) {
@@ -25,7 +32,10 @@ object CoreForeground : Application.ActivityLifecycleCallbacks {
     }
 
     override fun onActivityStopped(activity: Activity) {
-        if (started > 0 && --started == 0) report(background = true)
+        if (started > 0 && --started == 0) {
+            report(background = true)
+            backgroundListeners.forEach { runCatching { it() } }
+        }
     }
 
     private fun report(background: Boolean) {

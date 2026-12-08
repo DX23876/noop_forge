@@ -853,6 +853,8 @@ class WhoopConnectionService : Service() {
             bluetoothReceiverRegistered = false
         }
         scope.cancel()
+        // The stress check-in holds its state in memory between writes; keep what is outstanding.
+        com.noop.ui.StressStateStore.flush()
         super.onDestroy()
     }
 
