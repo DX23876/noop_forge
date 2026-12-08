@@ -117,14 +117,10 @@ fun ForgeRoot(viewModel: AppViewModel) {
             }
             ForgeDemoStart.SelectTab()
             when (tab) {
-                // The new design has one Today whatever the dashboard style, as iOS; the classic page jumps to tabs
-                // the new design does not have.
                 // The four tabs a connected source feeds carry the pull gesture (`ForgePullToRefresh`),
                 // wrapped here rather than inside each screen so one place decides which tabs offer it
                 // and no screen can quietly stop offering it.
-                ForgeTab.Today ->
-                    if (!ForgeDesign.preview && DashboardStylePrefs.style(context) == "classic") ForgeClassicToday(padding, viewModel)
-                    else ForgePullToRefresh(viewModel) { ForgeTodayScreen(padding, width, viewModel) }
+                ForgeTab.Today -> ForgePullToRefresh(viewModel) { ForgeTodayScreen(padding, width, viewModel) }
                 ForgeTab.Trends -> ForgeTrendsScreen(padding, width, viewModel)
                 ForgeTab.Health -> ForgePullToRefresh(viewModel) { ForgeHealthTab(padding, width, viewModel) }
                 ForgeTab.Training -> ForgePullToRefresh(viewModel) { ForgeTrainingScreen(padding, viewModel) }

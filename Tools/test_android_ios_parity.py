@@ -183,7 +183,6 @@ class AndroidIOSParityTest(unittest.TestCase):
                              f"Dashboard style: '{name}' is offered on Android again. Either it draws a "
                              f"screen of its own here now, and belongs in STYLE_ANDROID, or the "
                              f"Apple-only reason above is stale")
-        self.assertIn("ForgeClassicToday(", android(f"{FORGE}/ForgeRoot.kt"), "Classic Today is not mounted")
         self.assertIn("ForgeStyledDashboard(", android(TODAY), "the Trends style is not mounted")
 
     def test_sleep_sections(self):
@@ -268,13 +267,16 @@ FIRST_SET_ANDROID = {
 }
 
 # iOS `TodayDashboardStyle` (Strand/Data/TodayDashboardStyle.swift): offered under Settings > Dashboard style.
-STYLE_ANDROID = {"classic": '"classic"', "liquid": '"liquid"', "trends": '"trends"'}
+STYLE_ANDROID = {"liquid": '"liquid"', "trends": '"trends"'}
 # Overview is Apple-only on purpose (decided 2026-11-15, docs/fork/decisions.md). On Apple it is its own
 # screen (OverviewDashboardView) with its own health-card and focus-slot preferences; on Android it drew
 # the same Forge Today as Liquid, down to the default order, so it was a second name for one screen and
 # part of why one wearer read two Effort figures (#41). The loop in test_dashboard_styles fails if it is
 # offered here again, so this reason cannot go quietly stale.
-STYLE_APPLE_ONLY = {"overview": "its own screen on Apple; on Android it duplicated Liquid"}
+# Classic left Android on 2026-12-08 (owner decision, docs/fork/decisions.md): it was the old Kotlin Today, a
+# second screen beside the Forge one that had to follow every change. A stored "classic" reads as Liquid.
+STYLE_APPLE_ONLY = {"overview": "its own screen on Apple; on Android it duplicated Liquid",
+                    "classic": "the old Today; removed on Android, the Forge Today replaces it"}
 
 
 def drawn_sections(path: str, enum: str) -> set[str]:
