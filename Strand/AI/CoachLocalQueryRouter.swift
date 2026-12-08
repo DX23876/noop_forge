@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// A transparent local routing rule. It recognises only an explicit long-history request and selects
 /// one known metric; ordinary coaching questions still use the compact recent-data context. This is
@@ -70,7 +71,8 @@ struct CoachLocalQueryRouter {
             "what data", "which data", "what metrics", "which metrics", "available data", "available metrics",
             "welche daten", "welche werte", "welche metriken", "verfugbare daten", "vorhandene daten"
         ]
-        return phrases.contains { text.contains($0) }
+        // "What do you know about me?" asks for the same inventory, answered by `get_data_overview`.
+        return phrases.contains { text.contains($0) } || CoachDataInventory.asksWhatCoachKnows(question)
     }
 
     /// Structured diary values can be sensitive even though they are not free-form prose. A direct log

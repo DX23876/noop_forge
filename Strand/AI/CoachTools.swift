@@ -16,6 +16,9 @@ import WhoopStore
 enum CoachTool: String, CaseIterable {
     /// A metadata-only inventory of the user's locally stored metrics and their coverage.
     case dataCatalog = "get_data_catalog"
+    /// What the coach knows about the user: every shared area with its coverage, the facts it saved, the kinds of
+    /// data the user has not shared, and data the app keeps that no tool reads (`CoachDataOverviewTool.swift`).
+    case dataOverview = "get_data_overview"
     /// Recent-days table + 30-day averages of every core vital (charge, effort, rest, HRV, RHR, SpO₂…).
     case biometricSummary = "get_biometric_summary"
     /// The user's recent workouts, newest first — parameterised, so the model can ask for more than
@@ -113,6 +116,14 @@ enum CoachTool: String, CaseIterable {
     /// Natural-language description the model reads to decide when to call the tool.
     var description: String {
         switch self {
+        case .dataOverview:
+            return "Answer 'what do you know about me?', 'which data do you have?' or 'what can you see?' from "
+                + "the app's own inventory instead of guessing. Returns every kind of data shared with you "
+                + "(sleep, strap scores, workouts, strength, weight, imports from Apple Health, Health Connect or "
+                + "other wearables, logs, food, plans) with its first and last day and how many days or entries, "
+                + "generic source labels, the facts you saved about the user, which kinds of data the user has "
+                + "not shared, and what the app keeps that you cannot read. Coverage and counts only, no "
+                + "readings: call the read tool it names for actual values."
         case .dataCatalog:
             return "List which metrics and local import sources actually have history, with coverage dates "
                 + "and counts but no readings. Pass the user's essential topic words in query so the app "
@@ -129,12 +140,14 @@ enum CoachTool: String, CaseIterable {
                 + "skin-temperature deviation, steps and active energy. Call this first for most questions."
         case .recentWorkouts:
             return "Get the user's workout history (newest first) with total count, coverage, sports, "
-                + "local sources, duration, effort, average heart rate, energy and distance. Use days=30 "
+                + "local sources, duration, effort, average heart rate, energy and distance, plus the user's own "
+                + "1-10 rating of how hard a session felt where they gave one. Use days=30 "
                 + "for recent training or up to 3650 for a long-range workout question."
         case .strengthHistory:
             return "Get detailed strength history from Hevy API, Hevy CSV and Liftosaur: dated sessions, "
-                + "exercises, sets, reps, weight, RPE, volume, actual top weight and estimated 1RM trends. "
-                + "Use this for questions about strength, lifting progress or a specific exercise."
+                + "exercises, sets, reps, weight, RPE, volume, actual top weight and estimated 1RM trends, and "
+                + "how the user said their muscles feel over the last 14 days. "
+                + "Use this for questions about strength, lifting progress, soreness or a specific exercise."
         case .stressIndex:
             return "Get today's derived stress index (Baevsky Stress Index over today's R-R intervals); "
                 + "higher means more sympathetic / under load. Use for stress or autonomic-balance questions."
@@ -1158,7 +1171,7 @@ extension AICoachEngine {
         return coachTools.filter { tool in
             switch tool {
             case .metricHistory: return historyRequested
-            case .dataCatalog: return catalogRequested
+            case .dataCatalog, .dataOverview: return catalogRequested
             case .myLogs: return logsRequested && !CoachSensitiveJournalPolicy.questionNamesSensitiveTopic(question)
             case .sensitiveLogs:
                 return logsRequested && CoachSensitiveJournalPolicy.questionNamesSensitiveTopic(question)
@@ -1200,7 +1213,8 @@ extension AICoachEngine {
     history_days: the number of days of PAST data the question explicitly asks for (a year = 365, \
     "last 3 months" = 90); null when the question is about right now, today, or general advice.
     workout_history: true only when that past-data question is about workouts, training or sessions.
-    data_catalog: true when the user asks WHICH data or metrics exist for them.
+    data_catalog: true when the user asks WHICH data or metrics exist for them, or what the coach knows, \
+    remembers or can see about them.
     personal_logs: true when the question asks about their own diary, journal, caffeine, hydration, \
     mood or lab-marker entries.
     Default to false and null. Do not explain.
@@ -1328,6 +1342,8 @@ extension AICoachEngine {
         switch tool {
         case .dataCatalog:
             return await dataCatalogTool(query: input["query"] as? String)
+        case .dataOverview:
+            return await dataOverviewTool()
         case .bodyMetrics:
             return await bodyAndEnergyBlock()
         case .biometricSummary:

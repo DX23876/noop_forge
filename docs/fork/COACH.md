@@ -19,8 +19,9 @@ Strand/AI/
 │                                presets or fully custom
 ├── CoachPersona.swift         Guardian / Friend / Commander — coaching STYLE only; the name lives
 │                                in CoachIdentity now
-├── CoachTools.swift           The 40 tools: schemas + dispatch
+├── CoachTools.swift           The 41 tools: schemas + dispatch
 ├── CoachDataCatalog.swift     Metadata-only local metric discovery + safe source labels
+├── CoachDataOverviewTool.swift  get_data_overview: what the coach can see and remembers, per area
 ├── CoachLocalContextPlanner.swift  On-device, question-specific context-category selection for tool-less providers
 ├── CoachMetricHistory.swift   Bounded local long-range trend aggregation + source selection
 ├── CoachTrainingPreferences.swift  Conservative repeated plan-decision patterns
@@ -143,7 +144,7 @@ Three deliberate choices in there:
 
 ---
 
-## 2. The 40 tools
+## 2. The 41 tools
 
 Declared in `CoachTools.swift` as `CoachTool`, offered to the model as JSON Schema, dispatched in
 `runCoachTool(_:input:)`. **All of them are gated behind `dataConsent`** — without it the dispatcher
@@ -177,9 +178,10 @@ breakpoint, and a per-request clock would invalidate the prefix cache every turn
 | Tool | Params | Returns |
 |---|---|---|
 | `get_data_catalog` | optional `query` | Metadata-only inventory of locally available metric keys, sources and coverage, plus only the separately granted high-level stores (workouts, plan, logs, memory). When given a topic, the app uses a transparent local alias/keyword match before returning metric metadata, so unrelated entries stay on-device. It contains no readings, log text, device IDs or import identifiers. Omit the query only to route a genuinely broad deep-history question. |
+| `get_data_overview` | — | The answer to "what do you know about me / which data do you have": every area shared with the coach (profile, daily summaries, sleep, weight, stored measurement series per generic source, cycle phase when shared, workouts, strength, session ratings, muscle-feel answers, joint-pain reports, plan and goals, journal, caffeine, hydration, mood, Lab Book, food, stress, patterns) with first and last day, days or entries and how recent; the coach's saved facts in force (memory grant only); the purposes that are off, named but never counted; and data the app keeps that no tool reads (ECG recordings). Coverage and counts only. Built by `CoachDataInventory` (StrandCore). Purpose: core biometrics, so it works in every preset; offered on the same turns as `get_data_catalog`. |
 | `get_biometric_summary` | — | 14-day table + 30-day averages: charge, effort, rest, HRV, RHR, SpO₂, respiration, skin-temp deviation, steps, energy |
-| `get_recent_workouts` | `limit` 1–30 | Sport, duration, effort, avg HR, energy, distance |
-| `get_strength_history` | optional `days` 1–3,650, `exercise`, `limit` 1–12 | Detailed strength history from Hevy (API and CSV) and Liftosaur: dated sessions, exercises, sets, reps, weight, RPE, volume, top weight and estimated 1RM trends. Purpose: workouts. |
+| `get_recent_workouts` | `limit` 1–30 | Sport, duration, effort, avg HR, energy, distance, and the wearer's own 1–10 session rating where they gave one |
+| `get_strength_history` | optional `days` 1–3,650, `exercise`, `limit` 1–12 | Detailed strength history from Hevy (API and CSV) and Liftosaur: dated sessions, exercises, sets, reps, weight, RPE, volume, top weight and estimated 1RM trends. Without an exercise filter it adds how the wearer said each muscle feels (last 14 days) and the exercises they reported as hurting a joint (last 14 days), quoted as their own answers. Purpose: workouts. |
 | `get_body_metrics` | — | Dated body measurements (weight, body fat, waist) with source and age of each reading, plus the three independent daily-energy estimates with their provenance. The three are never averaged: the model is told to report the spread. Purpose: core biometrics. |
 | `get_training_load` | — | Training Load exactly as the screen shows it: strength (weighted working sets), cardio (heart-rate load) and session load (RPE × minutes) in their own units, each against the user's usual, with band, verdict where performance evidence supports one, coverage, recovery and the last eight week-end bands. The lanes are never added together. Purpose: workouts. |
 | `get_stress_index` | — | Today's Baevsky Stress Index over today's R-R |
@@ -200,6 +202,24 @@ breakpoint, and a per-request clock would invalidate the prefix cache every turn
 | `get_zone_minutes` | `days` | Minutes per HR zone, so a prescribed intensity can be checked against what was actually hit instead of assumed from a "done" status. The reply STATES the user's band boundaries in both % and bpm — "Zone 2" stops being a shared constant once the wearer can move it |
 | `estimate_session_effort` | `zone` 1–5, `duration_min` | What a PLANNED session is worth in Effort, computed from the user's own bands and recent resting HR. Effort follows from intensity × duration; the model must not state a figure it invented (see below) |
 | `search_past_conversations` | `query`, `on_days_ago`, `since_days` — **all optional** | Past chats as dated snippets **quoting the user's own questions**. Either axis works alone: a purely temporal question ("what did I ask you yesterday?") carries no keywords, so requiring `query` made it structurally unanswerable. Filtering is per MESSAGE date, so a thread reopened today doesn't hide what was asked in it yesterday. |
+
+### What the coach can and cannot see
+
+Checked 2026-12-08 against the stores. Read means a tool returns it under the named purpose.
+
+| Stored | Read by | Gap |
+|---|---|---|
+| Daily summaries, sleep, raw strap streams | biometric summary (14 days), sleep detail (14 nights), range report, readiness, Charge drivers, charts; raw streams only through stress, zones and scores | Older nights only as aggregates; no raw readings by design |
+| Imported series (Apple Health, Health Connect, Oura, Garmin, Fitbit, WHOOP CSV) | data catalog and metric history (long-history grant), charts | none |
+| Workouts, strength, programme, planned days | recent workouts, zone minutes, Training Load, strength history, training plan, plan adherence, Hevy tools | Workout routes and elevation are not read |
+| Session ratings, muscle-feel answers, joint-pain reports | recent workouts, strength history (closed 2026-12-08) | none |
+| Weight, body composition, energy | body metrics, energy balance | none |
+| Food log, diet plan | food log | Custom foods and recipes only as logged entries |
+| Journal, caffeine, hydration, mood, Lab Book | my logs, sensitive logs, personal patterns | none |
+| Goals, illness signal, cycle phase | goals block (planning grant), readiness (cycle with its own consent, today's phase only) | Cycle history is not read, deliberately |
+| ECG recordings | not read; `get_data_overview` names them as kept but unreadable | Owner decision |
+| AgeLess and rhythm age, live sessions, activity suggestions | AgeLess only as a goal measure; the rest not read | Open |
+| Coach memory, conversations | pinned and relevant facts, past-conversation search, `get_data_overview` | none |
 
 ### Propose (never commits anything by itself)
 
@@ -794,7 +814,7 @@ tools on Custom just to get streaming.
 
 **Gemini's schema is a subset.** `CoachTool.geminiSchema` strips every JSON-Schema keyword Gemini's
 own `Schema` type doesn't model (`minimum`/`maximum` appear in several of ours). This is not tidiness:
-an unsupported keyword rejects the **entire request**, so one stray bound costs all 40 tools at once
+an unsupported keyword rejects the **entire request**, so one stray bound costs all 41 tools at once
 rather than degrading one. A test reduces every real schema and asserts nothing unsupported survives.
 
 **Reasoning tokens are tracked, never rendered.** OpenRouter's `delta.reasoning` (and the

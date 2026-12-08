@@ -8,6 +8,7 @@ extension CoachTool {
     var evidenceTitle: String {
         switch self {
         case .dataCatalog: return "Data catalog"
+        case .dataOverview: return "What the coach knows"
         case .biometricSummary: return "Your metrics"
         case .recentWorkouts: return "Recent workouts"
         case .strengthHistory: return "Strength history"

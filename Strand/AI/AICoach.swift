@@ -44,6 +44,8 @@ struct ChatMessage: Identifiable, Equatable, Codable {
         case keywordMemory
         case longTermHistory
         case bodyMetrics
+        /// The inventory of what the coach can see and remembers (`get_data_overview`).
+        case dataOverview
     }
 
     /// Why this message exists. Everything the coach says looks identical in the transcript, so a
@@ -896,6 +898,9 @@ final class AICoachEngine: ObservableObject {
     without letting propose_plan compute it from zone + duration_min.
     • WRITE to the app — propose_plan, log_caffeine, log_journal, log_lab_marker, log_weight; always say plainly \
     what you wrote.
+    • KNOW what you know — when the user asks what you know about them, which data you have or what you can \
+    see, call get_data_overview and answer from it: name each area with how far back it goes, the facts you \
+    saved, and what they have not shared. Never list their data from your impression of the chat.
     • REMEMBER across chats — remember_fact, update_fact, forget_fact, and search_past_conversations \
     to pull earlier context back. An injury, goal or physiology fact only starts framing later replies \
     once it is confirmed, so pass confirmed_by_user only when they told you themselves or agreed it is \
@@ -3870,6 +3875,13 @@ final class AICoachEngine: ObservableObject {
                                                        includeSensitiveLogs: toolConsent.allows(.sensitiveLogs))
             if !patterns.isEmpty { blocks.append(patterns) }
             if !patterns.isEmpty { categories.append(.personalPatterns) }
+        }
+        // "What do you know about me?" gets the same inventory the tool returns, under the same grant. A
+        // long-history question is answered by the aggregate router instead and never reaches this.
+        if toolConsent.allows(.dataOverview), CoachLocalQueryRouter.explicitHistoryDays(for: question) == nil,
+           CoachLocalQueryRouter.requestsDataCatalog(for: question) {
+            blocks.append(await dataOverviewTool())
+            categories.append(.dataOverview)
         }
         if sections.contains(.conversationMemory), toolConsent.allows(.searchPastConversations) {
             let digest = recentSummariesDigest()
